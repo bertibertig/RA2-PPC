@@ -47,3 +47,4 @@ RA2TRACE.txt
 /OUT-*
 /.playtest/
 /.regress/
+/.ra2ref-start.log
