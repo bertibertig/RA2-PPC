@@ -39,8 +39,12 @@ set(RA2_WWLIB_SOURCES)
 include(WWLib/WWLib.cmake OPTIONAL)
 # The reconstructed game (C++), one file per original source file.
 set(RA2_GAME_SOURCES
-    # Stand-ins for what is not reconstructed yet (Phase 1: the stub WinMain).
-    RA2/Unported.cpp
+    # Phase1Screen.cpp is port-only (the test frame instead of the menu).
+    RA2/Ccini.cpp
+    RA2/Conquer.cpp
+    RA2/Init.cpp
+    RA2/Phase1Screen.cpp
+    RA2/Startup.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never
@@ -94,7 +98,7 @@ endif()
 # files; never committed. The large archives are symbolic links into the
 # install (ra2.mix alone is 282 MB); hcopy and the FTP upload follow them.
 # The stamp .bundle-complete tells os9-emu.sh deploy that the data changed.
-set(RA2_DATA_ITEMS ra2.mix language.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini
+set(RA2_DATA_ITEMS ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini
     CACHE STRING "Top-level items of the install copied into the bundle")
 if(RA2_INSTALL_DIR)
     set(RA2_BUNDLE_DIR "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC Bundle")

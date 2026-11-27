@@ -15,9 +15,17 @@ SHA-1 digests match.
   `RawFileClass` for the file access, `RAMFileClass` for cached archives
   (vtables: PKStraw `0x007A81B8`, BlowStraw `0x007A6460`, SHAStraw
   `0x007A6478`).
-- `Blowfish.dll` in the install folder is a COM server; whether game.exe uses
-  it for the MIX keys or only for WOL is open (docs/todo.md). The MIX keys
-  work with the in-exe algorithm as described here.
+- `Blowfish.dll` in the install folder is a COM server; game.exe's BlowStraw
+  creates it through COM for the MIX index. The port runs the same
+  algorithm in-process (WWLib/Blowfish.cpp); the result is identical
+  (tests/wwlib).
+- game.exe (`MixFileClass`, WWLib/Mixfile.cpp): `Offset(name)` upper-cases
+  the name **in place** before hashing; `DataStart` is the absolute offset
+  of the body in the physical file (a nested archive adds its window
+  start); `Cache()` reads the body into memory and frees it again when the
+  read is short, even if the buffer was the caller's. Nested archives
+  (local, conquer, cameo, ...) are opened through `CCFileClass`, which
+  finds them inside the registered archives.
 - `ra2.mix` contains `key.ini` (151 bytes) with the same `[PublicKey]` value
   as below.
 

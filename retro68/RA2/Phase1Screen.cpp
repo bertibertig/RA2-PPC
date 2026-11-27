@@ -1,27 +1,30 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
-// PLACEHOLDER (Phase 1 stub): stands in for the reconstructed WinMain
-// (game.exe 0x0068E280) until that is written; the parent replaces this
-// file's WinMain with the reconstruction. It exercises the platform layer
-// the way the game will: a window of its own class, DirectDraw created
-// with DirectDrawCreate, 800x600 at 16 bits, a primary surface drawn
-// through Lock/Unlock and a surface DC (GDI text), presented by the
-// message pump, then the message loop until a few seconds have passed or,
-// with an autotest script, until the script ends (the shell then sends
-// WM_CLOSE).
+// PORT ONLY (no counterpart in game.exe): the Phase 1 screen Main_Game
+// shows instead of the menu. It exercises the platform layer the way the
+// game will: a window of its own class, DirectDraw created with
+// DirectDrawCreate, 800x600 at 16 bits, a primary surface drawn through
+// Lock/Unlock and a surface DC (GDI text), presented by the message pump,
+// then the message loop until a few seconds have passed or, with an
+// autotest script, until the script ends (the shell then sends WM_CLOSE).
 //
 // The test frame: eight colour bars (white, yellow, cyan, green, magenta,
 // red, blue, black) over the top half, red/green/blue/grey ramps (left
-// dark to right bright) below, a white frame around the picture and the
-// line "RA2 PPC Phase 1 stub" in GDI text. Colours are built from the
+// dark to right bright) below, a white frame around the picture and, in
+// GDI text, what Init_Game loaded: the mounted archives and the section
+// counts of RULES.INI, ART.INI and AI.INI. Colours are built from the
 // surface's pixel format masks (GetPixelFormat), as Westwood's code does:
 // RGB565 on the host and on 565 screens, RGB555 on the Mac's thousands.
 
 #include <windows.h>
 #include <ddraw.h>
 
+#include <stdio.h>
 #include <string.h>
 
+#include "Ccini.h"
+#include "Externs.h"
+#include "Mixfile.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -37,7 +40,7 @@ LRESULT CALLBACK StubWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM
 {
     switch (message) {
     case WM_CLOSE:
-        RA2Log("stub: WM_CLOSE");
+        RA2Log("phase1: WM_CLOSE");
         DestroyWindow(window);
         return 0;
     case WM_DESTROY:
@@ -107,27 +110,61 @@ void DrawTestFrame(unsigned char *pixels, LONG pitch, const PixelFormat &format)
     }
 }
 
+// The lines the frame shows: a title, the archives in mount order (several
+// per line) and the INI section counts.
+int BuildLines(char lines[][128], int capacity)
+{
+    int count = 0;
+    strcpy(lines[count++], "RA2 PPC Phase 1");
+
+    int archives = 0;
+    lines[count][0] = '\0';
+    List<MixFileClass> &list = MixFileClass::Mix_List();
+    for (MixFileClass *mix = list.First(); GenericNode::Valid(mix); mix = mix->Next()) {
+        char const *name = mix->Filename ? mix->Filename : "?";
+        if (strlen(lines[count]) + strlen(name) + 2 > 60 && count + 1 < capacity - 1)
+            ++count, lines[count][0] = '\0';
+        if (lines[count][0] != '\0')
+            strcat(lines[count], "  ");
+        strcat(lines[count], name);
+        ++archives;
+    }
+    ++count;
+    sprintf(lines[count++], "%d archives", archives);
+    sprintf(lines[count++], "RULES.INI %d  ART.INI %d  AI.INI %d sections",
+            RuleINI ? RuleINI->Section_Count() : 0, ArtINI ? ArtINI->Section_Count() : 0,
+            AIINI ? AIINI->Section_Count() : 0);
+    return count;
+}
+
 void DrawCaption(IDirectDrawSurface *surface)
 {
-    static const char text[] = "RA2 PPC Phase 1 stub";
-    HDC dc = NULL;
+    char lines[16][128];
+    int count = BuildLines(lines, 12);
+    for (int index = 0; index < count; ++index)
+        RA2LogAlways("frame: %s", lines[index]);
 
+    HDC dc = NULL;
     if (FAILED(surface->GetDC(&dc)) || dc == NULL) {
-        RA2Log("stub: no surface DC");
+        RA2Log("phase1: no surface DC");
         return;
     }
-    HFONT font = CreateFontA(29, 0, 0, 0, 700, 0, 0, 0, 0, 0, 0, ANTIALIASED_QUALITY, 0, "Arial");
+    HFONT font = CreateFontA(22, 0, 0, 0, 700, 0, 0, 0, 0, 0, 0, ANTIALIASED_QUALITY, 0, "Arial");
     if (font == NULL) {
-        RA2LogAlways("stub: no font (RA2Fonts.dat missing?)");
+        RA2LogAlways("phase1: no font (RA2Fonts.dat missing?)");
     } else {
         HGDIOBJ previous = SelectObject(dc, font);
-        SIZE extent;
-
         SetBkMode(dc, OPAQUE);
         SetBkColor(dc, RGB(0, 0, 0));
         SetTextColor(dc, RGB(255, 255, 255));
-        GetTextExtentPoint32A(dc, text, (int)strlen(text), &extent);
-        TextOutA(dc, (kWidth - extent.cx) / 2, kHeight / 2 - extent.cy - 8, text, (int)strlen(text));
+        int y = 24;
+        for (int index = 0; index < count; ++index) {
+            SIZE extent;
+            int length = (int)strlen(lines[index]);
+            GetTextExtentPoint32A(dc, lines[index], length, &extent);
+            TextOutA(dc, (kWidth - extent.cx) / 2, y, lines[index], length);
+            y += extent.cy + 4;
+        }
         if (previous)
             SelectObject(dc, previous);
         DeleteObject(font);
@@ -137,36 +174,36 @@ void DrawCaption(IDirectDrawSurface *surface)
 
 } // namespace
 
-// PLACEHOLDER for game.exe 0x0068E280 (see the top of the file).
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show)
+extern HINSTANCE ProgramInstance;
+
+void Phase1_Show_Test_Frame(void)
 {
-    (void)previous;
-    RA2LogAlways("RA2 PPC Phase 1 stub (command line \"%s\")", commandLine ? commandLine : "");
+    HINSTANCE instance = ProgramInstance;
 
     WNDCLASSA windowClass;
     memset(&windowClass, 0, sizeof(windowClass));
     windowClass.lpfnWndProc = StubWindowProc;
     windowClass.hInstance = instance;
-    windowClass.lpszClassName = "RA2PPCStub";
+    windowClass.lpszClassName = "RA2PPCPhase1";
     if (!RegisterClassA(&windowClass))
-        return 1;
-    HWND window = CreateWindowExA(WS_EX_TOPMOST, "RA2PPCStub", "Red Alert 2", WS_POPUP | WS_VISIBLE, 0, 0,
+        return;
+    HWND window = CreateWindowExA(WS_EX_TOPMOST, "RA2PPCPhase1", "Red Alert 2", WS_POPUP | WS_VISIBLE, 0, 0,
                                   kWidth, kHeight, NULL, NULL, instance, NULL);
     if (window == NULL)
-        return 1;
-    ShowWindow(window, show);
+        return;
+    ShowWindow(window, SW_SHOWNORMAL);
     ShowCursor(FALSE);
 
     IDirectDraw *directDraw = NULL;
     if (FAILED(DirectDrawCreate(NULL, &directDraw, NULL)) || directDraw == NULL) {
-        RA2LogAlways("stub: DirectDrawCreate failed");
-        return 1;
+        RA2LogAlways("phase1: DirectDrawCreate failed");
+        return;
     }
     directDraw->SetCooperativeLevel(window, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN);
     if (FAILED(directDraw->SetDisplayMode(kWidth, kHeight, 16, 0, 0))) {
-        RA2LogAlways("stub: SetDisplayMode 800x600x16 failed");
+        RA2LogAlways("phase1: SetDisplayMode 800x600x16 failed");
         directDraw->Release();
-        return 1;
+        return;
     }
 
     DDSURFACEDESC desc;
@@ -176,9 +213,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
     IDirectDrawSurface *primary = NULL;
     if (FAILED(directDraw->CreateSurface(&desc, &primary, NULL)) || primary == NULL) {
-        RA2LogAlways("stub: no primary surface");
+        RA2LogAlways("phase1: no primary surface");
         directDraw->Release();
-        return 1;
+        return;
     }
 
     DDPIXELFORMAT pixelFormat;
@@ -189,7 +226,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     MaskShape(pixelFormat.dwRBitMask, &format.redShift, &format.redBits);
     MaskShape(pixelFormat.dwGBitMask, &format.greenShift, &format.greenBits);
     MaskShape(pixelFormat.dwBBitMask, &format.blueShift, &format.blueBits);
-    RA2Log("stub: primary %dx%d, masks R %04lx G %04lx B %04lx", kWidth, kHeight,
+    RA2Log("phase1: primary %dx%d, masks R %04lx G %04lx B %04lx", kWidth, kHeight,
            (unsigned long)pixelFormat.dwRBitMask, (unsigned long)pixelFormat.dwGBitMask,
            (unsigned long)pixelFormat.dwBBitMask);
 
@@ -200,7 +237,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
         primary->Unlock(desc.lpSurface);
     }
     DrawCaption(primary);
-    RA2Log("stub: test frame drawn");
+    RA2Log("phase1: test frame drawn");
 
     // The message loop; PeekMessageA pumps the shell, which presents the
     // primary surface's changes.
@@ -216,7 +253,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
             DispatchMessageA(&message);
         }
         if (!RA2AutotestActive() && GetTickCount() - start >= kShowMilliseconds && window != NULL) {
-            RA2Log("stub: %lu ms shown, closing", (unsigned long)kShowMilliseconds);
+            RA2Log("phase1: %lu ms shown, closing", (unsigned long)kShowMilliseconds);
             PostMessageA(window, WM_CLOSE, 0, 0);
             window = NULL;
         }
@@ -225,6 +262,5 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
 
     primary->Release();
     directDraw->Release();
-    RA2Log("stub: done");
-    return 0;
+    RA2Log("phase1: done");
 }

@@ -75,6 +75,8 @@ void RA2DSoundShutdown(void);
 
 /* The switches GetCommandLineA returns after "game.exe" (win32_file.c). */
 void RA2SetCommandLine(const char *arguments);
+/* WinMain's lpCmdLine (GetCommandLineA without the program name). */
+char *RA2WinMainArguments(void);
 
 /* CloseHandle on a file mapping (win32_mapping.c); 0 if it is none. */
 int RA2CloseMapping(void *handle);

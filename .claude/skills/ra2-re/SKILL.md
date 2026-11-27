@@ -91,7 +91,7 @@ Yuri's Revenge: `gamemd.exe` (1.001,
 ## Ground truth that is tracked
 
 - `re/symbols/functions.csv`: `module,address,name,source_file,status,notes`
-  (`status`: unknown, named, reconstructed, verified). Source of truth for
+  (`status`: unknown, named, partial (reconstructed with logged stand-ins for unported calls), reconstructed, verified). Source of truth for
   names; scripts apply it to the Ghidra database, so the database can be
   rebuilt any time.
 - `re/symbols/classes.csv` (RTTI), `re/symbols/types.h` (recovered structs

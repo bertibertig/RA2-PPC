@@ -63,9 +63,9 @@ the hardware; acceptance on the PowerBook comes later.
 - [x] `retro68/` CMake project and host build from Siedler 4 PPC
       (sdl2macos9 submodule + patches, `RA2PPC Bundle` with
       `.bundle-complete`, `tools/host_run.sh`); skills `ra2-build`,
-      `ra2-profile` (2026-11-27). Stub WinMain `retro68/RA2/Unported.cpp`
-      draws a test frame (DirectDraw 800x600x16, GDI text): seen on the
-      host and in the RA2 QEMU instance.
+      `ra2-profile` (2026-11-27). The test frame (DirectDraw 800x600x16,
+      GDI text) is now `retro68/RA2/Phase1Screen.cpp` (port only), shown by
+      Main_Game instead of the menu.
 - [x] Platform layer, Siedler 4's part: files/find/INI/mappings
       (+`MapViewOfFileEx`), messages and window, WinMM timers, software
       DirectDraw (DD1/DD2 vtables, RGB565/555), DirectSound on the Sound
@@ -82,12 +82,36 @@ the hardware; acceptance on the PowerBook comes later.
       game.exe asks for (RA2Fonts.dat has Siedler 4's Arial heights); which
       DirectDraw methods/IIDs DSurface uses (DD7 face dropped); whether
       registry writes must persist.
-- [ ] Reconstruct `WinMain` (`0x0068E280`, without the launcher mutex),
-      `Startup`/`Init` up to the first frame; `MixFileClass` (from
-      `tools/ra2_mix.py` and EA's MIXFILE.CPP), `CCFileClass`, `INIClass`,
-      LCW/LZO (oracle-verified).
-- [ ] Exit: the game opens ra2.mix and language.mix, reads rules.ini and
-      shows a test frame on the PowerBook and the host.
+- [x] Start-up reconstructed up to the archives and rules (2026-11-28):
+      `WinMain` 0x0068E280 (without launcher handshake, mutexes, COM
+      registration, network settings), `Main_Game` 0x00481BF0, `Init_Game`
+      0x005116A0, `Init_Bootstrap_Mixfiles`, `Init_Expansion_Mixfiles`,
+      `Init_Secondary_Mixfiles`, `Init_Rules` (RULES/ART/LANGRULE/AI.INI),
+      `CCINIClass::Load` 0x004696B0/0x004697E0. Unported steps are logged
+      stand-ins ("unported: ..." in RA2PPC-Debug.log).
+- [ ] Start-up still open: `Parse_Command_Line` 0x00515110 (switches only
+      logged); the RULE*.INI overrides; `Rules->Process` and the rule
+      readers; StringTable (RA2.CSF) load 0x006F8E30; palettes, fonts,
+      mouse, CD handling (0x0046E4C0/0x0046E4D0, the port always takes CD
+      0 = MAPS01/MOVIES01), Init_Campaigns, SOUND/EVA/THEME.INI,
+      Init_Bulk_Data, intro movies, Select_Game.
+- [x] WWLib: file classes, `MixFileClass`, Straw/Pipe, `INIClass`, LCW,
+      CRC, SHA-1, Blowfish, PKey (`retro68/WWLib/`, `tests/wwlib/run.sh`:
+      against `tools/ra2_mix.py` and the x86 oracle).
+- [ ] WWLib open: LZO; `Get_Fixed`/`Get_Unicode`/`Put_UUBlock`-users and
+      the other INI getters (0x0050D330, 0x0050DA00, 0x0050DD50,
+      0x0050DF70, 0x0050E230, 0x0050EB40, 0x0050ECF0, 0x0050EDF0,
+      0x0050F610); the string-object overloads that go through 0x0076E730
+      (e.g. CCFileClass 0x00468F90, Put_Int 0x0050D760); `INIClass::Save`
+      column padding with comments (unverified, only the comment-free
+      layout is exercised); BufferIOFileClass's buffered path is not
+      differential-tested; `Read_Line`/`Load` of INI in the oracle (needs
+      malloc stubs); real-time file dates on the Mac (GetFileTime reports
+      "now").
+- [x] Exit: the game opens ra2.mix and language.mix, reads rules.ini and
+      shows a test frame: host and RA2 QEMU instance, 2026-11-28
+      (docs/milestones/m1; `tests/autotest/phase1-frame.txt`). The
+      PowerBook run follows when the owner frees the hardware.
 
 ## Final polish (later)
 

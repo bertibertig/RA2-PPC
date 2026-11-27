@@ -15,7 +15,7 @@ game.exe,0x004018c0,,Rawfile.cpp,unknown,near
 game.exe,0x00401910,AudioIDXData::ClearCurrentSample,Rawfile.cpp,named,near
 game.exe,0x00401940,RawFileClass::GetFileName,Rawfile.cpp,named,rtti:ra1
 game.exe,0x00401950,CDFileClass::vf0,Cdfile.cpp,named,rtti:ra1
-game.exe,0x00401980,CCFileClass::OpenEx,Ccfile.cpp,named,rtti:ra1
+game.exe,0x00401980,CCFileClass::OpenEx,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
 game.exe,0x004019a0,CCFileClass::vf0,Ccfile.cpp,named,rtti:ra1
 game.exe,0x004019e0,,Ccfile.cpp,unknown,near
 game.exe,0x00401b00,,Ccfile.cpp,unknown,near
@@ -1418,22 +1418,22 @@ game.exe,0x0042ec20,__declspec::EditBeaconMessage,Display.CPP,named,near
 game.exe,0x0042eed0,,Bfiofile.cpp,unknown,near
 game.exe,0x0042efd0,,Bfiofile.cpp,unknown,near
 game.exe,0x0042f0a0,,Bfiofile.cpp,unknown,near
-game.exe,0x0042f200,,Bfiofile.cpp,unknown,near
-game.exe,0x0042f2f0,BufferIOFileClass::BufferIOFileClass,Bfiofile.cpp,named,near
-game.exe,0x0042f350,BufferIOFileClass::~BufferIOFileClass,Bfiofile.cpp,named,near
-game.exe,0x0042f390,,Bfiofile.cpp,unknown,near
-game.exe,0x0042f560,,Bfiofile.cpp,unknown,near
-game.exe,0x0042f5a0,,Bfiofile.cpp,unknown,near
-game.exe,0x0042f650,BufferIOFileClass::SetFileName,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042f6e0,BufferIOFileClass::Exists,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042f700,BufferIOFileClass::HasHandle,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042f720,BufferIOFileClass::OpenEx,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042f740,BufferIOFileClass::Open,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042f830,BufferIOFileClass::WriteBytes,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042fa80,BufferIOFileClass::ReadBytes,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042fc90,BufferIOFileClass::Seek,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042fd80,BufferIOFileClass::GetFileSize,Bfiofile.cpp,named,rtti:ra1
-game.exe,0x0042fda0,BufferIOFileClass::Close,Bfiofile.cpp,named,rtti:ra1
+game.exe,0x0042f200,BufferIOFileClass::BufferIOFileClass,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f2f0,BufferIOFileClass::BufferIOFileClass,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f350,BufferIOFileClass::~BufferIOFileClass,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f390,BufferIOFileClass::Cache,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f560,BufferIOFileClass::Free,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f5a0,BufferIOFileClass::Commit,Bfiofile.cpp,reconstructed,near; WWLib/Bfiofile.cpp
+game.exe,0x0042f650,BufferIOFileClass::SetFileName,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042f6e0,BufferIOFileClass::Exists,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042f700,BufferIOFileClass::HasHandle,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042f720,BufferIOFileClass::OpenEx,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042f740,BufferIOFileClass::Open,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042f830,BufferIOFileClass::WriteBytes,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042fa80,BufferIOFileClass::ReadBytes,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042fc90,BufferIOFileClass::Seek,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042fd80,BufferIOFileClass::GetFileSize,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
+game.exe,0x0042fda0,BufferIOFileClass::Close,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
 game.exe,0x0042fdf0,BufferIOFileClass::vf0,Bfiofile.cpp,named,rtti:ra1
 game.exe,0x0042fe50,,Bfiofile.cpp,unknown,near
 game.exe,0x0042fe70,,Bfiofile.cpp,unknown,near
@@ -1544,8 +1544,8 @@ game.exe,0x00435660,,Techno.CPP,unknown,near
 game.exe,0x00435690,BlowPipe::vf1,Techno.CPP,named,near
 game.exe,0x004356d0,BlowPipe::vf4,Techno.CPP,named,near
 game.exe,0x00435800,,Techno.CPP,unknown,near
-game.exe,0x00435840,BlowStraw::vf2,Techno.CPP,named,near
-game.exe,0x00435930,,Techno.CPP,unknown,near
+game.exe,0x00435840,BlowStraw::vf2,Techno.CPP,reconstructed,near; WWLib/Blwstraw.cpp
+game.exe,0x00435930,BlowStraw::Key,Techno.CPP,reconstructed,near; WWLib/Blwstraw.cpp
 game.exe,0x00435970,,Techno.CPP,unknown,near
 game.exe,0x004359a0,,Techno.CPP,unknown,near
 game.exe,0x004359c0,,Techno.CPP,unknown,near
@@ -1640,10 +1640,10 @@ game.exe,0x004381e0,PAVNeuronClass::__VectorClass::vf3,Brain.cpp,named,near
 game.exe,0x00438210,PAVNeuronClass::__VectorClass::vf4,Brain.cpp,named,near
 game.exe,0x00438250,PAVNeuronClass::__VectorClass::vf5,Brain.cpp,named,near
 game.exe,0x00438270,PAVNeuronClass::__VectorClass::vf0,Brain.cpp,named,near
-game.exe,0x004382c0,,Brain.cpp,unknown,near
-game.exe,0x00438380,,Brain.cpp,unknown,near
+game.exe,0x004382c0,Buffer::Init,Brain.cpp,reconstructed,near; WWLib/Buff.cpp
+game.exe,0x00438380,Buffer::Buffer,Brain.cpp,reconstructed,near; WWLib/Buff.cpp
 game.exe,0x004383d0,,Brain.cpp,unknown,near
-game.exe,0x00438410,,Brain.cpp,unknown,near
+game.exe,0x00438410,Buffer::~Buffer,Brain.cpp,reconstructed,near; WWLib/Buff.cpp
 game.exe,0x00438440,,Brain.cpp,unknown,near
 game.exe,0x00438500,,Brain.cpp,unknown,near
 game.exe,0x00438530,,Brain.cpp,unknown,near
@@ -2239,20 +2239,20 @@ game.exe,0x00468e80,CarryoverClass::vf0,Carryover.cpp,named,rtti:guess
 game.exe,0x00468ec0,,Techno.CPP,unknown,near
 game.exe,0x00468ee0,,Techno.CPP,unknown,calls
 game.exe,0x00468f30,,Techno.CPP,unknown,near
-game.exe,0x00468f50,CCFileClass::CCFileClass,Techno.CPP,named,near
+game.exe,0x00468f50,CCFileClass::CCFileClass,Techno.CPP,reconstructed,near; WWLib/Ccfile.cpp
 game.exe,0x00468f90,,Ccfile.cpp,unknown,near
-game.exe,0x00468fd0,,Ccfile.cpp,unknown,near
-game.exe,0x00469000,CCFileClass::CDCheck,Ccfile.cpp,named,rtti:ra1
-game.exe,0x00469030,CCFileClass::WriteBytes,Ccfile.cpp,named,rtti:ra1
-game.exe,0x00469060,CCFileClass::ReadBytes,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004690f0,CCFileClass::Seek,Ccfile.cpp,named,rtti:ra1 yrpp
-game.exe,0x00469150,CCFileClass::GetFileSize,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004691a0,CCFileClass::vf5,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004691e0,CCFileClass::HasHandle,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004691f0,CCFileClass::Close,Ccfile.cpp,named,rtti:ra1
-game.exe,0x00469220,CCFileClass::Open,Ccfile.cpp,named,rtti:ra1
-game.exe,0x00469350,CCFileClass::GetFileTime,Ccfile.cpp,named,rtti:ra1
-game.exe,0x00469400,CCFileClass::SetFileTime,Ccfile.cpp,named,rtti:ra1
+game.exe,0x00468fd0,CCFileClass::CCFileClass,Ccfile.cpp,reconstructed,near; WWLib/Ccfile.cpp
+game.exe,0x00469000,CCFileClass::CDCheck,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x00469030,CCFileClass::WriteBytes,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x00469060,CCFileClass::ReadBytes,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x004690f0,CCFileClass::Seek,Ccfile.cpp,reconstructed,rtti:ra1 yrpp; WWLib/Ccfile.cpp
+game.exe,0x00469150,CCFileClass::GetFileSize,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x004691a0,CCFileClass::vf5,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x004691e0,CCFileClass::HasHandle,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x004691f0,CCFileClass::Close,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x00469220,CCFileClass::Open,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x00469350,CCFileClass::GetFileTime,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
+game.exe,0x00469400,CCFileClass::SetFileTime,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
 game.exe,0x004694c0,,Ccfile.cpp,unknown,near
 game.exe,0x004694f0,,Ccfile.cpp,unknown,near
 game.exe,0x00469510,,Ccfile.cpp,unknown,near
@@ -2267,8 +2267,8 @@ game.exe,0x00469630,,Ccfile.cpp,unknown,near
 game.exe,0x00469660,,Ccfile.cpp,unknown,near
 game.exe,0x00469670,,Ccfile.cpp,unknown,near
 game.exe,0x00469690,,Ccfile.cpp,unknown,near
-game.exe,0x004696b0,CCINIClass::ReadCCFile,Ccfile.cpp,named,near
-game.exe,0x004697e0,,Ccfile.cpp,unknown,near
+game.exe,0x004696b0,CCINIClass::Load,Ccfile.cpp,reconstructed,near
+game.exe,0x004697e0,CCINIClass::Load(Straw),Ccfile.cpp,reconstructed,near
 game.exe,0x004698f0,CCINIClass::WriteCCFile,Ccfile.cpp,named,near
 game.exe,0x00469ae0,,Techno.CPP,unknown,near
 game.exe,0x00469cd0,,Techno.CPP,unknown,near
@@ -2423,21 +2423,21 @@ game.exe,0x0046f8c0,,Cdfile.cpp,unknown,near
 game.exe,0x0046fa35,,Cdfile.cpp,unknown,near
 game.exe,0x0046fa50,,Cdfile.cpp,unknown,near
 game.exe,0x0046fc80,,Cdfile.cpp,unknown,near
-game.exe,0x0046fd30,,Cdfile.cpp,unknown,near
+game.exe,0x0046fd30,CDFileClass::CDFileClass,Cdfile.cpp,reconstructed,near; WWLib/Cdfile.cpp
 game.exe,0x0046fd60,,Cdfile.cpp,unknown,near
-game.exe,0x0046fd90,CDFileClass::CDFileClass,Cdfile.cpp,named,near
-game.exe,0x0046fe10,CDFileClass::Open,Cdfile.cpp,named,rtti:ra1
-game.exe,0x0046fe20,,Cdfile.cpp,unknown,order
-game.exe,0x0046fe70,,Cdfile.cpp,unknown,order
-game.exe,0x00470090,,Cdfile.cpp,unknown,order
-game.exe,0x004700e0,,Cdfile.cpp,unknown,order
-game.exe,0x00470100,,Cdfile.cpp,unknown,order
-game.exe,0x00470150,CDFileClass::vf2,Cdfile.cpp,named,rtti:ra1
+game.exe,0x0046fd90,CDFileClass::CDFileClass,Cdfile.cpp,reconstructed,near; WWLib/Cdfile.cpp
+game.exe,0x0046fe10,CDFileClass::Open,Cdfile.cpp,reconstructed,rtti:ra1; WWLib/Cdfile.cpp
+game.exe,0x0046fe20,CDFileClass::Refresh_Search_Drives,Cdfile.cpp,reconstructed,order; WWLib/Cdfile.cpp
+game.exe,0x0046fe70,CDFileClass::Set_Search_Drives,Cdfile.cpp,reconstructed,order; WWLib/Cdfile.cpp
+game.exe,0x00470090,CDFileClass::Add_Search_Drive,Cdfile.cpp,reconstructed,order; WWLib/Cdfile.cpp
+game.exe,0x004700e0,CDFileClass::Set_CD_Drive,Cdfile.cpp,reconstructed,order; WWLib/Cdfile.cpp
+game.exe,0x00470100,CDFileClass::Clear_Search_Drives,Cdfile.cpp,reconstructed,order; WWLib/Cdfile.cpp
+game.exe,0x00470150,CDFileClass::vf2,Cdfile.cpp,reconstructed,rtti:ra1; WWLib/Cdfile.cpp
 game.exe,0x004701ed,,Cdfile.cpp,unknown,order
-game.exe,0x00470250,CDFileClass::OpenEx,Cdfile.cpp,named,rtti:ra1
-game.exe,0x004702b0,,Cdfile.cpp,unknown,near
-game.exe,0x00470400,,Cdfile.cpp,unknown,near
-game.exe,0x00470470,,Cdfile.cpp,unknown,near
+game.exe,0x00470250,CDFileClass::OpenEx,Cdfile.cpp,reconstructed,rtti:ra1; WWLib/Cdfile.cpp
+game.exe,0x004702b0,CDFileClass::Find_First,Cdfile.cpp,reconstructed,near; WWLib/Cdfile.cpp
+game.exe,0x00470400,CDFileClass::Find_Next,Cdfile.cpp,reconstructed,near; WWLib/Cdfile.cpp
+game.exe,0x00470470,CDFileClass::Find_Close,Cdfile.cpp,reconstructed,near; WWLib/Cdfile.cpp
 game.exe,0x00470490,,Cdfile.cpp,unknown,near
 game.exe,0x004704c0,,Cdfile.cpp,unknown,near
 game.exe,0x004704e0,,Cdfile.cpp,unknown,near
@@ -2726,7 +2726,7 @@ game.exe,0x004817e0,,Conquer.CPP,unknown,near
 game.exe,0x00481810,,Conquer.CPP,unknown,near
 game.exe,0x00481820,,Conquer.CPP,unknown,near
 game.exe,0x00481850,,Conquer.CPP,unknown,path
-game.exe,0x00481bf0,,Conquer.CPP,unknown,path
+game.exe,0x00481bf0,Main_Game,Conquer.CPP,partial,path
 game.exe,0x00481f00,,Conquer.CPP,unknown,near
 game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,named,near
 game.exe,0x00482100,,Conquer.CPP,unknown,near
@@ -3257,9 +3257,9 @@ game.exe,0x00493f30,,CStream.cpp,unknown,near
 game.exe,0x00493f50,,CStream.cpp,unknown,near
 game.exe,0x00493f70,,CStream.cpp,unknown,near
 game.exe,0x00493f90,,CStream.cpp,unknown,near
-game.exe,0x00493fc0,,CStream.cpp,unknown,near
+game.exe,0x00493fc0,CRCEngine::operator,CStream.cpp,reconstructed,near; WWLib/Crc.cpp
 game.exe,0x0049418c,,CStream.cpp,unknown,near
-game.exe,0x00494190,CRC32_Update,CStream.cpp,named,near
+game.exe,0x00494190,CRC32_Update,CStream.cpp,reconstructed,near; WWLib/Crc.cpp
 game.exe,0x00494320,,CStream.cpp,unknown,near
 game.exe,0x00494340,,CStream.cpp,unknown,near
 game.exe,0x00494370,,CStream.cpp,unknown,near
@@ -3277,7 +3277,7 @@ game.exe,0x004944f0,,CStream.cpp,unknown,near
 game.exe,0x00494510,TabDataClass::TabDataClass,CStream.cpp,named,near
 game.exe,0x00494530,,CStream.cpp,unknown,near
 game.exe,0x00494650,,CStream.cpp,unknown,near
-game.exe,0x00494760,CacheStraw::vf2,CStream.cpp,named,near
+game.exe,0x00494760,CacheStraw::vf2,CStream.cpp,reconstructed,near; WWLib/Cstraw.cpp
 game.exe,0x00494800,,CStream.cpp,unknown,near
 game.exe,0x0049485a,,CStream.cpp,unknown,near
 game.exe,0x00494860,,CStream.cpp,unknown,near
@@ -5931,25 +5931,25 @@ game.exe,0x0050b610,,Idata.cpp,unknown,near
 game.exe,0x0050b7d0,,Idata.cpp,unknown,near
 game.exe,0x0050b860,,Idata.cpp,unknown,near
 game.exe,0x0050b8b0,,Idata.cpp,unknown,near
-game.exe,0x0050b8d0,INISection::~INIClass,Idata.cpp,named,near yrpp
-game.exe,0x0050b9a0,INISection::Clear,Idata.cpp,named,near
-game.exe,0x0050bbe0,,Idata.cpp,unknown,near
-game.exe,0x0050bc30,,Idata.cpp,unknown,near
-game.exe,0x0050c5e0,,Techno.CPP,unknown,near
-game.exe,0x0050c620,,Techno.CPP,unknown,near
-game.exe,0x0050c9b0,INISection::GetSection,Techno.CPP,named,near
-game.exe,0x0050cb00,INISection::GetKeyCount,Techno.CPP,named,near
+game.exe,0x0050b8d0,INISection::~INIClass,Idata.cpp,reconstructed,near yrpp; WWLib/Ini.cpp
+game.exe,0x0050b9a0,INISection::Clear,Idata.cpp,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050bbe0,INIClass::Load,Idata.cpp,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050bc30,INIClass::Load,Idata.cpp,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050c5e0,INIClass::Save,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050c620,INIClass::Save,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050c9b0,INISection::GetSection,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050cb00,INISection::GetKeyCount,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050cbd0,,Techno.CPP,unknown,near
-game.exe,0x0050cca0,,Techno.CPP,unknown,near
-game.exe,0x0050ce00,INISection::GetKeyName,Techno.CPP,named,near
+game.exe,0x0050cca0,INIClass::Is_Present,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050ce00,INISection::GetKeyName,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050ced0,,Techno.CPP,unknown,near
-game.exe,0x0050cfc0,INISection::WriteUUBlock,Techno.CPP,named,near
-game.exe,0x0050d0f0,INISection::ReadUUBlock,Techno.CPP,named,near
+game.exe,0x0050cfc0,INISection::WriteUUBlock,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050d0f0,INISection::ReadUUBlock,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050d330,,Techno.CPP,unknown,near
 game.exe,0x0050d5b9,,Techno.CPP,unknown,near
-game.exe,0x0050d6e0,INISection::WriteInteger,Techno.CPP,named,near
+game.exe,0x0050d6e0,INISection::WriteInteger,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050d760,,Techno.CPP,unknown,near
-game.exe,0x0050d7f0,INISection::ReadInteger,Techno.CPP,named,near
+game.exe,0x0050d7f0,INISection::ReadInteger,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050d9d0,,Techno.CPP,unknown,near
 game.exe,0x0050da00,,Techno.CPP,unknown,calls
 game.exe,0x0050dca0,,Techno.CPP,unknown,near
@@ -5959,20 +5959,20 @@ game.exe,0x0050df70,,Techno.CPP,unknown,near
 game.exe,0x0050e180,,Techno.CPP,unknown,near
 game.exe,0x0050e1fb,,Techno.CPP,unknown,near
 game.exe,0x0050e230,,Techno.CPP,unknown,near
-game.exe,0x0050e3a0,,Techno.CPP,unknown,near
-game.exe,0x0050e540,,Ini.CPP,unknown,near
-game.exe,0x0050e5f0,INISection::WriteString,Ini.CPP,named,near yrpp
+game.exe,0x0050e3a0,INIClass::Get_Double,Techno.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050e540,INIClass::Put_Double,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x0050e5f0,INISection::WriteString,Ini.CPP,reconstructed,near yrpp; WWLib/Ini.cpp
 game.exe,0x0050e970,,Ini.CPP,unknown,near
-game.exe,0x0050e9a0,INISection::ReadString,Ini.CPP,named,near
+game.exe,0x0050e9a0,INISection::ReadString,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050eb40,,Ini.CPP,unknown,near
 game.exe,0x0050ecf0,INISection::WriteUnicodeString,Ini.CPP,named,near yrpp
 game.exe,0x0050edc0,,Ini.CPP,unknown,near
 game.exe,0x0050edf0,INISection::ReadUnicodeString,Ini.CPP,named,near
 game.exe,0x0050f010,,Ini.CPP,unknown,path
 game.exe,0x0050f323,,Ini.CPP,unknown,path
-game.exe,0x0050f380,INISection::WriteBool,Ini.CPP,named,near
+game.exe,0x0050f380,INISection::WriteBool,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050f3c0,,Ini.CPP,unknown,near
-game.exe,0x0050f410,INISection::ReadBool,Ini.CPP,named,near
+game.exe,0x0050f410,INISection::ReadBool,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050f610,,Ini.CPP,unknown,near
 game.exe,0x0050f670,,Ini.CPP,unknown,near
 game.exe,0x0050f800,,Ini.CPP,unknown,near
@@ -5980,40 +5980,40 @@ game.exe,0x0050fa40,,Ini.CPP,unknown,near
 game.exe,0x0050fcf0,,Ini.CPP,unknown,near
 game.exe,0x0050ff63,,Ini.CPP,unknown,near
 game.exe,0x00510071,,Ini.CPP,unknown,near
-game.exe,0x005101d0,,Ini.CPP,unknown,near
-game.exe,0x00510370,,Ini.CPP,unknown,near
+game.exe,0x005101d0,INISection::Find_Entry,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x00510370,INIClass::Get_PKey,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510460,,Ini.CPP,unknown,near
 game.exe,0x00510610,INISection::WriteTime,Init.CPP,named,near
-game.exe,0x005106b0,,Init.CPP,unknown,near
+game.exe,0x005106b0,Line_Cursors,Init.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510760,,Init.CPP,unknown,near
 game.exe,0x005107c0,,Init.CPP,unknown,near
 game.exe,0x00510850,,Init.CPP,unknown,near
-game.exe,0x005109b0,INIClass::INIEntry::vf0,Init.CPP,named,near
-game.exe,0x00510a60,INIClass::INISection::vf0,Init.CPP,named,near
+game.exe,0x005109b0,INIClass::INIEntry::vf0,Init.CPP,reconstructed,near; WWLib/Ini.cpp
+game.exe,0x00510a60,INIClass::INISection::vf0,Init.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510a80,INIClass::PAUINISection::__Node::vf0,Init.CPP,named,near
 game.exe,0x00510ad0,CacheStraw::vf0,Init.CPP,named,near
 game.exe,0x00510b00,Base64Straw::vf0,Init.CPP,named,near
 game.exe,0x00510b20,,Init.CPP,unknown,near
 game.exe,0x00510b40,Base64Pipe::vf0,Init.CPP,named,near
-game.exe,0x00510b60,,Init.CPP,unknown,near
+game.exe,0x00510b60,INIEntry::INIEntry,Init.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510bb0,,Init.CPP,unknown,near
 game.exe,0x00510c20,INIClass::PAUINIEntry::__List::vf0,Init.CPP,named,near
 game.exe,0x00510ce0,,Init.CPP,unknown,near
-game.exe,0x00510d00,,Init.CPP,unknown,near
-game.exe,0x00510dd0,,Init.CPP,unknown,near
-game.exe,0x00510e70,,Init.CPP,unknown,near
-game.exe,0x00510f10,,Init.CPP,unknown,near
+game.exe,0x00510d00,,Init.CPP,reconstructed,near; WWLib/Index.h
+game.exe,0x00510dd0,,Init.CPP,reconstructed,near; WWLib/Index.h
+game.exe,0x00510e70,,Init.CPP,reconstructed,near; WWLib/Index.h
+game.exe,0x00510f10,,Init.CPP,reconstructed,near; WWLib/Index.h
 game.exe,0x00510ff0,,Init.CPP,unknown,near
 game.exe,0x00511088,,Init.CPP,unknown,near
 game.exe,0x00511090,,Init.CPP,unknown,near
 game.exe,0x00511130,,Init.CPP,unknown,near
-game.exe,0x00511150,,Init.CPP,unknown,near
-game.exe,0x005111d0,,Init.CPP,unknown,near
+game.exe,0x00511150,,Init.CPP,reconstructed,near; WWLib/Index.h
+game.exe,0x005111d0,,Init.CPP,reconstructed,near; WWLib/Index.h
 game.exe,0x00511260,,Init.CPP,unknown,near
 game.exe,0x00511280,,Init.CPP,unknown,near
 game.exe,0x005112fb,,Init.CPP,unknown,near
-game.exe,0x00511300,,Init.CPP,unknown,near
-game.exe,0x00511330,,Init.CPP,unknown,near
+game.exe,0x00511300,,Init.CPP,reconstructed,near; WWLib/Index.h
+game.exe,0x00511330,,Init.CPP,reconstructed,near; WWLib/Index.h
 game.exe,0x00511380,,Init.CPP,unknown,near
 game.exe,0x005113b0,,Init.CPP,unknown,near
 game.exe,0x00511400,,Init.CPP,unknown,near
@@ -6030,9 +6030,9 @@ game.exe,0x00511590,,Init.CPP,unknown,near
 game.exe,0x005115c0,,Init.CPP,unknown,near
 game.exe,0x005115d0,,Init.CPP,unknown,near
 game.exe,0x005115f0,,Init.CPP,unknown,near
-game.exe,0x005116a0,,Init.CPP,unknown,path
+game.exe,0x005116a0,Init_Game,Init.CPP,partial,path
 game.exe,0x005127f0,,Init.CPP,unknown,order
-game.exe,0x005129c0,,Init.CPP,unknown,calls
+game.exe,0x005129c0,Init_Rules,Init.CPP,partial,calls
 game.exe,0x00513080,,Init.CPP,unknown,order
 game.exe,0x00513260,,Init.CPP,unknown,order
 game.exe,0x00513290,,Init.CPP,unknown,order
@@ -6040,13 +6040,13 @@ game.exe,0x005133e0,,Init.CPP,unknown,order
 game.exe,0x00513541,,Init.CPP,unknown,order
 game.exe,0x005135f0,,Init.CPP,unknown,path
 game.exe,0x00514ee0,,Init.CPP,unknown,order
-game.exe,0x00515110,,Init.CPP,unknown,path
+game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
 game.exe,0x00515710,Game::InitRandom,Init.CPP,named,calls
 game.exe,0x005159b0,,Init.CPP,unknown,order
 game.exe,0x00515a80,,Init.CPP,unknown,order
-game.exe,0x00515af0,,Init.CPP,unknown,calls
-game.exe,0x00515c90,,Init.CPP,unknown,calls
-game.exe,0x00515e70,,Init.CPP,unknown,calls
+game.exe,0x00515af0,Init_Expansion_Mixfiles,Init.CPP,reconstructed,calls
+game.exe,0x00515c90,Init_Bootstrap_Mixfiles,Init.CPP,reconstructed,calls
+game.exe,0x00515e70,Init_Secondary_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00516560,,Init.CPP,unknown,path
 game.exe,0x00516900,,Init.CPP,unknown,calls
 game.exe,0x00516b11,,Init.CPP,unknown,order
@@ -6997,16 +6997,16 @@ game.exe,0x00534920,,Layer.cpp,unknown,order
 game.exe,0x00534980,,Layer.cpp,unknown,calls
 game.exe,0x00534a10,LayerClass::Save,Layer.cpp,named,near
 game.exe,0x00534a80,LayerClass::Load,Layer.cpp,named,near
-game.exe,0x00534b50,LCW_Uncompress,Layer.cpp,named,near
-game.exe,0x00534d40,LCW_Comp,Layer.cpp,named,near
+game.exe,0x00534b50,LCW_Uncompress,Layer.cpp,reconstructed,near; WWLib/Lcw.h
+game.exe,0x00534d40,LCW_Comp,Layer.cpp,reconstructed,near; WWLib/Lcw.h
 game.exe,0x00534ee0,,Layer.cpp,unknown,near
 game.exe,0x00534f50,,Layer.cpp,unknown,near
 game.exe,0x00534f90,LCWPipe::vf4,Layer.cpp,named,near
 game.exe,0x005351c0,LCWPipe::vf1,Layer.cpp,named,near
 game.exe,0x00535280,LCWPipe::vf0,Layer.cpp,named,near
-game.exe,0x005352d0,,LdPrgMgr.cpp,unknown,near
-game.exe,0x00535340,,LdPrgMgr.cpp,unknown,near
-game.exe,0x00535380,LCWStraw::vf2,LdPrgMgr.cpp,named,near
+game.exe,0x005352d0,LCWStraw::LCWStraw,LdPrgMgr.cpp,reconstructed,near; WWLib/Lcwstraw.cpp
+game.exe,0x00535340,LCWStraw::~LCWStraw,LdPrgMgr.cpp,reconstructed,near; WWLib/Lcwstraw.cpp
+game.exe,0x00535380,LCWStraw::vf2,LdPrgMgr.cpp,reconstructed,near; WWLib/Lcwstraw.cpp
 game.exe,0x005354e0,LCWStraw::vf0,LdPrgMgr.cpp,named,near
 game.exe,0x00535541,,LdPrgMgr.cpp,unknown,near
 game.exe,0x00535547,,LdPrgMgr.cpp,unknown,near
@@ -8191,21 +8191,21 @@ game.exe,0x005950e0,MissionClass::vf79,Mission.cpp,named,rtti:ra1
 game.exe,0x00595120,ObjectClass::vf43,Object.cpp,named,rtti:ra1
 game.exe,0x00595130,MissionClass::vf8,Mission.cpp,named,rtti:ra1
 game.exe,0x00595170,,Mission.cpp,unknown,near
-game.exe,0x00595190,,Mission.cpp,unknown,near
+game.exe,0x00595190,,Mission.cpp,reconstructed,near; WWLib/Mixfile.cpp
 game.exe,0x005951e0,,Mission.cpp,unknown,near
 game.exe,0x00595241,,Mission.cpp,unknown,near
-game.exe,0x005952f0,,Mission.cpp,unknown,near
-game.exe,0x00595620,,Mission.cpp,unknown,near
-game.exe,0x005956c0,,Mission.cpp,unknown,near
-game.exe,0x00595770,,MixFile.cpp,unknown,near
-game.exe,0x00595810,,MixFile.cpp,unknown,near
-game.exe,0x00595a70,,MixFile.cpp,unknown,near
-game.exe,0x00595aa0,,MixFile.cpp,unknown,near
+game.exe,0x005952f0,MixFileClass::MixFileClass,Mission.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x00595620,MixFileClass::~MixFileClass,Mission.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x005956c0,MixFileClass::Retrieve,Mission.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x00595770,MixFileClass::Cache,MixFile.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x00595810,MixFileClass::Cache,MixFile.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x00595a70,MixFileClass::Free,MixFile.cpp,reconstructed,near; WWLib/Mixfile.cpp
+game.exe,0x00595aa0,MixFileClass::Offset,MixFile.cpp,reconstructed,near; WWLib/Mixfile.cpp
 game.exe,0x00595bc0,,MixFile.cpp,unknown,near
 game.exe,0x00595bf0,BlowStraw::vf0,MixFile.cpp,named,near
 game.exe,0x00595c40,,MixFile.cpp,unknown,near
 game.exe,0x00595c60,MixFileClass::vf0,MixFile.cpp,named,rtti:guess
-game.exe,0x00595d10,,MixFile.cpp,unknown,near
+game.exe,0x00595d10,SHAEngine::Init,MixFile.cpp,reconstructed,near; WWLib/Sha.cpp
 game.exe,0x00595d40,SHAStraw::vf0,MixFile.cpp,named,near
 game.exe,0x00595d60,PAVMixFileClass::__List::vf0,MixFile.cpp,named,near
 game.exe,0x00595e20,,MixFile.cpp,unknown,near
@@ -10275,10 +10275,10 @@ game.exe,0x0060e540,,PhoneEd.cpp,unknown,order
 game.exe,0x0060e7a0,,PhoneEd.cpp,unknown,path
 game.exe,0x0060e900,,PhoneEd.cpp,unknown,near
 game.exe,0x0060e9f0,,PhoneEd.cpp,unknown,near
-game.exe,0x0060ea60,,PhoneEd.cpp,unknown,near
-game.exe,0x0060eaa0,Pipe::vf3,PixelFX.cpp,named,near
-game.exe,0x0060eaf0,Pipe::vf4,PixelFX.cpp,named,near
-game.exe,0x0060eb10,Pipe::vf1,PixelFX.cpp,named,near
+game.exe,0x0060ea60,Pipe::~Pipe,PhoneEd.cpp,reconstructed,near; WWLib/Pipe.cpp
+game.exe,0x0060eaa0,Pipe::vf3,PixelFX.cpp,reconstructed,near; WWLib/Pipe.cpp
+game.exe,0x0060eaf0,Pipe::vf4,PixelFX.cpp,reconstructed,near; WWLib/Pipe.cpp
+game.exe,0x0060eb10,Pipe::vf1,PixelFX.cpp,reconstructed,near; WWLib/Pipe.cpp
 game.exe,0x0060eb20,,PixelFX.cpp,unknown,near
 game.exe,0x0060ebf0,,PixelFX.cpp,unknown,near
 game.exe,0x0060ec10,,PixelFX.cpp,unknown,near
@@ -10288,11 +10288,11 @@ game.exe,0x0060ed20,PixelFXClass::vf0,PixelFX.cpp,named,rtti:guess
 game.exe,0x0060ed40,,PixelFX.cpp,unknown,near
 game.exe,0x0060eda0,,PixelFX.cpp,unknown,near
 game.exe,0x0060edc0,,PixelFX.cpp,unknown,near
-game.exe,0x0060ede0,,PixelFX.cpp,unknown,near
-game.exe,0x0060ee10,,PixelFX.cpp,unknown,near
+game.exe,0x0060ede0,PKey::Decode_Modulus,PixelFX.cpp,reconstructed,near; WWLib/Pk.cpp
+game.exe,0x0060ee10,PKey::Decode_Exponent,PixelFX.cpp,reconstructed,near; WWLib/Pk.cpp
 game.exe,0x0060ef7f,,PixelFX.cpp,unknown,near
-game.exe,0x0060f520,,PixelFX.cpp,unknown,near
-game.exe,0x0060f650,,PixelFX.cpp,unknown,near
+game.exe,0x0060f520,PKey::Encrypt,PixelFX.cpp,reconstructed,near; WWLib/Pk.cpp
+game.exe,0x0060f650,PKey::Decrypt,PixelFX.cpp,reconstructed,near; WWLib/Pk.cpp
 game.exe,0x0060f7a0,,PixelFX.cpp,unknown,near
 game.exe,0x0060f800,,PixelFX.cpp,unknown,near
 game.exe,0x0060f850,,PixelFX.cpp,unknown,near
@@ -10311,10 +10311,10 @@ game.exe,0x0060fd27,,PlanMgr.cpp,unknown,near
 game.exe,0x0060fd70,BlowPipe::vf0,PlanMgr.cpp,named,near
 game.exe,0x0060fdc0,PKPipe::vf5,PlanMgr.cpp,named,near
 game.exe,0x0060fdd0,PKPipe::vf0,PlanMgr.cpp,named,near
-game.exe,0x0060fe30,,PlanMgr.cpp,unknown,near
-game.exe,0x0060fea0,PKStraw::vf1,PlanMgr.cpp,named,near
-game.exe,0x0060fef0,,PlanMgr.cpp,unknown,near
-game.exe,0x0060ff10,PKStraw::vf2,PlanMgr.cpp,named,near
+game.exe,0x0060fe30,PKStraw::PKStraw,PlanMgr.cpp,reconstructed,near; WWLib/Pkstraw.cpp
+game.exe,0x0060fea0,PKStraw::vf1,PlanMgr.cpp,reconstructed,near; WWLib/Pkstraw.cpp
+game.exe,0x0060fef0,PKStraw::Key,PlanMgr.cpp,reconstructed,near; WWLib/Pkstraw.cpp
+game.exe,0x0060ff10,PKStraw::vf2,PlanMgr.cpp,reconstructed,near; WWLib/Pkstraw.cpp
 game.exe,0x00610140,PKStraw::vf3,PlanMgr.cpp,named,near
 game.exe,0x00610150,PKStraw::vf0,PlanMgr.cpp,named,near
 game.exe,0x006101b0,,PlanMgr.cpp,unknown,near
@@ -11021,60 +11021,60 @@ game.exe,0x00638190,PAVRadSiteClass::__DynamicVectorClass::vf2,RadSite.cpp,named
 game.exe,0x00638240,PAVRadSiteClass::__DynamicVectorClass::vf4,Ramfile.cpp,named,near
 game.exe,0x00638270,PAVRadSiteClass::__VectorClass::vf0,Ramfile.cpp,named,near
 game.exe,0x006382c0,PAVRadSiteClass::__DynamicVectorClass::vf0,Ramfile.cpp,named,near
-game.exe,0x00638310,,Ramfile.cpp,unknown,near
-game.exe,0x00638360,,Ramfile.cpp,unknown,near
-game.exe,0x006383a0,RAMFileClass::vf3,Ramfile.cpp,named,rtti:ra1
-game.exe,0x006383c0,RAMFileClass::vf4,Ramfile.cpp,named,rtti:ra1
-game.exe,0x006383e0,RAMFileClass::vf5,Ramfile.cpp,named,rtti:ra1
-game.exe,0x006383f0,RAMFileClass::vf6,Ramfile.cpp,named,rtti:ra1
-game.exe,0x00638400,RAMFileClass::vf8,Ramfile.cpp,named,rtti:ra1
-game.exe,0x00638410,RAMFileClass::vf7,Ramfile.cpp,named,rtti:ra1
+game.exe,0x00638310,RAMFileClass::RAMFileClass,Ramfile.cpp,reconstructed,near; WWLib/Ramfile.cpp
+game.exe,0x00638360,RAMFileClass::~RAMFileClass,Ramfile.cpp,reconstructed,near; WWLib/Ramfile.cpp
+game.exe,0x006383a0,RAMFileClass::vf3,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x006383c0,RAMFileClass::vf4,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x006383e0,RAMFileClass::vf5,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x006383f0,RAMFileClass::vf6,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x00638400,RAMFileClass::vf8,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x00638410,RAMFileClass::vf7,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
 game.exe,0x0063845c,,Ramfile.cpp,unknown,order
-game.exe,0x00638460,RAMFileClass::vf9,Ramfile.cpp,named,rtti:ra1
-game.exe,0x006384e0,RAMFileClass::vfa,Ramfile.cpp,named,rtti:ra1
+game.exe,0x00638460,RAMFileClass::vf9,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x006384e0,RAMFileClass::vfa,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
 game.exe,0x00638560,RAMFileClass::vfb,Ramfile.cpp,named,rtti:ra1
-game.exe,0x00638570,RAMFileClass::vfc,Ramfile.cpp,named,rtti:ra1
-game.exe,0x00638600,RAMFileClass::vfd,Ramfile.cpp,named,rtti:ra1
+game.exe,0x00638570,RAMFileClass::vfc,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
+game.exe,0x00638600,RAMFileClass::vfd,Ramfile.cpp,reconstructed,rtti:ra1; WWLib/Ramfile.cpp
 game.exe,0x00638610,RAMFileClass::vf1,Ramfile.cpp,named,rtti:ra1
 game.exe,0x00638620,RAMFileClass::vf2,Ramfile.cpp,named,rtti:ra1
 game.exe,0x00638630,RAMFileClass::vfe,Ramfile.cpp,named,rtti:ra1
 game.exe,0x00638640,RAMFileClass::vff,Ramfile.cpp,named,rtti:ra1
 game.exe,0x00638650,RAMFileClass::vf10,Ramfile.cpp,named,rtti:ra1
 game.exe,0x00638660,RAMFileClass::vf0,Ramfile.cpp,named,rtti:ra1
-game.exe,0x006386b0,FileClass::GetFileTime,File.cpp,named,rtti:guess
-game.exe,0x006386c0,FileClass::SetFileTime,File.cpp,named,rtti:guess
+game.exe,0x006386b0,FileClass::GetFileTime,File.cpp,reconstructed,rtti:guess; WWLib/Wwfile.h
+game.exe,0x006386c0,FileClass::SetFileTime,File.cpp,reconstructed,rtti:guess; WWLib/Wwfile.h
 game.exe,0x006386d0,FileClass::vf0,File.cpp,named,rtti:guess
 game.exe,0x00638790,Randomizer::Randomizer,File.cpp,named,near
 game.exe,0x00638840,Randomizer::Random,File.cpp,named,near
 game.exe,0x006388a0,Randomizer::RandomRanged,File.cpp,named,near
 game.exe,0x00638950,,Rawfile.cpp,unknown,near
 game.exe,0x00638970,,Rawfile.cpp,unknown,near
-game.exe,0x00638ac0,,Rawfile.cpp,unknown,near
-game.exe,0x00638b30,RawFileClass::CDCheck,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638b40,RawFileClass::RawFileClass,Rawfile.cpp,named,order
-game.exe,0x00638b70,RawFileClass::SetFileName,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638be0,RawFileClass::OpenEx,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638c00,RawFileClass::Open,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638ca0,RawFileClass::Exists,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638d50,RawFileClass::Close,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638d90,RawFileClass::ReadBytes,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638e80,RawFileClass::WriteBytes,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00638fb0,RawFileClass::Seek,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00639180,RawFileClass::GetFileSize,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00639200,RawFileClass::CreateFile,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00639240,RawFileClass::DeleteFile,Rawfile.cpp,named,rtti:ra1
-game.exe,0x006392a0,RawFileClass::GetFileTime,Rawfile.cpp,named,rtti:ra1
-game.exe,0x006392f0,RawFileClass::SetFileTime,Rawfile.cpp,named,rtti:ra1
-game.exe,0x00639360,RawFileClass::Bias,Rawfile.cpp,named,order
-game.exe,0x006393d0,,Rawfile.cpp,unknown,order
+game.exe,0x00638ac0,RawFileClass::~RawFileClass,Rawfile.cpp,reconstructed,near; WWLib/Rawfile.cpp
+game.exe,0x00638b30,RawFileClass::CDCheck,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638b40,RawFileClass::RawFileClass,Rawfile.cpp,reconstructed,order; WWLib/Rawfile.cpp
+game.exe,0x00638b70,RawFileClass::SetFileName,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638be0,RawFileClass::OpenEx,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638c00,RawFileClass::Open,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638ca0,RawFileClass::Exists,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638d50,RawFileClass::Close,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638d90,RawFileClass::ReadBytes,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638e80,RawFileClass::WriteBytes,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00638fb0,RawFileClass::Seek,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00639180,RawFileClass::GetFileSize,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00639200,RawFileClass::CreateFile,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00639240,RawFileClass::DeleteFile,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x006392a0,RawFileClass::GetFileTime,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x006392f0,RawFileClass::SetFileTime,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
+game.exe,0x00639360,RawFileClass::Bias,Rawfile.cpp,reconstructed,order; WWLib/Rawfile.cpp
+game.exe,0x006393d0,RawFileClass::Raw_Seek,Rawfile.cpp,reconstructed,order; WWLib/Rawfile.cpp
 game.exe,0x00639450,RawFileClass::vf0,Rawfile.cpp,named,rtti:ra1
-game.exe,0x006394d0,RawFileClass::HasHandle,Rawfile.cpp,named,rtti:ra1
+game.exe,0x006394d0,RawFileClass::HasHandle,Rawfile.cpp,reconstructed,rtti:ra1; WWLib/Rawfile.cpp
 game.exe,0x006394e0,,Rawfile.cpp,unknown,near
 game.exe,0x00639510,,Rawfile.cpp,unknown,near
 game.exe,0x00639530,,Rawfile.cpp,unknown,near
 game.exe,0x00639580,rc_ptr_base::vf0,Rawfile.cpp,named,near
 game.exe,0x0063965c,,Rawfile.cpp,unknown,near
-game.exe,0x00639670,,Rawfile.cpp,unknown,near
+game.exe,0x00639670,Read_Line,Rawfile.cpp,reconstructed,near; WWLib/Readline.cpp
 game.exe,0x00639710,,Rawfile.cpp,unknown,near
 game.exe,0x00639720,ReferenceCounted::vf2,Rawfile.cpp,named,near
 game.exe,0x00639740,ReferenceCounted::vf1,Rawfile.cpp,named,near
@@ -11902,8 +11902,8 @@ game.exe,0x00674aa0,,Session.CPP,unknown,calls
 game.exe,0x00674af0,,Session.CPP,unknown,near
 game.exe,0x00674ba0,,Session.CPP,unknown,near
 game.exe,0x00674bf0,,Session.CPP,unknown,near
-game.exe,0x00674c90,,Session.CPP,unknown,near
-game.exe,0x00674d10,,Session.CPP,unknown,near
+game.exe,0x00674c90,SHAEngine::Process_Block,Session.CPP,reconstructed,near; WWLib/Sha.cpp
+game.exe,0x00674d10,SHAEngine::Result,Session.CPP,reconstructed,near; WWLib/Sha.cpp
 game.exe,0x00674e60,,Shapebtn.cpp,unknown,near
 game.exe,0x00675000,,Shapebtn.cpp,unknown,near
 game.exe,0x00675020,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,named,near
@@ -11916,10 +11916,10 @@ game.exe,0x006751e0,ShapeButtonClass::vf1b,Shapebtn.cpp,named,rtti:ra1
 game.exe,0x006752d0,ShapeButtonClass::StartFlashing,Shapebtn.cpp,named,near
 game.exe,0x00675300,ShapeButtonClass::StopFlashing,Shapebtn.cpp,named,near
 game.exe,0x00675320,ShapeButtonClass::AI,Shapebtn.cpp,named,near
-game.exe,0x00675380,SHAPipe::vf4,Shapebtn.cpp,named,near
-game.exe,0x006753b0,,Shapebtn.cpp,unknown,near
-game.exe,0x006753c0,SHAStraw::vf2,Shapebtn.cpp,named,near
-game.exe,0x00675400,,Shapebtn.cpp,unknown,near
+game.exe,0x00675380,SHAPipe::vf4,Shapebtn.cpp,reconstructed,near; WWLib/Shapipe.cpp
+game.exe,0x006753b0,SHAPipe::Result,Shapebtn.cpp,reconstructed,near; WWLib/Shapipe.cpp
+game.exe,0x006753c0,SHAStraw::vf2,Shapebtn.cpp,reconstructed,near; WWLib/Shastraw.cpp
+game.exe,0x00675400,SHAStraw::Result,Shapebtn.cpp,reconstructed,near; WWLib/Shastraw.cpp
 game.exe,0x00675410,,Shapebtn.cpp,unknown,near
 game.exe,0x00675440,,Shapebtn.cpp,unknown,near
 game.exe,0x00675460,,ShipLocomotion.cpp,unknown,near
@@ -12367,7 +12367,7 @@ game.exe,0x0068dc70,,Startup.CPP,unknown,calls
 game.exe,0x0068e0ad,,Startup.CPP,unknown,order
 game.exe,0x0068e1c0,DirectDrawWrap::DisposeOfStuff,Startup.CPP,named,calls
 game.exe,0x0068e270,,Startup.CPP,unknown,order
-game.exe,0x0068e280,WinMain,Startup.CPP,named,path
+game.exe,0x0068e280,WinMain,Startup.CPP,partial,path
 game.exe,0x00690891,,Startup.CPP,unknown,order
 game.exe,0x0069089e,,Startup.CPP,unknown,order
 game.exe,0x006909e0,,Startup.CPP,unknown,order
@@ -12911,9 +12911,9 @@ game.exe,0x0069aefc,,Techno.CPP,unknown,near
 game.exe,0x0069af00,,Techno.CPP,unknown,calls
 game.exe,0x0069afa0,,Techno.CPP,unknown,calls
 game.exe,0x0069afe0,,Techno.CPP,unknown,near
-game.exe,0x0069b010,,Techno.CPP,unknown,near
-game.exe,0x0069b050,Straw::vf1,Techno.CPP,named,near
-game.exe,0x0069b0a0,Straw::vf2,Techno.CPP,named,near
+game.exe,0x0069b010,Straw::~Straw,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
+game.exe,0x0069b050,Straw::vf1,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
+game.exe,0x0069b0a0,Straw::vf2,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
 game.exe,0x0069b0c0,,Techno.CPP,unknown,near
 game.exe,0x0069b0f0,,Techno.CPP,unknown,near
 game.exe,0x0069b100,,Techno.CPP,unknown,near
@@ -14485,7 +14485,7 @@ game.exe,0x006eeec0,TriggerTypeClass::vfb,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeed0,TriggerTypeClass::vfc,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeee0,TriggerTypeClass::vf10,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeef0,TriggerTypeClass::vf8,Trigtype.cpp,named,rtti:ra1
-game.exe,0x006eef10,CRT::strtrim,Trigtype.cpp,named,near
+game.exe,0x006eef10,CRT::strtrim,Trigtype.cpp,reconstructed,near; WWLib/Readline.h
 game.exe,0x006eef80,CRT::wcstrim,Trigtype.cpp,named,near
 game.exe,0x006eefe0,,Trigtype.cpp,unknown,near
 game.exe,0x006ef010,,Trigtype.cpp,unknown,near
@@ -16925,13 +16925,13 @@ game.exe,0x007736c0,WWMouseClass::GetY,WWMouse.cpp,named,rtti:guess
 game.exe,0x007736d0,WWMouseClass::GetCoords,WWMouse.cpp,named,rtti:guess
 game.exe,0x007736f0,WWMouseClass::SetCoords,WWMouse.cpp,named,rtti:guess
 game.exe,0x00773710,WWMouseClass::vf0,WWMouse.cpp,named,rtti:guess
-game.exe,0x00773730,BufferPipe::vf4,WWMouse.cpp,named,near
+game.exe,0x00773730,BufferPipe::vf4,WWMouse.cpp,reconstructed,near; WWLib/Xpipe.cpp
 game.exe,0x00773790,,WWMouse.cpp,unknown,near
-game.exe,0x007737c0,FilePipe::vf2,WWMouse.cpp,named,near
-game.exe,0x007737f0,FilePipe::vf4,WWMouse.cpp,named,near
-game.exe,0x00773840,BufferStraw::vf2,WWMouse.cpp,named,near
-game.exe,0x007738a0,FileStraw::vf2,WWMouse.cpp,named,near
-game.exe,0x00773900,,WWMouse.cpp,unknown,near
+game.exe,0x007737c0,FilePipe::vf2,WWMouse.cpp,reconstructed,near; WWLib/Xpipe.cpp
+game.exe,0x007737f0,FilePipe::vf4,WWMouse.cpp,reconstructed,near; WWLib/Xpipe.cpp
+game.exe,0x00773840,BufferStraw::vf2,WWMouse.cpp,reconstructed,near; WWLib/Xstraw.cpp
+game.exe,0x007738a0,FileStraw::vf2,WWMouse.cpp,reconstructed,near; WWLib/Xstraw.cpp
+game.exe,0x00773900,FileStraw::~FileStraw,WWMouse.cpp,reconstructed,near; WWLib/Xstraw.cpp
 game.exe,0x00773930,,WWMouse.cpp,unknown,near
 game.exe,0x00773950,XSurface::vfc,WWMouse.cpp,named,near
 game.exe,0x00773980,XSurface::vfb,WWMouse.cpp,named,near
@@ -17120,7 +17120,7 @@ game.exe,0x00781c8c,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00781cb5,type_info::vf0,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00781cd1,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00781d3b,CRT::_delete,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00781d46,CRT::qsort,CRT (MSVC 6 libcmt),library,crt
+game.exe,0x00781d46,CRT::qsort,CRT (MSVC 6 libcmt),reconstructed,crt; WWLib/Wwqsort.cpp
 game.exe,0x00781e9a,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00781ee8,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00781f20,CRT::strcmpi,CRT (MSVC 6 libcmt),library,crt

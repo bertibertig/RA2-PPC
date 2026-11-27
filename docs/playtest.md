@@ -24,8 +24,10 @@ Angelegt 2026-11-27. Noch nichts zum Anspielen: Phase 0 (Analyse und
 Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 (Testbild auf dem PowerBook).
 
-- [ ] Phase-1-Stub (noch nicht committet): RA2PPC startet aus den
-      Startobjekten, zeigt 800x600 Farbbalken, Rampen und die Zeile
-      „RA2 PPC Phase 1 stub“ (mittig bzw. umgeschaltet), beendet sich nach
-      etwa 5 s; Menüleiste und Mauszeiger danach wieder da;
-      RA2PPC-Debug.log enthält die Stub-Zeile.
+- [ ] Phase-1-Testbild (c2e0be0 Stub, Spielstart noch nicht committet):
+      RA2PPC startet aus den Startobjekten, schaltet auf 800x600, zeigt
+      Farbbalken, Rampen und darüber „RA2 PPC Phase 1“, die 11 Archive
+      (LANGUAGE.MIX … MOVIES01.MIX) und „RULES.INI 1165  ART.INI 1278
+      AI.INI 241 sections“; beendet sich nach etwa 5 s; Menüleiste und
+      Mauszeiger danach wieder da; RA2PPC-Debug.log ohne Fehler bis
+      „WinMain done“.

@@ -176,6 +176,21 @@ typedef struct {
     BOOL bInheritHandle;
 } SECURITY_ATTRIBUTES, *LPSECURITY_ATTRIBUTES;
 
+typedef struct {
+    DWORD dwFileAttributes;
+    FILETIME ftCreationTime;
+    FILETIME ftLastAccessTime;
+    FILETIME ftLastWriteTime;
+    DWORD dwVolumeSerialNumber;
+    DWORD nFileSizeHigh;
+    DWORD nFileSizeLow;
+    DWORD nNumberOfLinks;
+    DWORD nFileIndexHigh;
+    DWORD nFileIndexLow;
+} BY_HANDLE_FILE_INFORMATION, *LPBY_HANDLE_FILE_INFORMATION;
+/* WWLib/Win32ext.h: the platform declares the file-information calls. */
+#define RA2_WIN32_HAS_FILE_INFORMATION 1
+
 #define INVALID_HANDLE_VALUE ((HANDLE)(long)-1)
 #define INVALID_FILE_SIZE ((DWORD)0xffffffffUL)
 #define INVALID_SET_FILE_POINTER ((DWORD)-1)
@@ -445,6 +460,11 @@ BOOL WriteFile(HANDLE file, const void *buffer, DWORD count, LPDWORD bytesWritte
 DWORD SetFilePointer(HANDLE file, LONG distance, PLONG distanceHigh, DWORD method);
 DWORD GetFileSize(HANDLE file, LPDWORD sizeHigh);
 BOOL GetFileTime(HANDLE file, FILETIME *creation, FILETIME *access, FILETIME *write);
+BOOL GetFileInformationByHandle(HANDLE file, LPBY_HANDLE_FILE_INFORMATION info);
+BOOL FileTimeToDosDateTime(const FILETIME *time, WORD *dosDate, WORD *dosTime);
+BOOL DosDateTimeToFileTime(WORD dosDate, WORD dosTime, FILETIME *time);
+BOOL SetFileTime(HANDLE file, const FILETIME *creation, const FILETIME *access,
+                 const FILETIME *write);
 BOOL CloseHandle(HANDLE handle);
 BOOL DeleteFileA(LPCSTR name);
 BOOL CopyFileA(LPCSTR source, LPCSTR destination, BOOL failIfExists);

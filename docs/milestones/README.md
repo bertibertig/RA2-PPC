@@ -14,3 +14,4 @@ removed before the repository is ever made public.
 | Milestone | Date | Shown |
 |---|---|---|
 | [m0](m0/) | 2026-11-27 | Phase 0 complete: Windows reference (main menu, skirmish setup, running skirmish), RA2 QEMU instance with the game data, analysis state; no Mac build yet |
+| [m1](m1/) | 2026-11-28 | Phase 1 exit: reconstructed start-up mounts the MIX archives and loads rules.ini/art.ini/ai.ini, test frame in the RA2 QEMU instance and on the host |

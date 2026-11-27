@@ -1,0 +1,279 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// Init.cpp of game.exe 1.006 (assert path D:\Ra2\Init.CPP): the game's
+// start-up. Phase 1 reconstructs the archive and rules part; every step
+// that is not ported yet is a logged stand-in ("unported: ...") so the
+// order stays visible in RA2PPC-Debug.log.
+//
+// The exe logs through two functions: 0x004068F0 (a debug printf that is
+// a bare "ret" in the retail build) and 0x00496460 (the start-up progress
+// lines " %s"). Both go to RA2Log here.
+
+#include "Externs.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <windows.h>
+
+#include "Ccfile.h"
+#include "Ccini.h"
+#include "Mixfile.h"
+#include "Pk.h"
+#include "Rawfile.h"
+#include "ra2_platform.h"
+
+PKey FastKey;
+MixFileClass *RA2Mix;
+MixFileClass *LanguageMix;
+MixFileClass *ConquerMix;
+MixFileClass *CameoMix;
+MixFileClass *CacheMix;
+MixFileClass *LocalMix;
+MixFileClass *MapsMix;
+MixFileClass *MultiMix;
+MixFileClass *ThemeMix;
+MixFileClass *MoviesMix;
+CCINIClass *RuleINI;
+CCINIClass *ArtINI;
+CCINIClass *AIINI;
+
+namespace {
+
+// The CD the game data belongs to (CD.CPP 0x0046E4C0 returns it; 0 is the
+// Allied disc). The port has no discs: the install holds both discs'
+// archives and the start-up takes the first, as the exe does with the
+// Allied disc in the drive. (Stand-in until CD.CPP is ported.)
+int Get_CD_Index(void)
+{
+    return 0;
+}
+
+// Mounts an archive if the file exists (the exe asks CCFileClass or
+// RawFileClass::Is_Available first, then news a MixFileClass with the
+// fast key).
+MixFileClass *Mount(char const *name, bool raw)
+{
+    bool available;
+    if (raw) {
+        RawFileClass file(name);
+        available = file.Is_Available();
+    } else {
+        CCFileClass file(name);
+        available = file.Is_Available();
+    }
+    if (!available)
+        return 0;
+    return new MixFileClass(name, &FastKey);
+}
+
+} // namespace
+
+// game.exe 0x00515110. Stand-in: the command line switches (-CD, -SPEEDCONTROL,
+// -LOG, ...) are logged, not interpreted yet.
+bool Parse_Command_Line(int argc, char *argv[])
+{
+    for (int index = 1; index < argc; ++index)
+        RA2Log("unported: Parse_Command_Line \"%s\"", argv[index]);
+    return true;
+}
+
+// game.exe 0x00515C90
+bool Init_Bootstrap_Mixfiles(void)
+{
+    char name[64];
+
+    RA2Log("unported: CD refresh (0x0046E4D0)");
+    // Patch archives EXPAND99.MIX down to EXPAND00.MIX: higher numbers
+    // win, as they are searched first.
+    for (int number = 99; number >= 0; --number) {
+        sprintf(name, "EXPAND%02d.MIX", number);
+        if (Mount(name, true) != 0)
+            RA2Log(" %s", name);
+    }
+
+    RA2Mix = new MixFileClass("RA2.MIX", &FastKey);
+    if (RA2Mix == 0)
+        return false;
+    RA2Log(" RA2.MIX");
+
+    CacheMix = new MixFileClass("CACHE.MIX", &FastKey);
+    if (CacheMix == 0 || !CacheMix->Cache())
+        return false;
+    RA2Log(" CACHE.MIX");
+
+    LocalMix = new MixFileClass("LOCAL.MIX", &FastKey);
+    if (LocalMix == 0)
+        return false;
+    RA2Log(" LOCAL.MIX");
+    RA2Log("unported: CD refresh (0x0046E4D0)");
+    return true;
+}
+
+// game.exe 0x00515AF0. ECACHE*.MIX are cached, ELOCAL*.MIX are not.
+bool Init_Expansion_Mixfiles(void)
+{
+    static char const *const patterns[2] = {"ECACHE*.MIX", "ELOCAL*.MIX"};
+    WIN32_FIND_DATAA found;
+
+    for (int pass = 0; pass < 2; ++pass) {
+        HANDLE search = FindFirstFileA(patterns[pass], &found);
+        if (search == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            // FILE_ATTRIBUTE_HIDDEN | SYSTEM | DIRECTORY | TEMPORARY (0x116)
+            if ((found.dwFileAttributes & 0x116) != 0)
+                continue;
+            MixFileClass *mix = new MixFileClass(found.cFileName, &FastKey);
+            if (mix == 0)
+                continue;
+            RA2Log(" %s", found.cFileName);
+            if (pass == 0)
+                mix->Cache();
+        } while (FindNextFileA(search, &found));
+        FindClose(search);
+    }
+    return true;
+}
+
+// game.exe 0x00515E70. The exe's branch for running from the build server
+// (u:\mixfiles\..., every MAPS and MOVIES archive) is left out.
+bool Init_Secondary_Mixfiles(void)
+{
+    char name[64];
+
+    ConquerMix = Mount("CONQUER.MIX", false);
+    RA2Log(" CONQUER.MIX");
+    if (ConquerMix == 0)
+        return false;
+
+    CameoMix = Mount("CAMEO.MIX", false);
+    RA2Log(" CAMEO.MIX");
+    if (CameoMix == 0)
+        return false;
+
+    int cd = Get_CD_Index();
+    sprintf(name, "MAPS%02d.MIX", cd + 1);
+    MapsMix = Mount(name, false);
+    RA2Log(" %s", name);
+    if (MapsMix == 0)
+        return false;
+
+    MultiMix = Mount("MULTI.MIX", false);
+    RA2Log(" MULTI.MIX");
+    if (MultiMix == 0)
+        return false;
+
+    // THEME.MIX is optional (no music without it).
+    ThemeMix = Mount("THEME.MIX", false);
+    RA2Log(" THEME.MIX");
+    RA2Log("unported: Theme init (0x006E7AF0)");
+
+    sprintf(name, "MOVIES%02d.MIX", cd + 1);
+    MoviesMix = Mount(name, false);
+    RA2Log(" %s", name);
+    return MoviesMix != 0;
+}
+
+namespace {
+
+// The exe compares file names with _stricmp (0x00781F20).
+bool Same_Name(char const *left, char const *right)
+{
+    for (; *left != '\0' && *right != '\0'; ++left, ++right) {
+        if (toupper((unsigned char)*left) != toupper((unsigned char)*right))
+            return false;
+    }
+    return *left == *right;
+}
+
+// Loads one INI file from the archives into a new database.
+CCINIClass *Load_INI(char const *name)
+{
+    CCFileClass file(name);
+    CCINIClass *ini = new CCINIClass;
+    int result = ini->Load(file, false, false);
+    int sections = ini->Section_Count();
+    RA2Log("%s: result %d, %d sections", name, result, sections);
+    if (result == 0) {
+        delete ini;
+        return 0;
+    }
+    return ini;
+}
+
+} // namespace
+
+// game.exe 0x005129C0. The exe first loads every RULE*.INI it finds next to
+// it (mod rules, the last one wins over RULES.INI, then sorts them); then
+// RULES.INI and ART.INI, processes the rules, then LANGRULE.INI and AI.INI.
+bool Init_Rules(void)
+{
+    WIN32_FIND_DATAA found;
+    HANDLE search = FindFirstFileA("RULE*.INI", &found);
+    if (search != INVALID_HANDLE_VALUE) {
+        do {
+            if (!Same_Name(found.cFileName, "RULES.INI"))
+                RA2Log("unported: override rules %s", found.cFileName);
+        } while (FindNextFileA(search, &found));
+        FindClose(search);
+    }
+
+    RuleINI = Load_INI("RULES.INI");
+    if (RuleINI == 0)
+        return false;
+    ArtINI = Load_INI("ART.INI");
+    if (ArtINI == 0) {
+        RA2Log("Failed to load ART.INI!");
+        return false;
+    }
+    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers");
+
+    CCFileClass langrule("LANGRULE.INI");
+    if (langrule.Is_Available()) {
+        CCINIClass *ini = Load_INI("LANGRULE.INI");
+        if (ini == 0)
+            return false;
+        RA2Log("unported: LANGRULE.INI processing (0x006437F0)");
+        delete ini;
+    }
+
+    AIINI = Load_INI("AI.INI");
+    return true;
+}
+
+// game.exe 0x005116A0. Returns 0 when the game is ready, -1 on failure.
+int Init_Game(void)
+{
+    RA2Log("Init_Game");
+    RA2Log("unported: Scenario and Rules objects (0x0065B4F0, 0x00640B80)");
+    RA2Log("Bootstrap...");
+    if (!Init_Bootstrap_Mixfiles()) {
+        RA2Log("Failed to initialize bootstrap mixfiles!");
+        RA2Log(" ...Failed to bootstrap!");
+        return -1;
+    }
+    RA2Log("unported: palettes, fonts, voxel palette, color schemes");
+    Init_Expansion_Mixfiles();
+    RA2Log(" ...OK");
+    RA2Log("unported: Init_Mouse, Init_CDROM");
+
+    RA2Log("Init Secondary Mixfiles.....");
+    if (!Init_Secondary_Mixfiles()) {
+        RA2Log(" ...Failed!");
+        return -1;
+    }
+    RA2Log(" ...OK");
+    RA2Log("unported: Init_Campaigns (0x005127F0), heaps, threads, game settings");
+    RA2Log("unported: anim system, color remap tables, TacticalMap");
+    RA2Log("unported: SOUND.INI, EVA.INI, THEME.INI");
+    RA2Log("unported: Init_Bulk_Data (0x00516900)");
+    RA2Log("Init_Rules");
+    if (!Init_Rules()) {
+        RA2Log("Failed to initialize Rules!");
+        return -1;
+    }
+    RA2Log("unported: intro and startup movies");
+    return 0;
+}

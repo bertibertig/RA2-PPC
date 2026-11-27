@@ -351,3 +351,50 @@ Sizes: docs/requirements.md ("Disk").
 audio volumes, skirmish/LAN slot settings, `[Options] GameSpeed=1`.
 `ALL01T.sav` (723 KB): a save game in the install folder (OLE compound
 file, see above). 80 multiplayer taunt WAVs in `Taunts/`.
+
+## WWLib reconstruction (Phase 1)
+
+`retro68/WWLib/` reconstructs the file, MIX, Straw/Pipe, INI, LCW, CRC,
+SHA-1, Blowfish and RSA parts of the Westwood library in game.exe
+(functions.csv rows "reconstructed", WWLib/...). Differences to RA1/EA
+found on the way: INI lookups are case-sensitive and keep duplicates
+(re/formats/ini.md); `Put_String` moves keys to the end; the loader drops
+a last line without newline; `Get_Double` parses single precision;
+`RawFileClass::Is_Available(true)` reports a file whose forced open
+failed as available; `Open` no longer retries; `CDFileClass::
+Refresh_Search_Drives` appends to `RawPath` instead of replacing it (an
+RA2 bug, kept); `CCINIClass::Load` has a withdigest flag and returns 2 for
+a bad digest; the Blowfish of the MIX index comes from the COM
+Blowfish.dll. Checked by `tests/wwlib/run.sh` (host): language.mix,
+ra2.mix and ra2.mix::local.mix index lists and 25 sample files (sizes and
+SHA-1, on disk and with LOCAL.MIX cached) equal `tools/ra2_mix.py`;
+rules.ini loads with 1,165 sections; LCW (incl. the fill overrun of up to
+4 bytes and LCW_Comp on 0/1-byte input), CRC32, CRCEngine, the index
+qsort, strtrim and Read_Line equal the original x86 code in the oracle.
+
+
+## Start-up order (game.exe 1.006, Phase 1, 2026-11-28)
+
+- WinMain 0x0068E280: launcher check (0x004918F0), mutexes, working
+  directory = program directory, Parse_Command_Line 0x00515110, RA2.INI
+  `[Video]` (VideoBackBuffer, AllowModeToggle, ScreenWidth/Height) and
+  `[Network]`, OLE and ~70 CoRegisterClassObject calls, then "Init
+  Encryption Keys": a RAMFileClass over a `[PublicKey]` INI text in the
+  exe, `INIClass::Get_PKey(true)` copied into FastKey 0x00839010 (0x81
+  dwords); LANGUAGE.MIX; StringTable (RA2.CSF) 0x006F8E30, whose failure
+  is the "Red Alert 2" MessageBox; then Main_Game 0x00481BF0.
+- Init_Game 0x005116A0 returns 0 when ready, -1 on failure. Order:
+  Scenario and Rules objects, Init_Bootstrap_Mixfiles 0x00515C90
+  (EXPAND99..00 via RawFileClass, RA2.MIX, CACHE.MIX cached, LOCAL.MIX),
+  palettes and color schemes, Init_Expansion_Mixfiles 0x00515AF0
+  (ECACHE*.MIX cached, ELOCAL*.MIX; attribute mask 0x116 skips hidden,
+  system, directories and temporary files), mouse, CD-ROM, Init_Secondary_Mixfiles
+  0x00515E70 (CONQUER, CAMEO, MAPS%02d and MOVIES%02d with the CD index
+  0x0046E4C0 + 1, MULTI, THEME optional; a build-server branch reads
+  `u:\mixfiles\`), Init_Campaigns, settings, anim system, TacticalMap,
+  SOUND/EVA/THEME.INI, Init_Bulk_Data 0x00516900, Init_Rules 0x005129C0
+  (RULE*.INI next to the exe, RULES.INI, ART.INI, Rules->Process
+  0x00647E60, LANGRULE.INI, AI.INI), intro movies.
+- CONQUER.MIX, CAMEO.MIX and LOCAL.MIX live inside RA2.MIX; the repack
+  install has ecache44.mix beside the main archives (mounted and cached at
+  start).

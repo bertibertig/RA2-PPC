@@ -784,6 +784,89 @@ LONG CompareFileTime(const FILETIME *first, const FILETIME *second)
     return 0;
 }
 
+/* MS-DOS dates (RawFileClass::Get_Date_Time/Set_Date_Time, game.exe
+   0x006392A0/0x006392F0): days since 1601 to a civil date and back. */
+static unsigned long long DaysFromCivil(int year, unsigned month, unsigned day)
+{
+    /* Days since 1601-01-01 (a 400-year cycle start). */
+    int y = year - 1601;
+    static const unsigned short before[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+    unsigned long long days = (unsigned long long)y * 365 + y / 4 - y / 100 + y / 400;
+    int leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+
+    days += before[(month - 1) % 12] + (month > 2 && leap ? 1 : 0) + (day - 1);
+    return days;
+}
+
+BOOL FileTimeToDosDateTime(const FILETIME *fileTime, WORD *dosDate, WORD *dosTime)
+{
+    unsigned long long ticks = ((unsigned long long)fileTime->dwHighDateTime << 32)
+                               | fileTime->dwLowDateTime;
+    unsigned long long seconds = ticks / 10000000ULL;
+    unsigned long long days = seconds / 86400ULL;
+    unsigned long rest = (unsigned long)(seconds % 86400ULL);
+    int year = 1601;
+    unsigned month = 1;
+
+    while (DaysFromCivil(year + 1, 1, 1) <= days) {
+        ++year;
+    }
+    while (month < 12 && DaysFromCivil(year, month + 1, 1) <= days) {
+        ++month;
+    }
+    if (year < 1980 || year > 2107) {
+        return FALSE;
+    }
+    *dosDate = (WORD)(((year - 1980) << 9) | (month << 5)
+                      | (unsigned)(days - DaysFromCivil(year, month, 1) + 1));
+    *dosTime = (WORD)(((rest / 3600) << 11) | (((rest / 60) % 60) << 5) | ((rest % 60) / 2));
+    return TRUE;
+}
+
+BOOL DosDateTimeToFileTime(WORD dosDate, WORD dosTime, FILETIME *fileTime)
+{
+    unsigned month = (dosDate >> 5) & 15, day = dosDate & 31;
+    unsigned long long seconds;
+
+    if (month < 1 || month > 12 || day < 1) {
+        return FALSE;
+    }
+    seconds = DaysFromCivil(1980 + (dosDate >> 9), month, day) * 86400ULL
+              + (unsigned long long)(dosTime >> 11) * 3600 + ((dosTime >> 5) & 63) * 60
+              + (dosTime & 31) * 2;
+    SecondsToFileTime(seconds, fileTime);
+    return TRUE;
+}
+
+BOOL GetFileInformationByHandle(HANDLE handle, LPBY_HANDLE_FILE_INFORMATION info)
+{
+    DWORD size;
+
+    if (info == NULL || !GetFileTime(handle, &info->ftCreationTime, &info->ftLastAccessTime,
+                                     &info->ftLastWriteTime)) {
+        return FALSE;
+    }
+    size = GetFileSize(handle, &info->nFileSizeHigh);
+    info->dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
+    info->dwVolumeSerialNumber = 0;
+    info->nFileSizeLow = size == INVALID_FILE_SIZE ? 0 : size;
+    info->nNumberOfLinks = 1;
+    info->nFileIndexHigh = 0;
+    info->nFileIndexLow = 0;
+    return TRUE;
+}
+
+BOOL SetFileTime(HANDLE handle, const FILETIME *creation, const FILETIME *access,
+                 const FILETIME *write)
+{
+    /* stdio handles cannot set dates; accepted and ignored (only the
+       original's editor tools use it). */
+    (void)creation;
+    (void)access;
+    (void)write;
+    return FileFromHandle(handle) != NULL;
+}
+
 /* ------------------------------------------------------------------------
    Directories, attributes, find: File Manager on the Mac, POSIX on hosts */
 
@@ -1530,6 +1613,15 @@ void RA2SetCommandLine(const char *arguments)
 LPSTR GetCommandLineA(void)
 {
     return gCommandLine;
+}
+
+/* WinMain's lpCmdLine: the command line without the program name. */
+LPSTR RA2WinMainArguments(void)
+{
+    char *arguments = gCommandLine + strlen("game.exe");
+    while (*arguments == ' ')
+        ++arguments;
+    return arguments;
 }
 
 int MultiByteToWideChar(UINT codePage, DWORD flags, LPCSTR text, int length, LPWSTR wide, int wideLength)

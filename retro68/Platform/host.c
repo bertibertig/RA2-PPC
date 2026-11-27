@@ -272,7 +272,7 @@ int main(void)
 
     if (!RA2PlatformInitialize())
         return 1;
-    result = WinMain((HINSTANCE)1, NULL, GetCommandLineA(), SW_SHOWNORMAL);
+    result = WinMain((HINSTANCE)1, NULL, RA2WinMainArguments(), SW_SHOWNORMAL);
     RA2Log("host: WinMain returned %d", result);
     RA2PlatformShutdown();
     return result;
