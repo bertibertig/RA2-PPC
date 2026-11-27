@@ -690,7 +690,7 @@ game.exe,0x004104f0,,Abstract.cpp,unknown,near
 game.exe,0x00410520,,Abstract.cpp,unknown,near
 game.exe,0x00410550,,AbsType.cpp,unknown,near
 game.exe,0x00410560,,AbsType.cpp,unknown,near
-game.exe,0x00410580,,AbsType.cpp,unknown,near
+game.exe,0x00410580,AbstractTypeClass::AbstractTypeClass,AbsType.cpp,named,near yrpp
 game.exe,0x004106e0,,AbsType.cpp,unknown,path
 game.exe,0x00410740,,AbsType.cpp,unknown,order
 game.exe,0x004107c0,,AbsType.cpp,unknown,order
@@ -919,7 +919,7 @@ game.exe,0x0041bc10,,Aircraft.cpp,unknown,near
 game.exe,0x0041bc40,,Aircraft.cpp,unknown,near
 game.exe,0x0041bc50,,Aircraft.cpp,unknown,near
 game.exe,0x0041bc70,,Aircraft.cpp,unknown,near
-game.exe,0x0041bc90,,Aircraft.cpp,unknown,near
+game.exe,0x0041bc90,AircraftTypeClass::AircraftTypeClass,Aircraft.cpp,named,near yrpp
 game.exe,0x0041bdfa,,Aadata.cpp,unknown,near
 game.exe,0x0041be60,,Aadata.cpp,unknown,near
 game.exe,0x0041beb0,,Aadata.cpp,unknown,near
@@ -954,7 +954,7 @@ game.exe,0x0041c530,,Aadata.cpp,unknown,near
 game.exe,0x0041c560,,AITriggerType.cpp,unknown,near
 game.exe,0x0041c590,,AITriggerType.cpp,unknown,near
 game.exe,0x0041c5a0,,AITriggerType.cpp,unknown,near
-game.exe,0x0041c5c0,,AITriggerType.cpp,unknown,near
+game.exe,0x0041c5c0,AITriggerTypeClass::AITriggerTypeClass,AITriggerType.cpp,named,near yrpp
 game.exe,0x0041c770,AITriggerTypeClass::vf3,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c7b0,AITriggerTypeClass::vf5,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c830,AITriggerTypeClass::vf6,AITriggerType.cpp,named,rtti:guess
@@ -2039,7 +2039,7 @@ game.exe,0x004653c0,,Campaign.cpp,unknown,near
 game.exe,0x004653f0,,Campaign.cpp,unknown,near
 game.exe,0x00465420,,Campaign.cpp,unknown,near
 game.exe,0x00465430,,Campaign.cpp,unknown,near
-game.exe,0x00465450,,Campaign.cpp,unknown,near
+game.exe,0x00465450,CampaignClass::CampaignClass,Campaign.cpp,named,near yrpp
 game.exe,0x00465542,,Campaign.cpp,unknown,near
 game.exe,0x00465580,CampaignClass::FindIndex,Campaign.cpp,named,near
 game.exe,0x004655c0,CampaignClass::vf19,Campaign.cpp,named,rtti:guess
@@ -2164,7 +2164,7 @@ game.exe,0x00468fd0,,Ccfile.cpp,unknown,near
 game.exe,0x00469000,CCFileClass::CDCheck,Ccfile.cpp,named,rtti:ra1
 game.exe,0x00469030,CCFileClass::WriteBytes,Ccfile.cpp,named,rtti:ra1
 game.exe,0x00469060,CCFileClass::ReadBytes,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004690f0,CCFileClass::vfa,Ccfile.cpp,named,rtti:ra1
+game.exe,0x004690f0,CCFileClass::Seek,Ccfile.cpp,named,rtti:ra1 yrpp
 game.exe,0x00469150,CCFileClass::GetFileSize,Ccfile.cpp,named,rtti:ra1
 game.exe,0x004691a0,CCFileClass::vf5,Ccfile.cpp,named,rtti:ra1
 game.exe,0x004691e0,CCFileClass::HasHandle,Ccfile.cpp,named,rtti:ra1
@@ -3155,8 +3155,8 @@ game.exe,0x004938d0,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493900,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493910,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493930,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x004939ea,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x00493c76,,CStream.cpp,unknown,near
+game.exe,0x004939a0,,EnumConnectionPoints.cpp,unknown,near
+game.exe,0x00493ad0,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493c80,,CStream.cpp,unknown,near
 game.exe,0x00493df0,,CStream.cpp,unknown,near
 game.exe,0x00493e80,,CStream.cpp,unknown,near
@@ -3391,7 +3391,7 @@ game.exe,0x0049ee00,,Display.CPP,unknown,near
 game.exe,0x0049ee80,,Display.CPP,unknown,near
 game.exe,0x0049eea0,,Display.CPP,unknown,near
 game.exe,0x0049f3a0,,DriveLocomotion.cpp,unknown,near
-game.exe,0x0049f430,,DriveLocomotion.cpp,unknown,near
+game.exe,0x0049f430,XSurface::XSurface,DriveLocomotion.cpp,named,near yrpp
 game.exe,0x0049f450,,DriveLocomotion.cpp,unknown,near
 game.exe,0x0049f480,,DriveLocomotion.cpp,unknown,near
 game.exe,0x0049f4a0,,DriveLocomotion.cpp,unknown,near
@@ -3665,7 +3665,7 @@ game.exe,0x004b1720,,Techno.CPP,unknown,near
 game.exe,0x004b1730,,Techno.CPP,unknown,near
 game.exe,0x004b1750,,Techno.CPP,unknown,near
 game.exe,0x004b1770,,Techno.CPP,unknown,near
-game.exe,0x004b17f0,,Techno.CPP,unknown,near
+game.exe,0x004b17f0,EBolt::EBolt,Techno.CPP,named,near yrpp
 game.exe,0x004b1895,,Techno.CPP,unknown,near
 game.exe,0x004b1900,,Techno.CPP,unknown,near
 game.exe,0x004b2210,,Techno.CPP,unknown,near
@@ -3871,7 +3871,7 @@ game.exe,0x004b9020,,Factory.cpp,unknown,near
 game.exe,0x004b9050,,Factory.cpp,unknown,near
 game.exe,0x004b9060,,Factory.cpp,unknown,near
 game.exe,0x004b9080,,Factory.cpp,unknown,near
-game.exe,0x004b90a0,,Factory.cpp,unknown,near
+game.exe,0x004b90a0,FactoryClass::FactoryClass,Factory.cpp,named,near yrpp
 game.exe,0x004b9300,FactoryClass::vf17,Factory.cpp,named,rtti:ra1
 game.exe,0x004b9420,,Factory.cpp,unknown,order
 game.exe,0x004b9430,,Factory.cpp,unknown,order
@@ -5447,7 +5447,7 @@ game.exe,0x004f9060,,House.CPP,unknown,near
 game.exe,0x004f9090,,House.CPP,unknown,near
 game.exe,0x004f90c0,,House.CPP,unknown,near
 game.exe,0x004f90d0,,House.CPP,unknown,near
-game.exe,0x004f90f0,,House.CPP,unknown,near
+game.exe,0x004f90f0,HouseTypeClass::HouseTypeClass,House.CPP,named,near yrpp
 game.exe,0x004f9350,,Hdata.cpp,unknown,calls
 game.exe,0x004f94d0,HouseTypeClass::FindIndexOfName,Hdata.cpp,named,order
 game.exe,0x004f9550,HouseTypeClass::vf19,Hdata.cpp,named,rtti:ra1
@@ -6341,7 +6341,7 @@ game.exe,0x00521170,,Ion.cpp,unknown,near
 game.exe,0x00521190,,Ion.cpp,unknown,near
 game.exe,0x005211b0,,Ion.cpp,unknown,near
 game.exe,0x005211d0,,Ion.cpp,unknown,near
-game.exe,0x00521270,,Ion.cpp,unknown,near
+game.exe,0x00521270,IonBlastClass::IonBlastClass,Ion.cpp,named,near yrpp
 game.exe,0x00521340,,Ion.cpp,unknown,near
 game.exe,0x00521a70,,Init.CPP,unknown,near
 game.exe,0x00521a90,,Init.CPP,unknown,calls
@@ -6930,7 +6930,7 @@ game.exe,0x00539336,,Object.cpp,unknown,near
 game.exe,0x00539360,,Object.cpp,unknown,near
 game.exe,0x005393e0,LineTrail::LineTrail,Object.cpp,named,calls
 game.exe,0x005394f0,,Object.cpp,unknown,order
-game.exe,0x00539510,,Object.cpp,unknown,calls
+game.exe,0x00539510,LineTrail::SetDecrement,Object.cpp,named,calls yrpp
 game.exe,0x00539530,,Object.cpp,unknown,near
 game.exe,0x005395c0,,Object.cpp,unknown,near
 game.exe,0x00539700,,Object.cpp,unknown,near
@@ -7800,7 +7800,7 @@ game.exe,0x0058fda0,MapSelect::vf0,MapSel.CPP,named,near
 game.exe,0x0058fde0,,MapSel.CPP,unknown,near
 game.exe,0x0058fe10,,MapSel.CPP,unknown,near
 game.exe,0x0058fef0,Matrix3D::Matrix3D,MapSel.CPP,named,near
-game.exe,0x0058ff50,,MapSel.CPP,unknown,near
+game.exe,0x0058ff50,Matrix3D::Matrix3D,MapSel.CPP,named,near yrpp
 game.exe,0x00590060,Matrix3D::MakeIdentity,MapSel.CPP,named,near
 game.exe,0x00590090,Matrix3D::Translate,MapSel.CPP,named,near
 game.exe,0x005900f0,Matrix3D::Translate,MapSel.CPP,named,near
@@ -8434,7 +8434,7 @@ game.exe,0x005aa6f0,,MPObserver.cpp,unknown,near
 game.exe,0x005aa700,,MPObserver.cpp,unknown,near
 game.exe,0x005aa770,Megawealth::vf1d,MPObserver.cpp,named,near
 game.exe,0x005aa780,MPMegawealthClass::~MPMegawealthClass,MPObserver.cpp,named,near
-game.exe,0x005aa7b0,,MPObserver.cpp,unknown,path
+game.exe,0x005aa7b0,MPObserverTeam::MPTeam,MPObserver.cpp,named,path yrpp
 game.exe,0x005aa800,MultiplayerObserverTeam::vf1,MPObserver.cpp,named,near
 game.exe,0x005aa810,MultiplayerObserverTeam::vf0,MPObserver.cpp,named,near
 game.exe,0x005aa830,,MPObserver.cpp,unknown,near
@@ -8490,9 +8490,9 @@ game.exe,0x005abd30,,MPSiegeTeam.cpp,unknown,near
 game.exe,0x005abd60,,MPSiegeTeam.cpp,unknown,near
 game.exe,0x005abd90,,MPSiegeTeam.cpp,unknown,near
 game.exe,0x005abda0,,MPSiegeTeam.cpp,unknown,near
-game.exe,0x005abdc0,,MPSiegeTeam.cpp,unknown,path
+game.exe,0x005abdc0,MPSiegeDefenderTeam::MPTeam,MPSiegeTeam.cpp,named,path yrpp
 game.exe,0x005abe20,MultiplayerSiegeDefenderTeam::vf1,MPSiegeTeam.cpp,named,order
-game.exe,0x005abe60,,MPSiegeTeam.cpp,unknown,path
+game.exe,0x005abe60,MPSiegeAttackerTeam::MPTeam,MPSiegeTeam.cpp,named,path yrpp
 game.exe,0x005abec0,MultiplayerSiegeDefenderTeam::vf0,MPSiegeTeam.cpp,named,near
 game.exe,0x005abef0,MultiplayerSiegeAttackerTeam::vf0,MPSiegeTeam.cpp,named,near
 game.exe,0x005abf20,,MPSiegeTeam.cpp,unknown,near
@@ -8908,7 +8908,7 @@ game.exe,0x005b9a90,,Multiplayer.cpp,unknown,near
 game.exe,0x005b9ac0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b9af0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b9b00,,Multiplayer.cpp,unknown,near
-game.exe,0x005b9b20,,Multiplayer.cpp,unknown,near
+game.exe,0x005b9b20,MPTeam::MPTeam,Multiplayer.cpp,named,near yrpp
 game.exe,0x005b9b50,,Multiplayer.cpp,unknown,near
 game.exe,0x005b9b60,MultiplayerTeam::vf1,Multiplayer.cpp,named,near
 game.exe,0x005b9b80,MultiplayerTeam::vf2,Multiplayer.cpp,named,near
@@ -9494,7 +9494,7 @@ game.exe,0x005dd4c0,,Odata.cpp,unknown,near
 game.exe,0x005dd4d0,,Odata.cpp,unknown,near
 game.exe,0x005dd4f0,,Odata.cpp,unknown,near
 game.exe,0x005dd510,,Odata.cpp,unknown,near
-game.exe,0x005dd590,,Odata.cpp,unknown,near
+game.exe,0x005dd590,SpotlightClass::SpotlightClass,Odata.cpp,named,near yrpp
 game.exe,0x005dd610,,Odata.cpp,unknown,near
 game.exe,0x005dd678,,Odata.cpp,unknown,near
 game.exe,0x005dd6d0,,Odata.cpp,unknown,near
@@ -9815,7 +9815,7 @@ game.exe,0x00606100,,Techno.CPP,unknown,order
 game.exe,0x00606120,,Techno.CPP,unknown,order
 game.exe,0x006061a0,,Techno.CPP,unknown,order
 game.exe,0x00606233,,Techno.CPP,unknown,order
-game.exe,0x00606240,,Techno.CPP,unknown,calls
+game.exe,0x00606240,ParasiteClass::ParasiteClass,Techno.CPP,named,calls yrpp
 game.exe,0x00606460,ParasiteClass::vfd,Parasite.cpp,named,rtti:guess
 game.exe,0x00606540,ParasiteClass::vf5,Parasite.cpp,named,rtti:guess
 game.exe,0x00606640,ParasiteClass::vf6,Parasite.cpp,named,rtti:guess
@@ -10647,8 +10647,8 @@ game.exe,0x00637480,RadSiteClass::vfb,RadSite.cpp,named,rtti:guess
 game.exe,0x00637490,RadSiteClass::vf5,RadSite.cpp,named,rtti:guess
 game.exe,0x00637510,RadSiteClass::vf6,RadSite.cpp,named,rtti:guess
 game.exe,0x00637530,RadSiteClass::vf3,RadSite.cpp,named,rtti:guess
-game.exe,0x00637580,,RadSite.cpp,unknown,order
-game.exe,0x00637590,,RadSite.cpp,unknown,order
+game.exe,0x00637580,RadSiteClass::SetBaseCell,RadSite.cpp,named,order yrpp
+game.exe,0x00637590,RadSiteClass::SetSpread,RadSite.cpp,named,order yrpp
 game.exe,0x006375b0,,RadSite.cpp,unknown,order
 game.exe,0x006375d0,RadSiteClass::GetRadLevel,RadSite.cpp,named,order
 game.exe,0x006375f0,,RadSite.cpp,unknown,order
@@ -11316,7 +11316,7 @@ game.exe,0x00668940,,Script.cpp,unknown,order
 game.exe,0x00668960,ScriptClass::vf3,Script.cpp,named,rtti:guess
 game.exe,0x006689a0,ScriptClass::vf5,Script.cpp,named,rtti:guess
 game.exe,0x00668a00,ScriptClass::vf6,Script.cpp,named,rtti:guess
-game.exe,0x00668a20,,Script.cpp,unknown,near
+game.exe,0x00668a20,ScriptTypeClass::ScriptTypeClass,Script.cpp,named,near yrpp
 game.exe,0x00668b60,ScriptTypeClass::vf1a,ScriptType.cpp,named,rtti:guess
 game.exe,0x00668c10,ScriptTypeClass::vf19,ScriptType.cpp,named,rtti:guess
 game.exe,0x00668ce0,,ScriptType.cpp,unknown,order
@@ -11545,7 +11545,7 @@ game.exe,0x00675060,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,named,near
 game.exe,0x006750f0,,Shapebtn.cpp,unknown,near
 game.exe,0x00675130,ShapeButtonClass::vf22,Shapebtn.cpp,named,rtti:ra1
 game.exe,0x006751a0,,Shapebtn.cpp,unknown,order
-game.exe,0x006751d0,,Shapebtn.cpp,unknown,order
+game.exe,0x006751d0,ShapeButtonClass::SetLoadedStatus,Shapebtn.cpp,named,order yrpp
 game.exe,0x006751e0,ShapeButtonClass::vf1b,Shapebtn.cpp,named,rtti:ra1
 game.exe,0x006752d0,ShapeButtonClass::StartFlashing,Shapebtn.cpp,named,near
 game.exe,0x00675300,ShapeButtonClass::StopFlashing,Shapebtn.cpp,named,near
@@ -11636,7 +11636,7 @@ game.exe,0x0067ad80,,ShipLocomotion.cpp,unknown,near
 game.exe,0x0067adb0,,ShipLocomotion.cpp,unknown,near
 game.exe,0x0067ade0,,ShipLocomotion.cpp,unknown,near
 game.exe,0x0067adf0,,ShipLocomotion.cpp,unknown,near
-game.exe,0x0067ae10,,Side.cpp,unknown,near
+game.exe,0x0067ae10,SideClass::SideClass,Side.cpp,named,near yrpp
 game.exe,0x0067af90,,Side.cpp,unknown,near
 game.exe,0x0067afd0,SideClass::vfd,Side.cpp,named,rtti:guess
 game.exe,0x0067b000,SideClass::vf3,Side.cpp,named,rtti:guess
@@ -13084,7 +13084,7 @@ game.exe,0x006b67d0,,Team.cpp,unknown,near
 game.exe,0x006b6800,,Team.cpp,unknown,near
 game.exe,0x006b6810,,Team.cpp,unknown,near
 game.exe,0x006b6830,,Team.cpp,unknown,near
-game.exe,0x006b6850,,Team.cpp,unknown,near
+game.exe,0x006b6850,TaskForceClass::TaskForceClass,Team.cpp,named,near yrpp
 game.exe,0x006b6a1e,,Team.cpp,unknown,near
 game.exe,0x006b6b30,,Team.cpp,unknown,calls
 game.exe,0x006b6b50,,Team.cpp,unknown,near
@@ -13525,7 +13525,7 @@ game.exe,0x006d9ac0,,Techno.CPP,unknown,order
 game.exe,0x006d9af0,,Techno.CPP,unknown,order
 game.exe,0x006d9b00,,Techno.CPP,unknown,order
 game.exe,0x006d9b20,,Techno.CPP,unknown,order
-game.exe,0x006d9b40,,Techno.CPP,unknown,order
+game.exe,0x006d9b40,TechnoTypeClass::TechnoTypeClass,Techno.CPP,named,order yrpp
 game.exe,0x006da6e0,,Techno.CPP,unknown,order
 game.exe,0x006da950,,Techno.CPP,unknown,order
 game.exe,0x006dacb0,TechnoTypeClass::vf28,Techno.CPP,named,rtti:ra1
@@ -13629,7 +13629,7 @@ game.exe,0x006e1e30,,Techno.CPP,unknown,near
 game.exe,0x006e1e50,,Techno.CPP,unknown,near
 game.exe,0x006e1e70,,Techno.CPP,unknown,near
 game.exe,0x006e1ef0,,Techno.CPP,unknown,near
-game.exe,0x006e1f80,,Techno.CPP,unknown,calls
+game.exe,0x006e1f80,TemporalClass::TemporalClass,Techno.CPP,named,calls yrpp
 game.exe,0x006e2042,,Temporal.cpp,unknown,near
 game.exe,0x006e2100,TemporalClass::vfd,Temporal.cpp,named,rtti:guess
 game.exe,0x006e2110,TemporalClass::vf5,Temporal.cpp,named,rtti:guess
@@ -13839,7 +13839,7 @@ game.exe,0x006e88d0,,Tiberium.cpp,unknown,near
 game.exe,0x006e88e0,,Tiberium.cpp,unknown,near
 game.exe,0x006e8900,,Tiberium.cpp,unknown,near
 game.exe,0x006e8920,,Tiberium.cpp,unknown,near
-game.exe,0x006e89a0,,Tiberium.cpp,unknown,near
+game.exe,0x006e89a0,TiberiumClass::TiberiumClass,Tiberium.cpp,named,near yrpp
 game.exe,0x006e8b60,,Tiberium.cpp,unknown,calls
 game.exe,0x006e8d30,TiberiumClass::vf19,Tiberium.cpp,named,rtti:guess
 game.exe,0x006e8ff0,,Tiberium.cpp,unknown,order
@@ -14016,7 +14016,7 @@ game.exe,0x006ede30,,Trigtype.cpp,unknown,near
 game.exe,0x006ede60,,Trigtype.cpp,unknown,near
 game.exe,0x006ede70,,Trigtype.cpp,unknown,near
 game.exe,0x006ede90,,Trigtype.cpp,unknown,near
-game.exe,0x006edeb0,,Trigtype.cpp,unknown,near
+game.exe,0x006edeb0,TriggerTypeClass::TriggerTypeClass,Trigtype.cpp,named,near yrpp
 game.exe,0x006ee030,,Trigtype.cpp,unknown,calls
 game.exe,0x006ee180,TriggerTypeClass::HasCrossesVerticalLineEvent,Trigtype.cpp,named,order
 game.exe,0x006ee1b0,TriggerTypeClass::HasCrossesHorizontalLineEvent,Trigtype.cpp,named,order
@@ -14122,7 +14122,7 @@ game.exe,0x006f1530,,TextLabel.cpp,unknown,near
 game.exe,0x006f1560,,TextLabel.cpp,unknown,near
 game.exe,0x006f1590,,TextLabel.cpp,unknown,near
 game.exe,0x006f15a0,,TextLabel.cpp,unknown,near
-game.exe,0x006f15c0,,TextLabel.cpp,unknown,near
+game.exe,0x006f15c0,TextLabelClass::GadgetClass,TextLabel.cpp,named,near yrpp
 game.exe,0x006f1620,TextLabelClass::vf1b,TextLabel.cpp,named,rtti:guess
 game.exe,0x006f17e0,TextLabelClass::vf21,TextLabel.cpp,named,rtti:guess
 game.exe,0x006f17f0,TextLabelClass::vf0,TextLabel.cpp,named,rtti:guess
@@ -14480,15 +14480,15 @@ game.exe,0x0070b7d0,,Udata.cpp,unknown,near
 game.exe,0x0070b7f0,,Udata.cpp,unknown,near
 game.exe,0x0070bd92,,Udata.cpp,unknown,near
 game.exe,0x0070bf60,,Udata.cpp,unknown,near
-game.exe,0x0070c440,,VoxelAnim.cpp,unknown,near
+game.exe,0x0070c440,UnitTrackerClass::UnitTrackerClass,VoxelAnim.cpp,named,near yrpp
 game.exe,0x0070c480,,VoxelAnim.cpp,unknown,near
 game.exe,0x0070c490,UnitTrackerClass::IncrementUnitCount,VoxelAnim.cpp,named,near
-game.exe,0x0070c4d0,,VoxelAnim.cpp,unknown,near
+game.exe,0x0070c4d0,UnitTrackerClass::PopulateUnitCount,VoxelAnim.cpp,named,near yrpp
 game.exe,0x0070c510,UnitTrackerClass::GetUnitCount,VoxelAnim.cpp,named,near
 game.exe,0x0070c530,,VoxelAnim.cpp,unknown,near
-game.exe,0x0070c540,,VoxelAnim.cpp,unknown,near
-game.exe,0x0070c570,,VoxelAnim.cpp,unknown,near
-game.exe,0x0070c5c0,,VoxelAnim.cpp,unknown,near
+game.exe,0x0070c540,UnitTrackerClass::ClearUnitCount,VoxelAnim.cpp,named,near yrpp
+game.exe,0x0070c570,UnitTrackerClass::ToNetworkFormat,VoxelAnim.cpp,named,near yrpp
+game.exe,0x0070c5c0,UnitTrackerClass::ToPCFormat,VoxelAnim.cpp,named,near yrpp
 game.exe,0x0070c610,,VoxelAnim.cpp,unknown,near
 game.exe,0x0070c640,,VoxelAnim.cpp,unknown,near
 game.exe,0x0070c660,,VoxelAnim.cpp,unknown,near
@@ -15610,7 +15610,7 @@ game.exe,0x00737af0,,wonline.cpp,unknown,near
 game.exe,0x00737b00,,wonline.cpp,unknown,near
 game.exe,0x00737ba9,,wonline.cpp,unknown,near
 game.exe,0x00737bd0,,wonline.cpp,unknown,near
-game.exe,0x00737d90,,wonline.cpp,unknown,near
+game.exe,0x00737d90,OwnerDraw::CancelIMEComposition,wonline.cpp,named,near yrpp
 game.exe,0x00737dc4,,wonline.cpp,unknown,near
 game.exe,0x00737e30,OwnerDraw::UpdateIMECompositionString,wonline.cpp,named,near
 game.exe,0x00737fc0,OwnerDraw::ServiceIMEMessage,wonline.cpp,named,near

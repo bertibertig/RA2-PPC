@@ -25,14 +25,20 @@ Phase 0 done 2026-11-27 (results: docs/findings.md).
 - [x] REA: PE imports and resources of game.exe.
 
 Carried over (not blocking Phase 1):
-- [ ] REA deep analysis (decompiler cross-check of function boundaries):
-      REA accepts only Ghidra 12.1.x, installed is 12.2. Needs a Ghidra
-      12.1.4 next to 12.2 (owner's OK for the download) or a REA update.
+- [x] REA cross-check of the function entries (REA 6.10.1 CLI on Ghidra
+      12.2): 2 missing functions in game.exe and 647 in gamemd.exe added
+      (docs/findings.md). The REA MCP of the desktop app still starts
+      `rea-agents@6.5.0` (`~/.config/Claude/claude_desktop_config.json`),
+      which refuses Ghidra 12.2; the CLI of 6.10.1 works.
 - [ ] Module map: 9,236 functions only by `near`; confirm per file while
       reconstructing. Raise coverage of `.text` (87 %) where functions are
-      missing (data in `.text`, jump tables).
-- [ ] gamemd.exe: coverage 75 % after the no-return repair; second look
-      before Phase 9.
+      missing (data in `.text`, jump tables): redalert2-recomp's catalog
+      has 23,192 functions in game.exe against our 17,126; its
+      `disasm32.py` (pcrecomp, MIT) on our exe would give the list (not run
+      yet: needs the owner's OK to run that tool).
+- [ ] gamemd.exe: coverage 78 % after the no-return repair and the REA
+      entries (recomp catalog: 22,682 functions, 89 %); second look before
+      Phase 9.
 - [ ] Formats still unverified (re/formats/*.md "(reference)"): VXL span
       data, TMP flag bit 2, SHP format 2, AUD IMA state across chunks,
       Bink audio flag 0x8000, overlay 0xFF, `CONTENTS` object layout.

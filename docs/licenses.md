@@ -15,6 +15,7 @@ Local checkouts in `RA2_REFS_DIR` (local.env, outside the repository).
 | Vinifera (Tiberian Sun engine extension) | GPL-3 | Code may be taken and adapted with its copyright header. |
 | OpenRA | GPL-3 | Format knowledge and code, with headers. |
 | YRpp (Yuri's Revenge headers of Phobos) | **no license file** | Facts only (class layouts, offsets, function addresses, names). No code or header text is copied. |
+| sp00nznet `redalert2-recomp` and `pcrecomp` (static recompilation) | MIT for their own host, tools and docs; the lifted C is a derivative of the exe and **not** covered | Facts from the docs (addresses, behaviour, pitfalls). Host or tool code only with the MIT notice; never the lifted (`gen*`) code. |
 | ModEnc, XCC documentation | wiki/doc texts | Facts only. |
 
 Names: the port is called "RA2 PPC"; it must not be presented as an EA or

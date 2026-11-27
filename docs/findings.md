@@ -63,8 +63,23 @@ addresses; a function without callers or vtable slot is a candidate for
 that.
 
 REA (2026-11-27): the PE inspectors work (`inspect_pe_imports`,
-`inspect_pe_resources`); the deep providers do not: REA accepts only
-Ghidra 12.1.x (installed: 12.2), Hopper and IDA are not installed.
+`inspect_pe_resources`). REA 6.10.1 accepts Ghidra 12.2 (6.5.0 accepted only
+12.1.x). Cross-check of the function entries against REA's own Ghidra
+analysis (default analyzers, no vtable or pointer pass; procedure lists in
+the git-ignored `re/ghidra/rea/`):
+
+- game.exe: REA 8,076 functions, all but 2 also in our database. The 2
+  (`0x004939A0`, `0x00493AD0`, 279 and 429 bytes) were missing in ours, with
+  two fragments without callers inside their bodies (`0x004939EA`,
+  `0x00493C76`). Fixed: `RemoveFunctions.java re/symbols/game.exe.remove`,
+  `CreateFunctions.java re/symbols/game.exe.entries`. REA's list is a
+  subset of ours otherwise; our 9,050 extra functions are the vtable and
+  pointer targets.
+- gamemd.exe: REA 8,582 functions, 647 of them missing in ours (all but
+  3 in uncovered gaps, consistent with the no-return damage). Created from
+  `re/symbols/gamemd.exe.entries`: gamemd.exe now 18,038 functions,
+  3,180,185 bytes (78 % of `.text`, was 75 %); the gamemd↔game match rose
+  from 8,552 to 8,830 and the YRpp names in game.exe from 830 to 865.
 
 ## Start (WinMain, launcher)
 
@@ -112,7 +127,7 @@ with the evidence in `notes`:
 271 source files (17,126 functions). The `near` assignments are only a starting point: they
 are confirmed or corrected when a file is reconstructed.
 
-Names (6,931 functions): RTTI slot names `<Class>::vfN`, 830 names carried from YRpp through the
+Names (6,931 functions): RTTI slot names `<Class>::vfN`, 865 names carried from YRpp through the
 gamemd.exe match (`tools/yrpp_names.py`, facts only), and the functions
 identified by hand (`WinMain`, `LCW_Uncompress` `0x00534B50`, `LCW_Comp`
 `0x00534D40`, `CRC32_Update` `0x00494190`). `re/scripts/ApplyNames.java`
@@ -121,10 +136,48 @@ truth: rows with a name are never overwritten by the tools.
 
 ## gamemd.exe → game.exe (tools/match_functions.py)
 
-8,552 of game.exe's 17,126 functions matched to Yuri's Revenge (3,407
-identical after normalisation, 4,247 same RTTI slot and similar size, 898
-through the call graph; 1.44 MB of code). Result in
+8,830 of game.exe's 17,126 functions matched to Yuri's Revenge (3,602
+identical after normalisation, 4,307 same RTTI slot and similar size, 921
+through the call graph; 1.49 MB of code; after the REA fix of gamemd.exe,
+2026-11-27). Result in
 `re/symbols/match_gamemd_game.csv`.
+
+## redalert2-recomp (reference, 2026-11-27)
+
+sp00nznet/redalert2-recomp (MIT for its own host, tools and docs; the
+lifted C is a derivative of the exe and not covered; checkout in
+`RA2_REFS_DIR`, commit c973ad7) is a static recompilation of game.exe 1.006
+and gamemd.exe 1.001 to C (pcrecomp toolchain), running Westwood's code on
+Windows, Linux and macOS. Facts from its docs (docs/RECON.md, bringup.md,
+host.md, testing.md), used as a reference only:
+
+- **Same build as ours.** Its Steam/EA game.exe and gamemd.exe have the
+  same PE timestamps (2001-06-06, 2001-10-31), entry points and section
+  addresses as the repack; only `.rsrc` and the signature differ. Its
+  addresses apply to our files unchanged.
+- Function count of its catalog (`disasm32` with RTTI seeds and padding
+  fixes): game.exe **23,192**, gamemd.exe 22,682 (89 % of the code range).
+  Ours: 17,126 and 18,038. Target for the coverage item in docs/todo.md.
+- Catalog pitfalls it hit, which apply to Ghidra too: entries 2 bytes
+  into `nop` padding before a 16-byte-aligned function (66 in gamemd.exe),
+  and MASM `align 16` fillers ending in `mov edi, edi` before the
+  **hand-written assembly voxel rasterizers** (called through a table; in
+  gamemd.exe at `0x007DF9C0`). The voxel inner loops are assembly, so the
+  port rewrites them (Phase 4), there is no C++ original behind them.
+- game.exe: launcher check `0x004918F0` and launcher notify `0x00491930`
+  (our mutex call `0x0049190E` lies in the first), debug printf
+  `0x004068F0` (a bare `ret` in retail), game frame counter `0x00A40D2C`,
+  options object `0x00A40B18` (width/height at +0x20), sidebar code
+  `0x0067B000`–`0x00683000`.
+- Locomotors are COM objects (`TClassFactory<T>`, created by CLSID through
+  `CoCreateInstance`); WinMain registers the class objects with
+  `CoRegisterClassObject` (78 in gamemd.exe). `Blowfish.dll` is served
+  through `CoCreateInstance`.
+- The game asks for exclusive fullscreen and draws by blitting into the
+  primary surface (16-bit RGB565); a blit into the primary is a frame.
+- Red Alert 2's skirmish screen starts at the fastest game speed, which
+  has no frame cap; scripted tests must lower it one notch. With nobody
+  playing, the AI wins a skirmish in about 4.5 minutes on the original.
 
 ## x86 oracle (tools/x86oracle, 2026-11-27)
 
