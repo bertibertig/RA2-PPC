@@ -1,0 +1,22 @@
+--- a/SDL-main/src/video/macosclassic/macvideo.c	2026-10-30 15:03:14.945540993 +0100
++++ b/SDL-main/src/video/macosclassic/macvideo.c	2026-10-30 15:03:14.955843942 +0100
+@@ -1212,9 +1212,16 @@
+ #else
+       window_bounds = macport->portRect;
+ #endif
+-      CopyBits(src_bits, dst_bits, &source_bounds, &window_bounds,
+-               srcCopy, NULL);
+-      return 0;
++      /* Mana PPC patch: when the framebuffer has the window's size, copy
++         only the updated rectangles below; a full-screen CopyBits per
++         update cost ~20 ms on a PowerBook G3 at 1024x768. */
++      if (!rects || numrects <= 0 ||
++          source_bounds.right - source_bounds.left != window_bounds.right - window_bounds.left ||
++          source_bounds.bottom - source_bounds.top != window_bounds.bottom - window_bounds.top) {
++        CopyBits(src_bits, dst_bits, &source_bounds, &window_bounds,
++                 srcCopy, NULL);
++        return 0;
++      }
+     }
+ 
+     if (!rects || numrects <= 0) {

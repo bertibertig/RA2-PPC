@@ -23,3 +23,9 @@ VM oder auf dem PowerBook wie erwartet war; sonst Issue.
 Angelegt 2026-11-27. Noch nichts zum Anspielen: Phase 0 (Analyse und
 Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 (Testbild auf dem PowerBook).
+
+- [ ] Phase-1-Stub (noch nicht committet): RA2PPC startet aus den
+      Startobjekten, zeigt 800x600 Farbbalken, Rampen und die Zeile
+      „RA2 PPC Phase 1 stub“ (mittig bzw. umgeschaltet), beendet sich nach
+      etwa 5 s; Menüleiste und Mauszeiger danach wieder da;
+      RA2PPC-Debug.log enthält die Stub-Zeile.

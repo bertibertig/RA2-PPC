@@ -60,12 +60,28 @@ the hardware; acceptance on the PowerBook comes later.
 - [x] RA2 QEMU instance with the game data, isolated from Siedler 4's
       (docs/milestones/m0).
 
-- [ ] `retro68/` CMake project and host build from Siedler 4 PPC; skills
-      `ra2-build`, `ra2-profile`.
-- [ ] Platform layer for game.exe's imports (docs/findings.md "Import
-      surface"): files, registry, threads/critical sections/events, timers,
-      messages, software DirectDraw, DirectSound on the Sound Manager,
-      minimal COM (static class factories for the locomotors).
+- [x] `retro68/` CMake project and host build from Siedler 4 PPC
+      (sdl2macos9 submodule + patches, `RA2PPC Bundle` with
+      `.bundle-complete`, `tools/host_run.sh`); skills `ra2-build`,
+      `ra2-profile` (2026-11-27). Stub WinMain `retro68/RA2/Unported.cpp`
+      draws a test frame (DirectDraw 800x600x16, GDI text): seen on the
+      host and in the RA2 QEMU instance.
+- [x] Platform layer, Siedler 4's part: files/find/INI/mappings
+      (+`MapViewOfFileEx`), messages and window, WinMM timers, software
+      DirectDraw (DD1/DD2 vtables, RGB565/555), DirectSound on the Sound
+      Manager, GDI text (+`CreateFontIndirectA`), registry (all nine ADVAPI32
+      calls on an in-memory table with the Westwood keys; writes not saved),
+      autotest, profiler, logic trace.
+- [ ] Platform layer, still open (stubs or missing): threads, events,
+      real critical sections, `WaitForMultipleObjects`,
+      `QueryPerformanceCounter`; dialogs (97 templates); COM class
+      factories (`CoRegisterClassObject`), OLE structured storage, OLEAUT32;
+      Bink; WSOCK32; CD/volume calls (`GetVolumeInformationA`,
+      `GetLogicalDriveStringsA`), resources (`FindResourceA`, ...),
+      `ToAscii`/`GetKeyNameTextA`, `CreateDIBSection`; which GDI fonts
+      game.exe asks for (RA2Fonts.dat has Siedler 4's Arial heights); which
+      DirectDraw methods/IIDs DSurface uses (DD7 face dropped); whether
+      registry writes must persist.
 - [ ] Reconstruct `WinMain` (`0x0068E280`, without the launcher mutex),
       `Startup`/`Init` up to the first frame; `MixFileClass` (from
       `tools/ra2_mix.py` and EA's MIXFILE.CPP), `CCFileClass`, `INIClass`,

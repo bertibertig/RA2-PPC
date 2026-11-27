@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Builds the port (the same sources as retro68/CMakeLists.txt) as a 32-bit
+# headless Linux program with Platform/host.c instead of the SDL shell, and
+# runs it against a host bundle: the install's data items (symlinks; the
+# files the game writes, ra2.ini, as real copies) plus RA2Fonts.dat.
+# A debugging aid (gdb, fast turnaround); the Mac stays the reference. See
+# Platform/host.c for the RA2_HOST_* variables. Taken over from Siedler 4 PPC.
+#
+#   tools/host_run.sh [--gdb] [--build-only]
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/tools/local-env.sh"
+GDB=0
+BUILD_ONLY=0
+for arg in "$@"; do
+    case "$arg" in
+        --gdb) GDB=1 ;;
+        --build-only) BUILD_ONLY=1 ;;
+        *) sed -n '4,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    esac
+done
+OUT="${RA2_HOST_BUILD:-$ROOT/.host-out}"
+P="$ROOT/retro68"
+mkdir -p "$OUT/obj"
+
+INC=(-iquote "$P" -iquote "$P/RA2" -iquote "$P/WWLib" -iquote "$P/Platform"
+     -idirafter "$P/Platform/win32-include")
+LANGUAGE_UPPER=$(printf '%s' "${RA2_LANGUAGE:-german}" | tr '[:lower:]' '[:upper:]')
+DEFS=(-DRA2_LANGUAGE_"$LANGUAGE_UPPER"=1 -DRA2_DEBUG_BUILD=1)
+CFLAGS=(-m32 -g -O0 -std=gnu99 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Wno-unused-parameter)
+CXXFLAGS=(-m32 -g -O0 -std=gnu++98 -fshort-wchar -finput-charset=ISO-8859-1 -Wall -Wno-unused-parameter)
+
+# Source lists from CMakeLists.txt and, once it exists, WWLib/WWLib.cmake
+# (one path per line between "set(<LIST>" and ")"; # lines are comments).
+sources() { # list-name file
+    [ -f "$2" ] || return 0
+    sed -n "/^set($1\$/,/^)/p;/^set($1 /,/^)/p" "$2" | sed '/^set(/d;/^)/d;/^ *#/d;s/^ *//;s/ *#.*//;/^$/d'
+}
+mapfile -t PLATFORM < <(sources RA2_PLATFORM_SOURCES "$P/CMakeLists.txt")
+mapfile -t GAME < <(sources RA2_GAME_SOURCES "$P/CMakeLists.txt")
+mapfile -t WWLIB < <(sources RA2_WWLIB_SOURCES "$P/WWLib/WWLib.cmake")
+
+OBJS=()
+compile() { # compiler source flags...
+    local cc=$1 src=$2 obj="$OUT/obj/$(echo "$2" | tr '/' '_').o"
+    shift 2
+    if [ ! -f "$obj" ] || [ "$P/$src" -nt "$obj" ] ||
+       [ -n "$(find "$P/RA2" "$P/WWLib" "$P/Platform" -name '*.h' -newer "$obj" -print -quit 2>/dev/null)" ]; then
+        "$cc" "$@" "${DEFS[@]}" "${INC[@]}" -c "$P/$src" -o "$obj"
+    fi
+    OBJS+=("$obj")
+}
+for f in "${PLATFORM[@]}" Platform/host.c; do
+    case "$f" in
+        *.cpp) compile g++ "$f" "${CXXFLAGS[@]}" -Wextra ;;
+        *) compile gcc "$f" "${CFLAGS[@]}" ;;
+    esac
+done
+for f in "${WWLIB[@]}" "${GAME[@]}"; do
+    case "$f" in
+        *.c) compile gcc "$f" "${CFLAGS[@]}" ;;
+        *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
+    esac
+done
+g++ -m32 -g -o "$OUT/ra2host" "${OBJS[@]}" -lm
+[ "$BUILD_ONLY" = 1 ] && exit 0
+
+# The game root as on the Mac: the data items os9-emu.sh deploys
+# (symlinks into the install; ra2.ini, which the game writes, as a copy).
+BUNDLE="$OUT/bundle"
+ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini}"
+if [ ! -e "$BUNDLE/.complete" ]; then
+    mkdir -p "$BUNDLE"
+    for item in $ITEMS; do
+        src="${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}/$item"
+        [ -e "$src" ] || continue
+        case "$item" in
+            *.ini) cp "$src" "$BUNDLE/$item" ;;
+            *) ln -sfn "$src" "$BUNDLE/$item" ;;
+        esac
+    done
+    touch "$BUNDLE/.complete"
+fi
+# GDI text (Platform/gdi_text.c).
+if [ ! -f "$BUNDLE/RA2Fonts.dat" ] || [ "$ROOT/tools/make_fonts.py" -nt "$BUNDLE/RA2Fonts.dat" ]; then
+    python3 -I "$ROOT/tools/make_fonts.py" "$BUNDLE/RA2Fonts.dat" >/dev/null
+fi
+
+if [ "$GDB" = 1 ]; then
+    exec env RA2_ROOT="$BUNDLE" gdb -batch -ex run -ex bt --args "$OUT/ra2host"
+fi
+exec env RA2_ROOT="$BUNDLE" "$OUT/ra2host"

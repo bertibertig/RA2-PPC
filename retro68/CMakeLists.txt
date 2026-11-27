@@ -1,0 +1,138 @@
+# RA2 PPC, GNU General Public License version 3 (LICENSE).
+# The Mac OS 9 PowerPC build (Retro68), taken over from Siedler 4 PPC.
+cmake_minimum_required(VERSION 3.10)
+project(RA2PPC C CXX)
+
+# Path to the user's own game data (local.env, never committed).
+set(RA2_INSTALL_DIR "" CACHE PATH "Alarmstufe Rot 2 installation (ra2.mix, language.mix, ...)")
+set(RA2_LANGUAGE "german" CACHE STRING "Game language (german, english)")
+option(RA2_DEBUG_BUILD "Write RA2PPC-Debug.log" ON)
+option(RA2_PROFILE "Build the frame profiler and write RA2PROF.csv" OFF)
+set_property(CACHE RA2_LANGUAGE PROPERTY STRINGS german english)
+
+if(NOT CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+    message(FATAL_ERROR
+        "Use a Retro68 toolchain: -DCMAKE_TOOLCHAIN_FILE=.../powerpc-apple-macos/cmake/retroppc.toolchain.cmake "
+        "(the Linux host build is tools/host_run.sh)")
+endif()
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SDL2Classic.cmake)
+
+# The platform layer: the Windows and third-party APIs game.exe imports
+# (C/C++). host.c is the Linux host build's shell and stays out of this
+# list (tools/host_run.sh reads the lists from here).
+set(RA2_PLATFORM_SOURCES
+    Platform/ra2_trace.c
+    Platform/win32_file.c
+    Platform/win32_msg.c
+    Platform/win32_ini.c
+    Platform/win32_misc.c
+    Platform/win32_mapping.c
+    Platform/win32_registry.c
+    Platform/gdi_text.c
+    Platform/ddraw.cpp
+    Platform/dsound.cpp
+)
+# The Westwood library inside game.exe (retro68/WWLib/WWLib.cmake defines
+# RA2_WWLIB_SOURCES once it exists).
+set(RA2_WWLIB_SOURCES)
+include(WWLib/WWLib.cmake OPTIONAL)
+# The reconstructed game (C++), one file per original source file.
+set(RA2_GAME_SOURCES
+    # Stand-ins for what is not reconstructed yet (Phase 1: the stub WinMain).
+    RA2/Unported.cpp
+)
+
+# Quoted includes only for game headers (-iquote), so Mac headers never
+# resolve to game headers of the same name; the Win32 stand-ins come last.
+set(RA2_INCLUDE_OPTIONS
+    "-iquote;${CMAKE_CURRENT_SOURCE_DIR}"
+    "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/RA2"
+    "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/WWLib"
+    "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/Platform"
+    "-idirafter;${CMAKE_CURRENT_SOURCE_DIR}/Platform/win32-include")
+set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/ra2_autotest.c Platform/ra2_prof.c PROPERTIES
+    COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu99;-Wall;-Wextra;-Wno-unused-parameter")
+# The COM interfaces of DirectDraw and DirectSound are C++.
+set_source_files_properties(Platform/ddraw.cpp Platform/dsound.cpp PROPERTIES
+    COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu++98;-Wall;-Wextra;-Wno-unused-parameter")
+# The game is MSVC 6 C++ (Latin-1 strings, 16-bit wchar_t, exceptions).
+set_source_files_properties(${RA2_GAME_SOURCES} ${RA2_WWLIB_SOURCES} PROPERTIES
+    COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu++98;-fshort-wchar;-finput-charset=ISO-8859-1;-Wall;-Wno-unused-parameter;-Wno-stringop-truncation")
+
+add_application(RA2PPC
+    ${RA2_PLATFORM_SOURCES}
+    Platform/sdl.c
+    Platform/ra2_autotest.c
+    Platform/ra2_prof.c
+    Platform/sdl2_gl_stub.c
+    ${RA2_WWLIB_SOURCES}
+    ${RA2_GAME_SOURCES}
+    Platform/ra2_mac.r
+    CREATOR RA2P
+)
+set_target_properties(RA2PPC PROPERTIES
+    COMPILE_OPTIONS "-O2;-ffunction-sections"
+    LINK_FLAGS "-Wl,-gc-sections"
+)
+target_link_sdl2_classic(RA2PPC)
+# HideMenuBar/ShowMenuBar (MenusLib, Mac OS 8.5 and later); the Display
+# Manager for display_mode=switch (DisplayLib).
+target_link_libraries(RA2PPC MenusLib DisplayLib)
+string(TOUPPER "${RA2_LANGUAGE}" RA2_LANGUAGE_UPPER)
+target_compile_definitions(RA2PPC PRIVATE RA2_LANGUAGE_${RA2_LANGUAGE_UPPER}=1)
+if(RA2_PROFILE)
+    target_compile_definitions(RA2PPC PRIVATE RA2_PROFILE=1)
+endif()
+if(RA2_DEBUG_BUILD)
+    target_compile_definitions(RA2PPC PRIVATE RA2_DEBUG_BUILD=1)
+endif()
+
+# "RA2PPC Bundle": the application with the game data beside it, the
+# top-level items tools/os9-emu.sh copies to the Mac (RA2_DATA_ITEMS
+# there), the port's own files and options.cfg. Built from the user's own
+# files; never committed. The large archives are symbolic links into the
+# install (ra2.mix alone is 282 MB); hcopy and the FTP upload follow them.
+# The stamp .bundle-complete tells os9-emu.sh deploy that the data changed.
+set(RA2_DATA_ITEMS ra2.mix language.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini
+    CACHE STRING "Top-level items of the install copied into the bundle")
+if(RA2_INSTALL_DIR)
+    set(RA2_BUNDLE_DIR "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC Bundle")
+    set(RA2_BUNDLE_STAMP "${RA2_BUNDLE_DIR}/.bundle-complete")
+    set(RA2_BUNDLE_COMMANDS)
+    set(RA2_BUNDLE_DEPENDS)
+    foreach(item IN LISTS RA2_DATA_ITEMS)
+        if(NOT EXISTS "${RA2_INSTALL_DIR}/${item}")
+            message(WARNING "RA2_INSTALL_DIR has no ${item}; the bundle leaves it out")
+            continue()
+        endif()
+        list(APPEND RA2_BUNDLE_COMMANDS
+            COMMAND "${CMAKE_COMMAND}" -E remove -f "${RA2_BUNDLE_DIR}/${item}"
+            COMMAND "${CMAKE_COMMAND}" -E create_symlink "${RA2_INSTALL_DIR}/${item}" "${RA2_BUNDLE_DIR}/${item}")
+        list(APPEND RA2_BUNDLE_DEPENDS "${RA2_INSTALL_DIR}/${item}")
+    endforeach()
+    add_custom_command(
+        OUTPUT "${RA2_BUNDLE_STAMP}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${RA2_BUNDLE_DIR}"
+        ${RA2_BUNDLE_COMMANDS}
+        COMMAND "${CMAKE_COMMAND}" -E touch "${RA2_BUNDLE_STAMP}"
+        DEPENDS ${RA2_BUNDLE_DEPENDS}
+        VERBATIM
+    )
+    # GDI text (tools/make_fonts.py, Liberation Sans, OFL).
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_custom_command(
+        OUTPUT "${RA2_BUNDLE_DIR}/RA2Fonts.dat"
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_fonts.py" "${RA2_BUNDLE_DIR}/RA2Fonts.dat"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_fonts.py" "${RA2_BUNDLE_STAMP}"
+        VERBATIM
+    )
+    add_custom_target(RA2PPC_BUNDLE ALL
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC.bin" "${RA2_BUNDLE_DIR}/RA2PPC.bin"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/options.cfg" "${RA2_BUNDLE_DIR}/options.cfg"
+        DEPENDS "${RA2_BUNDLE_STAMP}" "${RA2_BUNDLE_DIR}/RA2Fonts.dat" RA2PPC_APPL
+        VERBATIM
+    )
+endif()

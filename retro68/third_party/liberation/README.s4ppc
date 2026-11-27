@@ -1,0 +1,4 @@
+Liberation Sans 2.1.5 (Regular, Bold), SIL Open Font License 1.1 (see the
+licence file). Metric-compatible with Arial, the only face Settlers IV
+asks for; tools/make_fonts.py rasterises it into S4Fonts.dat for
+Platform/gdi_text.c.

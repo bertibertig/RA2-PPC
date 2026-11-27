@@ -1,0 +1,85 @@
+---
+name: ra2-build
+description: Configure and build the RA2 PPC Retro68 targets (German/English, debug/release, profile) and the 32-bit Linux host build, and locate the deployable RA2PPC.bin, .dsk and bundle. Use before any hardware or emulator test, after every code change, and when switching toolchains.
+---
+
+# Building RA2 PPC
+
+All paths relative to the repo root. Machine-specific paths live in the
+git-ignored `local.env` (template `local.env.example`); scripts load it
+through `tools/local-env.sh`.
+
+## Toolchain
+
+Same as Siedler 4 PPC, JA2 PPC and Mana PPC: Retro68 `powerpc-apple-macos`
+(GCC 16.1, universal interfaces) from `RETRO68_TOOLCHAIN`; toolchain file
+`$RETRO68_TOOLCHAIN/powerpc-apple-macos/cmake/retroppc.toolchain.cmake`.
+The game is MSVC 6 C++: game and WWLib sources build with `-std=gnu++98`,
+`-fshort-wchar` (16-bit wide strings), Latin-1 input. A build dir is bound
+to its toolchain.
+
+SDL2 (`retro68/third_party/sdl2macos9`, submodule at the commit Siedler 4
+PPC uses; `git submodule update --init` after a clone) and its port
+patches come from Siedler 4 PPC (`retro68/cmake/SDL2Classic.cmake`,
+`retro68/patches/sdl2macos9/`). The fork's Makefile builds in a copy
+under the build dir, so build dirs never share objects.
+
+## Sources
+
+`retro68/CMakeLists.txt` keeps the lists in variables:
+`RA2_PLATFORM_SOURCES` (Platform/, without the shells `sdl.c`/`host.c`),
+`RA2_WWLIB_SOURCES` (defined by `retro68/WWLib/WWLib.cmake`, included
+OPTIONAL) and `RA2_GAME_SOURCES` (retro68/RA2/). One path per line, relative
+to `retro68/`: `tools/host_run.sh` reads the same lists with sed, so keep
+that format (comments on their own lines).
+
+## Configurations
+
+| Dir | Flags |
+|---|---|
+| `retro68/build-german-debug` (default for validation) | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=ON` |
+| `retro68/build-german-release` | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=OFF` |
+| `retro68/build-english-debug` | `-DRA2_LANGUAGE=english -DRA2_DEBUG_BUILD=ON` (Phase 9) |
+| `retro68/build-profile` | German + `-DRA2_PROFILE=ON` (see `ra2-profile`) |
+
+```sh
+. tools/local-env.sh
+TC=$RETRO68_TOOLCHAIN/powerpc-apple-macos/cmake/retroppc.toolchain.cmake
+cmake -S retro68 -B retro68/build-german-debug -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=$TC -DRA2_INSTALL_DIR="$RA2_INSTALL_DIR" \
+  -DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=ON
+cmake --build retro68/build-german-debug
+```
+
+`RA2_LANGUAGE` only sets `RA2_LANGUAGE_GERMAN`/`_ENGLISH` (window title so
+far); the data decide the language.
+
+Host build (logic debugging, 32-bit like the original; headless, log on
+stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/`
+(`ra2host`, `bundle/` with symlinks to the install's data items, a copy of
+`ra2.ini` and `RA2Fonts.dat`). Variables: `RA2_HOST_SECONDS`,
+`RA2_HOST_SHOT` (+ `RA2_HOST_SHOT_AT`), `RA2_HOST_ESCAPE_AT`,
+`RA2_HOST_SCRIPT` (Platform/host.c). Needs `gcc-multilib`/`lib32` and
+Pillow for `tools/make_fonts.py`.
+
+## Outputs
+
+- `RA2PPC.bin` — MacBinary for LaunchAPPL / `execute_binary`.
+- `RA2PPC.dsk` — HFS image.
+- `RA2PPC Bundle/` (with `RA2_INSTALL_DIR`): `RA2PPC.bin`, `options.cfg`
+  (from `retro68/options.cfg`), `RA2Fonts.dat` (tools/make_fonts.py,
+  Liberation Sans) and symlinks to the install's top-level data items
+  (`RA2_DATA_ITEMS`: ra2.mix language.mix multi.mix theme.mix maps01.mix
+  maps02.mix movies01.mix movies02.mix ra2.ini), plus the stamp
+  `.bundle-complete`. `tools/os9-emu.sh deploy` copies the data items again
+  when the stamp is newer than its image's data stamp (about 1.1 GB, a few
+  minutes) and the port files (`RA2_PORT_FILES`, RA2Fonts.dat) every time.
+  Built from local data; never committed.
+
+## Checks after a build
+
+- No new warnings in touched files; `RA2PPC.bin` newer than the sources.
+- `tools/host_run.sh` still builds and runs (the stub logs
+  `RA2 PPC Phase 1 stub`).
+- Never commit build dirs, `.host-out/`, game data, logs or emulator images
+  (the pre-commit hook in `tools/hooks/` refuses game data).

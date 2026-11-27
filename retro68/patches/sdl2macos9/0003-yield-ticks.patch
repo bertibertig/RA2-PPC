@@ -1,0 +1,34 @@
+S4 PPC: options.cfg yield_ticks sets how often the event pump hands the
+CPU to other processes (default 10 ticks, as patch 0001), and a hook
+times each such yield for the profiler (zone "yield").
+
+--- a/SDL-main/src/video/macosclassic/macevents.c
++++ b/SDL-main/src/video/macosclassic/macevents.c
+@@ -51,6 +51,11 @@
+ /* Tick of the last WaitNextEvent call (JA2 PPC patch, see pumpEvents). */
+ static unsigned long mac_last_wne_ticks;
+ static int mac_wne_called;
++/* S4 PPC: the ticks between two yields (the port's options.cfg
++   yield_ticks), and a hook called before (0) and after (1) each yield for
++   the port's profiler (NULL: none). */
++unsigned long Mac_YieldTicks = 10;
++void (*Mac_YieldHook)(int after);
+ 
+ void Mac_ResetMouseTracking(void)
+ {
+@@ -403,10 +408,14 @@
+   {
+     unsigned long now = TickCount();
+ 
+-    if (!mac_wne_called || now - mac_last_wne_ticks >= 10) {
++    if (!mac_wne_called || now - mac_last_wne_ticks >= Mac_YieldTicks) {
+       mac_wne_called = 1;
+       mac_last_wne_ticks = now;
++      if (Mac_YieldHook)
++        Mac_YieldHook(0);
+       got_event = WaitNextEvent(everyEvent & ~autoKeyMask, &event, 0, NULL);
++      if (Mac_YieldHook)
++        Mac_YieldHook(1);
+     } else {
+       got_event = GetOSEvent(mDownMask | mUpMask | keyDownMask | keyUpMask,
+                              &event);
