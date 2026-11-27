@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "classic-mac-hardware": {
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp<2",
+        "--from",
+        "${HOME}/.local/share/classic-mac-hardware-mcp",
+        "classic-mac-hardware-mcp"
+      ],
+      "env": {
+        "MACHINES_CONFIG": "${HOME}/.config/classic-mac-hardware/machines.json"
+      }
+    }
+  }
+}

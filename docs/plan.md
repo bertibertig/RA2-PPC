@@ -1,0 +1,229 @@
+# Plan
+
+## Goal
+
+"Command & Conquer: Alarmstufe Rot 2" (Westwood Studios 2000; English
+"Red Alert 2"), final patch 1.006 (`game.exe`, FileVersion 1.08, linked
+2001-06-06), as a native PowerPC application for Mac OS 8.6–9.2.2 that
+looks and plays exactly like the Windows game. **German first, English
+second.** The add-on "Yuri's Rache" (`gamemd.exe` 1.001, FileVersion 1.11)
+follows as a second build of the same sources (Phase 9). Reference: the
+installed German game running under Proton with the `ra2ref` skill
+(Phase 0).
+
+Hardware: docs/requirements.md. Planned minimum **PowerPC G3 300 MHz,
+128 MB RAM, 800x600 at thousands of colors, Mac OS 8.6**, confirmed by
+measurement in Phase 8. Acceptance machine: PowerBook G3 Lombard (333 MHz,
+384 MB, Mac OS 9.2.2). Emulators (QEMU 9.2.2, DingusPPC 8.6) only for smoke
+tests and the 8.6 check before releases.
+
+## Can the Siedler 4 / Mana approach be reused?
+
+Siedler 4 PPC and Mana PPC have no sources and reconstruct the game from
+its binaries ("Variante D") on a Mac reimplementation of the Windows APIs
+the binaries import. Red Alert 2 is in the same situation, with three
+differences that make it both larger and better documented:
+
+1. **One monolithic exe.** All game, engine and library code (MSVC 6 CRT
+   included, statically linked) is in `game.exe`: `.text` 3.77 MB, about
+   three times Siedler 4's `S4_Main.exe`. Ghidra finds 12,597 functions
+   (3.0 MB, 80 % of `.text`) after creating the targets of all 1,196
+   vtables (docs/findings.md).
+2. **Rich RTTI and file names.** 1,229 MSVC RTTI type descriptors name
+   nearly every class (`TechnoClass`, `HouseClass`, `DisplayClass`,
+   `MixFileClass`, `WalkLocomotionClass`, the blitter templates, ...) and
+   73 assert strings give source files (`D:\Ra2\Techno.CPP`, ...). The
+   names follow Westwood's C&C code base (classes and file names match
+   the released Red Alert 1 / Tiberian Dawn sources).
+3. **Public knowledge of the engine.** Red Alert 2 is the Tiberian Sun
+   engine; the class hierarchy and many file formats are known from:
+   - EA's GPL-3 release of the Red Alert 1 / Tiberian Dawn source
+     (`CnC_Remastered_Collection`, 2020): the ancestor of most base
+     classes (`AbstractClass` → `ObjectClass` → `TechnoClass`, `INIClass`,
+     `MixFileClass`, `CCFileClass`, Straw/Pipe streams, LCW, `Random`).
+   - The Yuri's Revenge modding SDK headers (YRpp, used by Ares/Phobos):
+     class layouts and function addresses for `gamemd.exe` 1.001, which
+     Ghidra can map to `game.exe` by function matching.
+   - Tiberian Sun reverse engineering (Vinifera/TS++), OpenRA and
+     XCC/ModEnc for MIX, SHP(TS), VXL/HVA, TMP, PAL, CSF, AUD, MAP.
+   These are **references for names, layouts and formats**; the port's code
+   is written against the original binary, and nothing is copied without
+   deciding the license first (GPL-3 code would make the port GPL-3; owner's
+   decision before Phase 1).
+
+| Part | Reusable? |
+|---|---|
+| Platform layer (Win32 subset, DirectDraw, WinMM timers, INI/registry, files, messages) | **Yes**, from Siedler 4 PPC's `Platform/` (itself from Mana/JA2): software DirectDraw with flip chain, input with Windows VK codes, Sound Manager channels, MSVC `rand()`, autotest runner, profiler, host build. |
+| DirectSound (`DirectSoundCreate`, primary + secondary buffers, the game mixes in its own `Audio`/`ThreadClass`) | **New** on Sound Manager double buffers, from Mana's sound layer. |
+| Bink (`binkw32.dll`, 13 functions) | **From Siedler 4 PPC** (Bink decoder ported from FFmpeg, LGPL). |
+| Win32 dialogs (97 `DIALOG` resources: the front end, `GameDlg`, `NetDlg`, `LoadDlg`, owner-drawn controls in `ownrdraw.cpp`) | **New**: a dialog manager subset (`CreateDialogIndirectParamA`, `DialogBoxParamA`, `SendDlgItemMessageA`, list/combo/edit/slider controls with owner draw, `WM_DRAWITEM`) drawn into the game's DirectDraw surface. |
+| COM/OLE (`CoCreateInstance` for the locomotors, `CoRegisterClassObject`, `IPersistStream`, `StgCreateDocfile/StgOpenStorage`, `OleSaveToStream/OleLoadFromStream`) | **New**: a minimal in-process COM (static class factory table, `IUnknown` refcounting) and a compound file (structured storage) reader/writer for save games. |
+| Winsock/IPX/serial/WOL | Not in the first release; `NullMgr`-style stubs. UDP over Open Transport in Phase 10. |
+| Game code (`game.exe`, ~12.6k functions minus the CRT) | **No source.** Reconstructed from the binary. |
+
+### Options for the game code
+
+1. **Decompilation into reconstructed C++ (recommended, "Variante D", as
+   Siedler 4 PPC).** Ghidra turns each function into hand-written C++ that
+   follows the original control flow, one file per original source file
+   (`Techno.cpp`, `House.cpp`, `Display.cpp`, ...; names from asserts,
+   RTTI and the Westwood code base). Native speed, byte order handled at
+   load sites, maintainable. Cost: the largest part of the project.
+2. **Static recompilation x86 → C.** Fast to a running whole program, but
+   lifted code is 2–5x slower than native, and the game's software
+   blitters and voxel renderer are already the bottleneck on a G3.
+   **Not the port path**; used only as a test oracle (Unicorn harness).
+
+Decision: **Variante D**, with the x86 oracle for function-level
+differential tests. Gate at the end of Phase 3: if the reconstruction rate
+would put the full game beyond plan, re-evaluate a hybrid for leaf code.
+
+### Red Alert 2 or Yuri's Revenge first?
+
+`gamemd.exe` is a later branch of the same source (`D:\ra2mdpost\` vs.
+`D:\Ra2\`, same 73 file names, 1,309 vs. 1,229 RTTI classes). The port
+reconstructs **`game.exe` (Red Alert 2) first**, because it is what the
+owner asked for and it is smaller; YRpp's knowledge of `gamemd.exe` is
+transferred by matching functions between the two Ghidra programs. Yuri's
+Revenge then becomes `#if RA2_YURI` differences in the same files
+(Phase 9), as Westwood did.
+
+## Architecture
+
+```
+retro68/
+  RA2/               reconstructed game.exe, one file per original file:
+    Game/              Techno, Foot, Unit, Infantry, Aircraft, Building,
+                       House, Team, Trigger/TAction/TEvent, Scenario,
+                       Super, Bullet, Anim, Locomotion/*, AI (Brain/Bases)
+    Display/           Display, Tactical, Radar, Sidebar, Power, Mouse
+                       (wwmous), ToolTip, Score, CampScor
+    Shell/             front end: GameDlg, GDlgSupp, GOptions, MainOpt,
+                       LoadDlg, MapSel, Skirmish, MSChoice, ownrdraw,
+                       Startup, Init, MainLoop
+    Net/               Session, Event, Queue (lockstep), NullMgr; IPX/UDP
+                       and WOL stubs until Phase 10
+  WWLib/             Westwood library inside game.exe: MixFileClass,
+                       CCFileClass, INIClass/CCINIClass, Straw/Pipe (LCW,
+                       LZO, PK, Blowfish), DSurface/BSurface, blitters,
+                       ShapeFile (SHP), voxel renderer, palettes/ConvertClass,
+                       fonts (BitFont/MSFont), Random, timers
+  Platform/          Windows API layer for Mac OS 9 (from Siedler 4 PPC):
+    win32_*.c          files, find, INI, registry, mutex, threads (the
+                       game's audio/file threads), messages, timers
+    dialogs.c          Win32 dialog templates and controls (owner draw)
+    com.c, storage.c   minimal COM, structured storage for save games
+    ddraw.c            software DirectDraw (16-bit, RGB565 → 555)
+    dsound.c           DirectSound buffers on the Sound Manager
+    gdi_text.c         the GDI text output the dialogs use
+    bink.c             BinkOpen/DoFrame/CopyToBuffer on the ported decoder
+    sdl.c              the only file using SDL
+  third_party/       sdl2macos9 (submodule), bink decoder
+re/
+  symbols/           functions.csv, classes.csv, imports.txt, types.h
+  formats/           data format notes
+  scripts/           Ghidra scripts
+  ghidra/            Ghidra project (git-ignored)
+tools/               ra2ref.sh, ghidra_headless.sh, os9-emu.sh, machw.py, ...
+```
+
+Rules (details in AGENTS.md):
+
+- Game code calls the same Windows/DirectX/Bink APIs it called on Windows;
+  the platform layer provides them. No game logic in `Platform/`.
+- Every little-endian on-disk format (MIX, SHP, VXL, HVA, TMP, PAL, CSF,
+  AUD, save games) is read field by field with explicit byte swapping;
+  save games stay compatible with Windows saves.
+- Exact reproduction of the lockstep simulation: Westwood's `Random`
+  classes, integer/fixed-point math, and x87 float evaluation order where
+  results feed back into game state (the original's sync/CRC checks in
+  `Event`/`Queue` are the reference).
+- `game_files/` and everything extracted from it never enter the
+  repository (`.gitignore` + `tools/hooks/pre-commit`).
+
+## Data on the Mac
+
+The install tree is used as is: the MIX archives with their Westwood
+encryption (header flags `0x00030000` = encrypted index + checksum on
+`ra2.mix`, `language.mix`, `movies*.mix`; the key is RSA-style, the index
+Blowfish) are read by the reconstructed `MixFileClass`, not converted.
+No CD and no disc check: `CD.CPP`'s drive search is answered by the
+platform layer with the install folder. Size and "small install": see
+docs/requirements.md.
+
+Expected contents (from the public format knowledge; confirmed by the
+port's MIX reader in Phase 1):
+
+- `ra2.mix` (282 MB): `local.mix`, `cache.mix`, `conquer.mix`, theaters
+  (`isotemp.mix`, `isosnow.mix`, `isourb.mix`, ...), `audio.bag/.idx`.
+- `language.mix`: German texts (`ra2.csf`), speech, the German shell art.
+- `theme.mix`: music (IMA ADPCM WAV); `movies01/02.mix`: Bink videos.
+- `multi.mix`, `maps01/02.mix`, `*.mmx`: maps (INI text with packed
+  sections, `IsoMapPack5`, `OverlayPack`; LZO/LCW + Base64).
+- `ra2.ini`: options (resolution, volumes, skirmish slots).
+- `*.sav`: save games (OLE compound files with persisted COM objects).
+
+Names longer than 31 characters (HFS limit): none expected in the tree;
+checked with `tools/hfs_name.py` in Phase 0.
+
+## Display modes
+
+The game renders 16 bpp into DirectDraw surfaces (`DSurface`) at 640x480,
+800x600 or higher (`ScreenWidth`/`ScreenHeight` in `ra2.ini`). As in
+Siedler 4: the game keeps its modes internally; only the present step of
+`Platform/ddraw.c` converts RGB565 → RGB555 and centers or scales the
+frame when the Mac screen has another size. The Display Manager switches
+to the game's mode where the monitor offers it. Comparison with Windows
+uses the unscaled back buffer.
+
+## Phases
+
+Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
+milestone) as in Siedler 4 PPC.
+
+| Phase | Content | Exit criterion |
+|---|---|---|
+| 0 | **Foundations.** Repo, skills, MCPs. Ghidra project for `game.exe` and `gamemd.exe` with the functions of all vtables (done 2026-11-27); CRT identified (FLIRT/Function ID for MSVC 6) and dropped from the work list; module map from asserts, RTTI and code order; `re/symbols/functions.csv` seeded. REA cross-check. Proton reference `ra2ref` (German menu, skirmish, sound into a null sink, reference shots). x86 oracle. Formats inventory (`re/formats/`). License decision for the public references. | ra2ref reaches the German main menu and a running skirmish; module map covers all non-CRT functions; oracle runs one function |
+| 1 | **Platform layer + host build.** Siedler 4's Platform/ adapted to game.exe's import surface (docs/findings.md): files, registry, threads/critical sections, timers, messages, software DirectDraw, DirectSound on the Sound Manager, minimal COM. Reconstruct `WinMain`, `Startup`, `Init` up to the first frame; `MixFileClass` + `CCFileClass` + `INIClass`. 32-bit Linux host build. | The game opens ra2.mix and language.mix, reads rules.ini, shows a test frame on the PowerBook and host |
+| 2 | **Rendering core.** Palettes/`ConvertClass`, SHP shapes, the blitter templates (`BlitTrans*`, `RLEBlit*`, Z buffer variants), fonts, CSF strings, mouse cursor, Bink in the front end. | Title screen and main menu background identical to ra2ref |
+| 3 | **Front end.** Dialog manager and owner-drawn controls, all menus (single player, campaigns, skirmish setup, options, load/save, credits), sound effects and music in the menus. Reconstruction-rate gate. | Every front-end screen identical to ra2ref; navigation scripted in `tests/autotest/` |
+| 4 | **Map and display.** Map loading (INI, IsoMapPack5, overlay), theaters and isometric tiles (TMP), lighting, `Tactical`, `Radar`, `Sidebar`, objects and voxels (VXL/HVA renderer), scrolling. | A skirmish map shows identical to ra2ref, scrolling works |
+| 5 | **Simulation.** Techno/Foot/Unit/Infantry/Aircraft/Building, locomotors, pathfinding, weapons/warheads, superweapons, AI (skirmish), triggers/teams/scripts, victory. Determinism: same map, seed and input script → same per-frame CRC as the original. | A skirmish against the AI and the first Allied and Soviet missions play identically to ra2ref |
+| 6 | **Video + audio complete.** Briefings, cut scenes, EVA speech, music playlist (`theme.ini`), voices. Measure on the PowerBook. | Intro and a briefing play in sync on the PowerBook; music + effects in a busy battle within budget |
+| 7 | **Save games and full content.** Structured-storage save/load compatible with Windows saves, both campaigns, all skirmish maps and modes. | A Windows save loads on the Mac and continues identically; each campaign completed once |
+| 8 | **Performance** for the target (dirty rectangles, blitters, voxel cache, audio mixing). Decide the minimum Mac (docs/requirements.md). DingusPPC 8.6 check. | Busy time per frame within budget on the PowerBook at 800x600 (ra2-profile) |
+| 9 | **English, then Yuri's Revenge.** English data (an English install's `language.mix`); `gamemd.exe` differences as `RA2_YURI` build (new units, Yuri side, `ra2md.mix`/`langmd.mix`/`expandmd01.mix`, campaigns). | English build and the Yuri's Revenge build pass the same autotests |
+| 10 | **Optional: multiplayer.** LAN over UDP (Open Transport), Mac↔Mac, Windows interop if the protocol allows. IPX, modem, serial and Westwood Online out of scope; the map editor (FinalAlert) out of scope. | — |
+
+## Testing
+
+As in Siedler 4 PPC:
+
+1. **Function level:** reconstructed function vs. original x86 bytes in
+   the Unicorn oracle.
+2. **Screen/flow level:** `ra2ref` (original under Proton, private Xvfb)
+   vs. host build vs. Mac build, same scripted input
+   (`tests/autotest/*.txt`), `tools/compare_screens.py`.
+3. **Simulation level:** per-frame CRCs from the same map, seed and input
+   script (the original's own sync check is the reference).
+4. **Hardware acceptance:** PowerBook G3 via the `classic-mac-hardware`
+   MCP (`mac-hw-test`). QEMU/DingusPPC (`os9-emu`) only when the Mac is
+   off, and 8.6 before releases.
+5. **Playtests** by the owner (docs/playtest.md).
+
+## Risks
+
+- **Size of the reconstruction** (3.8 MB of code). RTTI, asserts, the
+  Westwood code base and YRpp make it navigable; `functions.csv` status
+  counts are the progress metric; the Phase 3 gate decides about a hybrid.
+- **Performance** on a G3: software rendering of voxels and translucent
+  effects at 800x600, audio mixing, Bink. Measured from Phase 2 on.
+- **Win32 dialog front end:** the menus are dialog resources with owner
+  drawing and Windows message flow; the dialog manager must reproduce
+  Windows' focus/notification order.
+- **COM and structured storage** for locomotors and save games.
+- **Determinism** (x87 vs. PPC doubles) in pathing, weapons and AI.
+- **Proton fidelity** of the reference (16-bit DirectDraw, DirectSound
+  under Wine): cross-check with a Windows 98/XP VM when in doubt.
+- **Copyright and licenses:** no game code or data in the repo; the
+  public references (GPL-3 sources, YRpp) only after the license decision.
