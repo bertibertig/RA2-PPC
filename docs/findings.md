@@ -46,9 +46,107 @@ Save games: `ALL01T.sav` starts with `D0 CF 11 E0 A1 B1 1A E1`, an OLE
 compound file (structured storage), as the `StgCreateDocfile` import
 suggests.
 
+Second pass (2026-11-27): `re/scripts/ScanPointers.java` creates
+functions at `.text` addresses stored in `.rdata`/`.data` (callbacks,
+tables: 4,440 created for game.exe), `ApplyRtti.java` labels the 1,196
+vtables and names 6,351 virtual functions `<Class>::vfN`. **game.exe:
+17,128 functions, 3,278,514 bytes (87 % of `.text`).** gamemd.exe: 17,034
+functions, but its covered bytes *fell* from 3.26 MB to 2.87 MB in this
+pass: `ListNoReturn.java` showed `operator new` (`0x007C8E17`, 1,277
+callers) and two other heavily called functions marked non-returning, so
+Ghidra had cut 3,199 callers short after the call. `FixNoReturn.java`
+cleared the flags and repaired 6,030 call sites: **gamemd.exe 17,388
+functions, 3,042,407 bytes (75 %)**. In game.exe the same script repaired
+`NearByLocation` (`0x005502E0`, 51 callers). The pointer pass can also
+create a few functions from constants that happen to look like code
+addresses; a function without callers or vtable slot is a candidate for
+that.
+
 REA (2026-11-27): the PE inspectors work (`inspect_pe_imports`,
 `inspect_pe_resources`); the deep providers do not: REA accepts only
 Ghidra 12.1.x (installed: 12.2), Hopper and IDA are not installed.
+
+## Start (WinMain, launcher)
+
+- Entry `0x00785AA0` (MSVC 6 `mainCRTStartup`) → `WinMain` `0x0068E280`
+  (`Startup.CPP`).
+- `game.exe` creates the mutex `48BC11BD-C4D7-466b-8A31-C6ABBAD47B3E`
+  (call at `0x0049190E`) and exits silently unless it already existed,
+  i.e. unless a launcher (`Ra2.exe`) holds it. Found with a Wine relay
+  trace; the port's `WinMain` skips this check (the Mac app is its own
+  launcher).
+- Before that it scans drives `a:`–`z:` with `GetDriveTypeA` (the CD
+  search of `CD.CPP`); the repack needs no disc.
+- `WinMain` loads a list of DLLs and calls their `DllRegisterServer`,
+  `blowfish.dll` among them: the Blowfish COM server registers itself at
+  every start. The game's own MIX decryption uses the in-exe `BlowStraw`
+  classes; the COM server is for the Westwood Online components (to be
+  confirmed when WOL is stubbed in Phase 1).
+- The front end renders at the game resolution of `ra2.ini`: 640x480 and
+  800x600 were seen in the reference (2026-11-27), so the minimum display
+  is 640x480.
+
+## Windows reference (ra2ref)
+
+`tools/ra2ref.sh` (2026-11-27): GE-Proton11-11, private Xvfb `:80`,
+PulseAudio null sink `ra2ref_null`. Reached: German main menu ("Version
+1.006"), single player menu, skirmish setup and a running skirmish with
+sound in the null sink (5 s recording: mean −30 dB, max −19 dB). Script:
+`tests/autotest/ref-skirmish.txt`.
+
+## Module map (tools/module_map.py, 2026-11-27)
+
+Every game.exe function has a source file in `re/symbols/functions.csv`,
+with the evidence in `notes`:
+
+| Evidence | Functions | Bytes |
+|---|---|---|
+| `path` (assert string) | 438 | 316,306 |
+| `rtti:ra1` (class → file from EA's RA1 source) | 1,611 | 466,071 |
+| `rtti:guess` (class name → file) | 976 | 110,249 |
+| `calls` (all callers in one file) | 816 | 316,055 |
+| `order` (between two functions of one file) | 3,434 | 752,721 |
+| `near` (nearest neighbour, weak) | 9,236 | 1,230,763 |
+| `crt` (library tail from the import thunks at `0x00781B66`) | 615 | 87,381 |
+
+271 source files (17,126 functions). The `near` assignments are only a starting point: they
+are confirmed or corrected when a file is reconstructed.
+
+Names (6,931 functions): RTTI slot names `<Class>::vfN`, 830 names carried from YRpp through the
+gamemd.exe match (`tools/yrpp_names.py`, facts only), and the functions
+identified by hand (`WinMain`, `LCW_Uncompress` `0x00534B50`, `LCW_Comp`
+`0x00534D40`, `CRC32_Update` `0x00494190`). `re/scripts/ApplyNames.java`
+writes them into the Ghidra database. `functions.csv` is the source of
+truth: rows with a name are never overwritten by the tools.
+
+## gamemd.exe → game.exe (tools/match_functions.py)
+
+8,552 of game.exe's 17,126 functions matched to Yuri's Revenge (3,407
+identical after normalisation, 4,247 same RTTI slot and similar size, 898
+through the call graph; 1.44 MB of code). Result in
+`re/symbols/match_gamemd_game.csv`.
+
+## x86 oracle (tools/x86oracle, 2026-11-27)
+
+Unicorn harness from Siedler 4 PPC, loading game.exe. Verified:
+`LCW_Uncompress` (300 constructed streams and 100 round trips through the
+game's own `LCW_Comp`, identical) and `CRC32_Update` (110 buffers equal to
+zlib's crc32). All three are `__fastcall` with one stack argument (`ret
+4`). Quirks the reconstruction must keep: the LCW 0xFE fill stores two
+words at a time (up to 4 bytes past the run), and `LCW_Comp` mis-encodes
+inputs of 0–1 bytes. Details: `tools/x86oracle/README.md`.
+
+## Floating point (tools/float_scan.py)
+
+3,423 functions with x87 code (26,351 instructions). The heaviest files are
+simulation code: Techno (2,629 instructions), MapGen, Building, Bullet,
+the locomotors (Mech, Rocket, Walk, Drive, Fly, Hover, Ship, Jumpjet),
+House, Unit, Aircraft, Team, Foot, Infantry. Unlike Siedler 4, Red Alert 2's
+lockstep simulation computes with floats, so x87 precision (64-bit
+mantissa, the control word the game sets) and evaluation order must be
+reproduced in these files; PPC doubles differ. Phase 5 decides between
+exact double emulation of the x87 results and careful use of `fmadd`-free
+double code, measured by the per-frame CRC against the reference.
 
 ## Source layout (assert strings)
 
@@ -142,6 +240,26 @@ owner-drawn controls (`ownrdraw.cpp`): the platform needs a Win32 dialog
 manager subset (docs/plan.md).
 
 ## Data
+
+Formats are documented in `re/formats/` (index: `re/formats/README.md`),
+verified on the install with `tools/ra2_mix.py` (MIX reader: encrypted
+index, SHA-1, nested archives; all 110 archives of the install consistent,
+96 SHA-1 digests correct) and `tools/cfb_list.py` (save games). Highlights:
+
+- `ra2.mix`: 20 nested archives (cache, conquer, generic, isogen, the
+  theaters, load, local, neutral, sidebars) + `key.ini`; `local.mix` holds
+  the INIs (rules.ini: 1,191 sections), 116 voxels with HVA, PCX, SHP, PAL.
+- `language.mix`: `audio.mix` (audio.bag/idx + 459 WAVs), `ra2.csf`
+  (version 3, 4,479 strings, language 2 = German), `cameo.mix`, 2 Bink.
+- Sound: `audio.idx` 1,153 entries, all 22,050 Hz; theme and speech WAVs are
+  IMA ADPCM. Bink: 85 videos, all 15 fps, 640x480 or 140x110 (cameo/
+  sidebar animations).
+- Maps: IsoMapPack5 LZO1X, overlay LCW (114 maps decoded).
+- Save games: OLE compound file, 15 streams; `CONTENTS` is LZO1X blocks
+  with 32-bit size headers (RA1's `LZOPipe` used 16-bit).
+- HFS names: the only names over 31 characters are the install folder
+  itself ("Command and Conquer Red Alert II", 32) and one manual PDF; the
+  Mac bundle uses its own folder name. Every name the game writes is short.
 
 MIX headers (first 8 bytes): `ra2.mix`, `language.mix`, `movies01/02.mix`,
 `ra2md.mix`, the `.mmx` maps: flags `0x00030000` (encrypted index +

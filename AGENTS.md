@@ -29,10 +29,13 @@ Alert 2 correctness for English or Yuri's Revenge.
   never paste decompiler output wholesale, never embed game data tables
   copied from the binary when they can be loaded from the user's files
   (rules.ini, art.ini and the rest come from the user's MIX files).
-- Public references (EA's GPL-3 Red Alert 1/Tiberian Dawn source, YRpp,
-  Vinifera, OpenRA, ModEnc): names, layouts and formats only, until the
-  owner decides the license question (docs/todo.md). Never copy code from
-  them before that decision.
+- License: GPL-3 (`LICENSE`, owner's decision 2026-11-27). Code from the
+  GPL-3 references (EA's Red Alert 1/Tiberian Dawn source, Vinifera,
+  OpenRA) may be used with their headers; EA's additional terms apply to
+  every file with EA code (docs/licenses.md). YRpp has no license: facts
+  (layouts, offsets, names) only, never its text.
+- Work with the repacked install tree in `game_files/` (owner's decision
+  2026-11-27); hashes against a retail copy are not required for now.
 - Paths to the data come from `local.env` only.
 
 ## Toolchain and target platform
@@ -43,7 +46,7 @@ Same as Siedler 4 PPC, JA2 PPC and Mana PPC: Retro68
 to real hardware, with the `classic-mac-hardware` MCP for the files.
 Supported OS range Mac OS 8.6 through 9.2.2 (version-gated APIs must be
 exercised on 8.6 as well). Requirements: `docs/requirements.md` (planned
-minimum PowerPC G3 300 MHz, 128 MB RAM, 800x600 thousands of colors,
+minimum PowerPC G3 300 MHz, 128 MB RAM, 640x480 thousands of colors,
 HFS+; confirmed by measurement in Phase 8). Acceptance machine: PowerBook
 G3 Lombard (Mac OS 9.2.2).
 

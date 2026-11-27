@@ -1,0 +1,14 @@
+# Reference (tools/ra2ref.sh run): main menu -> Einzelspieler -> Gefecht ->
+# Spiel starten with the default settings, at 800x600. Coordinates are
+# game screen coordinates. Shots go to .ra2ref-out/ (never committed).
+wait 25
+shot ref-main-menu.png
+click 715 220          # Einzelspieler
+wait 3
+shot ref-single-player.png
+click 715 304          # Gefecht
+wait 6
+shot ref-skirmish-setup.png
+click 715 262          # Spiel starten
+wait 30
+shot ref-skirmish-start.png

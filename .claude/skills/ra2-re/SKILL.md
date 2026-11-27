@@ -27,8 +27,27 @@ Yuri's Revenge: `gamemd.exe` (1.001,
   function with callers/callees/strings/imports; keep the output under
   re/ghidra/), `DecompileRefs.java <text|0xADDR|callers:0xADDR|refs:0xADDR>`,
   `CountFunctions.java`, `CreateFunctions.java LIST`.
+- Full rebuild of the database after `import` (each step reads only
+  tracked files):
+  1. `CreateFunctions.java` with `tools/vtable_targets.py` output
+     (virtual functions), 2. `ScanPointers.java` (functions reached through
+     pointers in `.rdata`/`.data`), 3. `ApplyRtti.java
+     $PWD/re/symbols/classes.csv` (vtable labels, `Class::vfN`),
+     4. `ExportFunctions.java $PWD/re/ghidra/export/<module>.jsonl`,
+     5. `ApplyNames.java $PWD/re/symbols/functions.csv` (names + source file
+     comments).
 - `tools/pe_inventory.py classes|imports` → `re/symbols/classes.csv`,
   `re/symbols/imports.txt`.
+- `tools/module_map.py game.exe [--stats|--write]`: source file of every
+  function (evidence path/rtti/calls/order/near/crt) into `functions.csv`.
+- `uv run --with capstone --with pefile python -I tools/match_functions.py`:
+  gamemd.exe ↔ game.exe function match (`re/symbols/match_gamemd_game.csv`);
+  `tools/yrpp_names.py --write` carries YRpp names over it.
+- `tools/float_scan.py game.exe`: x87 use per source file.
+- `tools/x86oracle/` (README there): run a game.exe function in Unicorn.
+- Read decompiled code with `tools/ghidra_headless.sh run game.exe
+  DecompileRefs.java <text|0xADDR|callers:0xADDR>` into the scratchpad,
+  never into the repo.
 - REA MCP (`mcp__rea__*`, load with ToolSearch): the PE inspectors
   (`inspect_pe_imports`, `inspect_pe_resources`, `inspect_native_exports`)
   work without a provider. `open_binary` + `procedure_pseudo_code`,
@@ -50,8 +69,10 @@ Yuri's Revenge: `gamemd.exe` (1.001,
 - The Westwood C&C code base: EA's GPL-3 Red Alert 1 / Tiberian Dawn
   source shows the ancestors of most base classes (names, member order,
   algorithms such as LCW, `Random`, INI); YRpp documents `gamemd.exe`
-  layouts and addresses. Use them to name and understand, never to copy
-  code (license decision pending, AGENTS.md).
+  layouts and addresses. Checkouts in `$RA2_REFS_DIR` (CnC_Remastered_Collection,
+  Vinifera, YRpp). The port is GPL-3: EA/Vinifera code may be adapted with
+  its header (EA's additional terms, docs/licenses.md) where the binary
+  does the same; YRpp gives facts only.
 - `gamemd.exe` is the same source one branch later: match a function in
   both programs to carry names across.
 - The CRT is statically linked (MSVC 6 `libcmt`): identify and skip it.

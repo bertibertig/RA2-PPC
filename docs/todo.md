@@ -1,63 +1,61 @@
 # Todo
 
-Current phase: **0 — Foundations** (docs/plan.md).
+Current phase: **1 — Platform layer + host build** (docs/plan.md).
+Phase 0 done 2026-11-27 (results: docs/findings.md).
 
-## Phase 0
+## Phase 0 (done 2026-11-27)
 
-Done (2026-11-27):
-- [x] Repo, AGENTS/CLAUDE, plan, requirements, findings, skills,
-      pre-commit hook, local.env.
-- [x] Ghidra project `re/ghidra/` with `game.exe` and `gamemd.exe`
-      (`tools/ghidra_headless.sh import`); functions at every vtable
-      target (`tools/vtable_targets.py`, `CreateFunctions.java`):
-      game.exe 12,597 functions, gamemd.exe 13,364.
-- [x] RTTI class list `re/symbols/classes.csv`, imports
-      `re/symbols/imports.txt` (`tools/pe_inventory.py`).
-- [x] Private GitHub repository `bertibertig/RA2-PPC`, remote `origin`.
-- [x] REA: PE imports and resources of game.exe (docs/findings.md).
+- [x] Repo, AGENTS/CLAUDE, plan, requirements, findings, licenses, skills
+      (`ra2-re`, `ra2ref`, `mac-hw-test`, `os9-emu`), pre-commit hook,
+      local.env, private GitHub repository `bertibertig/RA2-PPC`.
+- [x] License GPL-3 with the GPL-3 references in `RA2_REFS_DIR`
+      (docs/licenses.md); work with the repacked tree (owner, 2026-11-27).
+- [x] Ghidra project with `game.exe` (17,126 functions, 87 % of `.text`)
+      and `gamemd.exe` (17,388, 75 %): vtable targets, pointer scan, RTTI
+      names, wrong no-return flags repaired.
+- [x] RTTI class list, imports, module map of every game.exe function
+      (`tools/module_map.py` → `re/symbols/functions.csv`), CRT tail from
+      `0x00781B66` identified.
+- [x] gamemd.exe ↔ game.exe match (8,552 functions) and YRpp names (facts).
+- [x] Proton reference `tools/ra2ref.sh`: German main menu 1.006, skirmish,
+      sound into the null sink; launcher mutex found.
+- [x] x86 oracle: `LCW_Uncompress`, `LCW_Comp`, `CRC32_Update` verified.
+- [x] Formats `re/formats/` with `tools/ra2_mix.py` and `tools/cfb_list.py`;
+      HFS name check; float use per file; role of `blowfish.dll`.
+- [x] REA: PE imports and resources of game.exe.
 
-Open:
-- [ ] Decide: license policy for the public references (EA's GPL-3
-      RA1/TD source, YRpp, Vinifera, OpenRA): names/layouts only, or GPL-3
-      for the whole port?
-- [ ] Legally owned reference copy: compare `game.exe`/`gamemd.exe`
-      hashes with an unmodified 1.006/1.001 (retail + patch or EA's "The
-      Ultimate Collection"); this tree is a repack (docs/findings.md).
-- [ ] REA deep analysis: REA accepts Ghidra 12.1.x only (installed 12.2):
-      install a 12.1.4 next to it for REA (`GHIDRA_HOME` stays 12.2 for the
-      project) or wait for a REA update; then `open_binary` game.exe and
-      cross-check function boundaries on a sample.
-- [ ] Ghidra: second pass for functions reached only through function
-      pointers (scan `.data`/`.rdata` for `.text` addresses); target > 95 %
-      of `.text` in functions.
-- [ ] Identify the statically linked MSVC 6 CRT (Function ID/FLIRT
-      signatures for VC6 `libc.lib`/`libcmt.lib`) and drop it from the work list.
-- [ ] Module map (`tools/module_map.py`, adapt from Siedler 4 PPC): assert
-      paths, RTTI vtables and code order → source file per function; seed
-      `re/symbols/functions.csv` (`module,address,name,source_file,status,notes`).
-- [ ] Apply RTTI names: vtable labels and virtual function names
-      (`Class::vfN`) in Ghidra from `classes.csv` (script, rebuildable).
-- [ ] Match `gamemd.exe` → `game.exe` functions (Ghidra Version Tracking
-      or a hash/callgraph matcher) so YR knowledge transfers to RA2.
-- [ ] Proton reference `tools/ra2ref.sh` (from Siedler 4's s4ref.sh):
-      private Xvfb `:80`, prefix + game copy in `RA2REF_DIR`, registry keys
-      the game needs (`HKLM\SOFTWARE\Westwood\Red Alert 2`), German main
-      menu, skirmish start, sound into a null sink. Find the front end's
-      resolution (docs/requirements.md "Display").
-- [ ] Formats into `re/formats/`: MIX (encrypted header, key, SHA-1),
-      SHP(TS), VXL/HVA, TMP, PAL, CSF, AUD/`audio.bag`, IMA ADPCM WAV
-      (theme), Bink, map INI packs (IsoMapPack5, OverlayPack/DataPack), save
-      game storage layout, `ra2.ini`.
-- [ ] Role of `Blowfish.dll` (COM server): MIX keys or WOL only?
-- [ ] Float use in simulation code (pathing, weapons, AI) → findings.
-- [ ] x86 oracle (`tools/x86oracle/` from Siedler 4 PPC) for game.exe;
-      one function (e.g. LCW decompression or `Random`).
-- [ ] Verify the adapted test tools (`machw.py`, `os9-emu.sh`,
-      `upload_bundle.py`) once a build exists; create the PowerBook FTP
-      user/folder and machine id `powerbook-g3-ra2`.
-- [ ] Skills still to write when their tools exist: `ra2-build`
-      (Phase 1), `ra2-profile` (Phase 1/2), `ra2ref` script.
-- [ ] Measure: install tree names over 31 characters (`tools/hfs_name.py`).
+Carried over (not blocking Phase 1):
+- [ ] REA deep analysis (decompiler cross-check of function boundaries):
+      REA accepts only Ghidra 12.1.x, installed is 12.2. Needs a Ghidra
+      12.1.4 next to 12.2 (owner's OK for the download) or a REA update.
+- [ ] Module map: 9,236 functions only by `near`; confirm per file while
+      reconstructing. Raise coverage of `.text` (87 %) where functions are
+      missing (data in `.text`, jump tables).
+- [ ] gamemd.exe: coverage 75 % after the no-return repair; second look
+      before Phase 9.
+- [ ] Formats still unverified (re/formats/*.md "(reference)"): VXL span
+      data, TMP flag bit 2, SHP format 2, AUD IMA state across chunks,
+      Bink audio flag 0x8000, overlay 0xFF, `CONTENTS` object layout.
+- [ ] ra2ref: intro and briefing videos, campaign start, Yuri's Revenge
+      through `YURI.exe`.
+- [ ] Verify the test tools (`machw.py`, `os9-emu.sh`, `upload_bundle.py`)
+      with the first build; PowerBook FTP user/folder and machine id
+      `powerbook-g3-ra2`.
+
+## Phase 1
+
+- [ ] `retro68/` CMake project and host build from Siedler 4 PPC; skills
+      `ra2-build`, `ra2-profile`.
+- [ ] Platform layer for game.exe's imports (docs/findings.md "Import
+      surface"): files, registry, threads/critical sections/events, timers,
+      messages, software DirectDraw, DirectSound on the Sound Manager,
+      minimal COM (static class factories for the locomotors).
+- [ ] Reconstruct `WinMain` (`0x0068E280`, without the launcher mutex),
+      `Startup`/`Init` up to the first frame; `MixFileClass` (from
+      `tools/ra2_mix.py` and EA's MIXFILE.CPP), `CCFileClass`, `INIClass`,
+      LCW/LZO (oracle-verified).
+- [ ] Exit: the game opens ra2.mix and language.mix, reads rules.ini and
+      shows a test frame on the PowerBook and the host.
 
 ## Final polish (later)
 

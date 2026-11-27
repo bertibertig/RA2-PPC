@@ -24,7 +24,7 @@ then they are confirmed or raised by measurement on the PowerBook G3
 | CPU | PowerPC G3 300 MHz | PowerPC G3 400 MHz or G4 |
 | RAM (physical) | 128 MB | 256 MB |
 | App memory partition | 96 MB | 128 MB |
-| Display | 800x600 at thousands of colors | 800x600 or 1024x768 at thousands |
+| Display | 640x480 at thousands of colors | 800x600 or 1024x768 at thousands |
 | VRAM | 2 MB | 4 MB or more |
 | Disk | 1.2 GB on Mac OS Extended (HFS+) | 2 GB (with Yuri's Revenge) |
 | Sound | Sound Manager 3.x, 16-bit stereo | |
@@ -68,18 +68,19 @@ physical memory. Virtual memory should stay off or at "+1 MB" (it slows
 the game down). With Yuri's Revenge and large 8-player maps 128 MB of
 partition is recommended.
 
-**Display: 800x600 thousands.** The game renders 16-bit (Windows "High
-Color"), so the Mac runs at thousands of colors (RGB555). The original
-offers 640x480 (default), 800x600 and higher in-game resolutions; the
-front end's resolution is to be confirmed in the reference (`ra2ref`,
-Phase 0). 800x600 is planned as the minimum display because every Mac
-that meets the CPU minimum has it. Modes the monitor does not have are
+**Display: 640x480 thousands, 800x600 recommended.** The game renders
+16-bit (Windows "High Color"), so the Mac runs at thousands of colors
+(RGB555). The original's default is 640x480, and the reference shows that
+the front end follows the game resolution (640x480 and 800x600 seen,
+2026-11-27): 640x480 is therefore enough, as on the PC. 800x600 shows more
+of the battlefield and is recommended. Modes the monitor does not have are
 shown centered or scaled (docs/plan.md, "Display modes").
 
 **VRAM: 2 MB stays.** The port draws into surfaces in main memory (like
 the original's software DirectDraw paths) and copies only the finished
-frame; the screen itself needs 800x600x2 bytes = 0.94 MB at 800x600 or
-1.5 MB at 1024x768. 2 MB suffice for 800x600 thousands; 4 MB are needed
+frame; the screen itself needs 0.6 MB at 640x480, 0.94 MB at 800x600 and
+1.5 MB at 1024x768 (2 bytes per pixel). 2 MB suffice up to 800x600
+thousands; 4 MB are needed
 for 1024x768 thousands on most cards.
 
 **Disk: 1.2 GB instead of 350 MB.** The PC installs 350 MB and reads the

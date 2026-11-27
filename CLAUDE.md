@@ -16,8 +16,12 @@ test tool from scratch.
 ## Tooling
 
 - Skills in `.claude/skills/`: `ra2-re` (Ghidra/REA reconstruction),
-  `mac-hw-test`, `os9-emu`; `ra2-build`, `ra2ref` and `ra2-profile` follow
-  with their tools (docs/todo.md).
+  `ra2ref` (original under Proton, hidden, sound in a null sink),
+  `mac-hw-test`, `os9-emu`; `ra2-build` and `ra2-profile` follow with the
+  first build (Phase 1).
+- Everything runs in the background: the reference on its own Xvfb with
+  its sound in a null sink (recorded when audio must be compared),
+  emulators headless. Nothing appears or sounds on the user's desktop.
 - MCPs: `classic-mac-hardware` (`.mcp.json`, PowerBook G3 deploy) and REA
   (`mcp__rea__*`, user-level) for reverse engineering. REA's deep analysis
   needs Ghidra 12.1.x (docs/todo.md); its PE inspectors work.

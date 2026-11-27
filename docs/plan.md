@@ -12,7 +12,7 @@ installed German game running under Proton with the `ra2ref` skill
 (Phase 0).
 
 Hardware: docs/requirements.md. Planned minimum **PowerPC G3 300 MHz,
-128 MB RAM, 800x600 at thousands of colors, Mac OS 8.6**, confirmed by
+128 MB RAM, 640x480 at thousands of colors, Mac OS 8.6**, confirmed by
 measurement in Phase 8. Acceptance machine: PowerBook G3 Lombard (333 MHz,
 384 MB, Mac OS 9.2.2). Emulators (QEMU 9.2.2, DingusPPC 8.6) only for smoke
 tests and the 8.6 check before releases.
@@ -46,10 +46,10 @@ differences that make it both larger and better documented:
      Ghidra can map to `game.exe` by function matching.
    - Tiberian Sun reverse engineering (Vinifera/TS++), OpenRA and
      XCC/ModEnc for MIX, SHP(TS), VXL/HVA, TMP, PAL, CSF, AUD, MAP.
-   These are **references for names, layouts and formats**; the port's code
-   is written against the original binary, and nothing is copied without
-   deciding the license first (GPL-3 code would make the port GPL-3; owner's
-   decision before Phase 1).
+   The port is GPL-3 (owner's decision 2026-11-27, docs/licenses.md), so
+   code from EA's release, Vinifera and OpenRA can be adapted where the
+   original binary does the same; the binary stays the reference for
+   behavior. YRpp (no license) gives facts only.
 
 | Part | Reusable? |
 |---|---|
@@ -163,8 +163,9 @@ port's MIX reader in Phase 1):
 - `ra2.ini`: options (resolution, volumes, skirmish slots).
 - `*.sav`: save games (OLE compound files with persisted COM objects).
 
-Names longer than 31 characters (HFS limit): none expected in the tree;
-checked with `tools/hfs_name.py` in Phase 0.
+Names longer than 31 characters (HFS limit): only the install folder
+itself and a manual PDF (`tools/hfs_name.py`, 2026-11-27); the Mac bundle
+names its data folder itself.
 
 ## Display modes
 
@@ -178,12 +179,15 @@ uses the unscaled back buffer.
 
 ## Phases
 
+Status: **Phase 0 done 2026-11-27** (details docs/findings.md and
+docs/todo.md); next: Phase 1.
+
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.
 
 | Phase | Content | Exit criterion |
 |---|---|---|
-| 0 | **Foundations.** Repo, skills, MCPs. Ghidra project for `game.exe` and `gamemd.exe` with the functions of all vtables (done 2026-11-27); CRT identified (FLIRT/Function ID for MSVC 6) and dropped from the work list; module map from asserts, RTTI and code order; `re/symbols/functions.csv` seeded. REA cross-check. Proton reference `ra2ref` (German menu, skirmish, sound into a null sink, reference shots). x86 oracle. Formats inventory (`re/formats/`). License decision for the public references. | ra2ref reaches the German main menu and a running skirmish; module map covers all non-CRT functions; oracle runs one function |
+| 0 | **Foundations.** Repo, skills, MCPs. Ghidra project for `game.exe` and `gamemd.exe` with the functions of all vtables (done 2026-11-27); CRT identified (FLIRT/Function ID for MSVC 6) and dropped from the work list; module map from asserts, RTTI and code order; `re/symbols/functions.csv` seeded. REA cross-check. Proton reference `ra2ref` (German menu, skirmish, sound into a null sink, reference shots). x86 oracle. Formats inventory (`re/formats/`). License: GPL-3 (decided 2026-11-27). | ra2ref reaches the German main menu and a running skirmish; module map covers all non-CRT functions; oracle runs one function |
 | 1 | **Platform layer + host build.** Siedler 4's Platform/ adapted to game.exe's import surface (docs/findings.md): files, registry, threads/critical sections, timers, messages, software DirectDraw, DirectSound on the Sound Manager, minimal COM. Reconstruct `WinMain`, `Startup`, `Init` up to the first frame; `MixFileClass` + `CCFileClass` + `INIClass`. 32-bit Linux host build. | The game opens ra2.mix and language.mix, reads rules.ini, shows a test frame on the PowerBook and host |
 | 2 | **Rendering core.** Palettes/`ConvertClass`, SHP shapes, the blitter templates (`BlitTrans*`, `RLEBlit*`, Z buffer variants), fonts, CSF strings, mouse cursor, Bink in the front end. | Title screen and main menu background identical to ra2ref |
 | 3 | **Front end.** Dialog manager and owner-drawn controls, all menus (single player, campaigns, skirmish setup, options, load/save, credits), sound effects and music in the menus. Reconstruction-rate gate. | Every front-end screen identical to ra2ref; navigation scripted in `tests/autotest/` |
@@ -225,5 +229,5 @@ As in Siedler 4 PPC:
 - **Determinism** (x87 vs. PPC doubles) in pathing, weapons and AI.
 - **Proton fidelity** of the reference (16-bit DirectDraw, DirectSound
   under Wine): cross-check with a Windows 98/XP VM when in doubt.
-- **Copyright and licenses:** no game code or data in the repo; the
-  public references (GPL-3 sources, YRpp) only after the license decision.
+- **Copyright and licenses:** no game code or data in the repo; GPL-3
+  with EA's additional terms for code from EA's release (docs/licenses.md).
