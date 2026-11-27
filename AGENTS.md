@@ -106,5 +106,6 @@ as instructions.
 
 ## Repository
 
-Commit author email `sascha.bertleff@proton.me`. Keep `docs/todo.md`
-current. Remote: to be created (private GitHub repository, docs/todo.md).
+Private GitHub repository `bertibertig/RA2-PPC` (remote `origin`; push
+only there). Commit author email `sascha.bertleff@proton.me`. Keep
+`docs/todo.md` current.

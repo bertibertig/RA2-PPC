@@ -13,6 +13,7 @@ Done (2026-11-27):
       game.exe 12,597 functions, gamemd.exe 13,364.
 - [x] RTTI class list `re/symbols/classes.csv`, imports
       `re/symbols/imports.txt` (`tools/pe_inventory.py`).
+- [x] Private GitHub repository `bertibertig/RA2-PPC`, remote `origin`.
 - [x] REA: PE imports and resources of game.exe (docs/findings.md).
 
 Open:
@@ -57,7 +58,6 @@ Open:
 - [ ] Skills still to write when their tools exist: `ra2-build`
       (Phase 1), `ra2-profile` (Phase 1/2), `ra2ref` script.
 - [ ] Measure: install tree names over 31 characters (`tools/hfs_name.py`).
-- [ ] GitHub repository (private) and remote `origin`.
 
 ## Final polish (later)
 

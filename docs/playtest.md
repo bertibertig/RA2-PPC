@@ -9,8 +9,7 @@ Wie bei Siedler 4 PPC drei Ebenen:
 | **Abnahme** | Claude, automatisch | PowerBook G3 (`mac-hw-test`) | Ein Feature gilt erst als fertig, wenn es dort wie das Original läuft |
 
 Bugs aus Playtests: GitHub-Issue mit den Labels `playtest` + `bug`
-(Vorlage `.github/ISSUE_TEMPLATE/playtest-bug.yml`), sobald das Repository
-auf GitHub liegt. Jeder Bug wird zu einem automatischen Test.
+in `bertibertig/RA2-PPC` (Vorlage `.github/ISSUE_TEMPLATE/playtest-bug.yml`). Jeder Bug wird zu einem automatischen Test.
 
 Die Werkzeuge (`tools/playtest.sh`, `tools/regress.sh`) kommen aus Siedler 4
 PPC, sobald es einen ersten Build gibt (Phase 1).
