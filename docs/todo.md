@@ -34,9 +34,12 @@ Carried over (not blocking Phase 1):
       reconstructing. Raise coverage of `.text` (87 %) where functions are
       missing (data in `.text`, jump tables): redalert2-recomp's catalog
       has 23,192 functions in game.exe against our 17,126; its
-      `disasm32.py` (pcrecomp, MIT) on our exe would give the list (not run
-      yet: needs the owner's OK to run that tool).
-- [ ] gamemd.exe: coverage 78 % after the no-return repair and the REA
+      `disasm32.py` (pcrecomp, MIT) run on our exe: 604 confirmed entries
+      added (game.exe now 17,707 functions, 90 %). Open: ~1,900 further
+      differences (811-483 gap starts, 1,571 starts inside our functions
+      without a clear `ret`/`jmp` before them, 813 of ours unknown to
+      pcrecomp) — decide case by case while reconstructing.
+- [ ] gamemd.exe: coverage 82 % after the no-return repair and the REA
       entries (recomp catalog: 22,682 functions, 89 %); second look before
       Phase 9.
 - [ ] Formats still unverified (re/formats/*.md "(reference)"): VXL span
@@ -49,6 +52,13 @@ Carried over (not blocking Phase 1):
       `powerbook-g3-ra2`.
 
 ## Phase 1
+
+Hardware (owner's decision 2026-11-27): the PowerBook and the Power Mac run
+Siedler 4 PPC for now. RA2 tests run only in the RA2 QEMU instance
+(`tools/os9-emu.sh`, ready with the data since m0) until the owner frees
+the hardware; acceptance on the PowerBook comes later.
+- [x] RA2 QEMU instance with the game data, isolated from Siedler 4's
+      (docs/milestones/m0).
 
 - [ ] `retro68/` CMake project and host build from Siedler 4 PPC; skills
       `ra2-build`, `ra2-profile`.

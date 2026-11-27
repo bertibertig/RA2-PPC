@@ -1,7 +1,7 @@
 # Reference (tools/ra2ref.sh run): main menu -> Einzelspieler -> Gefecht ->
 # Spiel starten with the default settings, at 800x600. Coordinates are
 # game screen coordinates. Shots go to .ra2ref-out/ (never committed).
-wait 25
+wait 50               # the first start after a while takes ~40 s
 shot ref-main-menu.png
 click 715 220          # Einzelspieler
 wait 3

@@ -26,6 +26,10 @@ public class CreateFunctions extends GhidraScript {
             if (createFunction(a, null) != null) created++; else failed++;
             if (inside != null) println("RA2PPC split " + a + " was inside " + inside.getEntryPoint());
         }
+        // Ghidra's "discovered" non-returning analysis marks operator new,
+        // delete and NearByLocation non-returning again on every re-analysis
+        // and cuts thousands of callers short (docs/findings.md).
+        setAnalysisOption(currentProgram, "Non-Returning Functions - Discovered", "false");
         analyzeChanges(currentProgram);
         println("RA2PPC created=" + created + " existing=" + existing + " failed=" + failed
             + " functions=" + currentProgram.getFunctionManager().getFunctionCount());

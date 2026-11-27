@@ -5,11 +5,28 @@ description: Run a RA2 PPC build headlessly in a Mac OS 8.6/9 emulator (QEMU mac
 
 # Mac OS 9 emulator smoke tests
 
-`tools/os9-emu.sh [prepare|deploy|run|collect|all|reset|install|gui]`
+`tools/os9-emu.sh [prepare|data|deploy|run|collect|all|reset|install|gui|play]`
 
-The OS base images are shared read-only with JA2 PPC (same `EMU_WORK_DIR`);
-this port's working copies, stamps and sockets live in `EMU_RUN_DIR`
-(default `$EMU_WORK_DIR/ra2`), so both ports never touch each other's runs.
+**Owner's decision 2026-11-27:** the PowerBook (and the Power Mac) run
+Siedler 4 PPC for now; RA2 uses only its own QEMU instance until the owner
+frees the hardware.
+
+Isolation from the other ports (Siedler 4 PPC, JA2 PPC, Mana PPC), whose
+emulators may run at the same time:
+- The OS base images in `EMU_WORK_DIR` are shared and only read; `gui` and
+  `install` (the only commands that write them) refuse unless
+  `EMU_WRITE_BASE=1` and no emulator uses the image.
+- Everything of RA2 lives in `EMU_RUN_DIR` (default `$EMU_WORK_DIR/ra2`):
+  working image `qemu-work.img`, data stamp, monitor socket, hfsutils
+  state. Siedler 4 uses `$EMU_WORK_DIR/s4` and `s4-playtest`.
+- `run` starts QEMU without network (no port forwards) and without a
+  display (`-display none`); screenshots come from its monitor socket.
+- The Windows reference uses Xvfb `:80` and the null sink `ra2ref_null`
+  (Siedler 4: `:79`).
+
+0. `data` (before the first build) copies the MIX archives and `ra2.ini`
+   straight from `RA2_INSTALL_DIR` into the working image (hidden), 1.1 GB
+   on HFS; 2.2 GB stay free.
 
 1. `prepare` copies the base OS image once to `$EMU_RUN_DIR/<engine>-work.img`.
    The base image is never modified.

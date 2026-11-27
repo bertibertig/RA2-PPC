@@ -80,6 +80,33 @@ the git-ignored `re/ghidra/rea/`):
   `re/symbols/gamemd.exe.entries`: gamemd.exe now 18,038 functions,
   3,180,185 bytes (78 % of `.text`, was 75 %); the gamemd↔game match rose
   from 8,552 to 8,830 and the YRpp names in game.exe from 830 to 865.
+  (Those gamemd numbers were partly hollow: see the no-return note below.)
+
+pcrecomp catalog (2026-11-27, owner's OK): `disasm32.py` of
+sp00nznet/pcrecomp (MIT, commit 7c07a0b) with its RTTI seeds on our
+game.exe: 29,000 entries (18,802 function starts, 10,198 aliases = second
+entries into a function), 92.1 % of the code range; output in the
+git-ignored `re/ghidra/pcrecomp/`. Against our 17,126: 16,313 shared;
+pcrecomp-only starts 811 in our gaps and 1,692 inside our functions; 813
+of ours unknown to pcrecomp. Taken over only where MSVC's layout confirms
+it (16-byte aligned, padding before, the previous instruction a `ret`/`jmp`
+by real instruction boundaries): 483 in gaps and 121 inside our functions
+(two functions merged into one), all in `re/symbols/game.exe.entries`. The
+other ~1,900 differences stay open (docs/todo.md).
+
+**Ghidra re-marks functions non-returning on every re-analysis.** Each
+`analyzeChanges` (CreateFunctions, FixNoReturn) runs the "Non-Returning
+Functions - Discovered" analyzer again, which flagged `operator new`,
+`delete` and `NearByLocation` (game.exe) and `operator new`/`delete`
+(`0x007C8E17`, `0x007C8B3D`, gamemd.exe) again and cut ~3,000 callers
+short each time; the re-analysis also dropped 222 (game.exe) and 227
+(gamemd.exe) vtable functions. Fixed in the scripts: both switch that
+analyzer off before `analyzeChanges`, and FixNoReturn clears the flags a
+second time after it. After `FixNoReturn`, the vtable targets again and
+`ApplyRtti`/`ApplyNames`: **game.exe 17,707 functions, 3,394,811 bytes
+(90 % of `.text`); gamemd.exe 17,460 functions, 3,334,134 bytes (82 %)**;
+gamemd↔game match 9,443. Check `ListNoReturn.java` after every script that
+analyses (only `__exit` and `_CxxThrowException` may stay).
 
 ## Start (WinMain, launcher)
 

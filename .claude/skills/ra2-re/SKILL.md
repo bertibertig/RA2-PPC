@@ -55,6 +55,11 @@ Yuri's Revenge: `gamemd.exe` (1.001,
   e.g. `search <exe> --pattern . --mode regex --kind procedures --json`).
   The PE inspectors work without a provider. Use the
   `reverse-engineer-anything` skill for REA workflow details.
+- After every script that re-analyses (`CreateFunctions`, `FixNoReturn`)
+  run `ListNoReturn.java`: only `__exit` and `_CxxThrowException` may be
+  non-returning; repair others with `FixNoReturn.java` (game.exe `782017
+  781d3b 5502e0 76fb70`, gamemd.exe `7c8e17 7c8b3d`), then the vtable
+  targets again (`CreateFunctions.java re/ghidra/<module>.vtargets`).
 - Rebuild fix-ups after step 2: `RemoveFunctions.java
   $PWD/re/symbols/<module>.remove` (fragments) and `CreateFunctions.java
   $PWD/re/symbols/<module>.entries` (entries found by the REA cross-check).

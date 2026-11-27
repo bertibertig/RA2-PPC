@@ -17,6 +17,23 @@ import java.util.*;
 public class FixNoReturn extends GhidraScript {
     @Override
     public void run() throws Exception {
+        int sites = repair(), callers = lastCallers;
+        // Ghidra's "discovered" non-returning analysis marks operator new,
+        // delete and NearByLocation non-returning again on every re-analysis
+        // and cuts thousands of callers short (docs/findings.md): switch it
+        // off, analyse, then clear the flags once more without analysing.
+        setAnalysisOption(currentProgram, "Non-Returning Functions - Discovered", "false");
+        analyzeChanges(currentProgram);
+        repair();
+        long bytes = 0;
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true)) bytes += f.getBody().getNumAddresses();
+        println("RA2PPC noreturn fixed sites=" + sites + " callers=" + callers + " functions="
+            + currentProgram.getFunctionManager().getFunctionCount() + " bytes=" + bytes);
+    }
+
+    private int lastCallers;
+
+    private int repair() throws Exception {
         Set<Function> callers = new HashSet<>();
         int sites = 0;
         for (String arg : getScriptArgs()) {
@@ -41,10 +58,7 @@ public class FixNoReturn extends GhidraScript {
         for (Function c : callers) {
             CreateFunctionCmd.fixupFunctionBody(currentProgram, c, monitor);
         }
-        analyzeChanges(currentProgram);
-        long bytes = 0;
-        for (Function f : currentProgram.getFunctionManager().getFunctions(true)) bytes += f.getBody().getNumAddresses();
-        println("RA2PPC noreturn fixed sites=" + sites + " callers=" + callers.size() + " functions="
-            + currentProgram.getFunctionManager().getFunctionCount() + " bytes=" + bytes);
+        lastCallers = callers.size();
+        return sites;
     }
 }

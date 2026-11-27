@@ -20,9 +20,10 @@ Alert 2 correctness for English or Yuri's Revenge.
 - `game_files/` (installed game) and anything derived from it (MIX
   contents, videos, music, screenshots of the game, Ghidra/REA databases,
   decompiler output, extracted graphics or texts) **never enter the
-  repository**. Exception only by the owner's explicit decision (as in
-  Siedler 4 PPC: milestone screenshots in `docs/milestones/` of a private
-  repository). `.gitignore` excludes game data and `tools/hooks/pre-commit`
+  repository**. One exception by the owner's decision (2026-11-27,
+  private repository, as in Siedler 4 PPC): the milestone screenshots in
+  `docs/milestones/` (README per milestone); they must be removed before
+  the repository is ever made public. `.gitignore` excludes game data and `tools/hooks/pre-commit`
   refuses it; enable the hook in every clone:
   `git config core.hooksPath tools/hooks`.
 - Reconstructed code is hand-written C++ that reproduces the behavior;

@@ -7,7 +7,7 @@ set -euo pipefail
 # boot. After the run, debug log and profiler CSV are copied back out.
 # Emulator results never replace the real-hardware test (mac-hw-test skill).
 #
-#   tools/os9-emu.sh [prepare|deploy|run|collect|all|reset|install|gui|play]
+#   tools/os9-emu.sh [prepare|data|deploy|run|collect|all|reset|install|gui|play]
 #
 # play boots the working copy in a window for a person to play (the
 # playtest, tools/playtest.sh); EMU_KEEP_SAVES=1 keeps the guest's Save
@@ -151,6 +151,44 @@ guest_shots() {
     hfs hls -1 "$1" 2>/dev/null | grep -i '\.bmp$' || true
 }
 
+# Copies the game data (RA2_DATA_ITEMS) from a folder into the Startup
+# Items folder of the mounted working copy, hidden so the Finder does not open
+# them at boot, and stamps the copy.
+copy_data() {
+    local source=$1 folder=$2 file
+    printf 'copying the game data into the image (once per data change)\n'
+    for file in $RA2_DATA_ITEMS; do
+        # Playtests keep the player's saves across new data.
+        if [[ "$file" == Save && "${EMU_KEEP_SAVES:-0}" == 1 &&
+              -n "$(hfs hls -d "$folder:Save" 2>/dev/null)" ]]; then
+            continue
+        fi
+        hfs hdel -r "$folder:$file" 2>/dev/null || true
+        if [[ -d "$source/$file" ]]; then
+            copy_tree "$source/$file" "$folder:$file"
+        elif [[ -f "$source/$file" ]]; then
+            hfs hcopy -r "$source/$file" "$folder:$file"
+        fi
+        hfs hattrib +i "$folder:$file" 2>/dev/null || true
+    done
+    touch "$DATA_STAMP"
+}
+
+# Before the first build: the data straight from the Windows install
+# (RA2_INSTALL_DIR), so the instance is ready when the first app arrives.
+data() {
+    local folder
+    [[ -f "$WORK_IMAGE" ]] || die "run '$0 prepare' first"
+    [[ -n "${RA2_INSTALL_DIR:-}" ]] || die "set RA2_INSTALL_DIR in local.env"
+    mount_work
+    trap unmount_work EXIT
+    folder=$(startup_folder)
+    copy_data "$RA2_INSTALL_DIR" "$folder"
+    hfs hls -la "$folder"
+    unmount_work
+    trap - EXIT
+}
+
 deploy() {
     local bundle="$BUILD_DIR/RA2PPC Bundle" folder options script file
     [[ -f "$WORK_IMAGE" ]] || die "run '$0 prepare' first"
@@ -181,21 +219,7 @@ deploy() {
     fi
     hfs hcopy -r "$options" "$folder:options.cfg"
     if [[ ! -f "$DATA_STAMP" || "$bundle/.bundle-complete" -nt "$DATA_STAMP" ]]; then
-        printf 'copying the game data into the image (once per data change)\n'
-        for file in $RA2_DATA_ITEMS; do
-            # Playtests keep the player's saves across new data.
-            if [[ "$file" == Save && "${EMU_KEEP_SAVES:-0}" == 1 &&
-                  -n "$(hfs hls -d "$folder:Save" 2>/dev/null)" ]]; then
-                continue
-            fi
-            hfs hdel -r "$folder:$file" 2>/dev/null || true
-            if [[ -d "$bundle/$file" ]]; then
-                copy_tree "$bundle/$file" "$folder:$file"
-            elif [[ -f "$bundle/$file" ]]; then
-                hfs hcopy -r "$bundle/$file" "$folder:$file"
-            fi
-        done
-        touch "$DATA_STAMP"
+        copy_data "$bundle" "$folder"
     fi
     for file in $RA2_PORT_FILES; do
         hfs hdel "$folder:$file" 2>/dev/null || true
@@ -279,7 +303,20 @@ run() {
 # Interactive: boot the Mac OS install CD with the QEMU base image attached so
 # the user can initialize it (Mac OS Standard/HFS, which hfsutils can write)
 # and install Mac OS. Creates an empty 4 GB base image if none exists.
+# The base images are shared with the other ports (Siedler 4 PPC, JA2 PPC,
+# Mana PPC), whose emulators may be running right now: never write them by
+# accident. RA2's own state lives only in RUN_DIR (working image, monitor
+# socket, hfsutils state); its QEMU has no network and no display.
+base_write_guard() {
+    [[ "${EMU_WRITE_BASE:-0}" == 1 ]] ||
+        die "this writes the shared base image $BASE_IMAGE (used by other ports too); rerun with EMU_WRITE_BASE=1 when no other emulator uses it"
+    if pgrep -af "qemu-system-ppc|dingusppc" | grep -qF "$BASE_IMAGE"; then
+        die "an emulator is running on $BASE_IMAGE"
+    fi
+}
+
 install_os() {
+    base_write_guard
     [[ -f "$INSTALL_CD" ]] || die "install CD not found; set EMU_INSTALL_CD in local.env"
     mkdir -p "$(dirname "$BASE_IMAGE")"
     [[ -f "$BASE_IMAGE" ]] || truncate -s 4G "$BASE_IMAGE"
@@ -291,6 +328,7 @@ install_os() {
 # Delete the working copy afterwards ('reset') so tests pick the change up.
 gui() {
     [[ -f "$BASE_IMAGE" ]] || die "base OS image not found: $BASE_IMAGE"
+    base_write_guard
     if [[ "$ENGINE" == dingus ]]; then
         # Native SDL driver: it locks the pointer (Ctrl+G) under Wayland.
         "$DINGUS_BIN" -r -b "$DINGUS_BOOTROM" "${DINGUS_MACHINE[@]}" \
@@ -370,6 +408,7 @@ collect() {
 
 case "${1:-all}" in
     prepare) prepare ;;
+    data) data ;;
     deploy) deploy ;;
     run) run ;;
     collect) collect ;;
@@ -378,5 +417,5 @@ case "${1:-all}" in
     install) install_os ;;
     gui) gui ;;
     play) play ;;
-    *) die "usage: $0 [prepare|deploy|run|collect|all|reset|install|gui|play]" ;;
+    *) die "usage: $0 [prepare|data|deploy|run|collect|all|reset|install|gui|play]" ;;
 esac
