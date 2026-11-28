@@ -77,6 +77,8 @@ bool Init_Secondary_Mixfiles(void);                // game.exe 0x00515E70
 bool Init_Rules(void);                             // game.exe 0x005129C0
 void Main_Game(void);                              // game.exe 0x00481BF0
 int Main_Menu(void);                               // game.exe 0x00516F00 (inferred name)
+int Select_Game(void);                             // game.exe 0x005135F0 (inferred name), 0 = quit
+void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (inferred name)
 
 // The title screen Init_Game shows while it loads (Init.cpp).
 void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)

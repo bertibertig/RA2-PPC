@@ -36,6 +36,9 @@
  *                        reference
  *   timeout <s>          watchdog, quits with result=timeout (default 600)
  *   quit                 end the test and quit the game
+ *   expect_exit          the game quits by itself next (e.g. "Spiel
+ *                        beenden"): the script stops here and the exit
+ *                        counts as the end of the test
  *
  * Recording (options.cfg record_input=1, playtests): the player's own
  * input is written to RA2INPUT.txt in this format, so that a playtest can
@@ -83,6 +86,7 @@ static unsigned int gWaitLogicTick;
 static unsigned long gFrame;
 static Uint32 gTimeoutMs = 600000;
 static int gFailures;
+static int gExpectExit; /* expect_exit: the game's own exit ends the test */
 static int gShots;
 static int gMouseX, gMouseY;
 static SDL_Keycode gHeldKey = SDLK_UNKNOWN;
@@ -422,6 +426,10 @@ static int RunCommand(char *line)
         gNextLine = gLineCount;
         return 1;
     }
+    if (strcmp(command, "expect_exit") == 0) {
+        gExpectExit = 1;
+        return 1;
+    }
     ++gFailures;
     AutotestLog("FAIL bad command '%s %s'", command, argument);
     return 0;
@@ -448,7 +456,7 @@ void RA2AutotestStep(void)
         gPendingShot[0] = 0;
         gWaitFrames = 0;
     }
-    if (gWaitFrames > 0)
+    if (gWaitFrames > 0 || gExpectExit)
         return;
     if (gWaitLogicTick != 0) {
         if (g_nRA2LogicTick < gWaitLogicTick)
@@ -535,7 +543,7 @@ void RA2AutotestShutdown(void)
         gRecord = NULL;
     }
     if (gActive)
-        Finish("interrupted");
+        Finish(gExpectExit ? "done" : "interrupted");
     free(gLines);
     gLines = NULL;
 }

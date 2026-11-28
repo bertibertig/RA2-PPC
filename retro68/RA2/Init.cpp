@@ -25,6 +25,7 @@
 #include "Dsurface.h"
 #include "Gscreen.h"
 #include "Movie.h"
+#include "Mschoice.h"
 #include "Video.h"
 #include "Mixfile.h"
 #include "Ownrdraw.h"
@@ -51,6 +52,7 @@ MixFileClass *MoviesMix;
 CCINIClass *RuleINI;
 CCINIClass *ArtINI;
 CCINIClass *AIINI;
+int SinglePlayerChoice;  // 0x00A72C68 (inferred name; Select_Game clears it before the single-player menu)
 
 namespace {
 
@@ -681,7 +683,7 @@ static void Append_Wide(wchar_t *buffer, int &length, int size, wchar_t const *t
 // game.exe 0x005115F0 (inferred name Start_Menu_TV): the TV screen 0x71A of
 // a shell dialog at the 800x600 frame's origin, looping Ra2ts_s (640x480)
 // or Ra2ts_l. The main menu does the same inline.
-static void Start_Menu_TV(HWND dialog)
+void Start_Menu_TV(HWND dialog)
 {
     HWND tv = GetDlgItem(dialog, 0x71A);
     if (tv == NULL)
@@ -753,9 +755,8 @@ static INT_PTR CALLBACK Main_Menu_Procedure(HWND dialog, UINT message, WPARAM wp
 // credits, 5 options, 6 exit; 7 when the menu cannot run).
 // Partial: the CD check, the keyboard cheat strings (table 0x007DB500) and
 // the time stamp after the loop (GetSystemTime, 0x0063D470) are not
-// ported. Port only: the loop also ends (with 7) when the autotest ends,
-// the window is gone, or, without an autotest, after 12 s, as the screen
-// hold before it, so host runs terminate.
+// ported. Port only: the loop also ends (with 7) when the autotest ends or
+// the window is gone, and sleeps 1 ms per pass.
 int Main_Menu(void)
 {
     static int result;  // the exe's local; DWL_USER points at it
@@ -773,7 +774,6 @@ int Main_Menu(void)
     Start_Menu_TV(dialog);
     RA2Log("Main menu shown");
 
-    DWORD start = GetTickCount();
     while (result == 0x12) {
         if (UI::Updated() != 0)
             result = 7;
@@ -782,16 +782,154 @@ int Main_Menu(void)
             Draw_Shell_Background(0, true);
         }
         // Port only (see above).
-        if (MainWindow == NULL || RA2AutotestShouldQuit()) {
+        if (MainWindow == NULL || RA2AutotestShouldQuit())
             result = 7;
-        } else if (!RA2AutotestActive() && GetTickCount() - start >= 12000) {
-            RA2Log("port: main menu held 12000 ms, closing");
-            result = 7;
-        }
         Sleep(1);
     }
     if (MainWindow != NULL)
         UI::EndDialog(dialog);
     SetFocus(MainWindow);
     return result;
+}
+
+// game.exe 0x0053C5C0 (inferred name, LoadDlg.CPP; a LoadOptionsClass
+// method between its constructor and destructor 0x0053B130): whether
+// there are saved games to load. Stub: the port has no saved games yet,
+// as a fresh install.
+static bool Has_Saved_Games(void)
+{
+    static bool logged = false;
+    if (!logged) {
+        RA2Log("unported: LoadOptionsClass save-game scan (0x0053C5C0): none");
+        logged = true;
+    }
+    return false;
+}
+
+// game.exe 0x00513290 (inferred name Single_Player_Procedure): the
+// single-player menu's dialog procedure (dialog 0x100). The buttons set
+// the caller's result: 8 new campaign, 0xB skirmish, 0x12 back to the
+// main menu, 9 load, 10 (0x68A, not in the template); 0x497 enables
+// "Einsatz laden" only when there are saved games.
+static INT_PTR CALLBACK Single_Player_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    switch (message) {
+    case WM_PAINT: {
+        HWND tv = GetDlgItem(dialog, 0x71A);
+        SendMessageA(tv, 0x4F0, 0, 0);
+        break;
+    }
+    case WM_COMMAND: {
+        int value = 0;
+        switch (LOWORD(wparam)) {
+        case 0x688: value = 8; break;     // Neue Kampagne
+        case 0x579: value = 0xB; break;   // Gefecht
+        case 0x686: value = 0x12; break;  // Hauptmenü
+        case 0x689: value = 9; break;     // Einsatz laden
+        case 0x68A: value = 10; break;
+        default: break;
+        }
+        if (value != 0) {
+            *result = value;
+            return 0;
+        }
+        break;
+    }
+    case 0x497: {
+        HWND load = GetDlgItem(dialog, 0x689);
+        if (load != NULL) {
+            EnableWindow(load, Has_Saved_Games());
+            return 0;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return 0;
+}
+
+// game.exe 0x005135F0 (inferred name Select_Game): the front end's loop
+// over the menus until the player starts a game or quits; 0 = quit.
+// Partial: what the front end has so far: the main menu, the
+// single-player menu and the exit question. Not ported: the per-game
+// resets before the loop, the INTRO theme, the recording, the attract
+// mode, Game::CallBack; WOL (2), network (3), Movies & Credits (4,
+// dialog 0x101 with 0x005133E0), options (5, 0x00542460), new campaign
+// (8), load (9) and skirmish (0xB) are logged and lead back to the menu
+// they came from, as when their dialogs are cancelled.
+int Select_Game(void)
+{
+    RA2Log("unported: Select_Game set-up (0x005135F0: game resets, INTRO theme, recording)");
+    int choice = 0x12;
+    for (;;) {
+        if (choice == 0x12)
+            choice = Main_Menu();
+        switch (choice) {
+        case 1:
+            SinglePlayerChoice = 0;
+            choice = UI::Run_Shell_Menu(0x100, Single_Player_Procedure, true);
+            break;
+        case 2:
+            RA2Log("unported: Westwood Online (Select_Game case 2, 0x00523950)");
+            choice = 0x12;
+            break;
+        case 3:
+            RA2Log("unported: network game (Select_Game case 3, 0x00523950)");
+            choice = 0x12;
+            break;
+        case 4:
+            RA2Log("unported: Movies & Credits (Select_Game case 4, dialog 0x101, 0x005133E0)");
+            choice = 0x12;
+            break;
+        case 5:
+            RA2Log("unported: options (Select_Game case 5, 0x00542460)");
+            choice = 0x12;
+            break;
+        case 6: {
+            wchar_t const *question = StringTable::LoadString("GUI:ExitAreYouSure", 0, "D:\\Ra2\\Init.CPP", 0x96B);
+            wchar_t const *ok = StringTable::LoadString("GUI:Ok", 0, "D:\\Ra2\\Init.CPP", 0x96C);
+            wchar_t const *cancel = StringTable::LoadString("GUI:Cancel", 0, "D:\\Ra2\\Init.CPP", 0x96D);
+            Draw_Shell_Background(0, true);
+            WWMessageBox box(" ");
+            if (box.Process(question, ok, cancel, 0, 0) == 0) {
+                choice = 7;
+                RA2Log("unported: options save on exit (0x005D91B0)");
+            } else {
+                Draw_Shell_Background(0, true);
+                choice = 0x12;
+            }
+            break;
+        }
+        case 7:
+            RA2Log("unported: Select_Game quit path (theme stop, play time 0x006E82D0)");
+            return 0;
+        case 8:
+            RA2Log("unported: new campaign (Select_Game case 8)");
+            choice = 1;
+            break;
+        case 9:
+            RA2Log("unported: load a saved game (Select_Game case 9, LoadOptionsClass)");
+            choice = 1;
+            break;
+        case 10:
+            choice = 1;
+            break;
+        case 0xB:
+            RA2Log("unported: skirmish (Select_Game case 0xB, 0x00683BF0)");
+            choice = 1;
+            break;
+        default:
+            RA2Log("unported: Select_Game choice %d", choice);
+            choice = 0x12;
+            break;
+        }
+        // Port only: the window is gone.
+        if (MainWindow == NULL)
+            return 0;
+    }
 }

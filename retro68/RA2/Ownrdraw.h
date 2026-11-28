@@ -104,6 +104,17 @@ struct OwnerDrawData
                                   //        3 opened by a transition
 };
 
+// The question 0x4E9 asks a dialog for a control's tool tip: the
+// control, its answer to 0x4E8 (or -1), the text the dialog fills in (a
+// wide-string object at +8 in the exe; a buffer here).
+const int kToolTipLength = 0x100;
+struct ToolTipQuery
+{
+    HWND Window;
+    LRESULT Value;
+    wchar_t Text[kToolTipLength];
+};
+
 namespace OwnerDraw {
 
 // game.exe 0x00601710 (inferred name): the data of `window`, or NULL.
@@ -119,6 +130,11 @@ BOOL CALLBACK RegisterChildControlProc(HWND window, LPARAM param);
 void ScaleControls(HWND dialog);
 // game.exe 0x005FEE70: the dialog's background into the Alternate surface.
 void Paint(HWND dialog);
+// game.exe 0x005E5150 (__fastcall dialog, DL opening)
+void DrawCampaignMenuTransition(HWND dialog, bool opening);
+// game.exe 0x005E22B0 (__fastcall dialog, control): the control's
+// tool-tip label (CSF), or NULL.
+char const *GetTooltipStringLabel(HWND dialog, HWND control);
 // game.exe 0x005FE380
 void DrawItem(DRAWITEMSTRUCT const *item);
 // game.exe 0x005FE020 (__fastcall surface, text; LTRB rect, font, colour
@@ -143,6 +159,9 @@ void CenterWindow(HWND window);
 // game.exe 0x005FFB00 (__fastcall window, message; stack wparam, lparam):
 // what every dialog procedure calls first; non-zero = handled.
 LRESULT StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+// game.exe 0x005EAB60 (__fastcall id, procedure; stack tv): run a shell
+// submenu until its procedure sets a result (DWL_USER); returns it.
+int Run_Shell_Menu(int id, DLGPROC proc, bool tv);
 // game.exe 0x006000D0: one pass of the front end's message pump; non-zero
 // ends the caller's dialog loop.
 int Updated(void);

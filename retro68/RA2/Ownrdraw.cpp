@@ -1,14 +1,16 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
 // The owner-drawn front-end dialogs of game.exe 1.006 (ownrdraw.cpp; see
-// Ownrdraw.h). Phase 3 m3.1 step B: what the main menu (dialog 0xE2)
-// needs to appear as on Windows. The dialog-id tables are complete where
-// the exe's function is small; the long per-control tables of the other
-// dialogs (0x005E6860, 0x005E0760, 0x005E6450) hold the main menu's
-// entries only and say so. Unported here: the opening/closing transitions
-// (DrawCampaignMenuTransition 0x005E5150), the sounds, the tool tips, the
-// IME, the PCX button art (style 0), the in-game art (style 2), images
-// (effect 2), and the classes other than buttons, statics and the dialog.
+// Ownrdraw.h). Phase 3 m3.1/m3.2: what the main menu (dialog 0xE2) and
+// the single-player menu (0x100) need to appear and work as on Windows:
+// painting, the column transitions, the tool tips, the clicks. The
+// dialog-id tables are complete where the exe's function is small; the
+// long per-control tables of other dialogs (0x005E0760, 0x005E6450,
+// 0x005E22B0) hold the ported menus' entries only and say so. Unported
+// here: the sounds (logged stand-ins, Vocclass.h), the IME, the PCX
+// button art (style 0), the in-game art (style 2), the popup background,
+// images (effect 2), and the classes other than buttons, statics and the
+// dialog.
 
 #include "Ownrdraw.h"
 
@@ -23,6 +25,9 @@
 #include "Shell.h"
 #include "Stringtable.h"
 #include "Surface.h"
+#include "Vocclass.h"
+#include "Wwmous.h"
+#include "ra2_autotest.h"
 #include "ra2_platform.h"
 
 namespace {
@@ -285,20 +290,98 @@ int const TypedTitleDialogs[] = {
 
 bool Is_Warning_Box_Dialog(int id) { return IN_LIST(id, WarningBoxDialogs); }
 
-// game.exe 0x005E6860 (inferred name Is_Column_Control): whether `control`
-// sits in the shell's right-hand column (title, warning box and the
-// column buttons). Partial: the main menu's entries only.
+// One dialog's controls in a table.
+struct Dialog_Controls
+{
+    int Dialog;
+    int Controls[6];
+};
+
+bool In_Table(Dialog_Controls const *table, int count, int id, int ctrl)
+{
+    for (int i = 0; i < count; i++) {
+        if (table[i].Dialog != id)
+            continue;
+        for (int j = 0; j < 6 && table[i].Controls[j] != 0; j++)
+            if (table[i].Controls[j] == ctrl)
+                return true;
+        return false;
+    }
+    return false;
+}
+
+// The shell dialogs whose title 0x694 sits in the column (0x005E6860's
+// first clause).
+int const ColumnTitleDialogs[] = {
+    0x10C, 0x94, 0xA3, 0x73, 0xD8, 0xBBB, 0xF5, 0x105, 0xE2, 0xD5, 0x2B5, 0xB7, 0x2B4, 0xBC7, 0x101, 0x129,
+    0xBC6, 0xD7, 0x108, 0xBC, 0xBD, 0xBB, 0xB5, 0xBBA, 0xFF, 0x6B, 0x100, 0x102, 0xB8, 0xD6, 0x103, 0x125,
+    0xE7, 0x116, 0xC2, 0xC9, 0x11D, 0x11C, 0x114, 700, 0x113, 0x109, 0x10F, 0x117, 0xE6, 0xF3, 0xF4, 0x10E};
+
+// The dialogs with the top-panel control 0x468 (also 0x005E4780).
+int const TopPanelDialogs[] = {0xBC, 0xBD, 0x102, 0xC2, 0xC9, 0x105, 0x6B, 0x113};
+
+// The column controls of each dialog (0x005E6860, the per-dialog part;
+// the order of the exe's comparisons).
+Dialog_Controls const ColumnControls[] = {
+    {0xE2, {0x686, 0x578, 0x55C, 0x683, 0x684}},
+    {0x101, {0x68E, 0x68D, 0x68F}},
+    {0x129, {0x745}},
+    {0x100, {0x689, 0x688, 0x579}},
+    {0x94, {0x40E}},
+    {0xB7, {0x40F}},
+    {0x2B4, {0x6C7}},
+    {0x2B5, {0x6C8}},
+    {0x105, {0x6C4, 0x6C2, 0x6C3, 0x6C5}},
+    {0x102, {0x6EC, 0x5AA, 0x5A8, 0x617}},
+    {0xB5, {0x522, 0x521, 0x51E, 0x51F, 0x520}},
+    {0xBBA, {0x522, 0x521}},
+    {0xBBB, {0x52C, 0x52D}},
+    {0xD5, {0x5CE, 0x5CD}},
+    {0xFB, {6, 1}},
+    {0xD8, {0x6CB}},
+    {0xD7, {1}},
+    {0xBC, {0x6EC, 0x588, 0x5AA, 0x5A8}},
+    {0xC2, {0x6EC, 0x588, 0x5AA, 0x5A8}},
+    {0xBD, {0x59F, 0x6EC, 0x5A8}},
+    {0xC9, {0x59F, 0x6EC, 0x5A8}},
+    {0xBB, {0x6CD, 0x6CC, 0x6CE}},
+    {0xB6, {0x6C9, 0x712, 0x524}},
+    {0x6B, {0x583, 0x6C5}},
+    {0xBC6, {0x6D1}},
+    {0xBC7, {0x6D1}},
+    {0x10F, {0x539, 0x6EA, 0x6EC, 0x6EB}},
+    {0x11D, {0x539, 0x6EA, 0x6EC, 0x6EB}},
+    {0x109, {1, 0x625, 0x53B}},
+    {0x10E, {0x6E0, 0x6E1, 0x6E2, 0x6E4, 0x6E3}},
+    {0x11C, {0x6E0, 0x6E1, 0x6E2, 0x6E4, 0x6E3}},
+    {0x114, {0x687, 0x6EA, 0x6EC, 0x6EB, 0x688}},
+    {0x113, {0x61F, 0x558, 0x689, 0x62D, 0x62B, 0x53D}},
+    {700, {1, 0x63A}},
+    {0x116, {0x62B, 0x62D, 0x5C2, 0x702, 0x703}},
+    {0xFF, {0x521, 0x522}},
+    {0x122, {1, 2}},
+    {0x112, {1}},
+    {0xE7, {1, 0x576}},
+    {0xFE, {1}},
+    {0xE6, {1}},
+    {0xF3, {1}},
+    {0xF4, {1}}};
+
+// game.exe 0x005E6860 (inferred name Is_Column_Control, __fastcall
+// dialog, control): whether `control` sits in the shell's right-hand
+// column (the title, the warning box, the top panel and the column
+// buttons).
 bool Is_Column_Control(HWND dialog, HWND control)
 {
-    static bool logged = false;
     int id = Dialog_ID_Of(dialog);
     int ctrl = GetDlgCtrlID(control);
-    if (id == 0xE2) {
-        return ctrl == 0x694 || ctrl == 0x71C || ctrl == 0x686 || ctrl == 0x578 || ctrl == 0x55C
-               || ctrl == 0x683 || ctrl == 0x684;
-    }
-    Log_Once(logged, "unported: column controls of dialogs other than 0xE2 (0x005E6860)");
-    return false;
+    if (ctrl == 0x694 && IN_LIST(id, ColumnTitleDialogs))
+        return true;
+    if (ctrl == 0x71C && IN_LIST(id, WarningBoxDialogs))
+        return true;
+    if (ctrl == 0x468 && IN_LIST(id, TopPanelDialogs))
+        return true;
+    return In_Table(ColumnControls, (int)(sizeof(ColumnControls) / sizeof(ColumnControls[0])), id, ctrl);
 }
 
 // game.exe 0x005E72C0 (inferred name Is_Bottom_Button): the button at the
@@ -461,31 +544,325 @@ BOOL CALLBACK Collect_Child(HWND window, LPARAM param)
     return TRUE;
 }
 
-// --- Transitions (unported) ----------------------------------------------
+// --- Transitions -----------------------------------------------------------
+
+// The controls of the shell dialogs that are not painted while the
+// column moves (0x005E4780), besides the column and bottom buttons.
+int const Dialog103Hidden[] = {
+    0x6F3, 0x6F4, 0x72B, 0x6EF, 0x6F1, 0x6F0, 0x6F2, 0x69F, 0x6F6, 0x733, 0x735, 0x732, 0x3EA, 0x736, 0x737,
+    0x73C, 0x73D, 0x73E, 0x73F, 0x740, 0x411, 0x412, 0x419, 0x41A, 0x6A3, 0x6A4, 0x6A5, 0x6A7, 0x6A6, 0x6A8,
+    0x73A, 0x739, 0x73B, 0x738};
+int const Dialog108Hidden[] = {
+    0x6D2, 0x3EA, 0x69D, 0x69F, 0x69E, 0x6A0, 0x6A1, 0x5C8, 0x411, 0x412, 0x413, 0x414, 0x415, 0x416, 0x417,
+    0x418, 0x419, 0x41A, 0x41B, 0x41C, 0x41D, 0x41E, 0x41F, 0x420, 0x6A3, 0x6A4, 0x6A9, 0x6AC, 0x6AF, 0x6B2,
+    0x6B5, 0x6B8, 0x6A5, 0x6A7, 0x6AA, 0x6AD, 0x6B0, 0x6B3, 0x6B6, 0x6B9, 0x6A6, 0x6A8, 0x6AB, 0x6AE, 0x6B1,
+    0x6B4, 0x6B7, 0x6BA, 0x70A, 0x70B, 0x70C, 0x70D, 0x70E, 0x70F, 0x710, 0x711, 0x733, 0x732, 0x71B, 0x735};
+int const TextBoxDialogs[] = {0xBC, 0xBD, 0x102, 0xC2, 0xC9};
+
+bool Is_Owner_Drawn_Button(HWND window)
+{
+    if ((GetWindowLongA(window, GWL_STYLE) & 0xB) != 0xB)
+        return false;
+    OwnerDrawData *data = OwnerDraw::Find_Data(window);
+    return data != 0 && data->Type == kTypeButton;
+}
+
+// game.exe 0x005E4780 (inferred name Suppress_Transition_Paint, an
+// EnumChildWindows callback): the paint-suppressed flag (+0xBC) of the
+// controls a transition draws over: the typed title and status line, the
+// warning box, the top panel, the text boxes of some dialogs, the
+// listed controls of 0x103/0xBC7 and 0x108/0xBC6, and the owner-drawn
+// column and bottom buttons. Partial: the titles 0x005E0DA0 adds.
+BOOL CALLBACK Suppress_Transition_Paint(HWND window, LPARAM suppress)
+{
+    HWND parent = GetParent(window);
+    int id = Dialog_ID_Of(parent);
+    int ctrl = GetDlgCtrlID(window);
+    bool listed = (ctrl == 0x694 && IN_LIST(id, TypedTitleDialogs))
+                  || (ctrl == 0x695 && IN_LIST(id, StatusLineDialogs))
+                  || (ctrl == 0x71C && IN_LIST(id, WarningBoxDialogs))
+                  || (ctrl == 0x468 && IN_LIST(id, TopPanelDialogs))
+                  || ((ctrl == 0x6EC || ctrl == 0x5A8) && IN_LIST(id, TextBoxDialogs))
+                  || ((id == 0x103 || id == 0xBC7) && IN_LIST(ctrl, Dialog103Hidden))
+                  || ((id == 0x108 || id == 0xBC6) && IN_LIST(ctrl, Dialog108Hidden));
+    if (!listed) {
+        if (!Is_Owner_Drawn_Button(window))
+            return TRUE;
+        if (!Is_Column_Control(parent, window) && !Is_Bottom_Button(parent, window))
+            return TRUE;
+    }
+    OwnerDrawData *data = OwnerDraw::Find_Data(window);
+    if (data != 0)
+        data->PaintSuppressed = suppress != 0;
+    return TRUE;
+}
+
+int VisibleColumnButtons = 0;  // 0x00A737E4
+int VisibleBottomButtons = 0;  // 0x00A763B4
+
+// game.exe 0x005E7D00 (inferred name, an EnumChildWindows callback):
+// counts the visible owner-drawn column buttons.
+BOOL CALLBACK Count_Column_Button(HWND window, LPARAM param)
+{
+    HWND parent = GetParent(window);
+    if (Is_Owner_Drawn_Button(window) && Is_Column_Control(parent, window) && IsWindowVisible(window))
+        VisibleColumnButtons++;
+    return TRUE;
+}
+
+// game.exe 0x005E7DD0 (inferred name, an EnumChildWindows callback):
+// counts the visible owner-drawn bottom buttons.
+BOOL CALLBACK Count_Bottom_Button(HWND window, LPARAM param)
+{
+    HWND parent = GetParent(window);
+    if (Is_Owner_Drawn_Button(window) && Is_Bottom_Button(parent, window) && IsWindowVisible(window))
+        VisibleBottomButtons++;
+    return TRUE;
+}
+
+void Draw_Piece(SHPStruct const *shape, ConvertClass *convert, int frame, int x, int y, Rect const &clip)
+{
+    if (shape == 0 || convert == 0)
+        return;
+    Point2D point;
+    point.X = x;
+    point.Y = y;
+    CC_Draw_Shape(AlternateSurface, convert, shape, frame, point, clip, SHAPE_0x400, 0, 0, 0, 1000, 0, 0, 0, 0);
+}
+
+// A piece's frame at `delay` steps after its start (each piece moves for
+// six steps): `before` until it starts, `base + delay * direction` while
+// it moves, `after` once done.
+int Piece_Frame(int delay, int before, int base, int direction, int after)
+{
+    if (delay < 0)
+        return before;
+    if (delay >= 6)
+        return after;
+    return base + delay * direction;
+}
+
+} // namespace
+
+// game.exe 0x005E5150 (OwnerDraw::DrawCampaignMenuTransition, __fastcall
+// dialog, opening): the shell column opens (true) or closes, piece by
+// piece: the column buttons from the top, the empty slots, the bottom
+// button, and on the dialogs that have them the map button (+0xD6), the
+// top panel (+0xD5) and the main-screen animation (+0xD7). Each step
+// draws every piece's SDBTNANM/SDMPBTN/SDTP/SDWRNTMP frame into the
+// Alternate surface, copies the column (and the main screen) to the
+// Primary surface and waits 30 ms. At the end an opening plays its sound,
+// shows the mouse and sends 0x4EC (start the typed texts); a closing
+// sends 0x4ED. Partial: the main-screen animation's shapes 0x00AC10F0 and
+// 0x00AC110C (dialogs 0x103/0xBC7) are not loaded yet.
+void OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool opening)
+{
+    OwnerDrawData *data = Find_Data(dialog);
+    bool screen_anim = data != 0 && data->MainScreenAnim;
+    bool map_anim = data != 0 && data->MapButtonAnim;
+    bool top_anim = data != 0 && data->TopPanelAnim;
+    ConvertClass *shell = Shell_Convert();
+    ConvertClass *buttons = Small_Button_Anim_Convert();
+    int slots = Shell_Button_Count();
+    Rect clip = AlternateSurface->Get_Rect();
+    Rect const anim = *ButtonAnimRect;
+
+    // The window's offset on the screen (the main window's client origin).
+    RECT area, screen;
+    GetRectangle(dialog, &area);
+    GetWindowRect(dialog, &screen);
+    int offx = screen.left - area.left;
+    int offy = screen.top - area.top;
+    Rect column = top_anim ? Make_Rect(WarningRect->X, WarningRect->Y, WarningRect->Width,
+                                       anim.Height * slots + anim.Y)
+                           : Make_Rect(anim.X, anim.Y, anim.Width, anim.Height * slots);
+    Rect column_to = Make_Rect(column.X + offx, column.Y + offy, column.Width, column.Height);
+    Rect main_screen = *MainScreenRect;
+    Rect main_screen_to = Make_Rect(main_screen.X + offx, main_screen.Y + offy, main_screen.Width,
+                                    main_screen.Height);
+
+    int direction = opening ? -1 : 1;
+    int button_base = opening ? 10 : 5;
+    int empty_base = opening ? 16 : 11;
+    int map_base = opening ? 6 : 1;
+    int warning_base = opening ? 5 : 0;
+
+    VisibleColumnButtons = 0;
+    EnumChildWindows(dialog, Count_Column_Button, 0);
+    int count = VisibleColumnButtons;
+    int last = slots - 1;  // the slots above the bottom button
+    int top = map_anim ? anim.Y + anim.Height : anim.Y;
+    VisibleBottomButtons = 0;
+    EnumChildWindows(dialog, Count_Bottom_Button, 0);
+    bool bottom = VisibleBottomButtons >= 1;
+    if (!bottom)
+        last++;
+
+    // When each piece starts: slot k at step k + 1; the map button and
+    // the main screen at once, the top panel last.
+    int *start = new int[slots + 3];
+    for (int i = 0; i <= slots; i++)
+        start[i] = i + 1;
+    start[slots + 2] = 0;
+    start[slots + 1] = slots + 3;
+    start[slots] = 0;
+    int steps = 0;
+    for (int i = 0; i < slots + 3; i++)
+        if (steps <= start[i])
+            steps = start[i];
+    steps += 6;
+
+    for (int step = 0; step < steps; step++) {
+        if (map_anim) {
+            int delay = step - start[slots];
+            if (delay < 0)
+                Draw_Piece(SideMapButton, shell, opening ? 6 : 0, MapButtonRect->X, MapButtonRect->Y, clip);
+            else if (delay >= 6 && !opening)
+                Draw_Piece(SideMapButton, shell, 6, MapButtonRect->X, MapButtonRect->Y, clip);
+        }
+        if (top_anim) {
+            int delay = step - start[slots + 1];
+            if (delay < 0) {
+                Draw_Piece(SideTop, shell, opening ? 0 : 1, WarningRect->X, WarningRect->Y, clip);
+            } else if (delay >= 6) {
+                Draw_Piece(SideTop, shell, opening ? 1 : 0, WarningRect->X, WarningRect->Y, clip);
+            } else {
+                Draw_Piece(SideTop, shell, 1, SideTopRect->X, SideTopRect->Y, clip);
+                Draw_Piece(SideWarning, shell, delay * direction + warning_base, WarningRect->X, WarningRect->Y,
+                           clip);
+            }
+        }
+        if (map_anim) {
+            int delay = step - start[slots];
+            if (delay < 0)
+                Draw_Piece(SideMapButton, shell, map_base - direction, MapButtonRect->X, MapButtonRect->Y, clip);
+            else if (delay < 6)
+                Draw_Piece(SideMapButton, shell, delay * direction + map_base, MapButtonRect->X, MapButtonRect->Y,
+                           clip);
+            else if (opening)
+                Draw_Piece(SideMapButton, shell, 0, MapButtonRect->X, MapButtonRect->Y, clip);
+        }
+        for (int k = 0; k < count; k++)
+            Draw_Piece(SideButtonAnim, buttons,
+                       Piece_Frame(step - start[k], opening ? 10 : 1, button_base, direction, opening ? 1 : 10),
+                       anim.X, top + k * anim.Height, clip);
+        for (int k = count; k < last; k++)
+            Draw_Piece(SideButtonAnim, buttons,
+                       Piece_Frame(step - start[k], opening ? 10 : 0, empty_base, direction, opening ? 0 : 10),
+                       anim.X, top + k * anim.Height, clip);
+        if (bottom)
+            Draw_Piece(SideButtonAnim, buttons,
+                       Piece_Frame(step - start[slots - 1], opening ? 10 : 1, button_base, direction,
+                                   opening ? 1 : 10),
+                       anim.X, SideBottomRect->Y - anim.Height, clip);
+        if (screen_anim) {
+            static bool logged = false;
+            Log_Once(logged, "unported: main-screen animation of the transition (0x00AC10F0/0x00AC110C)");
+        }
+
+        PrimarySurface->Lock(0, 0);
+        AlternateSurface->Lock(0, 0);
+        PrimarySurface->Copy_From(column_to, *AlternateSurface, column, false, true);
+        if (screen_anim)
+            PrimarySurface->Copy_From(main_screen_to, *AlternateSurface, main_screen, false, true);
+        AlternateSurface->Unlock();
+        PrimarySurface->Unlock();
+        Audio_Service();
+        Sleep(30);
+    }
+    delete[] start;
+
+    if (!opening) {
+        SendMessageA(dialog, 0x4ED, 0, 0);
+        return;
+    }
+    Play_Rules_Sound(0x670, 0x2000, 1.0f);
+    if (WWMouse != 0)
+        while (WWMouse->Get_Mouse_State() != 0)
+            WWMouse->Show_Mouse();
+    SendMessageA(dialog, 0x4EC, 0, 0);
+}
+
+namespace {
+
+// Whether the dialog is a shell dialog with transitions that is shown
+// (the test 0x005E61B0 and 0x005E5FC0 begin with).
+bool Has_Transition(HWND dialog)
+{
+    if (In_Game())
+        return false;
+    OwnerDrawData *data = OwnerDraw::Find_Data(dialog);
+    if (data == 0)
+        return false;
+    bool enabled = data->TransitionEnabled && data->ArtStyle == 1;
+    bool visible = IsWindowVisible(dialog) != FALSE;
+    return enabled && visible;
+}
 
 // game.exe 0x005E61B0 (inferred name Open_Transition): on a shell
-// dialog's first paint the column buttons slide open
-// (DrawCampaignMenuTransition 0x005E5150, direction 1), which ends by
-// sending 0x4EC (start the typed texts). Unported: the port only sends
-// 0x4EC and reports no transition, so the first paint is copied at once.
+// dialog's first paint the column opens (DrawCampaignMenuTransition,
+// opening), the dialog disabled and its column controls unpainted
+// meanwhile; then the dialog is painted again. True when it ran.
 bool Open_Transition(HWND dialog)
 {
-    OwnerDrawData *data = OwnerDraw::Find_Data(dialog);
-    if (In_Game() || data == 0 || !data->TransitionEnabled || data->ArtStyle != 1 || !IsWindowVisible(dialog))
+    if (!Has_Transition(dialog))
         return false;
-    RA2Log("unported: opening transition of dialog 0x%X (0x005E61B0/0x005E5150)", data->DialogID);
-    SendMessageA(dialog, 0x4EC, 0, 0);
-    return false;
+    Play_Rules_Sound(0x198, 0x2000, 1.0f);
+    bool enabled = IsWindowEnabled(dialog) != FALSE;
+    EnableWindow(dialog, FALSE);
+    EnumChildWindows(dialog, Suppress_Transition_Paint, 1);
+    OwnerDraw::DrawCampaignMenuTransition(dialog, true);
+    EnumChildWindows(dialog, Suppress_Transition_Paint, 0);
+    EnableWindow(dialog, enabled);
+    InvalidateRect(dialog, NULL, FALSE);
+    return true;
 }
 
 // game.exe 0x005E5FC0 (inferred name Close_Transition): sets the close
-// transition pending and pumps messages until it ran (at most 5 s).
-// Unported (logged).
-void Close_Transition(HWND dialog)
+// transition pending (+0xBE), so that the dialog's next WM_PAINT runs it
+// (UI::StandardWndProc), and pumps messages until it ran, at most 5 s.
+// Partial: Game::CallBack (0x00481FB0) and the in-game branch
+// (0x0053F460/0x0053FBD0) of the pump. Port only: also leaves when the
+// main window is gone.
+bool Close_Transition(HWND dialog)
+{
+    if (!Has_Transition(dialog))
+        return false;
+    Play_Rules_Sound(0x194, 0x2000, 1.0f);
+    bool enabled = IsWindowEnabled(dialog) != FALSE;
+    EnableWindow(dialog, FALSE);
+    EnumChildWindows(dialog, Suppress_Transition_Paint, 1);
+    OwnerDrawData *data = OwnerDraw::Find_Data(dialog);
+    if (data == 0)
+        return false;
+    data->ClosePending = true;
+    InvalidateRect(dialog, NULL, FALSE);
+    DWORD begin = GetTickCount();
+    bool done;
+    do {
+        Process_Windows_Messages();
+        done = !data->ClosePending;
+        if (MainWindow == NULL)
+            break;
+    } while ((int)(GetTickCount() - begin) <= 5000 && !done);
+    EnumChildWindows(dialog, Suppress_Transition_Paint, 0);
+    EnableWindow(dialog, enabled);
+    return true;
+}
+
+// game.exe 0x005E5F20 (inferred name Run_Close_Transition): the pending
+// close transition of `dialog` now (what StandardWndProc's WM_PAINT does
+// inline): the TV stopped, the column closed.
+void Run_Close_Transition(HWND dialog)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(dialog);
-    if (data != 0 && data->TransitionEnabled && data->ArtStyle == 1)
-        RA2Log("unported: closing transition of dialog 0x%X (0x005E5FC0)", data->DialogID);
+    if (data == 0 || !data->ClosePending)
+        return;
+    HWND tv = GetDlgItem(dialog, 0x71A);
+    if (tv != NULL)
+        SendMessageA(tv, 0x4E2, 0, 0);
+    OwnerDraw::DrawCampaignMenuTransition(dialog, false);
+    data->ClosePending = false;
 }
 
 // game.exe 0x005E86D0 (OwnerDraw::SendTransitionCompleteToCustomTextChildProc)
@@ -733,13 +1110,20 @@ void Place_Version_Line(HWND window)
 }
 
 // game.exe 0x005E9410 (inferred name Adjust_Control): per-dialog pixel
-// corrections after the layout. Partial: the main menu's (the title
-// 0x694 7 pixels lower, one higher); the corrections of dialogs 0x102,
-// 0xBB, 0x103, 0xBC7 and of the popups are not ported.
+// corrections after the layout. Partial: the titles 0x694 of the shell
+// dialogs (7 pixels lower and one higher, or 1 or 2 lower); the
+// corrections of other controls of dialogs 0x102, 0xBB, 0x103, 0xBC7 and
+// of the popups, and the titles 0x005E0DA0 adds, are not ported.
 void Adjust_Control(HWND window)
 {
+    // The titles the first test lets through and the groups it sorts them
+    // into.
     static int const lowered[] = {0x10C, 0x94, 0xA3, 0x73, 0xD8, 0xBBB, 0xF5, 0x105, 0xE2, 0xD5,
                                   0x2B5, 0xB7, 0x2B4, 0xBC7, 0x101, 0x129, 0xBC6, 0xD7, 0x108};
+    static int const also_lowered[] = {0xBD, 0xBB, 0xB5, 0xBBA, 0xFF, 0x6B, 0x100, 0x102, 0xB8, 0xD6, 0x103};
+    static int const one_lower[] = {0xBC, 0xBD, 0x102, 0xC2, 0xC9, 0x105, 0x6B, 0x113};
+    static int const two_lower[] = {0x125, 0xE7, 0x116, 0x11D, 0x11C, 0x114, 700, 0x109, 0x10F, 0x117,
+                                    0xE6, 0xF3, 0xF4, 0x10E};
     RECT parent, self;
     GetWindowRect(GetParent(window), &parent);
     GetWindowRect(window, &self);
@@ -749,8 +1133,22 @@ void Adjust_Control(HWND window)
     int height = self.bottom - self.top;
     int id = Dialog_ID_Of(GetParent(window));
     int ctrl = GetDlgCtrlID(window);
-    if (ctrl == 0x694 && IN_LIST(id, lowered)) {
-        MoveWindow(window, x, y + 7, width, height + 1, FALSE);
+    if (ctrl == 0x694 && IN_LIST(id, TypedTitleDialogs)) {
+        if (IN_LIST(id, lowered) || (id != 0xBC && IN_LIST(id, also_lowered))) {
+            if (!IN_LIST(id, one_lower)) {
+                if (In_Game())
+                    return;
+                MoveWindow(window, x, y + 7, width, height + 1, FALSE);
+                return;
+            }
+        } else if (id != 0xBC) {
+            if (IN_LIST(id, two_lower))
+                MoveWindow(window, x, y + 2, width, height, FALSE);
+            return;
+        }
+        if (In_Game())
+            return;
+        MoveWindow(window, x, y + 1, width, height, FALSE);
         return;
     }
     if (id == 0x102 || id == 0xBB || id == 0xBC || id == 0xBD || id == 0x103 || id == 0xBC7 || ctrl == 0x694) {
@@ -934,7 +1332,8 @@ LRESULT CALLBACK Dialog_Control_Proc(HWND window, UINT message, WPARAM wparam, L
 }
 
 // game.exe 0x005F0320 (inferred name Owner_Draw_Button_Proc): the class
-// procedure of owner-drawn buttons. Partial: the press sound, the PCX art
+// procedure of owner-drawn buttons (the press sound Rules+0x180 through
+// Vocclass.h). Partial: the PCX art and its sound Rules+0x62C
 // (style 0), the in-game art (style 2) and the colour of disabled text
 // (0x00AC109C, from the colour scheme) are not ported.
 LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -963,10 +1362,7 @@ LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam
     case WM_LBUTTONDBLCLK:
         if (data->PaintSuppressed)
             return 0;
-        {
-            static bool logged = false;
-            Log_Once(logged, "unported: button press sound (0x005F0320)");
-        }
+        Play_Rules_Sound(0x180, 0x2000, 1.0f);
         return Call_Original(window, message, wparam, lparam);
     case 0x4DC:
         if (lparam == 1) {
@@ -1350,22 +1746,109 @@ WNDPROC Class_Proc_For(char const *name, LONG style, int *type)
     return Dialog_Control_Proc;
 }
 
+// The tool-tip labels of the controls (0x005E22B0's tables).
+struct Tool_Tip
+{
+    int Dialog;
+    int Control;
+    char const *Label;
+};
+
+Tool_Tip const ToolTips[] = {
+    {0xE2, 0x683, "STT:MainButtonSinglePlayer"},
+    {0xE2, 0x684, "STT:MainButtonWWOnline"},
+    {0xE2, 0x578, "STT:MainButtonNetwork"},
+    {0xE2, 0x686, "STT:MainButtonMovies"},
+    {0xE2, 0x55C, "STT:MainButtonOptions"},
+    {0xE2, 0x3EE, "STT:MainButtonExitGame"},
+    {0x100, 0x688, "STT:SingleButtonNewCampaign"},
+    {0x100, 0x689, "STT:SingleButtonLoadSavedGame"},
+    {0x100, 0x579, "STT:SingleButtonSkirmish"},
+    {0x100, 0x686, "STT:SingleButtonBack"}};
+
+} // namespace
+
+// game.exe 0x005E22B0 (OwnerDraw::GetTooltipStringLabel, __fastcall
+// dialog, control): the CSF label of a control's tool tip, NULL if it has
+// none. Partial: the main menu (0xE2) and the single-player menu (0x100);
+// the tables of the other dialogs (0x005E23CB..0x005E467F) are not ported.
+char const *OwnerDraw::GetTooltipStringLabel(HWND dialog, HWND control)
+{
+    int id = Dialog_ID_Of(dialog);
+    int ctrl = GetDlgCtrlID(control);
+    if (id != 0xE2 && id != 0x100) {
+        static int logged = 0;
+        if (logged != id) {
+            RA2Log("unported: tool tips of dialog 0x%X (0x005E22B0)", id);
+            logged = id;
+        }
+        return 0;
+    }
+    for (int i = 0; i < (int)(sizeof(ToolTips) / sizeof(ToolTips[0])); i++)
+        if (ToolTips[i].Dialog == id && ToolTips[i].Control == ctrl)
+            return ToolTips[i].Label;
+    return 0;
+}
+
+namespace {
+
+// The tool tip of `control` (the exe's sequence in WM_MOUSEMOVE of
+// 0x005EE460 and WM_NCHITTEST of 0x005FFB00, with 0x005E2100): the dialog
+// is asked with 0x4E9 for the control and `value` (its answer to 0x4E8),
+// then for the control and -1, and the label table last.
+void Tool_Tip_Text(HWND dialog, HWND control, LRESULT value, wchar_t *text)
+{
+    ToolTipQuery query;
+    query.Window = control;
+    query.Value = value;
+    query.Text[0] = 0;
+    SendMessageA(dialog, 0x4E9, 0, (LPARAM)&query);
+    if (query.Text[0] == 0) {
+        query.Window = control;
+        query.Value = -1;
+        SendMessageA(dialog, 0x4E9, 0, (LPARAM)&query);
+    }
+    if (query.Text[0] == 0) {
+        char const *label = OwnerDraw::GetTooltipStringLabel(dialog, control);
+        if (label != 0) {
+            wchar_t const *string = StringTable::LoadString(label, 0, "D:\\Ra2\\ownrdraw.cpp", 0x76E);
+            int i = 0;
+            for (; string != 0 && string[i] != 0 && i < kToolTipLength - 1; i++)
+                query.Text[i] = string[i];
+            query.Text[i] = 0;
+        }
+    }
+    memcpy(text, query.Text, sizeof(query.Text));
+}
+
 // game.exe 0x005EE460 (inferred name Common_Control_Proc): the procedure
 // every registered window gets. Private messages and WM_PAINT here, the
 // rest through the class procedure. On the outermost WM_PAINT the painted
 // area (the union of the painted windows) is copied from the Alternate to
-// the Primary surface. Partial: the IME, the tool tips (WM_MOUSEMOVE), the
-// cursor overlay and the queue of paints while out of focus (0x00602040).
+// the Primary surface; a dialog's first paint runs its opening transition.
+// WM_MOUSEMOVE puts the control's tool tip into the status line 0x695.
+// Partial: the IME, the cursor overlay and the queue of paints while out
+// of focus (0x00602040).
 LRESULT CALLBACK Common_Control_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (message == WM_SETCURSOR)
         return 1;
     WNDPROC classproc = Class_Proc_Of(window);
 
-    // Input is held to the top captured window and its descendants.
-    if (CaptureCount > 0 && ((message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) || (message >= WM_KEYFIRST && message <= WM_KEYLAST))) {
+    // Mouse and key input is held to the top captured window and its
+    // descendants; windows without an id or a parent (the dialogs, the
+    // main window) always get it.
+    if (CaptureCount > 0) {
         HWND top = CaptureStack[CaptureCount - 1];
-        if (window != top && !IsChild(top, window))
+        bool allowed = GetWindowLongA(window, GWL_ID) < 1 || GetParent(window) == NULL;
+        for (HWND up = window; up != NULL && !allowed; up = GetParent(up))
+            if (up == top)
+                allowed = true;
+        bool input = (message >= 0x200 && message <= 0x209) || (message >= 0xA0 && message <= 0xA9)
+                     || (message >= 0x100 && message <= 0x108);
+        if (message == 0x104 || message == 0x105 || message == 0x106 || message == 0x112)
+            input = false;
+        if (!allowed && input)
             return 0;
     }
 
@@ -1517,6 +2000,21 @@ LRESULT CALLBACK Common_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         if (classproc != 0)
             result = CallWindowProcA(classproc, window, message, wparam, lparam);
         break;
+    case WM_DESTROY:
+        // Off the capture stack.
+        for (int i = 0; i < CaptureCount; i++) {
+            if (CaptureStack[i] == window) {
+                for (int j = i + 1; j < CaptureCount; j++)
+                    CaptureStack[j - 1] = CaptureStack[j];
+                CaptureCount--;
+                break;
+            }
+        }
+        if (classproc != 0)
+            result = CallWindowProcA(classproc, window, message, wparam, lparam);
+        else
+            result = Call_Original(window, message, wparam, lparam);
+        break;
     case WM_NCDESTROY: {
         if (data != 0 && data->Background != 0) {
             delete data->Background;
@@ -1606,6 +2104,17 @@ LRESULT CALLBACK Common_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         result = Call_Original(window, message, wparam, lparam);
         break;
     default:
+        if (message == WM_MOUSEMOVE) {
+            // The control's tool tip into its dialog's status line.
+            HWND parent = GetParent(window);
+            HWND status = GetDlgItem(parent, 0x695);
+            if (status != NULL) {
+                LRESULT value = SendMessageA(window, 0x4E8, 0, lparam);
+                wchar_t text[kToolTipLength];
+                Tool_Tip_Text(parent, window, value, text);
+                SendMessageA(status, 0x4B2, 0, (LPARAM)text);
+            }
+        }
         if (classproc != 0)
             result = CallWindowProcA(classproc, window, message, wparam, lparam);
         else
@@ -1953,18 +2462,34 @@ void Center_Window_In(HWND window, HWND parent)
     SetWindowPos(window, NULL, x, y, -1, -1, SWP_NOSIZE | SWP_NOZORDER);
 }
 
-// game.exe 0x005FFB00. Partial: the status-line tool tip on WM_NCHITTEST
-// and the set-up of dialogs without an id (lParam 0,
-// PrepareDialogChildControls 0x005ECC90).
+// game.exe 0x005FFB00. Partial: the set-up of dialogs without an id
+// (lParam 0, PrepareDialogChildControls 0x005ECC90).
 LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     switch (message) {
-    case WM_NCHITTEST:
-        if (GetDlgItem(window, 0x695) != NULL) {
-            static bool logged = false;
-            Log_Once(logged, "unported: status-line tool tips (0x005FFB00 WM_NCHITTEST)");
+    case WM_NCHITTEST: {
+        // The tool tip of the control under the pointer (none over the
+        // dialog itself) into the status line.
+        HWND status = GetDlgItem(window, 0x695);
+        if (status == NULL)
+            return 0;
+        int x = (short)LOWORD(lparam);
+        int y = (short)HIWORD(lparam);
+        RECT rect;
+        GetWindowRect(window, &rect);
+        POINT point;
+        point.x = x - rect.left;
+        point.y = y - rect.top;
+        wchar_t text[kToolTipLength];
+        text[0] = 0;
+        HWND child = ChildWindowFromPointEx(window, point, CWP_SKIPINVISIBLE);
+        if (child != NULL) {
+            LRESULT value = SendMessageA(child, 0x4E8, 0, MAKELPARAM(x, y));
+            Tool_Tip_Text(window, child, value, text);
         }
+        SendMessageA(status, 0x4B2, 0, (LPARAM)text);
         return 0;
+    }
     case WM_DESTROY:
         Remove_Modeless_Dialog(window);
         OpenDialogs--;
@@ -1979,13 +2504,8 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             return 1;
         }
         OwnerDraw::Paint(window);
-        if (data->ClosePending) {
-            HWND tv = GetDlgItem(window, 0x71A);
-            if (tv != NULL)
-                SendMessageA(tv, 0x4E2, 0, 0);
-            RA2Log("unported: closing transition (DrawCampaignMenuTransition 0x005E5150)");
-            data->ClosePending = false;
-        }
+        // The exe inlines 0x005E5F20 here.
+        Run_Close_Transition(window);
         ValidateRect(window, NULL);
         return 0;
     }
@@ -2040,6 +2560,44 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     UI::CenterWindow(window);
     SetFocus(window);
     return 0;
+}
+
+// game.exe 0x005EAB60 (inferred name Run_Shell_Menu, __fastcall id,
+// procedure; stack tv): a shell submenu: dialog `id` with its result
+// (DWL_USER, 0 while open), shown, the TV started when `tv`, the messages
+// pumped until the procedure sets a result; returns it. Partial: the
+// keyboard queue is not cleared, Game::CallBack (0x00481FB0) and the
+// in-game branch (0x0053F460, Game::MainLoop 0x0053FBD0) are not ported.
+// Port only: 7 (quit) when the main window is gone or the autotest ends.
+int UI::Run_Shell_Menu(int id, DLGPROC proc, bool tv)
+{
+    static int results[8];
+    static int depth = 0;
+    if (depth >= 8)
+        return 0;
+    int &result = results[depth];
+    HWND dialog = BeginDialog(id, proc, 0);
+    result = 0;
+    if (dialog == NULL)
+        return 0;
+    depth++;
+    SetWindowLongA(dialog, DWL_USER, (LONG)&result);
+    ShowWindow(dialog, SW_SHOWNORMAL);
+    SetForegroundWindow(dialog);
+    if (tv)
+        Start_Menu_TV(dialog);
+    while (result == 0) {
+        Process_Windows_Messages();
+        static bool logged = false;
+        Log_Once(logged, "unported: Game::CallBack in the submenu loop (0x005EAB60)");
+        if (MainWindow == NULL || RA2AutotestShouldQuit())
+            result = 7;
+        Sleep(1);
+    }
+    if (MainWindow != NULL)
+        EndDialog(dialog);
+    depth--;
+    return result;
 }
 
 // game.exe 0x006000D0. Partial: Game::CallBack (0x00481FB0: sound,

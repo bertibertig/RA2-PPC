@@ -1,0 +1,35 @@
+# m3.2: menu navigation at 640x480 (the bundle default). Main menu about
+# 16 s after the start (title ~1.6 s, the Westwood logo 8.6 s), the
+# opening transition, the tool tip of "Einzelspieler", the pressed
+# button, the single-player menu (its transitions), Escape there (the exe
+# does nothing), "Hauptmenü" back, "Spiel beenden" and the exit question
+# (WWMessageBox, a stub answering OK in m3.2: the game quits by itself).
+timeout 90
+wait 15500
+shot m32-01-opening.bmp
+wait 2500
+shot m32-02-main.bmp
+move 560 220
+wait 1500
+shot m32-03-hover-sp.bmp
+down 560 220
+wait 300
+shot m32-04-pressed.bmp
+up 560 220
+wait 150
+shot m32-05-closing.bmp
+wait 600
+shot m32-06-sp-opening.bmp
+wait 3000
+shot m32-07-sp.bmp
+move 560 430
+wait 1500
+shot m32-08-sp-hover-back.bmp
+key Escape
+wait 1000
+shot m32-09-sp-escape.bmp
+click 560 430
+wait 3000
+shot m32-10-main-again.bmp
+click 560 430
+expect_exit

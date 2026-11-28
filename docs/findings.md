@@ -964,14 +964,75 @@ picture) and in the warning screen top right (SDWRNANM).
 - dir 1 from 0x005E61B0 (first paint, opening), dir 0 from WM_PAINT with
   +0xBE (EndDialog -> 0x005E5FC0 sets +0xBE, pumps <= 5 s) and 0x005E5F20.
 - Counts visible column buttons (0x005E7D00 -> 0x00A737E4) and bottom button
-  (0x005E7DD0 -> 0x00A763B4); per-button stagger list; steps = max+6;
+  (0x005E7DD0 -> 0x00A763B4); per-button stagger list; steps = N+9 (m3.2);
   per step draws SDBTNANM frames for every slot (frame bases 5/11/1/0 vs
   10/16/6/5, step +1 / -1), SDTP (0x00AC10E8), SDMPBTN (0x00AC0FEC),
   SDWRNTMP (0x00AC10B4)/MNSCRN at layout rects 0x00AC11B4..0x00AC11CC,
   Blit Alternate->Primary (column rect, + extra rect), 0x00406EA0, Sleep(30).
-  End: dir 0 -> 0x4ED; sound Rules+0x670; drain mouse queue 0x00839C68;
-  0x4EC (start typewriter texts).
+  End: dir 0 -> 0x4ED; dir 1 -> sound Rules+0x670, `while
+  (WWMouse->Get_Mouse_State()) Show_Mouse()` (0x00839C68 is WWMouse, not a
+  queue), 0x4EC (start typewriter texts). (V, m3.2; corrects "drain mouse
+  queue")
 - Sounds: open Rules+0x198 (0x005E61B0), close Rules+0x194 (0x005E5FC0).
+
+### Menu navigation (m3.2, 2026-11-28)
+- Transition 0x005E5150 in detail (V, asm): N = visible column buttons
+  (0x00AC102C); stagger list [1..N, 0, N+3, 0], steps N+9. Per step: map
+  button SDMPBTN and top panel SDTP (or SDWRNTMP with +0xD5) with
+  ShellConvert; column buttons SDBTNANM with SmallButtonAnimConvert: before
+  their start frame dir?10:1, animation base dir?10:5 step dir?-1:+1,
+  after dir?1:10; empty slots before dir?10:0, base dir?16:11, after
+  dir?0:10; the bottom button at SideBottomRect.Y-H uses list[N-1]. Column
+  rect: with the top panel WarningRect x/y/w and h = H*N+Y, else
+  ButtonAnimRect x/y/w and H*N; Lock Primary and Alternate, Copy_From,
+  MainScreenRect too with +0xD7, Unlock; 0x00406EA0; Sleep(30). With
+  VideoWidth >= 800 (0x007ADD6C) the main-screen shapes 0x00AC10F0 /
+  0x00AC110C are drawn 0x50 further.
+- 0x005E61B0 (opening): only outside the game, transition enabled, art
+  style 1, visible; sound Rules+0x198; remembers IsWindowEnabled, disables
+  the dialog, Enum(0x005E4780, 1), transition, Enum(.., 0), restores, then
+  InvalidateRect(dlg, 0, 0). 0x005E5FC0 (closing, from EndDialog): same
+  test, sound Rules+0x194, disable, Enum(1), +0xBE = 1, InvalidateRect,
+  pumps Process_Windows_Messages + CallBack until +0xBE clears or 5000 ms,
+  Enum(0), re-enable. 0x005E5F20: with +0xBE: 0x4E2 to the TV, transition
+  dir 0, clear. (V)
+- 0x005E4780 sets +0xBC on the title, status 0x695, warning box, 0x468,
+  0x6EC, 0x5A8, the dialog's column and bottom buttons (owner-drawn) and
+  the 103/108 list controls of the dialogs that hide them. (V)
+- Tool tips: WM_MOUSEMOVE in 0x005EE460 (parent has a 0x695) and
+  WM_NCHITTEST in StandardWndProc (ChildWindowFromPointEx,
+  CWP_SKIPINVISIBLE): r = SendMessage(ctrl, 0x4E8, 0, lParam); 0x4E9 to the
+  dialog with {ctrl, r, wide text[0x100]}; empty -> again with r = -1;
+  still empty -> 0x005E22B0 label -> LoadString (ownrdraw.cpp line
+  0x76E); always 0x4B2 to 0x695 (empty clears). Labels 0xE2: 0x683
+  STT:MainButtonSinglePlayer, 0x684 STT:MainButtonWWOnline, 0x578
+  STT:MainButtonNetwork, 0x686 STT:MainButtonMovies, 0x55C
+  STT:MainButtonOptions, 0x3EE STT:MainButtonExitGame; 0x100: 0x688
+  STT:SingleButtonNewCampaign, 0x689 STT:SingleButtonLoadSavedGame, 0x579
+  STT:SingleButtonSkirmish, 0x686 STT:SingleButtonBack. (V)
+- Button press (0x005F0320 WM_LBUTTONDOWN/DBLCLK, not while +0xBC): sound
+  Rules+0x180; Rules+0x62C belongs to the PCX (style 0) paint. 0x4DC
+  (flash) is not on the click path (sent from 0x005C26C5.., 0x0074CA8A,
+  0x0075C9C1). (V)
+- Capture stack filter in 0x005EE460: a message passes if GWL_ID < 1, the
+  window has no parent or its ancestor is the top; blocked are 0x200-0x209,
+  0xA0-0xA9 and 0x100-0x108 except 0x104/0x105/0x106/0x112. WM_DESTROY
+  removes the window from the stack. (V)
+- 0x005EAB60 is __fastcall(ECX id, EDX proc, [esp+4] tv). Main_Menu
+  0x00516F00 receives ECX 0xE10 from Select_Game but overwrites it at once.
+  0x005E9410 also moves dialog 0x100's title 0x694 (y+7, h+1). (V)
+- Neither the SP proc 0x00513290 nor StandardWndProc handles Escape or
+  IDCANCEL: Escape in the single-player menu does nothing. (V; Windows
+  reference agrees)
+- WWMessageBox::Process 0x005B46B0 (MSChoice.cpp, __thiscall, ret 0x14:
+  text, button1, button2, button3, x): dialog 0xCE (one button), 0x120 (two:
+  text 0x5B0, OK 0x5AE, Cancel id 2), 0x121 (three, also 0x5AF); proc
+  0x005B48C0; returns the button index (0 = first). The exit question
+  (Init.CPP lines 0x96B..0x96D): GUI:ExitAreYouSure, GUI:Ok, GUI:Cancel,
+  caption " " (0x007D64F4); 0 -> choice 7 and 0x005D91B0, otherwise
+  Draw_Shell_Background and back to the main menu (0x12). On Windows a
+  style-2 popup (~440x330, centred, soldier picture, owner-drawn
+  buttons). (V)
 
 ### GDI
 - Front end draws all text with BitFont (GAME.FNT) into Alternate, no GDI.

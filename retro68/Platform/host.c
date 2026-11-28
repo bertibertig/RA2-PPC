@@ -202,6 +202,10 @@ static void ScriptStep(void)
             if (flag != NULL)
                 *flag++ = 0;
             WriteShot(argument, flag != NULL && strcmp(flag, "pointer") == 0);
+        } else if (strcmp(command, "expect_exit") == 0) {
+            /* The game quits by itself: no more commands, no WM_CLOSE. */
+            gScriptWait = 0xFFFFFFFFUL;
+            return;
         } else {
             RA2Log("host script: unknown command %s", command);
         }

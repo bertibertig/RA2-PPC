@@ -31,11 +31,11 @@ static ConvertClass *MainButtonConvert;   // 0x00AC113C (0x006F2250 returns it)
 
 // The main-menu frame (Load_Shell_Shapes 0x006F3D50).
 SHPStruct *SideButtonAnim;             // 0x00AC10B8 SDBTNANM.SHP
-static SHPStruct *SideMapButton;       // 0x00AC0FEC SDMPBTN.SHP
-static SHPStruct *SideWarning;         // 0x00AC10B4 SDWRNTMP.SHP
+SHPStruct *SideMapButton;       // 0x00AC0FEC SDMPBTN.SHP
+SHPStruct *SideWarning;         // 0x00AC10B4 SDWRNTMP.SHP
 SHPStruct *MainScreenSmall;            // 0x00AC1128 MNSCRNS.SHP (640x480)
 SHPStruct *MainScreenLarge;            // 0x00AC1010 MNSCRNL.SHP
-static SHPStruct *SideTop;             // 0x00AC10E8 SDTP.SHP
+SHPStruct *SideTop;             // 0x00AC10E8 SDTP.SHP
 static SHPStruct *SideButtonBack;      // 0x00AC107C SDBTNBKGD.SHP
 static SHPStruct *SideBottom;          // 0x00AC1044 SDBTM.SHP
 static SHPStruct *LowerScreenSmall;    // 0x00AC10D8 LWSCRNS.SHP
@@ -52,11 +52,11 @@ static ConvertClass *ButtonAnimConvert;   // 0x00AC1198
 static bool ShellLoaded = false;  // 0x00AC119C
 
 // The layout (Calc_Shell_Layout 0x006F3E70), each a `new Rect` in the exe.
-static Rect *ButtonAnimRect;    // 0x00AC11B4
-static Rect *MapButtonRect;     // 0x00AC11B8
-static Rect *WarningRect;       // 0x00AC11BC
-static Rect *MainScreenRect;    // 0x00AC11C0
-static Rect *SideTopRect;       // 0x00AC11C4
+Rect *ButtonAnimRect;    // 0x00AC11B4
+Rect *MapButtonRect;     // 0x00AC11B8
+Rect *WarningRect;       // 0x00AC11BC
+Rect *MainScreenRect;    // 0x00AC11C0
+Rect *SideTopRect;       // 0x00AC11C4
 Rect *ButtonBackRect;           // 0x00AC11C8
 Rect *SideBottomRect;           // 0x00AC11CC
 static Rect *LowerScreenRect;   // 0x00AC11D0

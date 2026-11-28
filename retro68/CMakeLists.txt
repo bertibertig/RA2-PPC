@@ -49,10 +49,12 @@ set(RA2_GAME_SOURCES
     RA2/Gscreen.cpp
     RA2/Init.cpp
     RA2/Movie.cpp
+    RA2/Mschoice.cpp
     RA2/Ownrdraw.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
+    RA2/Vocclass.cpp
     RA2/Winstub.cpp
     RA2/Wwmous.cpp
 )

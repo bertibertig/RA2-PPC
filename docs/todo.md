@@ -198,9 +198,17 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       640x480 and 800x600 100% outside the TV and the warning box.
       Open in m3.2: transitions, clicks, tool tips, keyboard; the port-only
       12 s timeout in Main_Menu goes with the clicks.
-- [ ] m3.2 navigation: clicks (BN_CLICKED → WM_COMMAND), the slide
-      transitions (0x005E5150), EndDialog, Select_Game's single-player
-      path and submenu 0x100, Back, the exit confirmation; scripted.
+- [x] m3.2 navigation (2026-11-28, docs/milestones/m3.2): the slide
+      transitions (0x005E5150, 0x005E61B0, 0x005E5FC0, 0x005E5F20), clicks
+      to WM_COMMAND, tool tips in the status line, Select_Game's
+      single-player path with dialog 0x100, Back, exit; autotest
+      `expect_exit`. PowerBook 640x480 = ra2ref (100% main menu, SP menu
+      apart from "Einsatz laden", enabled there because of saves).
+- [ ] Open from m3.2: WWMessageBox 0x005B46B0 (dialog 0x120, popup art;
+      now answers OK), disabled text colour 0x00AC109C, Game::CallBack in
+      the submenu/close loops, the main-screen animation shapes from 800
+      wide, the pressed frame (SDBTNANM 4, mapping inferred) against
+      ra2ref, Select_Game choices 2-5 and 8-0xB (m3.4-m3.6).
 - [ ] m3.3 menu sound: VocClass, audio.idx/audio.bag, the button and
       transition sounds, menu music (theme.ini), movie audio.
 - [ ] m3.4 options dialog: trackbars, check boxes, combo boxes, saving

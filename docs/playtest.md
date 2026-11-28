@@ -77,3 +77,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       (dort mittig auf Schwarz). Noch ohne Übergangsanimation, Klicks und
       Töne; das Menü schließt sich ohne Autotest nach 12 s (Log „port:
       main menu held 12000 ms, closing“).
+- [ ] Menü-Navigation m3.2 (noch nicht committet): das Hauptmenü fährt
+      mit der Knopf-Animation auf; Mauszeiger auf „Einzelspieler“ zeigt
+      unten in der Statuszeile „Kampagne oder Gefecht starten.“; Klick
+      darauf: Knopf gedrückt, Menü fährt zu, das Einzelspieler-Menü
+      („Neue Kampagne“, „Einsatz laden“ ausgegraut, „Gefecht“,
+      „Hauptmenü“) fährt auf. Escape dort bewirkt nichts (wie Windows).
+      „Hauptmenü“ führt zurück; „Spiel beenden“ beendet das Spiel sofort
+      (Rückfrage noch ohne Fenster, Log „unported: WWMessageBox 0x005B46B0 …“).
+      Kein 12-s-Abbruch mehr; Töne noch stumm (m3.3).

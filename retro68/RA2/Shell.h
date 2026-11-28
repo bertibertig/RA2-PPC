@@ -32,6 +32,14 @@ extern SHPStruct *SideButtonAnim;   // 0x00AC10B8 SDBTNANM.SHP
 extern SHPStruct *MainButton;       // 0x00AC10C0 MNBTTN.SHP
 extern SHPStruct *MainScreenSmall;  // 0x00AC1128 MNSCRNS.SHP
 extern SHPStruct *MainScreenLarge;  // 0x00AC1010 MNSCRNL.SHP
+extern SHPStruct *SideMapButton;    // 0x00AC0FEC SDMPBTN.SHP
+extern SHPStruct *SideWarning;      // 0x00AC10B4 SDWRNTMP.SHP
+extern SHPStruct *SideTop;          // 0x00AC10E8 SDTP.SHP
+extern Rect *ButtonAnimRect;        // 0x00AC11B4
+extern Rect *MapButtonRect;         // 0x00AC11B8
+extern Rect *WarningRect;           // 0x00AC11BC
+extern Rect *MainScreenRect;        // 0x00AC11C0
+extern Rect *SideTopRect;           // 0x00AC11C4
 extern Rect *ButtonBackRect;        // 0x00AC11C8
 extern Rect *SideBottomRect;        // 0x00AC11CC
 

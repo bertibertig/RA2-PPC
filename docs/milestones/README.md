@@ -21,3 +21,4 @@ removed before the repository is ever made public.
 | [m2.4](m2.4/) | 2026-11-28 | Bink movies: Westwood logo after the title and the looping main-menu TV on the PowerBook in real time; decoder identical to FFmpeg, colours within one 5-bit step of Windows |
 | [m2.5](m2.5/) | 2026-11-28 | Shell borders at 1024x768 on the PowerBook: frame at (112, 84) on black, as in the Windows reference; end of Phase 2 |
 | [m3.1](m3.1/) | 2026-11-28 | Main menu as game.exe's dialog 0xE2: buttons, German texts, title, warning box, TV control on the PowerBook, 100 % outside the TV against Windows |
+| [m3.2](m3.2/) | 2026-11-28 | Menu navigation on the PowerBook: slide transitions, tool tips, single-player submenu, back, exit; screens equal to Windows |
