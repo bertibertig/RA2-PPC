@@ -49,7 +49,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       auf dem Menühintergrund der weiße Pfeil mit schwarzem Rand (wie
       unter Windows), folgt der Maus/dem Trackpad ohne Ruckeln und ohne
       Spuren; die Spitze sitzt genau an der Klickposition.
-- [ ] Bink-Filme m2.4 (noch nicht committet): nach dem Titelbild (etwa
+- [ ] Bink-Filme m2.4 (270f8f4): nach dem Titelbild (etwa
       5 s) läuft das Westwood-Logo (Weltkugel mit „W“, zentriert auf
       Schwarz, etwa 8,5 s, flüssig, ohne Farbfehler oder Blockartefakte,
       noch ohne Ton); danach der Menühintergrund, links im Fernseher das
