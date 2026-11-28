@@ -22,7 +22,7 @@ bool Windowed = false;         // 0x00851CB0
 static HICON ProgramIcon;      // 0x00B263D4
 static HCURSOR ArrowCursor;    // 0x00B263D0
 static int ShowCommand;        // 0x00B263CC
-static bool FocusChanged;      // 0x008523DC
+bool FocusChanged = false;     // 0x008523DC (set when the focus changes)
 static bool MouseWasCaptured;  // 0x00B263E8 (inferred name)
 
 // game.exe 0x00737400 (inferred name, its log "Focus_Restore()"): the
@@ -126,8 +126,47 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
     SetCursor(ArrowCursor);
 }
 
-// game.exe 0x005B5EE0: dispatch the pending window messages. Unported:
-// launcher messages, tool tips, modeless dialogs and accelerators.
+// The modeless dialogs Process_Windows_Messages offers each message to
+// (a DynamicVectorClass<HWND> at 0x00A71900 in the exe: vector 0x00A71904,
+// count 0x00A71910, growth step 0x00A71914).
+static HWND *ModelessDialogs = 0;  // 0x00A71904
+static int ModelessCount = 0;      // 0x00A71910
+static int ModelessSize = 0;       // 0x00A71908
+
+// game.exe 0x005B6000 (inferred name): add `dialog` to the list
+// (UI::BeginDialog does for every dialog it opens).
+void Add_Modeless_Dialog(HWND dialog)
+{
+    if (ModelessCount == ModelessSize) {
+        int size = ModelessSize + 10;
+        HWND *grown = new HWND[size];
+        for (int i = 0; i < ModelessCount; i++)
+            grown[i] = ModelessDialogs[i];
+        delete[] ModelessDialogs;
+        ModelessDialogs = grown;
+        ModelessSize = size;
+    }
+    ModelessDialogs[ModelessCount++] = dialog;
+}
+
+// game.exe 0x005B6060 (YRpp UI::RemoveModelessDialog): remove `dialog`
+// (UI::StandardWndProc on WM_DESTROY).
+void Remove_Modeless_Dialog(HWND dialog)
+{
+    for (int i = 0; i < ModelessCount; i++) {
+        if (ModelessDialogs[i] == dialog) {
+            for (int j = i + 1; j < ModelessCount; j++)
+                ModelessDialogs[j - 1] = ModelessDialogs[j];
+            ModelessCount--;
+            return;
+        }
+    }
+}
+
+// game.exe 0x005B5EE0: dispatch the pending window messages; a message a
+// modeless dialog takes (IsDialogMessageA) is not dispatched again.
+// Unported: launcher messages, tool tips, the accelerator tables and the
+// message hook 0x00A719A4.
 void Process_Windows_Messages(void)
 {
     if (MainWindow == NULL)
@@ -136,6 +175,15 @@ void Process_Windows_Messages(void)
     while (PeekMessageA(&message, NULL, 0, 0, PM_NOREMOVE)) {
         if (!GetMessageA(&message, NULL, 0, 0))
             break;
+        bool taken = false;
+        for (int i = 0; i < ModelessCount; i++) {
+            if (IsDialogMessageA(ModelessDialogs[i], &message)) {
+                taken = true;
+                break;
+            }
+        }
+        if (taken)
+            continue;
         TranslateMessage(&message);
         DispatchMessageA(&message);
     }

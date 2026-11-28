@@ -67,3 +67,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       `tools/upload_bundle.py`), dann ein Smoke-Skript
       (`tests/autotest/phase2-title.txt`) auf dem PowerBook laufen lassen;
       `.hw-out/RA2AUTOTEST.log` mit `result=pass`.
+- [ ] Hauptmenü m3.1 (noch nicht committet): nach dem Westwood-Logo
+      erscheint das Hauptmenü wie unter Windows: rechts oben
+      „Hauptmenü“ (Schreibmaschinen-Einblendung), darunter das
+      Warnungs-Kästchen mit Animation, die Knöpfe „Einzelspieler“,
+      „Internet“, „Netzwerk“, „Videos & Team“, „Optionen“ und unten
+      „Spiel beenden“ mit gelber Schrift, darunter „Version 1.006“; links
+      der Fernseher läuft weiter. Bei 640x480, 800x600 und 1024x768
+      (dort mittig auf Schwarz). Noch ohne Übergangsanimation, Klicks und
+      Töne; das Menü schließt sich ohne Autotest nach 12 s (Log „port:
+      main menu held 12000 ms, closing“).

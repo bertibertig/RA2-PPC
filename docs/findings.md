@@ -981,3 +981,36 @@ picture) and in the warning screen top right (SDWRNANM).
   save/restore) and WM_CTLCOLOR* (native edits).
 - Other dialog calls: DialogBoxParamA 0x93 (0x005129C0), 0xF7 (0x004B7CF0);
   CreateDialogIndirectParamA also 0x00735700.
+
+### Main menu 0xE2 in the port (m3.1 step B, 2026-11-28)
+- Warning box 0x71C (static, effect 4): SDWRNANM.SHP (name at 0x007E8D50
+  via the pointer 0x007E8D3C) with Shell2Convert 0x006F34A0 (returns
+  0x00AC1190). Its frame count is also its timer interval in ms (+0x94).
+  Shell getters: 0x006F3460 shell loaded, 0x006F3470 -> 0x00AC1184,
+  0x006F3480 ShellConvert, 0x006F3490 -> 0x00AC118C, 0x006F34A0
+  Shell2Convert, 0x006F34B0 -> 0x00AC1194, 0x006F34C0 button anim convert,
+  0x006F2250 MNBTTN convert. (V)
+- 0x006F3AC0 draws SDTP frame 1 at the side-top rect, 0x006F3A60 SDMPBTN
+  frame 0 at the map-button rect (both ShellConvert, __fastcall surface,
+  clip); 0x006F3B20 draws 0x00AC10F0 with convert 0x00AC1164. (V)
+- SDBTNANM.SHP: 17 frames, 156x42. (V)
+- data+0xD4 is set only by 0x005E6390 and cleared by 0x005E63F0, both
+  called from 0x0074xxxx code, never for 0xE2: Paint passes "no buttons"
+  (!+0xD4) = true, so empty column slots show only SDBTNBKGD, as in the
+  Windows shots after the opening transition. (V)
+- 0x005E9410 for 0xE2 changes only control 0x694 (y+7, h+1); the other
+  0xE2 controls take the early return without a move. (V, asm)
+- 0x4E4 (start movie in a static): the MoveWindow x comes from a stack slot
+  whose source is unclear; the port uses the GetRectangle left/top (the
+  same while the dialog sits at the origin). (I)
+- Print-in-rect 0x00432490 draws maxchars-1 characters; the typewriter's
+  fading characters blend toward the colour at 0x00AB6849, which
+  0x0063CBA0 sets to 255,255,255 (white). (V)
+- Init_Game 0x00511774..0x0051178D pumps messages until GameInFocus, then
+  clears FocusChanged 0x008523DC. Select_Game (0x00513C81) and the main
+  menu (0x00517149, after its loop) clear it too; while set, the menu loop
+  redraws the shell background (Hidden -> Primary). Without the Init_Game
+  clear the first loop iteration overdraws the freshly painted buttons. (V)
+- Port result (host build, compare_screens.py): 800x600 and 1024x768 match
+  the Windows references (m2.4, m2.5) 100% outside the TV picture and the
+  warning-box animation; 640x480 has no reference (visual check only). (V)

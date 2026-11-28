@@ -741,12 +741,19 @@ BOOL RA2SynthesizeMessage(MSG *message, HWND window, UINT first, UINT last, BOOL
         }
     }
     if (MessageMatches(WM_TIMER, first, last)) {
+        /* The longest overdue timer first, so a fast timer that is always
+           due (a movie slower than its 34 ms) cannot starve the others. */
+        RA2WindowTimer *timer = NULL;
         for (index = 0; index < RA2_TIMERS; ++index) {
-            RA2WindowTimer *timer = &gTimers[index];
-            if (!timer->used || (LONG)(now - timer->due) < 0)
+            RA2WindowTimer *candidate = &gTimers[index];
+            if (!candidate->used || (LONG)(now - candidate->due) < 0)
                 continue;
-            if (window != NULL && timer->window != window)
+            if (window != NULL && candidate->window != window)
                 continue;
+            if (timer == NULL || (LONG)(candidate->due - timer->due) < 0)
+                timer = candidate;
+        }
+        if (timer) {
             message->hwnd = timer->window;
             message->message = WM_TIMER;
             message->wParam = timer->id;
@@ -1393,6 +1400,11 @@ LONG GetWindowLongA(HWND window, int index)
         case DWL_USER:
             return target->user;
         }
+    } else if (index == DWL_MSGRESULT || index == DWL_DLGPROC || index == DWL_USER) {
+        /* The extra bytes of a window without them read as 0; the game
+           tests every control for a dialog procedure this way
+           (0x005EE460, on each paint). */
+        return 0;
     }
     RA2Log("win32: GetWindowLong index %d", index);
     return 0;

@@ -115,6 +115,8 @@ private:
     bool WideSpacing;             // +0x40 (1; 0x004316B0/0x00431860 measure with spacing 2)
     bool Clip;                    // +0x41 (1)
 
+    friend class BitText;
+
 public:
     // The font every text uses (0x0084E9E8; YRpp BitFont::Instance).
     static BitFont *Instance;
@@ -133,6 +135,16 @@ public:
     // in the exe that never uses `this` (callers pass BitText::Instance).
     static int Print(BitFont *font, Surface *surface, wchar_t const *text, int x, int y,
               int maxchars, int fade);
+
+    // game.exe 0x00432490 (inferred name): `text` in the box x,y,width,
+    // height: wrapped at spaces when `width` is set, CR/LF start a new
+    // line, lines stop when `height` (if set) is used up. flags & 1
+    // centres each line, & 2 right-aligns it. With `maxchars` set only
+    // maxchars - 1 characters are drawn (the typewriter), the last `fade`
+    // of them blended from white into the font colour. Returns 0 without
+    // a font or text, else 1. A __thiscall that never uses `this`.
+    static int Print_In_Rect(BitFont *font, Surface *surface, wchar_t const *text, int x, int y,
+                             int width, int height, int flags, int maxchars, int fade);
 
     // 0x0084E9D0 (YRpp BitText::Instance), created in Init_Game.
     static BitText *Instance;

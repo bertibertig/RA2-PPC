@@ -34,7 +34,7 @@ public:
     void Play(void);                              // 0x00430430
     bool Draw_Frame(DSurface *surface, int x, int y);  // 0x00430600
     void Pre_Wait(void);                          // 0x004307E0
-    void Advance(void);                           // 0x00430800
+    bool Advance(void);                           // 0x00430800
     void Redraw(void);                            // 0x00430820
     void Copy_Frame(DSurface *surface, int x, int y, bool all);  // 0x004309B0
 

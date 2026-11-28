@@ -30,7 +30,7 @@ BinkMovieHandle::~BinkMovieHandle(void)
     delete Movie;
 }
 
-void BinkMovieHandle::Advance(void) { Movie->Advance(); }
+bool BinkMovieHandle::Advance(void) { return Movie->Advance(); }
 void BinkMovieHandle::Pre_Wait(void) { Movie->Pre_Wait(); }
 void BinkMovieHandle::Pause(bool pause) { Movie->Pause(pause); }
 

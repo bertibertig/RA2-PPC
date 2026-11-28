@@ -191,13 +191,13 @@ The menus are game.exe's 97 DIALOGEX resources (language 1033, texts are
 CSF labels) as modeless Win32 dialogs whose controls the game subclasses
 and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
 
-- [ ] m3.1 main menu: platform dialog manager (child windows, DIALOGEX
-      templates read from the user's game.exe, BUTTON/STATIC behaviour,
-      subclassing, WM_PAINT/WM_DRAWITEM, timers, IsDialogMessage);
-      BeginDialog, StandardWndProc, the control registry and the owner-draw
-      paint path (dialog background, owner-draw buttons, static texts), the
-      menu 0x00516F00 with its procedure; the TV as the real control 1818.
-      Shot equal to ra2ref apart from the TV frame.
+- [x] m3.1 main menu (2026-11-28, docs/milestones/m3.1): platform dialog
+      manager (`Platform/win32_window.c`, ce587fd; RA2Resources.dat from
+      `tools/make_resources.py`), the owner-draw layer and Main_Menu
+      (`RA2/Ownrdraw.cpp`, `Init.cpp`); the TV as control 1818. PowerBook
+      640x480 and 800x600 100% outside the TV and the warning box.
+      Open in m3.2: transitions, clicks, tool tips, keyboard; the port-only
+      12 s timeout in Main_Menu goes with the clicks.
 - [ ] m3.2 navigation: clicks (BN_CLICKED → WM_COMMAND), the slide
       transitions (0x005E5150), EndDialog, Select_Game's single-player
       path and submenu 0x100, Back, the exit confirmation; scripted.

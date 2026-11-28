@@ -55,6 +55,10 @@ extern DSurface *TileSurface;           // 0x00839944
 extern DSurface *SidebarSurface;        // 0x00839948
 void Create_Main_Window(HINSTANCE instance, int command_show, int width, int height);  // 0x00737BD0
 void Process_Windows_Messages(void);                                                   // 0x005B5EE0
+void Add_Modeless_Dialog(HWND dialog);                                                 // 0x005B6000
+void Remove_Modeless_Dialog(HWND dialog);                                              // 0x005B6060
+extern bool FocusChanged;               // 0x008523DC
+extern HINSTANCE ProgramInstance;       // 0x00B26180
 bool Allocate_Surfaces(Rect const &hidden, Rect const &composite, Rect const &tile,
                        Rect const &sidebar, bool keephidden);                          // 0x00519500
 
@@ -72,6 +76,7 @@ bool Init_Expansion_Mixfiles(void);                // game.exe 0x00515AF0
 bool Init_Secondary_Mixfiles(void);                // game.exe 0x00515E70
 bool Init_Rules(void);                             // game.exe 0x005129C0
 void Main_Game(void);                              // game.exe 0x00481BF0
+int Main_Menu(void);                               // game.exe 0x00516F00 (inferred name)
 
 // The title screen Init_Game shows while it loads (Init.cpp).
 void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)

@@ -311,10 +311,10 @@ void BinkMovie::Pre_Wait(void)
         FrameDue = true;
 }
 
-// game.exe 0x00430800
-void BinkMovie::Advance(void)
+// game.exe 0x00430800: true when a frame was drawn.
+bool BinkMovie::Advance(void)
 {
-    Draw_Frame(Target, Area.X, Area.Y);
+    return Draw_Frame(Target, Area.X, Area.Y);
 }
 
 // game.exe 0x00430820: the current frame again, whole.

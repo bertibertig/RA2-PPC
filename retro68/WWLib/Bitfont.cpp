@@ -9,6 +9,7 @@
 #include "Bitfont.h"
 
 #include "Ccfile.h"
+#include "Dsurface.h"
 #include "Surface.h"
 #include "Wwendian.h"
 #include "ra2_platform.h"
@@ -577,4 +578,139 @@ int BitText::Print(BitFont *font, Surface *surface, wchar_t const *text, int x, 
     int result = font->Print(text, x, y, maxchars, fade);
     font->UnLock(surface);
     return result;
+}
+
+// The colour of a typewriter character `step` of `fade` steps from the
+// newest: the font colour moved towards white (0x00AB6849, set to
+// 255,255,255 by 0x0063CBA0) by (255 / fade) * step / 256, through the
+// 8-bit components (0x0063CF20 blends each one, rounding towards zero).
+static unsigned short Fade_Color(unsigned short color, int fade, int step)
+{
+    int amount = (255 / fade) * step & 0xFF;
+    int r = (unsigned char)((color >> DSurface_RedLeft) << DSurface_RedRight);
+    int g = (unsigned char)((color >> DSurface_GreenLeft) << DSurface_GreenRight);
+    int b = (unsigned char)((color >> DSurface_BlueLeft) << DSurface_BlueRight);
+    r += ((255 - r) * amount) / 256;
+    g += ((255 - g) * amount) / 256;
+    b += ((255 - b) * amount) / 256;
+    return (unsigned short)((((unsigned char)r >> DSurface_RedRight) << DSurface_RedLeft)
+                            | (((unsigned char)g >> DSurface_GreenRight) << DSurface_GreenLeft)
+                            | (((unsigned char)b >> DSurface_BlueRight) << DSurface_BlueLeft));
+}
+
+// game.exe 0x00432490. The text is scanned once; each finished line (at
+// CR/LF, at a wrap and at the end) is drawn from `start` up to the scan
+// position, aligned within `width`.
+int BitText::Print_In_Rect(BitFont *font, Surface *surface, wchar_t const *text, int x, int y,
+                           int width, int height, int flags, int maxchars, int fade)
+{
+    if (font == 0 || text == 0)
+        return 0;
+    font->Lock(surface);
+    font->Set_Tab_Origin(x);
+
+    unsigned short color = font->Color;
+    int linewidth = 0;              // width of the line so far
+    int glyphs = 0;                 // characters measured on the line
+    int used = 0;                   // height of the finished lines
+    wchar_t const *space = 0;       // the last space met (not reset at CR/LF)
+    int widthatspace = 0;
+    int drawn = 0;                  // characters drawn in all
+    wchar_t const *start = text;    // first character of the line
+    wchar_t const *scan = text;
+    unsigned short previous = 0;
+
+    for (;;) {
+        bool last = *scan == 0;
+        unsigned short ch = (unsigned short)*scan;
+        bool line_end = last;
+        bool newline = false;
+        if (!last) {
+            switch (ch) {
+            case 9:
+                linewidth += font->TabWidth;
+                linewidth -= linewidth % font->TabWidth;
+                break;
+            case 10:
+            case 13:
+                if (previous != 13) {
+                    line_end = true;
+                    newline = true;
+                }
+                break;
+            case 0x20:
+                space = scan;
+                widthatspace = linewidth;
+                // fall through
+            default: {
+                unsigned char const *glyph = font->GetCharacterBitmap((wchar_t)ch);
+                if (glyph == 0)
+                    glyph = font->GetCharacterBitmap(L'?');
+                if (glyph == 0)
+                    break;
+                glyphs++;
+                int advance = font->Spacing + glyph[0];
+                linewidth += advance;
+                if (width != 0 && width < linewidth) {
+                    if (space == 0) {
+                        if (glyphs > 1) {
+                            linewidth -= advance;
+                            scan--;
+                        }
+                    } else if (glyphs > 1) {
+                        scan = space;
+                        linewidth = widthatspace;
+                    }
+                    line_end = true;
+                }
+                break;
+            }
+            }
+        }
+
+        if (line_end) {
+            int px = 0;
+            if (linewidth < width) {
+                if ((flags & 1) != 0)
+                    px = (width - linewidth) / 2;
+                else if ((flags & 2) != 0)
+                    px = width - linewidth;
+            }
+            px += x;
+            while (start < scan) {
+                drawn++;
+                unsigned short pen = color;
+                if (maxchars != 0) {
+                    if (maxchars <= drawn) {
+                        font->UnLock(surface);
+                        return 1;
+                    }
+                    int age = maxchars - drawn - 1;  // 0 = the newest
+                    if (age < fade)
+                        pen = Fade_Color(color, fade, fade - age);
+                }
+                px = font->Blit(*start++, px, y, pen);
+            }
+            if (last)
+                break;
+            if (newline) {
+                start++;
+            } else if (scan == space) {
+                space = 0;
+                start++;
+            }
+            linewidth = 0;
+            glyphs = 0;
+            used += font->LineHeight;
+            if (height != 0 && height <= used) {
+                font->UnLock(surface);
+                return 1;
+            }
+            y += font->LineHeight;
+        }
+        previous = ch;
+        scan++;
+    }
+    font->UnLock(surface);
+    return 1;
 }

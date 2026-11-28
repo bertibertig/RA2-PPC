@@ -1488,7 +1488,7 @@ game.exe,0x00432290,BitText::BitText,Bitfont.cpp,reconstructed,"new BitFont(""GA
 game.exe,0x004322d0,BitText::~BitText,Bitfont.cpp,reconstructed,
 game.exe,0x00432350,BitText::Print,Bitfont.cpp,reconstructed,YRpp name; this unused (static in port)
 game.exe,0x00432416,,BuildingLight.cpp,unknown,near
-game.exe,0x00432490,,BuildingLight.cpp,unknown,near
+game.exe,0x00432490,BitText::Print_In_Rect,BuildingLight.cpp,reconstructed,"near; inferred name; wrap, align, typewriter fade toward white; port WWLib/Bitfont.cpp"
 game.exe,0x00432bf5,,BuildingLight.cpp,unknown,near
 game.exe,0x00432d20,BitText::vf0,Bitfont.cpp,reconstructed,scalar deleting dtor (compiler) of ~BitText
 game.exe,0x00432d70,,BuildingLight.cpp,unknown,near
@@ -3311,7 +3311,7 @@ game.exe,0x00495230,Load_Alloc_Data,Init.cpp,reconstructed,inferred name (Westwo
 game.exe,0x00495270,Load_Whole_File_Ex,Init.cpp,reconstructed,YRpp FileSystem::LoadWholeFileEx; MixFileClass::Retrieve first
 game.exe,0x00495310,,CStream.cpp,unknown,near
 game.exe,0x004953b0,,CStream.cpp,unknown,near
-game.exe,0x004954e0,UI::GetResource,CStream.cpp,named,near
+game.exe,0x004954e0,UI::GetResource,CStream.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x00495550,,CStream.cpp,unknown,near
 game.exe,0x00495590,,CStream.cpp,unknown,near
 game.exe,0x004955a0,,CStream.cpp,unknown,near
@@ -6030,7 +6030,7 @@ game.exe,0x00511560,,Init.CPP,unknown,near
 game.exe,0x00511590,,Init.CPP,unknown,near
 game.exe,0x005115c0,,Init.CPP,unknown,near
 game.exe,0x005115d0,,Init.CPP,unknown,near
-game.exe,0x005115f0,,Init.CPP,unknown,near
+game.exe,0x005115f0,Start_Menu_TV,Init.CPP,reconstructed,near; inferred name; port RA2/Init.cpp
 game.exe,0x005116a0,Init_Game,Init.CPP,partial,path
 game.exe,0x005127f0,,Init.CPP,unknown,order
 game.exe,0x005129c0,Init_Rules,Init.CPP,partial,calls
@@ -6053,8 +6053,8 @@ game.exe,0x00516900,,Init.CPP,unknown,calls
 game.exe,0x00516b11,,Init.CPP,unknown,order
 game.exe,0x00516ba0,,Init.CPP,unknown,order
 game.exe,0x00516d83,,Init.CPP,unknown,order
-game.exe,0x00516f00,,Init.CPP,unknown,calls
-game.exe,0x005171d0,,Init.CPP,unknown,path
+game.exe,0x00516f00,Main_Menu,Init.CPP,partial,"calls; inferred name; CD check, cheat strings, GetSystemTime unported; port-only 12 s timeout without autotest; port RA2/Init.cpp"
+game.exe,0x005171d0,Main_Menu_Procedure,Init.CPP,reconstructed,path; inferred name; port RA2/Init.cpp
 game.exe,0x00517370,,Init.CPP,unknown,order
 game.exe,0x005173a0,,Init.CPP,unknown,order
 game.exe,0x005173c0,,Init.CPP,unknown,calls
@@ -9030,8 +9030,8 @@ game.exe,0x005b5e20,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5e60,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5ea0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5ee0,Process_Windows_Messages,Winstub.cpp,partial,inferred name; dialog/keyboard hooks unported
-game.exe,0x005b6000,,Multiplayer.cpp,unknown,near
-game.exe,0x005b6060,UI::RemoveModelessDialog,Multiplayer.cpp,named,near
+game.exe,0x005b6000,Add_Modeless_Dialog,Multiplayer.cpp,reconstructed,near; inferred name; list 0x00A71904/0x00A71910; port RA2/Winstub.cpp
+game.exe,0x005b6060,UI::RemoveModelessDialog,Multiplayer.cpp,reconstructed,near; yrpp name; port RA2/Winstub.cpp
 game.exe,0x005b6185,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6210,PAUHWND__::__DynamicVectorClass::vf3,Multiplayer.cpp,named,near
 game.exe,0x005b6240,PAUHWND__::__DynamicVectorClass::vf5,Multiplayer.cpp,named,near
@@ -9832,12 +9832,12 @@ game.exe,0x005dec30,,ownrdraw.cpp,unknown,order
 game.exe,0x005ded60,,ownrdraw.cpp,unknown,order
 game.exe,0x005dee00,,ownrdraw.cpp,unknown,order
 game.exe,0x005def80,,ownrdraw.cpp,unknown,order
-game.exe,0x005defb0,,ownrdraw.cpp,unknown,order
-game.exe,0x005df660,,ownrdraw.cpp,unknown,order
-game.exe,0x005df8e0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e0010,,ownrdraw.cpp,unknown,order
+game.exe,0x005defb0,Typewriter_Interval,ownrdraw.cpp,partial,order; inferred name; 30 ms for the shell titles only; port RA2/Ownrdraw.cpp
+game.exe,0x005df660,Has_Status_Line,ownrdraw.cpp,partial,order; inferred name; dialog-id table of the status line 0x695; port RA2/Ownrdraw.cpp
+game.exe,0x005df8e0,Typewriter_Step,ownrdraw.cpp,partial,order; inferred name; 1 for the shell titles only; port RA2/Ownrdraw.cpp
+game.exe,0x005e0010,Typewriter_Fade,ownrdraw.cpp,partial,order; inferred name; 8 for the shell titles only; port RA2/Ownrdraw.cpp
 game.exe,0x005e06eb,,ownrdraw.cpp,unknown,order
-game.exe,0x005e0760,,ownrdraw.cpp,unknown,order
+game.exe,0x005e0760,Is_Typed_Text,ownrdraw.cpp,partial,order; inferred name; shell titles only; port RA2/Ownrdraw.cpp
 game.exe,0x005e0da0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e0e40,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1024,,ownrdraw.cpp,unknown,order
@@ -9845,7 +9845,7 @@ game.exe,0x005e1272,,ownrdraw.cpp,unknown,order
 game.exe,0x005e14c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e170e,,ownrdraw.cpp,unknown,order
 game.exe,0x005e195d,,ownrdraw.cpp,unknown,order
-game.exe,0x005e1a80,,ownrdraw.cpp,unknown,order
+game.exe,0x005e1a80,Static_Animation_Shape,ownrdraw.cpp,partial,order; inferred name; SDWRNANM.SHP of 0x71C only; port RA2/Ownrdraw.cpp
 game.exe,0x005e1df9,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1f30,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1fb0,,ownrdraw.cpp,unknown,order
@@ -9861,69 +9861,69 @@ game.exe,0x005e4780,,ownrdraw.cpp,unknown,order
 game.exe,0x005e4c0e,,ownrdraw.cpp,unknown,order
 game.exe,0x005e5150,OwnerDraw::DrawCampaignMenuTransition,ownrdraw.cpp,named,order yrpp
 game.exe,0x005e5f20,,ownrdraw.cpp,unknown,order
-game.exe,0x005e5fc0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e61b0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e5fc0,Close_Transition,ownrdraw.cpp,stub,"order; inferred name; sets close pending, no animation; port RA2/Ownrdraw.cpp"
+game.exe,0x005e61b0,Open_Transition,ownrdraw.cpp,stub,"order; inferred name; logs unported, sends 0x4EC so the first paint is a plain blit; port RA2/Ownrdraw.cpp"
 game.exe,0x005e62d0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6330,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6390,,ownrdraw.cpp,unknown,order
-game.exe,0x005e6450,,ownrdraw.cpp,unknown,order
-game.exe,0x005e6860,,ownrdraw.cpp,unknown,order
-game.exe,0x005e72c0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e6450,Custom_Control_Rect,ownrdraw.cpp,stub,order; inferred name; no fixed rects yet (none for 0xE2); port RA2/Ownrdraw.cpp
+game.exe,0x005e6860,Is_Column_Control,ownrdraw.cpp,partial,order; inferred name; only dialog 0xE2 ported; port RA2/Ownrdraw.cpp
+game.exe,0x005e72c0,Is_Bottom_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e77cd,,ownrdraw.cpp,unknown,order
 game.exe,0x005e79a0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e7d00,,ownrdraw.cpp,unknown,order
 game.exe,0x005e7dd0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e7eb0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e7eb0,Set_Button_Art,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8101,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8130,,ownrdraw.cpp,unknown,order
+game.exe,0x005e8130,Set_Static_Effect,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8590,,ownrdraw.cpp,unknown,order
-game.exe,0x005e86d0,OwnerDraw::SendTransitionCompleteToCustomTextChildProc,ownrdraw.cpp,named,order
+game.exe,0x005e86d0,OwnerDraw::SendTransitionCompleteToCustomTextChildProc,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005e8710,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8720,,ownrdraw.cpp,unknown,order
+game.exe,0x005e8720,Set_Child_Margin,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8a35,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8ba0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8c50,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8e20,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8fa0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e9070,,ownrdraw.cpp,unknown,order
-game.exe,0x005e91a0,,ownrdraw.cpp,unknown,order
-game.exe,0x005e9260,,ownrdraw.cpp,unknown,order
-game.exe,0x005e9410,,ownrdraw.cpp,unknown,order
-game.exe,0x005e9bb0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e8ba0,Move_To_Custom_Rect,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e8c50,Place_Column_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e8e20,Place_Column_Control,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e8fa0,Place_Bottom_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e9070,Place_Bottom_Control,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e91a0,Place_Status_Line,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e9260,Place_Version_Line,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005e9410,Adjust_Control,ownrdraw.cpp,partial,order; inferred name; only the 0xE2 case (0x694 y+7 h+1); port RA2/Ownrdraw.cpp
+game.exe,0x005e9bb0,Layout_Child,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e9c9c,,ownrdraw.cpp,unknown,order
-game.exe,0x005e9f00,OwnerDraw::UpdateControlPosition,ownrdraw.cpp,named,order
-game.exe,0x005e9fa0,OwnerDraw::TrySetDialogLayoutBand1,ownrdraw.cpp,named,order
-game.exe,0x005ea230,OwnerDraw::TrySetDialogLayoutBand2,ownrdraw.cpp,named,calls
+game.exe,0x005e9f00,OwnerDraw::UpdateControlPosition,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005e9fa0,OwnerDraw::TrySetDialogLayoutBand1,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ea230,OwnerDraw::TrySetDialogLayoutBand2,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ea383,,ownrdraw.cpp,unknown,order
-game.exe,0x005ea390,OwnerDraw::UpdateButtonAnimationFlag,ownrdraw.cpp,named,calls
-game.exe,0x005ea550,OwnerDraw::UpdateTopPanelAnimationFlag,ownrdraw.cpp,named,calls
-game.exe,0x005ea720,OwnerDraw::UpdateMainScreenAnimationFlag,ownrdraw.cpp,named,calls
-game.exe,0x005ea810,OwnerDraw::UpdateFlagD8FromDialogID,ownrdraw.cpp,named,calls
-game.exe,0x005ea960,,ownrdraw.cpp,unknown,order
-game.exe,0x005eaaa0,OwnerDraw::SetDialogID,ownrdraw.cpp,named,calls
+game.exe,0x005ea390,OwnerDraw::UpdateButtonAnimationFlag,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ea550,OwnerDraw::UpdateTopPanelAnimationFlag,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ea720,OwnerDraw::UpdateMainScreenAnimationFlag,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ea810,OwnerDraw::UpdateFlagD8FromDialogID,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ea960,Set_Dialog_Art,ownrdraw.cpp,reconstructed,order; inferred name; main-screen shapes; port RA2/Ownrdraw.cpp
+game.exe,0x005eaaa0,OwnerDraw::SetDialogID,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005eab00,,ownrdraw.cpp,unknown,order
 game.exe,0x005eab60,,ownrdraw.cpp,unknown,order
 game.exe,0x005eac10,,ownrdraw.cpp,unknown,order
 game.exe,0x005eac20,,ownrdraw.cpp,unknown,order
-game.exe,0x005eac30,UI::RegisterComboDropAndNewEditClasses,ownrdraw.cpp,named,order
+game.exe,0x005eac30,UI::RegisterComboDropAndNewEditClasses,ownrdraw.cpp,stub,order; yrpp name; logs only; port RA2/Ownrdraw.cpp
 game.exe,0x005ead00,,ownrdraw.cpp,unknown,order
 game.exe,0x005ead20,,ownrdraw.cpp,unknown,order
-game.exe,0x005ecb00,OwnerDraw::ReplaceEditWithListboxProc,ownrdraw.cpp,named,order yrpp
+game.exe,0x005ecb00,OwnerDraw::ReplaceEditWithListboxProc,ownrdraw.cpp,stub,order yrpp; yrpp name; no-op until edits/lists; port RA2/Ownrdraw.cpp
 game.exe,0x005ecc90,OwnerDraw::PrepareDialogChildControls,ownrdraw.cpp,named,calls yrpp
-game.exe,0x005ecf40,OwnerDraw::SetNeedsControlImage,ownrdraw.cpp,named,order yrpp
+game.exe,0x005ecf40,OwnerDraw::SetNeedsControlImage,ownrdraw.cpp,reconstructed,order yrpp; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ed17c,,ownrdraw.cpp,unknown,order
-game.exe,0x005ed180,OwnerDraw::RegisterChildControlProc,ownrdraw.cpp,named,path
+game.exe,0x005ed180,OwnerDraw::RegisterChildControlProc,ownrdraw.cpp,partial,path; yrpp name; button/static/dialog classes; edit/list/combo/trackbar not yet; port RA2/Ownrdraw.cpp
 game.exe,0x005edcf9,,ownrdraw.cpp,unknown,order
 game.exe,0x005edf45,,ownrdraw.cpp,unknown,order
 game.exe,0x005edf60,,ownrdraw.cpp,unknown,order
 game.exe,0x005ee110,OwnerDraw::DrawTooltip,ownrdraw.cpp,named,order yrpp
 game.exe,0x005ee3de,,ownrdraw.cpp,unknown,order
-game.exe,0x005ee460,,ownrdraw.cpp,unknown,path
+game.exe,0x005ee460,Common_Control_Proc,ownrdraw.cpp,partial,"path; inferred name; capture stack, private messages, WM_PAINT union blit, WM_NCDESTROY; transitions and IME missing; port RA2/Ownrdraw.cpp"
 game.exe,0x005ef3f1,CRT::_delete,ownrdraw.cpp,named,order
 game.exe,0x005f00c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f00e0,,ownrdraw.cpp,unknown,order
-game.exe,0x005f0210,,ownrdraw.cpp,unknown,order
-game.exe,0x005f0320,,ownrdraw.cpp,unknown,order
+game.exe,0x005f0210,Dialog_Control_Proc,ownrdraw.cpp,reconstructed,order; inferred name; class procedure of dialogs; port RA2/Ownrdraw.cpp
+game.exe,0x005f0320,Owner_Draw_Button_Proc,ownrdraw.cpp,partial,"order; inferred name; art styles 1 and 3 only, no sounds/flash timing; port RA2/Ownrdraw.cpp"
 game.exe,0x005f0650,,ownrdraw.cpp,unknown,order
 game.exe,0x005f11ca,,ownrdraw.cpp,unknown,order
 game.exe,0x005f1900,,ownrdraw.cpp,unknown,order
@@ -9931,6 +9931,7 @@ game.exe,0x005f1f8f,,ownrdraw.cpp,unknown,order
 game.exe,0x005f2120,,ownrdraw.cpp,unknown,order
 game.exe,0x005f22a0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f28bd,,ownrdraw.cpp,unknown,order
+game.exe,0x005f2b50,Static_Control_Proc,ownrdraw.cpp,partial,"inferred name; text, typewriter, movie and animation effects; images (effect 2) missing; port RA2/Ownrdraw.cpp"
 game.exe,0x005f31ea,,ownrdraw.cpp,unknown,order
 game.exe,0x005f38cb,,ownrdraw.cpp,unknown,order
 game.exe,0x005f3fad,,ownrdraw.cpp,unknown,order
@@ -9957,44 +9958,44 @@ game.exe,0x005fc020,,ownrdraw.cpp,unknown,order
 game.exe,0x005fc240,,ownrdraw.cpp,unknown,order
 game.exe,0x005fc330,,ownrdraw.cpp,unknown,order
 game.exe,0x005fc600,UI::GetKeyboardKeyString,ownrdraw.cpp,named,order
-game.exe,0x005fc8a0,,ownrdraw.cpp,unknown,calls
+game.exe,0x005fc8a0,Preload_Dialog_Background,ownrdraw.cpp,stub,calls; inferred name; logs only; port RA2/Ownrdraw.cpp
 game.exe,0x005fd290,,ownrdraw.cpp,unknown,order
 game.exe,0x005fd810,,ownrdraw.cpp,unknown,order
 game.exe,0x005fd960,,ownrdraw.cpp,unknown,order
 game.exe,0x005fdb20,,ownrdraw.cpp,unknown,order
 game.exe,0x005fddb4,__break,ownrdraw.cpp,named,order
 game.exe,0x005fdf40,,ownrdraw.cpp,unknown,order
-game.exe,0x005fe020,OwnerDraw::DrawWideText,ownrdraw.cpp,named,order
+game.exe,0x005fe020,OwnerDraw::DrawWideText,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe130,,ownrdraw.cpp,unknown,order
 game.exe,0x005fe1b0,OwnerDraw::PrintTextFixedLength,ownrdraw.cpp,named,order
-game.exe,0x005fe380,OwnerDraw::DrawItem,ownrdraw.cpp,named,order
+game.exe,0x005fe380,OwnerDraw::DrawItem,ownrdraw.cpp,partial,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe490,OwnerDraw::CopyDimmedBackground,ownrdraw.cpp,named,order yrpp
 game.exe,0x005fe7c0,OwnerDraw::BlendGradientRect,ownrdraw.cpp,named,order
 game.exe,0x005fe9b0,,ownrdraw.cpp,unknown,order
-game.exe,0x005feb60,,ownrdraw.cpp,unknown,order
+game.exe,0x005feb60,Shade_Rect,ownrdraw.cpp,stub,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005fedb6,,ownrdraw.cpp,unknown,order
-game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,named,order
+game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,order; yrpp name; shell art style; popup (style 2) missing; port RA2/Ownrdraw.cpp
 game.exe,0x005ff380,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff430,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff491,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff5d0,,ownrdraw.cpp,unknown,order
-game.exe,0x005ff610,UI::BeginDialog,ownrdraw.cpp,named,order
+game.exe,0x005ff610,UI::BeginDialog,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ff6db,,ownrdraw.cpp,unknown,order
-game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,named,order
-game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,named,order
+game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,partial,order; yrpp name; keyboard queue not cleared; port RA2/Ownrdraw.cpp
+game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,partial,order; yrpp name; keyboard queue not cleared; port RA2/Ownrdraw.cpp
 game.exe,0x005ff7e0,UI::RegisterWindow,ownrdraw.cpp,named,order
-game.exe,0x005ffb00,UI::StandardWndProc,ownrdraw.cpp,named,path
-game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,named,order
+game.exe,0x005ffb00,UI::StandardWndProc,ownrdraw.cpp,partial,path; yrpp name; status-line tool tip on WM_NCHITTEST missing; port RA2/Ownrdraw.cpp
+game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,partial,order; yrpp name; Game::CallBack (0x00481FB0) missing; port RA2/Ownrdraw.cpp
 game.exe,0x00600120,,ownrdraw.cpp,unknown,order
 game.exe,0x006001e0,,ownrdraw.cpp,unknown,order
 game.exe,0x00600260,,ownrdraw.cpp,unknown,order
 game.exe,0x006002c0,,ownrdraw.cpp,unknown,order
-game.exe,0x006002f0,,ownrdraw.cpp,unknown,order
+game.exe,0x006002f0,Create_Data,ownrdraw.cpp,reconstructed,order; inferred name; record allocation (with 0x006005C0); port RA2/Ownrdraw.cpp
 game.exe,0x00600350,,ownrdraw.cpp,unknown,order
 game.exe,0x00600410,,ownrdraw.cpp,unknown,order
 game.exe,0x00600460,,ownrdraw.cpp,unknown,order
-game.exe,0x00600510,,ownrdraw.cpp,unknown,order
-game.exe,0x006005c0,,ownrdraw.cpp,unknown,order
+game.exe,0x00600510,Set_Text,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x006005c0,Create_Data,ownrdraw.cpp,reconstructed,order; inferred name; data init (with 0x006002F0); port RA2/Ownrdraw.cpp
 game.exe,0x006006db,,ownrdraw.cpp,unknown,order
 game.exe,0x006006e0,,ownrdraw.cpp,unknown,order
 game.exe,0x006007f0,,ownrdraw.cpp,unknown,order
@@ -10021,7 +10022,7 @@ game.exe,0x00601450,OwnerDraw::DialogControl::vf0,ownrdraw.cpp,named,order
 game.exe,0x00601470,OwnerDraw::SimpleDialogControl::vf0,ownrdraw.cpp,named,order
 game.exe,0x00601490,,ownrdraw.cpp,unknown,order
 game.exe,0x006014e0,,ownrdraw.cpp,unknown,calls
-game.exe,0x00601710,,ownrdraw.cpp,unknown,order
+game.exe,0x00601710,OwnerDraw::Find_Data,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x00601780,,ownrdraw.cpp,unknown,order
 game.exe,0x006017c0,,ownrdraw.cpp,unknown,order
 game.exe,0x00601850,,ownrdraw.cpp,unknown,order
@@ -11833,7 +11834,7 @@ game.exe,0x00672ae0,,Session.CPP,unknown,order
 game.exe,0x00672bb0,,Session.CPP,unknown,order
 game.exe,0x00672de0,,Session.CPP,unknown,order
 game.exe,0x00672e70,,Session.CPP,unknown,order
-game.exe,0x00672f10,,Session.CPP,unknown,order
+game.exe,0x00672f10,In_Game,Session.CPP,stub,order; inferred name; always false in the front end; port RA2/Ownrdraw.cpp
 game.exe,0x00672f20,,Session.CPP,unknown,order
 game.exe,0x00672f50,,Session.CPP,unknown,order
 game.exe,0x00672f90,,Session.CPP,unknown,order
@@ -14601,7 +14602,7 @@ game.exe,0x006f1f97,,TextLabel.cpp,unknown,near
 game.exe,0x006f1fa0,Create_Convert_From_File,Shell.cpp,reconstructed,inferred name; YRpp ConvertClass::CreateFromFile
 game.exe,0x006f21bb,,TextLabel.cpp,unknown,near
 game.exe,0x006f2230,,TextLabel.cpp,unknown,near
-game.exe,0x006f2250,,TextLabel.cpp,unknown,near
+game.exe,0x006f2250,Main_Button_Convert,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
 game.exe,0x006f23df,,TextLabel.cpp,unknown,near
 game.exe,0x006f2400,,TextLabel.cpp,unknown,near
 game.exe,0x006f2420,,TextLabel.cpp,unknown,near
@@ -14629,17 +14630,17 @@ game.exe,0x006f30b7,,TextLabel.cpp,unknown,near
 game.exe,0x006f30f0,,TextLabel.cpp,unknown,near
 game.exe,0x006f31b0,,TextLabel.cpp,unknown,near
 game.exe,0x006f33b0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3460,,TextLabel.cpp,unknown,near
-game.exe,0x006f3480,,TextLabel.cpp,unknown,near
-game.exe,0x006f34a0,,TextLabel.cpp,unknown,near
-game.exe,0x006f34c0,OwnerDraw::GetSmallButtonAnimConvert,TextLabel.cpp,named,near yrpp
+game.exe,0x006f3460,Shell_Loaded,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
+game.exe,0x006f3480,Shell_Convert,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
+game.exe,0x006f34a0,Shell2_Convert,TextLabel.cpp,reconstructed,near; inferred name; returns 0x00AC1190 (SDWRNANM); port RA2/Shell.cpp
+game.exe,0x006f34c0,OwnerDraw::GetSmallButtonAnimConvert,TextLabel.cpp,reconstructed,near yrpp; yrpp name; port RA2/Shell.cpp
 game.exe,0x006f34d0,Fill_Shell_Borders,Shell.cpp,done,inferred name; eight black areas around the 800x600 shell from 1024 wide (m2.5)
 game.exe,0x006f3650,Draw_Shell_Frame,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3930,Draw_Shell_Screen,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3a20,Draw_Shell,Shell.cpp,reconstructed,inferred name
-game.exe,0x006f3a60,,TextLabel.cpp,unknown,near
-game.exe,0x006f3ac0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3b20,,TextLabel.cpp,unknown,near
+game.exe,0x006f3a60,Draw_Shell_Map_Button,TextLabel.cpp,reconstructed,near; inferred name; SDMPBTN frame 0; port RA2/Shell.cpp
+game.exe,0x006f3ac0,Draw_Shell_Top_Panel,TextLabel.cpp,reconstructed,near; inferred name; SDTP frame 1; port RA2/Shell.cpp
+game.exe,0x006f3b20,Draw_Shell_Main_Screen_Anim,TextLabel.cpp,stub,near; inferred name; logs unported; port RA2/Shell.cpp
 game.exe,0x006f3bf0,,TextLabel.cpp,unknown,near
 game.exe,0x006f3cd0,,TextLabel.cpp,unknown,near
 game.exe,0x006f3d50,Load_Shell_Shapes,Shell.cpp,reconstructed,inferred name
@@ -14768,7 +14769,7 @@ game.exe,0x006fa040,Wide_Message_Box,Stringtable.cpp,reconstructed,inferred name
 game.exe,0x006fa0c0,,Unit.CPP,unknown,near
 game.exe,0x006fa0f0,OwnerDraw::WideToCharString,Unit.CPP,named,near
 game.exe,0x006fa120,,Unit.CPP,unknown,near
-game.exe,0x006fa180,,Unit.CPP,unknown,near
+game.exe,0x006fa180,Widen,Unit.CPP,reconstructed,near; inferred name; eight rotating buffers; port RA2/Init.cpp
 game.exe,0x006fa1e0,,Unit.CPP,unknown,near
 game.exe,0x006fa20f,,Unit.CPP,unknown,near
 game.exe,0x006fa210,,Unit.CPP,unknown,near
@@ -15076,7 +15077,7 @@ game.exe,0x00712ae0,,VeinholeMonster.cpp,unknown,calls
 game.exe,0x00712b20,VersionClass::VersionClass,VeinholeMonster.cpp,named,near
 game.exe,0x00712b50,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00712e30,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00712ed0,VersionClass::Version_Name,VeinholeMonster.cpp,named,near
+game.exe,0x00712ed0,VersionClass::Version_Name,VeinholeMonster.cpp,stub,"near; yrpp name; fixed ""1.006""; port RA2/Init.cpp"
 game.exe,0x00713130,VersionClass::Version_Protocol,VeinholeMonster.cpp,named,near
 game.exe,0x00713160,VersionClass::Init_Clipping,VeinholeMonster.cpp,named,near
 game.exe,0x00713170,VersionClass::Clip_Version,VeinholeMonster.cpp,named,near
@@ -16024,7 +16025,7 @@ game.exe,0x007354c0,,WinModem.cpp,unknown,order
 game.exe,0x007354d0,,WinModem.cpp,unknown,order
 game.exe,0x00735610,WinModemClass::vf0,WinModem.cpp,named,rtti:guess
 game.exe,0x00735670,,WinModem.cpp,unknown,near
-game.exe,0x00735690,OwnerDraw::GetRectangle,WinModem.cpp,named,near
+game.exe,0x00735690,OwnerDraw::GetRectangle,WinModem.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x00735700,,WinModem.cpp,unknown,near
 game.exe,0x007357e0,,WinModem.cpp,unknown,near
 game.exe,0x00735940,,WinModem.cpp,unknown,near
@@ -16032,9 +16033,9 @@ game.exe,0x007359b0,,WinModem.cpp,unknown,near
 game.exe,0x007359e0,,WinModem.cpp,unknown,near
 game.exe,0x00735b10,,WinModem.cpp,unknown,near
 game.exe,0x00735b20,,WinModem.cpp,unknown,near
-game.exe,0x00735b40,,WinModem.cpp,unknown,near
-game.exe,0x00735ba0,OwnerDraw::ScaleControls,WinModem.cpp,named,near
-game.exe,0x00735bc0,,WinModem.cpp,unknown,near
+game.exe,0x00735b40,Reference_Dialog_Procedure,WinModem.cpp,reconstructed,near; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x00735ba0,OwnerDraw::ScaleControls,WinModem.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x00735bc0,Scale_Control,WinModem.cpp,reconstructed,near; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x00735d70,,WinModem.cpp,unknown,near
 game.exe,0x00735d90,,WinModem.cpp,unknown,near
 game.exe,0x00735e37,,WinModem.cpp,unknown,near
@@ -16068,8 +16069,8 @@ game.exe,0x00736e69,,WinModem.cpp,unknown,near
 game.exe,0x00736e70,,WinModem.cpp,unknown,near
 game.exe,0x00736eb0,,WinModem.cpp,unknown,near
 game.exe,0x00736f63,,WinModem.cpp,unknown,near
-game.exe,0x00737060,UI::CenterWindow,WinModem.cpp,named,near
-game.exe,0x00737080,Game::CenterWindowIn,WinModem.cpp,named,near
+game.exe,0x00737060,UI::CenterWindow,WinModem.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x00737080,Game::CenterWindowIn,WinModem.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x007371b0,,wonline.cpp,unknown,near
 game.exe,0x007371d0,,wonline.cpp,unknown,near
 game.exe,0x00737200,,wonline.cpp,unknown,near

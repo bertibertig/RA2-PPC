@@ -20,7 +20,7 @@ class MovieHandle
 public:
     MovieHandle(void) : Flag(false), Width(0), Height(0) {}
     virtual ~MovieHandle(void) {}                 // 0x00
-    virtual void Advance(void) = 0;               // 0x04
+    virtual bool Advance(void) = 0;               // 0x04 (a frame was drawn)
     virtual void Pre_Wait(void) = 0;              // 0x08
     virtual void Pause(bool pause) = 0;           // 0x0C
     virtual void Play(void) = 0;                  // 0x10
@@ -41,7 +41,7 @@ class BinkMovieHandle : public MovieHandle
 public:
     explicit BinkMovieHandle(BinkMovie *movie);
     virtual ~BinkMovieHandle(void);               // 0x005A1F80 (0x005A1B70)
-    virtual void Advance(void);                   // 0x005A1AF0
+    virtual bool Advance(void);                   // 0x005A1AF0
     virtual void Pre_Wait(void);                  // 0x005A1B00
     virtual void Pause(bool pause);               // 0x005A1AB0
     virtual void Play(void);                      // 0x005A1AC0

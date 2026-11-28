@@ -27,6 +27,7 @@
 #include "Movie.h"
 #include "Video.h"
 #include "Mixfile.h"
+#include "Ownrdraw.h"
 #include "Pk.h"
 #include "Rawfile.h"
 #include "Shape.h"
@@ -598,6 +599,13 @@ int Init_Game(void)
     RA2Log("Init_Game");
     RA2Log("unported: Scenario and Rules objects (0x0065B4F0, 0x00640B80)");
     RA2Log("Bootstrap...");
+    // 0x00511774..0x0051178D: wait until the game has the focus (the
+    // keyboard check 0x005322D0 pumps the messages), then forget the focus
+    // change, so the first dialog loop does not redraw the shell over its
+    // dialog. Port only: also leave when the window is gone.
+    while (!GameInFocus && MainWindow != NULL)
+        Process_Windows_Messages();
+    FocusChanged = false;
     if (!Init_Bootstrap_Mixfiles()) {
         RA2Log("Failed to initialize bootstrap mixfiles!");
         RA2Log(" ...Failed to bootstrap!");
@@ -635,4 +643,155 @@ int Init_Game(void)
     Play_Startup_Movies();
     Draw_Shell_Background(0, true);
     return 0;
+}
+
+// game.exe 0x00712ED0 (YRpp VersionClass::Version_Name, this = 0x00A40C88):
+// "major.minor" with three minor digits ("%d.%3.3d"; the exe first drops
+// trailing zero nibbles of the minor). Stand-in until VersionClass is
+// ported: patch 1.006's numbers.
+static char const *Version_Name(void)
+{
+    static char buffer[32];
+    sprintf(buffer, "%d.%3.3d", 1, 6);
+    return buffer;
+}
+
+// game.exe 0x006FA180 (inferred name): `text` widened into one of eight
+// rotating 0x400-character buffers.
+static wchar_t const *Widen(char const *text)
+{
+    static wchar_t buffers[8][0x400];
+    static int next = 0;
+    wchar_t *buffer = buffers[next];
+    next = (next + 1) & 7;
+    int i = 0;
+    for (; text[i] != 0 && i < 0x3FF; i++)
+        buffer[i] = (unsigned char)text[i];
+    buffer[i] = 0;
+    return buffer;
+}
+
+static void Append_Wide(wchar_t *buffer, int &length, int size, wchar_t const *text)
+{
+    for (int i = 0; text != 0 && text[i] != 0 && length < size - 1; i++)
+        buffer[length++] = text[i];
+    buffer[length] = 0;
+}
+
+// game.exe 0x005115F0 (inferred name Start_Menu_TV): the TV screen 0x71A of
+// a shell dialog at the 800x600 frame's origin, looping Ra2ts_s (640x480)
+// or Ra2ts_l. The main menu does the same inline.
+static void Start_Menu_TV(HWND dialog)
+{
+    HWND tv = GetDlgItem(dialog, 0x71A);
+    if (tv == NULL)
+        return;
+    int x = ScreenRect.Width > 800 ? (ScreenRect.Width - 800) / 2 : 0;
+    int y = ScreenRect.Height > 600 ? (ScreenRect.Height - 600) / 2 : 0;
+    SetWindowPos(tv, NULL, x, y, -1, -1, SWP_NOSIZE | SWP_NOZORDER | SWP_NOREDRAW);
+    SendMessageA(tv, 0x4E3, 1, 0);
+    SendMessageA(tv, 0x4E4, 0, (LPARAM)(ScreenRect.Width == 640 ? "Ra2ts_s" : "Ra2ts_l"));
+}
+
+// game.exe 0x005171D0 (inferred name Main_Menu_Procedure): the main
+// menu's dialog procedure. Each button ends the menu with its number in
+// the caller's result (DWL_USER points at it).
+static INT_PTR CALLBACK Main_Menu_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    switch (message) {
+    case WM_PAINT: {
+        HWND tv = GetDlgItem(dialog, 0x71A);
+        if (tv != NULL)
+            SendMessageA(tv, 0x4F0, 0, 0);
+        break;
+    }
+    case WM_COMMAND: {
+        int value = 0;
+        switch (LOWORD(wparam)) {
+        case 0x683: value = 1; break;  // Einzelspieler
+        case 0x684: value = 2; break;  // Internet (WOL)
+        case 0x578: value = 3; break;  // Netzwerk
+        case 0x686: value = 4; break;  // Videos & Team
+        case 0x55C: value = 5; break;  // Optionen
+        case 0x3EE: value = 6; break;  // Spiel beenden
+        default: break;
+        }
+        if (value != 0) {
+            int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+            if (result != 0)
+                *result = value;
+            return 0;
+        }
+        break;
+    }
+    case 0x497: {
+        // The version line: "<GUI:Version> <Version_Name>".
+        wchar_t buffer[0x100];
+        int length = 0;
+        buffer[0] = 0;
+        Append_Wide(buffer, length, 0x100,
+                    StringTable::LoadString("GUI:Version", 0, "D:\\Ra2\\Init.CPP", 0x165B));
+        Append_Wide(buffer, length, 0x100, L" ");
+        Append_Wide(buffer, length, 0x100, Widen(Version_Name()));
+        HWND line = GetDlgItem(dialog, 0x71D);
+        if (line != NULL)
+            SendMessageA(line, 0x4B2, 0, (LPARAM)buffer);
+        break;
+    }
+    default:
+        break;
+    }
+    return 0;
+}
+
+// game.exe 0x00516F00 (inferred name Main_Menu): open the main menu
+// (dialog 0xE2) with the TV screen and run it until a button sets the
+// result; returns it (1 single player, 2 WOL, 3 network, 4 movies and
+// credits, 5 options, 6 exit; 7 when the menu cannot run).
+// Partial: the CD check, the keyboard cheat strings (table 0x007DB500) and
+// the time stamp after the loop (GetSystemTime, 0x0063D470) are not
+// ported. Port only: the loop also ends (with 7) when the autotest ends,
+// the window is gone, or, without an autotest, after 12 s, as the screen
+// hold before it, so host runs terminate.
+int Main_Menu(void)
+{
+    static int result;  // the exe's local; DWL_USER points at it
+    result = 0x12;
+    RA2Log("unported: CD check of the main menu (0x00516F00)");
+    HWND dialog = UI::BeginDialog(0xE2, Main_Menu_Procedure, 0);
+    if (dialog == NULL) {
+        RA2Log("Main menu dialog failed");
+        return 7;
+    }
+    SetWindowLongA(dialog, DWL_USER, (LONG)&result);
+    Center_Window_In(dialog, MainWindow);
+    UI::FocusOnWindow(dialog);
+    SetFocus(MainWindow);
+    Start_Menu_TV(dialog);
+    RA2Log("Main menu shown");
+
+    DWORD start = GetTickCount();
+    while (result == 0x12) {
+        if (UI::Updated() != 0)
+            result = 7;
+        if (FocusChanged) {
+            FocusChanged = false;
+            Draw_Shell_Background(0, true);
+        }
+        // Port only (see above).
+        if (MainWindow == NULL || RA2AutotestShouldQuit()) {
+            result = 7;
+        } else if (!RA2AutotestActive() && GetTickCount() - start >= 12000) {
+            RA2Log("port: main menu held 12000 ms, closing");
+            result = 7;
+        }
+        Sleep(1);
+    }
+    if (MainWindow != NULL)
+        UI::EndDialog(dialog);
+    SetFocus(MainWindow);
+    return result;
 }

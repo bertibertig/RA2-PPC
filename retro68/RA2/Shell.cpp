@@ -22,19 +22,19 @@
 static SHPStruct *DialogBackgroundN;  // 0x00AC1218 PUDLGBGN.SHP
 static SHPStruct *DialogBackgroundA;  // 0x00AC121C PUDLGBGA.SHP
 static SHPStruct *DialogBackgroundS;  // 0x00AC1220 PUDLGBGS.SHP
-static SHPStruct *MainButton;         // 0x00AC10C0 MNBTTN.SHP
+SHPStruct *MainButton;                // 0x00AC10C0 MNBTTN.SHP
 static bool DialogShapeAllocated[4];  // 0x00AC1224..0x00AC1227
 static unsigned char *DialogPalette;  // 0x00AC1130 DIALOG.PAL
 static ConvertClass *DialogConvert;   // 0x00AC1134
 static unsigned char *MainButtonPalette;  // 0x00AC1138 MAINBTTN.PAL
-static ConvertClass *MainButtonConvert;   // 0x00AC113C
+static ConvertClass *MainButtonConvert;   // 0x00AC113C (0x006F2250 returns it)
 
 // The main-menu frame (Load_Shell_Shapes 0x006F3D50).
-static SHPStruct *SideButtonAnim;      // 0x00AC10B8 SDBTNANM.SHP
+SHPStruct *SideButtonAnim;             // 0x00AC10B8 SDBTNANM.SHP
 static SHPStruct *SideMapButton;       // 0x00AC0FEC SDMPBTN.SHP
 static SHPStruct *SideWarning;         // 0x00AC10B4 SDWRNTMP.SHP
-static SHPStruct *MainScreenSmall;     // 0x00AC1128 MNSCRNS.SHP (640x480)
-static SHPStruct *MainScreenLarge;     // 0x00AC1010 MNSCRNL.SHP
+SHPStruct *MainScreenSmall;            // 0x00AC1128 MNSCRNS.SHP (640x480)
+SHPStruct *MainScreenLarge;            // 0x00AC1010 MNSCRNL.SHP
 static SHPStruct *SideTop;             // 0x00AC10E8 SDTP.SHP
 static SHPStruct *SideButtonBack;      // 0x00AC107C SDBTNBKGD.SHP
 static SHPStruct *SideBottom;          // 0x00AC1044 SDBTM.SHP
@@ -57,8 +57,8 @@ static Rect *MapButtonRect;     // 0x00AC11B8
 static Rect *WarningRect;       // 0x00AC11BC
 static Rect *MainScreenRect;    // 0x00AC11C0
 static Rect *SideTopRect;       // 0x00AC11C4
-static Rect *ButtonBackRect;    // 0x00AC11C8
-static Rect *SideBottomRect;    // 0x00AC11CC
+Rect *ButtonBackRect;           // 0x00AC11C8
+Rect *SideBottomRect;           // 0x00AC11CC
 static Rect *LowerScreenRect;   // 0x00AC11D0
 static int ShellButtonCount;    // 0x00AC102C
 
@@ -66,6 +66,15 @@ int Shell_Button_Count(void)
 {
     return ShellButtonCount;
 }
+
+// game.exe 0x006F3460, 0x006F3480, 0x006F34A0, 0x006F34C0, 0x006F2250
+// (inferred names except YRpp's OwnerDraw::GetSmallButtonAnimConvert):
+// getters the dialog code uses.
+bool Shell_Loaded(void) { return ShellLoaded; }
+ConvertClass *Shell_Convert(void) { return ShellConvert; }
+ConvertClass *Shell2_Convert(void) { return Shell2Convert; }
+ConvertClass *Small_Button_Anim_Convert(void) { return ButtonAnimConvert; }
+ConvertClass *Main_Button_Convert(void) { return MainButtonConvert; }
 
 // game.exe 0x006F1FA0 (inferred name): a palette file (6-bit) into a new
 // 768-byte palette (<<2) and a ConvertClass for it on the Alternate
@@ -270,7 +279,7 @@ static void Fill_Shell_Borders(Surface *surface, Rect const &window)
 // no_buttons): the top-right box, the button backgrounds, the idle frame
 // of the button animation (unless `no_buttons`), the bottom of the column
 // and the lower status bar.
-static void Draw_Shell_Frame(Surface *surface, Rect const &window, bool no_buttons)
+void Draw_Shell_Frame(Surface *surface, Rect const &window, bool no_buttons)
 {
     if (!ShellLoaded) {
         Load_Main_Menu_Art();
@@ -299,8 +308,8 @@ static void Draw_Shell_Frame(Surface *surface, Rect const &window, bool no_butto
 
 // game.exe 0x006F3930 (inferred name, __fastcall surface, window; stack
 // convert, small, large): the main screen (the radar picture).
-static void Draw_Shell_Screen(Surface *surface, Rect const &window, ConvertClass *convert,
-                              SHPStruct const *small, SHPStruct const *large)
+void Draw_Shell_Screen(Surface *surface, Rect const &window, ConvertClass *convert,
+                       SHPStruct const *small, SHPStruct const *large)
 {
     Rect clip = Shell_Window(window);
     Draw_Piece(surface, convert, VideoWidth == 640 ? small : large, 0, MainScreenRect->X,
@@ -313,4 +322,30 @@ void Draw_Shell(Surface *surface, Rect const &window, bool no_buttons)
 {
     Draw_Shell_Frame(surface, window, no_buttons);
     Draw_Shell_Screen(surface, window, ShellConvert, MainScreenSmall, MainScreenLarge);
+}
+
+// game.exe 0x006F3AC0 (inferred name, __fastcall surface, clip): frame 1
+// of the top-right box (the dialogs with a top-panel animation, flag
+// +0xD5 of the dialog's owner-draw data).
+void Draw_Shell_Top_Panel(Surface *surface, Rect const &clip)
+{
+    Draw_Piece(surface, ShellConvert, SideTop, 1, SideTopRect->X, SideTopRect->Y, clip);
+}
+
+// game.exe 0x006F3A60 (inferred name, __fastcall surface, clip): frame 0
+// of the map button (flag +0xD6).
+void Draw_Shell_Map_Button(Surface *surface, Rect const &clip)
+{
+    Draw_Piece(surface, ShellConvert, SideMapButton, 0, MapButtonRect->X, MapButtonRect->Y, clip);
+}
+
+// game.exe 0x006F3B20 (inferred name, __fastcall surface, clip): the
+// shape 0x00AC10F0 with the convert 0x00AC1164 at the main screen's
+// position, 0x50 further right from 800 pixels wide on (flag +0xD7,
+// dialogs 0x103/0xBC7). Unported: neither is loaded yet.
+void Draw_Shell_Main_Screen_Anim(Surface *surface, Rect const &clip)
+{
+    (void)surface;
+    (void)clip;
+    RA2Log("unported: shell main-screen animation (0x006F3B20)");
 }

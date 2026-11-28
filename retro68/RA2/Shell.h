@@ -8,11 +8,31 @@
 #include "Surface.h"
 
 class ConvertClass;
+struct SHPStruct;
 
 void Init_Shell_Art(void);                                  // 0x006F1B60
 void Create_Convert_From_File(char const *name, unsigned char **palette,
                               ConvertClass **convert);      // 0x006F1FA0
 void Draw_Shell(Surface *surface, Rect const &window, bool no_buttons);  // 0x006F3A20
 int Shell_Button_Count(void);                               // 0x00AC102C
+void Draw_Shell_Frame(Surface *surface, Rect const &window, bool no_buttons);  // 0x006F3650
+void Draw_Shell_Screen(Surface *surface, Rect const &window, ConvertClass *convert,
+                       SHPStruct const *small, SHPStruct const *large);       // 0x006F3930
+void Draw_Shell_Top_Panel(Surface *surface, Rect const &clip);              // 0x006F3AC0
+void Draw_Shell_Map_Button(Surface *surface, Rect const &clip);             // 0x006F3A60
+void Draw_Shell_Main_Screen_Anim(Surface *surface, Rect const &clip);       // 0x006F3B20
+
+bool Shell_Loaded(void);                       // 0x006F3460
+ConvertClass *Shell_Convert(void);             // 0x006F3480
+ConvertClass *Shell2_Convert(void);            // 0x006F34A0
+ConvertClass *Small_Button_Anim_Convert(void); // 0x006F34C0
+ConvertClass *Main_Button_Convert(void);       // 0x006F2250
+
+extern SHPStruct *SideButtonAnim;   // 0x00AC10B8 SDBTNANM.SHP
+extern SHPStruct *MainButton;       // 0x00AC10C0 MNBTTN.SHP
+extern SHPStruct *MainScreenSmall;  // 0x00AC1128 MNSCRNS.SHP
+extern SHPStruct *MainScreenLarge;  // 0x00AC1010 MNSCRNL.SHP
+extern Rect *ButtonBackRect;        // 0x00AC11C8
+extern Rect *SideBottomRect;        // 0x00AC11CC
 
 #endif
