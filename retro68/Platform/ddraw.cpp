@@ -667,7 +667,40 @@ public:
         return DD_OK;
     }
     HRESULT DuplicateSurface(IDirectDrawSurface *, IDirectDrawSurface **) { return DDERR_UNSUPPORTED; }
-    HRESULT EnumDisplayModes(DWORD, LPDDSURFACEDESC, LPVOID, void *) { return DDERR_UNSUPPORTED; }
+    // The modes the options dialog offers (game.exe 0x00542590 lists the
+    // 16-bit ones): the three the port runs at, 16 bits per pixel. The
+    // PowerBook's panel is 1024x768; smaller modes are shown centred or
+    // switched to (options.cfg display_mode), m2.5.
+    HRESULT EnumDisplayModes(DWORD, LPDDSURFACEDESC filter, LPVOID context, void *callback)
+    {
+        typedef HRESULT (*EnumModesCallback)(LPDDSURFACEDESC, LPVOID);
+        static const DWORD modes[][2] = {{640, 480}, {800, 600}, {1024, 768}};
+        EnumModesCallback report = (EnumModesCallback)callback;
+        if (report == NULL)
+            return DDERR_INVALIDPARAMS;
+        for (unsigned i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
+            if (filter != NULL && (filter->dwFlags & DDSD_WIDTH) && filter->dwWidth != modes[i][0])
+                continue;
+            if (filter != NULL && (filter->dwFlags & DDSD_HEIGHT) && filter->dwHeight != modes[i][1])
+                continue;
+            if (filter != NULL && (filter->dwFlags & DDSD_PIXELFORMAT)
+                && filter->ddpfPixelFormat.dwRGBBitCount != 16)
+                continue;
+            DDrawSurfaceImpl mode(0, 0, 0);
+            DDSURFACEDESC desc;
+            mode.Describe(&desc);
+            desc.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PITCH | DDSD_PIXELFORMAT | DDSD_REFRESHRATE;
+            desc.dwWidth = modes[i][0];
+            desc.dwHeight = modes[i][1];
+            desc.lPitch = (LONG)modes[i][0] * 2;
+            desc.lpSurface = NULL;
+            desc.ddsCaps.dwCaps = 0;
+            desc.dwRefreshRate = 60;
+            if (report(&desc, context) == DDENUMRET_CANCEL)
+                break;
+        }
+        return DD_OK;
+    }
     HRESULT EnumSurfaces(DWORD, LPDDSURFACEDESC, LPVOID, void *) { return DDERR_UNSUPPORTED; }
     HRESULT FlipToGDISurface() { return DD_OK; }
     HRESULT GetCaps(LPDDCAPS driverCaps, LPDDCAPS emulatedCaps)

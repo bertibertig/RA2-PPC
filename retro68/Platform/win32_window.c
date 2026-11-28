@@ -35,13 +35,35 @@
 
 #define RA2_WINDOW_MAGIC 0x52325749UL /* "R2WI" */
 #define RA2_MAX_WINDOWS 1024
-#define RA2_CLASSES 16
+#define RA2_CLASSES 32
 
 typedef struct RA2Class {
     char name[32];
     WNDPROC proc;
     UINT style;
 } RA2Class;
+
+/* The items of a LISTBOX or COMBOBOX. */
+typedef struct RA2ListItem {
+    char *text;   /* NULL: an owner-drawn item without a string */
+    DWORD data;
+    int selected;
+} RA2ListItem;
+
+typedef struct RA2ListStore {
+    RA2ListItem *items;
+    int count;
+    int capacity;
+    int top;          /* first visible item */
+    int caret;
+    int curSel;       /* -1: none */
+    int itemHeight;
+    /* COMBOBOX */
+    int fieldHeight;  /* the selection field (CB_SETITEMHEIGHT -1) */
+    int droppedHeight; /* the template's height: field and list */
+    int dropped;
+    int extendedUI;
+} RA2ListStore;
 
 typedef struct RA2Window RA2Window;
 struct RA2Window {
@@ -72,6 +94,12 @@ struct RA2Window {
     /* buttons */
     UINT buttonState; /* BST_* */
     int tracking;     /* mouse went down on the button */
+    /* LISTBOX, COMBOBOX */
+    RA2ListStore *list;
+    /* trackbar */
+    LONG trackMin;
+    LONG trackMax;
+    LONG trackPos;
     /* main window */
     int active;       /* WM_ACTIVATEAPP (TRUE) sent */
     int destroying;
@@ -231,6 +259,9 @@ BOOL InsetRect(LPRECT rect, int dx, int dy)
 static LRESULT CALLBACK ButtonProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 static LRESULT CALLBACK StaticProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 static LRESULT CALLBACK ControlProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+static LRESULT CALLBACK ListBoxProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+static LRESULT CALLBACK ComboBoxProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+static LRESULT CALLBACK TrackbarProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
 static const RA2Class *AddClass(LPCSTR name, WNDPROC proc, UINT style)
 {
@@ -246,11 +277,12 @@ static const RA2Class *AddClass(LPCSTR name, WNDPROC proc, UINT style)
 }
 
 /* The system classes, under the names GetClassName gives on Windows
-   (game.exe compares them case-sensitively, 0x005ED180). The common
-   controls the game's templates name (trackbar, list view, progress,
-   hot key) and EDIT/LISTBOX/COMBOBOX/SCROLLBAR exist so that their
-   dialogs open; their behaviour comes with the dialogs that need it
-   (docs/todo.md Phase 3). */
+   (game.exe compares them case-sensitively, 0x005ED180). LISTBOX,
+   COMBOBOX and the trackbar keep their items, selection and range
+   (below); EDIT and SCROLLBAR are passive hosts (the game replaces every
+   visible edit by its own NewEdit and keeps a scroll bar's state
+   itself); list view, progress and hot key only exist so that their
+   dialogs open (docs/todo.md Phase 3). */
 static void AddSystemClasses(void)
 {
     static int done;
@@ -262,10 +294,10 @@ static void AddSystemClasses(void)
     AddClass("Button", ButtonProc, 0);
     AddClass("Static", StaticProc, 0);
     AddClass("Edit", ControlProc, 0);
-    AddClass("ListBox", ControlProc, 0);
+    AddClass("ListBox", ListBoxProc, 0);
     AddClass("ScrollBar", ControlProc, 0);
-    AddClass("ComboBox", ControlProc, 0);
-    AddClass("msctls_trackbar32", ControlProc, 0);
+    AddClass("ComboBox", ComboBoxProc, 0);
+    AddClass("msctls_trackbar32", TrackbarProc, 0);
     AddClass("msctls_progress32", ControlProc, 0);
     AddClass("msctls_hotkey32", ControlProc, 0);
     AddClass("SysListView32", ControlProc, 0);
@@ -1011,6 +1043,606 @@ static LRESULT CALLBACK ButtonProc(HWND window, UINT message, WPARAM wParam, LPA
 }
 
 /* ------------------------------------------------------------------ */
+/* LISTBOX, COMBOBOX, trackbar                                         */
+
+/* What these controls hold and the messages that read and change it,
+   as the game uses them: it subclasses every one (0x005F6690 list box,
+   0x005F4BA0 combo box, 0x005FB270 trackbar), paints it itself and
+   keeps its items here (strings, item data, the selection, the top
+   index, the item heights); its drop-down is its own window
+   (0x005EAD20). The native drawing and the native drop-down list are
+   not reproduced: nothing of them is visible under the game's
+   painting. */
+
+static void ExposeParent(RA2Window *window);
+
+#define RA2_LIST_ITEM_HEIGHT 13  /* MS Sans Serif 8 at 96 dpi */
+#define RA2_COMBO_FIELD_HEIGHT 15
+#define RA2_COMBO_BORDER 6       /* the field's frame, top and bottom */
+
+static RA2ListStore *ListOf(RA2Window *window)
+{
+    if (window->list == NULL) {
+        window->list = (RA2ListStore *)calloc(1, sizeof(RA2ListStore));
+        if (window->list == NULL)
+            return NULL;
+        window->list->curSel = -1;
+        window->list->itemHeight = RA2_LIST_ITEM_HEIGHT;
+        window->list->fieldHeight = RA2_COMBO_FIELD_HEIGHT;
+    }
+    return window->list;
+}
+
+static void FreeList(RA2Window *window)
+{
+    RA2ListStore *list = window->list;
+    int index;
+
+    if (list == NULL)
+        return;
+    for (index = 0; index < list->count; ++index)
+        free(list->items[index].text);
+    free(list->items);
+    free(list);
+    window->list = NULL;
+}
+
+/* Whether the control keeps the strings (else lParam is item data: an
+   owner-drawn list without LBS_HASSTRINGS). */
+static int HasStrings(const RA2Window *window, int combo)
+{
+    DWORD ownerDraw = combo ? (CBS_OWNERDRAWFIXED | CBS_OWNERDRAWVARIABLE)
+                            : (LBS_OWNERDRAWFIXED | LBS_OWNERDRAWVARIABLE);
+    DWORD hasStrings = combo ? CBS_HASSTRINGS : LBS_HASSTRINGS;
+
+    return !(window->style & ownerDraw) || (window->style & hasStrings);
+}
+
+/* Insert at `index` (-1: the end; `sorted`: by the text, case-
+   insensitively); the index, -1 or -2 (no memory). */
+static int ListInsert(RA2Window *window, int combo, int index, LPARAM value, int sorted)
+{
+    RA2ListStore *list = ListOf(window);
+    RA2ListItem *item;
+    int strings = HasStrings(window, combo);
+
+    if (list == NULL)
+        return -2;
+    if (list->count == list->capacity) {
+        int capacity = list->capacity ? list->capacity * 2 : 16;
+        RA2ListItem *items = (RA2ListItem *)realloc(list->items, (size_t)capacity * sizeof(RA2ListItem));
+        if (items == NULL)
+            return -2;
+        list->items = items;
+        list->capacity = capacity;
+    }
+    if (sorted && strings) {
+        LPCSTR text = (LPCSTR)value ? (LPCSTR)value : "";
+        for (index = 0; index < list->count; ++index) {
+            if (_stricmp(list->items[index].text ? list->items[index].text : "", text) > 0)
+                break;
+        }
+    } else if (index > list->count) {
+        return -1;
+    } else if (index < 0) {
+        index = list->count;
+    }
+    memmove(&list->items[index + 1], &list->items[index], (size_t)(list->count - index) * sizeof(RA2ListItem));
+    item = &list->items[index];
+    memset(item, 0, sizeof(*item));
+    if (strings)
+        item->text = Duplicate((LPCSTR)value ? (LPCSTR)value : "");
+    else
+        item->data = (DWORD)value;
+    list->count++;
+    if (list->curSel >= index)
+        list->curSel++;
+    return index;
+}
+
+static int ListDelete(RA2Window *window, int index)
+{
+    RA2ListStore *list = ListOf(window);
+
+    if (list == NULL || index < 0 || index >= list->count)
+        return -1;
+    free(list->items[index].text);
+    memmove(&list->items[index], &list->items[index + 1], (size_t)(list->count - index - 1) * sizeof(RA2ListItem));
+    list->count--;
+    if (list->curSel == index)
+        list->curSel = -1;
+    else if (list->curSel > index)
+        list->curSel--;
+    if (list->top >= list->count)
+        list->top = list->count > 0 ? list->count - 1 : 0;
+    return list->count;
+}
+
+static void ListReset(RA2Window *window)
+{
+    RA2ListStore *list = ListOf(window);
+    int index;
+
+    if (list == NULL)
+        return;
+    for (index = 0; index < list->count; ++index)
+        free(list->items[index].text);
+    list->count = 0;
+    list->curSel = -1;
+    list->top = 0;
+    list->caret = 0;
+}
+
+static int ListValid(const RA2ListStore *list, int index)
+{
+    return list != NULL && index >= 0 && index < list->count;
+}
+
+static int ListTextLength(RA2Window *window, int index)
+{
+    RA2ListStore *list = window->list;
+
+    if (!ListValid(list, index))
+        return -1;
+    return list->items[index].text ? (int)strlen(list->items[index].text) : (int)sizeof(DWORD);
+}
+
+static int ListText(RA2Window *window, int index, LPSTR out)
+{
+    RA2ListStore *list = window->list;
+
+    if (!ListValid(list, index) || out == NULL)
+        return -1;
+    if (list->items[index].text == NULL) {
+        memcpy(out, &list->items[index].data, sizeof(DWORD));
+        return (int)sizeof(DWORD);
+    }
+    strcpy(out, list->items[index].text);
+    return (int)strlen(out);
+}
+
+/* LB_FINDSTRING/CB_FINDSTRING: the first item after `start` (wrapping)
+   that starts with `text` (`exact`: equals it), case-insensitively. */
+static int ListFind(RA2Window *window, int start, LPCSTR text, int exact)
+{
+    RA2ListStore *list = window->list;
+    size_t length = text ? strlen(text) : 0;
+    int step, index;
+
+    if (list == NULL || list->count == 0)
+        return -1;
+    if (start < -1 || start >= list->count)
+        start = -1;
+    for (step = 1; step <= list->count; ++step) {
+        const RA2ListItem *item;
+        index = (start + step) % list->count;
+        item = &list->items[index];
+        if (item->text == NULL) {
+            if (item->data == (DWORD)text)
+                return index;
+        } else if (exact ? _stricmp(item->text, text ? text : "") == 0
+                         : _strnicmp(item->text, text ? text : "", length) == 0) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+static void ListSelectOnly(RA2ListStore *list, int index)
+{
+    int i;
+
+    for (i = 0; i < list->count; ++i)
+        list->items[i].selected = i == index;
+    list->curSel = ListValid(list, index) ? index : -1;
+    if (ListValid(list, index))
+        list->caret = index;
+}
+
+static int ListVisibleItems(RA2Window *window)
+{
+    RA2ListStore *list = window->list;
+    int height = window->rect.bottom - window->rect.top;
+
+    if (list == NULL || list->itemHeight <= 0)
+        return 1;
+    return height / list->itemHeight > 0 ? height / list->itemHeight : 1;
+}
+
+static void ListNotify(RA2Window *window, UINT code)
+{
+    if (window->style & LBS_NOTIFY)
+        Notify(window, code);
+}
+
+/* The messages LISTBOX and COMBOBOX share, under their LB_ or CB_ code. */
+static int ListMessage(RA2Window *window, int combo, UINT message, WPARAM wParam, LPARAM lParam, LRESULT *result)
+{
+    RA2ListStore *list = ListOf(window);
+    int index;
+    enum { L_ADD, L_INSERT, L_DELETE, L_RESET, L_COUNT, L_TEXT, L_TEXTLEN, L_GETDATA, L_SETDATA, L_FIND, L_FINDEXACT, L_GETTOP, L_SETTOP };
+    static const UINT lb[] = {LB_ADDSTRING, LB_INSERTSTRING, LB_DELETESTRING, LB_RESETCONTENT, LB_GETCOUNT,
+                              LB_GETTEXT, LB_GETTEXTLEN, LB_GETITEMDATA, LB_SETITEMDATA, LB_FINDSTRING,
+                              LB_FINDSTRINGEXACT, LB_GETTOPINDEX, LB_SETTOPINDEX};
+    static const UINT cb[] = {CB_ADDSTRING, CB_INSERTSTRING, CB_DELETESTRING, CB_RESETCONTENT, CB_GETCOUNT,
+                              CB_GETLBTEXT, CB_GETLBTEXTLEN, CB_GETITEMDATA, CB_SETITEMDATA, CB_FINDSTRING,
+                              CB_FINDSTRINGEXACT, CB_GETTOPINDEX, CB_SETTOPINDEX};
+    const UINT *codes = combo ? cb : lb;
+    int which;
+
+    if (list == NULL)
+        return 0;
+    for (which = 0; which <= L_SETTOP; ++which) {
+        if (codes[which] == message)
+            break;
+    }
+    switch (which) {
+    case L_ADD:
+        *result = ListInsert(window, combo, -1, lParam, (window->style & (combo ? CBS_SORT : LBS_SORT)) != 0);
+        Invalidate(window, NULL, TRUE);
+        return 1;
+    case L_INSERT:
+        *result = ListInsert(window, combo, (int)wParam, lParam, 0);
+        Invalidate(window, NULL, TRUE);
+        return 1;
+    case L_DELETE:
+        *result = ListDelete(window, (int)wParam);
+        Invalidate(window, NULL, TRUE);
+        return 1;
+    case L_RESET:
+        ListReset(window);
+        Invalidate(window, NULL, TRUE);
+        *result = 0;
+        return 1;
+    case L_COUNT:
+        *result = list->count;
+        return 1;
+    case L_TEXT:
+        *result = ListText(window, (int)wParam, (LPSTR)lParam);
+        return 1;
+    case L_TEXTLEN:
+        *result = ListTextLength(window, (int)wParam);
+        return 1;
+    case L_GETDATA:
+        *result = ListValid(list, (int)wParam) ? (LRESULT)list->items[wParam].data : -1;
+        return 1;
+    case L_SETDATA:
+        if ((int)wParam == -1 && !combo) {
+            for (index = 0; index < list->count; ++index)
+                list->items[index].data = (DWORD)lParam;
+            *result = 0;
+        } else if (ListValid(list, (int)wParam)) {
+            list->items[wParam].data = (DWORD)lParam;
+            *result = 0;
+        } else {
+            *result = -1;
+        }
+        return 1;
+    case L_FIND:
+    case L_FINDEXACT:
+        *result = ListFind(window, (int)wParam, (LPCSTR)lParam, which == L_FINDEXACT);
+        return 1;
+    case L_GETTOP:
+        *result = list->top;
+        return 1;
+    case L_SETTOP:
+        if ((int)wParam < 0 || ((int)wParam >= list->count && list->count > 0)) {
+            *result = -1;
+            return 1;
+        }
+        list->top = (int)wParam;
+        Invalidate(window, NULL, TRUE);
+        *result = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static LRESULT CALLBACK ListBoxProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    RA2Window *control = Win(window);
+    RA2ListStore *list;
+    LRESULT result = 0;
+    int index;
+
+    if (control == NULL)
+        return 0;
+    list = ListOf(control);
+    if (list == NULL)
+        return DefWindowProcA(window, message, wParam, lParam);
+    if (ListMessage(control, 0, message, wParam, lParam, &result))
+        return result;
+    switch (message) {
+    case LB_SETSEL:
+        /* Accepted by single-selection lists too (Windows refuses it
+           there; the game's list box selects with it, 0x005F6690, and
+           reads the state back with LB_GETSEL). */
+        if ((int)lParam == -1) {
+            for (index = 0; index < list->count; ++index)
+                list->items[index].selected = wParam != 0;
+            if (!wParam)
+                list->curSel = -1;
+        } else if (ListValid(list, (int)lParam)) {
+            if (!(control->style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL)) && wParam)
+                ListSelectOnly(list, (int)lParam);
+            else
+                list->items[lParam].selected = wParam != 0;
+            if (!wParam && list->curSel == (int)lParam)
+                list->curSel = -1;
+            list->caret = (int)lParam;
+        } else {
+            return LB_ERR;
+        }
+        Invalidate(control, NULL, TRUE);
+        return 0;
+    case LB_GETSEL:
+        return ListValid(list, (int)wParam) ? list->items[wParam].selected != 0 : LB_ERR;
+    case LB_SETCURSEL:
+        if (control->style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL))
+            return LB_ERR;
+        ListSelectOnly(list, (int)wParam);
+        if (ListValid(list, (int)wParam)) {
+            int visible = ListVisibleItems(control);
+            if ((int)wParam < list->top)
+                list->top = (int)wParam;
+            else if ((int)wParam >= list->top + visible)
+                list->top = (int)wParam - visible + 1;
+        }
+        Invalidate(control, NULL, TRUE);
+        return ListValid(list, (int)wParam) ? (LRESULT)wParam : LB_ERR;
+    case LB_GETCURSEL:
+        if (control->style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL))
+            return list->count ? list->caret : LB_ERR;
+        return list->curSel;
+    case LB_SELECTSTRING:
+        index = ListFind(control, (int)wParam, (LPCSTR)lParam, 0);
+        if (index >= 0)
+            ListBoxProc(window, LB_SETCURSEL, (WPARAM)index, 0);
+        return index;
+    case LB_GETSELCOUNT: {
+        int count = 0;
+        for (index = 0; index < list->count; ++index)
+            count += list->items[index].selected != 0;
+        return count;
+    }
+    case LB_GETSELITEMS: {
+        int count = 0;
+        int *out = (int *)lParam;
+        for (index = 0; index < list->count && count < (int)wParam; ++index)
+            if (list->items[index].selected)
+                out[count++] = index;
+        return count;
+    }
+    case LB_SETCARETINDEX:
+        if (!ListValid(list, (int)wParam))
+            return LB_ERR;
+        list->caret = (int)wParam;
+        return 0;
+    case LB_GETCARETINDEX:
+        return list->caret;
+    case LB_GETITEMRECT: {
+        RECT *rect = (RECT *)lParam;
+        if (rect == NULL || !(ListValid(list, (int)wParam) || ((int)wParam == 0 && list->count == 0)))
+            return LB_ERR;
+        rect->left = 0;
+        rect->right = control->rect.right - control->rect.left;
+        rect->top = ((int)wParam - list->top) * list->itemHeight;
+        rect->bottom = rect->top + list->itemHeight;
+        return 1;
+    }
+    case LB_SETITEMHEIGHT:
+        if (LOWORD(lParam) == 0 || LOWORD(lParam) > 255)
+            return LB_ERR;
+        list->itemHeight = LOWORD(lParam);
+        Invalidate(control, NULL, TRUE);
+        return 0;
+    case LB_GETITEMHEIGHT:
+        return list->itemHeight;
+    case LB_ITEMFROMPOINT: {
+        int y = (short)HIWORD(lParam);
+        index = list->top + (y >= 0 ? y / list->itemHeight : -1);
+        if (index < 0 || index >= list->count)
+            return MAKELONG(list->count > 0 ? list->count - 1 : 0, 1);
+        return MAKELONG(index, 0);
+    }
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDBLCLK: {
+        int y = (short)HIWORD(lParam);
+        SetFocus(window);
+        index = list->top + (y >= 0 ? y / list->itemHeight : -1);
+        if (ListValid(list, index) && !(control->style & LBS_NOSEL)) {
+            if (control->style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL)) {
+                list->items[index].selected = !list->items[index].selected;
+                list->caret = index;
+            } else {
+                ListSelectOnly(list, index);
+            }
+            Invalidate(control, NULL, TRUE);
+            ListNotify(control, LBN_SELCHANGE);
+            if (message == WM_LBUTTONDBLCLK)
+                ListNotify(control, LBN_DBLCLK);
+        }
+        return 0;
+    }
+    case WM_SETFOCUS:
+        ListNotify(control, LBN_SETFOCUS);
+        return 0;
+    case WM_KILLFOCUS:
+        ListNotify(control, LBN_KILLFOCUS);
+        return 0;
+    }
+    return DefWindowProcA(window, message, wParam, lParam);
+}
+
+/* The field's height sets the combo box's (the drop-down's rectangle
+   keeps the template's height, CB_GETDROPPEDCONTROLRECT). */
+static void ComboFit(RA2Window *control)
+{
+    RA2ListStore *list = control->list;
+
+    if (list == NULL || (control->style & 3) == CBS_SIMPLE)
+        return;
+    control->rect.bottom = control->rect.top + list->fieldHeight + RA2_COMBO_BORDER;
+}
+
+static LRESULT CALLBACK ComboBoxProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    RA2Window *control = Win(window);
+    RA2ListStore *list;
+    LRESULT result = 0;
+    int index, length;
+
+    if (control == NULL)
+        return 0;
+    list = ListOf(control);
+    if (list == NULL)
+        return DefWindowProcA(window, message, wParam, lParam);
+    if (ListMessage(control, 1, message, wParam, lParam, &result))
+        return result;
+    switch (message) {
+    case WM_CREATE:
+        list->droppedHeight = control->rect.bottom - control->rect.top;
+        ComboFit(control);
+        return 0;
+    case CB_SETCURSEL:
+        ListSelectOnly(list, (int)wParam);
+        Invalidate(control, NULL, TRUE);
+        return ListValid(list, (int)wParam) ? (LRESULT)wParam : CB_ERR;
+    case CB_GETCURSEL:
+        return list->curSel;
+    case CB_SELECTSTRING:
+        index = ListFind(control, (int)wParam, (LPCSTR)lParam, 0);
+        if (index >= 0)
+            ComboBoxProc(window, CB_SETCURSEL, (WPARAM)index, 0);
+        return index;
+    case CB_SHOWDROPDOWN:
+        if ((wParam != 0) != (list->dropped != 0)) {
+            list->dropped = wParam != 0;
+            Notify(control, list->dropped ? CBN_DROPDOWN : CBN_CLOSEUP);
+        }
+        return TRUE;
+    case CB_GETDROPPEDSTATE:
+        return list->dropped;
+    case CB_GETDROPPEDCONTROLRECT: {
+        RECT *rect = (RECT *)lParam;
+        if (rect == NULL)
+            return CB_ERR;
+        GetWindowRect(window, rect);
+        rect->bottom = rect->top + list->droppedHeight;
+        return CB_OKAY;
+    }
+    case CB_SETITEMHEIGHT:
+        if (LOWORD(lParam) == 0 || LOWORD(lParam) > 255)
+            return CB_ERR;
+        if ((int)wParam == -1) {
+            ExposeParent(control);
+            list->fieldHeight = LOWORD(lParam);
+            ComboFit(control);
+        } else {
+            list->itemHeight = LOWORD(lParam);
+        }
+        Invalidate(control, NULL, TRUE);
+        return 0;
+    case CB_GETITEMHEIGHT:
+        return (int)wParam == -1 ? list->fieldHeight : list->itemHeight;
+    case CB_SETEXTENDEDUI:
+        list->extendedUI = wParam != 0;
+        return CB_OKAY;
+    case CB_GETEXTENDEDUI:
+        return list->extendedUI;
+    case CB_LIMITTEXT:
+    case CB_SETEDITSEL:
+        return TRUE;
+    case CB_GETEDITSEL:
+        return 0;
+    case WM_GETTEXT:
+        if ((control->style & 3) != CBS_DROPDOWNLIST)
+            break;
+        if ((int)wParam <= 0 || lParam == 0)
+            return 0;
+        length = ListValid(list, list->curSel) && list->items[list->curSel].text
+                     ? (int)strlen(list->items[list->curSel].text) : 0;
+        if (length > (int)wParam - 1)
+            length = (int)wParam - 1;
+        if (length)
+            memcpy((char *)lParam, list->items[list->curSel].text, (size_t)length);
+        ((char *)lParam)[length] = 0;
+        return length;
+    case WM_GETTEXTLENGTH:
+        if ((control->style & 3) != CBS_DROPDOWNLIST)
+            break;
+        return ListValid(list, list->curSel) && list->items[list->curSel].text
+                   ? (LRESULT)strlen(list->items[list->curSel].text) : 0;
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDBLCLK:
+        SetFocus(window);
+        return 0;
+    case WM_SETFOCUS:
+        Notify(control, CBN_SETFOCUS);
+        return 0;
+    case WM_KILLFOCUS:
+        Notify(control, CBN_KILLFOCUS);
+        return 0;
+    }
+    return DefWindowProcA(window, message, wParam, lParam);
+}
+
+/* msctls_trackbar32: the range and the position. */
+static LRESULT CALLBACK TrackbarProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    RA2Window *control = Win(window);
+    LONG position;
+
+    if (control == NULL)
+        return 0;
+    switch (message) {
+    case WM_CREATE:
+        control->trackMin = 0;
+        control->trackMax = 100;
+        control->trackPos = 0;
+        return 0;
+    case TBM_GETPOS:
+        return control->trackPos;
+    case TBM_GETRANGEMIN:
+        return control->trackMin;
+    case TBM_GETRANGEMAX:
+        return control->trackMax;
+    case TBM_SETPOS:
+        position = (LONG)lParam;
+        if (position < control->trackMin)
+            position = control->trackMin;
+        if (position > control->trackMax)
+            position = control->trackMax;
+        control->trackPos = position;
+        if (wParam)
+            Invalidate(control, NULL, TRUE);
+        return 0;
+    case TBM_SETRANGE:
+    case TBM_SETRANGEMIN:
+    case TBM_SETRANGEMAX:
+        if (message == TBM_SETRANGE) {
+            control->trackMin = (short)LOWORD(lParam);
+            control->trackMax = (short)HIWORD(lParam);
+        } else if (message == TBM_SETRANGEMIN) {
+            control->trackMin = (LONG)lParam;
+        } else {
+            control->trackMax = (LONG)lParam;
+        }
+        if (control->trackPos < control->trackMin)
+            control->trackPos = control->trackMin;
+        if (control->trackPos > control->trackMax)
+            control->trackPos = control->trackMax;
+        if (wParam)
+            Invalidate(control, NULL, TRUE);
+        return 0;
+    case WM_LBUTTONDOWN:
+        SetFocus(window);
+        return 0;
+    }
+    return DefWindowProcA(window, message, wParam, lParam);
+}
+
+/* ------------------------------------------------------------------ */
 /* Creation, destruction, visibility                                  */
 
 static void Link(RA2Window *window, RA2Window *parent)
@@ -1148,6 +1780,7 @@ static void Destroy(RA2Window *window)
         gMain = NULL;
     Unregister(window);
     window->magic = 0;
+    FreeList(window);
     free(window->text);
     free(window);
 }
@@ -1201,15 +1834,23 @@ BOOL ShowWindow(HWND window, int command)
 BOOL MoveWindow(HWND window, int x, int y, int width, int height, BOOL repaint)
 {
     RA2Window *target = Win(window);
+    int resized;
 
     if (target == NULL)
         return FALSE;
     if (repaint)
         ExposeParent(target);
+    resized = height != target->rect.bottom - target->rect.top;
     target->rect.left = x;
     target->rect.top = y;
     target->rect.right = x + width;
     target->rect.bottom = y + height;
+    /* A COMBOBOX's new height is that of the field and its list, as on
+       Windows: the field keeps its own. */
+    if (resized && target->list != NULL && target->wndClass->proc == ComboBoxProc) {
+        target->list->droppedHeight = height;
+        ComboFit(target);
+    }
     if (repaint && (target->style & WS_VISIBLE))
         Invalidate(target, NULL, TRUE);
     return TRUE;
@@ -1247,6 +1888,18 @@ BOOL SetWindowPos(HWND window, HWND after, int x, int y, int width, int height, 
         ShowWindow(window, SW_SHOW);
     else if (flags & SWP_HIDEWINDOW)
         ShowWindow(window, SW_HIDE);
+    return TRUE;
+}
+
+BOOL BringWindowToTop(HWND window)
+{
+    return SetWindowPos(window, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+}
+
+/* Drawing is the game's own (DirectDraw); there is nothing to hold. */
+BOOL LockWindowUpdate(HWND window)
+{
+    (void)window;
     return TRUE;
 }
 

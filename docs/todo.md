@@ -213,6 +213,20 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       transition sounds, menu music (theme.ini), movie audio.
 - [ ] m3.4 options dialog: trackbars, check boxes, combo boxes, saving
       ra2.ini.
+      Done (2026-11-28, host only): the owner-drawn control classes
+      (check box, trackbar, group box, combo box with ComboDropWin,
+      scroll bar, list box, NewEdit via ReplaceEditWithListboxProc),
+      Set_Child_Margin's popup dim, the PCX loader and the dialog-art
+      preload, platform list/combo/trackbar stores and EnumDisplayModes.
+      Options 0xD5 97.96 %, network 0xD7 97.38 % against ra2ref.
+      Open: the real options procedure (0xD5: labels, ra2.ini, the
+      resolution list, sound volumes) and network 0xD7 instead of the
+      PORT-ONLY stand-ins in Init.cpp (remove them then); the keyboard
+      dialog; radio buttons, progress bars, tab and hotkey controls;
+      the darker combo/edit backgrounds in the 0xD7 reference; the 1 px
+      trackbar thumb offset; NewEdit selection/clipboard and the
+      list/combo keyboard; Mac build compiles but is not yet run on the
+      PowerBook or in QEMU.
 - [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
       edit fields, map list; load/save dialog.
 - [ ] m3.6 Movies & Credits, network/WOL screens as far as they open

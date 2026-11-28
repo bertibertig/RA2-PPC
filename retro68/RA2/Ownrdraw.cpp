@@ -14,6 +14,7 @@
 
 #include "Ownrdraw.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "Bitfont.h"
@@ -21,6 +22,8 @@
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Movie.h"
+#include "Ownrctrl.h"
+#include "Pcx.h"
 #include "Shape.h"
 #include "Shell.h"
 #include "Stringtable.h"
@@ -30,7 +33,28 @@
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
+namespace OwnerDraw {
+
+unsigned TextColor = 0;           // 0x00A733E4
+unsigned DisabledTextColor = 0;   // 0x00A737EC
+unsigned DisabledFrameColor = 0;  // 0x00A737E0
+unsigned FrameColor = 0;          // 0x00A76158
+int DisabledAlpha = 0;            // 0x00A763B8
+int BevelAlpha = 0;               // 0x00A733D0
+unsigned LightTextColor = 0;      // 0x00A737E8
+unsigned CaretColor = 0;          // 0x00A7338C
+unsigned SelectColor = 0;         // 0x00A7613C
+unsigned GreySelectColor = 0;     // 0x00A763B0
+unsigned GreyFrameColor = 0;      // 0x00A73910
+unsigned GreyDisabledText = 0;    // 0x00A7363C
+unsigned GreyDisabledFrame = 0;   // 0x00A76154
+
+} // namespace OwnerDraw
+
 namespace {
+
+using OwnerDraw::TextColor;
+using OwnerDraw::DisabledTextColor;
 
 // The record behind every subclassed window (0x208 bytes in the exe).
 struct ControlRecord
@@ -111,13 +135,10 @@ Proc_Table ClassProcs;     // 0x00A73400
 Proc_Table OriginalProcs;  // 0x00A73688
 ControlRecord *Records[kBuckets];  // 0x00A73640
 
-// Default colours, R | G << 8 | B << 16 (set by RegisterChildControlProc;
-// the others it sets are not used by the reconstructed code yet:
-// 0x00A737E0, 0x00A73928, 0x00A733D0, 0x00A737E8, 0x00A76150, 0x00A7338C,
-// 0x00A7613C, 0x00A763B0, 0x00A76158, 0x00A76154, 0x00A763B8, 0x00A76140,
-// 0x00A763D4).
-unsigned TextColor = 0;          // 0x00A733E4 (0xFFFF: yellow)
-unsigned DisabledTextColor = 0;  // 0x00A737EC (0x9F)
+// The default colours are set once by RegisterChildControlProc (Ownrdraw.h;
+// the ones no reconstructed code uses yet: 0x00A73928 1, 0x00A76150
+// 0x9F9F, 0x00A7615C 0x808080, 0x00A76140 0xAAAA, 0x00A763D4 0x221B0B,
+// 0x00A736D0 0x443716).
 bool ColorsSet = false;
 
 HWND InitDialog = NULL;          // 0x00A763CC the dialog being set up
@@ -875,20 +896,76 @@ BOOL CALLBACK SendTransitionCompleteToCustomTextChildProc(HWND window, LPARAM pa
 
 // --- Set-up of a dialog's controls (UI::StandardWndProc, WM_INITDIALOG) --
 
-// game.exe 0x005EAC30 (UI::RegisterComboDropAndNewEditClasses): the
-// window classes "ComboDrop" and "NewEdit". Minimal: no template of the
-// main menu uses them; the port registers nothing (logged once).
+// game.exe 0x005EAC30 (UI::RegisterComboDropAndNewEditClasses): once,
+// the window classes "ComboDropWin" (CS_VREDRAW | CS_HREDRAW, the
+// drop-down list of a ComboBox, 0x005EAD20) and "NewEdit" (0x83, a
+// DefWindowProc class, 0x005EAD00).
 void RegisterComboDropAndNewEditClasses(void)
 {
-    static bool logged = false;
-    Log_Once(logged, "unported: ComboDrop/NewEdit classes (0x005EAC30)");
+    static bool registered = false;  // 0x00A763F0
+    if (registered)
+        return;
+    registered = true;
+    WNDCLASSA drop;
+    memset(&drop, 0, sizeof(drop));
+    drop.style = CS_VREDRAW | CS_HREDRAW;
+    drop.lpfnWndProc = OwnerDraw::Combo_Drop_Proc;
+    drop.hInstance = ProgramInstance;
+    drop.lpszMenuName = "ComboDropWin";
+    drop.lpszClassName = "ComboDropWin";
+    RegisterClassA(&drop);
+    WNDCLASSA edit;
+    memset(&edit, 0, sizeof(edit));
+    edit.style = 0x83;
+    edit.lpfnWndProc = OwnerDraw::New_Edit_Window_Proc;
+    edit.hInstance = ProgramInstance;
+    edit.lpszClassName = "NewEdit";
+    RegisterClassA(&edit);
 }
 
-// game.exe 0x005ECB00 (OwnerDraw::ReplaceEditWithListboxProc): edits of
-// some dialogs get a list box's procedure. Minimal: no edits in the main
-// menu; nothing is replaced.
+// The class override ReplaceEditWithListboxProc leaves in GWL_USERDATA
+// (8 bytes in the exe, never freed): the class name RegisterChildControlProc
+// uses instead of the window's, and the replaced edit's style.
+struct Class_Override
+{
+    char const *Name;
+    LONG Style;
+};
+
+// game.exe 0x005ECB00 (OwnerDraw::ReplaceEditWithListboxProc, an
+// EnumChildWindows callback): every visible, enabled "Edit" is replaced
+// by a "ListBox" window (0x40000110, WS_TABSTOP kept) at its place whose
+// class override is "NewEdit" with the edit's style; the edit is hidden
+// and disabled, the two swap their ids. Every child's GWL_USERDATA is
+// cleared first.
 BOOL CALLBACK ReplaceEditWithListboxProc(HWND window, LPARAM param)
 {
+    LONG style = GetWindowLongA(window, GWL_STYLE);
+    SetWindowLongA(window, GWL_USERDATA, 0);
+    if ((style & WS_VISIBLE) == 0 || (style & WS_DISABLED) != 0)
+        return TRUE;
+    char name[0x80];
+    GetClassNameA(window, name, sizeof(name));
+    if (strcmp(name, "Edit") != 0)
+        return TRUE;
+    HWND parent = GetParent(window);
+    RECT area, parentarea;
+    OwnerDraw::GetRectangle(window, &area);
+    OwnerDraw::GetRectangle(parent, &parentarea);
+    DWORD hoststyle = (style & WS_TABSTOP) != 0 ? 0x40010110 : 0x40000110;
+    HWND host = CreateWindowExA(0, "ListBox", 0, hoststyle, area.left - parentarea.left, area.top - parentarea.top,
+                                area.right - area.left, area.bottom - area.top, parent, 0, ProgramInstance, 0);
+    Class_Override *override = new Class_Override;
+    override->Name = "NewEdit";
+    override->Style = GetWindowLongA(window, GWL_STYLE);
+    SetWindowLongA(host, GWL_USERDATA, (LONG)override);
+    EnableWindow(window, FALSE);
+    ShowWindow(window, SW_HIDE);
+    EnableWindow(host, TRUE);
+    ShowWindow(host, SW_SHOW);
+    LONG id = GetWindowLongA(window, GWL_ID);
+    SetWindowLongA(window, GWL_ID, GetWindowLongA(host, GWL_ID));
+    SetWindowLongA(host, GWL_ID, id);
     return TRUE;
 }
 
@@ -936,8 +1013,10 @@ void Update_Dialog_Flags(HWND dialog)
 
 // game.exe 0x005E8720 (inferred name Set_Child_Margin, an EnumChildWindows
 // callback): the warning box's distance from the frame's right edge.
-// Partial: the second value it sets on some popups (+0xB0 = 2 of the
-// dialog for listed popup ids, by control class) is not ported.
+// In a popup dialog (PopupDialogs) the control also gets ArtStyle 2 and,
+// for an Edit, a NewEdit, a ListBox hosting a NewEdit (Type 1) or a
+// ComboBox that is not a drop-down list, background dim 0xC0 (+0xC8);
+// every other control gets 0.
 BOOL CALLBACK Set_Child_Margin(HWND window, LPARAM param)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
@@ -951,6 +1030,19 @@ BOOL CALLBACK Set_Child_Margin(HWND window, LPARAM param)
         data->Margin = 0xE;
     else
         data->Margin = 0;
+    int dim = 0;
+    if (IN_LIST(id, PopupDialogs)) {
+        data->ArtStyle = 2;
+        char name[0x80];
+        GetClassNameA(window, name, sizeof(name));
+        if (strcmp(name, "Edit") == 0 || strcmp(name, "NewEdit") == 0)
+            dim = 0xC0;
+        else if (strcmp(name, "ListBox") == 0)
+            dim = data->Type == 1 ? 0xC0 : 0;
+        else if (strcmp(name, "ComboBox") == 0)
+            dim = (GetWindowLongA(window, GWL_STYLE) & 3) != 3 ? 0xC0 : 0;
+    }
+    data->ValueC8 = dim;
     return TRUE;
 }
 
@@ -1299,25 +1391,56 @@ BOOL CALLBACK Scale_Control(HWND window, LPARAM relative)
     return TRUE;
 }
 
-// game.exe 0x005FC8A0 (inferred): on the first registration the exe
-// loads DBAK6440.PCX (the plain dialog background). Unported (PCX).
+// The dialog art 0x005FC8A0 loads, in its order (the first name through
+// the pointer 0x007E8D1C), all converted to 16-bit pixels (mode 2);
+// DLGSYSI.PCX and DLGSYSA.PCX (after BAR_UR.PCX) keep their indices.
+char const *const DialogArt[] = {
+    "dbak6440.pcx", "gdii.pcx", "nodi.pcx", "rani.pcx", "usai.pcx", "japi.pcx", "frai.pcx",
+    "geri.pcx", "gbri.pcx", "djbi.pcx", "arbi.pcx", "lati.pcx", "rusi.pcx", "obsi.pcx",
+    "arrow_uu.pcx", "arrow_ud.pcx", "arrow_du.pcx", "arrow_dd.pcx", "leftbar.pcx", "rightbar.pcx",
+    "trakgrip.pcx", "sbgript.pcx", "sbgripm.pcx", "sbgripb.pcx", "gsbgript.pcx", "gsbgripm.pcx",
+    "gsbgripb.pcx", "bar_ll.pcx", "bar_lr.pcx", "bar_ul.pcx", "bar_ur.pcx", "wouban.pcx",
+    "wodban.pcx", "wouleave.pcx", "wodleave.pcx", "wousqlch.pcx", "wodsqlch.pcx", "woudcon.pcx",
+    "woddcon.pcx", "woukick.pcx", "wodkick.pcx", "wouhelp.pcx", "wodhelp.pcx", "woufind.pcx",
+    "wodfind.pcx", "wouopt.pcx", "wodopt.pcx", "woutrny.pcx", "wodtrny.pcx", "wouclan.pcx",
+    "wodclan.pcx", "woufgame.pcx", "wodfgame.pcx", "wouact.pcx", "wodact.pcx", "wouref.pcx",
+    "wodref.pcx", "tab_tlu.pcx", "tab_tmu.pcx", "tab_tru.pcx", "tab_tld.pcx", "tab_tmd.pcx",
+    "tab_trd.pcx", "tab_ftl.pcx", "tab_ftr.pcx", "tab_ftm.pcx", "tab_fbr.pcx", "tab_fbl.pcx",
+    "tab_fbm.pcx", "tab_fmr.pcx", "tab_fml.pcx", "woloper.pcx", "wolsqlch.pcx", "woltrny.pcx",
+    "woluser.pcx", "wolvoice.pcx", "wolpriv.pcx", "wolacpt.pcx", "wolhost.pcx", "wolclan.pcx",
+    "wolob.pcx", "wolnob.pcx", "wolrslkob.pcx", "wolrslknob.pcx", "gt18.pcx", "dnarrowp.pcx",
+    "uparrowp.pcx", "dnarrowr.pcx", "uparrowr.pcx", "gdnarrowp.pcx", "guparrowp.pcx",
+    "gdnarrowr.pcx", "guparrowr.pcx", "trofl.pcx", "trofm.pcx", "trofr.pcx", "sb_psh_u.pcx",
+    "sb_psh_d.pcx", "sb_rel_u.pcx", "sb_rel_d.pcx", "bst_chkd.pcx", "bst_uchk.pcx", "bst_chkg.pcx",
+    "bst_uckg.pcx", "ccd_i.pcx", "cce_i.pcx", "cud_i.pcx", "cue_i.pcx", "cce_ir.pcx", "cce_il.pcx",
+    "bue_li30.pcx", "bue_mi30.pcx", "bue_ri30.pcx", "bde_li30.pcx", "bde_mi30.pcx", "bde_ri30.pcx",
+    "bud_li30.pcx", "bud_mi30.pcx", "bud_ri30.pcx", "bue_li24.pcx", "bue_mi24.pcx", "bue_ri24.pcx",
+    "bde_li24.pcx", "bde_mi24.pcx", "bde_ri24.pcx", "bud_li24.pcx", "bud_mi24.pcx", "bud_ri24.pcx",
+    "wolreslk.pcx", "pingg.pcx", "pingy.pcx", "pingr.pcx",
+};
+
+// game.exe 0x005FC8A0 (inferred name Preload_Dialog_Art): on the first
+// registration the dialog art is loaded into the PCX cache: the plain
+// background DBAK6440.PCX, flags, arrows, scroll bar, trackbar, check box,
+// tab and WOL art.
 void Preload_Dialog_Background(void)
 {
-    static bool logged = false;
-    Log_Once(logged, "unported: DBAK6440.PCX preload (0x005FC8A0)");
+    int const count = (int)(sizeof(DialogArt) / sizeof(DialogArt[0]));
+    int loaded = 0;
+    for (int i = 0; i < count; i++) {
+        if (PCX::Instance.ForceLoadFile(DialogArt[i], 2, 0))
+            loaded++;
+        else
+            RA2Log("dialog art: %s not found", DialogArt[i]);
+        if (strcmp(DialogArt[i], "bar_ur.pcx") == 0) {
+            PCX::Instance.ForceLoadFile("dlgsysi.pcx", 1, 0);
+            PCX::Instance.ForceLoadFile("dlgsysa.pcx", 1, 1);
+        }
+    }
+    RA2Log("dialog art: %d of %d PCX loaded (0x005FC8A0)", loaded, count);
 }
 
 // --- Painting ------------------------------------------------------------
-
-// game.exe 0x005FEB60 (inferred name Shade_Rect, __fastcall rect,
-// surface; stack colour, alpha): blends a colour over the rectangle with
-// the half/quarter masks 0x00A763DC/0x00A763E0. Unported: only the PCX
-// buttons (style 0) use it.
-void Shade_Rect(RECT const *rect, Surface *surface, unsigned color, int alpha)
-{
-    static bool logged = false;
-    Log_Once(logged, "unported: disabled-control shading (0x005FEB60)");
-}
 
 // game.exe 0x005F0210 (inferred name Dialog_Control_Proc): the class
 // procedure of dialogs and unknown classes.
@@ -1438,7 +1561,7 @@ LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam
         OwnerDraw::DrawWideText(AlternateSurface, data->Text, &text, data->Font, color, 5, 0xC, 0, 0, 0);
     }
     if (data->ArtStyle == 0 && (style & WS_DISABLED) != 0)
-        Shade_Rect(&area, AlternateSurface, 0, 0x80);
+        OwnerDraw::Shade_Rect(rect, AlternateSurface, 0, 0x80);
     ValidateRect(window, NULL);
     return 0;
 }
@@ -1723,23 +1846,34 @@ WNDPROC Class_Proc_For(char const *name, LONG style, int *type)
     }
     if (strcmp(name, "Button") == 0) {
         *type = kTypeButton;
+        if ((style & 7) == 7)
+            return OwnerDraw::Group_Box_Proc;
         if ((style & 0xB) == 0xB)
             return Owner_Draw_Button_Proc;
-        // 0x005FC020 group box, 0x005F3CF0 check box, 0x005F42D0 radio
-        // button: not ported.
-        if ((style & 7) == 7 || (style & 3) == 3 || (style & 9) == 9)
+        if ((style & 3) == 3)
+            return OwnerDraw::Check_Box_Proc;
+        // 0x005F42D0 radio button: not ported (no template of the ported
+        // dialogs has one).
+        if ((style & 9) == 9)
             Log_Once(logged, "unported: owner-draw procedures of other classes (0x005ED180)");
         return 0;
     }
+    // The procedures 0 are not ported: 0x005FAFF0 progress, 0x005F1900
+    // Edit (every visible edit becomes a NewEdit), 0x005F0F40 tab,
+    // 0x005FC330 hot key.
     static char const *const others[] = {"ScrollBar", "ListBox", "ComboBox", "msctls_trackbar32",
                                          "msctls_progress32", "NewEdit", "Edit", "SysTabControl32",
                                          "msctls_hotkey32"};
     static int const other_types[] = {8, 4, 3, 7, 6, 1, 1, 10, 9};
+    static WNDPROC const other_procs[] = {OwnerDraw::Scroll_Bar_Proc, OwnerDraw::List_Box_Proc,
+                                          OwnerDraw::Combo_Box_Proc, OwnerDraw::Trackbar_Proc, 0,
+                                          OwnerDraw::New_Edit_Proc, 0, 0, 0};
     for (int i = 0; i < (int)(sizeof(others) / sizeof(others[0])); i++) {
         if (strcmp(name, others[i]) == 0) {
             *type = other_types[i];
-            Log_Once(logged, "unported: owner-draw procedures of other classes (0x005ED180)");
-            return 0;
+            if (other_procs[i] == 0)
+                Log_Once(logged, "unported: owner-draw procedures of other classes (0x005ED180)");
+            return other_procs[i];
         }
     }
     *type = kTypeOther;
@@ -1932,18 +2066,7 @@ LRESULT CALLBACK Common_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         // Hold input to wparam (or this window): move it to the top of
         // the stack (lparam != 0) or take it off.
         HWND target = wparam != 0 ? (HWND)wparam : window;
-        for (int i = 0; i < CaptureCount; i++) {
-            if (CaptureStack[i] == target) {
-                for (int j = i + 1; j < CaptureCount; j++)
-                    CaptureStack[j - 1] = CaptureStack[j];
-                CaptureCount--;
-                break;
-            }
-        }
-        if (lparam != 0 && CaptureCount < kCaptureMax) {
-            CaptureStack[CaptureCount++] = target;
-            SetWindowPos(target, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
-        }
+        OwnerDraw::Hold_Input(target, lparam != 0);
         break;
     }
     case 0x4B2:
@@ -2075,9 +2198,26 @@ LRESULT CALLBACK Common_Control_Proc(HWND window, UINT message, WPARAM wparam, L
             Child_List children;
             children.Count = 0;
             EnumChildWindows(window, Collect_Child, (LPARAM)&children);
+            HWND drop = NULL;
             for (int i = 0; i < children.Count; i++) {
+                if ((WNDPROC)GetWindowLongA(children.Windows[i], GWL_WNDPROC) == OwnerDraw::Combo_Drop_Proc) {
+                    drop = children.Windows[i];
+                    continue;
+                }
                 InvalidateRect(children.Windows[i], NULL, FALSE);
                 UpdateWindow(children.Windows[i]);
+            }
+            // An open drop-down list over this window is painted again.
+            HWND open = OwnerDraw::Combo_Drop_Window();
+            if (drop == NULL && open != NULL && open != window) {
+                RECT droparea, overlap;
+                OwnerDraw::GetRectangle(open, &droparea);
+                if (IntersectRect(&overlap, &area, &droparea))
+                    drop = open;
+            }
+            if (drop != NULL) {
+                InvalidateRect(drop, NULL, FALSE);
+                UpdateWindow(drop);
             }
         } else {
             ValidateRect(window, NULL);
@@ -2218,14 +2358,25 @@ BOOL CALLBACK OwnerDraw::RegisterChildControlProc(HWND window, LPARAM param)
 
     if (!ColorsSet) {
         DisabledTextColor = 0x9F;
+        DisabledFrameColor = 0x9F;
+        BevelAlpha = 0x7F;
+        LightTextColor = 0xEEEEEE;
+        CaretColor = 0xFFFFFF;
+        SelectColor = 0xFF;
+        GreySelectColor = 0x626262;
+        FrameColor = 0xFF;
+        GreyFrameColor = 0x929292;
+        GreyDisabledText = 0x8F8F8F;
+        GreyDisabledFrame = 0x646464;
+        DisabledAlpha = 0x60;
         TextColor = 0xFFFF;
         Preload_Dialog_Background();
         ColorsSet = true;
     }
 
-    char **override = (char **)GetWindowLongA(window, GWL_USERDATA);
-    if (override != 0 && override[0] != 0)
-        strncpy(name, override[0], sizeof(name) - 1);
+    Class_Override const *override = (Class_Override const *)GetWindowLongA(window, GWL_USERDATA);
+    if (override != 0 && override->Name != 0)
+        strncpy(name, override->Name, sizeof(name) - 1);
 
     int type = kTypeOther;
     WNDPROC classproc = Class_Proc_For(name, style, &type);
@@ -2244,7 +2395,7 @@ BOOL CALLBACK OwnerDraw::RegisterChildControlProc(HWND window, LPARAM param)
     data->Type = type;
     data->Param = (int)param;
     if (override != 0)
-        data->ClassOverride = override[1];
+        data->ClassOverride = (char *)override->Style;
 
     char text[0x800];
     text[0] = 0;
@@ -2356,6 +2507,202 @@ int OwnerDraw::DrawWideText(Surface *surface, wchar_t const *text, RECT const *r
     font->Set_Color(Pixel_Of(color));
     BitText::Print_In_Rect(font, surface, text, x, y, width, height, flags, maxchars, fade);
     return 0;
+}
+
+// --- Shared with the control classes (Ownrctrl.cpp) -----------------------
+
+unsigned short OwnerDraw::Pixel_Of(unsigned color)
+{
+    return ::Pixel_Of(color);
+}
+
+LRESULT OwnerDraw::Call_Original(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    return ::Call_Original(window, message, wparam, lparam);
+}
+
+WNDPROC OwnerDraw::Original_Proc_Of(HWND window)
+{
+    return ::Original_Proc_Of(window);
+}
+
+OwnerDrawData *OwnerDraw::Create_Data(HWND window)
+{
+    return ::Create_Data(window);
+}
+
+void OwnerDraw::Remove_Data(HWND window)
+{
+    OwnerDrawData *data = Find_Data(window);
+    if (data != 0 && data->Background != 0) {
+        delete data->Background;
+        data->Background = 0;
+    }
+    Remove_Record(window);
+}
+
+void OwnerDraw::Hold_Input(HWND window, bool hold)
+{
+    for (int i = 0; i < CaptureCount; i++) {
+        if (CaptureStack[i] == window) {
+            for (int j = i + 1; j < CaptureCount; j++)
+                CaptureStack[j - 1] = CaptureStack[j];
+            CaptureCount--;
+            break;
+        }
+    }
+    if (hold && CaptureCount < kCaptureMax) {
+        CaptureStack[CaptureCount++] = window;
+        SetWindowPos(window, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
+    }
+}
+
+namespace {
+
+// `rect` clipped to the surface; false when nothing is left.
+bool Clip_To(Surface const *surface, Rect const &rect, Rect &clipped)
+{
+    int left = rect.X < 0 ? 0 : rect.X;
+    int top = rect.Y < 0 ? 0 : rect.Y;
+    int right = rect.X + rect.Width;
+    int bottom = rect.Y + rect.Height;
+    if (right > surface->Get_Width())
+        right = surface->Get_Width();
+    if (bottom > surface->Get_Height())
+        bottom = surface->Get_Height();
+    if (right <= left || bottom <= top)
+        return false;
+    clipped = Make_Rect(left, top, right - left, bottom - top);
+    return true;
+}
+
+// The channel masks of the 16-bit pixel format.
+unsigned Channel_Mask(int right, int left)
+{
+    return (0xFFu >> right) << left;
+}
+
+} // namespace
+
+// game.exe 0x005FEB60
+void OwnerDraw::Shade_Rect(Rect const &rect, Surface *surface, unsigned pixel, int alpha)
+{
+    Rect area;
+    if (surface == 0 || !Clip_To(surface, rect, area))
+        return;
+    unsigned char *bits = (unsigned char *)surface->Lock(0, 0);
+    if (bits == 0) {
+        surface->Unlock();
+        return;
+    }
+    unsigned const masks[3] = {Channel_Mask(DSurface_RedRight, DSurface_RedLeft),
+                               Channel_Mask(DSurface_GreenRight, DSurface_GreenLeft),
+                               Channel_Mask(DSurface_BlueRight, DSurface_BlueLeft)};
+    unsigned keep = 255 - (unsigned)alpha;
+    int pitch = surface->Get_Pitch();
+    for (int y = 0; y < area.Height; y++) {
+        unsigned short *row = (unsigned short *)(bits + (area.Y + y) * pitch) + area.X;
+        for (int x = 0; x < area.Width; x++) {
+            unsigned p = row[x];
+            unsigned out = 0;
+            for (int c = 0; c < 3; c++)
+                out |= ((((p & masks[c]) * keep) + ((pixel & masks[c]) * (unsigned)alpha)) >> 8) & masks[c];
+            row[x] = (unsigned short)out;
+        }
+    }
+    surface->Unlock();
+}
+
+// game.exe 0x005FDB20
+void OwnerDraw::Draw_Frame(Surface *surface, Rect const &rect, int thickness, int pixel)
+{
+    if (surface == 0)
+        return;
+    unsigned color = pixel == -1 ? Pixel_Of(FrameColor) : (unsigned)pixel;
+    int left = rect.X - thickness;
+    int top = rect.Y - thickness;
+    int right = rect.X + rect.Width + thickness - 1;
+    int bottom = rect.Y + rect.Height + thickness - 1;
+    for (int i = 0; i < thickness; i++, left++, top++, right--, bottom--) {
+        Rect line;
+        if (Clip_To(surface, Make_Rect(left, top, right - left + 1, 1), line))
+            surface->Fill_Rect(line, color);
+        if (Clip_To(surface, Make_Rect(left, bottom, right - left + 1, 1), line))
+            surface->Fill_Rect(line, color);
+        if (Clip_To(surface, Make_Rect(left, top, 1, bottom - top + 1), line))
+            surface->Fill_Rect(line, color);
+        if (Clip_To(surface, Make_Rect(right, top, 1, bottom - top + 1), line))
+            surface->Fill_Rect(line, color);
+    }
+}
+
+// game.exe 0x005FE490
+void OwnerDraw::CopyDimmedBackground(Rect const &rect, HWND window, int alpha)
+{
+    OwnerDrawData *data = Find_Data(window);
+    if (data == 0 || AlternateSurface == 0)
+        return;
+    RECT area;
+    GetRectangle(window, &area);
+    if (data->Background == 0) {
+        RECT client;
+        GetClientRect(window, &client);
+        int width = client.right + 1;
+        int height = client.bottom + 1;
+        data->Background = new BSurface(width, height, 2);
+        BackgroundCount++;
+        HWND parent = GetParent(window);
+        OwnerDrawData *parentdata = parent != NULL ? Find_Data(parent) : 0;
+        if (parentdata != 0 && parentdata->Background != 0) {
+            RECT parentarea;
+            GetRectangle(parent, &parentarea);
+            data->Background->Copy_From(Make_Rect(0, 0, width, height), *parentdata->Background,
+                                        Make_Rect(area.left - parentarea.left, area.top - parentarea.top, width,
+                                                  height),
+                                        false, true);
+        } else {
+            data->Background->Copy_From(Make_Rect(0, 0, width, height), *PrimarySurface,
+                                        Make_Rect(area.left, area.top, width, height), false, true);
+        }
+        if (alpha != 0)
+            Shade_Rect(Make_Rect(0, 0, width, height), data->Background, 0, alpha);
+    }
+    AlternateSurface->Copy_From(rect, *data->Background,
+                                Make_Rect(rect.X - area.left, rect.Y - area.top, rect.Width, rect.Height), false,
+                                true);
+}
+
+// game.exe 0x005FD960
+void OwnerDraw::Draw_Arrow(Surface *surface, Rect const &rect, bool up, bool pressed, bool grey)
+{
+    char name[32];
+    sprintf(name, up ? "guparrow%c.pcx" : "gdnarrow%c.pcx", pressed ? 'p' : 'r');
+    BSurface *art = PCX::Instance.GetSurface(grey ? name : name + 1);
+    if (art == 0 || surface == 0)
+        return;
+    surface->Copy_From(Make_Rect(rect.X, rect.Y, art->Get_Width(), art->Get_Height()), *art,
+                       Make_Rect(0, 0, art->Get_Width(), art->Get_Height()), false, true);
+}
+
+// game.exe 0x005FD810. The lines are blended through 0x005FD290
+// (inferred name Draw_Blended_Line), here a one-pixel Shade_Rect.
+void OwnerDraw::Draw_Bevel(Surface *surface, Rect const &rect, bool raised, int thickness, int left, int top,
+                           int bottom, int right)
+{
+    unsigned light = raised ? 0xFFFF : 0;
+    unsigned dark = raised ? 0 : 0xFFFF;
+    for (int i = 0; i < thickness; i++) {
+        int x0 = rect.X + i;
+        int y0 = rect.Y + i;
+        int x1 = rect.X + rect.Width - 1 - i;
+        int y1 = rect.Y + rect.Height - 1 - i;
+        if (x1 < x0 || y1 < y0)
+            break;
+        Shade_Rect(Make_Rect(x0, y0, x1 - x0 + 1, 1), surface, light, top);
+        Shade_Rect(Make_Rect(x1, y0 + 1, 1, y1 - y0), surface, dark, right);
+        Shade_Rect(Make_Rect(x0, y0 + 1, 1, y1 - y0), surface, light, left);
+        Shade_Rect(Make_Rect(x0 + 1, y1, x1 - x0 - 1, 1), surface, dark, bottom);
+    }
 }
 
 // --- UI ----------------------------------------------------------------------
