@@ -67,7 +67,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       `tools/upload_bundle.py`), dann ein Smoke-Skript
       (`tests/autotest/phase2-title.txt`) auf dem PowerBook laufen lassen;
       `.hw-out/RA2AUTOTEST.log` mit `result=pass`.
-- [ ] Hauptmenü m3.1 (noch nicht committet): nach dem Westwood-Logo
+- [ ] Hauptmenü m3.1 (7972ae9): nach dem Westwood-Logo
       erscheint das Hauptmenü wie unter Windows: rechts oben
       „Hauptmenü“ (Schreibmaschinen-Einblendung), darunter das
       Warnungs-Kästchen mit Animation, die Knöpfe „Einzelspieler“,
