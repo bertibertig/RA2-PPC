@@ -25,6 +25,7 @@ set(RA2_PLATFORM_SOURCES
     Platform/ra2_trace.c
     Platform/win32_file.c
     Platform/win32_msg.c
+    Platform/win32_window.c
     Platform/cursor.c
     Platform/win32_ini.c
     Platform/win32_misc.c
@@ -160,12 +161,21 @@ if(RA2_INSTALL_DIR)
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_cursors.py" "${RA2_BUNDLE_STAMP}"
         VERBATIM
     )
+    # The dialog templates from the user's game.exe (Platform/win32_window.c).
+    add_custom_command(
+        OUTPUT "${RA2_BUNDLE_DIR}/RA2Resources.dat"
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_resources.py"
+                "${RA2_INSTALL_DIR}/game.exe" "${RA2_BUNDLE_DIR}/RA2Resources.dat"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_resources.py" "${RA2_BUNDLE_STAMP}"
+        VERBATIM
+    )
     add_custom_target(RA2PPC_BUNDLE ALL
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC.bin" "${RA2_BUNDLE_DIR}/RA2PPC.bin"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/options.cfg" "${RA2_BUNDLE_DIR}/options.cfg"
-        DEPENDS "${RA2_BUNDLE_STAMP}" "${RA2_BUNDLE_DIR}/RA2Fonts.dat" "${RA2_BUNDLE_DIR}/RA2Cursors.dat" RA2PPC_APPL
+        DEPENDS "${RA2_BUNDLE_STAMP}" "${RA2_BUNDLE_DIR}/RA2Fonts.dat" "${RA2_BUNDLE_DIR}/RA2Cursors.dat"
+                "${RA2_BUNDLE_DIR}/RA2Resources.dat" RA2PPC_APPL
         VERBATIM
     )
 endif()

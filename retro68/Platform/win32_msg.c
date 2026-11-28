@@ -24,337 +24,6 @@
 #include "ra2_platform.h"
 
 /* ------------------------------------------------------------------ */
-/* Window classes and the main window                                  */
-
-#define RA2_CLASSES 4
-
-typedef struct {
-    char name[32];
-    WNDPROC proc;
-} RA2Class;
-
-typedef struct {
-    WNDPROC proc;
-    DWORD style;
-    RECT rect;
-    int alive;
-    int active; /* WM_ACTIVATEAPP (TRUE) sent */
-} RA2Window;
-
-static RA2Class gClasses[RA2_CLASSES];
-static RA2Window gWindow;
-
-ATOM RegisterClassA(const WNDCLASSA *windowClass)
-{
-    int index;
-
-    for (index = 0; index < RA2_CLASSES; ++index) {
-        if (gClasses[index].proc == NULL) {
-            strncpy(gClasses[index].name, windowClass->lpszClassName, sizeof(gClasses[index].name) - 1);
-            gClasses[index].proc = windowClass->lpfnWndProc;
-            return (ATOM)(index + 1);
-        }
-    }
-    return 0;
-}
-
-ATOM RegisterClassExA(const WNDCLASSEXA *windowClass)
-{
-    WNDCLASSA plain;
-
-    memset(&plain, 0, sizeof(plain));
-    plain.style = windowClass->style;
-    plain.lpfnWndProc = windowClass->lpfnWndProc;
-    plain.hInstance = windowClass->hInstance;
-    plain.lpszClassName = windowClass->lpszClassName;
-    return RegisterClassA(&plain);
-}
-
-/* One window, always enabled: input is never routed elsewhere. */
-BOOL EnableWindow(HWND window, BOOL enable)
-{
-    (void)window;
-    (void)enable;
-    return FALSE;
-}
-
-static WNDPROC FindClass(LPCSTR className)
-{
-    int index;
-
-    for (index = 0; index < RA2_CLASSES; ++index) {
-        if (gClasses[index].proc && _stricmp(gClasses[index].name, className) == 0)
-            return gClasses[index].proc;
-    }
-    return NULL;
-}
-
-HWND RA2MainWindow(void)
-{
-    return gWindow.alive ? (HWND)&gWindow : NULL;
-}
-
-static RA2Window *WindowFromHandle(HWND window)
-{
-    return (window == (HWND)&gWindow && gWindow.alive) ? &gWindow : NULL;
-}
-
-/* One top-level window: the game's. The procedure sees WM_CREATE here and
-   WM_ACTIVATEAPP (TRUE) on the first ShowWindow, as when Windows shows a
-   new foreground window: game.exe's procedure ignores activation of a
-   window other than MainWindow, which is only set once CreateWindowEx
-   returns. */
-HWND CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR windowName, DWORD style,
-                     int x, int y, int width, int height, HWND parent, HMENU menu,
-                     HINSTANCE instance, LPVOID param)
-{
-    WNDPROC proc = FindClass(className);
-
-    (void)exStyle;
-    (void)parent;
-    (void)menu;
-    (void)instance;
-    (void)param;
-    if (proc == NULL || gWindow.alive) {
-        RA2Log("win32: CreateWindowEx(%s) refused", className ? className : "");
-        return NULL;
-    }
-    gWindow.proc = proc;
-    gWindow.style = style;
-    gWindow.rect.left = x;
-    gWindow.rect.top = y;
-    gWindow.rect.right = x + width;
-    gWindow.rect.bottom = y + height;
-    gWindow.alive = 1;
-    gWindow.active = 0;
-    RA2Log("win32: window \"%s\" %dx%d style 0x%08x", windowName ? windowName : "", width, height,
-            (unsigned)style);
-    if (proc((HWND)&gWindow, WM_CREATE, 0, 0) == -1) {
-        gWindow.alive = 0;
-        return NULL;
-    }
-    return (HWND)&gWindow;
-}
-
-BOOL DestroyWindow(HWND window)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    if (target == NULL)
-        return FALSE;
-    target->proc(window, WM_DESTROY, 0, 0);
-    target->alive = 0;
-    return TRUE;
-}
-
-BOOL UpdateWindow(HWND window)
-{
-    (void)window;
-    return TRUE;
-}
-
-BOOL ShowWindow(HWND window, int command)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    if (target != NULL && !target->active && command != SW_HIDE) {
-        target->active = 1;
-        target->proc(window, WM_ACTIVATEAPP, TRUE, 0);
-    }
-    return TRUE;
-}
-
-/* The Mac shell has no window frame: client and window rectangles match. */
-BOOL AdjustWindowRect(LPRECT rect, DWORD style, BOOL menu)
-{
-    (void)rect;
-    (void)style;
-    (void)menu;
-    return TRUE;
-}
-
-/* The screen as the game sees it: its display mode (ddraw.cpp sets it on
-   SetDisplayMode), 640x480 before. */
-static unsigned int gScreenWidth = 640, gScreenHeight = 480;
-
-/* A display mode change. As DirectDraw's exclusive mode does on Windows, a
-   pop-up window that covered the old screen is made to cover the new one
-   (game.exe creates its window before it sets the mode). */
-void RA2SetScreenSize(unsigned int width, unsigned int height)
-{
-    if (gWindow.alive && (gWindow.style & WS_POPUP) && gWindow.rect.left == 0 && gWindow.rect.top == 0 &&
-        gWindow.rect.right == (LONG)gScreenWidth && gWindow.rect.bottom == (LONG)gScreenHeight) {
-        gWindow.rect.right = (LONG)width;
-        gWindow.rect.bottom = (LONG)height;
-    }
-    gScreenWidth = width;
-    gScreenHeight = height;
-}
-
-int GetSystemMetrics(int index)
-{
-    if (index == SM_CXSCREEN)
-        return (int)gScreenWidth;
-    if (index == SM_CYSCREEN)
-        return (int)gScreenHeight;
-    return 0;
-}
-
-HICON LoadIconA(HINSTANCE instance, LPCSTR name)
-{
-    (void)instance;
-    (void)name;
-    return (HICON)1;
-}
-
-HGDIOBJ GetStockObject(int object)
-{
-    (void)object;
-    return (HGDIOBJ)1;
-}
-
-/* The screen device context: 16 bits per pixel, one plane, as the game
-   demands in windowed mode ("Must be in high colour mode"). */
-HDC GetDC(HWND window)
-{
-    (void)window;
-    return (HDC)1;
-}
-
-int ReleaseDC(HWND window, HDC dc)
-{
-    (void)window;
-    (void)dc;
-    return 1;
-}
-
-int GetDeviceCaps(HDC dc, int index)
-{
-    (void)dc;
-    switch (index) {
-    case BITSPIXEL:
-        return 16;
-    case PLANES:
-        return 1;
-    case HORZRES:
-        return GetSystemMetrics(SM_CXSCREEN);
-    case VERTRES:
-        return GetSystemMetrics(SM_CYSCREEN);
-    case LOGPIXELSY:
-        return 96;  /* "small fonts", as the reference's fonts assume */
-    }
-    return 0;
-}
-
-HDC BeginPaint(HWND window, PAINTSTRUCT *paint)
-{
-    (void)window;
-    memset(paint, 0, sizeof(*paint));
-    paint->hdc = (HDC)1;
-    return paint->hdc;
-}
-
-BOOL EndPaint(HWND window, const PAINTSTRUCT *paint)
-{
-    (void)window;
-    (void)paint;
-    return TRUE;
-}
-
-/* The game's window has the whole screen and all of the input: the
-   capture only has to be remembered. */
-static HWND gCapture;
-
-HWND SetCapture(HWND window)
-{
-    HWND previous = gCapture;
-
-    gCapture = window;
-    return previous;
-}
-
-BOOL ReleaseCapture(void)
-{
-    gCapture = NULL;
-    return TRUE;
-}
-
-BOOL ClientToScreen(HWND window, LPPOINT point)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    if (target == NULL)
-        return FALSE;
-    point->x += target->rect.left;
-    point->y += target->rect.top;
-    return TRUE;
-}
-
-BOOL ScreenToClient(HWND window, LPPOINT point)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    if (target == NULL)
-        return FALSE;
-    point->x -= target->rect.left;
-    point->y -= target->rect.top;
-    return TRUE;
-}
-
-BOOL GetClientRect(HWND window, LPRECT rect)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    if (target == NULL)
-        return FALSE;
-    rect->left = 0;
-    rect->top = 0;
-    rect->right = target->rect.right - target->rect.left;
-    rect->bottom = target->rect.bottom - target->rect.top;
-    return TRUE;
-}
-
-/* Only the game's own window can be found (other programs' windows
-   never exist on the Mac). */
-HWND FindWindowA(LPCSTR className, LPCSTR windowName)
-{
-    (void)windowName;
-    if (className && gWindow.alive && FindClass(className) == gWindow.proc)
-        return (HWND)&gWindow;
-    return NULL;
-}
-
-HWND SetFocus(HWND window)
-{
-    return window;
-}
-
-HWND GetFocus(void)
-{
-    return RA2MainWindow();
-}
-
-HWND GetActiveWindow(void)
-{
-    return RA2MainWindow();
-}
-
-/* There is no update region: WM_PAINT is never sent by the platform, so
-   there is nothing to validate. */
-BOOL ValidateRect(HWND window, const RECT *rect)
-{
-    (void)window;
-    (void)rect;
-    return TRUE;
-}
-
-BOOL SetForegroundWindow(HWND window)
-{
-    (void)window;
-    return TRUE;
-}
-
-/* ------------------------------------------------------------------ */
 /* Keyboard                                                            */
 
 static unsigned char gKeyDown[256];
@@ -557,18 +226,37 @@ void RA2PostInput(UINT message, WPARAM wParam, LPARAM lParam)
         RA2SetKeyState(VK_LBUTTON, message == WM_LBUTTONDOWN);
     else if (message == WM_RBUTTONDOWN || message == WM_RBUTTONUP)
         RA2SetKeyState(VK_RBUTTON, message == WM_RBUTTONDOWN);
-    if (gWindow.alive)
-        PostMessageA((HWND)&gWindow, message, wParam, lParam);
+    if (RA2MainWindow() == NULL)
+        return;
+    if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) {
+        /* To the capture or the window under the pointer, in its client
+           coordinates (the shell gives main-window coordinates). */
+        POINT point, local;
+        HWND target;
+        point.x = (short)LOWORD(lParam);
+        point.y = (short)HIWORD(lParam);
+        target = RA2MouseTarget(point);
+        local = point;
+        ScreenToClient(target, &local);
+        PostMessageA(target, message, wParam, MAKELPARAM((short)local.x, (short)local.y));
+        return;
+    }
+    if ((message >= WM_KEYFIRST && message <= WM_KEYLAST) && GetFocus() != NULL) {
+        PostMessageA(GetFocus(), message, wParam, lParam);
+        return;
+    }
+    PostMessageA(RA2MainWindow(), message, wParam, lParam);
 }
 
 BOOL PeekMessageA(MSG *message, HWND window, UINT first, UINT last, UINT remove)
 {
     int index;
+    MSG synthetic;
 
     Pump(FALSE);
     index = FindMessage(window, first, last);
     if (index < 0)
-        return FALSE;
+        return RA2SynthesizeMessage(message ? message : &synthetic, window, first, last, (remove & PM_REMOVE) != 0);
     if (remove & PM_REMOVE)
         RemoveMessage(index, message);
     else if (message)
@@ -580,8 +268,13 @@ BOOL GetMessageA(MSG *message, HWND window, UINT first, UINT last)
 {
     int index;
 
-    while ((index = FindMessage(window, first, last)) < 0)
+    for (;;) {
+        if ((index = FindMessage(window, first, last)) >= 0)
+            break;
+        if (RA2SynthesizeMessage(message, window, first, last, TRUE))
+            return TRUE;
         Pump(TRUE);
+    }
     RemoveMessage(index, message);
     return message->message != WM_QUIT;
 }
@@ -609,32 +302,6 @@ BOOL TranslateMessage(const MSG *message)
         return FALSE;
     PostMessageA(message->hwnd, WM_CHAR, character, message->lParam);
     return TRUE;
-}
-
-LRESULT DispatchMessageA(const MSG *message)
-{
-    RA2Window *target = WindowFromHandle(message->hwnd);
-
-    if (target && message->message != WM_QUIT)
-        return target->proc(message->hwnd, message->message, message->wParam, message->lParam);
-    return 0;
-}
-
-LRESULT SendMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    RA2Window *target = WindowFromHandle(window);
-
-    return target ? target->proc(window, message, wParam, lParam) : 0;
-}
-
-/* WM_CLOSE destroys the window, as DefWindowProc does on Windows. */
-LRESULT DefWindowProcA(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    (void)wParam;
-    (void)lParam;
-    if (message == WM_CLOSE)
-        DestroyWindow(window);
-    return 0;
 }
 
 UINT RegisterWindowMessageA(LPCSTR name)

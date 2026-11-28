@@ -454,6 +454,15 @@ extern "C" {
 #define SetCursor RA2SetCursor
 #define GetCursor RA2GetCursor
 #define OffsetRect RA2OffsetRect
+#define SetRect RA2SetRect
+#define UnionRect RA2UnionRect
+#define PtInRect RA2PtInRect
+#define EqualRect RA2EqualRect
+#define InsetRect RA2InsetRect
+#define MoveWindow RA2MoveWindow
+#undef IsWindowVisible
+#define IsWindowVisible RA2IsWindowVisible
+#define LoadResource RA2LoadResource
 
 /* The game's entry point (game.exe 0x0068E280), called by the shell. */
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);
@@ -725,6 +734,210 @@ BOOL PostMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 void PostQuitMessage(int exitCode);
 LRESULT DefWindowProcA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 UINT RegisterWindowMessageA(LPCSTR name);
+
+/* Child windows, dialogs and controls (win32_window.c): the subset of
+   USER32 the front end's modeless dialogs use (docs/findings.md
+   "Front-end dialogs"). Every window is a child of the main window or of
+   another window; no window frames (window rect = client rect). The
+   BUTTON and STATIC classes behave as on Windows; the game paints them
+   itself (owner draw and subclassing). */
+typedef BOOL (CALLBACK *DLGPROC)(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+typedef void (CALLBACK *TIMERPROC)(HWND window, UINT message, UINT id, DWORD time);
+typedef BOOL (CALLBACK *WNDENUMPROC)(HWND window, LPARAM lParam);
+typedef void *HRSRC;
+typedef void *HGLOBAL;
+
+typedef struct {
+    LPVOID lpCreateParams;
+    HINSTANCE hInstance;
+    HMENU hMenu;
+    HWND hwndParent;
+    int cy, cx, y, x;
+    LONG style;
+    LPCSTR lpszName;
+    LPCSTR lpszClass;
+    DWORD dwExStyle;
+} CREATESTRUCTA, *LPCREATESTRUCTA;
+
+typedef struct {
+    UINT CtlType;
+    UINT CtlID;
+    UINT itemID;
+    UINT itemAction;
+    UINT itemState;
+    HWND hwndItem;
+    HDC hDC;
+    RECT rcItem;
+    DWORD itemData;
+} DRAWITEMSTRUCT, *LPDRAWITEMSTRUCT;
+
+#define MAKEWPARAM(l, h) ((WPARAM)(DWORD)MAKELONG(l, h))
+#define MAKELPARAM(l, h) ((LPARAM)(DWORD)MAKELONG(l, h))
+#define RT_DIALOG MAKEINTRESOURCE(5)
+
+#define WM_ENABLE 0x000A
+#define WM_SETTEXT 0x000C
+#define WM_GETTEXT 0x000D
+#define WM_GETTEXTLENGTH 0x000E
+#define WM_SETCURSOR 0x0020
+#define WM_DRAWITEM 0x002B
+#define WM_SETFONT 0x0030
+#define WM_WINDOWPOSCHANGING 0x0046
+#define WM_NCCREATE 0x0081
+#define WM_NCDESTROY 0x0082
+#define WM_NCHITTEST 0x0084
+#define WM_INITDIALOG 0x0110
+#define WM_CTLCOLORMSGBOX 0x0132
+#define WM_CTLCOLORSTATIC 0x0138
+#define WM_MOUSEFIRST 0x0200
+#define WM_MOUSELAST 0x020A
+#define WM_PARENTNOTIFY 0x0210
+
+#define WS_CHILD 0x40000000UL
+#define WS_DISABLED 0x08000000UL
+#define WS_CLIPCHILDREN 0x02000000UL
+#define WS_TABSTOP 0x00010000UL
+#define WS_GROUP 0x00020000UL
+#define WS_EX_TRANSPARENT 0x00000020UL
+#define DS_SETFONT 0x40L
+
+#define GWL_WNDPROC (-4)
+#define GWL_HINSTANCE (-6)
+#define GWL_HWNDPARENT (-8)
+#define GWL_ID (-12)
+#define GWL_STYLE (-16)
+#define GWL_EXSTYLE (-20)
+#define GWL_USERDATA (-21)
+#define DWL_MSGRESULT 0
+#define DWL_DLGPROC 4
+#define DWL_USER 8
+
+#define GW_HWNDFIRST 0
+#define GW_HWNDLAST 1
+#define GW_HWNDNEXT 2
+#define GW_HWNDPREV 3
+#define GW_OWNER 4
+#define GW_CHILD 5
+
+#define SWP_NOSIZE 0x0001
+#define SWP_NOMOVE 0x0002
+#define SWP_NOZORDER 0x0004
+#define SWP_NOREDRAW 0x0008
+#define SWP_NOACTIVATE 0x0010
+#define SWP_SHOWWINDOW 0x0040
+#define SWP_HIDEWINDOW 0x0080
+#define HWND_TOP ((HWND)0)
+#define HWND_BOTTOM ((HWND)1)
+
+#define CWP_ALL 0x0000
+#define CWP_SKIPINVISIBLE 0x0001
+#define CWP_SKIPDISABLED 0x0002
+#define CWP_SKIPTRANSPARENT 0x0004
+
+#define HTERROR (-2)
+#define HTTRANSPARENT (-1)
+#define HTNOWHERE 0
+#define HTCLIENT 1
+
+#define BS_PUSHBUTTON 0x0L
+#define BS_DEFPUSHBUTTON 0x1L
+#define BS_CHECKBOX 0x2L
+#define BS_AUTOCHECKBOX 0x3L
+#define BS_RADIOBUTTON 0x4L
+#define BS_3STATE 0x5L
+#define BS_AUTO3STATE 0x6L
+#define BS_GROUPBOX 0x7L
+#define BS_AUTORADIOBUTTON 0x9L
+#define BS_OWNERDRAW 0xBL
+#define BS_TYPEMASK 0xFL
+#define BN_CLICKED 0
+#define BM_GETCHECK 0x00F0
+#define BM_SETCHECK 0x00F1
+#define BM_GETSTATE 0x00F2
+#define BM_SETSTATE 0x00F3
+#define BM_SETSTYLE 0x00F4
+#define BM_CLICK 0x00F5
+#define BST_UNCHECKED 0x0000
+#define BST_CHECKED 0x0001
+#define BST_INDETERMINATE 0x0002
+#define BST_PUSHED 0x0004
+#define BST_FOCUS 0x0008
+#define SS_LEFT 0x0L
+#define SS_CENTER 0x1L
+#define SS_RIGHT 0x2L
+#define SS_BLACKFRAME 0x7L
+#define SS_TYPEMASK 0x1FL
+#define SS_NOTIFY 0x100L
+#define ODT_BUTTON 4
+#define ODA_DRAWENTIRE 0x0001
+#define ODA_SELECT 0x0002
+#define ODA_FOCUS 0x0004
+#define ODS_SELECTED 0x0001
+#define ODS_DISABLED 0x0004
+#define ODS_FOCUS 0x0010
+
+HWND CreateDialogIndirectParamA(HINSTANCE instance, const void *dialogTemplate, HWND parent,
+                                DLGPROC proc, LPARAM initParam);
+HWND CreateDialogParamA(HINSTANCE instance, LPCSTR name, HWND parent, DLGPROC proc, LPARAM initParam);
+int DialogBoxIndirectParamA(HINSTANCE instance, const void *dialogTemplate, HWND parent, DLGPROC proc,
+                            LPARAM initParam);
+int DialogBoxParamA(HINSTANCE instance, LPCSTR name, HWND parent, DLGPROC proc, LPARAM initParam);
+BOOL EndDialog(HWND dialog, int result);
+LRESULT DefDlgProcA(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
+BOOL IsDialogMessageA(HWND dialog, LPMSG message);
+HWND GetDlgItem(HWND dialog, int id);
+int GetDlgCtrlID(HWND window);
+LRESULT SendDlgItemMessageA(HWND dialog, int id, UINT message, WPARAM wParam, LPARAM lParam);
+BOOL SetDlgItemTextA(HWND dialog, int id, LPCSTR text);
+UINT GetDlgItemTextA(HWND dialog, int id, LPSTR text, int size);
+BOOL CheckDlgButton(HWND dialog, int id, UINT check);
+UINT IsDlgButtonChecked(HWND dialog, int id);
+HWND GetNextDlgTabItem(HWND dialog, HWND control, BOOL previous);
+LONG GetWindowLongA(HWND window, int index);
+LONG SetWindowLongA(HWND window, int index, LONG value);
+LRESULT CallWindowProcA(WNDPROC proc, HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+int GetClassNameA(HWND window, LPSTR name, int size);
+int GetWindowTextA(HWND window, LPSTR text, int size);
+int GetWindowTextLengthA(HWND window);
+BOOL SetWindowTextA(HWND window, LPCSTR text);
+BOOL EnumChildWindows(HWND parent, WNDENUMPROC proc, LPARAM lParam);
+HWND GetParent(HWND window);
+HWND GetWindow(HWND window, UINT command);
+BOOL IsWindow(HWND window);
+BOOL IsChild(HWND parent, HWND window);
+BOOL IsWindowVisible(HWND window);
+BOOL IsWindowEnabled(HWND window);
+HWND WindowFromPoint(POINT point);
+HWND ChildWindowFromPointEx(HWND parent, POINT point, UINT flags);
+HWND GetCapture(void);
+BOOL GetWindowRect(HWND window, LPRECT rect);
+BOOL MoveWindow(HWND window, int x, int y, int width, int height, BOOL repaint);
+BOOL SetWindowPos(HWND window, HWND after, int x, int y, int width, int height, UINT flags);
+BOOL InvalidateRect(HWND window, const RECT *rect, BOOL erase);
+BOOL GetUpdateRect(HWND window, LPRECT rect, BOOL erase);
+UINT SetTimer(HWND window, UINT id, UINT elapse, TIMERPROC proc);
+BOOL KillTimer(HWND window, UINT id);
+BOOL SetRect(LPRECT rect, int left, int top, int right, int bottom);
+BOOL SetRectEmpty(LPRECT rect);
+BOOL CopyRect(LPRECT to, const RECT *from);
+BOOL IsRectEmpty(const RECT *rect);
+BOOL IntersectRect(LPRECT result, const RECT *a, const RECT *b);
+BOOL UnionRect(LPRECT result, const RECT *a, const RECT *b);
+BOOL PtInRect(const RECT *rect, POINT point);
+BOOL EqualRect(const RECT *a, const RECT *b);
+BOOL InsetRect(LPRECT rect, int dx, int dy);
+HRSRC FindResourceA(HMODULE module, LPCSTR name, LPCSTR type);
+HGLOBAL LoadResource(HMODULE module, HRSRC resource);
+LPVOID LockResource(HGLOBAL data);
+DWORD SizeofResource(HMODULE module, HRSRC resource);
+BOOL FreeResource(HGLOBAL data);
+
+/* Port side: WM_PAINT and WM_TIMER as GetMessage/PeekMessage make them
+   when the queue holds nothing else (win32_window.c). */
+BOOL RA2SynthesizeMessage(MSG *message, HWND window, UINT first, UINT last, BOOL remove);
+/* The window that gets a mouse message at `point` (main-window client
+   coordinates): the capture or the hit-tested window. */
+HWND RA2MouseTarget(POINT point);
 
 /* Multimedia timers (win32_msg.c) */
 MMRESULT timeGetDevCaps(TIMECAPS *caps, UINT size);
