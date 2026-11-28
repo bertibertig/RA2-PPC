@@ -31,14 +31,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       AI.INI 241 sections“; beendet sich nach etwa 5 s; Menüleiste und
       Mauszeiger danach wieder da; RA2PPC-Debug.log ohne Fehler bis
       „WinMain done“.
-- [ ] Titelbildschirm m2.1 (noch nicht committet): nach dem Start
+- [ ] Titelbildschirm m2.1 (940fb9c): nach dem Start
       erscheint statt des Testbilds der Ladebildschirm des Originals
       (Freiheitsstatue, Zeppeline, Westwood-Logo), oben links
       „Wird geladen...“, unten rechts zwei Copyright-Zeilen in Weiß;
       bleibt etwa 8 s stehen; Farben wie im Windows-Original (keine
       Falschfarben, kein Versatz); RA2PPC-Debug.log mit
       „Load_Title_Screen: shown“.
-- [ ] Hauptmenü-Hintergrund m2.2 (noch nicht committet): etwa 5 s nach
+- [ ] Hauptmenü-Hintergrund m2.2 (940fb9c): etwa 5 s nach
       dem Titelbild wechselt das Bild auf den Menürahmen: rechts oben die
       Box mit dem Warn-Bildschirm, darunter die Buttonspalte (leere
       Schächte), unten die Statusleiste, links die rote Radarkarte ohne
