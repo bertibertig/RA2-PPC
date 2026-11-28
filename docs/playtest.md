@@ -86,7 +86,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       „Hauptmenü“ führt zurück; „Spiel beenden“ beendet das Spiel sofort
       (Rückfrage noch ohne Fenster, Log „unported: WWMessageBox 0x005B46B0 …“).
       Kein 12-s-Abbruch mehr; Töne noch stumm (m3.3).
-- [ ] Optionen-Steuerelemente m3.4 (noch nicht committet): Hauptmenü →
+- [ ] Optionen-Steuerelemente m3.4 (e3d8fe3): Hauptmenü →
       „Optionen“ öffnet den Optionen-Dialog (vorläufige Port-Prozedur,
       Beschriftungen fehlen noch). Kontrollkästchen schalten per Klick um;
       Schieberegler springen per Klick und lassen sich ziehen; die
