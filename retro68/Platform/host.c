@@ -206,6 +206,12 @@ int RA2AutotestActive(void)
     return gScript != NULL;
 }
 
+/* The host ends through RA2_HOST_SECONDS (the window is closed). */
+int RA2AutotestShouldQuit(void)
+{
+    return 0;
+}
+
 static double EnvSeconds(const char *name)
 {
     const char *value = getenv(name);

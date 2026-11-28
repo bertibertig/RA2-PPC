@@ -19,9 +19,18 @@
 
 #include "Ccfile.h"
 #include "Ccini.h"
+#include "Bitfont.h"
+#include "Convert.h"
+#include "Dialog.h"
+#include "Dsurface.h"
+#include "Gscreen.h"
+#include "Video.h"
 #include "Mixfile.h"
 #include "Pk.h"
 #include "Rawfile.h"
+#include "Shape.h"
+#include "Shell.h"
+#include "Stringtable.h"
 #include "ra2_platform.h"
 
 PKey FastKey;
@@ -243,6 +252,231 @@ bool Init_Rules(void)
     return true;
 }
 
+Rect ScreenRect = {0, 0, 800, 600};   // 0x00839640
+int SidebarWidth = 168;                // 0x007ADD80
+DSurface *PrimarySurface = 0;          // 0x00839950
+DSurface *HiddenSurface = 0;           // 0x00839954
+DSurface *AlternateSurface = 0;        // 0x00839958
+DSurface *TempSurface = 0;             // 0x0083995C
+DSurface *CompositeSurface = 0;        // 0x00839964
+DSurface *TileSurface = 0;             // 0x00839944
+DSurface *SidebarSurface = 0;          // 0x00839948
+bool CompositeInVideoRam = false;      // 0x00A40B42 (inferred name)
+
+extern bool VideoBackBuffer;
+
+namespace {
+
+void Delete_Surface(DSurface *&surface, char const *message)
+{
+    if (surface != 0) {
+        RA2Log("%s", message);
+        delete surface;
+    }
+    surface = 0;
+}
+
+DSurface *New_Surface(Rect const &rect, bool system, char const *name)
+{
+    DSurface *surface = new DSurface(rect.Width, rect.Height, system);
+    surface->Fill(0);
+    RA2Log("%s = %dx%d (%s)", name, rect.Width, rect.Height,
+           surface->Is_Video_Memory() ? "VIDEO MEMORY" : "SYSTEM MEMORY");
+    return surface;
+}
+
+} // namespace
+
+// game.exe 0x00519500: (re)create the off-screen surfaces. The hidden
+// surface is the whole screen, composite and tile the tactical view
+// (screen minus the sidebar), the sidebar its strip, the alternate
+// another whole-screen surface in system memory.
+bool Allocate_Surfaces(Rect const &hidden, Rect const &composite, Rect const &tile, Rect const &sidebar,
+                       bool keephidden)
+{
+    RA2Log("Allocating new surfaces");
+    Delete_Surface(AlternateSurface, "Deleting AlternateSurface");
+    Delete_Surface(HiddenSurface, "Deleting HiddenSurface");
+    Delete_Surface(CompositeSurface, "Deleting CompositeSurface");
+    Delete_Surface(TileSurface, "Deleting TileSurface");
+    Delete_Surface(SidebarSurface, "Deleting SidebarSurface");
+
+    bool compositesystem = !VideoBackBuffer;
+    bool sidebarsystem = !CompositeInVideoRam;
+    if (keephidden && hidden.Is_Valid())
+        HiddenSurface = New_Surface(hidden, false, "HiddenSurface");
+    if (composite.Is_Valid())
+        CompositeSurface = New_Surface(composite, compositesystem, "CompositeSurface");
+    if (tile.Is_Valid())
+        TileSurface = New_Surface(tile, compositesystem, "TileSurface");
+    if (CompositeSurface != 0 && TileSurface != 0
+        && TileSurface->Is_Video_Memory() != CompositeSurface->Is_Video_Memory()) {
+        // Both must be in the same memory for the tile blits: move them
+        // to system memory (the exe does not fill them again).
+        delete CompositeSurface;
+        delete TileSurface;
+        RA2Log("Moving TileSurface and CompositeSurface to system memory");
+        CompositeSurface = new DSurface(composite.Width, composite.Height, true);
+        TileSurface = new DSurface(tile.Width, tile.Height, true);
+    }
+    if (sidebar.Is_Valid())
+        SidebarSurface = New_Surface(sidebar, sidebarsystem, "SidebarSurface");
+    if (!keephidden) {
+        if (hidden.Width < 1)
+            return true;
+        if (hidden.Height > 0)
+            HiddenSurface = New_Surface(hidden, false, "HiddenSurface");
+    }
+    if (hidden.Is_Valid())
+        AlternateSurface = New_Surface(hidden, true, "AlternateSurface");
+    return true;
+}
+
+// game.exe 0x00495230 (inferred name, Westwood's Load_Alloc_Data): the
+// whole of an open file in a new block, or NULL.
+void *Load_Alloc_Data(FileClass &file)
+{
+    void *data = 0;
+    if (file.Is_Available()) {
+        long size = file.Size();
+        data = operator new(size);
+        if (data != 0) {
+            file.Read(data, size);
+        }
+    }
+    return data;
+}
+
+// game.exe 0x00495270 (FileSystem::LoadWholeFileEx in YRpp): a file's data,
+// straight from a cached archive when it is in one, else read into a new
+// block (`*allocated` then says the caller frees it).
+void *Load_Whole_File_Ex(char const *name, bool *allocated)
+{
+    *allocated = false;
+    void *data = const_cast<void *>(MixFileClass::Retrieve(name));
+    if (data != 0) {
+        return data;
+    }
+    CCFileClass file(name);
+    data = 0;
+    if (file.Is_Available()) {
+        long size = file.Size();
+        data = operator new(size);
+        if (data != 0) {
+            file.Read(data, size);
+        }
+    }
+    *allocated = data != 0;
+    return data;
+}
+
+// game.exe 0x005159B0 (inferred name, __fastcall surface, DL blit): the
+// main-menu frame and screen into `surface` (Hidden when NULL), drawn
+// through a full-size 16-bit buffer surface, then shown when `blit`.
+void Draw_Shell_Background(Surface *surface, bool blit)
+{
+    if (surface == 0) {
+        surface = HiddenSurface;
+    }
+    surface->Fill(0);
+    int width = surface->Get_Width();
+    int height = surface->Get_Height();
+    Rect window = Make_Rect(0, 0, width, height);
+    BSurface *buffer = new BSurface(width, height, 2);
+    Draw_Shell(buffer, window, false);
+    surface->Copy_From(*buffer, false, true);
+    delete buffer;
+    if (blit) {
+        GScreenClass::DoBlit(false, surface, 0);
+    }
+}
+
+// Time (AudioGetTime, ms) until which the title screen stays up.
+long long TitleScreenEndTime = 0;  // 0x00A41668 (inferred name)
+
+// game.exe 0x004092D0 (inferred name): the audio clock in milliseconds,
+// through the function pointer 0x00831558. The audio layer is not ported;
+// the port reads the WinMM clock instead.
+long long Audio_Get_Time(void)
+{
+    return (long long)timeGetTime();
+}
+
+// game.exe 0x00516560 (inferred name): the "loading" title screen. GLSS.SHP
+// (640x480) or GLSL.SHP centred in the window with GLS.PAL, the copyright
+// and Westwood lines bottom right, "Loading" top left, then shown.
+void Load_Title_Screen(void)
+{
+    unsigned char *palette = 0;
+    SHPStruct *shape = 0;
+    ConvertClass *convert = 0;
+
+    CCFileClass palfile("GLS.PAL");
+    if (palfile.Open()) {
+        palette = (unsigned char *)Load_Alloc_Data(palfile);
+        palfile.Close();
+        if (palette != 0) {
+            for (int i = 0; i < 256 * 3; i++) {
+                palette[i] = (unsigned char)(palette[i] << 2);
+            }
+        }
+    }
+    if (palette != 0) {
+        // 0x00837E10 is the game palette the 8-bit path matches against;
+        // the port only runs in 16 bits, so the title palette stands in.
+        convert = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+        if (convert != 0) {
+            CCFileClass shapefile(VideoWidth == 640 ? "GLSS.SHP" : "GLSL.SHP");
+            if (shapefile.Open()) {
+                shape = (SHPStruct *)Load_Alloc_Data(shapefile);
+                shapefile.Close();
+            }
+        }
+    }
+
+    RECT client;
+    GetClientRect(MainWindow, &client);
+    Rect window = Make_Rect(0, 0, client.right - client.left, client.bottom - client.top);
+
+    if (shape != 0) {
+        Point2D pt;
+        pt.X = (window.Width - SHP_Get_Width(shape)) / 2;
+        pt.Y = (window.Height - SHP_Get_Height(shape)) / 2;
+        CC_Draw_Shape(HiddenSurface, convert, shape, 0, pt, window, SHAPE_NORMAL, 0, 0, 0, 1000,
+                      0, 0, 0, 0);
+    }
+
+    BitFont *font = Font_Ptr(TPF_TEXT);
+    Point2D pt;
+    wchar_t const *text = StringTable::LoadString("TXT_COPYRIGHT");
+    pt.X = 0;
+    pt.Y = window.Height - 60;
+    if (font != 0) {
+        pt.X = window.Width - font->Get_Text_Width(text, 0) - 50;
+    }
+    Fancy_Text_Print_Wide(text, HiddenSurface, window, pt, 0xFFFF, 0, TPF_TEXT);
+
+    text = StringTable::LoadString("GUI:WWBrand");
+    if (font != 0) {
+        pt.X = window.Width - font->Get_Text_Width(text, 0) - 50;
+        pt.Y = pt.Y + font->Get_Line_Height() + 3;
+    }
+    Fancy_Text_Print_Wide(text, HiddenSurface, window, pt, 0xFFFF, 0, TPF_TEXT);
+
+    text = StringTable::LoadString("GUI:LoadingEx");
+    pt.X = 10;
+    pt.Y = 10;
+    Fancy_Text_Print_Wide(text, HiddenSurface, window, pt, 0xFFFF, 0, TPF_TEXT);
+
+    GScreenClass::DoBlit(true, HiddenSurface, 0);
+    TitleScreenEndTime = Audio_Get_Time() + 5000;
+    RA2Log("Load_Title_Screen: %s", shape != 0 ? "shown" : "no title shape");
+
+    operator delete(palette);
+    operator delete(shape);
+    delete convert;
+}
+
 // game.exe 0x005116A0. Returns 0 when the game is ready, -1 on failure.
 int Init_Game(void)
 {
@@ -254,7 +488,11 @@ int Init_Game(void)
         RA2Log(" ...Failed to bootstrap!");
         return -1;
     }
-    RA2Log("unported: palettes, fonts, voxel palette, color schemes");
+    BitText::Instance = new BitText;
+    RA2Log("unported: palettes (0x005EAC10)");
+    Init_Shell_Art();
+    RA2Log("unported: color schemes (0x00406AD0)");
+    Load_Title_Screen();
     Init_Expansion_Mixfiles();
     RA2Log(" ...OK");
     RA2Log("unported: Init_Mouse, Init_CDROM");

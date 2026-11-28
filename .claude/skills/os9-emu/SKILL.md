@@ -49,7 +49,7 @@ entry at boot (SimpleText error dialogs, Finder windows).
 Paths (`EMU_WORK_DIR`, `EMU_INSTALL_CD`, `DINGUS_ROOT`, `RETRO68_TOOLCHAIN`)
 come from the git-ignored `local.env` (see `local.env.example`).
 
-Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`
+Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`, `EMU_RA2_INI=<file>` (used as ra2.ini, e.g. 800x600 to compare with ra2ref)
 (e.g. with `skip_intros=1`), `EMU_TIMEOUT`, `EMU_BASE_IMAGE`,
 `EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
 its monitor, DingusPPC by capturing its own XWayland window; read them to see

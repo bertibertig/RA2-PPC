@@ -48,3 +48,4 @@ RA2TRACE.txt
 /.playtest/
 /.regress/
 /.ra2ref-start.log
+/.macdbg/

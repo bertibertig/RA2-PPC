@@ -115,6 +115,8 @@ typedef const CLSID *REFCLSID;
 #define HIWORD(l) ((WORD)(((DWORD)(l) >> 16) & 0xffff))
 #define MAKELONG(a, b) ((LONG)(((WORD)(a)) | ((DWORD)((WORD)(b))) << 16))
 #define MAKEINTRESOURCE(i) ((LPSTR)(DWORD)(WORD)(i))
+#define MAKEINTRESOURCEA(i) MAKEINTRESOURCE(i)
+#define IDC_ARROW MAKEINTRESOURCE(32512)
 #define RGB(r, g, b) ((COLORREF)(((BYTE)(r) | ((WORD)((BYTE)(g)) << 8)) | (((DWORD)(BYTE)(b)) << 16)))
 
 #define SUCCEEDED(hr) ((HRESULT)(hr) >= 0)
@@ -301,6 +303,8 @@ typedef struct {
 #define WM_PAINT 0x000F
 #define WM_CLOSE 0x0010
 #define WM_QUIT 0x0012
+#define WM_ERASEBKGND 0x0014
+#define WM_SHOWWINDOW 0x0018
 #define WM_ACTIVATEAPP 0x001C
 #define WM_NCMOUSEMOVE 0x00A0
 #define WM_KEYFIRST 0x0100
@@ -311,6 +315,9 @@ typedef struct {
 #define WM_SYSKEYUP 0x0105
 #define WM_KEYLAST 0x0108
 #define WM_COMMAND 0x0111
+#define WM_SYSCOMMAND 0x0112
+#define SC_CLOSE 0xF060
+#define SC_SCREENSAVE 0xF140
 #define WM_TIMER 0x0113
 #define WM_MOUSEMOVE 0x0200
 #define WM_LBUTTONDOWN 0x0201
@@ -698,6 +705,8 @@ int ShowCursor(BOOL show);
 HWND FindWindowA(LPCSTR className, LPCSTR windowName);
 HWND SetFocus(HWND window);
 HWND GetFocus(void);
+HWND GetActiveWindow(void);
+BOOL ValidateRect(HWND window, const RECT *rect);
 BOOL SetForegroundWindow(HWND window);
 UINT MapVirtualKeyA(UINT code, UINT mapType);
 SHORT GetAsyncKeyState(int virtualKey);

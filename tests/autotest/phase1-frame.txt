@@ -1,6 +1,0 @@
-# Phase 1 (milestone m1): the start-up mounts the archives and loads the
-# rules, then shows the test frame. Holds it for a minute so the emulator's
-# monitor screenshots catch it, and saves the game's own picture.
-wait 3
-shot phase1-frame.bmp
-wait 60

@@ -9,7 +9,7 @@ instead of the menu, with what was loaded. Steps that are not ported yet
 are logged as "unported: ..." (docs/todo.md, Phase 1).
 
 Build: `retro68/build-german-debug` (Retro68 GCC 16.1, debug), German data
-from the repacked install; script `tests/autotest/phase1-frame.txt`.
+from the repacked install; script `tests/autotest/phase1-frame.txt` (replaced by `phase2-title.txt` in m2.1).
 
 ## Mac: RA2 QEMU instance (`tools/os9-emu.sh`)
 

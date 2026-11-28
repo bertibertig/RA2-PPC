@@ -1,0 +1,304 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// The front-end shell art of game.exe 1.006: the dialog and main-menu
+// shapes and palettes, the layout of the main-menu frame (the top-right
+// box, the button column, the bottom bar) and the code that draws it.
+// File name inferred (the exe places these functions among the dialog
+// code at 0x006F1B60..0x006F3E70, without an assert string); function
+// names are inferred too (re/symbols/functions.csv).
+
+#include "Externs.h"
+#include "Shell.h"
+
+#include "Convert.h"
+#include "Dsurface.h"
+#include "Mixfile.h"
+#include "Shape.h"
+#include "Video.h"
+#include "ra2_platform.h"
+
+// Loaded by Init_Shell_Art (0x006F1B60); the flags say whether the data
+// was allocated (else it lives in a cached archive).
+static SHPStruct *DialogBackgroundN;  // 0x00AC1218 PUDLGBGN.SHP
+static SHPStruct *DialogBackgroundA;  // 0x00AC121C PUDLGBGA.SHP
+static SHPStruct *DialogBackgroundS;  // 0x00AC1220 PUDLGBGS.SHP
+static SHPStruct *MainButton;         // 0x00AC10C0 MNBTTN.SHP
+static bool DialogShapeAllocated[4];  // 0x00AC1224..0x00AC1227
+static unsigned char *DialogPalette;  // 0x00AC1130 DIALOG.PAL
+static ConvertClass *DialogConvert;   // 0x00AC1134
+static unsigned char *MainButtonPalette;  // 0x00AC1138 MAINBTTN.PAL
+static ConvertClass *MainButtonConvert;   // 0x00AC113C
+
+// The main-menu frame (Load_Shell_Shapes 0x006F3D50).
+static SHPStruct *SideButtonAnim;      // 0x00AC10B8 SDBTNANM.SHP
+static SHPStruct *SideMapButton;       // 0x00AC0FEC SDMPBTN.SHP
+static SHPStruct *SideWarning;         // 0x00AC10B4 SDWRNTMP.SHP
+static SHPStruct *MainScreenSmall;     // 0x00AC1128 MNSCRNS.SHP (640x480)
+static SHPStruct *MainScreenLarge;     // 0x00AC1010 MNSCRNL.SHP
+static SHPStruct *SideTop;             // 0x00AC10E8 SDTP.SHP
+static SHPStruct *SideButtonBack;      // 0x00AC107C SDBTNBKGD.SHP
+static SHPStruct *SideBottom;          // 0x00AC1044 SDBTM.SHP
+static SHPStruct *LowerScreenSmall;    // 0x00AC10D8 LWSCRNS.SHP
+static SHPStruct *LowerScreenLarge;    // 0x00AC1060 LWSCRNL.SHP
+static bool ShellShapeAllocated[10];   // 0x00AC122C..0x00AC1235
+
+static unsigned char *ShellPalette;       // 0x00AC1184 SHELL.PAL
+static ConvertClass *ShellConvert;        // 0x00AC1188
+static unsigned char *Shell2Palette;      // 0x00AC118C SHELL2.PAL
+static ConvertClass *Shell2Convert;       // 0x00AC1190
+static unsigned char *ButtonAnimPalette;  // 0x00AC1194 SDBTNANM.PAL
+static ConvertClass *ButtonAnimConvert;   // 0x00AC1198
+
+static bool ShellLoaded = false;  // 0x00AC119C
+
+// The layout (Calc_Shell_Layout 0x006F3E70), each a `new Rect` in the exe.
+static Rect *ButtonAnimRect;    // 0x00AC11B4
+static Rect *MapButtonRect;     // 0x00AC11B8
+static Rect *WarningRect;       // 0x00AC11BC
+static Rect *MainScreenRect;    // 0x00AC11C0
+static Rect *SideTopRect;       // 0x00AC11C4
+static Rect *ButtonBackRect;    // 0x00AC11C8
+static Rect *SideBottomRect;    // 0x00AC11CC
+static Rect *LowerScreenRect;   // 0x00AC11D0
+static int ShellButtonCount;    // 0x00AC102C
+
+int Shell_Button_Count(void)
+{
+    return ShellButtonCount;
+}
+
+// game.exe 0x006F1FA0 (inferred name): a palette file (6-bit) into a new
+// 768-byte palette (<<2) and a ConvertClass for it on the Alternate
+// surface.
+void Create_Convert_From_File(char const *name, unsigned char **palette, ConvertClass **convert)
+{
+    bool allocated = false;
+    unsigned char const *data = (unsigned char const *)Load_Whole_File_Ex(name, &allocated);
+
+    unsigned char *pal = (unsigned char *)operator new(768);
+    for (int i = 0; i < 768; i++) {
+        pal[i] = 0;
+    }
+    *palette = pal;
+    // The exe reads the file without checking it was found.
+    if (data != 0) {
+        for (int i = 0; i < 768; i++) {
+            pal[i] = (unsigned char)(data[i] << 2);
+        }
+    } else {
+        RA2Log("Create_Convert_From_File: %s not found", name);
+    }
+    if (allocated) {
+        operator delete((void *)data);
+    }
+    *convert = new ConvertClass(pal, pal, AlternateSurface, 1, false);
+}
+
+// game.exe 0x006F3D50 (inferred name)
+static void Load_Shell_Shapes(void)
+{
+    SideButtonAnim = (SHPStruct *)Load_Whole_File_Ex("SDBTNANM.SHP", &ShellShapeAllocated[0]);
+    SideMapButton = (SHPStruct *)Load_Whole_File_Ex("SDMPBTN.SHP", &ShellShapeAllocated[1]);
+    SideWarning = (SHPStruct *)Load_Whole_File_Ex("SDWRNTMP.SHP", &ShellShapeAllocated[2]);
+    MainScreenSmall = (SHPStruct *)Load_Whole_File_Ex("MNSCRNS.SHP", &ShellShapeAllocated[3]);
+    MainScreenLarge = (SHPStruct *)Load_Whole_File_Ex("MNSCRNL.SHP", &ShellShapeAllocated[4]);
+    SideTop = (SHPStruct *)Load_Whole_File_Ex("SDTP.SHP", &ShellShapeAllocated[5]);
+    SideButtonBack = (SHPStruct *)Load_Whole_File_Ex("SDBTNBKGD.SHP", &ShellShapeAllocated[6]);
+    SideBottom = (SHPStruct *)Load_Whole_File_Ex("SDBTM.SHP", &ShellShapeAllocated[7]);
+    LowerScreenSmall = (SHPStruct *)Load_Whole_File_Ex("LWSCRNS.SHP", &ShellShapeAllocated[8]);
+    LowerScreenLarge = (SHPStruct *)Load_Whole_File_Ex("LWSCRNL.SHP", &ShellShapeAllocated[9]);
+}
+
+// game.exe 0x006F3E30 (inferred name)
+static void Load_Shell_Palettes(void)
+{
+    Create_Convert_From_File("SHELL.PAL", &ShellPalette, &ShellConvert);
+    Create_Convert_From_File("SHELL2.PAL", &Shell2Palette, &Shell2Convert);
+    Create_Convert_From_File("SDBTNANM.PAL", &ButtonAnimPalette, &ButtonAnimConvert);
+}
+
+static Rect *New_Rect(int x, int y, int w, int h)
+{
+    Rect *rect = new Rect;
+    *rect = Make_Rect(x, y, w, h);
+    return rect;
+}
+
+// game.exe 0x006F3E70 (inferred name, __fastcall width, height): the
+// main-menu frame for a screen size. From 1024x768 on the frame keeps its
+// 800x600 layout, centred.
+static void Calc_Shell_Layout(int width, int height)
+{
+    int offx = 0;
+    int right = width;
+    if (width >= 1024) {
+        offx = (width - 800) / 2;
+        right = width - offx;
+    }
+    int offy = 0;
+    int inner = height;   // the frame's height
+    int bottom = height;  // its bottom edge
+    if (height >= 768) {
+        offy = (height - 600) / 2;
+        bottom = height - offy;
+        inner = height - offy * 2;
+    }
+
+    int w = SHP_Get_Width(width != 640 ? MainScreenLarge : MainScreenSmall);
+    int h = SHP_Get_Height(height != 480 ? MainScreenLarge : MainScreenSmall);
+    MainScreenRect = New_Rect(offx, offy, w, h);
+
+    int topw = SHP_Get_Width(SideTop);
+    int topx = right - topw;
+    SideTopRect = New_Rect(topx, offy, topw, SHP_Get_Height(SideTop));
+    WarningRect = New_Rect(topx, offy, topw, SHP_Get_Height(SideWarning));
+    ButtonBackRect = New_Rect(topx, SideTopRect->Height + offy, topw, SHP_Get_Height(SideButtonBack));
+
+    int animw = SHP_Get_Width(SideButtonAnim);
+    ButtonAnimRect = New_Rect(ButtonBackRect->X + ButtonBackRect->Width - animw, ButtonBackRect->Y,
+                              animw, SHP_Get_Height(SideButtonAnim));
+
+    int mapw = SHP_Get_Width(SideMapButton);
+    int maph = SHP_Get_Height(SideMapButton);
+    MapButtonRect = New_Rect(right - mapw, ButtonBackRect->Height + ButtonBackRect->Y - maph, mapw, maph);
+
+    ShellButtonCount = (inner - SideTopRect->Height) / ButtonBackRect->Height;
+    int buttons = ButtonBackRect->Height * ShellButtonCount;
+    int bottomw = SHP_Get_Width(SideBottom);
+    SideBottomRect = New_Rect(right - bottomw, ButtonBackRect->Y + buttons, bottomw,
+                              inner - (SideTopRect->Height + buttons));
+
+    int loww = SHP_Get_Width(width != 640 ? LowerScreenLarge : LowerScreenSmall);
+    int lowh = SHP_Get_Height(height != 480 ? LowerScreenLarge : LowerScreenSmall);
+    LowerScreenRect = New_Rect(offx, bottom - lowh, loww, lowh);
+}
+
+// game.exe 0x0051A2B0 (inferred name): (re)mount NEUTRAL.MIX, which holds
+// the main-menu shapes.
+static MixFileClass *NeutralMix = 0;  // 0x008374F0
+
+static bool Mount_Neutral_Mix(void)
+{
+    if (NeutralMix != 0) {
+        RA2Log("Releasing %s", NeutralMix->Filename);
+        delete NeutralMix;
+        NeutralMix = 0;
+    }
+    NeutralMix = new MixFileClass("NEUTRAL.MIX", &FastKey);
+    if (NeutralMix == 0) {
+        return false;
+    }
+    RA2Log("LOADED NEUTRAL.MIX");
+    return true;
+}
+
+static void Load_Main_Menu_Art(void)
+{
+    Mount_Neutral_Mix();
+    Load_Shell_Shapes();
+    Load_Shell_Palettes();
+    Calc_Shell_Layout(VideoWidth, VideoHeight);
+    ShellLoaded = true;
+}
+
+// game.exe 0x006F1B60 (inferred name): called by Init_Game before the
+// title screen; the dialog backgrounds and their palettes, then the
+// main-menu frame once.
+void Init_Shell_Art(void)
+{
+    DialogBackgroundN = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGN.SHP", &DialogShapeAllocated[0]);
+    DialogBackgroundA = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGA.SHP", &DialogShapeAllocated[1]);
+    DialogBackgroundS = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGS.SHP", &DialogShapeAllocated[2]);
+    MainButton = (SHPStruct *)Load_Whole_File_Ex("MNBTTN.SHP", &DialogShapeAllocated[3]);
+    Create_Convert_From_File("DIALOG.PAL", &DialogPalette, &DialogConvert);
+    Create_Convert_From_File("MAINBTTN.PAL", &MainButtonPalette, &MainButtonConvert);
+    if (!ShellLoaded) {
+        Load_Main_Menu_Art();
+    }
+}
+
+// The area the frame pieces are clipped to: `window`, with a width/height
+// beyond 800x600 cut to the centred 800x600 part's far edge.
+static Rect Shell_Window(Rect const &window)
+{
+    Rect clip = window;
+    if (clip.Width > 800) {
+        clip.Width = (clip.Width - 800) / 2 + 800;
+    }
+    if (clip.Height > 600) {
+        clip.Height = (clip.Height - 600) / 2 + 600;
+    }
+    return clip;
+}
+
+static void Draw_Piece(Surface *surface, ConvertClass *convert, SHPStruct const *shape, int frame,
+                       int x, int y, Rect const &clip)
+{
+    Point2D pt;
+    pt.X = x;
+    pt.Y = y;
+    CC_Draw_Shape(surface, convert, shape, frame, pt, clip, SHAPE_0x400, 0, 0, 0, 1000, 0, 0, 0, 0);
+}
+
+// game.exe 0x006F34D0 (inferred name): from 1024 pixels wide on, black
+// bars around the centred 800x600 frame. Not ported yet (the port runs at
+// 640x480 and 800x600).
+static void Fill_Shell_Borders(Surface *surface, Rect const &window)
+{
+    if (VideoWidth >= 1024) {
+        static bool logged = false;
+        if (!logged) {
+            RA2Log("unported: shell borders above 800x600 (0x006F34D0)");
+            logged = true;
+        }
+    }
+}
+
+// game.exe 0x006F3650 (inferred name, __fastcall surface, window; stack
+// no_buttons): the top-right box, the button backgrounds, the idle frame
+// of the button animation (unless `no_buttons`), the bottom of the column
+// and the lower status bar.
+static void Draw_Shell_Frame(Surface *surface, Rect const &window, bool no_buttons)
+{
+    if (!ShellLoaded) {
+        Load_Main_Menu_Art();
+    }
+    Fill_Shell_Borders(surface, window);
+    Rect clip = Shell_Window(window);
+
+    Draw_Piece(surface, ShellConvert, SideTop, 0, SideTopRect->X, SideTopRect->Y, clip);
+
+    int y = ButtonBackRect->Y;
+    for (int i = 0; i < ShellButtonCount; i++) {
+        Draw_Piece(surface, Shell2Convert, SideButtonBack, 0, ButtonBackRect->X, y, clip);
+        y += ButtonBackRect->Height;
+    }
+    if (!no_buttons) {
+        y = ButtonAnimRect->Y;
+        for (int i = 0; i < ShellButtonCount; i++) {
+            Draw_Piece(surface, ButtonAnimConvert, SideButtonAnim, 10, ButtonAnimRect->X, y, clip);
+            y += ButtonAnimRect->Height;
+        }
+    }
+    Draw_Piece(surface, ShellConvert, SideBottom, 0, SideBottomRect->X, SideBottomRect->Y, clip);
+    Draw_Piece(surface, ShellConvert, VideoWidth == 640 ? LowerScreenSmall : LowerScreenLarge, 0,
+               LowerScreenRect->X, LowerScreenRect->Y, clip);
+}
+
+// game.exe 0x006F3930 (inferred name, __fastcall surface, window; stack
+// convert, small, large): the main screen (the radar picture).
+static void Draw_Shell_Screen(Surface *surface, Rect const &window, ConvertClass *convert,
+                              SHPStruct const *small, SHPStruct const *large)
+{
+    Rect clip = Shell_Window(window);
+    Draw_Piece(surface, convert, VideoWidth == 640 ? small : large, 0, MainScreenRect->X,
+               MainScreenRect->Y, clip);
+}
+
+// game.exe 0x006F3A20 (inferred name, __fastcall surface, window; stack
+// no_buttons)
+void Draw_Shell(Surface *surface, Rect const &window, bool no_buttons)
+{
+    Draw_Shell_Frame(surface, window, no_buttons);
+    Draw_Shell_Screen(surface, window, ShellConvert, MainScreenSmall, MainScreenLarge);
+}

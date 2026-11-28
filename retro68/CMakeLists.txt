@@ -39,12 +39,15 @@ set(RA2_WWLIB_SOURCES)
 include(WWLib/WWLib.cmake OPTIONAL)
 # The reconstructed game (C++), one file per original source file.
 set(RA2_GAME_SOURCES
-    # Phase1Screen.cpp is port-only (the test frame instead of the menu).
     RA2/Ccini.cpp
     RA2/Conquer.cpp
+    RA2/Dialog.cpp
+    RA2/Gscreen.cpp
     RA2/Init.cpp
-    RA2/Phase1Screen.cpp
+    RA2/Shell.cpp
     RA2/Startup.cpp
+    RA2/Stringtable.cpp
+    RA2/Winstub.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never

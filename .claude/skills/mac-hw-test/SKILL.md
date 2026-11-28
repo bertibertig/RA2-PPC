@@ -56,7 +56,7 @@ asking the user to operate the Mac. `tools/machw.py` is macdbg's
 command:
 
 ```sh
-python3 tools/machw.py autotest tests/autotest/phase1-frame.txt \
+python3 tools/machw.py autotest tests/autotest/phase2-title.txt \
   --build retro68/build-german-debug [--set KEY=VALUE] [--capture 75]
 ```
 
@@ -168,3 +168,7 @@ working only when the log and the captured frames both confirm it.
 - 2026-11-28: switched to macdbg (MacDbgAgent replaces RumpusFTP and
   LaunchAPPLServer; project `ra2`, target `powerbook-g3-ra2`). The RA2
   folder on the Mac and `mac_dir` are still to be set up (first step above).
+- 2026-11-28 (m2.1): RA2 folder `/Powerbook G3 OS922/Coding/RA2-PPC` set
+  as `mac_dir`, bundle uploaded (1.1 GB, 12 files); `phase2-title.txt`
+  passes at 640x480 and at 800x600 (the reference's ra2.ini put into the
+  folder for the run, then the bundle's copy restored).

@@ -1,0 +1,84 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// GScreenClass of game.exe 1.006 (Gscreen.h). Assert file Gscreen.cpp by
+// code order (functions.csv).
+
+#include "Gscreen.h"
+
+#include "Externs.h"
+
+#include <windows.h>
+
+#include "Dsurface.h"
+#include "ra2_platform.h"
+
+// Screen shake offsets (0x008324E4, 0x008324E8), set by explosions.
+int ScreenShakeX = 0;
+int ScreenShakeY = 0;
+
+// game.exe 0x004E0C90
+void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)
+{
+    Rect whole;
+    if (rect == 0) {
+        whole = surface->Get_Rect();
+        rect = &whole;
+    }
+    RECT client;
+    if (!GetClientRect(MainWindow, &client))
+        return;
+    POINT origin;
+    origin.x = client.left;
+    origin.y = client.top;
+    if (!ClientToScreen(MainWindow, &origin))
+        return;
+
+    Rect dest = Make_Rect(origin.x, origin.y, surface->Get_Width(), surface->Get_Height());
+    if (ScreenShakeX != 0) {
+        if (ScreenShakeX > 0) {
+            dest.X += ScreenShakeX;
+            dest.Width -= ScreenShakeX;
+        } else {
+            dest.Width += ScreenShakeX;
+        }
+    }
+    if (ScreenShakeY != 0) {
+        if (ScreenShakeY > 0) {
+            dest.Y += ScreenShakeY;
+            dest.Height -= ScreenShakeY;
+        } else {
+            dest.Height += ScreenShakeY;
+        }
+    }
+
+    // A surface narrower than the screen sits right of the sidebar (in
+    // game the tactical view; the exe skips this for two flags at
+    // 0x00A40B30 and 0x00A40D13, both off in the front end).
+    if (SidebarSurface != 0) {
+        int gap = ScreenRect.Width - dest.Width;
+        if (gap > SidebarSurface->Get_Width())
+            gap = SidebarSurface->Get_Width();
+        dest.X += gap < 1 ? 0 : gap;
+    }
+
+    // Unported: scaling (0x0083996C, the stretched video modes) and the
+    // tool tip strip; the source is clipped to the destination size.
+    Rect source = *rect;
+    if (dest.Width <= source.Width)
+        source.Width = dest.Width;
+    if (dest.Height <= source.Height)
+        source.Height = dest.Height;
+    if (ScreenShakeY < 0)
+        source.Y -= ScreenShakeY;
+    if (ScreenShakeX < 0)
+        source.X -= ScreenShakeX;
+    if (ScreenShakeX != 0 || ScreenShakeY != 0)
+        RA2Log("unported: DoBlit border fill while the screen shakes");
+
+    static bool logged = false;
+    if (mouse && !logged) {
+        RA2Log("unported: WWMouse draw in DoBlit (0x00839C68)");
+        logged = true;
+    }
+    PrimarySurface->Copy_From(dest, *surface, source, false, true);
+}

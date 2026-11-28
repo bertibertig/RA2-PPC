@@ -272,7 +272,7 @@ game.exe,0x00409230,,Layer.cpp,unknown,near
 game.exe,0x00409240,,Layer.cpp,unknown,near
 game.exe,0x00409272,,Layer.cpp,unknown,near
 game.exe,0x00409280,,Layer.cpp,unknown,near
-game.exe,0x004092d0,Game::AudioGetTime,Layer.cpp,named,near
+game.exe,0x004092d0,Audio_Get_Time,Init.cpp,partial,inferred name; WinMM clock stands in for the audio clock 0x00831558
 game.exe,0x004092e0,,Layer.cpp,unknown,near
 game.exe,0x00409310,,Layer.cpp,unknown,near
 game.exe,0x00409390,,Layer.cpp,unknown,near
@@ -764,7 +764,7 @@ game.exe,0x00411310,XSurface::vf21,Abstract.cpp,named,near
 game.exe,0x00411320,XSurface::vf0,Abstract.cpp,named,near
 game.exe,0x00411340,Surface::vf21,Abstract.cpp,named,near
 game.exe,0x00411350,Surface::vf0,Abstract.cpp,named,near
-game.exe,0x00411370,BSurface::vf17,Abstract.cpp,named,near
+game.exe,0x00411370,BSurface::Lock,Xsurface.cpp,reconstructed,
 game.exe,0x004113b0,BSurface::vf1c,Abstract.cpp,named,near
 game.exe,0x004113c0,BSurface::vf1d,Abstract.cpp,named,near
 game.exe,0x004113d0,BSurface::vf0,Abstract.cpp,named,near
@@ -1091,7 +1091,7 @@ game.exe,0x0041fc70,PAVAlphaShapeClass::__DynamicVectorClass::vf2,AlphaShape.cpp
 game.exe,0x0041fd20,PAVAlphaShapeClass::__DynamicVectorClass::vf4,AlphaShape.cpp,named,near
 game.exe,0x0041fd50,PAVAlphaShapeClass::__VectorClass::vf0,AlphaShape.cpp,named,near
 game.exe,0x0041fda0,PAVAlphaShapeClass::__DynamicVectorClass::vf0,AlphaShape.cpp,named,near
-game.exe,0x0041fdf0,,AlphaShape.cpp,unknown,near
+game.exe,0x0041fdf0,Intersect,Xsurface.cpp,reconstructed,Rect intersection (Westwood)
 game.exe,0x0041ff20,,AlphaShape.cpp,unknown,near
 game.exe,0x0041ff40,,AlphaShape.cpp,unknown,near
 game.exe,0x0041ff70,,AlphaShape.cpp,unknown,near
@@ -1460,38 +1460,39 @@ game.exe,0x00430da0,,Bfiofile.cpp,unknown,near
 game.exe,0x00430f18,,Bfiofile.cpp,unknown,near
 game.exe,0x00430f30,,Bfiofile.cpp,unknown,near
 game.exe,0x00431020,,Bfiofile.cpp,unknown,near
-game.exe,0x00431040,BitFont::BitFont,Bfiofile.cpp,named,near
-game.exe,0x00431100,,Bfiofile.cpp,unknown,near
-game.exe,0x00431150,InternalData::LoadInternalData,Bfiofile.cpp,named,near yrpp
-game.exe,0x004313c0,,Bfiofile.cpp,unknown,near
-game.exe,0x004313f0,,Bfiofile.cpp,unknown,near
-game.exe,0x00431430,,Bfiofile.cpp,unknown,near
-game.exe,0x00431450,,Bfiofile.cpp,unknown,near
-game.exe,0x00431460,,Bfiofile.cpp,unknown,near
-game.exe,0x004314b0,BitFont::GetTextDimension,Bfiofile.cpp,named,near
-game.exe,0x00431690,,Bfiofile.cpp,unknown,near
+game.exe,0x00431040,BitFont::BitFont,Bitfont.cpp,reconstructed,file name inferred (RTTI class); loads via InternalData::Load
+game.exe,0x00431100,BitFont::~BitFont,Bitfont.cpp,reconstructed,
+game.exe,0x00431150,BitFont::InternalData::Load,Bitfont.cpp,reconstructed,__fastcall name in ECX; fonT and FoNt formats (re/formats/fnt.md); YRpp LoadInternalData
+game.exe,0x004313c0,BitFont::InternalData::Free,Bitfont.cpp,reconstructed,inferred name
+game.exe,0x004313f0,BitFont::Load_Font,Bitfont.cpp,reconstructed,inferred name; leaks old data as in exe
+game.exe,0x00431430,BitFont::Set_Color,Bitfont.cpp,reconstructed,inferred name
+game.exe,0x00431450,BitFont::Set_Clip,Bitfont.cpp,reconstructed,inferred name
+game.exe,0x00431460,BitFont::Set_Bounds,Bitfont.cpp,reconstructed,inferred name
+game.exe,0x004314b0,BitFont::GetTextDimension,Bitfont.cpp,reconstructed,YRpp name; wrap logic in fnt.md
+game.exe,0x00431690,BitFont::Get_Text_Width,Bitfont.cpp,reconstructed,inferred name; thiscall (font in ECX)
 game.exe,0x004316b0,,Bfiofile.cpp,unknown,near
 game.exe,0x00431710,,Bfiofile.cpp,unknown,near
 game.exe,0x00431860,,Bfiofile.cpp,unknown,near
-game.exe,0x004318d0,,BuildingLight.cpp,unknown,near
-game.exe,0x004318e0,BitFont::Blit,BuildingLight.cpp,named,near
-game.exe,0x00431cc0,,BuildingLight.cpp,unknown,near
-game.exe,0x00431e80,BitFont::GetCharacterBitmap,BuildingLight.cpp,named,near
-game.exe,0x00431ec0,,BuildingLight.cpp,unknown,near
-game.exe,0x00432000,,BuildingLight.cpp,unknown,near
-game.exe,0x004320b0,BitFont::Lock,BuildingLight.cpp,named,near
-game.exe,0x00432150,BitFont::UnLock,BuildingLight.cpp,named,near
-game.exe,0x00432170,,BuildingLight.cpp,unknown,near
-game.exe,0x00432200,BitFont::vf0,BuildingLight.cpp,named,near
+game.exe,0x004318d0,BitFont::Set_Tab_Origin,Bitfont.cpp,reconstructed,inferred name; inline in Bitfont.h
+game.exe,0x004318e0,BitFont::Blit,Bitfont.cpp,reconstructed,YRpp name
+game.exe,0x00431cc0,BitFont::Print,Bitfont.cpp,partial,inferred name; fade colour 0x0063CF20 unported (logged)
+game.exe,0x00431e80,BitFont::GetCharacterBitmap,Bitfont.cpp,reconstructed,YRpp name
+game.exe,0x00431ec0,BitFont::Make_Default_Glyph,Bitfont.cpp,reconstructed,inferred name; inverted 'X'
+game.exe,0x00432000,LTRB_Intersect,Bitfont.cpp,reconstructed,inferred name; stdcall
+game.exe,0x004320b0,BitFont::Lock,Bitfont.cpp,reconstructed,YRpp name
+game.exe,0x00432150,BitFont::UnLock,Bitfont.cpp,reconstructed,YRpp name
+game.exe,0x00432170,BitFont::Get_Char_Width,Bitfont.cpp,reconstructed,inferred name
+game.exe,0x00432200,BitFont::vf0,Bitfont.cpp,reconstructed,scalar deleting dtor (compiler) of ~BitFont
 game.exe,0x00432270,,BuildingLight.cpp,unknown,near
-game.exe,0x00432290,,BuildingLight.cpp,unknown,near
-game.exe,0x00432350,,BuildingLight.cpp,unknown,near
+game.exe,0x00432290,BitText::BitText,Bitfont.cpp,reconstructed,"new BitFont(""GAME.FNT"") -> 0x0084E9E8"
+game.exe,0x004322d0,BitText::~BitText,Bitfont.cpp,reconstructed,
+game.exe,0x00432350,BitText::Print,Bitfont.cpp,reconstructed,YRpp name; this unused (static in port)
 game.exe,0x00432416,,BuildingLight.cpp,unknown,near
 game.exe,0x00432490,,BuildingLight.cpp,unknown,near
 game.exe,0x00432bf5,,BuildingLight.cpp,unknown,near
-game.exe,0x00432d20,BitText::vf0,BuildingLight.cpp,named,near
+game.exe,0x00432d20,BitText::vf0,Bitfont.cpp,reconstructed,scalar deleting dtor (compiler) of ~BitText
 game.exe,0x00432d70,,BuildingLight.cpp,unknown,near
-game.exe,0x00432d90,Drawing::RGB_To_Int,BuildingLight.cpp,named,near
+game.exe,0x00432d90,RGB_To_Pixel,Convert.cpp,reconstructed,YRpp Drawing::RGB_To_Int; source file unknown
 game.exe,0x00432dd0,,BuildingLight.cpp,unknown,near
 game.exe,0x00432e00,,BuildingLight.cpp,unknown,near
 game.exe,0x00432e20,,BuildingLight.cpp,unknown,near
@@ -1530,10 +1531,10 @@ game.exe,0x004348f0,,BuildingLight.cpp,unknown,near
 game.exe,0x00434920,,BuildingLight.cpp,unknown,near
 game.exe,0x00434960,,BuildingLight.cpp,unknown,near
 game.exe,0x00434a20,,BuildingLight.cpp,unknown,near
-game.exe,0x00434ae0,,BuildingLight.cpp,unknown,near
-game.exe,0x00434b40,,BuildingLight.cpp,unknown,near
+game.exe,0x00434ae0,Bit_Blit,Blitters.cpp,reconstructed,file inferred
+game.exe,0x00434b40,Bit_Blit,Blitters.cpp,partial,Z-buffer/A-buffer paths omitted (null on shell screens)
 game.exe,0x004350ac,,BuildingLight.cpp,unknown,near
-game.exe,0x004350c0,,BuildingLight.cpp,unknown,near
+game.exe,0x004350c0,RLE_Blit,Blitters.cpp,partial,name inferred; Z/Z-shape paths omitted
 game.exe,0x00435540,,Techno.CPP,unknown,near
 game.exe,0x00435560,,Techno.CPP,unknown,near
 game.exe,0x00435580,,Techno.CPP,unknown,near
@@ -1996,7 +1997,7 @@ game.exe,0x0045ed00,BuildingTypeClass::vfb,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045ed10,BuildingTypeClass::vfc,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045ed20,BuildingTypeClass::vf10,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045ed30,BuildingTypeClass::vf8,Bdata.cpp,named,rtti:ra1
-game.exe,0x0045ed50,SHPStruct::GetFrameBounds,Bdata.cpp,named,order
+game.exe,0x0045ed50,SHPStruct::GetFrameBounds,Shape.cpp,reconstructed,SHP_Get_Frame_Bounds (inline instance)
 game.exe,0x0045edc0,H::V__TPoint3D::__VectorClass::vf6,Bdata.cpp,named,order
 game.exe,0x0045edf0,H::V__TPoint3D::__VectorClass::vf1,Bdata.cpp,named,order
 game.exe,0x0045ee50,H::V__TPoint3D::__VectorClass::vf2,Bdata.cpp,named,calls
@@ -2776,30 +2777,30 @@ game.exe,0x00483570,ControlClass::vf0,Control.cpp,named,rtti:ra1
 game.exe,0x00483590,,Control.cpp,unknown,near
 game.exe,0x004835b0,,Control.cpp,unknown,near
 game.exe,0x004835f0,,Control.cpp,unknown,near
-game.exe,0x00483650,ConvertClass::ConvertClass,Control.cpp,named,near yrpp
-game.exe,0x00483b00,,Control.cpp,unknown,near
-game.exe,0x00485310,,Convert.cpp,unknown,near
-game.exe,0x004853a0,,Convert.cpp,unknown,near
-game.exe,0x00485aa0,ConvertClass::SelectPlainBlitter,Convert.cpp,named,near
-game.exe,0x00485d60,ConvertClass::SelectRLEBlitter,Convert.cpp,named,near
+game.exe,0x00483650,ConvertClass::ConvertClass,Convert.cpp,partial,16-bit shade tables + blitters; 8-bit closest-colour tables are an identity stand-in
+game.exe,0x00483b00,ConvertClass::Create_Blitters,Convert.cpp,partial,name inferred; G plain 0-2 RLE 0-1 / E plain 0-1 RLE 0; other slots NULL
+game.exe,0x00485310,ConvertClass::~ConvertClass,Convert.cpp,reconstructed,
+game.exe,0x004853a0,ConvertClass::Delete_Blitters,Convert.cpp,reconstructed,name inferred
+game.exe,0x00485aa0,ConvertClass::SelectPlainBlitter,Convert.cpp,reconstructed,Select_Plain_Blitter; logs missing slots
+game.exe,0x00485d60,ConvertClass::SelectRLEBlitter,Convert.cpp,reconstructed,Select_RLE_Blitter; logs missing slots
 game.exe,0x00486010,,Convert.cpp,unknown,near
-game.exe,0x00486120,ConvertClass::vf0,Convert.cpp,named,rtti:guess
-game.exe,0x004861c0,G::__BlitTransXlat::vf1,Convert.cpp,named,near
-game.exe,0x00486210,G::__BlitTransXlat::vf2,Convert.cpp,named,near
+game.exe,0x00486120,ConvertClass::vf0,Convert.cpp,reconstructed,deleting destructor
+game.exe,0x004861c0,G::BlitTransXlat::Blit_Copy,Blitter.h,reconstructed,oracle-verified
+game.exe,0x00486210,G::BlitTransXlat::Blit_Move,Blitter.h,reconstructed,
 game.exe,0x00486240,PAVConvertClass::__DynamicVectorClass::vf3,Convert.cpp,named,near
 game.exe,0x00486270,PAVConvertClass::__DynamicVectorClass::vf5,Convert.cpp,named,near
 game.exe,0x00486290,PAVConvertClass::__VectorClass::vf6,Convert.cpp,named,near
-game.exe,0x004862a0,E::__BlitPlainXlat::vf1,Convert.cpp,named,near
-game.exe,0x004862e0,E::__BlitPlainXlat::vf2,Convert.cpp,named,near
-game.exe,0x00486310,E::__BlitTransXlat::vf1,Convert.cpp,named,near
-game.exe,0x00486350,E::__BlitTransXlat::vf2,Convert.cpp,named,near
+game.exe,0x004862a0,E::BlitPlainXlat::Blit_Copy,Blitter.h,reconstructed,
+game.exe,0x004862e0,E::BlitPlainXlat::Blit_Move,Blitter.h,reconstructed,
+game.exe,0x00486310,E::BlitTransXlat::Blit_Copy,Blitter.h,reconstructed,
+game.exe,0x00486350,E::BlitTransXlat::Blit_Move,Blitter.h,reconstructed,
 game.exe,0x00486380,E::__BlitTransZRemapXlat::vf1,Convert.cpp,named,near
 game.exe,0x004863d0,E::__BlitTransZRemapXlat::vf2,Convert.cpp,named,near
 game.exe,0x00486400,E::__BlitTransRemapDest::vf1,Convert.cpp,named,near
 game.exe,0x00486440,E::__BlitTransRemapDest::vf2,Convert.cpp,named,near
 game.exe,0x00486470,E::__BlitTransRemapXlat::vf1,Convert.cpp,named,near
 game.exe,0x004864c0,E::__BlitTransRemapXlat::vf2,Convert.cpp,named,near
-game.exe,0x004864f0,E::__RLEBlitTransXlat::vf1,Convert.cpp,named,near
+game.exe,0x004864f0,E::RLEBlitTransXlat::Blit_Copy,Blitter.h,reconstructed,
 game.exe,0x00486570,E::__RLEBlitTransZRemapXlat::vf1,Convert.cpp,named,near
 game.exe,0x00486600,E::__RLEBlitTransRemapDest::vf1,Convert.cpp,named,near
 game.exe,0x00486680,E::__RLEBlitTransRemapXlat::vf1,Convert.cpp,named,near
@@ -2812,12 +2813,12 @@ game.exe,0x00486aa0,E::__RLEBlitTransXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00486b90,E::__RLEBlitTransZRemapXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00486ca0,E::__RLEBlitTransRemapDestZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00486d80,E::__RLEBlitTransRemapXlatZReadWrite::vf1,Convert.cpp,named,near
-game.exe,0x00486e90,G::__BlitPlainXlat::vf1,Convert.cpp,named,near
-game.exe,0x00486ed0,G::__BlitPlainXlat::vf2,Convert.cpp,named,near
+game.exe,0x00486e90,G::BlitPlainXlat::Blit_Copy,Blitter.h,reconstructed,oracle-verified
+game.exe,0x00486ed0,G::BlitPlainXlat::Blit_Move,Blitter.h,reconstructed,
 game.exe,0x00486f00,G::__BlitTransZRemapXlat::vf1,Convert.cpp,named,near
 game.exe,0x00486f50,G::__BlitTransZRemapXlat::vf2,Convert.cpp,named,near
-game.exe,0x00486f80,G::__BlitTransDarken::vf1,Convert.cpp,named,near
-game.exe,0x00486fc0,G::__BlitTransDarken::vf2,Convert.cpp,named,near
+game.exe,0x00486f80,G::BlitTransDarken::Blit_Copy,Blitter.h,reconstructed,oracle-verified
+game.exe,0x00486fc0,G::BlitTransDarken::Blit_Move,Blitter.h,reconstructed,
 game.exe,0x00486ff0,G::__BlitTransLucent75::vf1,Convert.cpp,named,near
 game.exe,0x00487050,G::__BlitTransLucent75::vf2,Convert.cpp,named,near
 game.exe,0x00487080,G::__BlitTransLucent50::vf1,Convert.cpp,named,near
@@ -2907,9 +2908,9 @@ game.exe,0x00489590,G::__BlitTransLucent50AlphaZReadWrite::vf1,Convert.cpp,named
 game.exe,0x004896a0,G::__BlitTransLucent50AlphaZReadWrite::vf2,Convert.cpp,named,near
 game.exe,0x004896d0,G::__BlitTransLucent25AlphaZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x004897e0,G::__BlitTransLucent25AlphaZReadWrite::vf2,Convert.cpp,named,near
-game.exe,0x00489810,G::__RLEBlitTransXlat::vf1,Convert.cpp,named,near
+game.exe,0x00489810,G::RLEBlitTransXlat::Blit_Copy,Blitter.h,reconstructed,oracle-verified
 game.exe,0x004898a0,G::__RLEBlitTransZRemapXlat::vf1,Convert.cpp,named,near
-game.exe,0x00489940,G::__RLEBlitTransDarken::vf1,Convert.cpp,named,near
+game.exe,0x00489940,G::RLEBlitTransDarken::Blit_Copy,Blitter.h,reconstructed,oracle-verified
 game.exe,0x004899c0,G::__RLEBlitTransLucent75::vf1,Convert.cpp,named,near
 game.exe,0x00489a60,G::__RLEBlitTransLucent50::vf1,Convert.cpp,named,near
 game.exe,0x00489b00,G::__RLEBlitTransLucent25::vf1,Convert.cpp,named,near
@@ -3306,8 +3307,8 @@ game.exe,0x004951d0,,CStream.cpp,unknown,calls
 game.exe,0x00495200,CStreamClass::vf0,CStream.cpp,named,rtti:guess
 game.exe,0x00495210,CStreamClass::vf1,CStream.cpp,named,rtti:guess
 game.exe,0x00495220,CStreamClass::vf2,CStream.cpp,named,rtti:guess
-game.exe,0x00495230,FileClass::ReadWholeFile,CStream.cpp,named,near yrpp
-game.exe,0x00495270,FileSystem::LoadWholeFileEx,CStream.cpp,named,near
+game.exe,0x00495230,Load_Alloc_Data,Init.cpp,reconstructed,inferred name (Westwood)
+game.exe,0x00495270,Load_Whole_File_Ex,Init.cpp,reconstructed,YRpp FileSystem::LoadWholeFileEx; MixFileClass::Retrieve first
 game.exe,0x00495310,,CStream.cpp,unknown,near
 game.exe,0x004953b0,,CStream.cpp,unknown,near
 game.exe,0x004954e0,UI::GetResource,CStream.cpp,named,near
@@ -3317,13 +3318,13 @@ game.exe,0x004955a0,,CStream.cpp,unknown,near
 game.exe,0x004955b0,,CStream.cpp,unknown,near
 game.exe,0x004955d0,,CStream.cpp,unknown,near
 game.exe,0x00495770,,CStream.cpp,unknown,near
-game.exe,0x004957e0,,CStream.cpp,unknown,near
-game.exe,0x00495970,,CStream.cpp,unknown,near
-game.exe,0x00495a60,,CStream.cpp,unknown,near
+game.exe,0x004957e0,Check_Overlapped_Blit_Capability,Video.cpp,partial,Westwood DDRAW.CPP; logged stand-in (both on)
+game.exe,0x00495970,Prep_Direct_Draw,Video.cpp,reconstructed,Westwood DDRAW.CPP
+game.exe,0x00495a60,Reset_Video_Mode,Video.cpp,reconstructed,Westwood DDRAW.CPP
 game.exe,0x00495ad0,,CStream.cpp,unknown,near
-game.exe,0x00495c90,,CStream.cpp,unknown,near
+game.exe,0x00495c90,Set_Video_Mode,Video.cpp,reconstructed,Westwood DDRAW.CPP
 game.exe,0x00495e90,DirectDrawWrap::Restore,Techno.CPP,named,near
-game.exe,0x00495fc0,,Techno.CPP,unknown,near
+game.exe,0x00495fc0,Get_Video_Hardware_Capabilities,Dsurface.cpp,reconstructed,inferred name
 game.exe,0x00496120,,Techno.CPP,unknown,near
 game.exe,0x004961d0,,Techno.CPP,unknown,near
 game.exe,0x004961f0,,Techno.CPP,unknown,near
@@ -3375,12 +3376,12 @@ game.exe,0x00496fe0,Dial8Class::vf1f,Dial8.cpp,named,rtti:ra1
 game.exe,0x00497130,Dial8Class::vf1b,Dial8.cpp,named,rtti:ra1
 game.exe,0x00497320,Dial8Class::vf0,Dial8.cpp,named,rtti:ra1
 game.exe,0x00497340,,Dial8.cpp,unknown,near
-game.exe,0x00497360,,Dial8.cpp,unknown,near
+game.exe,0x00497360,Text_Rect,Dialog.cpp,reconstructed,inferred name; YRpp Drawing::GetTextDimensions; __fastcall
 game.exe,0x004973d0,,Dial8.cpp,unknown,near
-game.exe,0x00497830,,Dial8.cpp,unknown,near
+game.exe,0x00497830,Simple_Text_Print_Wide,Dialog.cpp,partial,__fastcall; 0x8000 translucent box unported (logged)
 game.exe,0x00497990,,Dial8.cpp,unknown,near
-game.exe,0x00497a50,,Techno.CPP,unknown,near
-game.exe,0x00497a60,,Techno.CPP,unknown,near
+game.exe,0x00497a50,Font_Ptr,Dialog.cpp,reconstructed,inferred name; flags in ECX ignored; returns 0x0084E9E8
+game.exe,0x00497a60,Fancy_Text_Print_Wide,Dialog.cpp,reconstructed,cdecl varargs; port formats with its own 16-bit wide vswprintf (exe 0x00783A58)
 game.exe,0x00497b40,,Techno.CPP,unknown,near
 game.exe,0x00497ce0,,Techno.CPP,unknown,near
 game.exe,0x00497e80,,Techno.CPP,unknown,near
@@ -3488,8 +3489,8 @@ game.exe,0x0049ed90,,Display.CPP,unknown,near
 game.exe,0x0049edb0,Pipe::vf0,Display.CPP,named,near
 game.exe,0x0049edd0,BufferPipe::vf0,Display.CPP,named,near
 game.exe,0x0049ee00,,Display.CPP,unknown,near
-game.exe,0x0049ee80,,Display.CPP,unknown,near
-game.exe,0x0049eea0,,Display.CPP,unknown,near
+game.exe,0x0049ee80,,Shape.cpp,reconstructed,static empty Rect initialiser of CC_Draw_Shape's file
+game.exe,0x0049eea0,CC_Draw_Shape,Shape.cpp,partial,file inferred (between Display.CPP and DriveLocomotion.cpp); Z shape logged
 game.exe,0x0049f3a0,,DriveLocomotion.cpp,unknown,near
 game.exe,0x0049f430,XSurface::XSurface,DriveLocomotion.cpp,named,near yrpp
 game.exe,0x0049f450,,DriveLocomotion.cpp,unknown,near
@@ -3710,26 +3711,26 @@ game.exe,0x004aa410,,Dropship.cpp,unknown,near
 game.exe,0x004aa440,,Dropship.cpp,unknown,near
 game.exe,0x004aa470,,Dropship.cpp,unknown,near
 game.exe,0x004aa480,,Dropship.cpp,unknown,near
-game.exe,0x004aa4a0,,Dropship.cpp,unknown,near
+game.exe,0x004aa4a0,DSurface::DSurface,Dsurface.cpp,reconstructed,(w,h,system)
 game.exe,0x004aa5a0,,Dropship.cpp,unknown,near
 game.exe,0x004aa610,,Dropship.cpp,unknown,near
-game.exe,0x004aa660,,Dropship.cpp,unknown,near
-game.exe,0x004aab60,,Dropship.cpp,unknown,near
+game.exe,0x004aa660,DSurface::Create_Primary,Dsurface.cpp,reconstructed,
+game.exe,0x004aab60,DSurface::DSurface,Dsurface.cpp,reconstructed,(IDirectDrawSurface*)
 game.exe,0x004aac11,,Dropship.cpp,unknown,near
 game.exe,0x004aac60,DSurface::vf1c,Dropship.cpp,named,near
 game.exe,0x004aac70,DSurface::vf1d,Dropship.cpp,named,near
-game.exe,0x004aac80,DSurface::vf17,Dropship.cpp,named,near
-game.exe,0x004aadc0,DSurface::vf19,Dropship.cpp,named,near
+game.exe,0x004aac80,DSurface::Lock,Dsurface.cpp,reconstructed,
+game.exe,0x004aadc0,DSurface::Can_Lock,Dsurface.cpp,reconstructed,
 game.exe,0x004aae20,DSurface::vf25,Dropship.cpp,named,near
-game.exe,0x004aae40,DSurface::vf18,Dropship.cpp,named,near
+game.exe,0x004aae40,DSurface::Unlock,Dsurface.cpp,reconstructed,
 game.exe,0x004aaee0,,Dropship.cpp,unknown,near
 game.exe,0x004aaf00,,Dropship.cpp,unknown,near
-game.exe,0x004aaf80,DSurface::vf2,Dropship.cpp,named,near
-game.exe,0x004aafd0,DSurface::vf3,Dropship.cpp,named,near
-game.exe,0x004ab4f0,DSurface::vf5,Dropship.cpp,named,near
-game.exe,0x004ab520,DSurface::vf4,Dropship.cpp,named,near
+game.exe,0x004aaf80,DSurface::Copy_From,Dsurface.cpp,reconstructed,rect
+game.exe,0x004aafd0,DSurface::Copy_From,Dsurface.cpp,reconstructed,full; DirectDraw Blt or software
+game.exe,0x004ab4f0,DSurface::Fill_Rect,Dsurface.cpp,reconstructed,
+game.exe,0x004ab520,DSurface::Fill_Rect,Dsurface.cpp,reconstructed,
 game.exe,0x004ab730,DSurface::vf7,Dropship.cpp,named,near
-game.exe,0x004aba00,,Dropship.cpp,unknown,near
+game.exe,0x004aba00,Build_Shade_Tables,Convert.cpp,reconstructed,name inferred; by address Dsurface.cpp; oracle-verified
 game.exe,0x004abb30,,Dropship.cpp,unknown,near
 game.exe,0x004abb39,,Dropship.cpp,unknown,near
 game.exe,0x004abb40,,Dropship.cpp,unknown,near
@@ -3751,9 +3752,9 @@ game.exe,0x004b0650,DSurface::vf13,Techno.CPP,named,near
 game.exe,0x004b0d30,DSurface::vf14,Techno.CPP,named,near
 game.exe,0x004b1340,,Techno.CPP,unknown,near
 game.exe,0x004b1470,,Techno.CPP,unknown,near
-game.exe,0x004b14c0,DSurface::vf1,Techno.CPP,named,near
+game.exe,0x004b14c0,DSurface::Copy_From,Dsurface.cpp,reconstructed,whole surface
 game.exe,0x004b14e0,DSurface::vf21,Techno.CPP,named,near
-game.exe,0x004b14f0,DSurface::vf0,Techno.CPP,named,near
+game.exe,0x004b14f0,DSurface::~DSurface,Dsurface.cpp,reconstructed,deleting; 0x004AA5A0 body
 game.exe,0x004b1580,,Techno.CPP,unknown,near
 game.exe,0x004b15b0,,Techno.CPP,unknown,near
 game.exe,0x004b15d0,,Techno.CPP,unknown,near
@@ -5273,7 +5274,7 @@ game.exe,0x004e0ac0,GScreenClass::vfc,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b00,GScreenClass::vfd,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b30,GScreenClass::Render,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0c50,GScreenClass::vf11,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,named,order
+game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,mouse draw (0x00839C68) unported
 game.exe,0x004e10c0,GScreenClass::vfa,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1110,GScreenClass::vf4,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1130,,Gscreen.cpp,unknown,near
@@ -6042,12 +6043,12 @@ game.exe,0x005135f0,,Init.CPP,unknown,path
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
 game.exe,0x00515710,Game::InitRandom,Init.CPP,named,calls
-game.exe,0x005159b0,,Init.CPP,unknown,order
+game.exe,0x005159b0,Draw_Shell_Background,Init.cpp,reconstructed,inferred name; __fastcall surface (Hidden if NULL), DL blit
 game.exe,0x00515a80,,Init.CPP,unknown,order
 game.exe,0x00515af0,Init_Expansion_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00515c90,Init_Bootstrap_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00515e70,Init_Secondary_Mixfiles,Init.CPP,reconstructed,calls
-game.exe,0x00516560,,Init.CPP,unknown,path
+game.exe,0x00516560,Load_Title_Screen,Init.cpp,reconstructed,inferred name; 8-bit palette 0x00837E10 replaced by the title palette (16-bit only)
 game.exe,0x00516900,,Init.CPP,unknown,calls
 game.exe,0x00516b11,,Init.CPP,unknown,order
 game.exe,0x00516ba0,,Init.CPP,unknown,order
@@ -6059,11 +6060,11 @@ game.exe,0x005173a0,,Init.CPP,unknown,order
 game.exe,0x005173c0,,Init.CPP,unknown,calls
 game.exe,0x00519240,,Init.CPP,unknown,order
 game.exe,0x00519480,,Init.CPP,unknown,order
-game.exe,0x00519500,,Init.CPP,unknown,order
+game.exe,0x00519500,Allocate_Surfaces,Init.cpp,reconstructed,inferred name
 game.exe,0x00519960,,Init.CPP,unknown,order
 game.exe,0x00519e70,,Init.CPP,unknown,order
 game.exe,0x0051a270,,Init.CPP,unknown,order
-game.exe,0x0051a2b0,,Init.CPP,unknown,order
+game.exe,0x0051a2b0,Mount_Neutral_Mix,Shell.cpp,reconstructed,inferred name; NEUTRAL.MIX -> 0x008374F0
 game.exe,0x0051a330,,Init.CPP,unknown,order
 game.exe,0x0051a690,,Init.CPP,unknown,order
 game.exe,0x0051a880,,Init.CPP,unknown,order
@@ -9028,7 +9029,7 @@ game.exe,0x005b5de0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5e20,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5e60,,Multiplayer.cpp,unknown,near
 game.exe,0x005b5ea0,,Multiplayer.cpp,unknown,near
-game.exe,0x005b5ee0,,Multiplayer.cpp,unknown,near
+game.exe,0x005b5ee0,Process_Windows_Messages,Winstub.cpp,partial,inferred name; dialog/keyboard hooks unported
 game.exe,0x005b6000,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6060,UI::RemoveModelessDialog,Multiplayer.cpp,named,near
 game.exe,0x005b6185,,Multiplayer.cpp,unknown,near
@@ -14593,11 +14594,11 @@ game.exe,0x006f1ac0,,TextLabel.cpp,unknown,near
 game.exe,0x006f1ae0,,TextLabel.cpp,unknown,near
 game.exe,0x006f1b00,,TextLabel.cpp,unknown,near
 game.exe,0x006f1b30,,TextLabel.cpp,unknown,near
-game.exe,0x006f1b60,,TextLabel.cpp,unknown,near
+game.exe,0x006f1b60,Init_Shell_Art,Shell.cpp,reconstructed,inferred name; file name inferred
 game.exe,0x006f1d20,,TextLabel.cpp,unknown,near
 game.exe,0x006f1f30,,TextLabel.cpp,unknown,near
 game.exe,0x006f1f97,,TextLabel.cpp,unknown,near
-game.exe,0x006f1fa0,ConvertClass::CreateFromFile,TextLabel.cpp,named,near yrpp
+game.exe,0x006f1fa0,Create_Convert_From_File,Shell.cpp,reconstructed,inferred name; YRpp ConvertClass::CreateFromFile
 game.exe,0x006f21bb,,TextLabel.cpp,unknown,near
 game.exe,0x006f2230,,TextLabel.cpp,unknown,near
 game.exe,0x006f2250,,TextLabel.cpp,unknown,near
@@ -14632,17 +14633,18 @@ game.exe,0x006f3460,,TextLabel.cpp,unknown,near
 game.exe,0x006f3480,,TextLabel.cpp,unknown,near
 game.exe,0x006f34a0,,TextLabel.cpp,unknown,near
 game.exe,0x006f34c0,OwnerDraw::GetSmallButtonAnimConvert,TextLabel.cpp,named,near yrpp
-game.exe,0x006f34d0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3650,,TextLabel.cpp,unknown,near
-game.exe,0x006f3930,,TextLabel.cpp,unknown,near
-game.exe,0x006f3a20,,TextLabel.cpp,unknown,near
+game.exe,0x006f34d0,Fill_Shell_Borders,Shell.cpp,partial,inferred name; black bars from 1024 wide not ported (logged)
+game.exe,0x006f3650,Draw_Shell_Frame,Shell.cpp,reconstructed,inferred name
+game.exe,0x006f3930,Draw_Shell_Screen,Shell.cpp,reconstructed,inferred name
+game.exe,0x006f3a20,Draw_Shell,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3a60,,TextLabel.cpp,unknown,near
 game.exe,0x006f3ac0,,TextLabel.cpp,unknown,near
 game.exe,0x006f3b20,,TextLabel.cpp,unknown,near
 game.exe,0x006f3bf0,,TextLabel.cpp,unknown,near
 game.exe,0x006f3cd0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3d50,,TextLabel.cpp,unknown,near
-game.exe,0x006f3e70,,TextLabel.cpp,unknown,near
+game.exe,0x006f3d50,Load_Shell_Shapes,Shell.cpp,reconstructed,inferred name
+game.exe,0x006f3e30,Load_Shell_Palettes,Shell.cpp,reconstructed,inferred name
+game.exe,0x006f3e70,Calc_Shell_Layout,Shell.cpp,reconstructed,inferred name; __fastcall width height
 game.exe,0x006f4160,,UICmnds.cpp,unknown,near
 game.exe,0x006f42d0,,UICmnds.cpp,unknown,near
 game.exe,0x006f43fa,,UICmnds.cpp,unknown,near
@@ -14752,17 +14754,17 @@ game.exe,0x006f8d50,,UICmnds.cpp,unknown,near
 game.exe,0x006f8d80,,UICmnds.cpp,unknown,near
 game.exe,0x006f8d90,,UICmnds.cpp,unknown,near
 game.exe,0x006f8db0,,UICmnds.cpp,unknown,near
-game.exe,0x006f8e30,,UICmnds.cpp,unknown,near
+game.exe,0x006f8e30,StringTable::LoadFile,Stringtable.cpp,reconstructed,yrpp; file name inferred; text-table fallback (ra2.str) not ported
 game.exe,0x006f92a0,,UICmnds.cpp,unknown,near
-game.exe,0x006f9400,,UICmnds.cpp,unknown,near
+game.exe,0x006f9400,StringTable::Read_CSF,Stringtable.cpp,reconstructed,inferred name; CSF label/string reader
 game.exe,0x006f9790,,UICmnds.cpp,unknown,near
 game.exe,0x006f9d50,,Unit.CPP,unknown,near
-game.exe,0x006f9d90,StringTable::Unload,Unit.CPP,named,near yrpp
-game.exe,0x006f9ec0,,Unit.CPP,unknown,near
-game.exe,0x006f9fb0,,Unit.CPP,unknown,near
-game.exe,0x006f9fe0,,Unit.CPP,unknown,near
-game.exe,0x006fa030,,Unit.CPP,unknown,near
-game.exe,0x006fa040,,Unit.CPP,unknown,near
+game.exe,0x006f9d90,StringTable::Unload,Stringtable.cpp,reconstructed,yrpp
+game.exe,0x006f9ec0,StringTable::LoadString,Stringtable.cpp,reconstructed,yrpp; MSVC bsearch+_strcmpi; MISSING:'%hs' nodes freed by Unload
+game.exe,0x006f9fb0,StringTable::Set_Reverse,Stringtable.cpp,reconstructed,inferred name; Jabberwockie word reversal flag 0xAD0450, reloads
+game.exe,0x006f9fe0,StringTable::Set_Allow_Text,Stringtable.cpp,reconstructed,inferred name; flag 0x7F8CE8 (default 1), reloads
+game.exe,0x006fa030,StringTable::Is_Loaded,Stringtable.cpp,reconstructed,inferred name
+game.exe,0x006fa040,Wide_Message_Box,Stringtable.cpp,reconstructed,inferred name; __fastcall(HWND,text,caption,flags) -> MessageBoxA
 game.exe,0x006fa0c0,,Unit.CPP,unknown,near
 game.exe,0x006fa0f0,OwnerDraw::WideToCharString,Unit.CPP,named,near
 game.exe,0x006fa120,,Unit.CPP,unknown,near
@@ -16082,14 +16084,14 @@ game.exe,0x00737340,,wonline.cpp,unknown,near
 game.exe,0x00737370,,wonline.cpp,unknown,near
 game.exe,0x00737380,,wonline.cpp,unknown,near
 game.exe,0x00737400,,wonline.cpp,unknown,near
-game.exe,0x007375a0,,wonline.cpp,unknown,near
+game.exe,0x007375a0,Main_Window_Procedure,Winstub.cpp,partial,inferred name; subset of messages
 game.exe,0x00737953,,wonline.cpp,unknown,near
 game.exe,0x00737a60,,wonline.cpp,unknown,near
 game.exe,0x00737ad0,,wonline.cpp,unknown,near
 game.exe,0x00737af0,,wonline.cpp,unknown,near
 game.exe,0x00737b00,,wonline.cpp,unknown,near
 game.exe,0x00737ba9,,wonline.cpp,unknown,near
-game.exe,0x00737bd0,,wonline.cpp,unknown,near
+game.exe,0x00737bd0,Create_Main_Window,Winstub.cpp,reconstructed,inferred name
 game.exe,0x00737d90,OwnerDraw::CancelIMEComposition,wonline.cpp,named,near yrpp
 game.exe,0x00737dc4,,wonline.cpp,unknown,near
 game.exe,0x00737dd0,,wonline.cpp,unknown,near
@@ -16933,8 +16935,8 @@ game.exe,0x00773840,BufferStraw::vf2,WWMouse.cpp,reconstructed,near; WWLib/Xstra
 game.exe,0x007738a0,FileStraw::vf2,WWMouse.cpp,reconstructed,near; WWLib/Xstraw.cpp
 game.exe,0x00773900,FileStraw::~FileStraw,WWMouse.cpp,reconstructed,near; WWLib/Xstraw.cpp
 game.exe,0x00773930,,WWMouse.cpp,unknown,near
-game.exe,0x00773950,XSurface::vfc,WWMouse.cpp,named,near
-game.exe,0x00773980,XSurface::vfb,WWMouse.cpp,named,near
+game.exe,0x00773950,XSurface::Draw_Line,Xsurface.cpp,partial,logged stand-in
+game.exe,0x00773980,XSurface::Draw_Line,Xsurface.cpp,partial,logged stand-in
 game.exe,0x00773c30,XSurface::vf12,WWMouse.cpp,named,near
 game.exe,0x00773ea0,XSurface::vf13,WWMouse.cpp,named,near
 game.exe,0x00773eb0,XSurface::vf14,WWMouse.cpp,named,near
@@ -16943,36 +16945,36 @@ game.exe,0x00773ed0,XSurface::vfe,WWMouse.cpp,named,near
 game.exe,0x00773ee0,XSurface::vff,WWMouse.cpp,named,near
 game.exe,0x00773ef0,XSurface::vf10,WWMouse.cpp,named,near
 game.exe,0x00773f00,XSurface::vf11,WWMouse.cpp,named,near
-game.exe,0x00774100,XSurface::vf16,WWMouse.cpp,named,near
-game.exe,0x00774130,XSurface::vf15,WWMouse.cpp,named,near
-game.exe,0x007741d0,XSurface::vfa,WWMouse.cpp,named,near
-game.exe,0x00774220,XSurface::vf9,WWMouse.cpp,named,near
+game.exe,0x00774100,XSurface::Draw_Rect,Xsurface.cpp,partial,logged stand-in
+game.exe,0x00774130,XSurface::Draw_Rect,Xsurface.cpp,partial,logged stand-in
+game.exe,0x007741d0,XSurface::Get_Pixel,Xsurface.cpp,partial,logged stand-in
+game.exe,0x00774220,XSurface::Put_Pixel,Xsurface.cpp,partial,logged stand-in
 game.exe,0x00774280,XSurface::vf23,WWMouse.cpp,named,near
 game.exe,0x00774300,XSurface::vf22,WWMouse.cpp,named,near
-game.exe,0x00774390,XSurface::vf5,WWMouse.cpp,named,near
-game.exe,0x007743c0,XSurface::vf4,WWMouse.cpp,named,near
+game.exe,0x00774390,XSurface::Fill_Rect,Xsurface.cpp,reconstructed,
+game.exe,0x007743c0,XSurface::Fill_Rect,Xsurface.cpp,reconstructed,
 game.exe,0x007746b0,XSurface::vf7,WWMouse.cpp,named,near
 game.exe,0x007746c0,XSurface::vf8,WWMouse.cpp,named,near
 game.exe,0x00774c90,,WWMouse.cpp,unknown,near
-game.exe,0x00774e20,XSurface::vf6,WWMouse.cpp,named,near
-game.exe,0x00774e60,XSurface::vf1,WWMouse.cpp,named,near
-game.exe,0x00774f00,XSurface::vf2,WWMouse.cpp,named,near
-game.exe,0x00775060,XSurface::vf3,WWMouse.cpp,named,near
-game.exe,0x00775190,,WWMouse.cpp,unknown,near
-game.exe,0x007753b0,,WWMouse.cpp,unknown,near
+game.exe,0x00774e20,XSurface::Fill,Xsurface.cpp,reconstructed,
+game.exe,0x00774e60,XSurface::Copy_From,Xsurface.cpp,reconstructed,whole
+game.exe,0x00774f00,XSurface::Copy_From,Xsurface.cpp,reconstructed,rect
+game.exe,0x00775060,XSurface::Copy_From,Xsurface.cpp,reconstructed,full
+game.exe,0x00775190,Blit_Clip,Xsurface.cpp,reconstructed,
+game.exe,0x007753b0,Blit_Clip_Lock,Blitters.cpp,reconstructed,name inferred; static; by address Xsurface.cpp
 game.exe,0x00775620,,WWMouse.cpp,unknown,near
-game.exe,0x00775980,E::__BlitTrans::vf1,WWMouse.cpp,named,near
+game.exe,0x00775980,E::BlitTrans::Blit_Copy,Blitter.h,reconstructed,
 game.exe,0x007759b0,E::__BlitPlain::vf0,WWMouse.cpp,named,near
 game.exe,0x007759d0,G::__BlitPlain::vf0,WWMouse.cpp,named,near
 game.exe,0x007759f0,E::__BlitTrans::vf0,WWMouse.cpp,named,near
 game.exe,0x00775a10,G::__BlitTrans::vf0,WWMouse.cpp,named,near
-game.exe,0x00775a30,E::__BlitTrans::vf2,WWMouse.cpp,named,near
-game.exe,0x00775a60,E::__BlitPlain::vf1,WWMouse.cpp,named,near
-game.exe,0x00775a90,E::__BlitPlain::vf2,WWMouse.cpp,named,near
-game.exe,0x00775ab0,G::__BlitPlain::vf1,WWMouse.cpp,named,near
-game.exe,0x00775ae0,G::__BlitPlain::vf2,WWMouse.cpp,named,near
-game.exe,0x00775b00,G::__BlitTrans::vf1,WWMouse.cpp,named,near
-game.exe,0x00775b30,G::__BlitTrans::vf2,WWMouse.cpp,named,near
+game.exe,0x00775a30,E::BlitTrans::Blit_Move,Blitter.h,reconstructed,
+game.exe,0x00775a60,E::BlitPlain::Blit_Copy,Blitter.h,reconstructed,
+game.exe,0x00775a90,E::BlitPlain::Blit_Move,Blitter.h,reconstructed,
+game.exe,0x00775ab0,G::BlitPlain::Blit_Copy,Blitter.h,reconstructed,
+game.exe,0x00775ae0,G::BlitPlain::Blit_Move,Blitter.h,reconstructed,
+game.exe,0x00775b00,G::BlitTrans::Blit_Copy,Blitter.h,reconstructed,
+game.exe,0x00775b30,G::BlitTrans::Blit_Move,Blitter.h,reconstructed,
 game.exe,0x00775b60,,WWMouse.cpp,unknown,near
 game.exe,0x00775b80,,WWMouse.cpp,unknown,near
 game.exe,0x00775cb1,,WWMouse.cpp,unknown,near

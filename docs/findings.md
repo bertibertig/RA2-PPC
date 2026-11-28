@@ -398,3 +398,45 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
 - CONQUER.MIX, CAMEO.MIX and LOCAL.MIX live inside RA2.MIX; the repack
   install has ecache44.mix beside the main archives (mounted and cached at
   start).
+
+## Title screen and rendering core (Phase 2, m2.1, 2026-11-28)
+
+- Video start in WinMain after the string table: Create_Main_Window
+  0x00737BD0 (class "Red Alert 2", WS_POPUP|WS_VISIBLE, topmost and screen
+  size when full screen), Prep_Direct_Draw 0x00495970
+  (SetCooperativeLevel(MainWindow, 0x11 full screen / 8 windowed)),
+  Set_Video_Mode 0x00495C90 (falls back to 640x480), DSurface::
+  Create_Primary 0x004AA660, a message pump 0x005B5EE0 until GameInFocus
+  0x00A40D28, Primary Fill(0), Allocate_Surfaces 0x00519500 (hidden =
+  ScreenRect 0x00839640, composite/tile = width − 168, sidebar 168 wide),
+  DoBlit, WWMouse 0x00771A20, Main_Game.
+- The window procedure 0x007375A0 ignores WM_ACTIVATEAPP for any window
+  but MainWindow 0x00B263D8; the platform therefore activates on the first
+  ShowWindow, after CreateWindowEx has returned.
+- Surface vtable (RA2 = YR layout): 0x04/0x08/0x0C Copy_From, 0x10/0x14
+  Fill_Rect, 0x18 Fill, 0x1C translucent fill, 0x24/0x28 pixel, 0x2C/0x30
+  line, 0x54/0x58 rect, 0x5C Lock, 0x60 Unlock, 0x64 Can_Lock, 0x68
+  Can_Blit, 0x6C Is_Locked, 0x70 bytes per pixel, 0x74 pitch, 0x78
+  Get_Rect, 0x7C width, 0x80 height, 0x84 Is_Direct_Draw. Globals:
+  Primary 0x00839950, Hidden 0x00839954, Alternate 0x00839958, Temp
+  0x0083995C (= Hidden), Composite 0x00839964, Tile 0x00839944, Sidebar
+  0x00839948.
+- Title 0x00516560 (called by Init_Game right after the bootstrap archives
+  and `BitText::Instance = new BitText` (GAME.FNT), after palettes
+  0x005EAC10, shell art 0x006F1B60 and color schemes 0x00406AD0): GLS.PAL
+  (6-bit, <<2) into `new ConvertClass(pal, 0x00837E10, Primary, 1, 0)`;
+  GLSS.SHP at 640 wide, else GLSL.SHP (800x600), centred in the client
+  rect, drawn into Hidden with flags 0, brightness 1000; then TXT_COPYRIGHT
+  at (w − width − 50, h − 60), GUI:WWBrand one line height + 3 below, both
+  right-aligned by hand, GUI:LoadingEx at 10,10, all
+  Fancy_Text_Print(…, 0xFFFF, 0, 0x16); DoBlit(mouse, Hidden); the title
+  stays until AudioGetTime + 5000 ms (0x00A41668).
+- One font for everything: GAME.FNT (re/formats/fnt.md), BitFont::Instance
+  0x0084E9E8; the TPF_ point size, shadow and colour bits do nothing in
+  RA2; 0x100 centre, 0x200 right, 0x400 black box, 0x8000 translucent box.
+- ConvertClass 0x00483650 (0x188 bytes) builds 16-bit shade tables
+  0x004ABA00 and a blitter table (50 plain, 39 RLE) chosen by the shape
+  flags (Convert.h); CC_Draw_Shape 0x0049EEA0 reads SHP frames field by
+  field, RLE when bit 1 of the frame's compression byte is set.
+- Host result at 800x600: every pixel within 1/255 of the ra2ref title
+  (the difference is the 16-to-24-bit expansion of the screenshots).

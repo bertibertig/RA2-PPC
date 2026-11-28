@@ -24,6 +24,9 @@ CXXFLAGS=(-m32 -g -O1 -std=gnu++98 -fshort-wchar -finput-charset=ISO-8859-1 -Wal
 CFLAGS=(-m32 -g -O1 -std=gnu99 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wno-unused-parameter)
 
 SOURCES=$(sed -n '/^set(RA2_WWLIB_SOURCES/,/^)/p' "$P/WWLib/WWLib.cmake" | sed '/^set(/d;/^)/d;s/^ *//;/^$/d')
+# The drawing files need DirectDraw and the game's globals (tests/shape
+# covers them).
+SOURCES=$(printf '%s\n' $SOURCES | grep -v -e '^WWLib/Dsurface.cpp$' -e '^WWLib/Video.cpp$' -e '^WWLib/Convert.cpp$' -e '^WWLib/Shape.cpp$' | tr '\n' ' ')
 OBJS=()
 for src in $SOURCES; do
     obj="$OUT/obj/$(basename "$src" .cpp).o"

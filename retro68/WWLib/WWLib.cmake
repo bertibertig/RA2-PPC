@@ -8,13 +8,17 @@ set(RA2_WWLIB_SOURCES
     WWLib/B64pipe.cpp
     WWLib/Base64.cpp
     WWLib/Bfiofile.cpp
+    WWLib/Bitfont.cpp
+    WWLib/Blitters.cpp
     WWLib/Blowfish.cpp
     WWLib/Blwstraw.cpp
     WWLib/Buff.cpp
     WWLib/Ccfile.cpp
     WWLib/Cdfile.cpp
+    WWLib/Convert.cpp
     WWLib/Crc.cpp
     WWLib/Cstraw.cpp
+    WWLib/Dsurface.cpp
     WWLib/Ini.cpp
     WWLib/Lcwcomp.cpp
     WWLib/Lcwstraw.cpp
@@ -27,11 +31,14 @@ set(RA2_WWLIB_SOURCES
     WWLib/Rawfile.cpp
     WWLib/Readline.cpp
     WWLib/Sha.cpp
+    WWLib/Shape.cpp
     WWLib/Shapipe.cpp
     WWLib/Shastraw.cpp
     WWLib/Straw.cpp
     WWLib/Strtrim.cpp
+    WWLib/Video.cpp
     WWLib/Wwqsort.cpp
     WWLib/Xpipe.cpp
     WWLib/Xstraw.cpp
+    WWLib/Xsurface.cpp
 )

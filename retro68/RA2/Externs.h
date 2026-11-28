@@ -36,6 +36,28 @@ extern CCINIClass *RuleINI;
 extern CCINIClass *ArtINI;  // ART.INI (inferred name)
 extern CCINIClass *AIINI;   // AI.INI (inferred name)
 
+// The display (Winstub.cpp, Init.cpp). The surfaces are DSurfaces; the
+// exe keeps them as Surface pointers.
+#include <windows.h>
+#include "Surface.h"
+class DSurface;
+extern HWND MainWindow;                 // 0x00B263D8
+extern bool GameInFocus;                // 0x00A40D28
+extern bool Windowed;                   // 0x00851CB0
+extern Rect ScreenRect;                 // 0x00839640 {0, 0, width, height}
+extern int SidebarWidth;                // 0x007ADD80 (168)
+extern DSurface *PrimarySurface;        // 0x00839950
+extern DSurface *HiddenSurface;         // 0x00839954
+extern DSurface *AlternateSurface;      // 0x00839958
+extern DSurface *TempSurface;           // 0x0083995C
+extern DSurface *CompositeSurface;      // 0x00839964
+extern DSurface *TileSurface;           // 0x00839944
+extern DSurface *SidebarSurface;        // 0x00839948
+void Create_Main_Window(HINSTANCE instance, int command_show, int width, int height);  // 0x00737BD0
+void Process_Windows_Messages(void);                                                   // 0x005B5EE0
+bool Allocate_Surfaces(Rect const &hidden, Rect const &composite, Rect const &tile,
+                       Rect const &sidebar, bool keephidden);                          // 0x00519500
+
 // Start-up steps (Init.cpp, Conquer.cpp).
 bool Parse_Command_Line(int argc, char *argv[]);  // game.exe 0x00515110
 int Init_Game(void);                               // game.exe 0x005116A0, 0 = ok
@@ -45,7 +67,11 @@ bool Init_Secondary_Mixfiles(void);                // game.exe 0x00515E70
 bool Init_Rules(void);                             // game.exe 0x005129C0
 void Main_Game(void);                              // game.exe 0x00481BF0
 
-// Phase 1: the screen Main_Game shows instead of the menu (Phase1Screen.cpp).
-void Phase1_Show_Test_Frame(void);
+// The title screen Init_Game shows while it loads (Init.cpp).
+void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)
+void *Load_Whole_File_Ex(char const *name, bool *allocated);  // game.exe 0x00495270
+void Draw_Shell_Background(Surface *surface, bool blit);    // game.exe 0x005159B0 (inferred name)
+long long Audio_Get_Time(void);                              // game.exe 0x004092D0 (inferred name)
+extern long long TitleScreenEndTime;                         // 0x00A41668
 
 #endif

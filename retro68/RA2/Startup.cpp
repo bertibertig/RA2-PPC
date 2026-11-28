@@ -21,6 +21,10 @@
 #include "Ini.h"
 #include "Mixfile.h"
 #include "Pk.h"
+#include "Dsurface.h"
+#include "Gscreen.h"
+#include "Video.h"
+#include "Stringtable.h"
 #include "Ramfile.h"
 #include "Rawfile.h"
 #include "ra2_platform.h"
@@ -30,6 +34,7 @@ int ScreenWidth = 800;
 int ScreenHeight = 600;
 bool VideoBackBuffer = true;    // 0x007F4CC4
 bool AllowModeToggle = false;   // 0x00A40D0B
+bool HighColor = true;          // 0x007CE008 (16 bits per pixel; inferred name)
 
 HINSTANCE ProgramInstance;
 
@@ -69,7 +74,6 @@ int Split_Command_Line(char *commandLine, char *argv[], int capacity, char *modu
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show)
 {
     (void)previous;
-    (void)show;
     ProgramInstance = instance;
     RA2LogAlways("RA2 PPC start (command line \"%s\")", commandLine ? commandLine : "");
 
@@ -106,18 +110,66 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     Init_Encryption_Keys();
     RA2Log("unported: CD refresh (0x0046E4D0)");
     LanguageMix = new MixFileClass("LANGUAGE.MIX", &FastKey);
-    RA2Log("unported: mouse (0x007717E0), StringTable load of RA2.CSF (0x006F8E30)");
-    {
-        CCFileClass strings("RA2.CSF");
-        if (!strings.Is_Available()) {
-            MessageBoxA(NULL, "RA2.CSF not found.", "Red Alert 2", MB_ICONERROR);
+    RA2Log("unported: mouse (0x007717E0)");
+    if (!StringTable::LoadFile("ra2.str")) {
+        MessageBoxA(NULL, "Error loading the string table (RA2.CSF).", "Red Alert 2", MB_ICONERROR);
+        return 0;
+    }
+    // Unported between the string table and the video mode: the mouse
+    // and system metrics checks, the global heaps and objects created
+    // here, the comctl32 version check and the WOL/IME set-up.
+    if (ScreenWidth == -1 || ScreenHeight == -1) {
+        ScreenWidth = 640;
+        ScreenHeight = 480;
+    }
+    if (AllowModeToggle)
+        RA2Log("unported: AllowModeToggle (640x400 start mode)");
+    Create_Main_Window(instance, show, ScreenWidth, ScreenHeight);
+    Prep_Direct_Draw();
+    int bits = HighColor ? 16 : 8;
+    ScreenRect = Make_Rect(0, 0, ScreenWidth, ScreenHeight);
+    if (Windowed) {
+        VideoWidth = ScreenWidth;
+        VideoHeight = ScreenHeight;
+        VideoBitsPerPixel = bits;
+    } else if (!Set_Video_Mode(MainWindow, ScreenWidth, ScreenHeight, bits)) {
+        bool ok = false;
+        if (ScreenWidth != 640 || ScreenHeight != 480) {
+            ScreenWidth = 640;
+            ScreenHeight = 480;
+            ok = Set_Video_Mode(MainWindow, ScreenWidth, ScreenHeight, bits);
+        }
+        ScreenRect = Make_Rect(0, 0, ScreenWidth, ScreenHeight);
+        if (!ok) {
+            Reset_Video_Mode();
+            MessageBoxA(NULL, "Unable to set the video mode.", "Red Alert 2", MB_ICONWARNING);
             return 0;
         }
-        RA2Log("RA2.CSF: %ld bytes", strings.Size());
     }
+
+    PrimarySurface = DSurface::Create_Primary();
+    HighColor = PrimarySurface != 0 && PrimarySurface->Get_Bytes_Per_Pixel() == 2;
+    if (!HighColor) {
+        MessageBoxA(NULL, "Red Alert 2 needs thousands of colours.", "Red Alert 2", MB_ICONWARNING);
+        return 0;
+    }
+    do {
+        Process_Windows_Messages();
+    } while (!GameInFocus);
+    if (!Windowed)
+        PrimarySurface->Fill(0);
+    RA2Log("unported: keyboard/mouse set-up (0x0059D780, 0x00613E10)");
+
+    Rect tactical = Make_Rect(0, 0, ScreenRect.Width - SidebarWidth, ScreenRect.Height);
+    Rect sidebar = Make_Rect(0, 0, SidebarWidth, ScreenRect.Height);
+    Allocate_Surfaces(ScreenRect, tactical, tactical, sidebar, false);
+    TempSurface = HiddenSurface;
+    GScreenClass::DoBlit(true, HiddenSurface, 0);
+    RA2Log("unported: WWMouseClass (0x00771A20), logic and anim surfaces (0x00775B80, 0x00410A60)");
 
     RA2Log("Main_Game");
     Main_Game();
+    StringTable::Unload();
     RA2Log("WinMain done");
     return 0;
 }

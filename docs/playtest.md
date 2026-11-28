@@ -24,16 +24,30 @@ Angelegt 2026-11-27. Noch nichts zum Anspielen: Phase 0 (Analyse und
 Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 (Testbild auf dem PowerBook).
 
-- [ ] Phase-1-Testbild (d69de0d):
+- [ ] Phase-1-Testbild (d69de0d; seit m2.1 durch den Titelbildschirm ersetzt):
       RA2PPC startet aus den Startobjekten, schaltet auf 800x600, zeigt
       Farbbalken, Rampen und darüber „RA2 PPC Phase 1“, die 11 Archive
       (LANGUAGE.MIX … MOVIES01.MIX) und „RULES.INI 1165  ART.INI 1278
       AI.INI 241 sections“; beendet sich nach etwa 5 s; Menüleiste und
       Mauszeiger danach wieder da; RA2PPC-Debug.log ohne Fehler bis
       „WinMain done“.
+- [ ] Titelbildschirm m2.1 (noch nicht committet): nach dem Start
+      erscheint statt des Testbilds der Ladebildschirm des Originals
+      (Freiheitsstatue, Zeppeline, Westwood-Logo), oben links
+      „Wird geladen...“, unten rechts zwei Copyright-Zeilen in Weiß;
+      bleibt etwa 8 s stehen; Farben wie im Windows-Original (keine
+      Falschfarben, kein Versatz); RA2PPC-Debug.log mit
+      „Load_Title_Screen: shown“.
+- [ ] Hauptmenü-Hintergrund m2.2 (noch nicht committet): etwa 5 s nach
+      dem Titelbild wechselt das Bild auf den Menürahmen: rechts oben die
+      Box mit dem Warn-Bildschirm, darunter die Buttonspalte (leere
+      Schächte), unten die Statusleiste, links die rote Radarkarte ohne
+      TV-Rahmen und Logo (die Bink-Schleife fehlt noch); noch keine
+      Buttons oder Texte; bleibt etwa 8 s; Log „Main menu background
+      shown“.
 - [ ] Hardware-Tests über macdbg (machw.py autotest auf MacDbgAgent)
       (6853238): zuerst RA2-Ordner auf dem PowerBook anlegen
       (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`,
       `tools/upload_bundle.py`), dann ein Smoke-Skript
-      (`tests/autotest/phase1-frame.txt`) auf dem PowerBook laufen lassen;
+      (`tests/autotest/phase2-title.txt`) auf dem PowerBook laufen lassen;
       `.hw-out/RA2AUTOTEST.log` mit `result=pass`.

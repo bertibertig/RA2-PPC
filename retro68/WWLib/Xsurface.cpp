@@ -1,0 +1,258 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// XSurface and BSurface of game.exe 1.006 (Surface.h), and the rectangle
+// helpers the surfaces clip with. Reconstructed from the exe; the drawing
+// primitives the port does not use yet (lines, pixels, rectangles,
+// ellipses) are logged stand-ins.
+
+#include "Surface.h"
+
+#include "Blitter.h"
+#include "ra2_platform.h"
+
+#include <string.h>
+
+// game.exe 0x0041FDF0
+Rect Intersect(Rect const &window, Rect const &rect, int *dx, int *dy)
+{
+    Rect result = Make_Rect(0, 0, 0, 0);
+    if (!window.Is_Valid() || !rect.Is_Valid())
+        return result;
+
+    int x = rect.X;
+    int y = rect.Y;
+    int w = rect.Width;
+    int h = rect.Height;
+    if (x < window.X) {
+        w += x - window.X;
+        x = window.X;
+    }
+    if (w < 1)
+        return result;
+    if (y < window.Y) {
+        h += y - window.Y;
+        y = window.Y;
+    }
+    if (h < 1)
+        return result;
+    if (window.X + window.Width < x + w)
+        w = window.X + window.Width - x;
+    if (w < 1)
+        return result;
+    if (window.Y + window.Height < y + h)
+        h = window.Y + window.Height - y;
+    if (h < 1)
+        return result;
+
+    if (dx != 0)
+        *dx += rect.X - x;
+    if (dy != 0)
+        *dy += rect.Y - y;
+    return Make_Rect(x, y, w, h);
+}
+
+// game.exe 0x00775190
+bool Blit_Clip(Rect &drect, Rect const &dwindow, Rect &srect, Rect const &swindow)
+{
+    if (drect.Width == srect.Width && drect.Height == srect.Height) {
+        if (drect.X < 0) {
+            srect.X -= drect.X;
+            srect.Width += drect.X;
+            drect.Width += drect.X;
+            drect.X = 0;
+        }
+        if (drect.Y < 0) {
+            srect.Y -= drect.Y;
+            srect.Height += drect.Y;
+            drect.Height += drect.Y;
+            drect.Y = 0;
+        }
+        int over = drect.X - dwindow.Width + drect.Width;
+        if (over > 0) {
+            srect.Width -= over;
+            drect.Width -= over;
+        }
+        over = drect.Height - dwindow.Height + drect.Y;
+        if (over > 0) {
+            srect.Height -= over;
+            drect.Height -= over;
+        }
+        if (srect.X < 0) {
+            drect.X -= srect.X;
+            srect.Width += srect.X;
+            drect.Width += srect.X;
+            srect.X = 0;
+        }
+        if (srect.Y < 0) {
+            drect.Y -= srect.Y;
+            srect.Height += srect.Y;
+            drect.Height += srect.Y;
+            srect.Y = 0;
+        }
+        over = srect.Width - swindow.Width + srect.X;
+        if (over > 0) {
+            srect.Width -= over;
+            drect.Width -= over;
+        }
+        over = srect.Y - swindow.Height + srect.Height;
+        if (over > 0) {
+            srect.Height -= over;
+            drect.Height -= over;
+        }
+    } else {
+        drect = Intersect(dwindow, drect);
+        srect = Intersect(swindow, srect);
+    }
+    return drect.Width >= 1 && drect.Height >= 1 && srect.Width >= 1 && srect.Height >= 1;
+}
+
+// game.exe 0x00774E60: the whole source at 0,0 of this surface.
+bool XSurface::Copy_From(Surface &source, bool trans, bool blit)
+{
+    Rect fromrect = source.Get_Rect();
+    Rect torect = Make_Rect(0, 0, fromrect.Width, fromrect.Height);
+    return Copy_From(Get_Rect(), torect, source, source.Get_Rect(), fromrect, trans, blit);
+}
+
+// game.exe 0x00774F00: `fromrect` of the source to the same place here.
+bool XSurface::Copy_From(Rect const &torect, Surface &source, Rect const &fromrect, bool trans, bool blit)
+{
+    return Copy_From(Get_Rect(), torect, source, source.Get_Rect(), fromrect, trans, blit);
+}
+
+// game.exe 0x00775060: software copy through the plain or transparent
+// blitter of the surface's pixel size. After Blit_Clip against the areas
+// the exe calls the whole-surface Bit_Blit (0x00434AE0, Z 0, gradient 3,
+// alpha 1000): the areas' origins do not move the copy.
+bool XSurface::Copy_From(Rect const &toarea, Rect const &torect, Surface &source, Rect const &fromarea,
+                         Rect const &fromrect, bool trans, bool blit)
+{
+    (void)blit;
+    Rect drect = torect;
+    Rect srect = fromrect;
+    if (!Blit_Clip(drect, toarea, srect, fromarea))
+        return false;
+    if (Get_Bytes_Per_Pixel() == 1) {
+        if (trans) {
+            BlitTrans<unsigned char> blitter;
+            return Bit_Blit(*this, drect, source, srect, blitter, 0, 3, 1000, 0);
+        }
+        BlitPlain<unsigned char> blitter;
+        return Bit_Blit(*this, drect, source, srect, blitter, 0, 3, 1000, 0);
+    }
+    if (trans) {
+        BlitTrans<unsigned short> blitter;
+        return Bit_Blit(*this, drect, source, srect, blitter, 0, 3, 1000, 0);
+    }
+    BlitPlain<unsigned short> blitter;
+    return Bit_Blit(*this, drect, source, srect, blitter, 0, 3, 1000, 0);
+}
+
+// game.exe 0x007743C0: fill `fillrect` (relative to `area`) clipped to it.
+bool XSurface::Fill_Rect(Rect const &area, Rect const &fillrect, unsigned color)
+{
+    if (!fillrect.Is_Valid())
+        return false;
+    Rect window = Intersect(Get_Rect(), area);
+    Rect moved = Make_Rect(area.X + fillrect.X, area.Y + fillrect.Y, fillrect.Width, fillrect.Height);
+    Rect rect = Intersect(window, moved);
+    if (!rect.Is_Valid())
+        return false;
+
+    int pitch = Get_Pitch();
+    unsigned char *row = (unsigned char *)Lock(rect.X, rect.Y);
+    if (row == 0)
+        return false;
+    if (Get_Bytes_Per_Pixel() == 1) {
+        for (int y = 0; y < rect.Height; y++) {
+            memset(row, (unsigned char)color, rect.Width);
+            row += pitch;
+        }
+    } else {
+        unsigned short pixel = (unsigned short)color;
+        for (int y = 0; y < rect.Height; y++) {
+            unsigned short *to = (unsigned short *)row;
+            for (int x = 0; x < rect.Width; x++)
+                to[x] = pixel;
+            row += pitch;
+        }
+    }
+    Unlock();
+    return true;
+}
+
+// game.exe 0x00774390
+bool XSurface::Fill_Rect(Rect const &fillrect, unsigned color)
+{
+    return Fill_Rect(Get_Rect(), fillrect, color);
+}
+
+// game.exe 0x00774E20
+bool XSurface::Fill(unsigned color)
+{
+    return Fill_Rect(Get_Rect(), color);
+}
+
+// game.exe 0x00774220
+bool XSurface::Put_Pixel(Point2D const &point, unsigned color)
+{
+    (void)point;
+    (void)color;
+    RA2Log("unported: XSurface::Put_Pixel (0x00774220)");
+    return false;
+}
+
+// game.exe 0x007741D0
+unsigned XSurface::Get_Pixel(Point2D const &point)
+{
+    (void)point;
+    RA2Log("unported: XSurface::Get_Pixel (0x007741D0)");
+    return 0;
+}
+
+// game.exe 0x00773980
+bool XSurface::Draw_Line(Rect const &area, Point2D const &start, Point2D const &end, unsigned color)
+{
+    (void)area;
+    (void)start;
+    (void)end;
+    (void)color;
+    RA2Log("unported: XSurface::Draw_Line (0x00773980)");
+    return false;
+}
+
+// game.exe 0x00773950
+bool XSurface::Draw_Line(Point2D const &start, Point2D const &end, unsigned color)
+{
+    return Draw_Line(Get_Rect(), start, end, color);
+}
+
+// game.exe 0x00774130
+bool XSurface::Draw_Rect(Rect const &area, Rect const &rect, unsigned color)
+{
+    (void)area;
+    (void)rect;
+    (void)color;
+    RA2Log("unported: XSurface::Draw_Rect (0x00774130)");
+    return false;
+}
+
+// game.exe 0x00774100
+bool XSurface::Draw_Rect(Rect const &rect, unsigned color)
+{
+    return Draw_Rect(Get_Rect(), rect, color);
+}
+
+BSurface::BSurface(int width, int height, int bytesperpixel, void *buffer) :
+    XSurface(width, height),
+    BufferObject(buffer, (long)width * height * bytesperpixel)
+{
+    BytesPerPixel = bytesperpixel;
+}
+
+// game.exe 0x00411370
+void *BSurface::Lock(int x, int y)
+{
+    LockLevel++;
+    return (char *)BufferObject.Get_Buffer() + y * Get_Pitch() + x * Get_Bytes_Per_Pixel();
+}

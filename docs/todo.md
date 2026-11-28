@@ -92,7 +92,7 @@ the hardware; acceptance on the PowerBook comes later.
       stand-ins ("unported: ..." in RA2PPC-Debug.log).
 - [ ] Start-up still open: `Parse_Command_Line` 0x00515110 (switches only
       logged); the RULE*.INI overrides; `Rules->Process` and the rule
-      readers; StringTable (RA2.CSF) load 0x006F8E30; palettes, fonts,
+      readers; palettes, fonts,
       mouse, CD handling (0x0046E4C0/0x0046E4D0, the port always takes CD
       0 = MAPS01/MOVIES01), Init_Campaigns, SOUND/EVA/THEME.INI,
       Init_Bulk_Data, intro movies, Select_Game.
@@ -113,6 +113,52 @@ the hardware; acceptance on the PowerBook comes later.
       shows a test frame: host and RA2 QEMU instance, 2026-11-28
       (docs/milestones/m1; `tests/autotest/phase1-frame.txt`). The
       PowerBook run follows when the owner frees the hardware.
+
+## Phase 2
+
+Exit criterion: title screen and main menu background identical to ra2ref.
+Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
+`/Powerbook G3 OS922/Coding/RA2-PPC`, bundle uploaded with
+`tools/upload_bundle.py`); QEMU for smoke tests.
+
+- [x] m2.1 title screen (2026-11-28, docs/milestones/m2.1): CSF string
+      table (`RA2/Stringtable.cpp`, `tests/csf/`), DSurface/XSurface/BSurface
+      and the video start (`WWLib/Dsurface.cpp`, `Xsurface.cpp`, `Video.cpp`),
+      the main window (`RA2/Winstub.cpp`), `GScreenClass::DoBlit`,
+      `ConvertClass` with the 16-bit blitters and `CC_Draw_Shape`
+      (`WWLib/Convert.cpp`, `Blitters.cpp`, `Shape.cpp`, `tests/shape/`),
+      GAME.FNT and the text print (`WWLib/Bitfont.cpp`, `RA2/Dialog.cpp`,
+      `tests/font/`), `Load_Title_Screen` 0x00516560. Host at 800x600
+      within 1/255 of ra2ref (16-to-24-bit rounding).
+- [x] m2.2 main menu background (2026-11-28, docs/milestones/m2.2):
+      `RA2/Shell.cpp` (shell art 0x006F1B60, NEUTRAL.MIX 0x0051A2B0,
+      layout 0x006F3E70, frame and screen 0x006F3650/0x006F3930/0x006F3A20),
+      `Draw_Shell_Background` 0x005159B0, `Load_Whole_File_Ex` 0x00495270;
+      Main_Game draws it after the title (as Select_Game does). The frame
+      pieces match ra2ref pixel for pixel; the TV screen shows MNSCRNL only.
+- [ ] The main menu's TV screen: the Bink loop `Ra2ts_l`/`Ra2ts_s` over
+      MNSCRN*.SHP (Bink in the front end); the menu dialog (labels,
+      buttons, warning animation, version text) is Phase 3.
+- [ ] Shell borders above 800x600 (0x006F34D0) and the release of the
+      shell art (0x006F1D20).
+- [ ] Mouse cursor (WWMouseClass 0x00771A20, MOUSE.SHP); DoBlit's mouse
+      draw.
+- [ ] Bink in the front end (wwlogo after the title).
+- [ ] Rendering still open: translucent, Z-buffer, alpha and remap
+      blitters; Z shapes in CC_Draw_Shape; 8-bit closest-colour tables
+      (ConvertClass); the 0x8000 translucent text box (Surface vtable 0x1C);
+      XSurface pixel/line/rect drawing (logged stand-ins); `Draw_Box`
+      0x004973D0 and the other text functions listed in fnt.md; the
+      ra2.str fallback of the string table; the audio clock (WinMM stands
+      in); the wide printf formatter belongs in the platform layer.
+- [ ] Autotest timing: `wait 7000` after the title took about 28 s on the
+      PowerBook and in QEMU (the script clock or the hold loop); find out
+      before scripts rely on waits.
+- [ ] No Cam Link on the Linux host (`/dev/video0` missing at m2.1); the
+      milestone pictures are the game's own surface.
+- [ ] Platform: `WideCharToMultiByte`; window activation now comes with the
+      first `ShowWindow` (game.exe ignores WM_ACTIVATEAPP before
+      MainWindow is set); a mode change resizes the full-screen pop-up.
 
 ## Final polish (later)
 

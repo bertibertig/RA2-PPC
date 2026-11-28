@@ -38,6 +38,7 @@ typedef struct {
     DWORD style;
     RECT rect;
     int alive;
+    int active; /* WM_ACTIVATEAPP (TRUE) sent */
 } RA2Window;
 
 static RA2Class gClasses[RA2_CLASSES];
@@ -98,9 +99,11 @@ static RA2Window *WindowFromHandle(HWND window)
     return (window == (HWND)&gWindow && gWindow.alive) ? &gWindow : NULL;
 }
 
-/* One top-level window: the game's. A visible window is activated at once,
-   so the procedure sees WM_CREATE, then WM_ACTIVATEAPP (TRUE) as when
-   Windows shows a new foreground window. */
+/* One top-level window: the game's. The procedure sees WM_CREATE here and
+   WM_ACTIVATEAPP (TRUE) on the first ShowWindow, as when Windows shows a
+   new foreground window: game.exe's procedure ignores activation of a
+   window other than MainWindow, which is only set once CreateWindowEx
+   returns. */
 HWND CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR windowName, DWORD style,
                      int x, int y, int width, int height, HWND parent, HMENU menu,
                      HINSTANCE instance, LPVOID param)
@@ -123,14 +126,13 @@ HWND CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR windowName, DWORD s
     gWindow.rect.right = x + width;
     gWindow.rect.bottom = y + height;
     gWindow.alive = 1;
+    gWindow.active = 0;
     RA2Log("win32: window \"%s\" %dx%d style 0x%08x", windowName ? windowName : "", width, height,
             (unsigned)style);
     if (proc((HWND)&gWindow, WM_CREATE, 0, 0) == -1) {
         gWindow.alive = 0;
         return NULL;
     }
-    if (style & WS_VISIBLE)
-        proc((HWND)&gWindow, WM_ACTIVATEAPP, TRUE, 0);
     return (HWND)&gWindow;
 }
 
@@ -153,8 +155,12 @@ BOOL UpdateWindow(HWND window)
 
 BOOL ShowWindow(HWND window, int command)
 {
-    (void)window;
-    (void)command;
+    RA2Window *target = WindowFromHandle(window);
+
+    if (target != NULL && !target->active && command != SW_HIDE) {
+        target->active = 1;
+        target->proc(window, WM_ACTIVATEAPP, TRUE, 0);
+    }
     return TRUE;
 }
 
@@ -171,8 +177,16 @@ BOOL AdjustWindowRect(LPRECT rect, DWORD style, BOOL menu)
    SetDisplayMode), 640x480 before. */
 static unsigned int gScreenWidth = 640, gScreenHeight = 480;
 
+/* A display mode change. As DirectDraw's exclusive mode does on Windows, a
+   pop-up window that covered the old screen is made to cover the new one
+   (game.exe creates its window before it sets the mode). */
 void RA2SetScreenSize(unsigned int width, unsigned int height)
 {
+    if (gWindow.alive && (gWindow.style & WS_POPUP) && gWindow.rect.left == 0 && gWindow.rect.top == 0 &&
+        gWindow.rect.right == (LONG)gScreenWidth && gWindow.rect.bottom == (LONG)gScreenHeight) {
+        gWindow.rect.right = (LONG)width;
+        gWindow.rect.bottom = (LONG)height;
+    }
     gScreenWidth = width;
     gScreenHeight = height;
 }
@@ -358,6 +372,20 @@ HWND SetFocus(HWND window)
 HWND GetFocus(void)
 {
     return RA2MainWindow();
+}
+
+HWND GetActiveWindow(void)
+{
+    return RA2MainWindow();
+}
+
+/* There is no update region: WM_PAINT is never sent by the platform, so
+   there is nothing to validate. */
+BOOL ValidateRect(HWND window, const RECT *rect)
+{
+    (void)window;
+    (void)rect;
+    return TRUE;
 }
 
 BOOL SetForegroundWindow(HWND window)

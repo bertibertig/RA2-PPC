@@ -89,7 +89,7 @@ The artifact to run is `retro68/build-german-debug/RA2PPC.bin`; the bundle
 
 ```sh
 python3 -m macdbg status --target powerbook-g3-ra2      # Mac and agent up?
-python3 tools/machw.py autotest tests/autotest/phase1-frame.txt   # scripted run -> .hw-out/
+python3 tools/machw.py autotest tests/autotest/phase2-title.txt   # scripted run -> .hw-out/
 python3 -m macdbg project_run --project ra2             # unscripted: upload, launch, wait, logs
 python3 -m macdbg project_logs --project ra2
 ```

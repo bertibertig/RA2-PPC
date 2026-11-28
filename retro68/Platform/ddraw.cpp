@@ -60,8 +60,8 @@ static bool SameIID(REFIID a, const IID &b)
 
 #define MAX_DIRTY 64
 
-class Surface;
-static Surface *s_pPrimary;
+class DDrawSurfaceImpl;
+static DDrawSurfaceImpl *s_pPrimary;
 static RECT s_aDirty[MAX_DIRTY];
 static unsigned s_nDirty;
 static bool s_bAllDirty;
@@ -145,10 +145,10 @@ public:
 // ---------------------------------------------------------------------------
 // Surfaces
 
-class Surface : public IDirectDrawSurface
+class DDrawSurfaceImpl : public IDirectDrawSurface
 {
 public:
-    Surface(DWORD width, DWORD height, DWORD caps)
+    DDrawSurfaceImpl(DWORD width, DWORD height, DWORD caps)
         : m_nRefs(1), m_nWidth(width), m_nHeight(height), m_nCaps(caps), m_bHasKey(false),
           m_bExternal(false), m_pClipper(NULL), m_pPalette(NULL), m_pBack(NULL)
     {
@@ -172,7 +172,7 @@ public:
         }
         m_Key.dwColorSpaceLowValue = m_Key.dwColorSpaceHighValue = 0;
     }
-    virtual ~Surface();
+    virtual ~DDrawSurfaceImpl();
 
     bool IsPrimary() const { return (m_nCaps & DDSCAPS_PRIMARYSURFACE) != 0; }
     unsigned short *Row(LONG y) { return (unsigned short *)(m_pPixels + (DWORD)y * m_nPitch); }
@@ -374,7 +374,7 @@ public:
     DDCOLORKEY m_Key;
     IDirectDrawClipper *m_pClipper;
     IDirectDrawPalette *m_pPalette;
-    Surface *m_pBack;     // flip chain: the back buffer of a primary
+    DDrawSurfaceImpl *m_pBack;     // flip chain: the back buffer of a primary
 };
 
 // A flip chain's Flip exchanges front and back buffer, as DirectDraw does,
@@ -382,7 +382,7 @@ public:
 // afterwards. Only the pointers change (no pixel is copied; the primary of
 // a flip chain has memory of its own, see the constructor); presenting then
 // copies the changed areas of the new front buffer into the window.
-HRESULT Surface::Flip(IDirectDrawSurface2 *, DWORD)
+HRESULT DDrawSurfaceImpl::Flip(IDirectDrawSurface2 *, DWORD)
 {
     unsigned char *pixels;
     DWORD pitch;
@@ -403,7 +403,7 @@ HRESULT Surface::Flip(IDirectDrawSurface2 *, DWORD)
 }
 
 // Clips dest (and the matching part of an unscaled source) to the surface.
-static bool ClipCopy(Surface *dest, RECT &d, RECT &s, bool scaled)
+static bool ClipCopy(DDrawSurfaceImpl *dest, RECT &d, RECT &s, bool scaled)
 {
     LONG w = (LONG)dest->m_nWidth, h = (LONG)dest->m_nHeight;
 
@@ -468,7 +468,7 @@ static void CopyKeyedRow(unsigned short *to, const unsigned short *from, LONG wi
             to[x] = from[x];
 }
 
-static void Copy(Surface *dest, const RECT &d, Surface *source, const RECT &s, bool key)
+static void Copy(DDrawSurfaceImpl *dest, const RECT &d, DDrawSurfaceImpl *source, const RECT &s, bool key)
 {
     LONG width = d.right - d.left, height = d.bottom - d.top;
     unsigned short keyValue = (unsigned short)source->m_Key.dwColorSpaceLowValue;
@@ -500,7 +500,7 @@ static void Copy(Surface *dest, const RECT &d, Surface *source, const RECT &s, b
     }
 }
 
-HRESULT Surface::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRECT sourceRect, DWORD flags, LPDDBLTFX fx)
+HRESULT DDrawSurfaceImpl::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRECT sourceRect, DWORD flags, LPDDBLTFX fx)
 {
     RA2ProfScope zone(RA2_PROF_BLIT);
     RECT d, s;
@@ -525,7 +525,7 @@ HRESULT Surface::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRECT source
                 *to++ = color;
         }
     } else {
-        Surface *from = static_cast<Surface *>(source);
+        DDrawSurfaceImpl *from = static_cast<DDrawSurfaceImpl *>(source);
         if (from == NULL)
             return DDERR_INVALIDPARAMS;
         if (flags & ~(DDBLT_WAIT | DDBLT_KEYSRC))
@@ -549,10 +549,10 @@ HRESULT Surface::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRECT source
     return DD_OK;
 }
 
-HRESULT Surface::BltFast(DWORD x, DWORD y, IDirectDrawSurface2 *source, LPRECT sourceRect, DWORD flags)
+HRESULT DDrawSurfaceImpl::BltFast(DWORD x, DWORD y, IDirectDrawSurface2 *source, LPRECT sourceRect, DWORD flags)
 {
     RA2ProfScope zone(RA2_PROF_BLIT);
-    Surface *from = static_cast<Surface *>(source);
+    DDrawSurfaceImpl *from = static_cast<DDrawSurfaceImpl *>(source);
     RECT d, s;
 
     if (from == NULL)
@@ -642,7 +642,7 @@ public:
             if (!(caps & DDSCAPS_VIDEOMEMORY))
                 caps |= DDSCAPS_SYSTEMMEMORY;
         }
-        Surface *created = new Surface(width, height, caps);
+        DDrawSurfaceImpl *created = new DDrawSurfaceImpl(width, height, caps);
         if (created->m_pPixels == NULL) {
             delete created;
             return DDERR_OUTOFMEMORY;
@@ -653,7 +653,7 @@ public:
             s_pPrimary = created;
             s_bAllDirty = true;
             if ((desc->dwFlags & DDSD_BACKBUFFERCOUNT) && desc->dwBackBufferCount > 0) {
-                created->m_pBack = new Surface(width, height, DDSCAPS_BACKBUFFER | DDSCAPS_FLIP | DDSCAPS_COMPLEX |
+                created->m_pBack = new DDrawSurfaceImpl(width, height, DDSCAPS_BACKBUFFER | DDSCAPS_FLIP | DDSCAPS_COMPLEX |
                                                                   DDSCAPS_SYSTEMMEMORY);
                 if (created->m_pBack->m_pPixels == NULL) {
                     created->Release();
@@ -686,7 +686,7 @@ public:
     }
     HRESULT GetDisplayMode(LPDDSURFACEDESC desc)
     {
-        Surface mode(0, 0, 0);
+        DDrawSurfaceImpl mode(0, 0, 0);
         mode.Describe(desc);
         desc->dwWidth = m_nWidth;
         desc->dwHeight = m_nHeight;
@@ -735,7 +735,7 @@ public:
     DWORD m_nWidth, m_nHeight, m_nCooperation;
 };
 
-Surface::~Surface()
+DDrawSurfaceImpl::~DDrawSurfaceImpl()
 {
     Destroy();
 }

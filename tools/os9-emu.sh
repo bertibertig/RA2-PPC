@@ -225,6 +225,18 @@ deploy() {
         hfs hdel "$folder:$file" 2>/dev/null || true
         hfs hcopy -r "$bundle/$file" "$folder:$file"
     done
+    # EMU_RA2_INI: this file as ra2.ini (e.g. 800x600 to compare with
+    # ra2ref); without it the bundle's copy goes back in when the last run
+    # used an override.
+    if [[ -n "${EMU_RA2_INI:-}" ]]; then
+        hfs hdel "$folder:ra2.ini" 2>/dev/null || true
+        hfs hcopy -r "$EMU_RA2_INI" "$folder:ra2.ini"
+        touch "$RUN_DIR/ra2ini-override"
+    elif [[ -f "$RUN_DIR/ra2ini-override" ]]; then
+        hfs hdel "$folder:ra2.ini" 2>/dev/null || true
+        hfs hcopy -r "$bundle/ra2.ini" "$folder:ra2.ini"
+        rm -f "$RUN_DIR/ra2ini-override"
+    fi
     # The Finder opens every visible item in Startup Items at boot (text
     # files in SimpleText, folders as windows); only the app may stay visible.
     for file in options.cfg $RA2_DATA_ITEMS $RA2_PORT_FILES ${script:+"$script"}; do

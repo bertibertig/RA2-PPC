@@ -14,7 +14,8 @@ the files or in game.exe.
 | [vxl.md](vxl.md) | VXL voxels, HVA motion, VPL | VoxelAnimClass, VoxClass |
 | [tmp.md](tmp.md) | Isometric TMP tiles | IsometricTileTypeClass |
 | [pal.md](pal.md) | Palettes | ConvertClass, LightConvertClass |
-| [csf.md](csf.md) | CSF string tables | (StringTable, unnamed yet) |
+| [csf.md](csf.md) | CSF string tables | StringTable (inferred name, RA2/Stringtable.cpp) |
+| [fnt.md](fnt.md) | GAME.FNT bitmap font ("fonT", "FoNt") | BitFont, BitText |
 | [audio.md](audio.md) | audio.idx/audio.bag, AUD, IMA ADPCM WAV | AudioIDXData, AudioStream |
 | [bink.md](bink.md) | Bink header facts | BinkMovieHandle |
 | [map.md](map.md) | Map INI with IsoMapPack5/OverlayPack/OverlayDataPack/PreviewPack, `.mmx`, `.mpr` | INIClass, Base64Straw, LZOStraw, LCWStraw |
