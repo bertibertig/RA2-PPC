@@ -1436,25 +1436,25 @@ game.exe,0x0042fd80,BufferIOFileClass::GetFileSize,Bfiofile.cpp,reconstructed,rt
 game.exe,0x0042fda0,BufferIOFileClass::Close,Bfiofile.cpp,reconstructed,rtti:ra1; WWLib/Bfiofile.cpp
 game.exe,0x0042fdf0,BufferIOFileClass::vf0,Bfiofile.cpp,named,rtti:ra1
 game.exe,0x0042fe50,,Bfiofile.cpp,unknown,near
-game.exe,0x0042fe70,,Bfiofile.cpp,unknown,near
-game.exe,0x0042fea0,,Bfiofile.cpp,unknown,near
-game.exe,0x0042fee0,,Bfiofile.cpp,unknown,near
-game.exe,0x0042ff30,,Bfiofile.cpp,unknown,near
-game.exe,0x00430230,,Bfiofile.cpp,unknown,near
-game.exe,0x00430280,,Bfiofile.cpp,unknown,near
-game.exe,0x004303a0,,Bfiofile.cpp,unknown,near
-game.exe,0x004303c0,,Bfiofile.cpp,unknown,near
-game.exe,0x004303e0,,Bfiofile.cpp,unknown,near
-game.exe,0x00430400,,Bfiofile.cpp,unknown,near
-game.exe,0x00430420,,Bfiofile.cpp,unknown,near
-game.exe,0x00430430,,Bfiofile.cpp,unknown,near
-game.exe,0x00430600,,Bfiofile.cpp,unknown,near
-game.exe,0x004307e0,,Bfiofile.cpp,unknown,near
-game.exe,0x00430800,,Bfiofile.cpp,unknown,near
-game.exe,0x00430820,,Bfiofile.cpp,unknown,near
-game.exe,0x004309b0,,Bfiofile.cpp,unknown,near
-game.exe,0x00430a30,,Bfiofile.cpp,unknown,near
-game.exe,0x00430af0,,Bfiofile.cpp,unknown,near
+game.exe,0x0042fe70,BinkMovie::BinkMovie,Binkmovie.cpp,reconstructed,"inferred name; ctor(name), target chosen by Open"
+game.exe,0x0042fea0,BinkMovie::BinkMovie,Binkmovie.cpp,reconstructed,"inferred name; ctor(name, surface)"
+game.exe,0x0042fee0,BinkMovie::~BinkMovie,Binkmovie.cpp,reconstructed,inferred name; = Close
+game.exe,0x0042ff30,BinkMovie::Open,Binkmovie.cpp,reconstructed,inferred name; loose file or MIX member via CreateFileA + BINKFILEHANDLE; subtitles (0x0069B190) not ported
+game.exe,0x00430230,BinkMovie::Close,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x00430280,BinkMovie::Set_Position,Binkmovie.cpp,reconstructed,inferred name; clip against target rect
+game.exe,0x004303a0,BinkMovie::Goto,Binkmovie.cpp,reconstructed,"inferred name; BinkGoto(frame, 1)"
+game.exe,0x004303c0,BinkMovie::Ms_Per_Frame,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x004303e0,BinkMovie::Subtitle,Binkmovie.cpp,partial,inferred name; subtitles not ported (BinkMovieHandle::Subtitle is empty)
+game.exe,0x00430400,BinkMovie::Pause,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x00430420,BinkMovie::Is_Finished,Binkmovie.cpp,reconstructed,inferred name; Frames <= FrameNum
+game.exe,0x00430430,BinkMovie::Play,Binkmovie.cpp,reconstructed,inferred name; WWKeyboard (Escape) not ported yet
+game.exe,0x00430600,BinkMovie::Draw_Frame,Binkmovie.cpp,reconstructed,inferred name; Options.VoiceVolume stand-in 1.0
+game.exe,0x004307e0,BinkMovie::Pre_Wait,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x00430800,BinkMovie::Advance,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x00430820,BinkMovie::Redraw,Binkmovie.cpp,reconstructed,inferred name; COPYALL
+game.exe,0x004309b0,BinkMovie::Copy_Frame,Binkmovie.cpp,reconstructed,inferred name
+game.exe,0x00430a30,BinkMovie::Draw_Subtitle,Binkmovie.cpp,stub,inferred name; subtitles not ported
+game.exe,0x00430af0,BinkMovie::Clear_Subtitle,Binkmovie.cpp,stub,inferred name; subtitles not ported
 game.exe,0x00430c78,,Bfiofile.cpp,unknown,near
 game.exe,0x00430da0,,Bfiofile.cpp,unknown,near
 game.exe,0x00430f18,,Bfiofile.cpp,unknown,near
@@ -8385,8 +8385,8 @@ game.exe,0x005a01f0,,Mouse.cpp,unknown,near
 game.exe,0x005a0220,,Mouse.cpp,unknown,near
 game.exe,0x005a0230,,Mouse.cpp,unknown,near
 game.exe,0x005a0259,,Mouse.cpp,unknown,near
-game.exe,0x005a02b0,,Mouse.cpp,unknown,near
-game.exe,0x005a02d0,,Mouse.cpp,unknown,near
+game.exe,0x005a02b0,Play_Movie_No_Escape,Movie.cpp,reconstructed,inferred name
+game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path; VQA player 0x005A1010 and the sound pause/resume not ported
 game.exe,0x005a070b,,Mouse.cpp,unknown,near
 game.exe,0x005a0710,,Mouse.cpp,unknown,near
 game.exe,0x005a07f0,,Mouse.cpp,unknown,near
@@ -8430,23 +8430,23 @@ game.exe,0x005a18f0,VQMovieHandle::vf8,MPCoop.cpp,named,near
 game.exe,0x005a1910,VQMovieHandle::vf7,MPCoop.cpp,named,near
 game.exe,0x005a1930,VQMovieHandle::vf9,MPCoop.cpp,named,near
 game.exe,0x005a1940,VQMovieHandle::vfa,MPCoop.cpp,named,near
-game.exe,0x005a1ab0,BinkMovieHandle::vf3,MPCoop.cpp,named,near
-game.exe,0x005a1ac0,BinkMovieHandle::vf4,MPCoop.cpp,named,near
-game.exe,0x005a1ae0,BinkMovieHandle::vf5,MPCoop.cpp,named,near
-game.exe,0x005a1af0,BinkMovieHandle::vf1,MPCoop.cpp,named,near
-game.exe,0x005a1b00,BinkMovieHandle::vf2,MPCoop.cpp,named,near
-game.exe,0x005a1b10,BinkMovieHandle::vf6,MPCoop.cpp,named,near
-game.exe,0x005a1b30,BinkMovieHandle::vf8,MPCoop.cpp,named,near
-game.exe,0x005a1b40,BinkMovieHandle::vf7,MPCoop.cpp,named,near
-game.exe,0x005a1b50,BinkMovieHandle::vf9,MPCoop.cpp,named,near
-game.exe,0x005a1b60,BinkMovieHandle::vfa,MPCoop.cpp,named,near
-game.exe,0x005a1b70,,MPCoop.cpp,unknown,near
-game.exe,0x005a1bb0,,MPCoop.cpp,unknown,near
-game.exe,0x005a1d30,OwnerDraw::InitMovieHandle,MPCoop.cpp,named,near yrpp
+game.exe,0x005a1ab0,BinkMovieHandle::Pause,Movie.cpp,reconstructed,vf3
+game.exe,0x005a1ac0,BinkMovieHandle::Play,Movie.cpp,reconstructed,vf4; PlayingMovie 0x00A710B0
+game.exe,0x005a1ae0,BinkMovieHandle::Is_Finished,Movie.cpp,reconstructed,vf5
+game.exe,0x005a1af0,BinkMovieHandle::Advance,Movie.cpp,reconstructed,vf1
+game.exe,0x005a1b00,BinkMovieHandle::Pre_Wait,Movie.cpp,reconstructed,vf2
+game.exe,0x005a1b10,BinkMovieHandle::Set_Position,Movie.cpp,reconstructed,vf6
+game.exe,0x005a1b30,BinkMovieHandle::Subtitle,Movie.cpp,stub,vf8; subtitles not ported
+game.exe,0x005a1b40,BinkMovieHandle::Goto,Movie.cpp,reconstructed,vf7
+game.exe,0x005a1b50,BinkMovieHandle::Ms_Per_Frame,Movie.cpp,reconstructed,vf9
+game.exe,0x005a1b60,BinkMovieHandle::Redraw,Movie.cpp,reconstructed,vfa
+game.exe,0x005a1b70,BinkMovieHandle::~BinkMovieHandle,Movie.cpp,reconstructed,non-deleting dtor
+game.exe,0x005a1bb0,Resolve_Movie_Name,Movie.cpp,reconstructed,inferred name; .BIK then .VQA
+game.exe,0x005a1d30,OwnerDraw::InitMovieHandle,Movie.cpp,partial,port name Create_Movie_Handle; Bink only (VQA handle not ported); no handle when BinkOpen fails
 game.exe,0x005a1ed0,Game::IsMoviePlaying,MPCoop.cpp,named,near
 game.exe,0x005a1ef0,Game::BlitMovie,MPCoop.cpp,named,near
 game.exe,0x005a1f00,VQMovieHandle::vf0,MPCoop.cpp,named,near
-game.exe,0x005a1f80,BinkMovieHandle::vf0,MPCoop.cpp,named,near
+game.exe,0x005a1f80,BinkMovieHandle::vf0,Movie.cpp,reconstructed,deleting dtor
 game.exe,0x005a1fc0,PBD::__DynamicVectorClass::vf3,MPCoop.cpp,named,near
 game.exe,0x005a1ff0,PBD::__DynamicVectorClass::vf5,MPCoop.cpp,named,near
 game.exe,0x005a2010,PBD::__VectorClass::vf6,MPCoop.cpp,named,near

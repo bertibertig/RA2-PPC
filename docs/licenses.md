@@ -27,5 +27,5 @@ EA trademarks and appear only to name the game the port needs.
 | Code | License |
 |---|---|
 | sdl2macos9 (submodule, from Siedler 4 PPC) | zlib |
-| Bink decoder ported from FFmpeg (from Siedler 4 PPC) | LGPL-2.1+ (compatible with GPL-3) |
+| Bink decoder ported from FFmpeg 4.4 (`retro68/third_party/bink`, since m2.4; compat layer from Mana PPC) | LGPL-2.1+ (compatible with GPL-3) |
 | Platform/ from Siedler 4 PPC, Mana PPC, JA2 PPC | the owner's own code; JA2's parts follow the JA2 source license (check before copying a JA2 file) |

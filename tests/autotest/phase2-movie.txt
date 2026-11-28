@@ -1,0 +1,18 @@
+# m2.4: the Westwood logo (WESTLOGO.BIK) after the 5 s title, then the
+# main menu background with the TV loop (Ra2ts_l at 800x600, Ra2ts_s at
+# 640x480). The title shows about 1.6 s after the start.
+wait 3
+shot m24-title.bmp
+wait 5000
+shot m24-logo-1.bmp
+wait 2500
+shot m24-logo-2.bmp
+wait 2500
+shot m24-logo-3.bmp
+wait 4000
+shot m24-menu-1.bmp
+wait 3000
+shot m24-menu-2.bmp
+wait 4000
+shot m24-menu-3.bmp
+wait 500

@@ -49,6 +49,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       auf dem Menühintergrund der weiße Pfeil mit schwarzem Rand (wie
       unter Windows), folgt der Maus/dem Trackpad ohne Ruckeln und ohne
       Spuren; die Spitze sitzt genau an der Klickposition.
+- [ ] Bink-Filme m2.4 (noch nicht committet): nach dem Titelbild (etwa
+      5 s) läuft das Westwood-Logo (Weltkugel mit „W“, zentriert auf
+      Schwarz, etwa 8,5 s, flüssig, ohne Farbfehler oder Blockartefakte,
+      noch ohne Ton); danach der Menühintergrund, links im Fernseher das
+      „Command & Conquer Alarmstufe Rot 2“-Logo über der Radarkarte mit
+      laufendem Radarstrahl und eingeblendeten Szenen, als Schleife; bei
+      640x480 der kleinere Fernseher. Log „Playing startup movie.“,
+      „bink: closed at frame 129 of 129“, „Looping movie“.
 - [ ] Hardware-Tests über macdbg (machw.py autotest auf MacDbgAgent)
       (6853238): zuerst RA2-Ordner auf dem PowerBook anlegen
       (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`,

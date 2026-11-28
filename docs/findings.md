@@ -544,3 +544,236 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
 - Host result at 800x600, main-menu background, pointer at 300,200: the
   composite equals resource 104 / the XFixes image drawn over the
   background (32x32 square, 0 differing pixels).
+
+## Movies in the front end (m2.4 analysis, 2026-11-28)
+
+### BINKW32.DLL imports (IAT, all `__stdcall`)
+
+| IAT | Function | Use in game.exe |
+|---|---|---|
+| 0x0079A584 | `BinkSetSoundSystem@8` | `(BinkOpenDirectSound, IDirectSound*)` before every open, only when the audio object 0x00831438 exists; the DirectSound object is 0x008315AC (0x0040A6C0) |
+| 0x0079A588 | `BinkOpenDirectSound@4` | never called, only passed as the function pointer above |
+| 0x0079A58C | `BinkGetError@0` | the string for `"Bink Error: %s\n"` (debug log 0x004068F0) |
+| 0x0079A590 | `BinkOpen@8` | `(name, 0)` for a loose file; `(HANDLE, 0x800000 BINKFILEHANDLE)` for a MIX entry |
+| 0x0079A594 | `BinkSetVolume@8` | `(bink, (int)(Options.VoiceVolume × 32768.0))`; re-sent whenever the float 0x00A40B48 changes (copy in 0x0084E9A8) |
+| 0x0079A598 | `BinkClose@4` | |
+| 0x0079A59C | `BinkDDSurfaceType@4` | `(IDirectDrawSurface* of the Primary, DSurface+0x1C)`, result kept as the copy flags |
+| 0x0079A5A0 | `BinkGoto@12` | `(bink, frame, 1)` (1 = BINKGOTOQUICK in the SDK); loop restart with frame 1 |
+| 0x0079A5A4 | `BinkPause@8` | `(bink, 1/0)` on focus loss/gain and from the menu control |
+| 0x0079A5A8 | `BinkNextFrame@4` | after each copy |
+| 0x0079A5AC | `BinkCopyToBuffer@28` | `(bink, locked bits, surface pitch (vt 0x74), surface height (vt 0x80), x, y, surftype [| 0x80000000 BINKCOPYALL])` |
+| 0x0079A5B0 | `BinkDoFrame@4` | |
+| 0x0079A5B4 | `BinkWait@4` | non-zero = not yet time for the next frame |
+
+BINK fields read directly: +0x00 Width, +0x04 Height, +0x08 Frames,
++0x0C FrameNum (current, 1-based; finished when Frames <= FrameNum),
++0x14 FrameRate, +0x18 FrameRateDiv. Nothing else. Import thunks
+0x00781C3E..0x00781C86 are unused; every call goes through the IAT.
+COPYALL is set for redraws (0x00430820, resume 0x004309B0) and on frames
+that changed a subtitle.
+
+### The Bink player (game.exe 0x0042FE50..0x00430D1F, 0x30 bytes, no RTTI; inferred name BinkMovie)
+
+Fields: +0x00 bool no-escape, +0x04 HBINK, +0x08 Bink surface type,
++0x0C target Surface*, +0x10..+0x1C clipped rect {x, y, w, h} on the
+target, +0x20 subtitle object, +0x24 subtitle ticks per frame
+(60 / (FrameRate/FrameRateDiv) = 4 at 15 fps), +0x28 Win32 HANDLE
+(−1 = none), +0x2C bool playing (not paused), +0x2D bool frame due.
+
+- 0x0042FE70 ctor(name): target NULL; 0x0042FEA0 ctor(name, surface).
+  Both call Open. 0x0042FEE0 / 0x00430230 Close (subtitles, BinkClose,
+  CloseHandle). 0x0042FE50 zeroes the static rect 0x0084E9B0.
+- 0x0042FF30 Open(name): close, `BinkSetSoundSystem`, then
+  `RawFileClass(name).Is_Available()` → `BinkOpen(name, 0)` (loose file);
+  else `MixFileClass::Offset` 0x00595AA0 (name → MixFileClass*, offset)
+  → `CreateFileA(mix->Filename (+0x0C), GENERIC_READ, FILE_SHARE_READ |
+  FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN |
+  FILE_ATTRIBUTE_NORMAL)`, `SetFilePointer(h, offset, NULL, FILE_BEGIN)`,
+  `BinkOpen(h, 0x800000)`. Failure: log, return false. Then volume, the
+  subtitle ticks, subtitles 0x0069B190 (searches `subtitle.txt` for the
+  movie's base name; the German data has no subtitle.txt), target choice
+  when none was given: subtitles present → Hidden, else Primary; position
+  centred: Primary → in the main window's client rect
+  ((client w − Width)/2, (client h − Height)/2), Hidden → in its size.
+  The rect is clipped against the target's Get_Rect. Surface type =
+  `BinkDDSurfaceType(Primary+0x1C)`.
+- 0x00430280 Set_Position(x, y): recompute the clipped rect.
+  0x004303A0 Goto(frame). 0x004303C0 ms per frame (1000 / fps).
+  0x004303E0 subtitle helper (0x0069B4F0). 0x00430400 Pause(bool).
+  0x00430420 Is_Finished. 0x00430BA0 current time in 1/60 s
+  (FrameNum × +0x24). 0x00430BB0 Check_Focus (pause/resume only).
+- 0x00430430 Play (blocking): log on no HBINK; WWKeyboard Clear 0x005329F0;
+  +0x2C = 1, +0x2D = 0; while FrameNum < Frames: ++0x00A52298; if a
+  message is waiting (0x00522ED0, the game's PeekMessage wrapper,
+  PM_NOREMOVE) take it (0x00522E90; WM_QUIT ends) and Translate/Dispatch;
+  else: Sleep(33) while paused; target == Primary → Draw_Frame(Primary,
+  x + client left, y + client top) (GetClientRect + ClientToScreen); else
+  if Draw_Frame(target, x, y) drew, `Primary->Copy_From(rect + client
+  origin, target, rect, false, true)`. Then keyboard Check 0x005322D0;
+  unless +0x00, a key from Get 0x00532320 equal to 0x081B (Escape) ends
+  the movie. Keyboard Clear at the end.
+- 0x00430600 Draw_Frame(surface, x, y) → bool drew: volume changes →
+  BinkSetVolume; GameInFocus 0x00A40D28 clear → BinkPause(1) once (log
+  "Pause bink movie"); regained → BinkPause(0), full redraw 0x004309B0.
+  If +0x2D is clear and BinkWait says wait → return false. Otherwise
+  loop: BinkDoFrame; +0x2D = 0; subtitles changed this frame (0x0069B420)
+  → clear subtitle area 0x00430AF0 and COPYALL; Lock(0,0) → BinkCopyToBuffer
+  → Unlock; draw subtitle 0x00430A30; BinkNextFrame; repeat while BinkWait
+  returns 0 (late frames are decoded and copied, not skipped); return true.
+- 0x004307E0 Pre_Wait: BinkWait == 0 → +0x2D = 1. 0x00430800
+  Advance = Draw_Frame(+0x0C, +0x10, +0x14). 0x00430820 Redraw (current
+  frame, COPYALL; client origin added for the Primary). 0x004309B0
+  Copy_Frame(surface, x, y, bool all).
+
+### Movie handles (MPCoop.cpp area)
+
+- MovieHandle vtable 0x007A6654; BinkMovieHandle 0x007A6684 (0x14 bytes:
+  +0 vtable, +4 bool, +8 width, +0x0C height, +0x10 BinkMovie*);
+  VQMovieHandle 0x007A6624 (0x18 bytes, VQA player).
+- BinkMovieHandle slots: 0x00 dtor 0x005A1F80 (non-deleting 0x005A1B70);
+  0x04 Advance 0x005A1AF0 → 0x00430800; 0x08 Pre_Wait 0x005A1B00 →
+  0x004307E0; 0x0C Pause 0x005A1AB0 → 0x00430400; 0x10 Play 0x005A1AC0
+  (0x00A710B0 = this, 0x00430430, 0x00A710B0 = 0); 0x14 Is_Finished
+  0x005A1AE0; 0x18 Set_Position 0x005A1B10; 0x1C Goto 0x005A1B40; 0x20
+  subtitles 0x005A1B30; 0x24 ms per frame 0x005A1B50; 0x28 Redraw
+  0x005A1B60 → 0x00430820.
+- Resolve_Movie_Name 0x005A1BB0 (__fastcall name, out buffer): cut the
+  extension, 0x005DA3F0, append ".BIK"; if CCFileClass can't find it,
+  ".VQA"; false if neither exists.
+- Create_Movie_Handle 0x005A1D30 (YRpp `OwnerDraw::InitMovieHandle`,
+  __fastcall name, surface; stack rect): ".bik" → `new BinkMovie(name,
+  surface)` (0x0042FEA0) wrapped in a BinkMovieHandle with Width/Height
+  from the BINK; else a VQMovieHandle.
+- Game::IsMoviePlaying 0x005A1ED0 (0x00A710AC or 0x00A710B0 set),
+  Game::BlitMovie 0x005A1EF0 (slot 0x28 of 0x00A710B0): the main window's
+  WM_PAINT (0x00737711) redraws a playing movie instead of DoBlit.
+- Play_Movie 0x005A02D0 (__fastcall name, EDX theme (VQA path only);
+  stack clear_after, stretch (VQA only, needs StretchMovies 0x00A40B40
+  and AllowStretchBlits 0x00852FD6), clear_before, no_escape; ret 0x10).
+  Nothing in a multiplayer session (0x00A3D298 != 0). Bink path: keyboard
+  Clear; WWMouse Hide; clear_before → Hidden Fill(0) + DoBlit; BinkMovie
+  on the stack (0x0042FE70: target chosen and centred by Open); +0 =
+  no_escape; first time (0x00A7101C): suspend the score 0x00716980,
+  pause all sound channels 0x00408120/0x00408190, fade the faders
+  0x00831468/0x00831460 to 0x2000; 0x00406DE0; DirectSound primary
+  buffer to 44100 Hz 16-bit stereo 0x0040A6E0; Play; format back
+  0x0040A770; 0x00406E00; resume (0x00408150, 0x00408210, 0x004082F0,
+  faders 0x4000, 0x007169F0); clear_after → Hidden Fill(0) + DoBlit;
+  keyboard Clear; WWMouse Show; Map RedrawSidebar(2); close. No scaling
+  for Bink. 0x005A02B0 = Play_Movie with no_escape = 1; 0x005A07F0 plays
+  entry N of the movie list 0x00A71054 (count 0x00A71060).
+- MSBinkAnim (vtable 0x007A6DDC, ctor 0x005AD8E0) wraps the same player
+  for the INI-driven menu animations (0x004DE380) and WDTSel.cpp
+  (0x00729510); not used by the start-up or the main menu.
+
+### Start-up (Init_Game 0x005116A0, end)
+
+- Init_Game busy-waits (no message pump, no Sleep) at 0x0051263C until
+  Audio_Get_Time 0x004092D0 (64-bit) >= the title end 0x00A41668/
+  0x00A4166C (title shown + 5000 ms).
+- Flags 0x00A40920: bit 2 "first-time intro". Set by an obfuscated
+  command-line switch (hash 0xD95C68A2 from 0x005D8390, in
+  Parse_Command_Line 0x00515272); else, when a CD index is known
+  (0x0046E4C0(0x3C) > −1), bit 2 = RA2.INI `[Intro] Play` (default
+  true). Bit 3 set when the registry DWORD `HKLM\SOFTWARE\Westwood\WOLAPI\
+  Options` (0x004FF200) has bits 0, 1 and 2 all set (missing key = clear).
+  With bit 2 set, RA2.INI gets `[Intro] Play=no` (only when a CD index is
+  known) before the movies.
+- Movies (EDX = −1, no theme):
+  - bit 2 and bit 3: "Playing first time intro sequence." →
+    Play_Movie("WESTLOGO", 1, 1, 1, escape allowed) then
+    Play_Movie("A00_F00E", 0, 1, 1, escape allowed).
+  - bit 2 only: both with no_escape (0x005A02B0): WESTLOGO (1, 1, 1),
+    A00_F00E (0, 1, 1).
+  - otherwise: "Playing startup movie." → Play_Movie("WESTLOGO", 1, 1, 1,
+    escape allowed).
+  - Then Draw_Shell_Background(Hidden, blit) 0x005159B0 and the rest of
+    Init_Game.
+- No "-NOLOGO": the Westwood logo always plays (if WESTLOGO.BIK/.VQA is
+  found and the session is not multiplayer).
+- Select_Game 0x005135F0: "Videos" plays list entries (0x005A07F0 at
+  0x00513AC6) or EMPRTRLR.BIK (0x00513AE4); the movie dialog 0x129
+  (0x005EAB60) plays the chosen name (0x00513B3B).
+
+### Main-menu TV (Ra2ts_l / Ra2ts_s)
+
+- The main menu 0x00516F00 (dialog 0xE2, procedure 0x005171D0) and
+  0x005115F0 (from 0x005EABAC) take control 1818 (0x71A) of the dialog,
+  `SetWindowPos(ctrl, 0, shell x, shell y, −1, −1, 0x0D)` (x = (W − 800)/2
+  when W > 800 else 0; y = (H − 600)/2 when H > 600 else 0; W/H =
+  0x008523E0/0x008523E4), `SendMessage(ctrl, 0x4E3, 1, 0)` (loop on),
+  `SendMessage(ctrl, 0x4E4, 0, ScreenWidth == 640 ? "Ra2ts_s" : "Ra2ts_l")`.
+- Owner-draw Static procedure 0x005F2B50 (installed by 0x005ED598; record
+  +0x58 movie handle, +0x5C loop flag, +0x60 aux):
+  - 0x4E4 (lParam name) / 0x4DF (wParam index into 0x00A71054): delete the
+    old handle, KillTimer(ctrl, 0x65), GetDisplayRect 0x00735690 →
+    Create_Movie_Handle(name, Alternate 0x00839958, NULL); then
+    Set_Position(rect.x, rect.y), MoveWindow(ctrl, x, y, Width, Height,
+    FALSE), SetTimer(ctrl, 0x65, 34 ms).
+  - WM_TIMER 0x65: Advance (Draw_Frame into Alternate at the control's
+    position) → if a frame was drawn, InvalidateRect(ctrl, NULL, FALSE);
+    if finished: loop → Goto(1) ("Looping movie") else delete and
+    KillTimer.
+  - 0x4E0/0x4E1 Pause(1/0), 0x4E2 stop, 0x4E3 loop flag = wParam, 0x4F0
+    Redraw (the menu dialog's WM_PAINT 0x00517345 sends it).
+  - WM_PAINT with a movie: only ValidateRect.
+- To the screen: every owner-drawn control is subclassed with the common
+  procedure 0x005EE460 (SetWindowLongA GWL_WNDPROC at 0x005ED6D9; the
+  class procedure is called from it). On WM_PAINT while GameInFocus it
+  takes GetUpdateRect, counts the nesting 0x00A76400, runs the class
+  procedure, and when the outermost paint ends copies the update rect
+  from Alternate to Primary (0x005EFEE2/0x005F003A). Out of focus the
+  paint is validated and queued (0x00602040). So the movie frame goes
+  Bink → Alternate → (WM_PAINT) → Primary.
+- MNSCRNL.SHP 632x568 / MNSCRNS.SHP 472x448 (ra2.mix::neutral.mix) are
+  drawn by the shell background under the control; the movies (632x570,
+  472x450) cover them completely once the first frame is in. The shape
+  is what shows before that or when the movie is missing.
+- The top-right warning screen is SDWRNTMP.SHP with the SHP animation
+  SDWRNANM.SHP, not Bink. The 140x110 Bink files are the in-game radar/
+  sidebar movies (0x005A0920/0x005A09E0 from TAction, Scenario and
+  SidebarClass), not the front end.
+
+### Files
+
+| File | Archive | Size | Frames | Size px | Audio |
+|---|---|---|---|---|---|
+| WESTLOGO.BIK | movies01.mix, movies02.mix | 1,490,588 | 129 (8.6 s) | 640x480 | 44100 Hz stereo 16-bit |
+| A00_F00E.BIK | movies01.mix, movies02.mix | 59,543,252 | 3,580 (238.7 s) | 640x480 | 44100 Hz stereo 16-bit |
+| EMPRTRLR.BIK | movies01.mix, movies02.mix | 10,404,940 | 664 (44.3 s) | 640x480 | 44100 Hz stereo 16-bit |
+| RA2TS_L.BIK | language.mix | 7,184,840 | 431 (28.7 s) | 632x570 | none |
+| RA2TS_S.BIK | language.mix | 7,185,012 | 431 | 472x450 | none |
+
+All revision `i`, 15/1 fps, video flags 0. Loose files in the install
+folder take precedence (RawFileClass check); there are none.
+
+### Reference (ra2ref 800x600, `[Intro] Play=no`)
+
+Title about 5 s, then the logo starts at once, 640x480 centred at
+(80, 60) on black, and ends black; the menu appears about 8.5 s after the
+logo started. In the menu, shots 1.5 s apart differ in the TV picture
+(changes inside x 49..590, y 33..392: the animated upper part of the
+picture) and in the warning screen top right (SDWRNANM).
+
+### In the port (m2.4)
+
+- Decoder: FFmpeg 4.4's Bink video decoder decodes all 991 pictures of
+  WESTLOGO/RA2TS_L/RA2TS_S byte-identically to FFmpeg
+  (`tests/bink/run.sh`); the audio flags 0xE000 of WESTLOGO are 16-bit
+  stereo RDFT (0x1000 would be DCT), the port's RDFT audio decoder is at
+  108 dB SNR against FFmpeg.
+- Colours: RAD's YUV to RGB conversion on Windows is BT.601 limited range
+  ((Y−16)·1.164, V·1.596, U·−0.391/V·−0.813, U·2.018), nearest chroma;
+  the port's table conversion gives 86–94 % of the pixels equal in RGB555
+  and the rest one 5-bit step off (TV frame 254, logo frames 19–78 against
+  the ra2ref shots). The exact rounding of RAD's converter is not known.
+- Placement: the TV movie covers MNSCRNL at the shell origin (0, 0) at
+  800x600 (frame match against ra2ref, mean error 2/255 at 0,0); the logo
+  at (80, 60).
+- PowerBook G3 333 MHz (debug build, -O3 decoder): 640x480 decode
+  19.1 ms + conversion 19.3 ms per frame, 632x570 20.9 + 22.5 ms, 472x450
+  15.7 + 13.5 ms; 15 fps holds with room to spare.
+- The exe's Play loop ends when FrameNum reaches Frames, so the last
+  frame of a blocking movie is decoded only if it was late; the TV's
+  Is_Finished (Frames <= FrameNum) restarts it with Goto(1) before the
+  last frame as well.

@@ -4,9 +4,10 @@
 # the menu dialog and the Bink loop in the screen are not reconstructed
 # yet) and shows the front-end pointer (the window's cursor 104). Saves
 # the game's own pictures; the last one with the pointer at 300,200.
+# The menu background follows the title (5 s) and the Westwood logo (about 9 s, m2.4).
 wait 3
 shot phase2-title.bmp
-wait 7000
+wait 16500
 shot phase2-menu.bmp
 move 300 200
 wait 500

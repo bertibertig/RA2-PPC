@@ -42,6 +42,7 @@ sources() { # list-name file
 mapfile -t PLATFORM < <(sources RA2_PLATFORM_SOURCES "$P/CMakeLists.txt")
 mapfile -t GAME < <(sources RA2_GAME_SOURCES "$P/CMakeLists.txt")
 mapfile -t WWLIB < <(sources RA2_WWLIB_SOURCES "$P/WWLib/WWLib.cmake")
+mapfile -t BINK < <(sources RA2_BINK_SOURCES "$P/CMakeLists.txt")
 
 OBJS=()
 compile() { # compiler source flags...
@@ -53,9 +54,13 @@ compile() { # compiler source flags...
     fi
     OBJS+=("$obj")
 }
+# The Bink decoder (FFmpeg's files, LGPL): no warnings, as in CMakeLists.txt.
+for f in "${BINK[@]}"; do
+    compile gcc "$f" -m32 -g -O2 -std=gnu99 -w -I"$P/third_party/bink/compat" -I"$P/third_party/bink"
+done
 for f in "${PLATFORM[@]}" Platform/host.c; do
     case "$f" in
-        *.cpp) compile g++ "$f" "${CXXFLAGS[@]}" -Wextra ;;
+        *.cpp) compile g++ "$f" "${CXXFLAGS[@]}" -Wextra -iquote "$P/third_party/bink" ;;
         *) compile gcc "$f" "${CFLAGS[@]}" ;;
     esac
 done

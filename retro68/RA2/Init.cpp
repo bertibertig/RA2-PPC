@@ -24,6 +24,7 @@
 #include "Dialog.h"
 #include "Dsurface.h"
 #include "Gscreen.h"
+#include "Movie.h"
 #include "Video.h"
 #include "Mixfile.h"
 #include "Pk.h"
@@ -32,6 +33,7 @@
 #include "Shell.h"
 #include "Stringtable.h"
 #include "Wwmous.h"
+#include "ra2_autotest.h"
 #include "ra2_platform.h"
 
 PKey FastKey;
@@ -526,6 +528,71 @@ static void Init_Mouse(void)
 }
 
 // game.exe 0x005116A0. Returns 0 when the game is ready, -1 on failure.
+unsigned StartupFlags = 0;  // 0x00A40920 (inferred name; bit 2 first-time intro, bit 3 WOLAPI)
+
+// Part of Init_Game (game.exe 0x0051263C): wait until the title screen has
+// been up for its 5 seconds (TitleScreenEndTime). The exe spins without
+// pumping messages; the port pumps them, so the Mac stays responsive.
+static void Wait_For_Title(void)
+{
+    MSG message;
+    while (Audio_Get_Time() < TitleScreenEndTime) {
+        while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE)) {
+            if (message.message == WM_QUIT)
+                return;
+            TranslateMessage(&message);
+            DispatchMessageA(&message);
+        }
+        if (MainWindow == NULL || RA2AutotestShouldQuit())
+            return;
+        Sleep(10);
+    }
+}
+
+// Part of Init_Game (game.exe 0x00512651..0x0051277F): the start-up flags
+// and movies. Bit 2 of 0x00A40920 (the first-time intro) comes from an
+// obfuscated command-line switch (not ported) or, when the CD is known,
+// from RA2.INI [Intro] Play (default yes), which is then set to no; bit 3
+// from the WOLAPI registry options (bits 0, 1 and 2 all set).
+static void Play_Startup_Movies(void)
+{
+    if (Get_CD_Index() > -1) {
+        RawFileClass file("RA2.INI");
+        CCINIClass ini;
+        ini.Load(file, false);
+        if (ini.Get_Bool("Intro", "Play", true))
+            StartupFlags |= 4;
+    }
+    HKEY key;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Westwood\\WOLAPI", 0, KEY_READ, &key) == ERROR_SUCCESS) {
+        DWORD value = 0, size = sizeof(value), type = 0;
+        if (RegQueryValueExA(key, "Options", NULL, &type, (BYTE *)&value, &size) == ERROR_SUCCESS &&
+            (value & 7) == 7)
+            StartupFlags |= 8;
+        RegCloseKey(key);
+    }
+    if (StartupFlags & 4) {
+        if (Get_CD_Index() > -1) {
+            RawFileClass file("RA2.INI");
+            CCINIClass ini;
+            ini.Load(file, false, true);
+            ini.Put_Bool("Intro", "Play", false);
+            ini.Save(file);
+        }
+        if (StartupFlags & 8) {
+            RA2Log("Playing first time intro sequence.");
+            Play_Movie("WESTLOGO", -1, true, true, true, false);
+            Play_Movie("A00_F00E", -1, false, true, true, false);
+        } else {
+            Play_Movie_No_Escape("WESTLOGO", -1, true, true, true);
+            Play_Movie_No_Escape("A00_F00E", -1, false, true, true);
+        }
+    } else {
+        RA2Log("Playing startup movie.");
+        Play_Movie("WESTLOGO", -1, true, true, true, false);
+    }
+}
+
 int Init_Game(void)
 {
     RA2Log("Init_Game");
@@ -564,6 +631,8 @@ int Init_Game(void)
         RA2Log("Failed to initialize Rules!");
         return -1;
     }
-    RA2Log("unported: intro and startup movies");
+    Wait_For_Title();
+    Play_Startup_Movies();
+    Draw_Shell_Background(0, true);
     return 0;
 }

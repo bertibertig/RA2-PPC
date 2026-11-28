@@ -136,9 +136,21 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       `Draw_Shell_Background` 0x005159B0, `Load_Whole_File_Ex` 0x00495270;
       Main_Game draws it after the title (as Select_Game does). The frame
       pieces match ra2ref pixel for pixel; the TV screen shows MNSCRNL only.
-- [ ] The main menu's TV screen: the Bink loop `Ra2ts_l`/`Ra2ts_s` over
-      MNSCRN*.SHP (Bink in the front end); the menu dialog (labels,
-      buttons, warning animation, version text) is Phase 3.
+- [x] m2.4 Bink in the front end (2026-11-28, docs/milestones/m2.4):
+      FFmpeg 4.4's Bink decoder (`third_party/bink`, LGPL; pictures
+      identical to FFmpeg, `tests/bink/run.sh`), `Platform/binkw32.cpp`,
+      the Bink player (`RA2/Binkmovie.cpp`), Play_Movie and the movie
+      handles (`RA2/Movie.cpp`), the start-up movie at the end of
+      Init_Game; the TV loop Ra2ts_l/Ra2ts_s through a stand-in for control
+      1818 in `Conquer.cpp`. PowerBook in real time (logo 19+19 ms per
+      frame of 66), colours within one 5-bit step of ra2ref.
+- [ ] Movies still open: sound (BinkSetSoundSystem once the sound system
+      exists, Phase 3; the shim's DirectSound path is untested on the Mac),
+      Escape (WWKeyboardClass), subtitles (0x0069B190), the VQA player
+      (0x005A1010), the TV as the real control 1818 of the menu dialog
+      (Static procedure 0x005F2B50, paint 0x005EE460; Phase 3), RAD's exact
+      YUV rounding (6-9 % of the pixels one 5-bit step off), the obfuscated
+      intro command-line switch (0x005D8390). Profile on a release build.
 - [ ] Shell borders above 800x600 (0x006F34D0) and the release of the
       shell art (0x006F1D20).
 - [x] m2.3 front-end pointer (2026-11-28, docs/milestones/m2.3):
@@ -151,7 +163,6 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       animations), the in-game MOUSE.SHP cursor against ra2ref, the
       0x00A40B30 sidebar offset in Draw_Mouse/Erase_Mouse; macdbg's
       screenshot shows the Finder instead of the game's full-screen mode.
-- [ ] Bink in the front end (wwlogo after the title).
 - [ ] Rendering still open: translucent, Z-buffer, alpha and remap
       blitters; Z shapes in CC_Draw_Shape; 8-bit closest-colour tables
       (ConvertClass); the 0x8000 translucent text box (Surface vtable 0x1C);

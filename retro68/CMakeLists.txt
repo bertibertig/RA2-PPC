@@ -33,6 +33,7 @@ set(RA2_PLATFORM_SOURCES
     Platform/gdi_text.c
     Platform/ddraw.cpp
     Platform/dsound.cpp
+    Platform/binkw32.cpp
 )
 # The Westwood library inside game.exe (retro68/WWLib/WWLib.cmake defines
 # RA2_WWLIB_SOURCES once it exists).
@@ -40,11 +41,13 @@ set(RA2_WWLIB_SOURCES)
 include(WWLib/WWLib.cmake OPTIONAL)
 # The reconstructed game (C++), one file per original source file.
 set(RA2_GAME_SOURCES
+    RA2/Binkmovie.cpp
     RA2/Ccini.cpp
     RA2/Conquer.cpp
     RA2/Dialog.cpp
     RA2/Gscreen.cpp
     RA2/Init.cpp
+    RA2/Movie.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
@@ -63,8 +66,20 @@ set(RA2_INCLUDE_OPTIONS
 set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/ra2_autotest.c Platform/ra2_prof.c PROPERTIES
     COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu99;-Wall;-Wextra;-Wno-unused-parameter")
 # The COM interfaces of DirectDraw and DirectSound are C++.
-set_source_files_properties(Platform/ddraw.cpp Platform/dsound.cpp PROPERTIES
-    COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu++98;-Wall;-Wextra;-Wno-unused-parameter")
+set_source_files_properties(Platform/ddraw.cpp Platform/dsound.cpp Platform/binkw32.cpp PROPERTIES
+    COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-iquote;${CMAKE_CURRENT_SOURCE_DIR}/third_party/bink;-std=gnu++98;-Wall;-Wextra;-Wno-unused-parameter")
+# The Bink decoder ported from FFmpeg (LGPL 2.1+, third_party/bink/README.md):
+# FFmpeg's files build as they are, without warnings; -O3 on every build
+# (decoding speed matters on the G3).
+set(RA2_BINK_SOURCES
+    third_party/bink/bink.c
+    third_party/bink/binkdsp.c
+    third_party/bink/binkaudio.c
+    third_party/bink/bink_api.c
+    third_party/bink/compat/ffcompat.c
+)
+set_source_files_properties(${RA2_BINK_SOURCES} PROPERTIES
+    COMPILE_OPTIONS "-I${CMAKE_CURRENT_SOURCE_DIR}/third_party/bink/compat;-I${CMAKE_CURRENT_SOURCE_DIR}/third_party/bink;-std=gnu99;-O3;-w")
 # The game is MSVC 6 C++ (Latin-1 strings, 16-bit wchar_t, exceptions).
 set_source_files_properties(${RA2_GAME_SOURCES} ${RA2_WWLIB_SOURCES} PROPERTIES
     COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu++98;-fshort-wchar;-finput-charset=ISO-8859-1;-Wall;-Wno-unused-parameter;-Wno-stringop-truncation")
@@ -75,6 +90,7 @@ add_application(RA2PPC
     Platform/ra2_autotest.c
     Platform/ra2_prof.c
     Platform/sdl2_gl_stub.c
+    ${RA2_BINK_SOURCES}
     ${RA2_WWLIB_SOURCES}
     ${RA2_GAME_SOURCES}
     Platform/ra2_mac.r
