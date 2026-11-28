@@ -31,3 +31,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       AI.INI 241 sections“; beendet sich nach etwa 5 s; Menüleiste und
       Mauszeiger danach wieder da; RA2PPC-Debug.log ohne Fehler bis
       „WinMain done“.
+- [ ] Hardware-Tests über macdbg (machw.py autotest auf MacDbgAgent)
+      (noch nicht committet): zuerst RA2-Ordner auf dem PowerBook anlegen
+      (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`,
+      `tools/upload_bundle.py`), dann ein Smoke-Skript
+      (`tests/autotest/phase1-frame.txt`) auf dem PowerBook laufen lassen;
+      `.hw-out/RA2AUTOTEST.log` mit `result=pass`.

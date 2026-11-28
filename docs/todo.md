@@ -48,8 +48,9 @@ Carried over (not blocking Phase 1):
 - [ ] ra2ref: intro and briefing videos, campaign start, Yuri's Revenge
       through `YURI.exe`.
 - [ ] Verify the test tools (`machw.py`, `os9-emu.sh`, `upload_bundle.py`)
-      with the first build; PowerBook FTP user/folder and machine id
-      `powerbook-g3-ra2`.
+      with the first build; RA2 folder on the PowerBook
+      (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`, then
+      `tools/upload_bundle.py`; target `powerbook-g3-ra2`).
 
 ## Phase 1
 

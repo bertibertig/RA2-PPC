@@ -1,16 +1,14 @@
 {
   "mcpServers": {
-    "classic-mac-hardware": {
-      "command": "uvx",
+    "macdbg": {
+      "command": "python3",
       "args": [
-        "--with",
-        "mcp<2",
-        "--from",
-        "${HOME}/.local/share/classic-mac-hardware-mcp",
-        "classic-mac-hardware-mcp"
+        "-m",
+        "macdbg",
+        "mcp"
       ],
       "env": {
-        "MACHINES_CONFIG": "${HOME}/.config/classic-mac-hardware/machines.json"
+        "PYTHONPATH": "${HOME}/Coding/macppc-debug-interface"
       }
     }
   }

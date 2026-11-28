@@ -22,7 +22,8 @@ test tool from scratch.
 - Everything runs in the background: the reference on its own Xvfb with
   its sound in a null sink (recorded when audio must be compared),
   emulators headless. Nothing appears or sounds on the user's desktop.
-- MCPs: `classic-mac-hardware` (`.mcp.json`, PowerBook G3 deploy) and REA
+- MCPs: `macdbg` (`.mcp.json`, PowerBook G3 deploy through MacDbgAgent,
+  project `ra2`, `MAC_HARDWARE.md`) and REA
   (`mcp__rea__*`, user-level) for reverse engineering. REA's deep analysis
   needs Ghidra 12.1.x (docs/todo.md); its PE inspectors work.
 - Machine-specific paths (toolchain, game data, Proton, emulator images)

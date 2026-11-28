@@ -43,8 +43,9 @@ Alert 2 correctness for English or Yuri's Revenge.
 
 Same as Siedler 4 PPC, JA2 PPC and Mana PPC: Retro68
 (`powerpc-apple-macos`, GCC 16.1) is the only compiler for the PPC target;
-`LaunchAPPL` over TCP through `tools/machw.py` is the only deployment path
-to real hardware, with the `classic-mac-hardware` MCP for the files.
+macdbg (MacDbgAgent on the Mac, `tools/machw.py` / the `macdbg` MCP on
+Linux; project `ra2`, `MAC_HARDWARE.md`) is the only deployment path to
+real hardware.
 Supported OS range Mac OS 8.6 through 9.2.2 (version-gated APIs must be
 exercised on 8.6 as well). Requirements: `docs/requirements.md` (planned
 minimum PowerPC G3 300 MHz, 128 MB RAM, 640x480 thousands of colors,

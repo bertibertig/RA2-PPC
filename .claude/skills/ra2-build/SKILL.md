@@ -64,7 +64,7 @@ Pillow for `tools/make_fonts.py`.
 
 ## Outputs
 
-- `RA2PPC.bin` — MacBinary for LaunchAPPL / `execute_binary`.
+- `RA2PPC.bin` — MacBinary for macdbg (`machw.py autotest`, `project_run`) and LaunchAPPL.
 - `RA2PPC.dsk` — HFS image.
 - `RA2PPC Bundle/` (with `RA2_INSTALL_DIR`): `RA2PPC.bin`, `options.cfg`
   (from `retro68/options.cfg`), `RA2Fonts.dat` (tools/make_fonts.py,

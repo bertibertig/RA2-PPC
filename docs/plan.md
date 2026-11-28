@@ -210,8 +210,8 @@ As in Siedler 4 PPC:
    (`tests/autotest/*.txt`), `tools/compare_screens.py`.
 3. **Simulation level:** per-frame CRCs from the same map, seed and input
    script (the original's own sync check is the reference).
-4. **Hardware acceptance:** PowerBook G3 via the `classic-mac-hardware`
-   MCP (`mac-hw-test`). QEMU/DingusPPC (`os9-emu`) only when the Mac is
+4. **Hardware acceptance:** PowerBook G3 via macdbg
+   (`mac-hw-test`). QEMU/DingusPPC (`os9-emu`) only when the Mac is
    off, and 8.6 before releases.
 5. **Playtests** by the owner (docs/playtest.md).
 
