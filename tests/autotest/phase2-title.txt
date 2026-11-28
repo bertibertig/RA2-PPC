@@ -1,10 +1,14 @@
-# Phase 2 (milestones m2.1, m2.2): start-up shows the title screen
+# Phase 2 (milestones m2.1-m2.3): start-up shows the title screen
 # (GLSL.SHP with GLS.PAL and the three CSF texts) while it loads; 5 s after
 # it appeared the port draws the main-menu background (the shell frame;
 # the menu dialog and the Bink loop in the screen are not reconstructed
-# yet). Saves the game's own picture of both.
+# yet) and shows the front-end pointer (the window's cursor 104). Saves
+# the game's own pictures; the last one with the pointer at 300,200.
 wait 3
 shot phase2-title.bmp
 wait 7000
 shot phase2-menu.bmp
+move 300 200
+wait 500
+shot phase2-pointer.bmp pointer
 wait 1000

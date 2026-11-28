@@ -13,7 +13,9 @@
  * RA2_HOST_SCRIPT   input script, one command per line ('#' comments):
  *                   wait <ms>, tick <n>, trace, move <x> <y>, click <x> <y>,
  *                   down|up <x> <y> [right] (game picture coordinates),
- *                   key <Escape|Return|Space|letter|...>, shot <file.bmp>;
+ *                   key <Escape|Return|Space|letter|...>,
+ *                   shot <file.bmp> [pointer] (with the Windows pointer
+ *                   as the screen would show it, cursor.c);
  *                   the window closes at its end
  */
 
@@ -64,8 +66,9 @@ void RA2LogAlways(const char *format, ...)
 
 static LONG gMouseX, gMouseY;
 
-/* The primary surface as a 24-bit BMP (RGB565 expanded). */
-static void WriteShot(const char *path)
+/* The primary surface as a 24-bit BMP (RGB565 expanded), with the
+   Windows pointer if asked. */
+static void WriteShot(const char *path, int pointer)
 {
     unsigned int width, height, pitch, x, y;
     const unsigned short *pixels = RA2DDrawPrimary(&width, &height, &pitch);
@@ -73,9 +76,12 @@ static void WriteShot(const char *path)
     unsigned int row = (width * 3 + 3) & ~3u, size = 54 + row * height;
     unsigned char *line;
     FILE *file;
+    RECT drawn;
 
     if (pixels == NULL || (file = fopen(path, "wb")) == NULL)
         return;
+    if (pointer)
+        RA2CursorDraw((unsigned short *)pixels, pitch, (int)width, (int)height, (int)gMouseX, (int)gMouseY, &drawn);
     RA2WriteLE32(header + 2, size);
     RA2WriteLE32(header + 10, 54);
     RA2WriteLE32(header + 14, 40);
@@ -97,7 +103,10 @@ static void WriteShot(const char *path)
     }
     free(line);
     fclose(file);
-    RA2Log("host: primary surface %ux%u written to %s", width, height, path);
+    if (pointer)
+        RA2CursorUndraw((unsigned short *)pixels, pitch);
+    RA2Log("host: primary surface %ux%u written to %s%s", width, height, path,
+           pointer && RA2CursorVisible() ? " (with the pointer)" : "");
 }
 
 /* RA2_HOST_SCRIPT: the subset of the autotest commands (ra2_autotest.c)
@@ -128,7 +137,7 @@ static unsigned int gScriptTick;
 
 static void ScriptStep(void)
 {
-    char line[160], command[16], argument[128];
+    char line[512], command[16], argument[480];
     int x, y;
 
     if (gKeyUp && GetTickCount() >= gKeyUpAt) {
@@ -145,7 +154,7 @@ static void ScriptStep(void)
             PostMessageA(RA2MainWindow(), WM_CLOSE, 0, 0);
             return;
         }
-        if (line[0] == '#' || sscanf(line, "%15s %127[^\n]", command, argument) < 1)
+        if (line[0] == '#' || sscanf(line, "%15s %479[^\n]", command, argument) < 1)
             continue;
         RA2Log("host script: %s", strtok(line, "\n"));
         if (strcmp(command, "trace") == 0) {
@@ -191,8 +200,8 @@ static void ScriptStep(void)
             char *flag = strchr(argument, ' ');
 
             if (flag != NULL)
-                *flag = 0;
-            WriteShot(argument);
+                *flag++ = 0;
+            WriteShot(argument, flag != NULL && strcmp(flag, "pointer") == 0);
         } else {
             RA2Log("host script: unknown command %s", command);
         }
@@ -226,7 +235,7 @@ static void PumpEvents(BOOL wait)
 
     ScriptStep();
     if (shotAt >= 0 && !shotDone && now >= shotAt && getenv("RA2_HOST_SHOT")) {
-        WriteShot(getenv("RA2_HOST_SHOT"));
+        WriteShot(getenv("RA2_HOST_SHOT"), 0);
         shotDone = 1;
     }
     if (escapeAt >= 0 && escapeState == 0 && now >= escapeAt) {
@@ -241,7 +250,7 @@ static void PumpEvents(BOOL wait)
         RA2MainWindow()) {
         RA2Log("host: %lu ms elapsed, closing the window", (unsigned long)gRunMilliseconds);
         if (getenv("RA2_HOST_SHOT") && EnvSeconds("RA2_HOST_SHOT_AT") < 0)
-            WriteShot(getenv("RA2_HOST_SHOT"));
+            WriteShot(getenv("RA2_HOST_SHOT"), 0);
         PostMessageA(RA2MainWindow(), WM_CLOSE, 0, 0);
         gCloseSent = 1;
     }

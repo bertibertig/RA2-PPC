@@ -85,3 +85,20 @@ void CC_Draw_Shape(Surface *surface, ConvertClass *convert, SHPStruct const *sha
         }
     }
 }
+
+// game.exe 0x0049F3A0
+void Blit_With_Convert(Surface *surface, ConvertClass *convert, Surface &source,
+                       Rect const &sourcerect, Point2D const &point, Rect const &window,
+                       unsigned remap, Blitter *blitter, int zadjust, int zgradient, int brightness,
+                       int warp)
+{
+    convert->Set_Z_Remap(remap);
+    if (blitter == 0)
+        blitter = convert->Select_Plain_Blitter(remap != 0 ? SHAPE_ZREMAP : SHAPE_NORMAL);
+    Rect drect = Make_Rect(point.X, point.Y, sourcerect.Width, sourcerect.Height);
+    Rect swindow = source.Get_Rect();
+    // The exe does not check for a missing blitter.
+    if (blitter != 0)
+        Bit_Blit(*surface, window, drect, source, swindow, sourcerect, *blitter, zadjust, zgradient,
+                 brightness, warp);
+}

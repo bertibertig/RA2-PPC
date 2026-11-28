@@ -13,6 +13,7 @@
 
 #include "Dsurface.h"
 #include "Gscreen.h"
+#include "Wwmous.h"
 #include "ra2_platform.h"
 
 HWND MainWindow = NULL;        // 0x00B263D8
@@ -22,6 +23,19 @@ static HICON ProgramIcon;      // 0x00B263D4
 static HCURSOR ArrowCursor;    // 0x00B263D0
 static int ShowCommand;        // 0x00B263CC
 static bool FocusChanged;      // 0x008523DC
+static bool MouseWasCaptured;  // 0x00B263E8 (inferred name)
+
+// game.exe 0x00737400 (inferred name, its log "Focus_Restore()"): the
+// mouse part. Unported: the surface restores, the sidebar redraw and the
+// modeless dialog's focus.
+static void Focus_Restore(void)
+{
+    RA2Log("Focus_Restore()");
+    RA2Log("Focus_Restore(): _MouseCaptured = %s", MouseWasCaptured ? "true" : "false");
+    // 0x00A40D13 (not ported, off in the front end) also prevents it.
+    if (WWMouse != 0 && MouseWasCaptured)
+        WWMouse->Capture_Mouse();
+}
 
 // game.exe 0x007375A0
 static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -36,9 +50,17 @@ static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM 
     case WM_DESTROY:
         MainWindow = NULL;
         return 0;
+    case WM_MOVE:
+        if (Windowed && WWMouse != 0)
+            WWMouse->Calc_Confining_Rect();
+        break;
     case WM_PAINT:
-        if ((GameInFocus || Windowed) && PrimarySurface != 0 && HiddenSurface != 0 && CompositeSurface != 0)
-            GScreenClass::DoBlit(false, HiddenSurface, 0);
+        // Unported: the in-game sidebar blit (0x00A40D04) and the movie
+        // frame while a movie plays; 0x00A40D48 (a pending in-game menu)
+        // is never set in the front end.
+        if ((GameInFocus || Windowed) && WWMouse != 0 && PrimarySurface != 0 && HiddenSurface != 0 &&
+            CompositeSurface != 0)
+            GScreenClass::DoBlit(WWMouse->Is_Captured(), HiddenSurface, 0);
         ValidateRect(window, NULL);
         break;
     case WM_ERASEBKGND:
@@ -46,6 +68,16 @@ static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM 
     case WM_ACTIVATEAPP:
         if (window == MainWindow && GameInFocus != (wparam != 0)) {
             GameInFocus = wparam != 0;
+            if (GameInFocus) {
+                Focus_Restore();
+            } else {
+                RA2Log("Focus_Loss()");
+                if (WWMouse != 0) {
+                    MouseWasCaptured = WWMouse->Is_Captured();
+                    RA2Log("Focus_Loss(): _MouseCaptured = %s", MouseWasCaptured ? "true" : "false");
+                    WWMouse->Release_Mouse();
+                }
+            }
             RA2Log(GameInFocus ? "Focus gained" : "Focus lost");
             FocusChanged = true;
         }
@@ -64,7 +96,9 @@ static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM 
 void Create_Main_Window(HINSTANCE instance, int command_show, int width, int height)
 {
     ProgramIcon = LoadIconA(instance, MAKEINTRESOURCEA(93));
-    ArrowCursor = LoadCursorA(NULL, IDC_ARROW);
+    // The class cursor is the exe's own (RT_GROUP_CURSOR 104, an arrow):
+    // the pointer of the shell's menus (Platform/cursor.c).
+    ArrowCursor = LoadCursorA(instance, MAKEINTRESOURCEA(104));
 
     WNDCLASSA wndclass;
     memset(&wndclass, 0, sizeof(wndclass));

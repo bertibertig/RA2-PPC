@@ -12,6 +12,7 @@
 #include "Wwendian.h"
 
 class ConvertClass;
+class Blitter;
 
 // The file image of a SHP (TS) shape (YRpp's SHPStruct): 8-byte header,
 // then 24 bytes per frame. Never instantiated; pointers to it are file data.
@@ -75,5 +76,15 @@ void CC_Draw_Shape(Surface *surface, ConvertClass *convert, SHPStruct const *sha
                    int zadjust = 0, int zgradient = 0, int brightness = 1000,
                    SHPStruct const *zshape = 0, int zshapeframe = 0, int xoffset = 0,
                    int yoffset = 0);
+
+// game.exe 0x0049F3A0 (name inferred): copy `sourcerect` of the 8-bit
+// `source` to `point` (the rectangle's size) inside `window` of `surface`
+// through `convert`: `blitter`, or when NULL the convert's plain blitter
+// (index 0 transparent; with SHAPE_ZREMAP when `remap` is set). The other
+// arguments as CC_Draw_Shape's. WWMouseClass draws its cursor with it.
+void Blit_With_Convert(Surface *surface, ConvertClass *convert, Surface &source,
+                       Rect const &sourcerect, Point2D const &point, Rect const &window,
+                       unsigned remap = 0, Blitter *blitter = 0, int zadjust = 0,
+                       int zgradient = 0, int brightness = 1000, int warp = 0);
 
 #endif

@@ -48,7 +48,7 @@ EMU_SCREENSHOTS="${EMU_SCREENSHOTS:-20}"
 RA2_DATA_ITEMS="${EMU_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini}"
 # The port's own files from the build (fonts, exe tables), small and rebuilt
 # often: copied on every deploy.
-RA2_PORT_FILES="${RA2_PORT_FILES:-RA2Fonts.dat}"
+RA2_PORT_FILES="${RA2_PORT_FILES:-RA2Fonts.dat RA2Cursors.dat}"
 INSTALL_CD="${EMU_INSTALL_CD:-}"
 # Mirror the PowerBook G3 Lombard test machine as far as mac99 allows:
 # G3 (750, no AltiVec), PMU, 384 MB, 1024x768 at 16-bit (the LCD panel).

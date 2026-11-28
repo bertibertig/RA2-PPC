@@ -3,6 +3,7 @@
 // Conquer.cpp of game.exe 1.006 (assert path D:\Ra2\Conquer.CPP).
 
 #include "Externs.h"
+#include "Wwmous.h"
 
 #include <windows.h>
 
@@ -71,5 +72,12 @@ void Main_Game(void)
     Hold_Title();
     Draw_Shell_Background(0, true);
     RA2Log("Main menu background shown");
+    // The main menu's transition (OwnerDraw::DrawCampaignMenuTransition,
+    // 0x005E5150; loop 0x005E5EC2) shows the pointer the start-up hid:
+    // the mouse is not captured in the shell, so Show_Mouse shows the
+    // window's class cursor (docs/findings.md "Mouse cursor (m2.3)").
+    if (WWMouse != 0)
+        while (WWMouse->Get_Mouse_State() != 0)
+            WWMouse->Show_Mouse();
     Hold_Screen(8000);
 }

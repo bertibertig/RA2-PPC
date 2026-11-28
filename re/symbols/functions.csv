@@ -3491,7 +3491,7 @@ game.exe,0x0049edd0,BufferPipe::vf0,Display.CPP,named,near
 game.exe,0x0049ee00,,Display.CPP,unknown,near
 game.exe,0x0049ee80,,Shape.cpp,reconstructed,static empty Rect initialiser of CC_Draw_Shape's file
 game.exe,0x0049eea0,CC_Draw_Shape,Shape.cpp,partial,file inferred (between Display.CPP and DriveLocomotion.cpp); Z shape logged
-game.exe,0x0049f3a0,,DriveLocomotion.cpp,unknown,near
+game.exe,0x0049f3a0,Blit_With_Convert,Shape.cpp,reconstructed,inferred name; fastcall ECX surface EDX convert
 game.exe,0x0049f430,XSurface::XSurface,DriveLocomotion.cpp,named,near yrpp
 game.exe,0x0049f450,,DriveLocomotion.cpp,unknown,near
 game.exe,0x0049f480,,DriveLocomotion.cpp,unknown,near
@@ -16083,7 +16083,7 @@ game.exe,0x00737310,,wonline.cpp,unknown,near
 game.exe,0x00737340,,wonline.cpp,unknown,near
 game.exe,0x00737370,,wonline.cpp,unknown,near
 game.exe,0x00737380,,wonline.cpp,unknown,near
-game.exe,0x00737400,,wonline.cpp,unknown,near
+game.exe,0x00737400,Focus_Restore,Winstub.cpp,partial,inferred name; only the mouse part
 game.exe,0x007375a0,Main_Window_Procedure,Winstub.cpp,partial,inferred name; subset of messages
 game.exe,0x00737953,,wonline.cpp,unknown,near
 game.exe,0x00737a60,,wonline.cpp,unknown,near
@@ -16893,39 +16893,39 @@ game.exe,0x007715d0,,wwmous.cpp,unknown,near
 game.exe,0x007716d0,,wwmous.cpp,unknown,near
 game.exe,0x007717a0,,wwmous.cpp,unknown,near
 game.exe,0x007717c0,,wwmous.cpp,unknown,near
-game.exe,0x007717e0,,wwmous.cpp,unknown,near
-game.exe,0x00771900,,wwmous.cpp,unknown,path
-game.exe,0x007719a0,,wwmous.cpp,unknown,order
-game.exe,0x00771a20,,wwmous.cpp,unknown,path
-game.exe,0x00771bc0,,wwmous.cpp,unknown,path
-game.exe,0x00771c50,,wwmous.cpp,unknown,near
-game.exe,0x00771ce0,WWMouseClass::GetRefCount,WWMouse.cpp,named,rtti:guess
-game.exe,0x00771cf0,WWMouseClass::Draw,wwmous.cpp,named,path
-game.exe,0x00771f50,,wwmous.cpp,unknown,calls
-game.exe,0x00772170,,wwmous.cpp,unknown,path
-game.exe,0x00772250,,wwmous.cpp,unknown,path
-game.exe,0x00772390,,wwmous.cpp,unknown,calls
-game.exe,0x00772410,WWMouseClass::func_3C,wwmous.cpp,named,path
-game.exe,0x00772620,WWMouseClass::func_40,wwmous.cpp,named,path
-game.exe,0x00772740,,wwmous.cpp,unknown,order
+game.exe,0x007717e0,Start_Mouse_Thread,wwmous.cpp,reconstructed,inferred name; port: RA2SetBackgroundTask
+game.exe,0x00771900,Mouse_Thread,wwmous.cpp,partial,inferred name; port: message pump; no mutex
+game.exe,0x007719a0,Stop_Mouse_Thread,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00771a20,WWMouseClass::WWMouseClass,wwmous.cpp,reconstructed,inferred name; hot spot starts at client centre
+game.exe,0x00771bc0,WWMouseClass::~WWMouseClass,wwmous.cpp,reconstructed,deleting dtor 0x00773710
+game.exe,0x00771c50,WWMouseClass::Calc_Confining_Rect,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00771ce0,WWMouseClass::Get_Mouse_State,wwmous.cpp,reconstructed,vtable 0x28; hide count
+game.exe,0x00771cf0,WWMouseClass::Set_Cursor,wwmous.cpp,reconstructed,vtable 0x04
+game.exe,0x00771f50,WWMouseClass::Validate_Buffers,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00772170,WWMouseClass::Get_Cursor_Rect,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00772250,WWMouseClass::Save_Background,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00772390,WWMouseClass::Restore_Background,wwmous.cpp,reconstructed,inferred name
+game.exe,0x00772410,WWMouseClass::Draw_Mouse,wwmous.cpp,partial,vtable 0x3C; 0x00A40B30 sidebar offset not ported
+game.exe,0x00772620,WWMouseClass::Erase_Mouse,wwmous.cpp,partial,vtable 0x40; same flag
+game.exe,0x00772740,WWMouseClass::Draw_Image,wwmous.cpp,reconstructed,inferred name
 game.exe,0x007728ed,,wwmous.cpp,unknown,path
-game.exe,0x00772ac0,WWMouseClass::ShowCursor,wwmous.cpp,named,path
-game.exe,0x00772ca0,WWMouseClass::HideCursor,wwmous.cpp,named,path
-game.exe,0x00772dd0,WWMouseClass::CaptureMouse,wwmous.cpp,named,path
-game.exe,0x00772fa0,WWMouseClass::ReleaseMouse,wwmous.cpp,named,path
-game.exe,0x007730e0,WWMouseClass::func_20,WWMouse.cpp,named,rtti:guess
-game.exe,0x007730f0,WWMouseClass::CallFunc10,WWMouse.cpp,named,rtti:guess
-game.exe,0x00773100,WWMouseClass::func_44,WWMouse.cpp,named,rtti:guess
+game.exe,0x00772ac0,WWMouseClass::Show_Mouse,wwmous.cpp,reconstructed,vtable 0x10
+game.exe,0x00772ca0,WWMouseClass::Hide_Mouse,wwmous.cpp,reconstructed,vtable 0x0C
+game.exe,0x00772dd0,WWMouseClass::Capture_Mouse,wwmous.cpp,reconstructed,vtable 0x18
+game.exe,0x00772fa0,WWMouseClass::Release_Mouse,wwmous.cpp,reconstructed,vtable 0x14
+game.exe,0x007730e0,WWMouseClass::Conditional_Hide_Mouse,wwmous.cpp,reconstructed,vtable 0x20
+game.exe,0x007730f0,WWMouseClass::Conditional_Show_Mouse,wwmous.cpp,reconstructed,vtable 0x24
+game.exe,0x00773100,WWMouseClass::Convert_Coordinate,wwmous.cpp,reconstructed,vtable 0x44
 game.exe,0x00773348,,wwmous.cpp,unknown,near
-game.exe,0x00773400,,wwmous.cpp,unknown,path
-game.exe,0x00773630,,wwmous.cpp,unknown,path
+game.exe,0x00773400,WWMouseClass::Process_Mouse,wwmous.cpp,reconstructed,thread pass; port: message pump
+game.exe,0x00773630,WWMouseClass::Lock,wwmous.cpp,partial,inferred name; mutex not ported
 game.exe,0x00773670,Mouse::vf0,WWMouse.cpp,named,near
-game.exe,0x00773690,WWMouseClass::IsRefCountNegative,WWMouse.cpp,named,rtti:guess
-game.exe,0x007736a0,WWMouseClass::IsCaptured,WWMouse.cpp,named,rtti:guess
-game.exe,0x007736b0,WWMouseClass::GetX,WWMouse.cpp,named,rtti:guess
-game.exe,0x007736c0,WWMouseClass::GetY,WWMouse.cpp,named,rtti:guess
-game.exe,0x007736d0,WWMouseClass::GetCoords,WWMouse.cpp,named,rtti:guess
-game.exe,0x007736f0,WWMouseClass::SetCoords,WWMouse.cpp,named,rtti:guess
+game.exe,0x00773690,WWMouseClass::Is_Hidden,wwmous.cpp,reconstructed,vtable 0x08
+game.exe,0x007736a0,WWMouseClass::Is_Captured,wwmous.cpp,reconstructed,vtable 0x1C
+game.exe,0x007736b0,WWMouseClass::Get_Mouse_X,wwmous.cpp,reconstructed,vtable 0x2C
+game.exe,0x007736c0,WWMouseClass::Get_Mouse_Y,wwmous.cpp,reconstructed,vtable 0x30
+game.exe,0x007736d0,WWMouseClass::Get_Mouse_XY,wwmous.cpp,reconstructed,vtable 0x34
+game.exe,0x007736f0,WWMouseClass::Set_Mouse_XY,wwmous.cpp,reconstructed,vtable 0x38
 game.exe,0x00773710,WWMouseClass::vf0,WWMouse.cpp,named,rtti:guess
 game.exe,0x00773730,BufferPipe::vf4,WWMouse.cpp,reconstructed,near; WWLib/Xpipe.cpp
 game.exe,0x00773790,,WWMouse.cpp,unknown,near

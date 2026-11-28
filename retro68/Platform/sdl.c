@@ -511,6 +511,8 @@ static void YieldHook(int after)
 }
 #endif
 
+static void RefreshPointer(void);
+
 static void PumpEvents(BOOL wait)
 {
     SDL_Event event;
@@ -522,6 +524,7 @@ static void PumpEvents(BOOL wait)
     while (SDL_PollEvent(&event))
         HandleEvent(&event);
     RA2_PROF_END(RA2_PROF_EVENTS);
+    RefreshPointer();
     if (RA2AutotestShouldQuit() || RA2ProfShouldQuit())
         RequestQuit();
 }
@@ -1098,19 +1101,81 @@ static void PresentRects(const unsigned short *pixels, unsigned int pitch, unsig
         RA2Log("shell: SDL_UpdateWindowSurfaceRects failed: %s", SDL_GetError());
 }
 
-/* A picture of the game (the dirty rectangles of its primary surface). */
+/* The Windows pointer (cursor.c): where it is on the screen. */
+static RECT gPointerRect;
+static int gPointerShown;
+static LONG gPointerX = -1, gPointerY = -1;
+static int gPresented;
+
+/* A picture of the game (the dirty rectangles of its primary surface):
+   the Windows pointer is drawn into it for the copy to the screen (its old
+   square is copied too when only parts change), then taken out again, so
+   autotest shots leave it out as the reference's X screenshots do. */
 static void Present(const unsigned short *pixels, unsigned int pitch, unsigned int width, unsigned int height,
                     const RECT *rects, unsigned int count)
 {
+    unsigned short *picture = (unsigned short *)pixels;
+    RECT list[66], pointer = {0, 0, 0, 0};
+    unsigned int index;
+    int drawn;
+
     if (SDL_GetWindowSurface(gSdlWindow) == NULL || gColumnMap == NULL)
         return;
     RA2_PROF_BEGIN(RA2_PROF_PRESENT);
     if ((int)width != gGameWidth || (int)height != gGameHeight)
         SetMode(width, height);
+    RA2CursorTakeChange();
+    drawn = RA2CursorDraw(picture, pitch, (int)width, (int)height, (int)gMouseX, (int)gMouseY, &pointer);
+    if (rects != NULL && count + 2 <= sizeof(list) / sizeof(list[0]) && (drawn || gPointerShown)) {
+        for (index = 0; index < count; ++index)
+            list[index] = rects[index];
+        if (gPointerShown)
+            list[count++] = gPointerRect;
+        if (drawn)
+            list[count++] = pointer;
+        rects = list;
+    }
     PresentRects(pixels, pitch, width, height, rects, count);
+    RA2CursorUndraw(picture, pitch);
+    gPointerShown = drawn;
+    gPointerRect = pointer;
+    gPointerX = gMouseX;
+    gPointerY = gMouseY;
+    gPresented = 1;
     RA2_PROF_END(RA2_PROF_PRESENT);
     RA2ProfFrame();
     RA2AutotestPresented();
+}
+
+/* Between pictures: the pointer moved or changed, so only its old and new
+   squares go to the screen (two 32x32 copies). */
+static void RefreshPointer(void)
+{
+    unsigned int width, height, pitch;
+    unsigned short *picture;
+    RECT list[2], pointer = {0, 0, 0, 0};
+    unsigned int count = 0;
+    int drawn;
+
+    if (!gPresented || gColumnMap == NULL)
+        return;
+    if (!RA2CursorTakeChange() && gMouseX == gPointerX && gMouseY == gPointerY)
+        return;
+    picture = (unsigned short *)RA2DDrawPrimary(&width, &height, &pitch);
+    if (picture == NULL || (int)width != gGameWidth || (int)height != gGameHeight)
+        return;
+    drawn = RA2CursorDraw(picture, pitch, (int)width, (int)height, (int)gMouseX, (int)gMouseY, &pointer);
+    if (gPointerShown)
+        list[count++] = gPointerRect;
+    if (drawn)
+        list[count++] = pointer;
+    if (count > 0)
+        PresentRects(picture, pitch, width, height, list, count);
+    RA2CursorUndraw(picture, pitch);
+    gPointerShown = drawn;
+    gPointerRect = pointer;
+    gPointerX = gMouseX;
+    gPointerY = gMouseY;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1169,8 +1234,9 @@ int RA2PlatformInitialize(void)
         RA2DDrawSetRGB555(surface->format->format == SDL_PIXELFORMAT_RGB555);
     }
     Layout();
-    /* The game draws its own mouse pointer. The classic Mac backend does
-       not hide the arrow for SDL_ShowCursor, so the Toolbox does. */
+    /* The game draws its own mouse pointer (WWMouseClass) or the shell
+       draws the Windows one (cursor.c). The classic Mac backend does not
+       hide the arrow for SDL_ShowCursor, so the Toolbox does. */
     SDL_ShowCursor(SDL_DISABLE);
 #ifdef macintosh
     HideCursor();

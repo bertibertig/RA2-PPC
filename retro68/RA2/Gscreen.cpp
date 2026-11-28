@@ -10,6 +10,7 @@
 #include <windows.h>
 
 #include "Dsurface.h"
+#include "Wwmous.h"
 #include "ra2_platform.h"
 
 // Screen shake offsets (0x008324E4, 0x008324E8), set by explosions.
@@ -75,10 +76,16 @@ void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)
     if (ScreenShakeX != 0 || ScreenShakeY != 0)
         RA2Log("unported: DoBlit border fill while the screen shakes");
 
-    static bool logged = false;
-    if (mouse && !logged) {
-        RA2Log("unported: WWMouse draw in DoBlit (0x00839C68)");
-        logged = true;
-    }
+    // The cursor goes into the surface for the copy, so the copy does not
+    // wipe it off the screen (only while the mouse is captured).
+    if (mouse && WWMouse != 0)
+        WWMouse->Draw_Mouse(surface, false);
+    // The exe blits through DirectDraw unless 0x00A40D34 is set (not
+    // ported: always 0).
     PrimarySurface->Copy_From(dest, *surface, source, false, true);
+    if (mouse && WWMouse != 0) {
+        // The exe waits 50 ms here, every time.
+        Sleep(50);
+        WWMouse->Erase_Mouse(surface, false);
+    }
 }

@@ -17,3 +17,4 @@ removed before the repository is ever made public.
 | [m1](m1/) | 2026-11-28 | Phase 1 exit: reconstructed start-up mounts the MIX archives and loads rules.ini/art.ini/ai.ini, test frame in the RA2 QEMU instance and on the host |
 | [m2.1](m2.1/) | 2026-11-28 | Title screen: PowerBook at 800x600 matches the Windows original (100.00 % of pixels), also 640x480, QEMU and host |
 | [m2.2](m2.2/) | 2026-11-28 | Main menu background (shell frame) on the PowerBook, QEMU and host; frame pieces match ra2ref, TV Bink loop and menu dialog still open |
+| [m2.3](m2.3/) | 2026-11-28 | Front-end mouse pointer (window cursor 104) on the PowerBook: 0 pixels off the Windows reference; live pointer in QEMU; autotest shot timing fixed |

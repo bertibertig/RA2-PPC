@@ -45,6 +45,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       TV-Rahmen und Logo (die Bink-Schleife fehlt noch); noch keine
       Buttons oder Texte; bleibt etwa 8 s; Log „Main menu background
       shown“.
+- [ ] Mauszeiger m2.3 (noch nicht committet): im Titelbild kein Zeiger;
+      auf dem Menühintergrund der weiße Pfeil mit schwarzem Rand (wie
+      unter Windows), folgt der Maus/dem Trackpad ohne Ruckeln und ohne
+      Spuren; die Spitze sitzt genau an der Klickposition.
 - [ ] Hardware-Tests über macdbg (machw.py autotest auf MacDbgAgent)
       (6853238): zuerst RA2-Ordner auf dem PowerBook anlegen
       (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`,

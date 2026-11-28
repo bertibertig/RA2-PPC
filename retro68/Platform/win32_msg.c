@@ -314,46 +314,6 @@ BOOL GetClientRect(HWND window, LPRECT rect)
     return TRUE;
 }
 
-/* The Windows pointer. Red Alert 2 draws its own pointer into its
-   surfaces (WWMouseClass) and hides the Windows one; the shell hides the
-   Mac arrow (sdl.c). So these only keep the state the game asks back. */
-static HCURSOR gCursor;
-static int gCursorCount; /* ShowCursor's display counter, 0 = shown */
-
-HCURSOR LoadCursorA(HINSTANCE instance, LPCSTR name)
-{
-    (void)instance;
-    (void)name;
-    return (HCURSOR)1;
-}
-
-HCURSOR SetCursor(HCURSOR cursor)
-{
-    HCURSOR previous = gCursor;
-
-    gCursor = cursor;
-    return previous;
-}
-
-HCURSOR GetCursor(void)
-{
-    return gCursor;
-}
-
-int ShowCursor(BOOL show)
-{
-    gCursorCount += show ? 1 : -1;
-    return gCursorCount;
-}
-
-DWORD SetClassLongA(HWND window, int index, LONG value)
-{
-    (void)window;
-    (void)index;
-    (void)value;
-    return 0;
-}
-
 /* Only the game's own window can be found (other programs' windows
    never exist on the Mac). */
 HWND FindWindowA(LPCSTR className, LPCSTR windowName)
@@ -487,6 +447,31 @@ RA2PumpProc gpRA2PumpEvents;
 static void ServiceHostTimers(void);
 #endif
 
+static RA2BackgroundProc gBackgroundProc;
+static DWORD gBackgroundInterval;
+static DWORD gBackgroundLast;
+static int gBackgroundRunning;
+
+void RA2SetBackgroundTask(RA2BackgroundProc proc, DWORD interval)
+{
+    gBackgroundProc = proc;
+    gBackgroundInterval = interval;
+    gBackgroundLast = GetTickCount();
+}
+
+/* Not re-entered: the task may draw and so present. */
+static void RunBackgroundTask(void)
+{
+    DWORD now = GetTickCount();
+
+    if (gBackgroundProc == NULL || gBackgroundRunning || now - gBackgroundLast < gBackgroundInterval)
+        return;
+    gBackgroundLast = now;
+    gBackgroundRunning = 1;
+    gBackgroundProc();
+    gBackgroundRunning = 0;
+}
+
 static void Pump(BOOL wait)
 {
 #ifndef macintosh
@@ -495,6 +480,7 @@ static void Pump(BOOL wait)
     RA2DDrawPresent();
     if (gpRA2PumpEvents)
         gpRA2PumpEvents(wait);
+    RunBackgroundTask();
 }
 
 static int Matches(const MSG *message, HWND window, UINT first, UINT last)

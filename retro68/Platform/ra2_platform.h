@@ -81,6 +81,17 @@ char *RA2WinMainArguments(void);
 /* CloseHandle on a file mapping (win32_mapping.c); 0 if it is none. */
 int RA2CloseMapping(void *handle);
 
+/* The Windows pointer in software (cursor.c): whether it is shown, whether
+   its shape or visibility changed since the last call, and drawing it with
+   its hot spot at x, y into a 16-bit picture (the covered pixels are kept
+   until RA2CursorUndraw; `area` gets the square drawn). */
+int RA2CursorVisible(void);
+int RA2CursorTakeChange(void);
+int RA2CursorBounds(int x, int y, int width, int height, RECT *area);
+int RA2CursorDraw(unsigned short *pixels, unsigned int pitch, int width, int height, int x, int y,
+                  RECT *area);
+void RA2CursorUndraw(unsigned short *pixels, unsigned int pitch);
+
 /* Shell (sdl.c / host.c). */
 int RA2PlatformInitialize(void);
 void RA2PlatformShutdown(void);

@@ -31,6 +31,7 @@
 #include "Shape.h"
 #include "Shell.h"
 #include "Stringtable.h"
+#include "Wwmous.h"
 #include "ra2_platform.h"
 
 PKey FastKey;
@@ -477,6 +478,53 @@ void Load_Title_Screen(void)
     delete convert;
 }
 
+ConvertClass *MouseDrawer = 0;  // 0x008323C8
+SHPStruct *MouseShape = 0;      // 0x00ABD488
+static bool MouseShapeAllocated = false;  // 0x00ABD48C
+
+// Part of Init_Game (game.exe 0x00511D63..0x00511E15): the software
+// cursor's palette. MOUSEPAL.PAL is taken from the cached archives
+// (MixFileClass::Retrieve; the exe copies 0x300 bytes without checking it
+// was found), each 6-bit component << 2 (through the colour struct
+// constructor 0x00432D70), into a ConvertClass with one shade on the
+// primary surface. 0x00837E10, the game palette the 8-bit path matches
+// against, is not ported (16 bits only); the mouse palette stands in.
+static void Init_Mouse_Palette(void)
+{
+    unsigned char palette[768];
+    unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("MOUSEPAL.PAL");
+    if (data == 0) {
+        RA2Log("Init_Mouse_Palette: MOUSEPAL.PAL not found");
+        memset(palette, 0, sizeof(palette));
+    } else {
+        for (int i = 0; i < 768; i++) {
+            palette[i] = (unsigned char)(data[i] << 2);
+        }
+    }
+    MouseDrawer = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+}
+
+// Part of Init_Game (game.exe 0x00511F63..0x00511FC4, "Init Mouse"): the
+// software cursor's shape, MOUSE.SHP frame 0 with the hot spot at its top
+// left corner, set while the cursor is hidden once more. Then the exe sets
+// the game's default cursor (MouseClass::Set_Default_Mouse 0x0059F060 on
+// the map 0x008324E0: MOUSE_NORMAL, which MouseClass draws from its own
+// copy of MOUSE.SHP 0x00A70F64 loaded by Init_Bulk_Data; still NULL here,
+// so Set_Cursor ignores it) and calls Game::CallBack (0x00481FB0).
+static void Init_Mouse(void)
+{
+    RA2Log("Init Mouse");
+    MouseShape = (SHPStruct *)Load_Whole_File_Ex("MOUSE.SHP", &MouseShapeAllocated);
+    if (MouseShape != 0) {
+        WWMouse->Hide_Mouse();
+        Point2D hotspot;
+        hotspot.X = 0;
+        hotspot.Y = 0;
+        WWMouse->Set_Cursor(hotspot, MouseShape, 0);
+    }
+    RA2Log("unported: MouseClass::Set_Default_Mouse (0x0059F060), Game::CallBack (0x00481FB0)");
+}
+
 // game.exe 0x005116A0. Returns 0 when the game is ready, -1 on failure.
 int Init_Game(void)
 {
@@ -493,9 +541,13 @@ int Init_Game(void)
     Init_Shell_Art();
     RA2Log("unported: color schemes (0x00406AD0)");
     Load_Title_Screen();
+    RA2Log("unported: the game palettes and converts (0x00511822..0x00511D5C)");
+    Init_Mouse_Palette();
+    RA2Log("unported: GRFXTXT.PAL/.SHP (0x00511E21..0x00511EF0)");
     Init_Expansion_Mixfiles();
     RA2Log(" ...OK");
-    RA2Log("unported: Init_Mouse, Init_CDROM");
+    Init_Mouse();
+    RA2Log("unported: Init_CDROM");
 
     RA2Log("Init Secondary Mixfiles.....");
     if (!Init_Secondary_Mixfiles()) {

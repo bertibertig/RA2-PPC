@@ -768,6 +768,13 @@ extern RA2CursorPosProc gpRA2GetCursorPos;
 /* SetCursorPos moves the shell's pointer (game coordinates). */
 typedef void (*RA2SetCursorPosProc)(int x, int y);
 extern RA2SetCursorPosProc gpRA2SetCursorPos;
+/* A periodic task the message pump runs (GetMessage/PeekMessage, so also
+   while the game waits): the port's stand-in for a game thread, as Mac OS 9
+   gives the port no preemptive threads (WWMouseClass, RA2/Wwmous.cpp).
+   `proc` runs when at least `interval` ms passed since its last run; NULL
+   removes it. */
+typedef void (*RA2BackgroundProc)(void);
+void RA2SetBackgroundTask(RA2BackgroundProc proc, DWORD interval);
 /* Current key state for GetAsyncKeyState/GetKeyState (bit 0x8000 down). */
 void RA2SetKeyState(int virtualKey, int down);
 /* Main window and its procedure (NULL before CreateWindowExA). */

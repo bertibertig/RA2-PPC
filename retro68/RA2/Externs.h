@@ -58,6 +58,12 @@ void Process_Windows_Messages(void);                                            
 bool Allocate_Surfaces(Rect const &hidden, Rect const &composite, Rect const &tile,
                        Rect const &sidebar, bool keephidden);                          // 0x00519500
 
+// The mouse (Init.cpp; WWMouseClass in Wwmous.h).
+class ConvertClass;
+struct SHPStruct;
+extern ConvertClass *MouseDrawer;   // 0x008323C8 MOUSEPAL.PAL (inferred name)
+extern SHPStruct *MouseShape;       // 0x00ABD488 MOUSE.SHP (inferred name)
+
 // Start-up steps (Init.cpp, Conquer.cpp).
 bool Parse_Command_Line(int argc, char *argv[]);  // game.exe 0x00515110
 int Init_Game(void);                               // game.exe 0x005116A0, 0 = ok

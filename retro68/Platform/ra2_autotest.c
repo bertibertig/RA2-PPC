@@ -17,10 +17,13 @@
  *   key <name>           SDL key name (Escape, Return, Space, Q, F1, ...);
  *                        held for 150 ms, as the movie loop polls the
  *                        key's down state
- *   shot <name>          save the next picture (the game's own primary
+ *   shot <name>          save the next picture (after 500 ms without one:
+ *                        the current one) (the game's own primary
  *                        surface, 640x480 or 800x600, before scaling) to
  *                        <name>.bmp; the game draws its pointer itself,
- *                        so it is in the picture as in ra2ref
+ *                        so it is in the picture as in ra2ref;
+ *                        "shot <name> pointer" adds the Windows pointer
+ *                        of the front end (cursor.c)
  *   mark <label>         profiler marker (profile builds) + log line
  *   log <text>           log line
  *   seed <n>             reseed the game's rand() (MSVC generator)
@@ -71,8 +74,10 @@ static int gQuit;
 static char (*gLines)[AUTOTEST_LINE_LENGTH];
 static int gLineCount;
 static int gNextLine;
+#define AUTOTEST_SHOT_IDLE_MS 500
 static Uint32 gStartTicks;
 static Uint32 gWaitUntilTicks;
+static Uint32 gShotRequested; /* SDL_GetTicks() of the pending "shot" */
 static unsigned long gWaitFrames;
 static unsigned int gWaitLogicTick;
 static unsigned long gFrame;
@@ -83,6 +88,7 @@ static int gMouseX, gMouseY;
 static SDL_Keycode gHeldKey = SDLK_UNKNOWN;
 static Uint32 gReleaseTicks;
 static char gPendingShot[32];
+static int gShotPointer; /* "shot <name> pointer": with the Windows pointer */
 
 static void AutotestLog(const char *format, ...)
 {
@@ -199,12 +205,20 @@ static int SaveShot(const char *path)
     unsigned int width, height, pitch, x, y;
     const unsigned short *pixels = RA2DDrawPrimary(&width, &height, &pitch);
     unsigned long rowBytes, size;
+    POINT mouse;
+    RECT drawn;
     int rgb555 = RA2DDrawIsRGB555();
     unsigned char header[54], *row;
     FILE *file;
 
     if (pixels == NULL)
         return 0;
+    if (gShotPointer) {
+        /* cursor.c draws the pointer only into the picture it presents. */
+        GetCursorPos(&mouse);
+        RA2CursorDraw((unsigned short *)pixels, pitch, (int)width, (int)height, (int)mouse.x, (int)mouse.y,
+                      &drawn);
+    }
     rowBytes = (width * 3 + 3) & ~3UL;
     size = 54 + rowBytes * height;
     memset(header, 0, sizeof(header));
@@ -222,6 +236,8 @@ static int SaveShot(const char *path)
     file = row ? fopen(path, "wb") : NULL;
     if (file == NULL) {
         free(row);
+        if (gShotPointer)
+            RA2CursorUndraw((unsigned short *)pixels, pitch);
         return 0;
     }
     fwrite(header, 1, sizeof(header), file);
@@ -248,6 +264,8 @@ static int SaveShot(const char *path)
     }
     fclose(file);
     free(row);
+    if (gShotPointer)
+        RA2CursorUndraw((unsigned short *)pixels, pitch);
     return 1;
 }
 
@@ -360,10 +378,16 @@ static int RunCommand(char *line)
         char *flag;
 
         snprintf(gPendingShot, sizeof(gPendingShot), "%s", argument);
-        if ((flag = strchr(gPendingShot, ' ')) != NULL)
-            *flag = 0;
-        /* Taken when the next picture is shown. */
+        gShotPointer = 0;
+        if ((flag = strchr(gPendingShot, ' ')) != NULL) {
+            *flag++ = 0;
+            gShotPointer = strcmp(flag, "pointer") == 0;
+        }
+        /* Taken when the next picture is shown, or after
+           AUTOTEST_SHOT_IDLE_MS from the current one when the game shows
+           none (a static screen). */
         gWaitFrames = 1;
+        gShotRequested = SDL_GetTicks();
         return 1;
     }
     if (strcmp(command, "mark") == 0) {
@@ -417,6 +441,12 @@ void RA2AutotestStep(void)
     if (SDL_GetTicks() - gStartTicks > gTimeoutMs) {
         Finish("timeout");
         return;
+    }
+    if (gPendingShot[0] && SDL_GetTicks() - gShotRequested >= AUTOTEST_SHOT_IDLE_MS) {
+        AutotestLog("no new picture for %d ms, shot from the current one", AUTOTEST_SHOT_IDLE_MS);
+        TakeShot(gPendingShot);
+        gPendingShot[0] = 0;
+        gWaitFrames = 0;
     }
     if (gWaitFrames > 0)
         return;

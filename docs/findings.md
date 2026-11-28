@@ -440,3 +440,107 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
   field, RLE when bit 1 of the frame's compression byte is set.
 - Host result at 800x600: every pixel within 1/255 of the ra2ref title
   (the difference is the 16-to-24-bit expansion of the screenshots).
+
+## Mouse cursor (m2.3)
+
+- Two pointers. In the game, WWMouseClass (wwmous.cpp 0x007717E0..
+  0x00773710, vtable 0x007AFBEC, 0x98 bytes, instance WWMouse 0x00839C68)
+  draws MOUSE.SHP itself while the mouse is captured. In the shell's menus
+  the mouse is not captured, and Windows shows the main window's class
+  cursor. Create_Main_Window 0x00737BD0 loads that cursor with
+  LoadCursorA(instance, 104): game.exe's RT_GROUP_CURSOR 104 is a 32x32
+  monochrome arrow (black outline, white fill, hot spot 1,0). Under
+  Proton, XFixes on the ra2ref display returns exactly that image
+  (0 pixels differ).
+  - ra2ref timeline: the X default pointer until about 12 s, the arrow at
+    12–17 s, hidden during the title and loading (17–32 s), the arrow
+    again in the main menu.
+  - Capture_Mouse is called only from in-game code: 0x00481850,
+    0x005FF5D0, Queue, Session, WinModem 0x00736E70 and Focus_Restore
+    0x00737400.
+- Vtable order, offset and address:
+  - 0x00 dtor 0x00771BC0 (deleting 0x00773710)
+  - 0x04 Set_Cursor(hotspot, shape, frame) 0x00771CF0
+  - 0x08 Is_Hidden 0x00773690
+  - 0x0C Hide 0x00772CA0
+  - 0x10 Show 0x00772AC0
+  - 0x14 Release 0x00772FA0
+  - 0x18 Capture 0x00772DD0
+  - 0x1C Is_Captured 0x007736A0
+  - 0x20/0x24 Conditional_Hide/Show 0x007730E0/0x007730F0
+  - 0x28 Get_Mouse_State 0x00771CE0 (the hide count)
+  - 0x2C..0x38 Get_Mouse_X/Y/XY and Set_Mouse_XY 0x007736B0..0x007736F0
+  - 0x3C Draw_Mouse(surface, sidebar) 0x00772410
+  - 0x40 Erase_Mouse 0x00772620
+  - 0x44 Convert_Coordinate 0x00773100
+- Non-virtual members:
+  - constructor 0x00771A20(surface, hwnd)
+  - Calc_Confining_Rect 0x00771C50
+  - Validate_Buffers 0x00771F50
+  - Get_Cursor_Rect 0x00772170
+  - Save/Restore_Background 0x00772250/0x00772390
+  - Draw_Image 0x00772740
+  - Process_Mouse 0x00773400
+  - the lock 0x00773630
+- Fields (all inferred names):
+  - +0x04 shape, +0x08 frame, +0x0C hide count (starts at −1), +0x10
+    captured
+  - +0x14 drawn position, +0x1C last position, +0x24 primary surface,
+    +0x28 HWND
+  - +0x2C client rect on the screen, +0x3C hot spot (starts at the client
+    centre)
+  - +0x44/+0x48 screen save buffer and rect, +0x58/+0x5C and +0x6C/+0x70
+    the Draw_Mouse save buffers (sidebar false/true)
+  - +0x80 an unused rect, +0x90 = −1, +0x94 = 0
+- Show and Hide drive the Windows cursor: when the count reaches 0 while
+  the mouse is not captured, Show runs `while (ShowCursor(TRUE) < 0)`.
+  When the mouse is captured, they save and draw the shape, or restore
+  what it covered.
+- Draw_Image draws through 0x0049F3A0 (port: Blit_With_Convert,
+  Shape.cpp) with MouseDrawer 0x008323C8. MouseDrawer is
+  `new ConvertClass(MOUSEPAL.PAL <<2, 0x00837E10, Primary, 1, false)`;
+  Init_Game builds it after the title.
+  - 0x0049F3A0 is fastcall (ECX surface, EDX convert). It stores the remap
+    at convert+0x17C and, without a blitter, takes the plain one: flag
+    0x10 with a remap, else 0, which is BlitTransXlat.
+- "Init Mouse" in Init_Game:
+  - MOUSE.SHP goes to 0x00ABD488 (allocated flag 0x00ABD48C), then Hide
+    and Set_Cursor({0,0}, MOUSE.SHP, 0).
+  - Then MouseClass::Set_Default_Mouse 0x0059F060 on the map 0x008324E0
+    → 0x0059F250. MouseClass's own MOUSE.SHP pointer 0x00A70F64 is loaded
+    only by One_Time 0x0059F4F0, from Init_Bulk_Data 0x00516950, so here
+    it is NULL and is ignored.
+  - MouseControl table 0x007E2AF8, 0x18 bytes per entry {start, count,
+    rate, small, xhot, yhot}; hot spot code 12345 = centre, 54321 = right
+    or bottom edge; entry 0 (MOUSE_NORMAL) = {0, 1, 0, 1, 0, 0}.
+- WinMain:
+  - The thread start 0x007717E0 runs right after LANGUAGE.MIX.
+  - After Allocate_Surfaces, DoBlit and the logic/anim surfaces:
+    `WWMouse = new WWMouseClass(Primary, MainWindow)`, then Hide.
+  - At the end: Hide, 0x00691320 (Release, delete) and 0x006909E0
+    (stop the thread).
+- DoBlit: with mouse set, it calls Draw_Mouse(surface, 0) before the
+  primary blit, then Sleep(50) (import 0x0079A1E4) and Erase_Mouse. WM_PAINT
+  passes WWMouse->Is_Captured().
+- Window procedure:
+  - WM_MOVE: Calc_Confining_Rect when windowed.
+  - WM_ACTIVATEAPP, focus lost: "Focus_Loss()", then 0x00B263E8 =
+    Is_Captured() and Release.
+  - Focus gained: Focus_Restore 0x00737400 captures again when the mouse
+    was captured before and 0x00A40D13 is clear.
+- The pointer comes back in the main menu through
+  OwnerDraw::DrawCampaignMenuTransition 0x005E5150 (loop 0x005E5EC2..
+  0x005E5EE9): `while (WWMouse->Get_Mouse_State() != 0) Show_Mouse();`.
+- Port deviation, the mouse thread. The exe runs Process_Mouse every 16 ms
+  on a THREAD_PRIORITY_TIME_CRITICAL thread, under mutex 0x00B2AF60 with
+  instance 0x00B2AF5C. The port has no preemptive threads, so the thread
+  body runs from the message pump instead (RA2SetBackgroundTask, at least
+  every 16 ms on PeekMessage/GetMessage), and there is no mutex. During
+  long stretches without messages the captured cursor stands still.
+- Port, the Windows pointer: Platform/cursor.c (taken over from Siedler 4)
+  draws the class cursor into each picture it presents and puts the
+  pixels back afterwards. The images come from the user's game.exe through
+  tools/make_cursors.py into RA2Cursors.dat ("R2CU").
+- Host result at 800x600, main-menu background, pointer at 300,200: the
+  composite equals resource 104 / the XFixes image drawn over the
+  background (32x32 square, 0 differing pixels).

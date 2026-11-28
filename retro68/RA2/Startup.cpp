@@ -27,6 +27,7 @@
 #include "Stringtable.h"
 #include "Ramfile.h"
 #include "Rawfile.h"
+#include "Wwmous.h"
 #include "ra2_platform.h"
 
 // RA2.INI [Video] (0x00A40B38, 0x00A40B3C; defaults 800x600).
@@ -110,7 +111,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     Init_Encryption_Keys();
     RA2Log("unported: CD refresh (0x0046E4D0)");
     LanguageMix = new MixFileClass("LANGUAGE.MIX", &FastKey);
-    RA2Log("unported: mouse (0x007717E0)");
+    Start_Mouse_Thread();
     if (!StringTable::LoadFile("ra2.str")) {
         MessageBoxA(NULL, "Error loading the string table (RA2.CSF).", "Red Alert 2", MB_ICONERROR);
         return 0;
@@ -165,10 +166,20 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     Allocate_Surfaces(ScreenRect, tactical, tactical, sidebar, false);
     TempSurface = HiddenSurface;
     GScreenClass::DoBlit(true, HiddenSurface, 0);
-    RA2Log("unported: WWMouseClass (0x00771A20), logic and anim surfaces (0x00775B80, 0x00410A60)");
+    RA2Log("unported: logic and anim surfaces (0x00775B80, 0x00410A60)");
+    WWMouse = new WWMouseClass(PrimarySurface, MainWindow);
+    WWMouse->Hide_Mouse();
 
     RA2Log("Main_Game");
     Main_Game();
+    // The exe hides the cursor, clears the screen and ends through
+    // 0x00691320 (releases and deletes the mouse, frees MOUSE.SHP) and
+    // 0x006909E0 (stops the mouse thread); the port keeps the mouse part.
+    WWMouse->Hide_Mouse();
+    WWMouse->Release_Mouse();
+    delete WWMouse;
+    WWMouse = 0;
+    Stop_Mouse_Thread();
     StringTable::Unload();
     RA2Log("WinMain done");
     return 0;

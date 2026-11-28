@@ -141,8 +141,16 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       buttons, warning animation, version text) is Phase 3.
 - [ ] Shell borders above 800x600 (0x006F34D0) and the release of the
       shell art (0x006F1D20).
-- [ ] Mouse cursor (WWMouseClass 0x00771A20, MOUSE.SHP); DoBlit's mouse
-      draw.
+- [x] m2.3 front-end pointer (2026-11-28, docs/milestones/m2.3):
+      WWMouseClass (`RA2/Wwmous.cpp`), mouse palette and Init Mouse, DoBlit's
+      Draw_Mouse/Erase_Mouse, the window cursor 104 (`Platform/cursor.c`,
+      `tools/make_cursors.py` → RA2Cursors.dat); PowerBook = reference, 0
+      differing pixels. The mouse thread runs from the message pump.
+- [ ] Mouse still open: MouseClass (Set_Default_Mouse 0x0059F060,
+      Override_Mouse_Shape, One_Time 0x0059F4F0, MouseControl 0x007E2AF8
+      animations), the in-game MOUSE.SHP cursor against ra2ref, the
+      0x00A40B30 sidebar offset in Draw_Mouse/Erase_Mouse; macdbg's
+      screenshot shows the Finder instead of the game's full-screen mode.
 - [ ] Bink in the front end (wwlogo after the title).
 - [ ] Rendering still open: translucent, Z-buffer, alpha and remap
       blitters; Z shapes in CC_Draw_Shape; 8-bit closest-colour tables
@@ -151,9 +159,11 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       0x004973D0 and the other text functions listed in fnt.md; the
       ra2.str fallback of the string table; the audio clock (WinMM stands
       in); the wide printf formatter belongs in the platform layer.
-- [ ] Autotest timing: `wait 7000` after the title took about 28 s on the
-      PowerBook and in QEMU (the script clock or the hold loop); find out
-      before scripts rely on waits.
+- [x] Autotest timing (m2.3): `shot` waited for the next shown picture,
+      and a static screen shows none, so the menu shot of m2.1/m2.2 came
+      ~24 s late; `shot` now takes the current picture after 500 ms
+      without a new one (`ra2_autotest.c`). The waits themselves were
+      right.
 - [ ] No Cam Link on the Linux host (`/dev/video0` missing at m2.1); the
       milestone pictures are the game's own surface.
 - [ ] Platform: `WideCharToMultiByte`; window activation now comes with the
