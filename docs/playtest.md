@@ -57,7 +57,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       laufendem Radarstrahl und eingeblendeten Szenen, als Schleife; bei
       640x480 der kleinere Fernseher. Log „Playing startup movie.“,
       „bink: closed at frame 129 of 129“, „Looping movie“.
-- [ ] Ränder ab 1024x768 m2.5 (noch nicht committet): mit
+- [ ] Ränder ab 1024x768 m2.5 (7d5ab8e): mit
       ScreenWidth=1024/ScreenHeight=768 in ra2.ini liegt der Menürahmen
       (800x600) mittig auf schwarzem Grund, ohne Reste anderer Bilder in
       den Rändern; das Westwood-Logo davor mittig auf Schwarz.
