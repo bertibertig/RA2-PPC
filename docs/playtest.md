@@ -57,6 +57,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       laufendem Radarstrahl und eingeblendeten Szenen, als Schleife; bei
       640x480 der kleinere Fernseher. Log „Playing startup movie.“,
       „bink: closed at frame 129 of 129“, „Looping movie“.
+- [ ] Ränder ab 1024x768 m2.5 (noch nicht committet): mit
+      ScreenWidth=1024/ScreenHeight=768 in ra2.ini liegt der Menürahmen
+      (800x600) mittig auf schwarzem Grund, ohne Reste anderer Bilder in
+      den Rändern; das Westwood-Logo davor mittig auf Schwarz.
 - [ ] Hardware-Tests über macdbg (machw.py autotest auf MacDbgAgent)
       (6853238): zuerst RA2-Ordner auf dem PowerBook anlegen
       (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`,

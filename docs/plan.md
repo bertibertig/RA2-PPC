@@ -179,8 +179,8 @@ uses the unscaled back buffer.
 
 ## Phases
 
-Status: **Phase 0 done 2026-11-27** (details docs/findings.md and
-docs/todo.md); next: Phase 1.
+Status: **Phase 0 done 2026-11-27, Phase 1 and Phase 2 done 2026-11-28**
+(details docs/findings.md, docs/todo.md and docs/milestones/); next: Phase 3.
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.

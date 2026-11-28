@@ -151,8 +151,10 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       (Static procedure 0x005F2B50, paint 0x005EE460; Phase 3), RAD's exact
       YUV rounding (6-9 % of the pixels one 5-bit step off), the obfuscated
       intro command-line switch (0x005D8390). Profile on a release build.
-- [ ] Shell borders above 800x600 (0x006F34D0) and the release of the
-      shell art (0x006F1D20).
+- [x] m2.5 shell borders above 800x600 (2026-11-28, docs/milestones/m2.5):
+      `Fill_Shell_Borders` 0x006F34D0; at 1024x768 on the PowerBook the
+      frame sits at (112, 84) on black, as in ra2ref. Phase 2 done.
+- [ ] Release of the shell art (0x006F1D20).
 - [x] m2.3 front-end pointer (2026-11-28, docs/milestones/m2.3):
       WWMouseClass (`RA2/Wwmous.cpp`), mouse palette and Init Mouse, DoBlit's
       Draw_Mouse/Erase_Mouse, the window cursor 104 (`Platform/cursor.c`,

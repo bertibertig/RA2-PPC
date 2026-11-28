@@ -14633,7 +14633,7 @@ game.exe,0x006f3460,,TextLabel.cpp,unknown,near
 game.exe,0x006f3480,,TextLabel.cpp,unknown,near
 game.exe,0x006f34a0,,TextLabel.cpp,unknown,near
 game.exe,0x006f34c0,OwnerDraw::GetSmallButtonAnimConvert,TextLabel.cpp,named,near yrpp
-game.exe,0x006f34d0,Fill_Shell_Borders,Shell.cpp,partial,inferred name; black bars from 1024 wide not ported (logged)
+game.exe,0x006f34d0,Fill_Shell_Borders,Shell.cpp,done,inferred name; eight black areas around the 800x600 shell from 1024 wide (m2.5)
 game.exe,0x006f3650,Draw_Shell_Frame,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3930,Draw_Shell_Screen,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3a20,Draw_Shell,Shell.cpp,reconstructed,inferred name

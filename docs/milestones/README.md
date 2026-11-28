@@ -19,3 +19,4 @@ removed before the repository is ever made public.
 | [m2.2](m2.2/) | 2026-11-28 | Main menu background (shell frame) on the PowerBook, QEMU and host; frame pieces match ra2ref, TV Bink loop and menu dialog still open |
 | [m2.3](m2.3/) | 2026-11-28 | Front-end mouse pointer (window cursor 104) on the PowerBook: 0 pixels off the Windows reference; live pointer in QEMU; autotest shot timing fixed |
 | [m2.4](m2.4/) | 2026-11-28 | Bink movies: Westwood logo after the title and the looping main-menu TV on the PowerBook in real time; decoder identical to FFmpeg, colours within one 5-bit step of Windows |
+| [m2.5](m2.5/) | 2026-11-28 | Shell borders at 1024x768 on the PowerBook: frame at (112, 84) on black, as in the Windows reference; end of Phase 2 |

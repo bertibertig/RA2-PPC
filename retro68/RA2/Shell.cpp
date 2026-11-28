@@ -240,18 +240,30 @@ static void Draw_Piece(Surface *surface, ConvertClass *convert, SHPStruct const 
     CC_Draw_Shape(surface, convert, shape, frame, pt, clip, SHAPE_0x400, 0, 0, 0, 1000, 0, 0, 0, 0);
 }
 
-// game.exe 0x006F34D0 (inferred name): from 1024 pixels wide on, black
-// bars around the centred 800x600 frame. Not ported yet (the port runs at
-// 640x480 and 800x600).
+// game.exe 0x006F34D0 (inferred name, __fastcall surface, window): from
+// 1024 pixels wide on, the eight black areas around the centred 800x600
+// frame, clockwise from the top left corner. The frame's left/top offset
+// is the main screen's position, its right edge the top box's, its bottom
+// the lower status bar's. Each area goes to Fill_Rect(area, window, 0)
+// (Surface vtable 0x10); the side and corner heights are 600 or the
+// offset, as the exe passes them (the surface clips).
 static void Fill_Shell_Borders(Surface *surface, Rect const &window)
 {
-    if (VideoWidth >= 1024) {
-        static bool logged = false;
-        if (!logged) {
-            RA2Log("unported: shell borders above 800x600 (0x006F34D0)");
-            logged = true;
-        }
+    if (VideoWidth < 1024) {
+        return;
     }
+    int offx = MainScreenRect->X;
+    int offy = MainScreenRect->Y;
+    int right = SideTopRect->X + SideTopRect->Width;
+    int bottom = LowerScreenRect->Y + LowerScreenRect->Height;
+    surface->Fill_Rect(Make_Rect(0, 0, offx, offy), window, 0);
+    surface->Fill_Rect(Make_Rect(offx, 0, 800, offy), window, 0);
+    surface->Fill_Rect(Make_Rect(right, 0, offx, offy), window, 0);
+    surface->Fill_Rect(Make_Rect(right, offy, offx, 600), window, 0);
+    surface->Fill_Rect(Make_Rect(right, bottom, offx, 600), window, 0);
+    surface->Fill_Rect(Make_Rect(offx, bottom, 800, offy), window, 0);
+    surface->Fill_Rect(Make_Rect(0, bottom, offx, offy), window, 0);
+    surface->Fill_Rect(Make_Rect(0, offy, offx, 600), window, 0);
 }
 
 // game.exe 0x006F3650 (inferred name, __fastcall surface, window; stack

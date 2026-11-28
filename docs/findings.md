@@ -545,6 +545,19 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
   composite equals resource 104 / the XFixes image drawn over the
   background (32x32 square, 0 differing pixels).
 
+### Shell borders above 800x600 (m2.5, 2026-11-28)
+
+- 0x006F34D0 (inferred name Fill_Shell_Borders, __fastcall: ECX surface,
+  EDX window rect) does nothing below VideoWidth (0x008523E0) 1024. From
+  1024 on it makes eight Fill_Rect(area, window, 0) calls (surface vtable
+  0x10) with offx/offy = MainScreenRect (0x00AC11C0) X/Y, R = SideTopRect
+  (0x00AC11C4) X + Width, B = LowerScreenRect (0x00AC11D0) Y + Height:
+  (0,0,offx,offy), (offx,0,800,offy), (R,0,offx,offy), (R,offy,offx,600),
+  (R,B,offx,600), (offx,B,800,offy), (0,B,offx,offy), (0,offy,offx,600).
+  The heights 600 and widths 800 overshoot; the surface clips them.
+- ra2ref at 1024x768: the shell at (112, 84), x 112–911, y 84–683, black
+  elsewhere; the port matches on host and PowerBook (docs/milestones/m2.5).
+
 ## Movies in the front end (m2.4 analysis, 2026-11-28)
 
 ### BINKW32.DLL imports (IAT, all `__stdcall`)
