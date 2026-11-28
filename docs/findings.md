@@ -790,3 +790,194 @@ picture) and in the warning screen top right (SDWRNANM).
   frame of a blocking movie is decoded only if it was late; the TV's
   Is_Finished (Frames <= FrameNum) restarts it with Goto(1) before the
   last frame as well.
+
+## Front-end dialogs (Phase 3 analysis, 2026-11-28)
+
+
+### Templates
+- 97 RT_DIALOG resources in game.exe, ALL lang 1033 (V). No language-specific
+  templates; control texts are CSF labels ("GUI:SinglePlayer"), translated at
+  registration via StringTable::LoadString 0x006F9EC0 (V).
+- DIALOGEX, font MS Sans Serif 8, style 0x40000040 (WS_CHILD|DS_SETFONT).
+- Class counts: STATIC 738, BUTTON 428, COMBOBOX 150, msctls_trackbar32 57,
+  EDIT 55, LISTBOX 42, msctls_hotkey32 1, SysListView32 1, msctls_progress32 1.
+- 0xE2 (226) main menu 426x295 DLU:
+  1006 ExitGame, 1667 SinglePlayer, 1668 WWOnline, 1372 Options, 1400 Network,
+  1670 MoviesAndCredits (BUTTON 0x5000000B = BS_OWNERDRAW), 1684 STATIC
+  GUI:MainMenu (title), 1685 STATIC GUI:Blank (status/tooltip line, 0x695),
+  1818 STATIC TV (0x71A), 1820 STATIC SS_BLACKFRAME ex 0x20 (0x71C warning box),
+  1821 STATIC GUI:Blank (0x71D version line).
+- 0x100 (256) single player: 1684 title, 1672 NewCampaign, 1673 LoadSavedGame,
+  1401 Skirmish, 1670 MainMenu, 1685, 1820, 1818.
+- 0x101 (257) movies/credits; 0x129 (297) movie list; 0xC6 (198) reference
+  dialog 200x100 DLU for ScaleControls.
+
+### Creation / loop
+- UI::BeginDialog 0x005FF610 __fastcall(ECX=id, EDX=dlgproc, [esp+4]=param):
+  GetResource 0x004954E0 (FindResource(0x00851CA8, id, RT_DIALOG)/Load/Lock),
+  CreateDialogIndirectParamA(0x00B26180, tmpl, MainWindow 0x00B263D8, proc,
+  &{u16 id, u32 param}) -> modeless. Stack 0x00B25BB8 {hwnd,id}[n],
+  n 0x00B25DE0, top 0x00B25DD4/0x00B25DD8. 0x005B6000 adds hwnd to the
+  IsDialogMessage list 0x00A71904 (count 0x00A71910). (V)
+- UI::EndDialog 0x005FF6E0: WWKeyboard Clear, exit transition 0x005E5FC0,
+  DestroyWindow, pop stack, SetForegroundWindow/SetFocus to new top or main. (V)
+- UI::FocusOnWindow 0x005FF7C0: ShowWindow 1, SetForegroundWindow, kbd clear. (V)
+- Game::CenterWindowIn 0x00737080(hwnd, parent) / UI::CenterWindow 0x00737060. (V)
+- Process_Windows_Messages 0x005B5EE0: PeekMessage loop (0x00522ED0/0x00522E90
+  wrappers), DispatchLauncherMessage, ToolTipManager, IsDialogMessageA over
+  list, TranslateAccelerator list, hook 0x00A719A4, Translate/Dispatch. (V)
+- UI::Updated 0x006000D0: Process_Windows_Messages; in front end
+  (Session.Type 0x00A3D298 == 0/5 ...) Game::CallBack 0x00481FB0; else
+  0x0053F460 / Game::MainLoop. (V)
+- Main menu 0x00516F00: CD check, BeginDialog(0xE2, 0x005171D0, 0),
+  SetWindowLong(dlg, DWL_USER=8, &result=0x12), CenterWindowIn, FocusOnWindow,
+  SetFocus(main), TV setup on 0x71A, loop until result != 0x12: Updated;
+  FocusChanged 0x008523DC -> Draw_Shell_Background + DoBlit; keyboard cheat
+  strings (table 0x007DB500, "PENGO"...). EndDialog; returns result. (V)
+- Main menu proc 0x005171D0: StandardWndProc 0x005FFB00 first (nonzero ->
+  return it). WM_PAINT: SendMessage(0x71A, 0x4F0). WM_COMMAND: 0x683->1,
+  0x684->2, 0x578->3, 0x686->4, 0x55C->5, 0x3EE->6. 0x497: version text into
+  0x71D via 0x4B2 (Version_Name + string Init.cpp line 0x165B, "%s %s"). (V)
+- Select_Game 0x005135F0 result switch (V): 1 SP -> [0x00A72C68]=0,
+  0x005EAB60(0x100, 0x00513290, esi(=1, I)); 2 WOL -> Session 4; 3 LAN ->
+  Session 3; 4 movies -> 0x005EAB60(0x101, 0x005133E0, ..); 5 options
+  0x00542460; 6 exit -> confirm box 0x005B46B0 (3 strings) -> 7 quit.
+- 0x005EAB60 generic submenu runner (V): BeginDialog(ECX id, EDX proc, 0),
+  DWL_USER=&result(0), ShowWindow, SetForegroundWindow, kbd clear, if arg
+  -> 0x005115F0 (TV on 0x71A), loop {Process_Windows_Messages; CallBack} until
+  result != 0; EndDialog.
+- SP proc 0x00513290: 0x688->8 (new campaign), 0x579->0xB (skirmish),
+  0x686->0x12 (back), 0x689->9 (load), 0x68A->10; 0x497: Enable(0x689) if
+  saves exist (LoadOptionsClass 0x0053C5C0). (V)
+
+### StandardWndProc 0x005FFB00 __fastcall(hwnd, msg, wParam, lParam) (V)
+- WM_INITDIALOG with lParam!=0: RegisterComboDropAndNewEditClasses 0x005EAC30;
+  [0x00A763CC]=dlg; Enum(SetNeedsControlImage 0x005ECF40, 1) + self;
+  Enum(ReplaceEditWithListboxProc 0x005ECB00); Enum(RegisterChildControlProc
+  0x005ED180) + self; Enum(SetNeedsControlImage, 0) + self; ScaleControls
+  0x00735BA0; SetDialogID 0x005EAAA0 (data+0x6C = id); if !Session[0x3080]
+  0x005EA960 (dialog shapes/colors per id); UpdateTopPanel/Button/MainScreen
+  AnimationFlag 0x005EA550/0x005EA390/0x005EA720, UpdateFlagD8 0x005EA810;
+  Enum(0x005E8720) (child flags by dialog id); TrySetDialogLayoutBand1
+  0x005E9FA0 (shell dialogs incl 0xE2: style=1, transition flag) ->
+  UpdateControlPosition 0x005E9F00 ({640,480} from 0x007ADD68/0x007ADD74):
+  MoveWindow(dlg,0,0,W,H), Enum(0x005E9BB0) re-centres/re-lays children; else
+  Band2 0x005EA230 (popup style 2). Enum(0x005E7EB0) button art style;
+  Enum(0x005E8130) static text effect; CenterWindow; SetFocus(dlg).
+  lParam==0 path: PrepareDialogChildControls 0x005ECC90 + same.
+  WM_INITDIALOG also ++0x00A40D34.
+- WM_DESTROY: RemoveModelessDialog 0x005B6060, --0x00A40D34, SetFocus(main).
+- WM_PAINT: if data+0xBC (paint suppressed) ValidateRect,return 1; else
+  OwnerDraw::Paint 0x005FEE70; if data+0xBE (close transition pending):
+  0x71A <- 0x4E2 (stop movie), DrawCampaignMenuTransition(dlg, 0), clear.
+- WM_ERASEBKGND -> 1. WM_DRAWITEM -> OwnerDraw::DrawItem 0x005FE380 -> 1.
+- WM_NCHITTEST (0x84) with a 0x695 child: tooltip text into 0x695.
+- WM_CTLCOLOR* 0x132..0x138 -> GetStockObject(4).
+- 0x497 -> SendMessage(dlg, 0x4A9, dlg, 1). 0x4EC -> Enum(SendTransition
+  CompleteToCustomTextChildProc 0x005E86D0).
+
+### Control registry (V)
+- RegisterChildControlProc 0x005ED180 (EnumChildWindows callback, also on the
+  dialog): GetClassNameA (or GWL_USERDATA[0] class override), style;
+  class -> (type, class paint proc):
+  ScrollBar 8 0x005F9FB0; ListBox 4 0x005F6690; ComboBox 3 0x005F4BA0;
+  msctls_trackbar32 7 0x005FB270; msctls_progress32 6 0x005FAFF0;
+  NewEdit 1 0x005F22A0; Edit 1 0x005F1900; Static 2 0x005F2B50;
+  SysTabControl32 10 0x005F0F40; Button 0 by style low bits:
+  &7==7 groupbox 0x005FC020, &0xB==0xB ownerdraw 0x005F0320,
+  &3==3 auto-checkbox 0x005F3CF0, &9==9 radio 0x005F42D0, else none;
+  msctls_hotkey32 9 0x005FC330; other (dialog #32770 etc) 0xB 0x005F0210.
+  SetWindowLongA(GWL_WNDPROC, 0x005EE460). Tables (hash by HWND):
+  0x00A73400 hwnd->class paint proc; 0x00A73688 hwnd->original wndproc;
+  0x00A73640 hwnd->record (0x208 bytes: hwnd, 0x200 data, next at +0x204;
+  constructed 0x006002F0, init from 0x200-byte template 0x006005C0; default
+  font +0x64 = BitFont 0x0084E9E8; type +0x68). Text: WM_GETTEXT through the
+  original proc -> LoadString -> 0x00600510 (data+0x28 wide). Then
+  SendMessage(ctrl, 0x497). Also sets default colours (0x00A737EC... globals)
+  once and RegisterHwnd 0x00522B20.
+- Record data offsets (relative to record+4): +0x10 BSurface copy of the
+  Alternate background under the control; +0x14/+0x18 image (0x49C/0x4AA);
+  +0x20 no-paint (SetNeedsControlImage); +0x28 wide text (0x4B2 set wide,
+  0x4B4 set ANSI, 0x4B3/0x4B5 get); +0x58 movie; +0x64 font; +0x68 type;
+  +0x6C dialog id; +0x70 static effect (0 plain,1 typewriter,2 image,3/4 SHP
+  anim); +0x74 shape; +0xB0 art style (dialog: 1 shell, 2 popup; button:
+  0 PCX, 1 SDBTNANM, 2 in-game, 3 MNBTTN); +0xBC paint suppressed during
+  transition (0x005E4780); +0xBD transition enabled; +0xBE close transition
+  pending; +0xC1 flash phase; +0xC4 flash timer; +0xD5..+0xD8 per-dialog
+  flags; +0xE8 DRAWITEMSTRUCT.itemState; +0x1E8..+0x1F4 saved DC;
+  +0x1FC paint state (1 first paint, 2 painted, 3 opened with transition).
+
+### Common subclass 0x005EE460 (V, partly I)
+- WM_SETCURSOR -> 1. IME service. Message reentrancy guard (hash 0x00A73398).
+- Modal-ish capture stack 0x00A73918/0x00A73920 (0x4A9 pushes, filters mouse
+  /keys to windows below top).
+- WM_PAINT: if !GameInFocus 0x00A40D28: ValidateRect + queue (0x00602040).
+  Else nesting 0x00A76400++, GetUpdateRect -> union 0x007E8D44..0x00A76408;
+  calls the class paint proc (CallWindowProc(classproc,...)); after own
+  paint invalidates+UpdateWindow children (ComboDrop 0x005EAD20 last); on
+  outermost end: first paint of a dialog -> 0x005E61B0 (opening transition,
+  DrawCampaignMenuTransition(dlg,1)) then Primary->Blit(Alternate, window
+  rect) (Lock 0x5C/Unlock 0x60, Blit vtable+8) and 0x4AF to all children;
+  later paints: Blit union rect Alternate->Primary (0x005EFEE2/0x005F003A).
+- Private: 0x49A,0x49C,0x49D..0x4A0,0x4A5,0x4AA,0x4B2..0x4B5,0x4CE,0x4D1,
+  0x4EB. WM_MOUSEMOVE: tooltip via 0x4E8 (query label)/0x4E9 into 0x695.
+  WM_SETFOCUS on ownerdraw button/listbox: SetFocus(wParam) (no focus).
+  WM_NCDESTROY: free record, surfaces, GWL_USERDATA, UnregisterHwnd.
+  LB_/CB_ messages pass to the original proc.
+
+### Owner-draw button 0x005F0320 (V; state mapping I)
+- Original button proc does behaviour (capture, BN_CLICKED -> WM_COMMAND,
+  WM_DRAWITEM to parent -> DrawItem stores itemState in data+0xE8).
+- Paint: first time copies the Alternate background into data+0x10; style
+  0: restore bg, draws b%c%c_li%d.pcx / _mi / _ri (u/d, width class 'e'?
+  arg 0x65, height) via PCX::GetSurface, mid tiled 0x0068CCE0; style 1:
+  SDBTNANM.SHP (0x00AC10B8) with GetSmallButtonAnimConvert 0x006F34C0,
+  frame 2 normal, 3 flash (+0xC1), 4 pressed; style 2: 0x00AC0FF8 with
+  0x006F45F0, frames 0/2/1; style 3: MNBTTN.SHP 0x00AC10C0 with 0x006F2250,
+  frame 1. CC_Draw_Shape 0x0049EEA0 into Alternate. Text: DrawWideText
+  0x005FE020 (BitFont, flags 5) in colour from Rules/scheme, disabled
+  (WS_DISABLED) grey via 0x005FEB60. Press sound: Rules+0x62C on the u->d
+  edge (0x005F09D9). 0x4DC wParam/lParam 1: flash with SetTimer(1000).
+- Static 0x005F2B50: background copy, optional fill, text DrawWideText with
+  SS_CENTER 0x11 / SS_RIGHT 0x12 / left 0x10, typewriter (KillTimer when
+  done, sound if +0x90 != -1), PCX image (0x4D4..), SHP anim (frame advance,
+  0x4D8 notify), movie messages 0x4DF..0x4E4, 0x4EE, 0x4F0.
+- Dialog default 0x005F0210: WM_CTLCOLOREDIT text colour 0x00A733E4.
+- OwnerDraw::Paint 0x005FEE70 (dialog background): style 1 (shell):
+  0x006F3460 shell ready -> 0x006F3650(!+0xD4) frame, 0x006F3930(shape +0x74,
+  +0xE0, +0xE4) main screen, 0x006F3AC0 (+0xD5), 0x006F3A60 (+0xD6),
+  0x006F3B20 (+0xD7); in-game 0x006F4620. Style 2: PUDLGBGN/A/S.SHP
+  (0x00AC1218/121C/1220). Else DBAK6440.PCX centred. Then to Alternate.
+
+### Layout
+- ScaleControls 0x00735BA0 / 0x00735BC0: reference dialog 0xC6 client size
+  (created once by CreateDialogParamA, cached 0x00B25DE4/0x00B25DE8) -> scale
+  every control to 300x163 px per reference (0x007FD048/0x007FD04C), MoveWindow.
+  ComboBox rect via CB_GETDROPPEDCONTROLRECT 0x152.
+- 0x005E9BB0: per child: shell positions for column buttons (0x005E6860 list,
+  0xE2: 0x683,0x684,0x578,0x55C,0x686 -> 0x005E8C50/0x005E8E20), bottom
+  button (0x005E72C0, 0xE2: 0x3EE -> 0x005E8FA0/0x005E9070), status 0x695
+  (0x005E91A0), 0xE2's 0x71D (0x005E9260), then MoveWindow by
+  ((W-640)/2, (H-480)/2); 0x005E9410 helper.
+
+### Transition 0x005E5150 __fastcall(ECX dlg, DL dir) (V)
+- dir 1 from 0x005E61B0 (first paint, opening), dir 0 from WM_PAINT with
+  +0xBE (EndDialog -> 0x005E5FC0 sets +0xBE, pumps <= 5 s) and 0x005E5F20.
+- Counts visible column buttons (0x005E7D00 -> 0x00A737E4) and bottom button
+  (0x005E7DD0 -> 0x00A763B4); per-button stagger list; steps = max+6;
+  per step draws SDBTNANM frames for every slot (frame bases 5/11/1/0 vs
+  10/16/6/5, step +1 / -1), SDTP (0x00AC10E8), SDMPBTN (0x00AC0FEC),
+  SDWRNTMP (0x00AC10B4)/MNSCRN at layout rects 0x00AC11B4..0x00AC11CC,
+  Blit Alternate->Primary (column rect, + extra rect), 0x00406EA0, Sleep(30).
+  End: dir 0 -> 0x4ED; sound Rules+0x670; drain mouse queue 0x00839C68;
+  0x4EC (start typewriter texts).
+- Sounds: open Rules+0x198 (0x005E61B0), close Rules+0x194 (0x005E5FC0).
+
+### GDI
+- Front end draws all text with BitFont (GAME.FNT) into Alternate, no GDI.
+  TextOutA only in 0x0059E9D0 (debug text window, dialog 0xF8 via
+  DialogBoxIndirectParamA 0x0059DB30, CreateFontIndirectA 0x0059DBE7).
+- GDI touched in 0x005EE460 0x49F/0x49E (Select/BkMode/BkColor/TextColor
+  save/restore) and WM_CTLCOLOR* (native edits).
+- Other dialog calls: DialogBoxParamA 0x93 (0x005129C0), 0xF7 (0x004B7CF0);
+  CreateDialogIndirectParamA also 0x00735700.

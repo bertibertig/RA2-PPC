@@ -114,7 +114,7 @@ the hardware; acceptance on the PowerBook comes later.
       (docs/milestones/m1; `tests/autotest/phase1-frame.txt`). The
       PowerBook run follows when the owner frees the hardware.
 
-## Phase 2
+## Phase 2 (done 2026-11-28)
 
 Exit criterion: title screen and main menu background identical to ra2ref.
 Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
@@ -182,6 +182,33 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
 - [ ] Platform: `WideCharToMultiByte`; window activation now comes with the
       first `ShowWindow` (game.exe ignores WM_ACTIVATEAPP before
       MainWindow is set); a mode change resizes the full-screen pop-up.
+
+## Phase 3
+
+Exit criterion: every front-end screen identical to ra2ref; navigation
+scripted in `tests/autotest/`. Facts: docs/findings.md "Front-end dialogs".
+The menus are game.exe's 97 DIALOGEX resources (language 1033, texts are
+CSF labels) as modeless Win32 dialogs whose controls the game subclasses
+and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
+
+- [ ] m3.1 main menu: platform dialog manager (child windows, DIALOGEX
+      templates read from the user's game.exe, BUTTON/STATIC behaviour,
+      subclassing, WM_PAINT/WM_DRAWITEM, timers, IsDialogMessage);
+      BeginDialog, StandardWndProc, the control registry and the owner-draw
+      paint path (dialog background, owner-draw buttons, static texts), the
+      menu 0x00516F00 with its procedure; the TV as the real control 1818.
+      Shot equal to ra2ref apart from the TV frame.
+- [ ] m3.2 navigation: clicks (BN_CLICKED → WM_COMMAND), the slide
+      transitions (0x005E5150), EndDialog, Select_Game's single-player
+      path and submenu 0x100, Back, the exit confirmation; scripted.
+- [ ] m3.3 menu sound: VocClass, audio.idx/audio.bag, the button and
+      transition sounds, menu music (theme.ini), movie audio.
+- [ ] m3.4 options dialog: trackbars, check boxes, combo boxes, saving
+      ra2.ini.
+- [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
+      edit fields, map list; load/save dialog.
+- [ ] m3.6 Movies & Credits, network/WOL screens as far as they open
+      without a network; reconstruction-rate gate (docs/plan.md).
 
 ## Final polish (later)
 
