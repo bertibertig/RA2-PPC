@@ -467,7 +467,9 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // 0x006437F0: the map's own rules overrides.
     Rule.Process(ini);
     Session_Loading_Progress(0x2D);
-    RA2Log("unported: SIDEC%%02d.MIX/SIDENC%%02d.MIX, UI.INI, the sidebar (0x0051A330)");
+    // 0x0051A330: the side's archives, interface art, UI.INI and the
+    // sidebar's shapes (0 Allied, 1 Soviet).
+    Init_Side_Art(Scen.IsAllied ? 0 : 1);
     Session_Loading_Progress(0x32);
     Scen.Read_INI(ini);
     Session_Loading_Progress(0x3A);

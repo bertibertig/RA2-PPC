@@ -55,6 +55,10 @@ public:
     // The exe makes two colour schemes from each; the port keeps the
     // names and values until the colour schemes are ported.
     bool Read_Colors(CCINIClass &ini);
+    // game.exe 0x0064DD90: [AdvancedCommandBar] (or, for a multiplayer
+    // session, [MultiplayerAdvancedCommandBar]) ButtonList= into the
+    // command bar's slots (TabClass).
+    bool Read_AdvancedCommandBar(CCINIClass &ini, bool multiplayer);
 
     // game.exe 0x00469F50: a colour by [Colors] name (the default is the
     // name of `defvalue`); the index into the [Colors] list, `defvalue`

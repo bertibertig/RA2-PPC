@@ -1,0 +1,264 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// The in-game interface art of game.exe 1.006 (UICmnds.h).
+
+#include "UICmnds.h"
+
+#include "Convert.h"
+#include "Externs.h"
+#include "Shape.h"
+#include "Shell.h"
+#include "ra2_platform.h"
+
+SHPStruct *UISideButton = 0;
+SHPStruct *UIBackgroundSmall = 0;
+SHPStruct *UIBackgroundMedium = 0;
+SHPStruct *UIBackgroundLarge = 0;
+SHPStruct *UICredits = 0;
+SHPStruct *UITop = 0;
+SHPStruct *UIRadar = 0;
+SHPStruct *UISide1 = 0;
+SHPStruct *UISide2 = 0;
+SHPStruct *UISide2B = 0;
+SHPStruct *UISide3 = 0;
+SHPStruct *UIAddon = 0;
+SHPStruct *UILeftSpacer = 0;
+SHPStruct *UILeftEndCap = 0;
+SHPStruct *UIButtonBackground = 0;
+SHPStruct *UIRightEndCap = 0;
+
+unsigned char *SidebarPalette = 0;
+ConvertClass *SidebarPaletteDrawer = 0;
+unsigned char *UIBackgroundPalette = 0;
+ConvertClass *UIBackgroundDrawer = 0;
+
+Rect *UIBackgroundRect = 0;
+Rect *UICreditsRect = 0;
+Rect *UITopRect = 0;
+Rect *UIRadarRect = 0;
+Rect *UITopRadarRect = 0;
+Rect *UISide1Rect = 0;
+Rect *UISide2Rect = 0;
+Rect *UISide3Rect = 0;
+Rect *UIAddonRect = 0;
+Rect *UISideRect = 0;
+Rect *UICommandBarRect = 0;
+Rect *UILeftSpacerRect = 0;
+Rect *UILeftEndCapOpenRect = 0;
+Rect *UILeftEndCapClosedRect = 0;
+Rect *UIButtonBackgroundRect = 0;
+Rect *UIRightEndCapRect = 0;
+int UISide2Count = 0;
+int UIButtonSlotCount = 0;
+bool UIArtLoaded = false;
+
+// Static initialisers 0x006F1A80 / 0x006F1AA0.
+UIColorStruct AlliedTextColor = {0xA4, 0xD2, 0xFF};
+UIColorStruct SovietTextColor = {0xFF, 0xFF, 0x00};
+UIColorStruct UITextColor = {0, 0, 0};
+
+namespace {
+
+// The shapes in 0x006F4B00's order, their "allocated" flags
+// (0x00AC1236..0x00AC1245) and the file names (the table 0x007F87D8).
+struct UIShapeEntry
+{
+    SHPStruct **Shape;
+    char const *Name;
+};
+
+UIShapeEntry const UIShapes[] = {
+    {&UISideButton, "SIDEBTTN.SHP"},
+    {&UIBackgroundSmall, "BKGDSM.SHP"},
+    {&UIBackgroundMedium, "BKGDMD.SHP"},
+    {&UIBackgroundLarge, "BKGDLG.SHP"},
+    {&UICredits, "CREDITS.SHP"},
+    {&UITop, "TOP.SHP"},
+    {&UIRadar, "RADAR.SHP"},
+    {&UISide1, "SIDE1.SHP"},
+    {&UISide2, "SIDE2.SHP"},
+    {&UISide2B, "SIDE2B.SHP"},
+    {&UISide3, "SIDE3.SHP"},
+    {&UIAddon, "ADDON.SHP"},
+    {&UILeftSpacer, "LSPACER.SHP"},
+    {&UILeftEndCap, "LENDCAP.SHP"},
+    {&UIButtonBackground, "BTTNBKGD.SHP"},
+    {&UIRightEndCap, "RENDCAP.SHP"},
+};
+enum { UI_SHAPE_COUNT = sizeof(UIShapes) / sizeof(UIShapes[0]) };
+bool UIShapeAllocated[UI_SHAPE_COUNT];
+
+// The exe reads the sizes from shapes it does not check for NULL; the
+// port takes 0 for a missing file (logged by the loader).
+int Shape_Width(SHPStruct const *shape) { return shape != 0 ? SHP_Get_Width(shape) : 0; }
+int Shape_Height(SHPStruct const *shape) { return shape != 0 ? SHP_Get_Height(shape) : 0; }
+
+Rect *New_Rect(int x, int y, int w, int h)
+{
+    Rect *rect = new Rect;
+    *rect = Make_Rect(x, y, w, h);
+    return rect;
+}
+
+void Delete_Rect(Rect *&rect)
+{
+    delete rect;
+    rect = 0;
+}
+
+} // namespace
+
+unsigned UI_Text_Pixel(void)
+{
+    return (unsigned)RGB_To_Pixel(UITextColor.Red, UITextColor.Green, UITextColor.Blue);
+}
+
+// game.exe 0x006F5150
+void Free_UI_Art(void)
+{
+    for (int i = 0; i < UI_SHAPE_COUNT; i++) {
+        if (UIShapeAllocated[i]) {
+            operator delete(*UIShapes[i].Shape);
+            UIShapeAllocated[i] = false;
+        }
+        *UIShapes[i].Shape = 0;
+    }
+}
+
+// game.exe 0x006F5400
+void Free_UI_Rects(void)
+{
+    Delete_Rect(UIBackgroundRect);
+    Delete_Rect(UICreditsRect);
+    Delete_Rect(UITopRect);
+    Delete_Rect(UIRadarRect);
+    Delete_Rect(UITopRadarRect);
+    Delete_Rect(UISide1Rect);
+    Delete_Rect(UISide2Rect);
+    Delete_Rect(UISide3Rect);
+    Delete_Rect(UIAddonRect);
+    Delete_Rect(UISideRect);
+    Delete_Rect(UICommandBarRect);
+    Delete_Rect(UILeftSpacerRect);
+    Delete_Rect(UILeftEndCapOpenRect);
+    Delete_Rect(UILeftEndCapClosedRect);
+    Delete_Rect(UIButtonBackgroundRect);
+    Delete_Rect(UIRightEndCapRect);
+}
+
+// game.exe 0x006F4B00
+void Load_UI_Shapes(void)
+{
+    for (int i = 0; i < UI_SHAPE_COUNT; i++) {
+        *UIShapes[i].Shape = (SHPStruct *)Load_Whole_File_Ex(UIShapes[i].Name, &UIShapeAllocated[i]);
+        if (*UIShapes[i].Shape == 0)
+            RA2Log("Load_UI_Shapes: %s not found", UIShapes[i].Name);
+    }
+}
+
+// game.exe 0x006F4C90 (__fastcall width, height). The sidebar column is
+// right-aligned: credits, top, radar, side1, as many side2 rows as fit
+// above side3 and the addon; the command bar takes the bottom 32 lines
+// left of the sidebar, its button slots right-aligned between the end
+// caps.
+void Layout_UI_Art(int width, int height)
+{
+    SHPStruct const *background = UIBackgroundLarge;
+    if (ScreenRect.Width == 640)
+        background = UIBackgroundSmall;
+    else if (ScreenRect.Width == 800)
+        background = UIBackgroundMedium;
+    UIBackgroundRect = New_Rect(0, 0, Shape_Width(background), Shape_Height(background));
+
+    int columnw = Shape_Width(UICredits);
+    int y = Shape_Height(UICredits);
+    int x = width - columnw;
+    UICreditsRect = New_Rect(x, 0, columnw, y);
+    int toph = Shape_Height(UITop);
+    UITopRect = New_Rect(x, y, columnw, toph);
+    y += toph;
+    int radarh = Shape_Height(UIRadar);
+    UIRadarRect = New_Rect(x, y, columnw, radarh);
+    y += radarh;
+    int side1h = Shape_Height(UISide1);
+    UISide1Rect = New_Rect(x, y, columnw, side1h);
+    y += side1h;
+    UISide2Rect = New_Rect(x, y, columnw, Shape_Height(UISide2));
+    UISide3Rect = New_Rect(x, y, columnw, Shape_Height(UISide3));
+    UIAddonRect = New_Rect(x, y, columnw, Shape_Height(UIAddon));
+    UISide2Count = (height - UISide3Rect->Height - UISide1Rect->Height - UIRadarRect->Height
+                    - UITopRect->Height - UICreditsRect->Height) / UISide2Rect->Height;
+    y += UISide2Count * UISide2Rect->Height;
+    UISide3Rect->Y = y;
+    UIAddonRect->Y = UISide3Rect->Height + y;
+
+    int bary = height - 32;
+    UICommandBarRect = New_Rect(0, bary, ScreenRect.Width - 0xA8, 32);
+    UILeftSpacerRect = New_Rect(0, bary, Shape_Width(UILeftSpacer), Shape_Height(UILeftSpacer));
+    int capw = Shape_Width(UILeftEndCap);
+    int caph = Shape_Height(UILeftEndCap);
+    UILeftEndCapOpenRect = New_Rect(0, bary, capw, caph);
+    UILeftEndCapClosedRect = New_Rect(0, bary, capw, caph);
+    UIButtonBackgroundRect = New_Rect(0, bary, Shape_Width(UIButtonBackground),
+                                      Shape_Height(UIButtonBackground));
+    UIRightEndCapRect = New_Rect(0, bary, Shape_Width(UIRightEndCap), Shape_Height(UIRightEndCap));
+    UIButtonSlotCount = (width - UILeftEndCapOpenRect->Width - UICreditsRect->Width
+                         - UIRightEndCapRect->Width) / UIButtonBackgroundRect->Width;
+    // From the right: the right end cap against the sidebar, the slots,
+    // the open left end cap; the closed one sits against the right cap.
+    UIRightEndCapRect->X = UICreditsRect->X - UIRightEndCapRect->Width;
+    UIButtonBackgroundRect->X = UIRightEndCapRect->X - UIButtonBackgroundRect->Width * UIButtonSlotCount;
+    UILeftEndCapOpenRect->X = UIButtonBackgroundRect->X - UILeftEndCapOpenRect->Width;
+    UILeftEndCapClosedRect->X = UIRightEndCapRect->X - UILeftEndCapClosedRect->Width;
+    // 0x00AC10C8, 0x00AC10A0 and 0x00AC1080 keep copies of these X values
+    // and the gap left of the open end cap; nothing in the port reads them.
+
+    UITopRadarRect = New_Rect(UITopRect->X, UITopRect->Y, UITopRect->Width,
+                              UIRadarRect->Height + UITopRect->Height);
+    UISideRect = New_Rect(UISide1Rect->X, UISide1Rect->Y, UISide1Rect->Width,
+                          UISide2Rect->Height * UISide2Count + UISide3Rect->Height + UISide1Rect->Height);
+}
+
+// game.exe 0x006F44D0: the side's interface art (after its archives are
+// mounted).
+void Init_UI_Art(void)
+{
+    Free_UI_Art();
+    if (SidebarPalette != 0) {
+        operator delete(SidebarPalette);
+        SidebarPalette = 0;
+    }
+    delete SidebarPaletteDrawer;
+    SidebarPaletteDrawer = 0;
+    if (UIBackgroundPalette != 0) {
+        operator delete(UIBackgroundPalette);
+        UIBackgroundPalette = 0;
+    }
+    delete UIBackgroundDrawer;
+    UIBackgroundDrawer = 0;
+    Free_UI_Rects();
+    UIArtLoaded = false;
+    Load_UI_Shapes();
+    Create_Convert_From_File("SIDEBAR.PAL", &SidebarPalette, &SidebarPaletteDrawer);
+    Create_Convert_From_File("UIBKGD.PAL", &UIBackgroundPalette, &UIBackgroundDrawer);
+    Layout_UI_Art(ScreenRect.Width, ScreenRect.Height);
+    UIArtLoaded = true;
+}
+
+// game.exe 0x006F45A0 (__fastcall side): 0 Allied, else Soviet.
+void Set_UI_Text_Color(int side)
+{
+    UITextColor = side == 0 ? AlliedTextColor : SovietTextColor;
+}
+
+// game.exe 0x006F4590
+bool UI_Art_Loaded(void)
+{
+    return UIArtLoaded;
+}
+
+// game.exe 0x006F45E0
+unsigned char const *UI_Sidebar_Palette(void)
+{
+    return SidebarPalette;
+}

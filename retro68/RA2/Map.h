@@ -39,9 +39,10 @@ public:
     // game.exe 0x0054AAB0
     bool Coordinates_Legal(CellStruct const &cell) const;
 
-    // vtable +0x60 (game.exe 0x00548490, MapClass::vf18): every cell back
-    // to its constructed state.
-    void Init_Clear(void);
+    // vtable +0x60 (game.exe 0x00548490, MapClass::vf18; inferred name
+    // Init_Cells, not the display chain's Init_Clear of slot 7): every
+    // cell back to its constructed state.
+    void Init_Cells(void);
     // vtable +0x5C (game.exe 0x005483D0, MapClass::vf17, inferred name
     // Free_Cells): every cell deleted and its pointer cleared (the
     // scenario clear 0x0065D370 calls it before a map is read), so the

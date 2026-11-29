@@ -6,6 +6,7 @@
 #include "Gscreen.h"
 
 #include "Externs.h"
+#include "Gadget.h"
 
 #include <windows.h>
 
@@ -18,6 +19,41 @@ extern int OpenDialogs;  // 0x00A40D34 (Ownrdraw.cpp)
 // Screen shake offsets (0x008324E4, 0x008324E8), set by explosions.
 int ScreenShakeX = 0;
 int ScreenShakeY = 0;
+
+GadgetClass *GScreenClass::Buttons = 0;  // 0x00A40EEC
+
+// game.exe 0x004E0950
+void GScreenClass::One_Time(void)
+{
+    Buttons = 0;
+}
+
+// game.exe 0x004E0AA0
+bool GScreenClass::Is_Button_In_List(GadgetClass &gadget)
+{
+    return gadget.Head_Of_List() == Buttons;
+}
+
+// game.exe 0x004E0AC0
+bool GScreenClass::Add_A_Button(GadgetClass &gadget)
+{
+    if (Is_Button_In_List(gadget))
+        return false;
+    if (Buttons == 0)
+        Buttons = &gadget;
+    else
+        gadget.Add_Tail(*Buttons);
+    return true;
+}
+
+// game.exe 0x004E0B00
+bool GScreenClass::Remove_A_Button(GadgetClass &gadget)
+{
+    if (!Is_Button_In_List(gadget))
+        return false;
+    Buttons = gadget.Remove();
+    return true;
+}
 
 // game.exe 0x004E0C90
 void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)

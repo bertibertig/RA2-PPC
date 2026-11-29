@@ -35,7 +35,7 @@ void MapClass::Read_INI(CCINIClass &ini)
     size.Width = 0x32;
     size.Height = 0x32;
     size = ini.Get_Rect("Map", "Size", size);
-    Init_Clear();
+    Init_Cells();
     Set_Map_Dimensions(size, true, 0);
 
     // [Map] Level and Fill: every cell gets the fill tile (ClearTile of the

@@ -116,6 +116,16 @@ set(RA2_GAME_SOURCES
     RA2/SuperWeaponType.cpp
     RA2/Side.cpp
     RA2/Rules.cpp
+    RA2/Gadget.cpp
+    RA2/Control.cpp
+    RA2/Toggle.cpp
+    RA2/Shapebtn.cpp
+    RA2/UICmnds.cpp
+    RA2/Radar.cpp
+    RA2/Power.cpp
+    RA2/Sidebar.cpp
+    RA2/Tab.cpp
+    RA2/Sidetest.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never
