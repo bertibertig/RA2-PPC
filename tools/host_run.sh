@@ -5,7 +5,7 @@ set -euo pipefail
 # headless Linux program with Platform/host.c instead of the SDL shell, and
 # runs it against a host bundle: the install's data items (symlinks; the
 # files the game writes, ra2.ini, as real copies) plus RA2Fonts.dat and
-# RA2Cursors.dat and RA2Resources.dat.
+# RA2Cursors.dat, RA2Resources.dat and RA2Voxel.dat.
 # A debugging aid (gdb, fast turnaround); the Mac stays the reference. See
 # Platform/host.c for the RA2_HOST_* variables. Taken over from Siedler 4 PPC.
 #
@@ -67,6 +67,9 @@ done
 for f in "${WWLIB[@]}" "${GAME[@]}"; do
     case "$f" in
         *.c) compile gcc "$f" "${CFLAGS[@]}" ;;
+        # x87 results as game.exe's (Matrix3d.h): SSE2 math, no contraction.
+        RA2/Matrix3d.cpp|RA2/Motlib.cpp|RA2/Voxdraw.cpp|RA2/Voxel.cpp|RA2/Voxlib.cpp)
+            compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done
@@ -102,6 +105,11 @@ if [ ! -f "$BUNDLE/RA2Resources.dat" ] || [ "$ROOT/tools/make_resources.py" -nt 
 fi
 if [ ! -f "$BUNDLE/RA2Cursors.dat" ] || [ "$ROOT/tools/make_cursors.py" -nt "$BUNDLE/RA2Cursors.dat" ]; then
     python3 -I "$ROOT/tools/make_cursors.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Cursors.dat" >/dev/null
+fi
+
+# The voxel normal tables from the user's game.exe (RA2/Voxdraw.cpp).
+if [ ! -f "$BUNDLE/RA2Voxel.dat" ] || [ "$ROOT/tools/make_voxeldata.py" -nt "$BUNDLE/RA2Voxel.dat" ]; then
+    python3 -I "$ROOT/tools/make_voxeldata.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Voxel.dat" >/dev/null
 fi
 
 if [ "$GDB" = 1 ]; then

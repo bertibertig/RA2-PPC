@@ -78,6 +78,12 @@ set(RA2_GAME_SOURCES
     RA2/Stringtable.cpp
     RA2/Theme.cpp
     RA2/Vocclass.cpp
+    RA2/Matrix3d.cpp
+    RA2/Motlib.cpp
+    RA2/Voxdraw.cpp
+    RA2/Voxel.cpp
+    RA2/Voxlib.cpp
+    RA2/Voxtest.cpp
     RA2/Winstub.cpp
     RA2/Wwmous.cpp
 )
@@ -110,6 +116,11 @@ set_source_files_properties(${RA2_BINK_SOURCES} PROPERTIES
 # The game is MSVC 6 C++ (Latin-1 strings, 16-bit wchar_t, exceptions).
 set_source_files_properties(${RA2_GAME_SOURCES} ${RA2_WWLIB_SOURCES} PROPERTIES
     COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu++98;-fshort-wchar;-finput-charset=ISO-8859-1;-Wall;-Wno-unused-parameter;-Wno-stringop-truncation")
+
+# The voxel library reproduces game.exe's x87 results (Matrix3d.h): no
+# fused multiply-adds.
+set(RA2_VOXEL_SOURCES RA2/Matrix3d.cpp RA2/Motlib.cpp RA2/Voxdraw.cpp RA2/Voxel.cpp RA2/Voxlib.cpp)
+set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off")
 
 add_application(RA2PPC
     ${RA2_PLATFORM_SOURCES}
@@ -190,6 +201,14 @@ if(RA2_INSTALL_DIR)
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_cursors.py" "${RA2_BUNDLE_STAMP}"
         VERBATIM
     )
+    # The voxel normal tables from the user's game.exe (RA2/Voxdraw.cpp).
+    add_custom_command(
+        OUTPUT "${RA2_BUNDLE_DIR}/RA2Voxel.dat"
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_voxeldata.py"
+                "${RA2_INSTALL_DIR}/game.exe" "${RA2_BUNDLE_DIR}/RA2Voxel.dat"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_voxeldata.py" "${RA2_BUNDLE_STAMP}"
+        VERBATIM
+    )
     # The dialog templates from the user's game.exe (Platform/win32_window.c).
     add_custom_command(
         OUTPUT "${RA2_BUNDLE_DIR}/RA2Resources.dat"
@@ -204,7 +223,7 @@ if(RA2_INSTALL_DIR)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/options.cfg" "${RA2_BUNDLE_DIR}/options.cfg"
         DEPENDS "${RA2_BUNDLE_STAMP}" "${RA2_BUNDLE_DIR}/RA2Fonts.dat" "${RA2_BUNDLE_DIR}/RA2Cursors.dat"
-                "${RA2_BUNDLE_DIR}/RA2Resources.dat" RA2PPC_APPL
+                "${RA2_BUNDLE_DIR}/RA2Resources.dat" "${RA2_BUNDLE_DIR}/RA2Voxel.dat" RA2PPC_APPL
         VERBATIM
     )
 endif()
