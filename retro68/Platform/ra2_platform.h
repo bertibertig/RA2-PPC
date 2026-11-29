@@ -98,6 +98,13 @@ int RA2PlatformInitialize(void);
 void RA2PlatformShutdown(void);
 /* Game picture coordinates to window coordinates (the autotest's mouse). */
 void RA2ShellGameToWindow(int *x, int *y);
+/* Port only: lets other Mac processes run during a long stretch without
+   the message pump (start-up, the scenario load): a WaitNextEvent that
+   takes no event, at most every load_yield_ticks (options.cfg, default
+   12 ticks) after the last pump or yield. Cheap enough for the file layer
+   and loader loops to call often; input stays queued for the game. A
+   no-op on the host. */
+void RA2LoadYield(void);
 
 #ifdef __cplusplus
 }

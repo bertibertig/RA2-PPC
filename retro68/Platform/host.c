@@ -310,3 +310,7 @@ int main(void)
     RA2PlatformShutdown();
     return result;
 }
+
+void RA2LoadYield(void)
+{
+}

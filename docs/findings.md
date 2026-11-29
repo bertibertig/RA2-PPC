@@ -1193,7 +1193,8 @@ V = verified (disassembly, data, host dump), I = inferred.
 - Long PowerBook autotests: the shell yields the CPU every 600 ticks
   (`yield_ticks`), and with the G3 busy at 800x600 macdbg's freeze
   detection (10 failed polls in a row) can fire in a run that passes;
-  use `--set yield_ticks=120` for long scripts.
+  use `--set yield_ticks=120` for long scripts. Loads yield by
+  themselves since 2026-11-29 ("Load time on the G3 (Phase 4)").
 
 ### Owner-drawn controls (m3.4, 2026-11-28)
 - RegisterChildControlProc 0x005ED180 picks the control proc by class
@@ -1601,6 +1602,82 @@ A debug count in `Process_Windows_Messages` (0x005B5EE0) found the cause. One ca
 Port fix: `Process_Windows_Messages` ends after 100 ms even if messages remain. Every caller calls it in a loop: Close_Transition, Run_Shell_Menu, UI::Updated, the keyboard queue, Startup. Since then all of these pass on the PowerBook with tool tips on: 4 of 4 skirmish runs (map dialog 99.42 %), the menu and the credits.
 
 The lost credits click of m3.6 was probably the same hang, not only a slow slide-in.
+
+### Load time on the G3 (Phase 4, 2026-11-29)
+
+PowerBook G3 333 MHz, profile build (RA2_DEBUG_BUILD + RA2_PROFILE),
+640x480, phase4-terrain/phase4-load, skirmish on "Insel des Krieges (2)"
+(MP02T2.MAP, TEMPERATE). Times from RA2PPC-Debug.log; "before" is main
+c0e8e7d (operator new already pooled).
+
+| Step | before | after |
+|---|---|---|
+| Start-up to the main menu (incl. logo and intro movie) | 17.3 s | 16.2 s |
+| Init_Rules at start-up (RULES, ART, AI.INI) | 0.94 s | 0.58 s |
+| "Spiel starten" to Select_Game returned (whole load) | 109.8 s | 6.9 s |
+| Init_Theater (GENERIC/TEMPERAT/TEM.MIX cached and SHA-checked) | 3.8 s | 2.4 s |
+| Rule.Initialize (type classes, art, voxels) | 36.2 s | 1.8 s |
+| Init_Side_Art .. Read_INI up to the tile set | 1.1 s | 0.5 s |
+| IsometricTileType_Init (TEMPERAT.INI, 838 tiles) | 22.5 s | 0.17 s |
+| IsoMapPack5 (UU block, LZO, 19,900 cells) | 1.2 s | 0.32 s |
+| IsometricTileType_Load_Used_Tiles (403 TMP files, 2.3 MB) | 42.5 s | 0.73 s |
+| Map.Render, game screen (terrain + sidebar), full redraw / unchanged | 75-79 / 18 ms | 76-81 / 18 ms |
+
+(The earlier estimate "Init_Rules ~25 s" was Rule.Initialize inside the
+load; Init_Rules at start-up was never slow.)
+
+Causes and fixes (port infrastructure only; the game code and every
+order and result are unchanged: the host log of the load is identical,
+the start screen matches the old one to 99.99 %):
+
+- **Memory Manager.** Retro68's C malloc is one NewPtr per block, and
+  the Memory Manager walks the heap from its bottom for every
+  non-relocatable block. INIClass keeps every key and value as a
+  `strdup` (RULES.INI + ART.INI: ~120,000 blocks), so each later NewPtr
+  (file buffers, CreateFileA's handles, TMP images, voxel buffers, the
+  debug log's fopen) walked them all: 20 ms per log line, seconds per
+  type class batch. `Platform/mac_alloc.cpp` now also defines malloc,
+  calloc, realloc, free, their `_r` variants and memalign (which keeps
+  libretro's malloc.o out of the link): blocks up to 1 KB from per-size
+  free lists in 256 KB chunks, larger ones one NewPtr each behind an
+  8-byte tagged header (a pointer without the tag goes to DisposePtr).
+  This alone took the load from 110 s to 14 s.
+- **File probes.** The exe's file classes test for a file far more often
+  than they read one: every CCFileClass name is first looked for as a
+  plain file (CDFileClass::Set_Name, in each search path), an archive
+  member opens its archive by name twice, a tile type looks for
+  `<name>.tem` and `<name>.<marble suffix>`, Win32 CreateFileA opened
+  every file twice (existence test, then the open). On Mac OS 9 each
+  HOpenDF is a catalog lookup: ~0.4 ms for a missing name, ~1.8 ms for a
+  present one; the load made ~6,000. `win32_file.c` now (a) opens a
+  read-only OPEN_EXISTING file once, (b) answers "missing" from a
+  listing of the folder (read once with indexed PBGetCatInfo, ASCII
+  names compared case-insensitively, other names looked up), (c)
+  remembers paths found missing, and (d) parks the last 8 read-only
+  files CloseHandle closed and hands them to the next open of the same
+  path. Every write, create, delete, move, copy, folder change and INI
+  write through the platform layer (RA2IniInvalidate) empties all of
+  it. Opens in the load: 2.0 s → 0.09 s.
+- **SHA-1.** MixFileClass::Cache hashes digest archives as the exe does
+  (GENERIC.MIX 15.8 MB, TEMPERAT.MIX 2.7 MB at a theater change); the
+  hash ran at ~11 MB/s next to ~13 MB/s disk. Sha.cpp's block function
+  is now fully unrolled with a 16-word schedule (same digest, checked
+  against sha1sum): Init_Theater 3.5 s → 2.4 s.
+- What is left in the load is disk time (the 18 MB of theater archives,
+  403 seeks into ISOTEM.MIX) and Rule.Initialize's ~1.1 s of CPU (plus 0.7 s of reads).
+
+**Yielding during loads.** Nothing in the start-up or the scenario load
+calls the message pump, so on Mac OS 9 no other process ran (macdbg's
+agent reported "freeze (agent unreachable)" after 110 s in a test that
+passed). `RA2LoadYield()` (ra2_platform.h, sdl.c) calls `WaitNextEvent`
+with an empty event mask and sleep 0 when `load_yield_ticks` (options.cfg,
+default 12 ticks = 200 ms) passed since the last pump or yield; the
+empty mask takes no event, so mouse and keys stay queued for the game as
+on Windows. CreateFileA and ReadFile call it, which covers every long
+stretch of the load (each step reads files). The pump resets the clock,
+so the game loop does not yield more than `yield_ticks` says. With it a
+phase4-terrain run without `yield_ticks=120` passes with the agent
+answering through the load.
 
 ## Voxels (Phase 4)
 

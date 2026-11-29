@@ -23,6 +23,7 @@
 #include "ra2_platform.h"
 
 void RA2IniInvalidate(void);
+void RA2FileCacheInvalidate(void); /* win32_file.c */
 
 #define RA2_INI_CACHE 8
 #define RA2_INI_PATH 512
@@ -48,6 +49,7 @@ void RA2IniInvalidate(void)
 {
     int index;
 
+    RA2FileCacheInvalidate();
     for (index = 0; index < RA2_INI_CACHE; ++index) {
         if (gCache[index].used)
             FreeEntry(&gCache[index]);
