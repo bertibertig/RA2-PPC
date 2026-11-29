@@ -16,6 +16,7 @@
 #include "Ccini.h"
 #include "Externs.h"
 #include "Map.h"
+#include "Mouse.h"
 #include "Mixfile.h"
 #include "ra2_platform.h"
 

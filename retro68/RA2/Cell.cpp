@@ -8,6 +8,7 @@
 
 #include "IsometricTileType.h"
 #include "Map.h"
+#include "Mouse.h"
 #include "ra2_platform.h"
 
 namespace {

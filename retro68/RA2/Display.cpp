@@ -5,6 +5,7 @@
 // MapClass member (Map.h) until DisplayClass exists.
 
 #include "Map.h"
+#include "Mouse.h"
 
 #include <string.h>
 

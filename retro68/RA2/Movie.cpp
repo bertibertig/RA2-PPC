@@ -3,6 +3,7 @@
 // Movie playback around the Bink player (see Movie.h).
 
 #include "Movie.h"
+#include "Mouse.h"
 
 #include <string.h>
 

@@ -20,6 +20,7 @@
 #include "IsometricTileType.h"
 #include "LdPrgMgr.h"
 #include "Map.h"
+#include "Mouse.h"
 #include "Overlay.h"
 #include "ProgressScreen.h"
 #include "Session.h"

@@ -9,6 +9,7 @@
 #include "Ccini.h"
 #include "Lcwstraw.h"
 #include "Map.h"
+#include "Mouse.h"
 #include "Scenario.h"
 #include "Xstraw.h"
 #include "ra2_platform.h"

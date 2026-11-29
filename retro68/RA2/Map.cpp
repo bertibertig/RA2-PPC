@@ -5,6 +5,7 @@
 // Display.cpp.
 
 #include "Map.h"
+#include "Mouse.h"
 
 #include <string.h>
 
@@ -13,7 +14,6 @@
 #include "Straw.h"
 #include "ra2_platform.h"
 
-MapClass Map;
 CellClass WorkCell;
 int MapRightEdge;
 int MapBottomEdge;

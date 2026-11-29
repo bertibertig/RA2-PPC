@@ -66,6 +66,7 @@ set(RA2_GAME_SOURCES
     RA2/LdPrgMgr.cpp
     RA2/Mainopt.cpp
     RA2/Map.cpp
+    RA2/Mouse.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
     RA2/Multiplayer.cpp

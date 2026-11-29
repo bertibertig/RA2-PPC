@@ -16,6 +16,7 @@
 #define RA2_MAP_H
 
 #include "Cell.h"
+#include "Gscreen.h"
 #include "Surface.h"
 
 class CCINIClass;
@@ -26,7 +27,7 @@ enum {
     MAP_CELL_TOTAL = 0x40000    // 512 * 512
 };
 
-class MapClass
+class MapClass : public GScreenClass
 {
 public:
     MapClass(void);
@@ -85,7 +86,10 @@ public:
     int IsoMapPackCells;    // port: the cells the last IsoMapPack5 set
 };
 
-extern MapClass Map;            // 0x008324E0
+// The map object 0x008324E0 is a MouseClass (Mouse.h, the end of the
+// display chain); include Mouse.h to use it.
+class MouseClass;
+extern MouseClass Map;          // 0x008324E0
 extern CellClass WorkCell;      // 0x00A6F9F8 (returned for cells off the map)
 extern int MapRightEdge;        // 0x00A70A1C (MapSize.Width, inferred name)
 extern int MapBottomEdge;       // 0x00A70A20 (Width + 2 * Height, inferred name)
