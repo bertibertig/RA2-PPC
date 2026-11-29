@@ -14,6 +14,11 @@
 
 #include <windows.h>
 
+#include "Cell.h"
+#include "Typelist.h"
+
+class HouseClass;
+
 struct MultiMission;
 
 class MPGameModeClass
@@ -49,6 +54,29 @@ public:
     // offers (the map's GameMode list against the filter; a random map
     // when the mode allows them).
     bool Allows(MultiMission const *map) const;
+
+    // m4.4: the start of a multiplayer game (every mode shares the
+    // exe's functions; the port keeps them non-virtual).
+    // vtable +0x6C (game.exe 0x005B7C00): every non-passive house gets a
+    // start position from the start waypoints (0x0065FFF0) through
+    // Pick_Start_Cell.
+    void Assign_Start_Positions(void);
+    // vtable +0xA8 (game.exe 0x005B7920): the first house takes a random
+    // free waypoint, every later one the free waypoint with the greatest
+    // sum of distances to the taken ones (the first of equal ones).
+    CellStruct Pick_Start_Cell(int house, TypeList<CellStruct> const &cells, bool *taken);
+    // game.exe 0x005B7CE0 (inferred name Create_Start_Units): the start
+    // units of every non-passive house (the base unit, then UnitCount
+    // times the average cost of the start unit types in units and
+    // infantry).
+    bool Create_Start_Units(void);
+    // vtable +0xAC (game.exe 0x005B7F90): the base unit (an MCV) on the
+    // start cell when bases are on.
+    bool Create_Base_Unit(HouseClass *house);
+    // vtable +0xB0 (game.exe 0x005B8060): units while the budget lasts
+    // (two thirds vehicles, the rest infantry; 20 failures end it),
+    // scattered around the start cell (Scatter_Unlimbo).
+    bool Create_Units(HouseClass *house, int &budget);
 
     wchar_t UIName[0x40];       // +0x20 (the exe keeps a wide string object)
     wchar_t ToolTip[0x80];      // +0x24

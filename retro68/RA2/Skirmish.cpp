@@ -438,8 +438,10 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
         SkirmishPrefs.SlotColor[slot] = Color_Of(dialog, Color_Combo(player));
     }
     Session_Set_Color(Color_Of(dialog, Color_Combo(0)), true);
-    RA2Log("unported: the player's network entry (IPXAddressClass, 0x00A3FA80) and the random countries and "
-           "colours of the players (0x00672BB0)");
+    // The player's entry (the exe's NodeNameType with its IPX address) and
+    // the random countries and colours (0x00672BB0).
+    Session_Make_Skirmish_Player();
+    Session_Resolve_Random_Players();
     HWND speed = GetDlgItem(dialog, 0x529);
     if (speed != NULL)
         Current.GameSpeed = 6 - (int)SendMessageA(speed, TBM_GETPOS, 0, 0);
@@ -462,6 +464,10 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     SkirmishPrefs.BuildOffAlly = Current.BuildOffAlly;
     SkirmishPrefs.MCVRepacks = Current.MCVRepacks;
     SkirmishPrefs.CratesAppear = Current.Crates;
+    // Session +0x24.. (the copy the scenario start reads).
+    SessionCredits = Current.Credits;
+    SessionUnitCount = Current.UnitCount;
+    SessionCrates = Current.Crates;
     delete MapPreview;
     MapPreview = 0;
     *result = id;

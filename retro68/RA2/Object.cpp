@@ -292,3 +292,140 @@ void ObjectTypeClass::Load_Voxel(void)
     }
     MaxDimension = biggest < 8 ? 8 : biggest;
 }
+
+// ---------------------------------------------------------------------
+// ObjectClass (m4.4: an object at rest; see Object.h).
+
+#include "Layer.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Object.h"
+#include "Scenario.h"
+
+LayerClass Logic;
+
+// The exe's ObjectClass constructor part (inside every object's
+// constructor).
+ObjectClass::ObjectClass(void) :
+    Next(0),
+    Strength(0),
+    IsDown(false),
+    IsInLimbo(true),
+    OnBridge(false),
+    IsActive(true),
+    InLayer(LAYER_NONE),
+    RandomDraw(-1)
+{
+    Coord = Make_Coord(0, 0, 0);
+}
+
+ObjectClass::~ObjectClass(void)
+{
+    Remove_From_Layer(this);
+    Logic.Remove(this);
+}
+
+int ObjectClass::Height(void) const
+{
+    return Coord.Z - Map.Get_Cell_Floor_Height(Coord);
+}
+
+// vtable +0x74 (In_Which_Layer; the air and top
+// layers by the height come with flying objects).
+LayerType ObjectClass::In_Which_Layer(void) const
+{
+    return LAYER_GROUND;
+}
+
+// game.exe 0x005D5450
+int ObjectClass::Sort_Y(void) const
+{
+    CoordStruct coord = Render_Coord();
+    return coord.Y + coord.X;
+}
+
+CellStruct const *ObjectClass::Occupy_List(void) const
+{
+    static CellStruct const one[2] = {{0, 0}, {0x7FFF, 0x7FFF}};
+    return one;
+}
+
+// ObjectTypeClass vtable +0x6C (the coordinate fix-up, game.exe 0x0041C2E0
+// for most types): the coordinate as given; the techno classes raise it
+// to the floor (Fixup_Coord there).
+CoordStruct ObjectClass::Fixup_Coord(CoordStruct const &coord) const
+{
+    return coord;
+}
+
+// game.exe 0x005D3890
+bool ObjectClass::Unlimbo(CoordStruct const &coord, int dir)
+{
+    if (!IsInLimbo || IsDown)
+        return false;
+    if (ScenarioLoading == 0 && Can_Enter_Cell(Coord_Cell(coord)) != MOVE_OK)
+        return false;
+    IsInLimbo = false;
+    Set_Coord(Fixup_Coord(coord));
+    if (!Mark(MARK_DOWN)) {
+        IsInLimbo = true;
+        return false;
+    }
+    if (!IsActive)
+        return true;
+    if (In_Which_Layer() != LAYER_NONE)
+        Submit_To_Layer(this);
+    ObjectTypeClass const *type = Class_Of();
+    if (type != 0 && type->IsLogic)
+        Logic.Submit(this);
+    return true;
+}
+
+// game.exe 0x0054AB70 (MapClass::Place_Down, inferred name) through the
+// occupy list: the object into each covered cell, then the occupation
+// bits.
+bool ObjectClass::Mark(MarkType mark)
+{
+    CellStruct base = Get_Cell();
+    if (mark == MARK_DOWN) {
+        if (IsDown)
+            return false;
+        for (CellStruct const *offset = Occupy_List(); offset->X != 0x7FFF; offset++) {
+            CellClass *cell = Map[Make_Cell(base.X + offset->X, base.Y + offset->Y)];
+            if (cell != 0)
+                cell->Occupy_Down(this);
+        }
+        Mark_Occupation_Bits(Coord);
+        IsDown = true;
+        return true;
+    }
+    if (mark == MARK_UP) {
+        if (!IsDown)
+            return false;
+        for (CellStruct const *offset = Occupy_List(); offset->X != 0x7FFF; offset++) {
+            CellClass *cell = Map[Make_Cell(base.X + offset->X, base.Y + offset->Y)];
+            if (cell != 0)
+                cell->Occupy_Up(this);
+        }
+        Clear_Occupation_Bits(Coord);
+        IsDown = false;
+        return true;
+    }
+    return IsDown;
+}
+
+// vtable +0x10C: the renderer's hook (see Object.h).
+void ObjectClass::Draw_It(Point2D const &point, Rect const &clip)
+{
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported: ObjectClass::Draw_It (vtable +0x10C; first call for %s)", Name());
+    }
+}
+
+char const *ObjectClass::Name(void) const
+{
+    ObjectTypeClass const *type = Class_Of();
+    return type != 0 ? type->ID : "<none>";
+}

@@ -513,6 +513,32 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       modifiers (0x00A40BAC..), leaving the edge stops at once (the exe
       keeps its counter), right-button drag scrolling, ra2ref edge-scroll
       comparison.
+- [ ] m4.4 houses, start set-up and map objects (docs/findings.md
+      "Houses and start units (m4.4)").
+      - [x] Part 1 (host build; worktree branch): Randomizer and
+            Init_Random (RA2_SEED), HouseClass for the skirmish
+            (0x0065FBB0), start positions and start units
+            (0x005B7C00..0x005B8060, Scatter_Unlimbo), the object core
+            (Object/Mission/Techno/Foot/Unit/Infantry/Building/Aircraft,
+            Unlimbo/Mark/layers), [Units]/[Aircraft]/[Infantry]/
+            [Structures], the player's sight and shroud flags, check mode
+            RA2_START_CHECK=1 (RA2_AI_COUNTRY for the comparison). The
+            player's start units match ra2ref (seed 0x012CD17B) cell by
+            cell and draw by draw; Retro68 build-german-debug builds.
+      - [ ] Drawing: Draw_It (vtable +0x10C) for units, infantry,
+            buildings (layers in Layer.h, house colour scheme index
+            HouseClass::ColorSchemeIndex) — with the tactical renderer.
+      - [ ] A reference dump at load time (not at frame 2276): the
+            alliance masks, the revealed cell count (465 in the port),
+            the computer's start cells.
+      - [ ] Unported here: ramp floor heights, the bridge height
+            (assumed 4 levels), crates, veterans, tags/triggers, the AI
+            money bonus and timer of 0x0065E8C0, 0x004E7150 spare houses,
+            0x0049C670, the shroud frame table 0x007AC3BC, the
+            3x3Refinery foundation, the waypoint deficiency fill, the
+            observer branches, colour scheme list (index inferred).
+      - [ ] PowerBook run of phase4-load with RA2_START_CHECK (the env
+            vars need a Mac-side equivalent, e.g. options.cfg).
 
 ## Final polish (later)
 

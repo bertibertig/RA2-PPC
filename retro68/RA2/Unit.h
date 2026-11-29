@@ -1,0 +1,52 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// UnitClass of game.exe 1.006 (Unit.cpp; the vehicles, 2000 bytes) and
+// the unit vector.
+
+#ifndef RA2_UNIT_H
+#define RA2_UNIT_H
+
+#include "Foot.h"
+#include "Typelist.h"
+
+class UnitTypeClass;
+class CCINIClass;
+
+class UnitClass : public FootClass
+{
+public:
+    // game.exe 0x006FA400: a unit of `type` for `house`, in limbo, in the
+    // unit vector.
+    UnitClass(UnitTypeClass *type, HouseClass *house);
+    virtual ~UnitClass(void);
+
+    virtual RTTIType What_Am_I(void) const { return RTTI_UNIT; }
+    virtual int Size_Of(void) const { return 2000; }
+    virtual TechnoTypeClass const *Techno_Type_Class(void) const;
+    virtual CoordStruct Fixup_Coord(CoordStruct const &coord) const;
+
+    // vtable +0xD4 (game.exe 0x006FC940): FootClass::Unlimbo; the
+    // visceroids draw their animation start (Random_Ranged(0, 29)).
+    virtual bool Unlimbo(CoordStruct const &coord, int dir);
+    // vtable +0x194 (game.exe 0x00703040, the parts an empty map needs):
+    // MOVE_NO where the land speed of the unit's SpeedType is 0, or where
+    // a building, a unit or infantry stands.
+    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const;
+    // vtable +0xE8 (game.exe 0x00707980): cell occupation bit 0x20.
+    virtual void Mark_Occupation_Bits(CoordStruct const &coord);
+    virtual void Clear_Occupation_Bits(CoordStruct const &coord);
+
+    // game.exe 0x00706AE0 (UnitClass::Read_INI, inferred name): [Units]
+    // "house,type,strength,x,y,facing,mission,tag,veterancy,group,
+    // onbridge,follows,autocreateno,autocreateyes".
+    static void Read_INI(CCINIClass &ini);
+
+    UnitTypeClass *Type;        // +0x5AC
+    UnitClass *FollowerCar;     // +0x5B0 [Units] follows (trains)
+    int Animation;              // +0xE0 the visceroids' start frame
+};
+
+// 0x0086619C (count 0x008661A8): every unit.
+extern TypeList<UnitClass *> Units;
+
+#endif

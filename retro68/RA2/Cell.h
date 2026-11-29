@@ -42,6 +42,22 @@ enum LandType {
     LAND_ROUGH, LAND_ICE, LAND_RAILROAD, LAND_TUNNEL, LAND_WEEDS
 };
 
+class ObjectClass;
+class TechnoClass;
+
+// CellClass +0x124 OccupationFlags (m4.4).
+enum {
+    OCCUPY_SPOTS = 0x1F,        // 1 << spot: the infantry spots (0 centre, 1..4)
+    OCCUPY_UNIT = 0x20,         // a unit
+    OCCUPY_BUILDING = 0x40      // a building
+};
+
+// CellClass +0x12C SightFlags (m4.4; Unshroud 0x0047C900 sets 0x18).
+enum {
+    SIGHT_REVEALED = 0x08,      // the player has seen the cell (no black shroud)
+    SIGHT_MAPPED = 0x10
+};
+
 class CellClass
 {
 public:
@@ -112,6 +128,34 @@ public:
     unsigned char OverlayData;      // +0x11E
     unsigned char SmudgeData;       // +0x11F the smudge's frame
     unsigned Flags;                 // +0x140 (bit 2 waypoint, bit 13 damaged tile, bit 16 shadow, bit 17 tile animation)
+
+    // The objects (m4.4). game.exe 0x00473B30 (Occupy_Down, inferred
+    // name): an object into the occupier list; buildings at the end,
+    // everything else at the head. Occupy_Up takes it out.
+    void Occupy_Down(ObjectClass *object);
+    void Occupy_Up(ObjectClass *object);
+    // game.exe 0x00471660 (YRpp FindTechnoNearestTo; the port without the
+    // distance): the first techno in the occupier list, 0 without one.
+    TechnoClass *Techno(void) const;
+    // game.exe 0x00471760 (YRpp FindObjectOfType): the first object of
+    // the RTTI kind.
+    ObjectClass *Find_Object(int rtti) const;
+    // game.exe 0x0047C900: SightFlags 0x18 (and the +0x140 bit 5 for a
+    // cell with +0x130 set, which the port does not track).
+    void Unshroud(void) { SightFlags |= SIGHT_REVEALED | SIGHT_MAPPED; }
+    bool Is_Revealed(void) const { return (SightFlags & SIGHT_REVEALED) != 0; }
+    // game.exe 0x004706C0 (GetFloorHeight): the height of the floor at a
+    // coordinate in the cell (Level * 104; the ramps' planes are not
+    // ported, a ramp gives its base level).
+    int Floor_Height(int x, int y) const;
+
+    ObjectClass *OccupierPtr;       // +0xE4 the first object in the cell (ObjectClass::Next links the rest)
+    ObjectClass *AltOccupierPtr;    // +0xE8 on the bridge
+    signed char ShroudMask;         // +0x120 RevealArea3's shroud value (port: the neighbour mask, see Map.cpp)
+    bool NeedsRedraw;               // +0x138 (TacticalClass::RegisterCellAsVisible)
+    unsigned OccupationFlags;       // +0x124 OCCUPY_*
+    unsigned AltOccupationFlags;    // +0x128 on the bridge
+    unsigned SightFlags;            // +0x12C SIGHT_*
 };
 
 #endif

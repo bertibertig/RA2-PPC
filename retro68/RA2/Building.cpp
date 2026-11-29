@@ -1,0 +1,184 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// BuildingClass of game.exe 1.006 (Building.cpp; see Building.h).
+
+#include "Building.h"
+
+#include <windows.h>
+
+#include "Ccini.h"
+#include "House.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Objectini.h"
+#include "Rules.h"
+#include "Scenario.h"
+#include "Session.h"
+#include "Type.h"
+#include "ra2_platform.h"
+
+TypeList<BuildingClass *> Buildings;
+
+namespace {
+
+// The BSizeType sizes (0x007D19B8 names "1x1" .. "0x0"; "3x3Refinery" is
+// 3x3 here: its missing corner is not ported).
+signed char const FoundationSizes[][2] = {
+    {1, 1}, {2, 1}, {1, 2}, {2, 2}, {2, 3}, {3, 2}, {3, 3}, {3, 5}, {4, 2}, {3, 3}, {1, 3},
+    {3, 1}, {4, 3}, {1, 4}, {1, 5}, {2, 6}, {2, 5}, {5, 3}, {4, 4}, {3, 4}, {6, 4}, {0, 0}};
+
+}  // namespace
+
+void Foundation_Size(int foundation, int &width, int &height)
+{
+    int count = (int)(sizeof(FoundationSizes) / sizeof(FoundationSizes[0]));
+    if (foundation < 0 || foundation >= count)
+        foundation = 0;
+    width = FoundationSizes[foundation][0];
+    height = FoundationSizes[foundation][1];
+}
+
+// game.exe 0x00438CE0
+BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
+    TechnoClass(house),
+    Type(type),
+    IsAllowedToSell(false),
+    IsToRebuild(false),
+    IsPowered(true),
+    Spotlight(0),
+    AIRepairable(false),
+    Nominal(false)
+{
+    if (type != 0)
+        Strength = type->Strength;
+    int width;
+    int height;
+    Foundation_Size(type != 0 ? type->Foundation : 0, width, height);
+    int n = 0;
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < width && n < 63; x++)
+            OccupyCells[n++] = Make_Cell(x, y);
+    OccupyCells[n] = Make_Cell(0x7FFF, 0x7FFF);
+    Buildings.Add(this);
+}
+
+BuildingClass::~BuildingClass(void)
+{
+    if (IsDown)
+        Mark(MARK_UP);
+    Buildings.Remove(this);
+}
+
+TechnoTypeClass const *BuildingClass::Techno_Type_Class(void) const
+{
+    return Type;
+}
+
+// BuildingTypeClass vtable +0x6C (game.exe 0x0045D830): on the floor.
+CoordStruct BuildingClass::Fixup_Coord(CoordStruct const &coord) const
+{
+    CoordStruct c = coord;
+    c.Z = Map.Get_Cell_Floor_Height(c);
+    return c;
+}
+
+int BuildingClass::Sort_Y(void) const
+{
+    return ObjectClass::Sort_Y();
+}
+
+CellStruct const *BuildingClass::Occupy_List(void) const
+{
+    return OccupyCells;
+}
+
+MoveType BuildingClass::Can_Enter_Cell(CellStruct const &cell) const
+{
+    for (CellStruct const *offset = OccupyCells; offset->X != 0x7FFF; offset++) {
+        CellClass *ptr = Map[Make_Cell(cell.X + offset->X, cell.Y + offset->Y)];
+        if (ptr == 0 || ptr->OccupierPtr != 0)
+            return MOVE_NO;
+    }
+    return MOVE_OK;
+}
+
+bool BuildingClass::Mark(MarkType mark)
+{
+    return ObjectClass::Mark(mark);
+}
+
+void BuildingClass::Mark_Occupation_Bits(CoordStruct const &coord)
+{
+    CellStruct base = Coord_Cell(coord);
+    for (CellStruct const *offset = OccupyCells; offset->X != 0x7FFF; offset++) {
+        CellClass *cell = Map[Make_Cell(base.X + offset->X, base.Y + offset->Y)];
+        if (cell != 0)
+            cell->OccupationFlags |= OCCUPY_BUILDING;
+    }
+}
+
+void BuildingClass::Clear_Occupation_Bits(CoordStruct const &coord)
+{
+    CellStruct base = Coord_Cell(coord);
+    for (CellStruct const *offset = OccupyCells; offset->X != 0x7FFF; offset++) {
+        CellClass *cell = Map[Make_Cell(base.X + offset->X, base.Y + offset->Y)];
+        if (cell != 0)
+            cell->OccupationFlags &= ~(unsigned)OCCUPY_BUILDING;
+    }
+}
+
+// game.exe 0x0044AB80
+void BuildingClass::Read_INI(CCINIClass &ini)
+{
+    static char const section[] = "Structures";
+    int count = ini.Entry_Count(section);
+    int made = 0;
+    for (int index = 0; index < count; index++) {
+        char const *entry = ini.Get_Entry(section, index);
+        char text[0x80];
+        ini.Get_String(section, entry, "", text, sizeof(text));
+        ObjectINITokens tokens(text);
+        int house = HouseClass::Find_Index_By_Name(tokens.Next());
+        if (house == -1)
+            continue;
+        HouseClass *owner = Houses[house];
+        if (SessionType != 0 && owner == PlayerPtr)
+            continue;
+        int type = BuildingTypeClass::Find_Index(tokens.Next());
+        if (type == -1)
+            continue;
+        int health = tokens.Next_Int();
+        CellStruct cell = tokens.Next_Cell();
+        int dir = tokens.Next_Int();
+        tokens.Next();  // the tag
+        char const *token = tokens.Next();
+        bool sellable = token != 0 && atoi(token) != 0;
+        token = tokens.Next();
+        bool rebuild = token != 0 && atoi(token) != 0;
+        token = tokens.Next();
+        bool powered = token == 0 || atoi(token) != 0;
+        tokens.Next();  // upgrades (the count; the names follow)
+        token = tokens.Next();
+        int spotlight = token != 0 ? atoi(token) : 0;
+        for (int i = 0; i < 3; i++)
+            tokens.Next();  // the upgrades' types (not ported)
+        token = tokens.Next();
+        bool repairable = token != 0 && atoi(token) != 0;
+        token = tokens.Next();
+        bool nominal = token != 0 && atoi(token) != 0;
+        BuildingClass *building = new BuildingClass(BuildingTypeClass::Array[type], owner);
+        building->IsAllowedToSell = sellable;
+        building->IsToRebuild = rebuild;
+        building->IsPowered = powered;
+        building->Spotlight = spotlight;
+        building->AIRepairable = repairable;
+        building->Nominal = nominal;
+        building->Strength = Scaled_Strength(health, building->Type->Strength);
+        if (!building->Unlimbo(Cell_Coord(cell, 0), dir)) {
+            delete building;
+            continue;
+        }
+        made++;
+    }
+    RA2Log("[Structures]: %d of %d entries placed", made, count);
+}

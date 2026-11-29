@@ -825,7 +825,7 @@ game.exe,0x004139a0,,Aircraft.cpp,unknown,near
 game.exe,0x004139b0,,Aircraft.cpp,unknown,near
 game.exe,0x004139d0,,Aircraft.cpp,unknown,near
 game.exe,0x004139f0,,Aircraft.cpp,unknown,near
-game.exe,0x00413a40,,Aircraft.cpp,unknown,near
+game.exe,0x00413a40,AircraftClass::AircraftClass,Aircraft.cpp,partial,port RA2/Aircraft.cpp
 game.exe,0x00413ca0,AircraftClass::vf9,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00413da0,,Aircraft.cpp,unknown,calls
 game.exe,0x00413fa0,AircraftClass::vf0,Aircraft.cpp,named,rtti:ra1
@@ -873,7 +873,7 @@ game.exe,0x0041a1c0,AircraftClass::vf104,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a500,AircraftClass::vf1d,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a530,AircraftClass::vf46,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a6c0,,Aircraft.cpp,unknown,order
-game.exe,0x0041a840,,Aircraft.cpp,unknown,order
+game.exe,0x0041a840,AircraftClass::Read_INI,Aircraft.cpp,partial,inferred name; port RA2/Aircraft.cpp
 game.exe,0x0041ab80,AircraftClass::vf5,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041ad10,AircraftClass::vf6,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041ad30,AircraftClass::vf7a,Aircraft.cpp,named,rtti:ra1
@@ -988,7 +988,7 @@ game.exe,0x0041c180,AircraftTypeClass::vf5,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041c1f0,AircraftTypeClass::vf6,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041c210,AircraftTypeClass::vf3,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041c250,AircraftTypeClass::Find_Or_Make,Aadata.cpp,reconstructed,near; port RA2/Type.h; RA2_TYPE_HEAP
-game.exe,0x0041c2e0,ObjectTypeClass::vf1b,Object.cpp,named,rtti:ra1
+game.exe,0x0041c2e0,ObjectTypeClass::Fixup_Coord,Object.cpp,reconstructed,inferred name (vtable +0x6C); port RA2/Object.cpp
 game.exe,0x0041c300,ObjectTypeClass::vf27,Object.cpp,named,rtti:ra1
 game.exe,0x0041c310,AircraftTypeClass::vfb,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041c320,AircraftTypeClass::vfc,Aadata.cpp,named,rtti:ra1
@@ -1663,7 +1663,7 @@ game.exe,0x004386f0,,Building.cpp,unknown,near
 game.exe,0x00438a60,,Building.cpp,unknown,near
 game.exe,0x00438b80,,Building.cpp,unknown,near
 game.exe,0x00438c20,,Building.cpp,unknown,calls
-game.exe,0x00438ce0,,Building.cpp,unknown,order
+game.exe,0x00438ce0,BuildingClass::BuildingClass,Building.cpp,partial,port RA2/Building.cpp; foundation from the size table
 game.exe,0x00439240,,Building.cpp,unknown,calls
 game.exe,0x004395f0,,Building.cpp,unknown,calls
 game.exe,0x004397f0,BuildingClass::vf5f,Building.cpp,named,rtti:ra1
@@ -1740,7 +1740,7 @@ game.exe,0x0044a080,BuildingClass::vf36,Building.cpp,named,rtti:ra1
 game.exe,0x0044a400,BuildingClass::vf118,Building.cpp,named,rtti:ra1
 game.exe,0x0044a930,BuildingClass::vf27,Building.cpp,named,rtti:ra1
 game.exe,0x0044a9a0,BuildingClass::vf2c,Building.cpp,named,rtti:ra1
-game.exe,0x0044ab80,,Building.cpp,unknown,order
+game.exe,0x0044ab80,BuildingClass::Read_INI,Building.cpp,partial,"inferred name; port RA2/Building.cpp; tags, upgrades unported"
 game.exe,0x0044b200,,Building.cpp,unknown,order
 game.exe,0x0044b250,,Building.cpp,unknown,order
 game.exe,0x0044b430,BuildingClass::vf28,Building.cpp,named,rtti:ra1
@@ -1968,7 +1968,7 @@ game.exe,0x00458e50,,Bdata.cpp,unknown,order
 game.exe,0x00458ea0,BuildingTypeClass::Load_Building_Images,Bdata.cpp,reconstructed,order; port RA2/Bdata.cpp; inferred name
 game.exe,0x00459640,,Bdata.cpp,unknown,order
 game.exe,0x00459a00,BuildingTypeClass::Read_INI,Bdata.cpp,partial,"rtti:ra1; port RA2/Bdata.cpp; vtable +0x64; the rules subset, the art part, Foundation, buildup, anims, docks (Bdata.cpp)"
-game.exe,0x0045d830,BuildingTypeClass::vf1b,Bdata.cpp,named,rtti:ra1
+game.exe,0x0045d830,BuildingTypeClass::Fixup_Coord,Bdata.cpp,reconstructed,inferred name; port RA2/Building.cpp
 game.exe,0x0045d880,BuildingTypeClass::CanPlaceHere,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045d8b0,BuildingTypeClass::vf1f,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045d8f0,BuildingTypeClass::vfd,Bdata.cpp,named,rtti:ra1
@@ -2452,13 +2452,13 @@ game.exe,0x00470600,,Cdfile.cpp,unknown,near
 game.exe,0x00470630,,Cdfile.cpp,unknown,near
 game.exe,0x00470640,,Cdfile.cpp,unknown,near
 game.exe,0x00470660,,Cdfile.cpp,unknown,near
-game.exe,0x004706c0,CellClass::GetFloorHeight,Cdfile.cpp,named,near
+game.exe,0x004706c0,CellClass::GetFloorHeight,Cdfile.cpp,partial,YRpp name; port RA2/Cell.cpp; ramps unported
 game.exe,0x00470e80,,Cdfile.cpp,unknown,near
 game.exe,0x00470f10,CellClass::CellClass,Cdfile.cpp,reconstructed,port RA2/Cell.cpp
 game.exe,0x004710d0,,Cdfile.cpp,unknown,near
 game.exe,0x004712c0,,Cdfile.cpp,unknown,near
-game.exe,0x00471660,CellClass::FindTechnoNearestTo,Cdfile.cpp,named,near
-game.exe,0x00471760,CellClass::FindObjectOfType,Cdfile.cpp,named,near
+game.exe,0x00471660,CellClass::FindTechnoNearestTo,Cdfile.cpp,partial,YRpp name; port RA2/Cell.cpp (the first techno)
+game.exe,0x00471760,CellClass::FindObjectOfType,Cdfile.cpp,reconstructed,YRpp name; port RA2/Cell.cpp
 game.exe,0x004717b0,CellClass::GetBuilding,Cdfile.cpp,named,near
 game.exe,0x004717e0,CellClass::GetTerrain,Cdfile.cpp,named,near
 game.exe,0x00471830,CellClass::GetSomeObject,Cdfile.cpp,named,near
@@ -2470,7 +2470,7 @@ game.exe,0x00473000,CellClass::BlowUpBridge,Cdfile.cpp,named,near yrpp
 game.exe,0x004732c9,,Cdfile.cpp,unknown,near
 game.exe,0x004732d0,,Cdfile.cpp,unknown,near
 game.exe,0x00473700,,Cdfile.cpp,unknown,near
-game.exe,0x00473b30,,Cdfile.cpp,unknown,near
+game.exe,0x00473b30,CellClass::Occupy_Down,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp
 game.exe,0x00473d20,,Cdfile.cpp,unknown,near
 game.exe,0x00473e30,CellClass::GetUnit,Cdfile.cpp,named,near
 game.exe,0x00473e80,CellClass::GetAircraft,Cdfile.cpp,named,near
@@ -2496,7 +2496,7 @@ game.exe,0x00475db0,CellClass::ReduceTiberium,Cell.cpp,named,near
 game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,named,near
 game.exe,0x004763d0,,Cell.cpp,unknown,near
 game.exe,0x00476460,,Cell.cpp,unknown,near
-game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,named,near
+game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
 game.exe,0x004767a0,CellClass::Tile_Variant,Cell.cpp,partial,"inferred name; port RA2/Cell.cpp; random pattern from RA2Rand, the exe draws it once per process from Randomizer::Random"
 game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,named,near
 game.exe,0x00476ac0,CellClass::GetNeighbourCell,Cell.cpp,named,near
@@ -2581,7 +2581,7 @@ game.exe,0x0047c390,,Display.CPP,unknown,near
 game.exe,0x0047c3a0,CellClass::IncreaseTiberium,Display.CPP,named,near yrpp
 game.exe,0x0047c840,CellClass::ReduceShroudCounter,Display.CPP,named,calls
 game.exe,0x0047c8a0,CellClass::IncreaseShroudCounter,Display.CPP,named,near
-game.exe,0x0047c900,CellClass::Unshroud,Display.CPP,named,near
+game.exe,0x0047c900,CellClass::Unshroud,Display.CPP,partial,inferred name; port RA2/Cell.cpp
 game.exe,0x0047c930,,Display.CPP,unknown,near
 game.exe,0x0047cb50,CellClass::IsShrouded,Display.CPP,named,near
 game.exe,0x0047cc10,,Foot.cpp,unknown,near
@@ -2764,7 +2764,7 @@ game.exe,0x0048332c,,Control.cpp,unknown,near
 game.exe,0x00483330,,Control.cpp,unknown,near
 game.exe,0x00483360,,Control.cpp,unknown,near
 game.exe,0x00483370,,Control.cpp,unknown,near
-game.exe,0x00483390,,Control.cpp,unknown,near
+game.exe,0x00483390,Spot_Coord,Control.cpp,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x00483410,,Control.cpp,unknown,near
 game.exe,0x00483430,ControlClass::ControlClass,Control.cpp,reconstructed,port RA2/Control.cpp
 game.exe,0x00483480,,Control.cpp,unknown,near
@@ -3426,8 +3426,8 @@ game.exe,0x00499810,DisplayClass::FoundationBoundsSize,Display.CPP,named,order
 game.exe,0x004998c0,DisplayClass::MarkFoundation,Display.CPP,named,order
 game.exe,0x00499970,,Display.CPP,unknown,order
 game.exe,0x00499a20,DisplayClass::vfa,Display.CPP,named,rtti:ra1
-game.exe,0x00499a40,DisplayClass::Submit,Display.CPP,named,order
-game.exe,0x00499a90,DisplayClass::Remove,Display.CPP,named,order
+game.exe,0x00499a40,DisplayClass::Submit,Display.CPP,reconstructed,inferred name; port RA2/Layer.cpp (Submit_To_Layer)
+game.exe,0x00499a90,DisplayClass::Remove,Display.CPP,reconstructed,inferred name; port RA2/Layer.cpp (Remove_From_Layer)
 game.exe,0x00499b60,DisplayClass::vf29,Display.CPP,named,rtti:ra1
 game.exe,0x00499bb0,DisplayClass::vf24,Display.CPP,named,rtti:ra1
 game.exe,0x00499fc0,DisplayClass::vf25,Display.CPP,named,rtti:ra1
@@ -4212,7 +4212,7 @@ game.exe,0x004c2870,,FoggedObject.cpp,unknown,near
 game.exe,0x004c2890,,FoggedObject.cpp,unknown,near
 game.exe,0x004c28b0,,FoggedObject.cpp,unknown,near
 game.exe,0x004c28f0,,FoggedObject.cpp,unknown,near
-game.exe,0x004c2930,FootClass::FootClass,FoggedObject.cpp,named,near yrpp
+game.exe,0x004c2930,FootClass::FootClass,FoggedObject.cpp,partial,port RA2/Foot.cpp
 game.exe,0x004c2c60,,Foot.cpp,unknown,near
 game.exe,0x004c2cb0,,Foot.cpp,unknown,near
 game.exe,0x004c2df0,FootClass::vf132,Foot.cpp,named,rtti:ra1
@@ -4232,7 +4232,7 @@ game.exe,0x004c4b90,FootClass::vf122,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c00,FootClass::vfd2,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c30,FootClass::vf130,Foot.cpp,named,rtti:ra1
 game.exe,0x004c5900,FootClass::vf82,Foot.cpp,named,rtti:ra1
-game.exe,0x004c5e40,FootClass::vf35,Foot.cpp,named,rtti:ra1
+game.exe,0x004c5e40,FootClass::Unlimbo,Foot.cpp,partial,inferred name (vtable +0xD4); port RA2/Foot.h
 game.exe,0x004c6000,FootClass::vf56,Foot.cpp,named,rtti:ra1
 game.exe,0x004c61a0,FootClass::vf4e,Foot.cpp,named,rtti:ra1
 game.exe,0x004c69f0,FootClass::vf4d,Foot.cpp,named,rtti:ra1
@@ -5302,7 +5302,7 @@ game.exe,0x004e15c0,,House.CPP,unknown,near
 game.exe,0x004e15e0,,House.CPP,unknown,near
 game.exe,0x004e1620,,House.CPP,unknown,near
 game.exe,0x004e1680,,House.CPP,unknown,calls
-game.exe,0x004e18c0,,House.CPP,unknown,order
+game.exe,0x004e18c0,HouseClass::HouseClass,House.CPP,partial,"port RA2/House.cpp; type, side, IniName, alliance with itself, AI timer draw; the rest of the 90000-byte object unported"
 game.exe,0x004e27e0,,House.CPP,unknown,calls
 game.exe,0x004e29d0,HouseClass::vf0,House.CPP,named,rtti:ra1
 game.exe,0x004e2ab0,HouseClass::vf8,House.CPP,named,rtti:ra1
@@ -5321,7 +5321,7 @@ game.exe,0x004e2da0,HouseClass::vf7,House.CPP,named,rtti:ra1
 game.exe,0x004e2de0,HouseClass::vf3,House.CPP,named,rtti:ra1
 game.exe,0x004e2df0,,House.CPP,unknown,order
 game.exe,0x004e2e30,,House.CPP,unknown,order
-game.exe,0x004e2e40,,House.CPP,unknown,order
+game.exe,0x004e2e40,HouseClass::Set_IQ,House.CPP,partial,inferred name; port RA2/House.h; difficulty multipliers unported
 game.exe,0x004e30c0,,House.CPP,unknown,calls
 game.exe,0x004e3660,HouseClass::CanBuild,House.CPP,named,order
 game.exe,0x004e4094,,House.CPP,unknown,order
@@ -5333,14 +5333,14 @@ game.exe,0x004e5100,,House.CPP,unknown,order
 game.exe,0x004e51f0,,House.CPP,unknown,order
 game.exe,0x004e5240,,House.CPP,unknown,order
 game.exe,0x004e5280,HouseClass::TakeMoney,House.CPP,named,order
-game.exe,0x004e5440,HouseClass::GiveMoney,House.CPP,named,order
+game.exe,0x004e5440,HouseClass::GiveMoney,House.CPP,reconstructed,YRpp name; port RA2/House.h
 game.exe,0x004e5460,HouseClass::UpdateAllSilos,House.CPP,named,order
 game.exe,0x004e5500,,House.CPP,unknown,order
 game.exe,0x004e5540,,House.CPP,unknown,order
 game.exe,0x004e5580,,House.CPP,unknown,order
 game.exe,0x004e55e0,,House.CPP,unknown,order
 game.exe,0x004e5640,,House.CPP,unknown,order
-game.exe,0x004e5660,,House.CPP,unknown,path
+game.exe,0x004e5660,HouseClass::Make_Ally,House.CPP,partial,"inferred name; port RA2/House.cpp (masks +0x120/+0x5674); messages, AI targets, sidebar unported"
 game.exe,0x004e5a50,,House.CPP,unknown,order
 game.exe,0x004e5a70,,House.CPP,unknown,path
 game.exe,0x004e5dc0,,House.CPP,unknown,order
@@ -5365,7 +5365,7 @@ game.exe,0x004e7e80,HouseClass::FlagToDie,House.CPP,named,order yrpp
 game.exe,0x004e7ee0,,House.CPP,unknown,path
 game.exe,0x004e80d0,,House.CPP,unknown,path
 game.exe,0x004e82c0,,House.CPP,unknown,order
-game.exe,0x004e8300,,House.CPP,unknown,order
+game.exe,0x004e8300,HouseClass::Assign_Color_And_Money,House.CPP,partial,inferred name; port RA2/House.cpp
 game.exe,0x004e8330,,House.CPP,unknown,order
 game.exe,0x004e8380,,House.CPP,unknown,order
 game.exe,0x004e8560,,House.CPP,unknown,order
@@ -5404,7 +5404,7 @@ game.exe,0x004ec180,,House.CPP,unknown,order
 game.exe,0x004ec230,,House.CPP,unknown,order
 game.exe,0x004ec3c0,HouseClass::vfd,House.CPP,named,rtti:ra1
 game.exe,0x004ec420,HouseClass::vfe,House.CPP,named,rtti:ra1
-game.exe,0x004ec4e0,,House.CPP,unknown,calls
+game.exe,0x004ec4e0,HouseClass::Can_Ally,House.CPP,reconstructed,inferred name; port RA2/House.cpp
 game.exe,0x004ec5e0,,House.CPP,unknown,near
 game.exe,0x004ec850,,Techno.CPP,unknown,calls
 game.exe,0x004ec9b0,,Techno.CPP,unknown,calls
@@ -5471,7 +5471,7 @@ game.exe,0x004f4b20,,House.CPP,unknown,order
 game.exe,0x004f4db0,,House.CPP,unknown,order
 game.exe,0x004f4f30,,House.CPP,unknown,order
 game.exe,0x004f52b0,HouseClass::IsControlledByCurrentPlayer,House.CPP,named,order
-game.exe,0x004f52f0,HouseClass::IsControlledByHuman,House.CPP,named,order
+game.exe,0x004f52f0,HouseClass::IsControlledByHuman,House.CPP,reconstructed,YRpp name; port RA2/House.h
 game.exe,0x004f5320,,House.CPP,unknown,order
 game.exe,0x004f5400,,House.CPP,unknown,order
 game.exe,0x004f5490,,House.CPP,unknown,calls
@@ -5483,7 +5483,7 @@ game.exe,0x004f58a0,,Techno.CPP,unknown,calls
 game.exe,0x004f5960,,Techno.CPP,unknown,calls
 game.exe,0x004f5a20,,Techno.CPP,unknown,near
 game.exe,0x004f5a70,,Techno.CPP,unknown,near
-game.exe,0x004f5b40,HouseClass::FindIndexByName,Techno.CPP,named,near
+game.exe,0x004f5b40,HouseClass::FindIndexByName,Techno.CPP,reconstructed,YRpp name; port RA2/House.cpp
 game.exe,0x004f5be0,,House.CPP,unknown,near
 game.exe,0x004f5d30,,House.CPP,unknown,calls
 game.exe,0x004f62b0,,House.CPP,unknown,order
@@ -5774,7 +5774,7 @@ game.exe,0x004ff5c0,,Infantry.CPP,unknown,near
 game.exe,0x004ff5f0,,Infantry.CPP,unknown,near
 game.exe,0x004ff600,,Infantry.CPP,unknown,near
 game.exe,0x004ff620,,Infantry.CPP,unknown,near
-game.exe,0x004ff640,InfantryClass::InfantryClass,Infantry.CPP,named,near yrpp
+game.exe,0x004ff640,InfantryClass::InfantryClass,Infantry.CPP,partial,port RA2/Infantry.cpp
 game.exe,0x004ff8b0,InfantryClass::vf9,Infantry.CPP,named,rtti:ra1
 game.exe,0x004ff980,,Infantry.CPP,unknown,calls
 game.exe,0x004ffb70,InfantryClass::vf56,Infantry.CPP,named,rtti:ra1
@@ -5798,7 +5798,7 @@ game.exe,0x00504ae0,InfantryClass::vf123,Infantry.CPP,named,rtti:ra1
 game.exe,0x00504bc0,InfantryClass::vf122,Infantry.CPP,named,rtti:ra1
 game.exe,0x00504f00,InfantryClass::vf34,Infantry.CPP,named,rtti:ra1
 game.exe,0x00504f50,InfantryClass::vfdd,Infantry.CPP,named,rtti:ra1
-game.exe,0x00504fd0,InfantryClass::vf35,Infantry.CPP,named,rtti:ra1
+game.exe,0x00504fd0,InfantryClass::Unlimbo,Infantry.CPP,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x00505120,InfantryClass::vfdb,Infantry.CPP,named,rtti:ra1
 game.exe,0x00505390,InfantryClass::vf1c,Infantry.CPP,named,rtti:ra1
 game.exe,0x00506050,InfantryClass::vf4e,Infantry.CPP,named,rtti:ra1
@@ -5813,7 +5813,7 @@ game.exe,0x005064b0,InfantryClass::vf85,Infantry.CPP,named,rtti:ra1
 game.exe,0x00506530,InfantryClass::vf89,Infantry.CPP,named,rtti:ra1
 game.exe,0x00506650,InfantryClass::vf1b,Infantry.CPP,named,rtti:ra1
 game.exe,0x00506950,InfantryClass::vf21,Infantry.CPP,named,rtti:ra1
-game.exe,0x00506960,,Infantry.CPP,unknown,order
+game.exe,0x00506960,InfantryClass::Read_INI,Infantry.CPP,partial,"inferred name; port RA2/Infantry.cpp; tags, veterancy unported"
 game.exe,0x00506d70,,Infantry.CPP,unknown,order
 game.exe,0x00506f30,,Infantry.CPP,unknown,calls
 game.exe,0x0050711c,,Infantry.CPP,unknown,order
@@ -5825,7 +5825,7 @@ game.exe,0x00507f70,,Infantry.CPP,unknown,calls
 game.exe,0x00508310,InfantryClass::vf1a,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508320,InfantryClass::vf101,Infantry.CPP,named,rtti:ra1
 game.exe,0x005083b0,InfantryClass::vf38,Infantry.CPP,named,rtti:ra1
-game.exe,0x00508410,InfantryClass::vf3a,Infantry.CPP,named,rtti:ra1
+game.exe,0x00508410,InfantryClass::Mark_Occupation_Bits,Infantry.CPP,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x005084a0,InfantryClass::vf3b,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508530,InfantryClass::vfae,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508570,InfantryClass::vf5,Infantry.CPP,named,rtti:ra1
@@ -5897,7 +5897,7 @@ game.exe,0x0050a970,InfantryTypeClass::vf2d,Idata.cpp,named,rtti:ra1
 game.exe,0x0050a980,InfantryTypeClass::vf2c,Idata.cpp,named,rtti:ra1
 game.exe,0x0050a990,InfantryTypeClass::vf28,Idata.cpp,named,rtti:ra1
 game.exe,0x0050a9a0,InfantryTypeClass::vf29,Idata.cpp,named,rtti:ra1
-game.exe,0x0050a9b0,InfantryTypeClass::vf1b,Idata.cpp,named,rtti:ra1
+game.exe,0x0050a9b0,InfantryTypeClass::Fixup_Coord,Idata.cpp,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x0050aa20,InfantryTypeClass::vfd,Idata.cpp,named,rtti:ra1
 game.exe,0x0050ab40,InfantryTypeClass::vf5,Idata.cpp,named,rtti:ra1
 game.exe,0x0050ad80,InfantryTypeClass::vf6,Idata.cpp,named,rtti:ra1
@@ -6044,7 +6044,7 @@ game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu
 game.exe,0x005147a0,Campaign_Procedure,Init.CPP,partial,order; inferred name; faction choice dialog 0x94; AudioController (stop of the earlier voice) not ported; port RA2/Init.cpp
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
-game.exe,0x00515710,Game::InitRandom,Init.CPP,named,calls
+game.exe,0x00515710,Init_Random,Init.CPP,partial,port RA2/Random.cpp; seed GetTickCount or RA2_SEED; network seed exchange unported
 game.exe,0x005159b0,Draw_Shell_Background,Init.cpp,reconstructed,inferred name; __fastcall surface (Hidden if NULL), DL blit
 game.exe,0x00515a80,,Init.CPP,unknown,order
 game.exe,0x00515af0,Init_Expansion_Mixfiles,Init.CPP,reconstructed,calls
@@ -6995,8 +6995,8 @@ game.exe,0x00534820,,Layer.cpp,unknown,near
 game.exe,0x00534850,,Layer.cpp,unknown,near
 game.exe,0x00534860,,Layer.cpp,unknown,near
 game.exe,0x00534880,,Layer.cpp,unknown,near
-game.exe,0x005348a0,LayerClass::AddObject,Layer.cpp,named,rtti:ra1
-game.exe,0x00534920,,Layer.cpp,unknown,order
+game.exe,0x005348a0,LayerClass::Submit,Layer.cpp,reconstructed,inferred name; port RA2/Layer.cpp
+game.exe,0x00534920,LayerClass::Sort,Layer.cpp,reconstructed,inferred name; port RA2/Layer.cpp
 game.exe,0x00534980,,Layer.cpp,unknown,calls
 game.exe,0x00534a10,LayerClass::Save,Layer.cpp,named,near
 game.exe,0x00534a80,LayerClass::Load,Layer.cpp,named,near
@@ -7443,14 +7443,14 @@ game.exe,0x00548490,MapClass::Init_Cells,Map.cpp,partial,"MapClass vf18, inferre
 game.exe,0x005484e0,MapClass::Set_Map_Dimensions,Map.cpp,partial,MapClass vf1c; port RA2/Map.cpp; the layers' +0x11C unported
 game.exe,0x005499c0,,Map.cpp,unknown,calls
 game.exe,0x00549ae0,MapClass::vf1d,Map.cpp,named,rtti:ra1
-game.exe,0x00549c50,,Map.cpp,unknown,order
+game.exe,0x00549c50,MapClass::Sight_From,Map.cpp,partial,inferred name; port RA2/Map.cpp; allies' redraws unported
 game.exe,0x0054a110,,Map.cpp,unknown,order
-game.exe,0x0054a550,MapClass::RevealArea3,Map.cpp,named,order
+game.exe,0x0054a550,MapClass::Reveal_Area3,Map.cpp,partial,inferred name; port RA2/Map.cpp; occlusion frame table 0x007AC3BC unported (mask kept)
 game.exe,0x0054a720,,Map.cpp,unknown,order
 game.exe,0x0054a8f0,,Map.cpp,unknown,order
 game.exe,0x0054aab0,MapClass::Coordinates_Legal,Map.cpp,reconstructed,inferred name; port RA2/Map.cpp
 game.exe,0x0054ab00,MapClass::CoordinatesLegal,Map.cpp,named,order
-game.exe,0x0054ab70,,Map.cpp,unknown,order
+game.exe,0x0054ab70,ObjectClass::Mark,Map.cpp,partial,inferred name; port RA2/Object.cpp; occupy list and occupation bits
 game.exe,0x0054af70,,Map.cpp,unknown,order
 game.exe,0x0054b2e0,,Map.cpp,unknown,order
 game.exe,0x0054b560,,Map.cpp,unknown,order
@@ -7537,12 +7537,12 @@ game.exe,0x00559fd0,,Map.cpp,unknown,order
 game.exe,0x0055a070,,Map.cpp,unknown,order
 game.exe,0x0055a120,,Map.cpp,unknown,order
 game.exe,0x0055a1f0,,Map.cpp,unknown,order
-game.exe,0x0055a280,MapClass::GetCellFloorHeight,Map.cpp,named,order
+game.exe,0x0055a280,MapClass::GetCellFloorHeight,Map.cpp,partial,YRpp name; port RA2/Map.cpp
 game.exe,0x0055a300,,Map.cpp,unknown,order
 game.exe,0x0055a490,MapClass::Iterator_Next,Map.cpp,reconstructed,inferred name; port RA2/Map.cpp
 game.exe,0x0055a550,MapClass::Iterator_Reset,Map.cpp,reconstructed,inferred name; port RA2/Map.cpp
 game.exe,0x0055a590,MapClass::InLocalRadar,Map.cpp,named,order
-game.exe,0x0055a660,MapClass::IsWithinUsableArea,Map.cpp,named,order
+game.exe,0x0055a660,MapClass::Is_Within_Usable_Area,Map.cpp,reconstructed,inferred name; port RA2/Map.cpp
 game.exe,0x0055a740,MapClass::IsWithinUsableArea,Map.cpp,named,order
 game.exe,0x0055a7f0,MapClass::IsWithinUsableArea,Map.cpp,named,order
 game.exe,0x0055a840,,Map.cpp,unknown,order
@@ -8176,7 +8176,7 @@ game.exe,0x005946d0,MissionClass::vf91,Mission.cpp,named,rtti:ra1
 game.exe,0x005946e0,MissionClass::vf92,Mission.cpp,named,rtti:ra1
 game.exe,0x005946f0,MissionClass::vf93,Mission.cpp,named,rtti:ra1
 game.exe,0x00594700,MissionClass::vf94,Mission.cpp,named,rtti:ra1
-game.exe,0x00594710,MissionClass::vf76,Mission.cpp,named,rtti:ra1
+game.exe,0x00594710,MissionClass::Assign_Mission,Mission.cpp,partial,inferred name; port RA2/Mission.cpp
 game.exe,0x00594770,MissionClass::vf5b,Mission.cpp,named,rtti:ra1
 game.exe,0x00594790,MissionClass::vf17,Mission.cpp,named,rtti:ra1
 game.exe,0x00594c50,MissionClass::vf75,Mission.cpp,named,rtti:ra1
@@ -8186,7 +8186,7 @@ game.exe,0x00594d80,MissionClass::vf78,Mission.cpp,named,rtti:ra1
 game.exe,0x00594db0,MissionClass::IsRecruitableMission,Mission.cpp,named,order
 game.exe,0x00594dd0,MissionControlClass::MissionControlClass,Mission.cpp,named,order
 game.exe,0x00594e30,MissionControlClass::LoadFromINI,Mission.cpp,named,order
-game.exe,0x00594fe0,,Mission.cpp,unknown,order
+game.exe,0x00594fe0,Mission_From_Name,Mission.cpp,reconstructed,inferred name; port RA2/Mission.cpp
 game.exe,0x00595020,,Mission.cpp,unknown,order
 game.exe,0x00595040,MissionClass::vfd,Mission.cpp,named,rtti:ra1
 game.exe,0x005950d0,,Mission.cpp,unknown,order
@@ -9108,11 +9108,11 @@ game.exe,0x005b77e0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b7820,MPGameModeClass::UnfixAlliances,Multiplayer.cpp,named,near
 game.exe,0x005b7830,MultiplayerGameMode::vf7,Multiplayer.cpp,named,near
 game.exe,0x005b7840,,Multiplayer.cpp,unknown,near
-game.exe,0x005b7920,MultiplayerGameMode::vf2a,Multiplayer.cpp,named,near
-game.exe,0x005b7c00,MultiplayerGameMode::vf1b,Multiplayer.cpp,named,near
-game.exe,0x005b7ce0,,Multiplayer.cpp,unknown,near
-game.exe,0x005b7f90,MultiplayerGameMode::vf2b,Multiplayer.cpp,named,near
-game.exe,0x005b8060,MultiplayerGameMode::vf2c,Multiplayer.cpp,named,near
+game.exe,0x005b7920,MPGameModeClass::Pick_Start_Cell,Multiplayer.cpp,partial,vtable +0xA8; port RA2/Multiplayer.cpp; observer branches unported
+game.exe,0x005b7c00,MPGameModeClass::Assign_Start_Positions,Multiplayer.cpp,reconstructed,vtable +0x6C; port RA2/Multiplayer.cpp
+game.exe,0x005b7ce0,MPGameModeClass::Create_Start_Units,Multiplayer.cpp,partial,inferred name; port RA2/Multiplayer.cpp; AI list resets unported
+game.exe,0x005b7f90,MPGameModeClass::Create_Base_Unit,Multiplayer.cpp,reconstructed,inferred name; port RA2/Multiplayer.cpp
+game.exe,0x005b8060,MPGameModeClass::Create_Units,Multiplayer.cpp,partial,inferred name; port RA2/Multiplayer.cpp; veterans unported
 game.exe,0x005b8420,MultiplayerGameMode::vf1c,Multiplayer.cpp,named,near
 game.exe,0x005b8470,MultiplayerGameMode::vf1d,Multiplayer.cpp,named,near
 game.exe,0x005b8484,,Multiplayer.cpp,unknown,near
@@ -9558,7 +9558,7 @@ game.exe,0x005d34e0,ObjectClass::vf3f,Object.cpp,named,rtti:ra1
 game.exe,0x005d36e0,ObjectClass::vf4b,Object.cpp,named,rtti:ra1
 game.exe,0x005d36fe,,Object.cpp,unknown,order
 game.exe,0x005d3700,ObjectClass::vf34,Object.cpp,named,rtti:ra1
-game.exe,0x005d3890,ObjectClass::vf35,Object.cpp,named,rtti:ra1
+game.exe,0x005d3890,ObjectClass::Unlimbo,Object.cpp,partial,vf35; port RA2/Object.cpp
 game.exe,0x005d3bd0,ObjectClass::vfa,Object.cpp,named,rtti:ra1
 game.exe,0x005d3c10,ObjectClass::vf36,Object.cpp,named,rtti:ra1
 game.exe,0x005d3cb0,ObjectClass::vf5f,Object.cpp,named,rtti:ra1
@@ -9605,7 +9605,7 @@ game.exe,0x005d53d0,ObjectClass::vf63,Object.cpp,named,rtti:ra1
 game.exe,0x005d53e0,ObjectClass::IsOnFloor,Object.cpp,named,rtti:ra1
 game.exe,0x005d5410,ObjectClass::IsInAir,Object.cpp,named,rtti:ra1
 game.exe,0x005d5440,ObjectClass::vf20,Object.cpp,named,rtti:ra1
-game.exe,0x005d5450,ObjectClass::vf2d,Object.cpp,named,rtti:ra1
+game.exe,0x005d5450,ObjectClass::Sort_Y,Object.cpp,reconstructed,inferred name; port RA2/Object.cpp
 game.exe,0x005d5490,ObjectClass::vf1e,Object.cpp,named,rtti:ra1
 game.exe,0x005d54b0,ObjectClass::vf4c,Object.cpp,named,rtti:ra1
 game.exe,0x005d54f0,ObjectClass::vf29,Object.cpp,named,rtti:ra1
@@ -11051,9 +11051,9 @@ game.exe,0x00638660,RAMFileClass::vf0,Ramfile.cpp,named,rtti:ra1
 game.exe,0x006386b0,FileClass::GetFileTime,File.cpp,reconstructed,rtti:guess; WWLib/Wwfile.h
 game.exe,0x006386c0,FileClass::SetFileTime,File.cpp,reconstructed,rtti:guess; WWLib/Wwfile.h
 game.exe,0x006386d0,FileClass::vf0,File.cpp,named,rtti:guess
-game.exe,0x00638790,Randomizer::Randomizer,File.cpp,named,near
-game.exe,0x00638840,Randomizer::Random,File.cpp,named,near
-game.exe,0x006388a0,Randomizer::RandomRanged,File.cpp,named,near
+game.exe,0x00638790,Randomizer::Seed,File.cpp,reconstructed,"YRpp name; port RA2/Random.cpp (R250 table, psdes seed mix)"
+game.exe,0x00638840,Randomizer::Random,File.cpp,reconstructed,YRpp name; port RA2/Random.cpp
+game.exe,0x006388a0,Randomizer::RandomRanged,File.cpp,reconstructed,YRpp name; port RA2/Random.cpp
 game.exe,0x00638950,,Rawfile.cpp,unknown,near
 game.exe,0x00638970,,Rawfile.cpp,unknown,near
 game.exe,0x00638ac0,RawFileClass::~RawFileClass,Rawfile.cpp,reconstructed,near; WWLib/Rawfile.cpp
@@ -11308,7 +11308,7 @@ game.exe,0x0064c1d0,RulesClass::Read_Particles,RocketLocomotion.cpp,reconstructe
 game.exe,0x0064c240,RulesClass::Read_ParticleSystems,RocketLocomotion.cpp,reconstructed,near; port RA2/Rules.cpp; inferred name; Read_Heap_List
 game.exe,0x0064c2b0,RulesClass::AI,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the building lists
 game.exe,0x0064d490,RulesClass::Read_Powerups,Scenario.CPP,named,near
-game.exe,0x0064d610,RulesClass::Read_LandCharacteristics,Scenario.CPP,named,near
+game.exe,0x0064d610,RulesClass::Land_Characteristics,Scenario.CPP,reconstructed,inferred name; port RA2/Rules.cpp
 game.exe,0x0064d850,,Scenario.CPP,unknown,near
 game.exe,0x0064d9e0,,Scenario.CPP,unknown,near
 game.exe,0x0064db10,,Scenario.CPP,unknown,near
@@ -11558,14 +11558,14 @@ game.exe,0x0065e440,,Scenario.CPP,unknown,order
 game.exe,0x0065e590,,Scenario.CPP,unknown,order
 game.exe,0x0065e730,,Scenario.CPP,unknown,order
 game.exe,0x0065e760,Read_Scenario_INI,Scenario.CPP,reconstructed,port RA2/Scenario.cpp
-game.exe,0x0065e8c0,,Scenario.CPP,unknown,calls
+game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; spare houses, crates, AI money/timer, 0x0049C670 unported"
 game.exe,0x0065eb40,Read_Scenario_Data,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp (theater, [VariableNames], Scen.Read_INI, Map.Read_INI, overlays); houses, objects, triggers unported"
 game.exe,0x0065f980,,Scenario.CPP,unknown,order
-game.exe,0x0065fbb0,,Scenario.CPP,unknown,path
-game.exe,0x0065fff0,,Scenario.CPP,unknown,order
+game.exe,0x0065fbb0,Create_Multiplayer_Houses,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; WOL names, observer node, radar colours unported"
+game.exe,0x0065fff0,Start_Waypoints,Scenario.CPP,partial,inferred name; port RA2/Scenario.cpp; waypoint deficiency fill unported
 game.exe,0x00660239,,Scenario.CPP,unknown,order
 game.exe,0x00660320,,Scenario.CPP,unknown,calls
-game.exe,0x00660b60,,Scenario.CPP,unknown,order
+game.exe,0x00660b60,Scatter_Unlimbo,Scenario.CPP,reconstructed,inferred name; port RA2/Scenario.cpp
 game.exe,0x00660f60,,Scenario.CPP,unknown,order
 game.exe,0x006610c0,,Scenario.CPP,unknown,path
 game.exe,0x006612c0,,Scenario.CPP,unknown,order
@@ -11602,7 +11602,7 @@ game.exe,0x00663b40,,Scenario.CPP,unknown,order
 game.exe,0x00663bb0,ColorScheme::~ColorScheme,Scenario.CPP,named,order
 game.exe,0x00663ca0,ColorScheme::FindByName,Scenario.CPP,named,order
 game.exe,0x00663d30,,Scenario.CPP,unknown,order
-game.exe,0x00663d90,,Scenario.CPP,unknown,calls
+game.exe,0x00663d90,Color_Scheme_Index,Scenario.CPP,partial,inferred name; port RA2/House.cpp; scheme list not ported (2*index+1 inferred)
 game.exe,0x00663df0,,Scenario.CPP,unknown,near
 game.exe,0x00663e10,,Scenario.CPP,unknown,near
 game.exe,0x00663e40,,Scenario.CPP,unknown,near
@@ -11812,7 +11812,7 @@ game.exe,0x006707d0,,Session.CPP,unknown,calls
 game.exe,0x00670c50,Session_Read_Scenario_Descriptions,Session.CPP,reconstructed,"inferred name; MISSIONS.PKT, *.PKT, *.MMX (mounted, <name>.PKT, "" (n-m)""); port RA2/Session.cpp"
 game.exe,0x006714b0,,Session.CPP,unknown,order
 game.exe,0x006715c0,,Session.CPP,unknown,order
-game.exe,0x006715d0,,Session.CPP,unknown,order
+game.exe,0x006715d0,Color_Scheme_Of,Session.CPP,reconstructed,inferred name; port RA2/House.cpp
 game.exe,0x00671670,MultiMission::MultiMission,Session.CPP,reconstructed,"__thiscall map, ini, section; Description, Min/MaxPlayers, GameMode, the digest from the map's last 100 bytes; port RA2/Session.cpp"
 game.exe,0x00671c50,,Session.CPP,unknown,path
 game.exe,0x00671f00,,Session.CPP,unknown,order
@@ -11836,7 +11836,7 @@ game.exe,0x006729f0,,Session.CPP,unknown,order
 game.exe,0x00672a10,,Session.CPP,unknown,order
 game.exe,0x00672a30,Session_Set_Side,Session.CPP,reconstructed,inferred name; random side through Audio_Random_Ranged; port RA2/Session.cpp
 game.exe,0x00672ae0,Session_Set_Color,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
-game.exe,0x00672bb0,,Session.CPP,unknown,order
+game.exe,0x00672bb0,Session_Resolve_Random_Players,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
 game.exe,0x00672de0,,Session.CPP,unknown,order
 game.exe,0x00672e70,,Session.CPP,unknown,order
 game.exe,0x00672f10,In_Game,Session.CPP,stub,order; inferred name; always false in the front end; port RA2/Ownrdraw.cpp
@@ -13144,7 +13144,7 @@ game.exe,0x006a2740,,Tab.cpp,unknown,near
 game.exe,0x006a27a0,TacticalClass::CoordsToScreen,Tab.cpp,reconstructed,near; inferred name; port RA2/Tactical.cpp
 game.exe,0x006a2870,TacticalClass::AdjustForZShapeMove,Tab.cpp,named,near
 game.exe,0x006a2900,TacticalClass::ApplyMatrix_Pixel,Tab.cpp,named,near
-game.exe,0x006a2970,TacticalClass::Adjust_For_Z,Tab.cpp,reconstructed,near; inferred name; oracle-checked; port RA2/Tactical.cpp
+game.exe,0x006a2970,TacticalClass::Adjust_For_Z,Tab.cpp,reconstructed,near; inferred name (YRpp AdjustForZ); oracle-checked; port RA2/Tactical.cpp (a second copy in RA2/Map.cpp to fold)
 game.exe,0x006a29b0,,Tab.cpp,unknown,near
 game.exe,0x006a29d0,TacticalClass::CoordsToClient,Tab.cpp,reconstructed,near; port RA2/Tactical.cpp
 game.exe,0x006a2b10,TacticalClass::ClientToCoords,Tactical.CPP,named,near
@@ -13691,7 +13691,7 @@ game.exe,0x006c0c40,,Techno.CPP,unknown,near
 game.exe,0x006c0c60,,Techno.CPP,unknown,near
 game.exe,0x006c0c80,,Techno.CPP,unknown,near
 game.exe,0x006c0cb0,,Techno.CPP,unknown,near
-game.exe,0x006c0cd0,,Techno.CPP,unknown,near
+game.exe,0x006c0cd0,TechnoClass::TechnoClass,Techno.CPP,partial,port RA2/Techno.cpp; the Random draw at 0x006C12AA (+0x320); the rest unported
 game.exe,0x006c12c0,TechnoClass::vf20,Techno.CPP,named,rtti:ra1
 game.exe,0x006c12d0,TechnoClass::vf9b,Techno.CPP,named,rtti:ra1
 game.exe,0x006c1320,TechnoClass::vf18,Techno.CPP,named,rtti:ra1
@@ -13719,7 +13719,7 @@ game.exe,0x006c3b20,TechnoClass::vff7,Techno.CPP,named,rtti:ra1
 game.exe,0x006c3b30,TechnoClass::vf41,Techno.CPP,named,rtti:ra1
 game.exe,0x006c3f00,TechnoClass::vff8,Techno.CPP,named,rtti:ra1
 game.exe,0x006c4480,TechnoClass::Limbo,Techno.CPP,named,rtti:ra1
-game.exe,0x006c4610,TechnoClass::vf35,Techno.CPP,named,rtti:ra1
+game.exe,0x006c4610,TechnoClass::Unlimbo,Techno.CPP,partial,"vf35; port RA2/Techno.cpp; locomotor, neighbour counters unported"
 game.exe,0x006c48f0,,Techno.CPP,unknown,order
 game.exe,0x006c4a70,,Techno.CPP,unknown,order
 game.exe,0x006c4bb0,,Techno.CPP,unknown,order
@@ -14790,7 +14790,7 @@ game.exe,0x006fa380,,Unit.CPP,unknown,near
 game.exe,0x006fa390,,Unit.CPP,unknown,near
 game.exe,0x006fa3b0,,Unit.CPP,unknown,near
 game.exe,0x006fa3d0,,Unit.CPP,unknown,near
-game.exe,0x006fa400,,Unit.CPP,unknown,near
+game.exe,0x006fa400,UnitClass::UnitClass,Unit.CPP,partial,port RA2/Unit.cpp
 game.exe,0x006fa7c0,,Unit.CPP,unknown,calls
 game.exe,0x006faa30,,Unit.CPP,unknown,calls
 game.exe,0x006fb100,UnitClass::vf17,Unit.CPP,named,rtti:ra1
@@ -14800,7 +14800,7 @@ game.exe,0x006fbbf0,UnitClass::vf11c,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbc90,,Unit.CPP,unknown,calls
 game.exe,0x006fbf40,,Unit.CPP,unknown,calls
 game.exe,0x006fc1f0,UnitClass::vf5f,Unit.CPP,named,rtti:ra1
-game.exe,0x006fc940,UnitClass::vf35,Unit.CPP,named,rtti:ra1
+game.exe,0x006fc940,UnitClass::Unlimbo,Unit.CPP,partial,inferred name; port RA2/Unit.cpp
 game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd3a0,,Unit.CPP,unknown,calls
 game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
@@ -14819,7 +14819,7 @@ game.exe,0x007013a0,,Unit.CPP,unknown,calls
 game.exe,0x00701580,UnitClass::vf89,Unit.CPP,named,rtti:ra1
 game.exe,0x007025a0,UnitClass::vf83,Unit.CPP,named,rtti:ra1
 game.exe,0x00702f60,UnitClass::vf84,Unit.CPP,named,rtti:ra1
-game.exe,0x00703040,UnitClass::vf65,Unit.CPP,named,rtti:ra1
+game.exe,0x00703040,UnitClass::Can_Enter_Cell,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp (land speed, occupation only)"
 game.exe,0x00703bd0,UnitClass::vf1c,Unit.CPP,named,rtti:ra1
 game.exe,0x007041f0,UnitClass::vf1b,Unit.CPP,named,rtti:ra1
 game.exe,0x0070443a,,Unit.CPP,unknown,order
@@ -14843,14 +14843,14 @@ game.exe,0x00705070,UnitClass::vf130,Unit.CPP,named,rtti:ra1
 game.exe,0x00705160,UnitClass::vf12e,Unit.CPP,named,rtti:ra1
 game.exe,0x007053f0,UnitClass::vf104,Unit.CPP,named,rtti:ra1
 game.exe,0x00706a10,UnitClass::vfdb,Unit.CPP,named,rtti:ra1
-game.exe,0x00706ae0,,Unit.CPP,unknown,order
+game.exe,0x00706ae0,UnitClass::Read_INI,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp; tags, veterancy, bridge height unported"
 game.exe,0x00706f60,,Unit.CPP,unknown,order
 game.exe,0x00707170,,Unit.CPP,unknown,calls
 game.exe,0x007072d0,UnitClass::vf57,Unit.CPP,named,rtti:ra1
 game.exe,0x007078f0,UnitClass::vf34,Unit.CPP,named,rtti:ra1
 game.exe,0x00707940,UnitClass::vf82,Unit.CPP,named,rtti:ra1
 game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1
-game.exe,0x00707980,UnitClass::MarkAllOccupationBits,Unit.CPP,named,rtti:ra1
+game.exe,0x00707980,UnitClass::Mark_Occupation_Bits,Unit.CPP,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x007079e0,UnitClass::UnmarkAllOccupationBits,Unit.CPP,named,rtti:ra1
 game.exe,0x00707a40,UnitClass::vf7a,Unit.CPP,named,rtti:ra1
 game.exe,0x00707c20,UnitClass::vf5,Unit.CPP,named,rtti:ra1
@@ -14918,7 +14918,7 @@ game.exe,0x0070aa80,UnitTypeClass::vf23,Udata.cpp,named,rtti:ra1
 game.exe,0x0070aab0,UnitTypeClass::vf1e,Udata.cpp,named,rtti:ra1
 game.exe,0x0070aaf0,UnitTypeClass::vf1f,Udata.cpp,named,rtti:ra1
 game.exe,0x0070ab40,UnitTypeClass::Read_INI,Udata.cpp,partial,rtti:ra1; port RA2/Udata.cpp; vtable +0x64; all but HalfDamageSmokeLocation and the IFV keys
-game.exe,0x0070b320,UnitTypeClass::vf1b,Udata.cpp,named,rtti:ra1
+game.exe,0x0070b320,UnitTypeClass::Fixup_Coord,Udata.cpp,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x0070b390,UnitTypeClass::vf2d,Udata.cpp,named,rtti:ra1
 game.exe,0x0070b3a0,UnitTypeClass::vf3,Udata.cpp,named,rtti:ra1
 game.exe,0x0070b3e0,UnitTypeClass::vfd,Udata.cpp,named,rtti:ra1

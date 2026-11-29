@@ -2095,3 +2095,116 @@ opens the options menu 0x00623550, not ported yet).
 Performance (host build, -O0, 640×480): 580 frames, 309 ms in Render in
 total (0.53 ms per frame, mostly shift frames), slowest frame (a complete
 redraw of the view) 7 ms. G3 numbers follow with the PowerBook run.
+## Houses and start units (m4.4)
+
+The houses, the start set-up and the map's objects of a skirmish, read
+from game.exe 1.006 (decompiled, checked against the disassembly) and
+compared with a ra2ref dump (MP02T2 "Insel des Krieges (2)", default
+skirmish, seed 0x012CD17B; winedbg read of the house and object vectors
+at frame 2276). (V) = the port's check log gives the same values.
+
+- The game's random generator is the scenario's Randomizer (Scen
+  +0x218): an R250 table (250 words, indices 0 and 103), seeded by a
+  psdes mix of the seed and the index (4 rounds, constants
+  0xBAA96887/0x1E17D32C/0x03BCDC3C/0x0F33D1B2 and
+  0x4B0F3B58/0xE874F0C3/0x6955C5A6/0x55A7CA46). Random() xors two table
+  words and returns 0 while disabled; RandomRanged masks to the range's
+  bit width and retries above it. Port: RA2/Random.cpp. (V)
+- The seed: Init_Random (0x00515710, called at 0x005141D2 in Select_Game
+  case 0xB before Start_Scenario) takes GetTickCount() and stores it at
+  0x00A40D3C; it seeds the scenario generator and the non-critical one
+  (0x00839218). A test reads 0x00A40D3C of the reference with winedbg
+  and starts the port with `RA2_SEED=<value>` (decimal or 0x hex); the
+  port logs "Init_Random: seed ...". The random countries and colours
+  (0x00672BB0) are drawn before the seed, so they are not part of the
+  game's stream; the port's `RA2_AI_COUNTRY=<name>` fixes the first
+  computer player's country for a comparison.
+- The draw stream of a skirmish load (every load-time consumer;
+  overlays and the tile variants draw nothing from it): the house
+  constructors (0x004E18C0, one RandomRanged(450, 1800) each for the AI
+  timer, scaled by [AI] AttackDelay and truncated; the first house
+  retries once: draws 0..4), the [Units] and [Structures] constructors
+  (TechnoClass 0x006C0CD0 draws one Random() at 0x006C12AA into +0x320:
+  draws 5..34), the first start cell (35), the base unit's constructor
+  (36), then per start unit its constructor, one scatter direction, and
+  for infantry the spot order Random(0,3). (V: draws 0..66 of the
+  player's units, AI timers 833/290/229/411)
+- Houses (0x0065FBB0, at the end of ScenarioClass::Read_INI): the human
+  nodes in ascending colour order (IniName "<human player>", IsHuman, the
+  money from the session, colour scheme 0x006715D0 table
+  {3,11,21,29,13,25,17,15,5}, the first node is PlayerPtr with +0x135,
+  TechLevel 0x007D88D8, IQ 1); the computer slots (IniName "Computer",
+  UI name TXT_COMPUTER, IQ from the slot); then Neutral and Special with
+  the "LightGrey" scheme of 53 shades. HouseClass +0x130 is the type's
+  side only for 0 and 1, else -1. (V)
+- Alliances: 0x004E5660 sets +0x5674 (the ally mask) and, while
+  0x00A40774 (ScenarioInit in YRpp, ScenarioLoading in the port; the
+  port's ScenarioInit is 0x00A40D13) is non-zero, +0x120.
+  Can_Ally 0x004EC4E0 refuses a house of the "Civilian" side in a
+  multiplayer game, allows anything while loading, otherwise refuses an
+  alliance that would leave no enemy. Multiplayer_Start (0x0065E8C0)
+  runs with 0x00A40774 = 0, so of the Special alliances only
+  Special→player and Neutral→Special pass. The reference dump at frame
+  2276 shows more bits (+0x5674 8/8/0xA/3, +0x120 9/0xA/0xC/0xB): later
+  code adds them (open; the dump is not at load time).
+  Read_Scenario_Data ends with 0x00A40774 = (its value) - 1, so it is -1
+  during the game.
+- Start positions (MPGameModeClass vtable +0x6C, 0x005B7C00): the
+  consecutive valid waypoints 0..7 (0x0065FFF0); the first non-passive
+  house takes RandomRanged(0, n-1), every later one the free waypoint
+  with the greatest sum of (short)trunc(Fast_Sqrt) distances to the taken
+  ones (the first wins ties); StartCoord = cell*256+128, z 0. (V)
+- Start units (0x005B7CE0): the owner mask of the non-passive houses;
+  the average Cost of the unit types (AllowedToStartInMultiplayer,
+  default true at 0x006D9B40; Owner in the mask; TechLevel <= 10; not a
+  BaseUnit) and the infantry types, rounded, times UnitCount, is each
+  house's budget (4750 with Americans and Arabs: MTNK, HTNK, E1, E2).
+  Per house the base unit (0x005B7F90: the first [General] BaseUnit
+  whose Owner has the country's bit; Unlimbo at StartCoord, else
+  scatter from distance 1), then 0x005B8060: while budget > 0 (20
+  failures allowed) a random vehicle while the budget is above a third
+  of the start budget, else random infantry, placed by Scatter_Unlimbo
+  from distance 4; mission Guard (5) for a human house, Area Guard (0xB)
+  for the computer. Finally RandomRanged(0, 0xFFFF) is logged ("Finished
+  unit generation"). (V: the player's AMCV, 5 MTNK and 7 E1 on the
+  reference's cells and spots; the computer's 4 HTNK and 12 E2 match in
+  type and count, the reference had moved them by frame 2276)
+- Scatter_Unlimbo (0x00660B60): the cell itself when it is legal and has
+  no techno (or infantry joins infantry); else for distance start..31 a
+  RandomRanged(0,7) direction and two passes over the eight directions
+  (0 north (-Y), clockwise), clamped to the cell array; the second pass
+  moves the cell by RandomRanged(0,1) in X and then Y, the sign from
+  RandomRanged(0,99) < 50; the original cell is skipped; Unlimbo at the
+  centre on the floor with facing 0.
+- Infantry spots (0x004764B0): the coordinate's spot (0 within 60
+  leptons of the centre, else the quadrant 1..4); spot 0 takes one of
+  the orders 0x007D2B80 by Random(0,3), a taken spot the order at
+  0x007D2B6C; spots 0 and 1 are never chosen, so three infantry share a
+  cell; a unit in the cell means no room. Offsets 0x00850E50: (128,128),
+  (64,64), (192,64), (64,192), (192,192). (V)
+- Map objects (0x0065EB40 order: [Units] 0x00706AE0, [Aircraft]
+  0x0041A840, [Infantry] 0x00506960, [Structures] 0x0044AB80; field lists
+  in re/formats/map.md terms: house, type, health, x, y, ...). Strength =
+  trunc(health * type strength / 256), max when within 3 of it, at least
+  1. A multiplayer game skips the player's own [Structures] entries and
+  gives the non-human objects Enter_Idle_Mode instead of the map's
+  mission. (V: 5 neutral vehicles, 25 neutral buildings, z 832)
+- Unlimbo (ObjectClass 0x005D3890, TechnoClass 0x006C4610, Infantry
+  0x00504FD0): refused out of limbo or when the cell refuses (only while
+  0x00A40774 is 0); the type's coordinate fix-up (vtable +0x6C: units and
+  infantry at least the floor, buildings on it); Mark down (the
+  occupation bits: 1 << spot for infantry, 0x20 units, 0x40 buildings;
+  buildings at the tail of the cell's object list), the layer (ground
+  layer sorted by Sort_Y = X + Y of the render coordinate), then Look:
+  Sight_From (0x00549C50) for the player and allies, sight clamped to 10,
+  centre moved by AdjustForZ (0x006A2970) / 30 cells, the diamond inside
+  MapSize, the ring tables, then RevealArea3 (0x0054A550) at sight+3
+  (clamped 3..11) for the shroud edge mask (the frame table 0x007AC3BC
+  not ported: the port keeps the 8-neighbour mask).
+- Check mode: `RA2_START_CHECK=1` logs every house (type, IniName,
+  human/player, IQ, tech, money, side, colour and scheme, start cell,
+  both alliance masks, AI timer), every object (type, house, cell, spot,
+  z, strength, mission, facing, the +0x320 value and its draw index,
+  sight, layer), the layer and logic counts and the revealed cells
+  ("Check:" lines). The revealed count (465 on MP02T2 with the default
+  units) is not compared with the reference yet.

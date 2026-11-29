@@ -94,6 +94,7 @@ void Clear_Houses_And_Sides(void)
 
 RulesClass::RulesClass(void) :
     MaxPlayers(8),
+    AttackDelay(0.0),
     BuildupTime(0.0),
     TreeStrength(0),
     LargeVisceroid(0),
@@ -154,6 +155,11 @@ RulesClass::RulesClass(void) :
 {
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
+    for (int land = 0; land < LAND_TYPES; land++) {
+        for (int speed = 0; speed < SPEED_TYPES; speed++)
+            LandSpeed[land][speed] = 1.0f;
+        LandBuildable[land] = false;
+    }
     for (int i = 0; i < AV_ANIM_COUNT; i++)
         Anims[i] = 0;
 }
@@ -203,7 +209,7 @@ void RulesClass::Process(CCINIClass &ini)
     if (!logged) {
         logged = true;
         RA2Log("unported: RulesClass::Process [JumpjetControls], [MultiplayerDialogSettings] (Init_Rules "
-               "reads it), [Powerups], [LandCharacteristics], [IQ], [Difficulty], [ElevationModel], "
+               "reads it), [Powerups], [IQ], [Difficulty], [ElevationModel], "
                "[WallModel], [Tiberiums], AdvancedCommandBar, the numbers of [General], [AI], "
                "[CrateRules], [CombatDamage], [Radiation], [SpecialWeapons], [AudioVisual] but its "
                "sounds; WeaponTypeClass::CalculateSpeed, 0x0045EAA0, MissionControl");
@@ -228,7 +234,8 @@ void RulesClass::Process(CCINIClass &ini)
     Rules_Read_Multiplayer_Dialog_Settings(ini);                  // 0x0064B690
     AI(ini);
     // 0x0064D490 [Powerups] (AnimTypeClass lookups that make nothing),
-    // 0x0064D610 [LandCharacteristics], 0x0064D850 [IQ]: numbers only.
+    // 0x0064D850 [IQ]: numbers only.
+    Land_Characteristics(ini);
     General(ini);
     Load_Types(ini);
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
@@ -363,6 +370,37 @@ void RulesClass::AI(CCINIClass &ini)
         return;
     for (int i = 0; i < AI_LIST_COUNT; i++)
         Read_Type_List(ini, "AI", AISections[i], AIBuildings[i]);
+    AttackDelay = ini.Get_Double("AI", "AttackDelay", AttackDelay);
+}
+
+// game.exe 0x0064D610
+void RulesClass::Land_Characteristics(CCINIClass &ini)
+{
+    // 0x007EEBBC: the sections, in LandType order.
+    static char const *const lands[LAND_TYPES] = {"Clear", "Road", "Water", "Rock", "Wall", "Tiberium",
+                                                   "Beach", "Rough", "Ice", "Railroad", "Tunnel", "Weeds"};
+    static char const *const speeds[SPEED_TYPES] = {"Foot", "Track", "Wheel", "Hover", "Winged", "Float",
+                                                     "Amphibious", "FloatBeach"};
+    for (int land = 0; land < LAND_TYPES; land++) {
+        if (ini.Find_Section(lands[land]) == 0)
+            continue;
+        for (int speed = 0; speed < SPEED_TYPES; speed++) {
+            if (speed == 4) {
+                LandSpeed[land][speed] = 1.0f;  // Winged
+                continue;
+            }
+            double value = ini.Get_Double(lands[land], speeds[speed], 1.0);
+            LandSpeed[land][speed] = (float)(value >= 1.0 ? 1.0 : value);
+        }
+        LandBuildable[land] = ini.Get_Bool(lands[land], "Buildable", false);
+    }
+}
+
+float RulesClass::Land_Speed(int land, int speed) const
+{
+    if (land < 0 || land >= LAND_TYPES || speed < 0 || speed >= SPEED_TYPES)
+        return 0.0f;
+    return LandSpeed[land][speed];
 }
 
 // game.exe 0x00652270

@@ -20,18 +20,28 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Aircraft.h"
+#include "Building.h"
 #include "Ccfile.h"
 #include "Ccini.h"
 #include "Externs.h"
+#include "Hdata.h"
+#include "House.h"
+#include "Infantry.h"
 #include "IsometricTileType.h"
+#include "Layer.h"
 #include "LdPrgMgr.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Multiplayer.h"
 #include "Overlay.h"
 #include "ProgressScreen.h"
 #include "Session.h"
+#include "Stringtable.h"
+#include "Techno.h"
 #include "Theater.h"
 #include "Theme.h"
+#include "Unit.h"
 #include "ra2_platform.h"
 
 namespace {
@@ -421,7 +431,12 @@ void ScenarioClass::Read_INI(CCINIClass &ini)
     NukeAmbientChangeRate = Ftol(ini.Get_Double(lighting, "NukeAmbientChangeRate", (double)NukeAmbientChangeRate));
     Session_Loading_Progress(0x37);
     Call_Back();
-    RA2Log("unported: the player's house set-up after [Lighting] (0x0065FBB0 for the skirmish)");
+    // 0x00661980: the houses of a multiplayer game (a campaign reads them
+    // from the map's [Houses], not ported).
+    if (SessionType != 0)
+        Create_Multiplayer_Houses();
+    else
+        RA2Log("unported: the campaign's houses ([Houses], 0x0068B410)");
     // 0x0066258B: the light converts anew for the scenario's lighting.
     if (ScenarioInit)
         Reset_Light_Converts();
@@ -432,8 +447,25 @@ static bool Read_Scenario_Data(CCINIClass &ini)
 {
     // 0x0065D370 (Clear_Scenario, partial): the map's cells freed; the
     // objects, triggers, tags and the rest of the clear are not ported.
+    ScenarioLoading++;
+    // The objects go before the cells (their Mark up needs the map); the
+    // scenario generator is off while they are deleted.
+    Scen.Random.Disabled = true;
+    while (Units.Count() > 0)
+        delete Units[Units.Count() - 1];
+    while (Infantry.Count() > 0)
+        delete Infantry[Infantry.Count() - 1];
+    while (Buildings.Count() > 0)
+        delete Buildings[Buildings.Count() - 1];
+    while (Aircraft.Count() > 0)
+        delete Aircraft[Aircraft.Count() - 1];
+    for (int i = 0; i < LAYER_COUNT; i++)
+        Layers[i].Clear();
+    Logic.Clear();
+    Free_Houses();
+    Scen.Random.Disabled = false;
     Map.Free_Cells();
-    RA2Log("unported: the rest of the scenario clear (0x0065D370: objects, triggers, tags, logic)");
+    RA2Log("unported: the rest of the scenario clear (0x0065D370: triggers, tags, teams)");
     // 0x0065D44B: a new tactical view; 0x0065EBDB: its rect.
     delete TacticalMap;
     TacticalMap = new TacticalClass;
@@ -494,9 +526,21 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     Map.Iterator_Reset();
     for (CellClass *cell = Map.Iterator_Next(); cell != 0; cell = Map.Iterator_Next())
         cell->Recalc_Attributes(-1);
-    RA2Log("unported: smudges, terrain, units, infantry, structures, aircraft, the houses' start "
-           "positions (0x0065E8C0)");
+    // 0x0065EB40's object readers, in the exe's order.
+    UnitClass::Read_INI(ini);
+    AircraftClass::Read_INI(ini);
+    InfantryClass::Read_INI(ini);
+    BuildingClass::Read_INI(ini);
+    RA2Log("unported: smudges, terrain, the base nodes, the cell tags (0x0065EB40)");
+    if (SessionType != 0)
+        Multiplayer_Start();
     Session_Loading_Progress(0x60);
+    // 0x0065F4F0: 0 around 0x0044DF40, then the count before it less one.
+    int init = ScenarioLoading;
+    ScenarioLoading = 0;
+    RA2Log("unported: 0x0044DF40 (after the start)");
+    ScenarioLoading = init - 1;
+    Start_Check_Log();
 
     // Port: the load's summary.
     int variants = 0;
@@ -639,4 +683,280 @@ bool Start_Scenario(char const *name, int index)
     else
         Theme.Queue(Scen.Theme);
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// m4.4: the houses, the start set-up and the check mode.
+
+int ScenarioLoading;
+
+// game.exe 0x0065FBB0
+void Create_Multiplayer_Houses(void)
+{
+    // 0x0066E2D0(0) for an observer node (Country -3): a skirmish has none.
+    ObserverPtr = 0;
+    bool done[MAX_PLAYER_NODES];
+    for (int i = 0; i < MAX_PLAYER_NODES; i++)
+        done[i] = false;
+    // The players in ascending colour order; the first node is the
+    // local player.
+    for (int n = 0; n < SessionPlayerCount; n++) {
+        int pick = -1;
+        int color = -1;
+        for (int i = 0; i < SessionPlayerCount; i++)
+            if (!done[i] && (color == -1 || SessionPlayers[i].Color < color)) {
+                color = SessionPlayers[i].Color;
+                pick = i;
+            }
+        PlayerNodeStruct &node = SessionPlayers[pick];
+        done[pick] = true;
+        HouseClass *house = new HouseClass(HouseTypeClass::Get(node.Country));
+        // Session type 4 (WOL) takes the nick name; else "<human player>".
+        memset(house->IniName, 0, sizeof(house->IniName));
+        strncpy(house->IniName, "<human player>", 0x14);
+        for (int i = 0; i < 0x15; i++)
+            house->UIName[i] = node.Name[i];
+        house->UIName[0x14] = 0;
+        house->IsHuman = true;
+        house->Assign_Color_And_Money(node.Color, node.Country, SessionCredits);
+        house->ColorSchemeIndex = Color_Scheme_Of(node.Color);
+        // 0x004F5400 / 0x004F5570: the radar colours (not ported).
+        if (pick == 0) {
+            PlayerPtr = house;
+            house->IsPlayerControl = true;
+        }
+        if (node.Team == -1) {
+            ObserverPtr = house;
+            house->IsObserver = true;
+        }
+        house->TechLevel = SessionTechLevel;
+        house->Set_IQ(1);
+        node.House = house->ArrayIndex;
+    }
+    // The computer players (the slots with a country; -1 none, -3 an
+    // observer slot).
+    int made = 0;
+    for (int slot = 0; slot < 8; slot++) {
+        int country = SessionAICountry[slot];
+        if (made >= SessionAICount || country == -1 || country == -3)
+            continue;
+        int color = SessionAIColor[slot];
+        made++;
+        HouseClass *house = new HouseClass(HouseTypeClass::Get(country));
+        house->IsHuman = false;
+        house->TechLevel = SessionTechLevel;
+        house->Assign_Color_And_Money(color, country, SessionCredits);
+        house->ColorSchemeIndex = Color_Scheme_Of(color);
+        memset(house->IniName, 0, sizeof(house->IniName));
+        strncpy(house->IniName, "Computer", 0x14);
+        wchar_t const *name = StringTable::LoadString("TXT_COMPUTER", 0, "D:\\Ra2\\Scenario.CPP", 0xF6B);
+        memset(house->UIName, 0, sizeof(house->UIName));
+        for (int i = 0; i < 0x14 && name != 0 && name[i] != 0; i++)
+            house->UIName[i] = name[i];
+        // +0x194 = Rules +0x109C in a multiplayer game (not ported).
+        int iq = SessionAIType[slot];
+        // With more than one human and Rules +0x1427 (not ported, taken
+        // as off) the skill is one lower.
+        house->Set_IQ(iq);
+    }
+    // The map's own houses, with the LightGrey scheme.
+    static char const *const own[2] = {"Neutral", "Special"};
+    for (int i = 0; i < 2; i++) {
+        HouseClass *house = new HouseClass(HouseTypeClass::Get(HouseTypeClass::Find_Index(own[i])));
+        house->ColorSchemeIndex = Color_Scheme_Index("LightGrey", 53);
+    }
+    RA2Log("Create_Multiplayer_Houses: %d houses (%d players, %d computers), random draws %u",
+           Houses.Count(), SessionPlayerCount, made, Scen.Random.Draws);
+}
+
+// game.exe 0x0065FFF0
+void Start_Waypoints(TypeList<CellStruct> &cells)
+{
+    cells.Clear();
+    int count = 0;
+    for (int i = 0; i < 8; i++) {
+        if (!Scen.Is_Waypoint_Valid(i))
+            break;
+        count++;
+    }
+    int observers = 0;
+    for (int i = 0; i < SessionPlayerCount; i++)
+        if (SessionPlayers[i].Team == -1)
+            observers++;
+    int wanted = SessionPlayerCount + SessionAICount - observers;
+    if (wanted < count)
+        wanted = count;
+    for (int i = 0; i < count; i++) {
+        cells.Add(Scen.Waypoints[i]);
+        RA2Log("Multiplayer start waypoint found at cell %d,%d", Scen.Waypoints[i].X, Scen.Waypoints[i].Y);
+    }
+    if (cells.Count() < SessionPlayerCount + SessionAICount - observers)
+        RA2Log("unported: Multiplayer start waypoint deficiency (random cells, 0x0065FFF0)");
+}
+
+namespace {
+
+// The cell is free for `object` in Scatter_Unlimbo: no techno there, or
+// infantry joins infantry.
+bool Scatter_Free(TechnoClass *object, CellStruct const &cell)
+{
+    TechnoClass *techno = Map[cell]->Techno();
+    return techno == 0 || (techno->What_Am_I() == RTTI_INFANTRY && object->What_Am_I() == RTTI_INFANTRY);
+}
+
+bool Scatter_Put(TechnoClass *object, CellStruct const &cell)
+{
+    CoordStruct coord = Cell_Coord(cell, 0);
+    coord.Z = Map.Get_Cell_Floor_Height(coord);
+    return object->Unlimbo(coord, 0);
+}
+
+// The direction offsets 0 (north, -Y) clockwise.
+signed char const ScatterDX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+signed char const ScatterDY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+}  // namespace
+
+// game.exe 0x00660B60
+bool Scatter_Unlimbo(TechnoClass *object, CellStruct const &cell, int start)
+{
+    if (Map.Coordinates_Legal(cell) && Scatter_Free(object, cell) && Scatter_Put(object, cell))
+        return true;
+    int xlo = Map.ArrayX;
+    int xhi = Map.ArrayX + Map.ArrayWidth - 1;
+    int ylo = Map.ArrayY;
+    int yhi = Map.ArrayY + Map.ArrayHeight - 1;
+    for (int distance = start; distance < 0x20; distance++) {
+        int dir = Scen.Random.Random_Ranged(0, 7);
+        for (int pass = 0; pass < 2; pass++) {
+            for (int step = 0; step < 8; step++) {
+                int x = cell.X + ScatterDX[dir] * distance;
+                int y = cell.Y + ScatterDY[dir] * distance;
+                if (x > xhi) x = xhi;
+                if (x < xlo) x = xlo;
+                if (y > yhi) y = yhi;
+                if (y < ylo) y = ylo;
+                if (pass > 0) {
+                    // The second pass moves each cell by one at random.
+                    int d = Scen.Random.Random_Ranged(0, 1);
+                    if (Scen.Random.Random_Ranged(0, 99) < 50) {
+                        x = (short)x + d;
+                        if (x > xhi) x = xhi;
+                    } else {
+                        x = (short)x - d;
+                        if (x < xlo) x = xlo;
+                    }
+                    d = Scen.Random.Random_Ranged(0, 1);
+                    if (Scen.Random.Random_Ranged(0, 99) < 50) {
+                        y = (short)y + d;
+                        if (y > yhi) y = yhi;
+                    } else {
+                        y = (short)y - d;
+                        if (y < ylo) y = ylo;
+                    }
+                }
+                CellStruct to = Make_Cell(x, y);
+                if ((to.X != cell.X || to.Y != cell.Y) && Scatter_Free(object, to) && Scatter_Put(object, to))
+                    return true;
+                dir = (dir + 1) & 7;
+            }
+        }
+    }
+    return false;
+}
+
+// game.exe 0x0065E8C0
+void Multiplayer_Start(void)
+{
+    // 0x004E7150 for the computer houses when there are fewer players
+    // than Rules +0x1138 and no computer player (the spare houses; not
+    // ported: a skirmish has a computer player).
+    if (SessionAICount < 1)
+        RA2Log("unported: the spare computer houses (0x004E7150)");
+    Call_Back();
+    // Not while 0x00A40D13 (ScenarioInit) is set.
+    if (!ScenarioInit) {
+        ScenarioLoading = 0;
+        MPGameModeClass *mode = SessionGameMode != 0 ? SessionGameMode : MP_Game_Mode_Or_First(SessionGameModeID);
+        if (mode != 0) {
+            mode->Assign_Start_Positions();
+            mode->Create_Start_Units();
+        } else {
+            RA2Log("unported: the start without a game mode (0x00660320)");
+        }
+    }
+    Session_Loading_Progress(0x5D);
+    Call_Back();
+    if (SessionCrates)
+        RA2Log("unported: the start crates (0x0054E410)");
+    Call_Back();
+    RA2Log("unported: 0x0049C670 (after the crates)");
+    HouseClass *special = 0;
+    int index = HouseTypeClass::Find_Index("Special");
+    for (int i = 0; i < Houses.Count(); i++)
+        if (Houses[i]->Type != 0 && Houses[i]->Type->ArrayIndex == index)
+            special = Houses[i];
+    for (int i = 0; i < Houses.Count(); i++) {
+        HouseClass *house = Houses[i];
+        // +0x5664 = the house itself; for the computer houses the AI
+        // start timer (+0x5530) and money from Rules +0xE50[IQ] (not
+        // ported).
+        if (!house->IsHuman && !house->Type->MultiplayPassive)
+            RA2Log("unported: the computer house %d's start money and AI timer (0x0065E9C0)", i);
+        house->Type->WallOwner = !house->Type->MultiplayPassive;
+        if (house != special && special != 0) {
+            special->Make_Ally(house);
+            house->Make_Ally(special);
+        }
+    }
+    RA2Log("unported: the game mode's vtable +0x70/+0x74 after the start (0x0065EAF0)");
+}
+
+namespace {
+
+void Check_Techno(char const *kind, int index, TechnoClass const *techno)
+{
+    CellStruct cell = techno->Get_Cell();
+    RA2Log("Check: %s %d %s house %d cell %d,%d sub %d,%d z %d strength %d mission %s facing %d "
+           "random %u draw %d sight %d layer %d", kind, index, techno->Name(),
+           techno->House != 0 ? techno->House->ArrayIndex : -1, cell.X, cell.Y, techno->Coord.X & 0xFF,
+           techno->Coord.Y & 0xFF, techno->Coord.Z, techno->Strength, Mission_Name(techno->Mission),
+           techno->PrimaryFacing.Dir(), (unsigned)techno->RandomValue, techno->RandomDraw,
+           techno->LastSightRange, (int)techno->InLayer);
+}
+
+}  // namespace
+
+// Port: see Scenario.h.
+void Start_Check_Log(void)
+{
+    char const *env = getenv("RA2_START_CHECK");
+    if (env == 0 || atoi(env) == 0)
+        return;
+    RA2Log("Check: seed 0x%08X, %u draws of the scenario generator", GameSeed, Scen.Random.Draws);
+    for (int i = 0; i < Houses.Count(); i++) {
+        HouseClass const *house = Houses[i];
+        CellStruct start = Coord_Cell(house->StartCoord);
+        RA2Log("Check: house %d %s ini \"%s\" human %d player %d iq %d tech %d credits %d balance %d "
+               "side %d color %d scheme %d start %d,%d allies %X allymask %X timer %d",
+               i, house->Type != 0 ? house->Type->ID : "?", house->IniName, house->IsHuman ? 1 : 0,
+               house->IsPlayerControl ? 1 : 0, house->IQ, house->TechLevel, house->StartCredits,
+               house->Balance, house->Side, house->Color, house->ColorSchemeIndex, start.X, start.Y,
+               house->Allies, house->AllyMask, house->AITimerLength);
+    }
+    for (int i = 0; i < Units.Count(); i++)
+        Check_Techno("unit", i, Units[i]);
+    for (int i = 0; i < Infantry.Count(); i++)
+        Check_Techno("infantry", i, Infantry[i]);
+    for (int i = 0; i < Buildings.Count(); i++)
+        Check_Techno("building", i, Buildings[i]);
+    for (int i = 0; i < Aircraft.Count(); i++)
+        Check_Techno("aircraft", i, Aircraft[i]);
+    int layers[LAYER_COUNT];
+    for (int i = 0; i < LAYER_COUNT; i++)
+        layers[i] = Layers[i].Count();
+    RA2Log("Check: %d units, %d infantry, %d buildings, %d aircraft; layers %d %d %d %d %d; logic %d",
+           Units.Count(), Infantry.Count(), Buildings.Count(), Aircraft.Count(), layers[0], layers[1],
+           layers[2], layers[3], layers[4], Logic.Count());
+    RA2Log("Check: %d cells revealed", Map.Revealed_Count());
 }

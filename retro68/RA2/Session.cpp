@@ -479,3 +479,111 @@ void Session_Loading_Progress(int percent)
         ProgressScreen.Set_Percent(0, (double)percent);
     Call_Back();
 }
+
+// ---------------------------------------------------------------------
+// m4.4: the settings and players the scenario start reads.
+
+bool SessionBases = true;
+int SessionCredits = 10000;
+bool SessionCrates = false;
+int SessionUnitCount = 10;
+int SessionTechLevel = 10;
+PlayerNodeStruct SessionPlayers[MAX_PLAYER_NODES];
+int SessionPlayerCount = 0;
+
+// Part of game.exe 0x006829F0
+void Session_Make_Skirmish_Player(void)
+{
+    PlayerNodeStruct &node = SessionPlayers[0];
+    memset(&node, 0, sizeof(node));
+    for (int i = 0; i < 0x14 && PlayerHandle[i] != 0; i++)
+        node.Name[i] = (unsigned char)PlayerHandle[i];
+    node.Country = SessionSide;
+    node.CountryEx = -1;
+    node.Color = SessionColor;
+    node.ColorEx = -1;
+    node.Team = 0;
+    node.House = -1;
+    SessionPlayerCount = 1;
+}
+
+namespace {
+
+int Random_Country(void)
+{
+    int index;
+    HouseTypeClass *type;
+    do {
+        do {
+            index = Scen.Random.Random_Ranged(0, HouseTypeClass::Count() - 1);
+            type = HouseTypeClass::Get(index);
+        } while (!type->Multiplay);
+    } while (type->MultiplayPassive);
+    return index;
+}
+
+// A colour 0..7 no player and no computer player has.
+int Random_Color(void)
+{
+    for (;;) {
+        int choice = Scen.Random.Random_Ranged(0, 7);
+        bool taken = false;
+        for (int i = 0; i < SessionPlayerCount; i++) {
+            PlayerNodeStruct const &node = SessionPlayers[i];
+            int color = node.ColorEx == -2 && node.Color == -1 ? -2 : node.Color;
+            if (color == choice)
+                taken = true;
+        }
+        for (int i = 0; i < 8; i++)
+            if (SessionAIColor[i] == choice)
+                taken = true;
+        if (!taken)
+            return choice;
+    }
+}
+
+}  // namespace
+
+// game.exe 0x00672BB0 (the game mode's own country choice, vtable +0x5C/
+// +0x60 of MPGameModeClass, is the same random choice for every mode)
+void Session_Resolve_Random_Players(void)
+{
+    for (int i = 0; i < SessionPlayerCount; i++) {
+        PlayerNodeStruct &node = SessionPlayers[i];
+        if (node.CountryEx == -3 || node.Country == -3) {
+            node.Country = -3;
+            node.CountryEx = -1;
+            node.Color = 8;
+            node.ColorEx = -1;
+            continue;
+        }
+        if (node.CountryEx == -2) {
+            node.CountryEx = -1;
+            node.Country = Random_Country();
+        }
+        if (node.ColorEx == -2) {
+            node.ColorEx = -1;
+            node.Color = -1;
+            node.Color = Random_Color();
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        if (SessionAICountry[i] == -2)
+            SessionAICountry[i] = Random_Country();
+        if (SessionAIColor[i] == -2)
+            SessionAIColor[i] = Random_Color();
+    }
+    // Port (check mode): RA2_AI_COUNTRY=<[Countries] name> fixes the first
+    // computer player's country, so a start can be compared with a
+    // reference run whose random country is known.
+    char const *country = getenv("RA2_AI_COUNTRY");
+    if (country != 0 && *country != 0) {
+        int index = HouseTypeClass::Find_Index(country);
+        for (int i = 0; i < 8 && index >= 0; i++)
+            if (SessionAICountry[i] >= 0) {
+                SessionAICountry[i] = index;
+                RA2Log("RA2_AI_COUNTRY: computer player %d is %s", i, country);
+                break;
+            }
+    }
+}

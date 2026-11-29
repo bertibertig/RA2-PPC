@@ -239,3 +239,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       bleibt die Ansicht stehen; Zeiger an den Bildschirmrand scrollt in
       diese Richtung. Escape führt zurück ins Hauptmenü (nur im Port).
       Bildrate beim Scrollen auf dem PowerBook messen.
+- [ ] Häuser und Starteinheiten m4.4 (5ec56ae): Gefecht mit
+      der Standardkarte starten; RA2PPC-Debug.log zeigt
+      „Create_Multiplayer_Houses: 4 houses“, „[Units]: 5 of 5“,
+      „[Structures]: 25 of 25“, „Start units: … budget …“ und „Finished
+      unit generation“; kein Absturz, danach zurück im Menü (noch nichts
+      gezeichnet). Ladezeit gegenüber m4.1 vergleichen.

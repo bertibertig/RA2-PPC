@@ -144,4 +144,37 @@ void Session_Reset_AI_Players(void);
 void Session_Set_Side(int side, bool pick);
 void Session_Set_Color(int color, bool pick);
 
+// m4.4: the game settings the scenario start reads (Session +0x20..,
+// copied from the skirmish dialog).
+extern bool SessionBases;       // 0x00A3D2B8 bases (always on in a skirmish)
+extern int SessionCredits;      // 0x00A3D2BC the start money
+extern bool SessionCrates;      // 0x00A3D2C1
+extern int SessionUnitCount;    // 0x00A3D2D0 the start units (UnitCount)
+extern int SessionTechLevel;    // 0x007D88D8 (10)
+
+// One player of the session (the exe's NodeNameType list 0x00A3FA80,
+// count 0x00A3FA8C; in a skirmish only the human).
+struct PlayerNodeStruct
+{
+    wchar_t Name[0x15];         // +0x00 the handle
+    int Country;                // +0x4B HouseTypeClass index (-3 observer)
+    int CountryEx;              // +0x4F (-2 random)
+    int Color;                  // +0x53 session colour 0..7
+    int ColorEx;                // +0x57 (-2 random)
+    int Team;                   // +0x5B (-1 for an observer)
+    int House;                  // +0x5F the house's ArrayIndex once made
+};
+enum { MAX_PLAYER_NODES = 8 };
+extern PlayerNodeStruct SessionPlayers[MAX_PLAYER_NODES];
+extern int SessionPlayerCount;
+
+// Part of game.exe 0x006829F0 (the skirmish dialog's start): the human's
+// node from the handle, SessionSide and SessionColor.
+void Session_Make_Skirmish_Player(void);
+// game.exe 0x00672BB0 (inferred name): the random countries (a Multiplay,
+// not passive country) and colours (one no other player has) of the
+// players and computer players, through Scen.Random (before the game's
+// seed, so these draws are not part of the game's stream).
+void Session_Resolve_Random_Players(void);
+
 #endif

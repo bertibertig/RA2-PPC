@@ -41,6 +41,7 @@
 #include "Mixfile.h"
 #include "Ownrdraw.h"
 #include "Pk.h"
+#include "Random.h"
 #include "Rawfile.h"
 #include "Shape.h"
 #include "Scenario.h"
@@ -1481,6 +1482,9 @@ int Select_Game(void)
             SessionType = 5;
             Session_Read_MultiPlayer_Settings();
             if (Skirmish_Dialog()) {
+                // 0x005141D2: Init_Random (the game's seed; RA2_SEED in the
+                // port).
+                Init_Random();
                 // 0x005142F1: Start_Scenario(Scen.FileName, true, -1); the
                 // session set-up put the map's name there (a success
                 // returns into Main_Game).

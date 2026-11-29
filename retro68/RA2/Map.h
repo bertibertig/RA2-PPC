@@ -21,6 +21,8 @@
 
 class CCINIClass;
 class Straw;
+class HouseClass;
+struct CoordStruct;
 
 enum {
     MAP_CELL_W = 512,           // cells per array row
@@ -71,6 +73,26 @@ public:
     void Read_INI(CCINIClass &ini);
 
     int Cell_Count(void) const;
+
+    // m4.4 (objects and sight).
+    // game.exe 0x0055A280 (GetCellFloorHeight): the floor height under a
+    // coordinate (the work cell's for a coordinate off the map).
+    int Get_Cell_Floor_Height(CoordStruct const &coord);
+    // game.exe 0x0055A660 (IsWithinUsableArea): the cell lies in the
+    // map's LocalSize (with `level`, raised by the cell's height level).
+    bool Is_Within_Usable_Area(CellStruct const &cell, bool level);
+    // game.exe 0x00549C50 (Sight_From, inferred name; the parts a house's
+    // own look needs): the cells within `sight` (at most 10) of the
+    // coordinate, shifted by its height, are unshrouded when `house` is
+    // the player (or allied to it); then RevealArea3 with sight + 3.
+    // Returns the cells newly revealed.
+    int Sight_From(CoordStruct const &coord, int sight, HouseClass *house);
+    // game.exe 0x0054A550 (RevealArea3): the shroud value (+0x120) of the
+    // cells within `radius` (3..11) is recomputed; changed cells are
+    // marked for redraw.
+    void Reveal_Area3(CoordStruct const &coord, int inner, int radius);
+    // The revealed cells (the check mode's count).
+    int Revealed_Count(void);
 
     Rect MapSize;           // +0xE8 [Map] Size (X, Y forced to 0)
     Rect LocalSize;         // +0xF8 [Map] LocalSize (DisplayClass)
