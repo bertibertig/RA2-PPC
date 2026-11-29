@@ -105,7 +105,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Netzwerk-Optionen öffnet 0xD7: Gruppenrahmen, Eingabefeld nimmt
       Ziffern an, Backspace löscht; „OK“ führt zurück zu den Optionen,
       „Zurück“ ins Hauptmenü.
-- [ ] Hauptmenü bei 800x600 länger stehen lassen (noch nicht committet):
+- [ ] Hauptmenü bei 800x600 länger stehen lassen (abde063):
       der TV-Film links beginnt etwa alle 29 s von vorn, ohne dass das
       Spiel hängen bleibt (früher fror der PowerBook dabei gelegentlich
       ein); Musik und Mauszeiger laufen über mehrere Durchläufe weiter.
