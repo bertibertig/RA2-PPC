@@ -289,7 +289,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       und jeweils eine Minute in alle Richtungen scrollen (Pfeiltasten
       und Bildschirmrand). Kein Absturz und kein „unerwartet beendet“;
       Gebäude ohne Fundament (Bib) zeigen keine Grafikreste darunter.
-- [ ] Flüssigere Taktikansicht (noch nicht committet): Gefecht auf
+- [ ] Flüssigere Taktikansicht (539910c): Gefecht auf
       MP06T2 starten. Bei stehender Ansicht und beim Scrollen mit
       Pfeiltasten und Bildschirmrand läuft das Bild auf dem PowerBook
       flüssig (etwa 30 Bilder/s beim Scrollen), ohne Streifen, Reste
