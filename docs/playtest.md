@@ -284,3 +284,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       ohne Lücken oder doppelte Bilder; Einheiten können nicht in
       Baumzellen stehen. Bei 640x480 und 800x600 wie unter Windows (bis
       auf die Blickrichtung der Infanterie und den Mauszeiger).
+- [ ] Kein Zufallsabsturz beim Zeichnen (a4c3a2f): auf dem PowerBook
+      dreimal hintereinander ein Gefecht auf der Standardkarte starten
+      und jeweils eine Minute in alle Richtungen scrollen (Pfeiltasten
+      und Bildschirmrand). Kein Absturz und kein „unerwartet beendet“;
+      Gebäude ohne Fundament (Bib) zeigen keine Grafikreste darunter.

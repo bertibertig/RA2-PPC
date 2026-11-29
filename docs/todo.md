@@ -560,7 +560,8 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       tile pixel at 800x600. Autotest command `env NAME VALUE`
       (RA2GetEnv) gives the Mac the seed and the computer's country.
       Open:
-  - [ ] PowerBook and QEMU run of phase4-exit (the lead).
+  - [x] PowerBook run of phase4-exit (3964d51, 2026-11-29): pass, start
+        99.31 % against ra2ref (host 99.34 %); docs/milestones/m4. QEMU not run.
   - [ ] The single tile pixel at 800x600 (264,433 on MP06T2, seed
         0x01D494A0).
   - [ ] The MP02T2 MCV 90 % / tank 93 % (seed 0x012CD17B) not reproduced
