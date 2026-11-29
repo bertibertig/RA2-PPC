@@ -202,6 +202,39 @@ milestone) as in Siedler 4 PPC.
 | 9 | **English, then Yuri's Revenge.** English data (an English install's `language.mix`); `gamemd.exe` differences as `RA2_YURI` build (new units, Yuri side, `ra2md.mix`/`langmd.mix`/`expandmd01.mix`, campaigns). | English build and the Yuri's Revenge build pass the same autotests |
 | 10 | **Optional: multiplayer.** LAN over UDP (Open Transport), Mac↔Mac, Windows interop if the protocol allows. IPX, modem, serial and Westwood Online out of scope; the map editor (FinalAlert) out of scope. | — |
 
+## Phase 3 gate (2026-11-29)
+
+The question of the gate (above, "Options for the game code"): does the reconstruction rate put the full game beyond plan, so that a hybrid for leaf code must be re-evaluated? Measured with `tools/recon_rate.py`. A function's size is the distance to the next known function start; the CRT ("library") is excluded.
+
+**Where it stands.** 682 game.exe functions are reconstructed, partial or stub: 269 KB of 3,587 KB of game code (7.5 %). This took about 39 hours of work since the first commit (2026-11-27 21:37 → 11-29 12:46).
+
+| When | Functions | KB | Share |
+|---|---|---|---|
+| 11-27 21:37 | 0 | 0 | 0 % |
+| 11-28 00:21 | 172 | 51 | 1.4 % |
+| 11-28 20:26 | 364 | 107 | 3.0 % |
+| 11-29 01:00 | 590 | 205 | 5.7 % |
+| 11-29 12:46 | 682 | 269 | 7.5 % |
+
+That is about 7 KB of original code per hour, and the rate has not dropped from phase to phase. At that rate the remaining 3.3 MB need roughly 480 more hours. The front end has been the expensive part per byte: most of its work went into the platform layer (dialogs, DirectDraw, DirectSound, Bink), which the game code reuses from now on.
+
+**What a hybrid would buy.** Static recompilation of leaf code (x86 → C):
+- Lifted code runs 2–5 times slower. The hot leaves are exactly the blitters, voxels and audio, and they must be native on a G3.
+- Lifted code is not maintainable, and it does not give the byte-order handling at load sites the port needs.
+- It would need its own memory model for the game's structures, side by side with reconstructed classes that share them.
+
+The leaves that are cheap to lift (INI readers, list handling, small helpers) are also the cheapest to reconstruct. A hybrid therefore saves little where it could be used, and costs speed where the time goes.
+
+**Decision (recommendation; the owner can override it): continue with Variante D, no hybrid now.** The pace is steady and plan.md sets no fixed time budget.
+
+Measures so that the pace holds in Phases 4 and 5:
+- Reconstruct in dependency order of the next exit criterion, not file by file.
+- Name the 9,621 still unknown functions in bulk from gamemd/YRpp facts and RTTI before reconstructing them.
+- Use the x86 oracle for dense arithmetic (lighting, pathfinding, damage).
+- Run independent modules in parallel agents, as in m3.4–m3.6.
+
+**Re-check** at the end of Phase 4 with the same tool (`tools/recon_rate.py --history`). If the KB-per-hour rate falls below half of today's, re-open this question for the non-hot leaves.
+
 ## Testing
 
 As in Siedler 4 PPC:
