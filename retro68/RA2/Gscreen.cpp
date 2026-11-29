@@ -11,6 +11,9 @@
 #include <windows.h>
 
 #include "Dsurface.h"
+#include "Options.h"
+#include "Tactical.h"
+#include "Theater.h"
 #include "Wwmous.h"
 #include "ra2_platform.h"
 
@@ -90,10 +93,10 @@ void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)
         }
     }
 
-    // A surface narrower than the screen sits right of the sidebar (in
-    // game the tactical view; the exe skips this for two flags at
-    // 0x00A40B30 and 0x00A40D13, both off in the front end).
-    if (SidebarSurface != 0) {
+    // A surface narrower than the screen sits right of a sidebar on the
+    // left; with Options.SidebarOnRight (0x00A40B30, always set) or
+    // ScenarioInit (0x00A40D13) it stays at the left edge.
+    if (!Options.SidebarOnRight && !ScenarioInit && SidebarSurface != 0) {
         int gap = ScreenRect.Width - dest.Width;
         if (gap > SidebarSurface->Get_Width())
             gap = SidebarSurface->Get_Width();
@@ -126,4 +129,35 @@ void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)
         Sleep(50);
         WWMouse->Erase_Mouse(surface, false);
     }
+}
+
+// game.exe 0x004E0B30. Not ported yet: the sidebar blit when it changed
+// (0x00ABCD85), the gadget list's draw (0x00A40EEC), MessageListClass::Draw,
+// the tool tips (0x008399B0) and the debug display (0x00A3D8C4).
+void GScreenClass::Render(void)
+{
+    DSurface *page = TempSurface;
+    TempSurface = CompositeSurface;
+    if (WWMouse != 0)
+        WWMouse->Erase_Mouse(CompositeSurface, false);
+    int redraw = IsToRedraw;
+    IsToRedraw = 0;
+    bool complete = redraw != 0;
+    if (TacticalMap != 0) {
+        TacticalMap->Render(CompositeSurface, complete, 0);
+        TacticalMap->Render(CompositeSurface, complete, 1);
+    }
+    Draw_It(redraw == 2);
+    if (TacticalMap != 0)
+        TacticalMap->Render(CompositeSurface, complete, 2);
+    if (WWMouse != 0)
+        WWMouse->Draw_Mouse(CompositeSurface, false);
+    Blit_Display();
+    TempSurface = page;
+}
+
+// game.exe 0x004E0C50
+void GScreenClass::Blit_Display(void)
+{
+    DoBlit(false, CompositeSurface, 0);
 }

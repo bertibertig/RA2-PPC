@@ -7,6 +7,12 @@
 // set (MS-OLEPS) field by field.
 
 #include "Scenario.h"
+
+#include "LightConvert.h"
+#include "Tactical.h"
+#include "Options.h"
+#include "Gscreen.h"
+#include "Dsurface.h"
 #include "Rules.h"
 #include "Externs.h"
 
@@ -416,6 +422,9 @@ void ScenarioClass::Read_INI(CCINIClass &ini)
     Session_Loading_Progress(0x37);
     Call_Back();
     RA2Log("unported: the player's house set-up after [Lighting] (0x0065FBB0 for the skirmish)");
+    // 0x0066258B: the light converts anew for the scenario's lighting.
+    if (ScenarioInit)
+        Reset_Light_Converts();
 }
 
 // game.exe 0x0065EB40 (inferred name Read_Scenario_Data; partial)
@@ -425,6 +434,10 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // objects, triggers, tags and the rest of the clear are not ported.
     Map.Free_Cells();
     RA2Log("unported: the rest of the scenario clear (0x0065D370: objects, triggers, tags, logic)");
+    // 0x0065D44B: a new tactical view; 0x0065EBDB: its rect.
+    delete TacticalMap;
+    TacticalMap = new TacticalClass;
+    TacticalMap->Set_View(TacticalRect);
     Scen.Init();
     RA2Log("unported: the session's difficulty (0x00A3D2D8); kept at 1/1");
     Scen.InitTime = ini.Get_Int("Basic", "InitTime", 10000);
@@ -610,8 +623,15 @@ bool Start_Scenario(char const *name, int index)
     Theme.Play(Theme.Find_Index("LOADING"));
     if (!Read_Scenario(name))
         return false;
-    RA2Log("unported: 0x006F30F0, OptionsClass::Set (0x005D95E0), the hidden fill and blit, "
-           "the display mode toggle");
+    RA2Log("unported: 0x006F30F0, OptionsClass::Set (0x005D95E0)");
+    // 0x0065BE1A: the hidden page black and shown; the display mode only
+    // changes when the game's resolution differs (not ported: the front
+    // end already runs at Options.ScreenWidth x ScreenHeight).
+    HiddenSurface->Fill(0);
+    GScreenClass::DoBlit(true, HiddenSurface, 0);
+    if (ScreenRect.Width != Options.ScreenWidth || ScreenRect.Height != Options.ScreenHeight)
+        RA2Log("unported: Set_Display_Mode (0x005434E0) to %dx%d", Options.ScreenWidth,
+               Options.ScreenHeight);
     if (Scen.ElapsedTimeStart == -1)
         Scen.ElapsedTimeStart = (int)GetTickCount();
     if (Scen.Theme == -1)

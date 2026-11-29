@@ -1,0 +1,71 @@
+# m4.2 + m4.6: the game screen after the skirmish load (Main_Game's loop,
+# GScreenClass::Render, TacticalClass) at the RA2.INI resolution:
+# Einzelspieler, Gefecht, "Spiel starten" with the default map ("Insel des
+# Krieges (2)", TEMPERATE). The tactical view shows the terrain around the
+# player's start (tiles with their heights, cliffs and the [Lighting] tint;
+# no units, overlays, trees or shroud yet; the sidebar and the bottom strip
+# black). Then the arrow keys scroll it (Left, Up, then toward the top-left
+# corner; a cliff comes into view), the pointer at the right edge
+# scrolls it back; Escape (port-only: the exe opens the options menu) ends
+# the game and the main menu returns. quit.
+# Logs: "Set_View_Dimensions", "Allocating ZBuffer", "Game loop ended after
+# N frames (.. ms in Render)".
+timeout 240
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 262
+wait 15000
+shot m42-s01-start.bmp
+key Left
+wait 1000
+shot m42-s02-left.bmp
+key Up
+wait 1000
+shot m42-s03-up.bmp
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+key Left
+wait 500
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+key Up
+wait 1000
+shot m42-s04-corner.bmp
+move 639 240
+wait 400
+move 320 240
+wait 1000
+shot m42-s05-edge.bmp
+key Escape
+wait 6000
+shot m42-s06-menu.bmp
+quit

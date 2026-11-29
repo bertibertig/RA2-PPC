@@ -14,9 +14,13 @@
 #include "IsometricTileType.h"
 #include "Scenario.h"
 #include "Session.h"
+#include "Tactical.h"
 #include "Theater.h"
 #include "Type.h"
+#include "Wwmous.h"
 #include "Xstraw.h"
+#include "Zbuffer.h"
+#include "Options.h"
 #include "ra2_platform.h"
 
 namespace {
@@ -84,7 +88,10 @@ void MapClass::Read_INI(CCINIClass &ini)
         Scen.Set_Waypoint(Scen.HomeCell, home);
     }
     Scen.ViewCell = Scen.Get_Waypoint(Scen.Variables[0].Value ? Scen.AltHomeCell : Scen.HomeCell);
-    RA2Log("unported: TacticalClass::SetTacticalPosition (%d, %d)", Scen.ViewCell.X, Scen.ViewCell.Y);
+    if (TacticalMap != 0) {
+        CoordStruct view = {Scen.ViewCell.X * 256 + 128, Scen.ViewCell.Y * 256 + 128, 0};
+        TacticalMap->Set_Tactical_Position(view);
+    }
     if (ini.Entry_Count("CellTags") > 0)
         RA2Log("unported: [CellTags] (%d, TagClass)", ini.Entry_Count("CellTags"));
     Session_Loading_Progress(0x43);
@@ -113,4 +120,62 @@ void MapClass::Read_INI(CCINIClass &ini)
     LocalSize = ini.Get_Rect("Map", "LocalSize", MapSize);
     RA2Log("unported: RadarClass::SetVisibleRect, 0x0056A8A0");
     LastTheater = Scen.Theater;
+}
+
+// game.exe 0x006F1F30
+Rect Tactical_Rect_For_Screen(void)
+{
+    int x = (!Options.SidebarOnRight && !ScenarioInit) ? 0xA8 : 0;
+    return Make_Rect(x, 0, ScreenRect.Width - 0xA8, ScreenRect.Height - 0x20);
+}
+
+// game.exe 0x00498B70. MapClass::One_Time (0x005480D0) and the two
+// shapes it loads (0x005956C0: 0x00852614, 0x00852934) are not ported.
+void DisplayClass::One_Time(void)
+{
+    MapClass::One_Time();
+    RA2Log("unported: MapClass::One_Time (0x005480D0) and DisplayClass's shapes (0x00852614, "
+           "0x00852934)");
+    Set_View_Dimensions(Tactical_Rect_For_Screen());
+}
+
+// game.exe 0x00499B60
+bool DisplayClass::Scroll_Map(int dir, int &distance, bool really)
+{
+    if (TacticalMap == 0)
+        return false;
+    if (distance == 0) {
+        if (!really)
+            return false;
+    } else if (!really) {
+        return TacticalMap->Can_Scroll(dir) != -1;
+    }
+    TacticalMap->Scroll(dir, distance);
+    return true;
+}
+
+// game.exe 0x00498C80. Not ported: SidebarClass's part (0x006A0C50
+// family), the tool tip (0x008399B0) and MessageListClass::Init/SetWidth.
+void DisplayClass::Set_View_Dimensions(Rect const &rect)
+{
+    RA2Log("Set_View_Dimensions(%d,%d,%d,%d)", rect.X, rect.Y, rect.Width, rect.Height);
+    TacticalRect = rect;
+    if (TacticalMap != 0) {
+        TacticalMap->Set_View(TacticalRect);
+        if (WWMouse != 0)
+            WWMouse->Hide_Mouse();
+        delete ZBuffer;
+        ZBuffer = new ZBufferClass(TacticalRect, 0xFFFF);
+        RA2Log("Allocating ZBuffer (%dx%d)", TacticalRect.Width, TacticalRect.Height);
+        delete ABuffer;
+        ABuffer = new ZBufferClass(TacticalRect, 0x7F);
+        RA2Log("Allocating ABuffer (%dx%d)", TacticalRect.Width, TacticalRect.Height);
+        if (WWMouse != 0)
+            WWMouse->Show_Mouse();
+    }
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported: Set_View_Dimensions' sidebar part (0x006A0C50), tool tip and message list");
+    }
 }

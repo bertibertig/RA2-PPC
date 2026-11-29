@@ -10,6 +10,8 @@
 // lines " %s"). Both go to RA2Log here.
 
 #include "Externs.h"
+#include "Mouse.h"
+#include "Tactical.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -319,6 +321,7 @@ bool Init_Rules(void)
 }
 
 Rect ScreenRect = {0, 0, 800, 600};   // 0x00839640
+Rect TacticalRect = {0, 0, 0, 0};     // 0x00839630 the tactical view (Set_View_Dimensions)
 int SidebarWidth = 168;                // 0x007ADD80
 DSurface *PrimarySurface = 0;          // 0x00839950
 DSurface *HiddenSurface = 0;           // 0x00839954
@@ -738,7 +741,12 @@ int Init_Game(void)
     // 0x00512325: the options of RA2.INI (only the [Audio] part so far)
     Options.Load_Settings();
     RA2Log("unported: heaps, threads, game settings");
-    RA2Log("unported: anim system, color remap tables, TacticalMap");
+    RA2Log("unported: anim system, color remap tables");
+    // 0x0051238E: the tactical view, then the display's one-time set-up
+    // (the tactical rect, Z and alpha buffers; 0x0062F170 -> 0x00498B70).
+    TacticalMap = new TacticalClass;
+    TempSurface = HiddenSurface;
+    Map.One_Time();
     if (!Init_Sound_Lists())
         return -1;
     // 0x00516964: Init_Bulk_Data's session one-time set-up (the maps).
@@ -1484,11 +1492,12 @@ int Select_Game(void)
                     Sidebar_Host_Test();
                     exit(0);
                 }
-                if (started)
-                    RA2Log("unported: the skirmish after the load (the houses, the objects, the game "
-                           "loop of Main_Game); back to the menu");
-                else
-                    RA2Log("Start_Scenario failed for %s", ScenarioFile);
+                if (started) {
+                    // Into Main_Game's game loop (Conquer.cpp).
+                    RA2Log("unported: the skirmish's houses and objects after the load");
+                    return 1;
+                }
+                RA2Log("Start_Scenario failed for %s", ScenarioFile);
                 Draw_Shell_Background(0, true);
             }
             SessionType = 0;

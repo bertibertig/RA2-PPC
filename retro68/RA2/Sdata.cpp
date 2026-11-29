@@ -5,6 +5,13 @@
 #include "Type.h"
 
 #include "Ccini.h"
+#include "Dsurface.h"
+#include "Externs.h"
+#include "LightConvert.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Shape.h"
+#include "Tactical.h"
 
 TypeList<SmudgeTypeClass *> SmudgeTypeClass::Array;  // 0x00A40BCC
 
@@ -56,4 +63,25 @@ void SmudgeTypeClass::Init(TheaterType theater)
         if (type->Theater)
             type->Image = Retrieve_Shape(type->ID, Theaters[theater].Suffix);
     }
+}
+
+// game.exe 0x006880D0
+void SmudgeTypeClass::Draw_It(Point2D const &point, Rect const &clip, int data, int height,
+                              CellStruct const &cell) const
+{
+    SHPStruct const *image = Get_Image();
+    if (image == 0)
+        return;
+    Point2D at = point;
+    if (data != 0) {
+        int column = data % Width;
+        int row = data / Width;
+        at.Y += (row + column) * -15;
+        at.X += (row - column) * 60 / 2;
+    }
+    CellClass *ptr = Map[cell];
+    int brightness = ptr->IntensityTerrain;
+    CC_Draw_Shape(TempSurface, ptr->LightConvert, image, 0, at, clip,
+                  SHAPE_CENTER | SHAPE_0x400 | SHAPE_ALPHA, 0,
+                  -1 - TacticalClass::Adjust_For_Z(height), 0, brightness);
 }

@@ -3,6 +3,7 @@
 // TabClass and TabDataClass of game.exe 1.006 (Tab.h), Tab.cpp.
 
 #include "Tab.h"
+#include "ra2_platform.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -371,4 +372,16 @@ void TabClass::Draw_It(bool complete)
         }
     }
     SidebarClass::Draw_It(complete);
+}
+
+// game.exe 0x006A0F30 (partial, see Tab.h)
+void TabClass::AI(unsigned &input, Point2D const &mouse)
+{
+    static bool logged = false;
+    if (!logged) {
+        RA2Log("unported: TabClass::AI's tab timer, mouse and sidebar keys (0x006A0F30)");
+        logged = true;
+    }
+    CreditDisplay.AI(false);
+    SidebarClass::AI(input, mouse);
 }

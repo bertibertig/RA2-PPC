@@ -1974,3 +1974,124 @@ verified on the host build against ra2ref (RA2_SIDEBAR_TEST).
 - Test (V): RA2_SIDEBAR_TEST host shot vs ra2ref skirmish start (Allied,
   tactical view and cursor masked): 800x600 99.98 %, 640x480 99.98 %
   (the remaining 0.02 % not analysed).
+## Tactical view and terrain (m4.2)
+
+Reconstructed from game.exe 1.006 (2026-11-29); port in RA2/Tactical.cpp,
+RA2/LightConvert.cpp, RA2/Scroll.cpp, WWLib/Zbuffer.cpp and the tile parts
+of RA2/Cell.cpp and RA2/IsometricTileType.cpp. (V) = verified against
+ra2ref or the x86 oracle.
+
+Coordinates (TacticalClass, map object 0x00A8B230's TacticalMap):
+- 256 leptons per cell, 104 per height level (0x00850C40, (V) oracle).
+- Coords_To_Screen 0x006A27A0: sx = (X·60/2 + (−Y·60)/2)/256,
+  sy = (X·30/2 + Y·30/2)/256 − Adjust_For_Z(Z); C division (toward zero).
+- Adjust_For_Z 0x006A2970: (int)(h·0.14350360082660085 + (h ≥ 728) + 0.5)
+  (x87; (V) oracle over 0..20 000).
+- Coords_To_Client 0x006A29D0 subtracts TacPos; a point counts as visible
+  within x ∈ [−360, W+360], y ∈ [−180, H+180].
+- The inverse (screen → leptons) is a float matrix built in the
+  constructor 0x006A24B0: rows {0x408888CE, 0x410888CE}, {0xC08888CE,
+  0x410888CE}, Z 1 (as float bits).
+- Center (+0xD64) is the screen point in the middle of the view, Target
+  (+0xD74) where it is going; TacPos = Center − (W/2, H/2) (0x006A9170).
+
+Clamp 0x006A8C80 (MapSize Map+0xE8 = 0x008325C8, LocalSize Map+0xF8 =
+0x008325D8; W, H of TacticalRect):
+minX = W/2 + (LocalX·2 − MapW)·30, maxX = LocalW·60 − W + minX,
+minY = (MapW + LocalY·2 − 5)·15 + H/2, maxY = (LocalH·60 + 0x10E)/2 − H
++ minY. SetTacticalPosition 0x006A66B0 and Set_View 0x006A65A0 take the
+clamped point unless 0x00A40D13 is set, which only 0x0058A9C0 does, so in
+the game the clamp always applies.
+
+TacticalRect 0x00839630 = (SidebarOnRight ? 0 : 168, 0, W − 168, H − 32);
+0x00A40B30 is Options.SidebarOnRight (always on in 1.006), so DoBlit and
+the mouse do not shift the composite (fixed in Gscreen.cpp/Wwmous.cpp).
+
+Render pipeline:
+- GScreenClass::Render 0x004E0B30: LogicPage = CompositeSurface; erase the
+  pointer (vf 0x40); complete = IsToRedraw (+0xC) != 0, then cleared;
+  Tactical Render mode 0, mode 1; Draw_It(IsToRedraw == 2); mode 2;
+  draw the pointer (vf 0x3C); Blit_Display 0x004E0C50 (DoBlit(false,
+  Composite, NULL)).
+- TacticalClass::Render 0x006A45A0: mode 0 copies the tile surface into
+  the composite shifted by the view's move, shifts the Z and alpha
+  buffers by the same amount (ZBuffer 0x00839C6C fill 0x8000 with
+  MaxValue −= dy; ABuffer 0x008315B4 fill 0x7F) and swaps the surfaces;
+  mode 1 draws the exposed strips (or the whole view) into the tile
+  surface (0x006A7BA0 tiles, 0x006A7350 overlays, 0x006A9E10 terrain
+  objects, 0x006A3EF0 shroud alpha, 0x006A4100 tile-layer buildings) and
+  copies it to the composite; mode 2 draws the object layers and shroud.
+- Tile pass 0x006A7BA0: p = (R.X + TacPos.X − TacRect.X, R.Y + TacPos.Y
+  − TacRect.Y) through the iso matrix; cell0 = (lx/256 − 2, ly/256);
+  rows = R.h/15 + 17, cols = R.w/60 + 4; row i starts at (cell0.X + i/2,
+  cell0.Y + (i+1)/2) and steps (+1, −1). Draw point = Coords_To_Client
+  of the cell corner, x − 30; the cell (0x00475680) draws at
+  y = TacRect.Y + pt.y − Level·15.
+
+TMP blit 0x0052C230 (IsometricTileTypeClass::Draw in the port): 29-row
+diamond, widths 4, 8 … 60 … 4; zbase = (u16)((short)(MaxValue + Bounds.Y)
+− y − BlockHeight) − BlockHeight·level/2; a pixel is drawn when
+(u16)(zdata + zbase) ≤ zbuf and writes its Z. The extra image draws at
+(ExtraX − X, ExtraY − Y), index 0 transparent. Pixel =
+FullColorData[remap[row·256 + abuf] | src], row = min(max(intensity, 0)
+·0x105 >> 11, 0xFE); remap = AlphaLightingRemap 0x0041E3E0:
+entry[i] = min((i & 255)·(i >> 8)·(N−1)/0x7E02, N−1) << 8.
+
+Lighting:
+- CellClass 0x00479440: normal = Ambient·10 + Level·cellLevel − Ground;
+  object = base + (level+4)·Level − Ground; 0x005383C0 scales the RGB
+  tint so the largest channel is 1000 (ties: red, then green, then blue),
+  mult = ftol(max·65536·0.001), the other channels c·65536/x (red from
+  the unrounded double, green/blue from the int mult), mult < 0x42 means
+  dim; terrain and object intensity = value·mult >> 16, capped at 2000.
+- Scenario_Lighting 0x005385A0 clamps to 0..1000 and masks by
+  DetailLevel (0: ~0x7F, 1: ~0x3F, 2: ~0x1F, 3: none).
+- Get_Light_Convert 0x00529590: shade count 27 if r+g+b < 2000, else 53;
+  entry 0 is the white (1000, 1000, 1000) convert that 0x00529720 makes
+  after the ISO palette is loaded (it also clears every cell's convert).
+- LightConvertClass::Update_Colors 0x00538AA0: R' = (int)(r·1000·0.065536);
+  shade s scales by (s·2·R')/(N−1) (accumulated), table-0 entries get a
+  flat ramp, channels > 254 become 255.
+- Result (V): the start terrain of MP02T2 at 640×480 matches ra2ref
+  pixel for pixel up to ±1 in the 5-bit channels (diff histogram of
+  matching pixels: 112 122 exact, 33 384 off by 1, 1 849 off by one
+  5-bit step), except the cells listed below.
+
+Tile variants: CellClass::Tile_Variant 0x004767A0 picks small tiles
+(< 5 variants) from the 4×4 table 0x007D2B90 and the rest from an 8×8
+pattern 0x00850AA8 that is made once per process (flag 0x00850C47) from
+Randomizer::Random(). In ra2ref the pattern therefore depends on the RNG
+state of the first game in that process; the port draws it from RA2Rand.
+These cells differ from ra2ref until the scenario RNG is ported (Phase 5).
+
+Start view: Start_Scenario's rest 0x0065CDD0 centres the view on
+Waypoints[Scen+0x20C] (Scen+0x632 + 4·i) with Z = GetCellFloorHeight
+0x0055A280. DisplayClass::Read_INI's SetTacticalPosition(ViewCell) runs
+before LocalSize is read and is clamped with the stale size (in the port
+it lands off the map). The player's start waypoint is chosen by the
+house set-up 0x0065FBB0 (unported, random start "???"); the port stands
+in with waypoint 0 (RA2_START_WP on the host). Measured against ra2ref
+the exe's view is not exactly on the waypoint: offsets (ref TacPos − port TacPos) (13, 88) px at
+waypoint 1 (with the floor Z) and (23, −10) px at waypoint 0 (measured
+with Z = 0); the cause is open.
+
+Scrolling:
+- Keyboard 0x005406E0: the arrow keys set/clear 0x00A6EBDC (0x100 left
+  dir 6, 0x1000 right 2, 0x01 up 0, 0x10 down 4); MainLoop scrolls 21 px
+  per frame (0x007DFB70) while set. (V) ra2ref: an xdotool tap scrolls
+  63 px (3 frames); the host script holds a key 150 ms (105 px).
+- Scroll 0x006A8B70 moves Target; the tactical AI 0x006A2DD0 clamps it
+  and moves Center there.
+- Edge scroll 0x00669EC0: distance table [448, 384, 320, 256, 192, 128,
+  64, 32, 16], index max(8 − counter, ScrollRate + 1), +1 with the right
+  button held, clamped 4..8, × Rules [AudioVisual] ScrollMultiplier; the
+  edge zones are 0.16 and 0.21 of the view. Port simplification: leaving
+  the edge stops at once and resets the counter; the scroll cursors are
+  not ported.
+
+Port-only: Escape ends the game and returns to the main menu (the exe
+opens the options menu 0x00623550, not ported yet).
+
+Performance (host build, -O0, 640×480): 580 frames, 309 ms in Render in
+total (0.53 ms per frame, mostly shift frames), slowest frame (a complete
+redraw of the view) 7 ms. G3 numbers follow with the PowerBook run.

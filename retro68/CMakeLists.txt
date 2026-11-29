@@ -79,12 +79,14 @@ set(RA2_GAME_SOURCES
     RA2/Preview.cpp
     RA2/ProgressScreen.cpp
     RA2/Scenario.cpp
+    RA2/Scroll.cpp
     RA2/Session.cpp
     RA2/Skirmish.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
     RA2/Theater.cpp
+    RA2/Tactical.cpp
     RA2/Theme.cpp
     RA2/Vocclass.cpp
     RA2/Matrix3d.cpp
@@ -107,6 +109,7 @@ set(RA2_GAME_SOURCES
     RA2/Odata.cpp
     RA2/Tdata.cpp
     RA2/Sdata.cpp
+    RA2/LightConvert.cpp
     RA2/Weapon.cpp
     RA2/Warhead.cpp
     RA2/Bbdata.cpp

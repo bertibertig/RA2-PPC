@@ -58,6 +58,11 @@ public:
     // game.exe 0x006A12D0: the credits tab, the command bar, then the
     // sidebar.
     virtual void Draw_It(bool complete);
+    // game.exe 0x006A0F30 (TabClass vfa, AI), partial: the credit
+    // count's AI, then SidebarClass's. The timed tab redraw, the mouse
+    // over the tab and the sidebar key commands (0x80D6..0x80F0) are not
+    // ported yet.
+    virtual void AI(unsigned &input, Point2D const &mouse);
     // game.exe 0x006A0B30
     virtual void Free_Side_Art(void);
     // game.exe 0x006A0B70: Button00..24.SHP and the bar's metrics.

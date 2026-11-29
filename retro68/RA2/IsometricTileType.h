@@ -18,6 +18,9 @@
 #include "Theater.h"
 
 class CCINIClass;
+class ConvertClass;
+class Surface;
+struct Rect;
 
 // One cell of a TMP block: the 52-byte header (re/formats/tmp.md), field by
 // field, and pointers into the file block.
@@ -84,6 +87,16 @@ public:
     // height grows by the extra image above the cell.
     bool Cell_Size(int subtile, int *width, int *height) const;
     TMPCell const *Get_Cell(int subtile) const;
+    // game.exe 0x0052C230 (inferred name Draw): cell `subtile` of variant
+    // `variant` (along NextTile) at x, y of `surface` (16 bits), clipped to
+    // `clip`, through `convert` (a LightConvertClass's shade tables) lit by
+    // `intensity` (0..2000) and the alpha buffer; with `zbuffer` the cell's
+    // Z data is tested against and written to the Z buffer, its base taken
+    // from y and `level`. Then the extra image (always drawn, Z tested when
+    // `zbuffer`). The exe's last four arguments (Z-only modes) are always 0
+    // for the tile layer and left out.
+    void Draw(ConvertClass *convert, int subtile, Surface *surface, int x, int y,
+              Rect const &clip, int level, int intensity, bool zbuffer, int variant);
 
     int ArrayIndex;              // +0x264
     char Name[0x31];             // +0x64 "%.28s %02d" (SetName, tile number)

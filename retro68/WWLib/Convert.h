@@ -71,7 +71,7 @@ public:
     int Get_Shade_Count(void) const { return ShadeCount; }
     void Set_Z_Remap(unsigned remap) { CurrentZRemap = remap; }
 
-private:
+protected:  // LightConvertClass (RA2/LightConvert.h) fills the tables itself
     void Create_Blitters(void);  // 0x00483B00 (name inferred)
     void Delete_Blitters(void);  // 0x004853A0 (name inferred)
 

@@ -17,7 +17,6 @@
 #include <stdio.h>
 
 // The screen globals of the sidebar (Radar.h).
-Rect TacticalRect = {0, 0, 0, 0};     // 0x00839630
 Rect SidebarRect = {0, 0, 0, 0};      // 0x00839620
 ConvertClass *SidebarDrawer = 0;      // 0x008323CC
 bool SidebarNeedsBlit = false;        // 0x00ABCD84

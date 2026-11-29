@@ -32,6 +32,8 @@
 #include <windows.h>
 
 #include "Abstract.h"
+#include "Cell.h"
+#include "Surface.h"
 #include "Typelist.h"
 #include "Theater.h"
 #include "Voxel.h"
@@ -774,6 +776,13 @@ public:
     virtual bool Read_INI(CCINIClass &ini);
     // game.exe 0x00687FB0 (inferred name Init)
     static void Init(TheaterType theater);
+    // game.exe 0x006880D0 (vtable +0xA0, inferred name Draw_It): the
+    // smudge's piece `data` (index in Width x Height cells) of the cell at
+    // `point` (relative to `clip`, the cell's top centre) on the logic page
+    // through the cell's light convert; `height` in leptons for the Z
+    // adjust.
+    void Draw_It(Point2D const &point, Rect const &clip, int data, int height,
+                 CellStruct const &cell) const;
 
     int ArrayIndex;           // +0x264
     int Width;                // +0x268

@@ -50,6 +50,7 @@ extern HWND MainWindow;                 // 0x00B263D8
 extern bool GameInFocus;                // 0x00A40D28
 extern bool Windowed;                   // 0x00851CB0
 extern Rect ScreenRect;                 // 0x00839640 {0, 0, width, height}
+extern Rect TacticalRect;               // 0x00839630 the tactical view
 extern int SidebarWidth;                // 0x007ADD80 (168)
 extern DSurface *PrimarySurface;        // 0x00839950
 extern DSurface *HiddenSurface;         // 0x00839954

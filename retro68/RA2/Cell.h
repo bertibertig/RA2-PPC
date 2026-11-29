@@ -9,12 +9,24 @@
 #ifndef RA2_CELL_H
 #define RA2_CELL_H
 
+struct Rect;
+struct Point2D;
+class LightConvertClass;
+
 // The cell coordinate of the exe (two shorts; packed into one dword as
 // x | y << 16 where the exe compares them).
 struct CellStruct
 {
     short X;
     short Y;
+};
+
+// A world coordinate in leptons (256 per cell; heights 104 per level).
+struct CoordStruct
+{
+    int X;
+    int Y;
+    int Z;
 };
 
 inline bool operator==(CellStruct const &a, CellStruct const &b) { return a.X == b.X && a.Y == b.Y; }
@@ -50,12 +62,46 @@ public:
     // ported yet (logged once).
     void Recalc_Attributes(int level);
 
+    // game.exe 0x004790F0 (YRpp InitLightConvert): the cell's light and
+    // its light convert; with `convert` that one is taken over (its
+    // colour), else the scenario's [Lighting] at the cell's level
+    // (Process_Colour_Components) picks or makes one. Cells (0,0) and
+    // (-1,-1) get the default light.
+    void Init_Light_Convert(LightConvertClass *convert, int intensity, int ambient, int red,
+                            int green, int blue);
+    // game.exe 0x00479440 (YRpp ProcessColourComponents): the light of
+    // the cell from [Lighting] (Ambient, Level, Ground, Red/Green/Blue)
+    // and the light sources (none yet). Outputs: the 16.16 multiplier, the
+    // light sources' sum, the normal, terrain and object intensities (0..2000)
+    // and the colour (0..2000 each, the strongest channel scaled to 1000).
+    void Process_Colour_Components(int *mult, int *lightsum, int *normal, int *terrain,
+                                   int *object, int *red, int *green, int *blue) const;
+    // game.exe 0x004752B0 (inferred name Shape_Rect): the cell's screen
+    // rectangle in the tactical view (its tile cell with the extra image
+    // above it; 60 x 30 without a tile).
+    Rect Shape_Rect(void) const;
+    // game.exe 0x00475680 (inferred name Draw_Tile): the tile cell at
+    // `point` (the cell's left corner, tactical client coordinates) clipped
+    // to `clip` onto the logic page, then the smudge. `dirty` (the exe's
+    // third argument) draws nothing.
+    void Draw_Tile(Point2D const &point, Rect const &clip, bool dirty);
+
     CellStruct MapCoords;           // +0x24
+    LightConvertClass *LightConvert;  // +0x34 (0 until the cell is first drawn)
     int IsoTileTypeIndex;           // +0x38 (ISOTILE_NONE)
     int OverlayTypeIndex;           // +0x44 (-1) the raw OverlayPack value
     int SmudgeTypeIndex;            // +0x48 (-1)
     int Passability;                // +0x4C
     int LandType;                   // +0xEC
+    // The light (names after YRpp; 1000 = normal).
+    int Intensity;                  // +0x104 the 16.16 colour multiplier
+    short Ambient;                  // +0x108 the light sources' sum
+    short IntensityNormal;          // +0x10A (tiberium)
+    short IntensityTerrain;         // +0x10C (tiles, overlays, smudges)
+    short IntensityObject;          // +0x10E (level + 4; inferred name)
+    short TintRed;                  // +0x110
+    short TintGreen;                // +0x112
+    short TintBlue;                 // +0x114
     short TubeIndex;                // +0x116 (-1)
     unsigned char Unknown118;       // +0x118 (0xFF)
     unsigned char IsIceGrowthAllowed;  // +0x119 the 11th byte of an IsoMapPack5 record
@@ -64,6 +110,7 @@ public:
     unsigned char SlopeIndex;       // +0x11C ramp type of the TMP cell
     signed char Height;             // +0x11D (block height - 30) / 15 of the TMP cell
     unsigned char OverlayData;      // +0x11E
+    unsigned char SmudgeData;       // +0x11F the smudge's frame
     unsigned Flags;                 // +0x140 (bit 2 waypoint, bit 13 damaged tile, bit 16 shadow, bit 17 tile animation)
 };
 
