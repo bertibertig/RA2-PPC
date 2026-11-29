@@ -368,6 +368,20 @@ Gate: continue Variante D (docs/plan.md "Phase 3 gate").
 
 ## Phase 4
 
+PowerBook G3 (2026-11-29, main 7632fc3, 640x480): phase4-terrain passes;
+the start screen (terrain + sidebar) is 99.97 % equal to the host's shot.
+The first run "froze" for macdbg: Retro68's malloc is a NewPtr per block
+and Set_Map_Dimensions' 20,000 cells took ~580 s; Platform/mac_alloc.cpp
+(pooled operator new) fixed it. Still open for Phase 8 (not blocking):
+- [ ] Init_Rules takes ~25 s on the G3 (48 ms on the host: far beyond the
+      CPU ratio; profile), the map load ~67 s (IsoMapPack5 ~24 s, the used
+      tiles ~42 s), Render ~51-79 ms per frame (terrain + sidebar).
+- [ ] The start-up and the load never yield, so macdbg's agent reports a
+      freeze after 110 s although the test passes; yield (WaitNextEvent)
+      in long stretches.
+- [ ] Keyboard scroll steps per key hold depend on the frame rate (G3 vs.
+      host shots differ after a scroll).
+
 - [x] Voxel library (m4.5 groundwork; worktree branch, not merged yet):
       VXL/HVA/voxels.vpl loaders, Matrix3D and the fast sin/sqrt
       tables, lighting, section/shadow records, sort, rasterizers
