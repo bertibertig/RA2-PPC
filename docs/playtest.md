@@ -128,7 +128,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       das Spiel. Optionen → „Netzwerk“ → ungültigen Socket eintippen:
       die Warnung erscheint im selben Bild, der Netzwerk-Dialog bleibt
       dahinter sichtbar.
-- [ ] Videos & Team m3.6 (noch nicht committet): Hauptmenü → „Videos &
+- [ ] Videos & Team m3.6 (4fd3059): Hauptmenü → „Videos &
       Team“ zeigt Kurzvorschau, Videos abspielen, Team ansehen,
       Hauptmenü. „Kurzvorschau“ spielt den Vorschau-Film bildschirmfüllend,
       Escape bricht ihn ab und es geht zurück in das Menü.
@@ -136,15 +136,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       und die Einsatz-Filme der schon gespielten Einsätze); „Video
       abspielen“ spielt den markierten Film, danach kommt die Liste
       wieder; „Zurück“ führt ins Menü.
-- [ ] Team ansehen m3.6 (noch nicht committet): Videos & Team → „Team
+- [ ] Team ansehen m3.6 (4fd3059): Videos & Team → „Team
       ansehen“: schwarzer Bildschirm, die Namen laufen gelb von unten
       nach oben (oben und unten weich ausgeblendet), die Credits-Musik
       läuft; Escape bricht ab, danach wieder das Menü mit der
       Menümusik. Ohne Escape läuft der Abspann bis zum Ende durch.
-- [ ] Escape bei Filmen m3.6 (noch nicht committet): beim Start
+- [ ] Escape bei Filmen m3.6 (4fd3059): beim Start
       überspringt Escape den Westwood-Film und das Intro; auch die Filme
       aus „Videos & Team“ lassen sich mit Escape abbrechen.
-- [ ] Ausgegraute Knöpfe m3.6 (noch nicht committet): ohne Spielstand
+- [ ] Ausgegraute Knöpfe m3.6 (4fd3059): ohne Spielstand
       steht im Einzelspieler-Menü „Einsatz laden“ in dunklem Rot und
       reagiert nicht; „Netzwerk“ im Hauptmenü bleibt ohne Netzwerk wie
       unter Windows im Hauptmenü.
