@@ -22,6 +22,7 @@
 
 #include "Ccfile.h"
 #include "Ccini.h"
+#include "ColorScheme.h"
 #include "Audio.h"
 #include "Bitfont.h"
 #include "Campaign.h"
@@ -1641,7 +1642,8 @@ void Init_Theater(TheaterType theater)
         memcpy(UnitPalette, pal, sizeof(UnitPalette));
     for (int i = 0; i < 768; i++)
         UnitPalette[i] = (unsigned char)(UnitPalette[i] << 2);
-    RA2Log("unported: the colour schemes' theater remaps (0x00663B40), 0x00603750, 0x006DF640");
+    Color_Schemes_Init_Theater();  // 0x00663B40 per scheme
+    RA2Log("unported: Init_Theater 0x00603750, 0x006DF640");
     Session_Loading_Progress(0x19);
     if (pal == 0)
         RA2Log("Init_Theater: %s missing", root);

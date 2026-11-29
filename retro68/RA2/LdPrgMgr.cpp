@@ -65,8 +65,10 @@ CountryText const Countries[9] = {
     {"ls%srussia.shp", "Name:Russians", 0xB7, "Name:TTNK", 0xF5, "LoadBrief:Russia", 0x126},
 };
 
+}  // namespace
+
 // game.exe 0x004FF050 (inferred name): a colour scheme's HSV (0..255
-// each) as R | G << 8 | B << 16.
+// each) as R | G << 8 | B << 16. Also used by ColorScheme.cpp.
 unsigned HSV_To_RGB(int h, int s, int v)
 {
     unsigned values[7];
@@ -84,6 +86,8 @@ unsigned HSV_To_RGB(int h, int s, int v)
     unsigned g = b > 4 ? b - 4 : b + 2;
     return values[r] | values[g] << 8 | values[b] << 16;
 }
+
+namespace {
 
 // A colour scheme of rules [Colors] "h,s,v" (ColorScheme::Find 0x00663D30
 // over the schemes RulesClass::Read_Colors 0x00647E60 made; the rules
