@@ -2328,9 +2328,9 @@ game.exe,0x0046c460,,Techno.CPP,unknown,near
 game.exe,0x0046c490,,Techno.CPP,unknown,near
 game.exe,0x0046c4f0,,Techno.CPP,unknown,near
 game.exe,0x0046c520,,Techno.CPP,unknown,near
-game.exe,0x0046c880,,Techno.CPP,unknown,near
+game.exe,0x0046c880,Read_Three_Ints,Session.cpp,reconstructed,"inferred name; ""a,b,c"" into three ints, each kept when missing; port RA2/Session.cpp (static)"
 game.exe,0x0046c94c,,Techno.CPP,unknown,near
-game.exe,0x0046c950,,Techno.CPP,unknown,near
+game.exe,0x0046c950,Write_Three_Ints,Skirmish.cpp,reconstructed,"inferred name; ""%d,%d,%d""; inlined into Write_Game_Prefs in RA2/Skirmish.cpp"
 game.exe,0x0046c9d0,,Techno.CPP,unknown,calls
 game.exe,0x0046ca80,INISection::ReadAbilities,Techno.CPP,named,calls
 game.exe,0x0046cb80,Pipe::vf2,Techno.CPP,named,near
@@ -4489,7 +4489,7 @@ game.exe,0x004d0ee0,,Gauge.cpp,unknown,near
 game.exe,0x004d1060,,Gauge.cpp,unknown,near
 game.exe,0x004d1120,,GDlgSupp.cpp,unknown,near
 game.exe,0x004d1230,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d1350,,GDlgSupp.cpp,unknown,near
+game.exe,0x004d1350,Country_Combo,Skirmish.cpp,reconstructed,inferred name; __fastcall player 0..7 -> country combo id; port RA2/Skirmish.cpp (GDlgSupp.cpp not yet a file)
 game.exe,0x004d13b0,,GDlgSupp.cpp,unknown,near
 game.exe,0x004d1420,,GDlgSupp.cpp,unknown,path
 game.exe,0x004d1560,,GDlgSupp.cpp,unknown,path
@@ -4498,7 +4498,7 @@ game.exe,0x004d16d0,,GDlgSupp.cpp,unknown,path
 game.exe,0x004d1820,,GDlgSupp.cpp,unknown,order
 game.exe,0x004d1a90,,GDlgSupp.cpp,unknown,order
 game.exe,0x004d1c70,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d1cb0,,GDlgSupp.cpp,unknown,order
+game.exe,0x004d1cb0,Color_Combo,Skirmish.cpp,reconstructed,inferred name; __fastcall player 0..7 -> colour combo id; port RA2/Skirmish.cpp (GDlgSupp.cpp not yet a file)
 game.exe,0x004d1d10,,GDlgSupp.cpp,unknown,order
 game.exe,0x004d1d80,,GDlgSupp.cpp,unknown,path
 game.exe,0x004d1ea0,,GDlgSupp.cpp,unknown,path
@@ -11294,7 +11294,7 @@ game.exe,0x00647d40,,RocketLocomotion.cpp,unknown,near
 game.exe,0x00647de0,,RocketLocomotion.cpp,unknown,near
 game.exe,0x00647e60,RulesClass::Read_Colors,RocketLocomotion.cpp,named,near
 game.exe,0x00647f40,,RocketLocomotion.cpp,unknown,near
-game.exe,0x0064b690,,RocketLocomotion.cpp,unknown,near
+game.exe,0x0064b690,Rules_Read_Multiplayer_Dialog_Settings,Session.cpp,partial,"inferred name (RulesClass, [MultiplayerDialogSettings]); money, unit count, speed and the five skirmish flags; port RA2/Session.cpp"
 game.exe,0x0064ba16,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0064ba50,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0064bac0,,RocketLocomotion.cpp,unknown,near
@@ -11801,11 +11801,11 @@ game.exe,0x0066eb20,,Session.CPP,unknown,order
 game.exe,0x0066edb0,,Session.CPP,unknown,order
 game.exe,0x0066ee50,,Session.CPP,unknown,order
 game.exe,0x0066f150,SessionClass::Am_I_Master,Session.CPP,named,order
-game.exe,0x0066f1f0,,Session.CPP,unknown,calls
-game.exe,0x0066f3a0,Session_Read_MultiPlayer_Settings,Session.cpp,partial,inferred name; port RA2/Session.cpp; SendDelay and PortNumberOverride only
+game.exe,0x0066f1f0,Read_Game_Prefs,Session.cpp,reconstructed,"inferred name; __thiscall prefs (section, other, first); GameMode default 1 stands in for MPGameModeClass 0x005B6EC0; port RA2/Session.cpp"
+game.exe,0x0066f3a0,Session_Read_MultiPlayer_Settings,Session.cpp,partial,"inferred name; port RA2/Session.cpp; SendDelay, PortNumberOverride, Handle and [Skirmish] only"
 game.exe,0x00670061,,Session.CPP,unknown,order
-game.exe,0x00670270,,Session.CPP,unknown,order
-game.exe,0x00670380,,Session.CPP,unknown,order
+game.exe,0x00670270,Write_Game_Prefs,Skirmish.cpp,reconstructed,inferred name; __thiscall prefs; port RA2/Skirmish.cpp
+game.exe,0x00670380,Session_Write_MultiPlayer_Settings,Skirmish.cpp,partial,inferred name; Handle and [Skirmish] only; port RA2/Skirmish.cpp
 game.exe,0x00670730,,Session.CPP,unknown,order
 game.exe,0x006707d0,,Session.CPP,unknown,calls
 game.exe,0x00670c50,,Session.CPP,unknown,path
@@ -12127,13 +12127,13 @@ game.exe,0x00682790,,Skirmish.cpp,unknown,near
 game.exe,0x006827c0,,Skirmish.cpp,unknown,near
 game.exe,0x006827d0,,Skirmish.cpp,unknown,near
 game.exe,0x00682930,,Skirmish.cpp,unknown,near
-game.exe,0x006829f0,,Skirmish.cpp,unknown,path
-game.exe,0x006836b0,,Skirmish.cpp,unknown,calls
+game.exe,0x006829f0,Skirmish_Command,Skirmish.cpp,partial,"inferred name; AI combos, start/back with the two-players check; map choice, countries, colours, mode check, session players not ported; port RA2/Skirmish.cpp"
+game.exe,0x006836b0,Is_AI_Player,Skirmish.cpp,reconstructed,inferred name; port RA2/Skirmish.cpp
 game.exe,0x006836f0,,Skirmish.cpp,unknown,calls
 game.exe,0x00683920,,Skirmish.cpp,unknown,calls
-game.exe,0x00683bf0,,Skirmish.cpp,unknown,order
-game.exe,0x00683d10,,Skirmish.cpp,unknown,path
-game.exe,0x00683fc0,,Skirmish.cpp,unknown,path
+game.exe,0x00683bf0,Skirmish_Dialog,Skirmish.cpp,partial,inferred name; dialog 0x102 loop; rules type lists/sides and the preview not ported; port RA2/Skirmish.cpp
+game.exe,0x00683d10,Skirmish_Procedure,Skirmish.cpp,partial,inferred name; 0x4E9 for the AI combos; country/colour texts and preview paint not ported; port RA2/Skirmish.cpp
+game.exe,0x00683fc0,Skirmish_Init,Skirmish.cpp,partial,"inferred name; handle edit, AI combos, sliders, check boxes; countries, colours, mode, map, rows, preview not ported; port RA2/Skirmish.cpp"
 game.exe,0x006846c0,,Slider.cpp,unknown,near
 game.exe,0x006846e0,,Slider.cpp,unknown,near
 game.exe,0x006848c0,,Slider.cpp,unknown,near

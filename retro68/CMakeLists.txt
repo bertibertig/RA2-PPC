@@ -65,6 +65,7 @@ set(RA2_GAME_SOURCES
     RA2/Pcx.cpp
     RA2/Scenario.cpp
     RA2/Session.cpp
+    RA2/Skirmish.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp

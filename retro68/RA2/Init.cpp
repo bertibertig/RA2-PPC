@@ -36,7 +36,9 @@
 #include "Pk.h"
 #include "Rawfile.h"
 #include "Shape.h"
+#include "Session.h"
 #include "Shell.h"
+#include "Skirmish.h"
 #include "Stringtable.h"
 #include "Theme.h"
 #include "Vocclass.h"
@@ -263,6 +265,7 @@ bool Init_Rules(void)
     }
     RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds)");
     Rules_Read_Audio_Visual(*RuleINI);
+    Rules_Read_Multiplayer_Dialog_Settings(*RuleINI);
 
     CCFileClass langrule("LANGRULE.INI");
     if (langrule.Is_Available()) {
@@ -1306,7 +1309,16 @@ int Select_Game(void)
             choice = 1;
             break;
         case 0xB:
-            RA2Log("unported: skirmish (Select_Game case 0xB, 0x00683BF0)");
+            // 0x00513F7A..: Session.Type 5, the session's settings, the
+            // houses' vtable +0x64 on the rules (not ported), then the
+            // setup; "Zurück" goes back to the single-player menu.
+            SessionType = 5;
+            Session_Read_MultiPlayer_Settings();
+            if (Skirmish_Dialog()) {
+                RA2Log("unported: start the skirmish (Select_Game, Session.Type 5)");
+                Draw_Shell_Background(0, true);
+            }
+            SessionType = 0;
             choice = 1;
             break;
         default:

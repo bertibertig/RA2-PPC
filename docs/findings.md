@@ -1384,3 +1384,49 @@ V = verified (disassembly, data, host dump), I = inferred.
   masks: faction choice 100.00 %, "Schwer" 100.00 %, load dialog
   99.96 % (only the date/time cell: the deploy gives the file a new
   write time). (V)
+- Skirmish setup 0x102 (Skirmish.cpp): Select_Game case 0xB sets
+  Session.Type 5, reads the session settings 0x0066F3A0, then
+  Skirmish_Dialog 0x00683BF0 (BeginDialog 0x102 with 0x00683D10, the
+  result word at DWL_USER, loop until 0x617 "Spiel starten" or 0x5C0
+  "Zurück"); afterwards 0x00670380 writes the session to RA2.INI and
+  "Zurück" redraws the shell background. (V)
+- Rows: player 0 is the human (name edit 0x6A0, EM_LIMITTEXT 0x13,
+  0x4D1 ANSI only), players 1..7 the computer slots; AI combos 0x50B,
+  0x50E, 0x516, 0x51A, 0x51B, 0x51C, 0x51D; country combos (0x004D1350)
+  0x6A1, 0x510, 0x513, 0x51E, 0x514, 0x51F, 0x520, 0x521; colour combos
+  (0x004D1CB0) 0x6A2, 0x522..0x528; flags (0x004D0EE0) 0x6DA..0x6E1. The
+  AI combo items: GUI:None -1, GUI:AIEasy 2, GUI:AINormal 1, GUI:AIHard 0
+  (Skirmish.cpp lines 0x9C..0xA5); RA2.INI slot types 1 none, 4 hard,
+  5 normal, 6 easy. A slot without AI gets random country/colour (-2)
+  and both combos disabled. 0x4E9 names the AI choice: STT:PlayerNone,
+  PlayerDumbAI, PlayerSmartAI, PlayerGeniusAI (lines 0x85..0x8B). (V)
+- Sliders: speed 0x529 range 0..6, position 6 - GameSpeed; credits
+  0x511 Rules MinMoney..MaxMoney (+0x10E8/+0x10F0), step 0x4AB
+  MoneyIncrement (+0x10F4); units 0x50C MinUnitCount..MaxUnitCount
+  (+0x10F8/+0x1100). Check boxes 0x54E ShortGame, 0x69A SuperWeapons,
+  0x69D BuildOffAlly, 0x693 MCVRepacks, 0x696 Crates. "Spiel starten"
+  with fewer than two players: TXT_NEED_AT_LEAST_TWO_PLAYERS (line
+  0x33C); more players than the map has: TXT_SCENARIO_TOO_SMALL (0x334).
+  Both buttons take the settings into the session and [Skirmish]. (V)
+- RA2.INI [Skirmish] (Read_Game_Prefs 0x0066F1F0, Write_Game_Prefs
+  0x00670270; 0x00A3D3D4 = Session +0x13C): GameMode, ScenIndex,
+  GameSpeed, Credits, UnitCount, ShortGame, SuperWeaponsAllowed,
+  BuildOffAlly, MCVRepacks, CratesAppear, Slot01..07 "type,country,colour"
+  (0x0046C880/0x0046C950); defaults from Rules [MultiplayerDialogSettings]
+  (0x0064B690: GameSpeed +0x1108, Money +0x10EC, UnitCount +0x10FC,
+  ShortGame +0x111E, SuperWeaponsAllowed +0x1121, BuildOffAlly +0x1122,
+  MCVRedeploys +0x1120, Crates +0x1119), slot 1 type 6, the others 1
+  ([LAN] and [WonlinePref] 2/2). [MultiPlayer] Handle is a unicode INI
+  value, default TXT_NONAME (Session.CPP 0x4B2), kept as ANSI at
+  0x00A3D3A0. (V)
+- Port result (host and QEMU 9.2.2 identical; phase3-skirmish passes):
+  96.64 % against ra2ref 640x480 with the unported parts masked (warning
+  box 496,36,616,106; countries/colours/flags 210,14,452,70; rows 2..7,
+  which the reference hides for its 2-player map, 40,70,452,226;
+  preview and mode/map labels 480,36,632,215; status line
+  0,452,470,480). The rest: the edit and combo backgrounds are 1-2
+  colour steps darker in the reference (the open 0xD7 dimming above),
+  the combo fields are 1 px taller in the port (Platform
+  RA2_COMBO_BORDER 6: 26 px against the reference's 25), and the
+  check box art and slider grips sit 1 px further right than in the
+  reference while their texts and frames match (cause open). (V)

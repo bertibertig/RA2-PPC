@@ -139,3 +139,16 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       load the saved game ALL01T.sav“ ins Log und der Dialog bleibt
       offen; „Zurück“ führt ins Einzelspieler-Menü. Ohne .sav-Datei ist
       der Knopf grau.
+- [ ] Gefecht m3.5 (noch nicht committet, teilweise): Einzelspieler,
+      „Gefecht“ zeigt den Gefechtsbildschirm mit dem Spielernamen
+      („[Neuer Spieler]“ oder dem Namen aus RA2.INI), sieben Zeilen für
+      Computergegner (Zeile 1 „Leichter Gegner“, die anderen „Leer“),
+      den Reglern Spielgeschw./Startkapital/Anzahl Einheiten und den
+      Kästchen Kurzes Spiel, MBF erneut bereit, Kisten, Superwaffen. Die
+      Liste eines Gegners öffnet sich (Leer, Leichter, Mittlerer,
+      Schwerer Gegner); die Statuszeile nennt die Wahl. „Zurück“ führt
+      ins Einzelspieler-Menü und die Wahl bleibt beim nächsten Öffnen
+      erhalten. „Spiel starten“ ohne Gegner meldet „mindestens zwei
+      Spieler“; mit Gegner steht im Log „unported: start the skirmish“.
+      Noch nicht da: Länder, Farben, Flaggen, Karte, Vorschau, „Karte
+      wählen“.
