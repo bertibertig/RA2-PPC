@@ -1,0 +1,51 @@
+# m3.4: the owner-drawn controls in the options dialog 0xD5 (640x480):
+# check boxes, trackbars (click and drag), the resolution combo box
+# (open, hover, choose, close by a click outside), back to the main
+# menu, quit. The procedure is still the port's stand-in (Init.cpp).
+timeout 150
+wait 18000
+shot m34-00-main.bmp
+click 555 388
+wait 4000
+shot m34-01-options.bmp
+# check box "Verborgene Objekte" on, "Tooltipps" off
+click 45 318
+wait 300
+click 45 268
+wait 300
+# difficulty: jump to the right end; scroll rate: drag the thumb left
+click 210 189
+wait 300
+down 345 294
+wait 100
+move 300 294
+wait 100
+move 270 294
+wait 100
+up 270 294
+wait 300
+# volume (music): jump left
+click 45 416
+wait 500
+shot m34-02-changed.bmp
+# resolution combo: open, hover, shot, choose the second item
+click 345 85
+wait 500
+move 330 128
+wait 300
+shot m34-03-dropped.bmp
+click 330 128
+wait 500
+shot m34-04-selected.bmp
+# open and close by clicking outside
+click 345 85
+wait 400
+click 100 450
+wait 400
+shot m34-05-closed.bmp
+# back to the main menu
+click 555 432
+wait 3000
+shot m34-06-back.bmp
+click 560 430
+expect_exit
