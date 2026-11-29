@@ -221,3 +221,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       TEMPERATE, 19900 Zellen, 407 Overlays, 2 Startpunkte). Ladezeit
       auf dem PowerBook messen; anderes Land (z. B. Russland) zeigt den
       sowjetischen Bildschirm.
+- [ ] Zweimal hintereinander laden m4.1 (dd9692d): nach dem ersten
+      Laden erneut Gefecht, eine kleinere Karte wählen (z. B. „Sturm in
+      der Vorstadt“), „Spiel starten“: lädt ohne Absturz, „Map
+      summary:“ nennt die Zellen der neuen Karte ((2·Breite−1)·Höhe).
