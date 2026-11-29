@@ -139,7 +139,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       load the saved game ALL01T.sav“ ins Log und der Dialog bleibt
       offen; „Zurück“ führt ins Einzelspieler-Menü. Ohne .sav-Datei ist
       der Knopf grau.
-- [ ] Gefecht m3.5 (noch nicht committet, teilweise): Einzelspieler,
+- [ ] Gefecht m3.5 (9f00d61, teilweise): Einzelspieler,
       „Gefecht“ zeigt den Gefechtsbildschirm mit dem Spielernamen
       („[Neuer Spieler]“ oder dem Namen aus RA2.INI), sieben Zeilen für
       Computergegner (Zeile 1 „Leichter Gegner“, die anderen „Leer“),
