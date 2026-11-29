@@ -48,6 +48,8 @@
 #include "Stringtable.h"
 #include "Theme.h"
 #include "Theater.h"
+#include "Mouse.h"
+#include "UICmnds.h"
 #include "Vocclass.h"
 #include "Voxel.h"
 #include "Wwmous.h"
@@ -1476,7 +1478,13 @@ int Select_Game(void)
                 // returns into Main_Game).
                 strncpy(Scen.FileName, ScenarioFile, sizeof(Scen.FileName) - 1);
                 Scen.FileName[sizeof(Scen.FileName) - 1] = 0;
-                if (Start_Scenario(Scen.FileName, -1))
+                bool started = Start_Scenario(Scen.FileName, -1);
+                // Port only: the sidebar's host test (Sidetest.cpp).
+                if (started && getenv("RA2_SIDEBAR_TEST") != NULL) {
+                    Sidebar_Host_Test();
+                    exit(0);
+                }
+                if (started)
                     RA2Log("unported: the skirmish after the load (the houses, the objects, the game "
                            "loop of Main_Game); back to the menu");
                 else
@@ -1495,6 +1503,69 @@ int Select_Game(void)
         if (MainWindow == NULL)
             return 0;
     }
+}
+
+// The side's archives (0x0051A330). 0x008374F8 is released there too but
+// set nowhere the port reaches (inferred: an older side archive).
+MixFileClass *SideMix = 0;      // 0x00837500 SIDEC%02d.MIX (inferred name)
+MixFileClass *SideNCMix = 0;    // 0x00837504 SIDENC%02d.MIX (inferred name)
+int SideArtSide = 0;            // 0x00AD0958 (inferred name; 0x007168C0 stores it)
+
+// game.exe 0x0051A330 (__fastcall side; inferred name Init_Side_Art):
+// the player's side's archives SIDEC%02d.MIX (cached) and SIDENC%02d.MIX
+// (side + 1: 01 Allied, 02 Soviet), the interface art from them, the
+// text colour, UI.INI's command bar and the sidebar's shapes (TabClass
+// vtable +0xD4, Init_For_House). Side -1 asks the CD for its number
+// (not ported: the port's data has no CDs).
+bool Init_Side_Art(int side)
+{
+    if (side == -1) {
+        RA2Log("unported: Init_Side_Art(-1), the side from the CD number");
+        side = 0;
+    }
+    RA2Log("Preparing Mixfiles for Side %02d", side);
+    if (SideMix != 0) {
+        RA2Log("Releasing %s", SideMix->Filename);
+        delete SideMix;
+        SideMix = 0;
+    }
+    if (SideNCMix != 0) {
+        RA2Log("Releasing %s", SideNCMix->Filename);
+        delete SideNCMix;
+        SideNCMix = 0;
+    }
+    SideArtSide = side;
+    char name[0x20];
+    wsprintfA(name, "SIDEC%02d.MIX", side + 1);
+    RA2Log("Initilizing %s", name);
+    {
+        CCFileClass file(name);
+        if (file.Is_Available())
+            SideMix = new MixFileClass(name, &FastKey);
+    }
+    if (SideMix == 0) {
+        RA2Log("FAILED!");
+        return false;
+    }
+    SideMix->Cache();
+    wsprintfA(name, "SIDENC%02d.MIX", side + 1);
+    RA2Log("Initilizing %s", name);
+    {
+        CCFileClass file(name);
+        if (file.Is_Available())
+            SideNCMix = new MixFileClass(name, &FastKey);
+    }
+    Init_UI_Art();
+    Set_UI_Text_Color(side);
+    CCFileClass uifile("UI.INI");
+    CCINIClass ui;
+    if (ui.Load(uifile, false) == 0) {
+        RA2Log("Failed to load UI.INI!");
+        return false;
+    }
+    Rule.Read_AdvancedCommandBar(ui, SessionType != 0 && SessionType != 5);
+    Map.Init_For_House();
+    return true;
 }
 
 // game.exe 0x00519E70 (__fastcall theater): the theater's archives and

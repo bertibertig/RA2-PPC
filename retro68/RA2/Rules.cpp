@@ -7,6 +7,8 @@
 // at the exe's place.
 
 #include "Rules.h"
+
+#include "Mouse.h"
 #include "Scenario.h"
 
 #include <string.h>
@@ -237,8 +239,33 @@ void RulesClass::Process(CCINIClass &ini)
     Audio_Visual(ini);
     Rules_Read_Audio_Visual(ini);
     Special_Weapons(ini);
-    // 0x006E8FF0 [Tiberiums] (TiberiumClass), 0x0064DD90 the
-    // AdvancedCommandBar: not ported.
+    // 0x006E8FF0 [Tiberiums] (TiberiumClass): not ported. 0x0064DD90:
+    // RULES.INI has no command bar section (UI.INI has, Init_Side_Art).
+    Read_AdvancedCommandBar(ini, false);
+}
+
+// game.exe 0x0064DD90: every type's slot cleared, then the listed names'
+// types get the slots in list order (an unknown name, "x", keeps its slot
+// empty); the count places the slots.
+bool RulesClass::Read_AdvancedCommandBar(CCINIClass &ini, bool multiplayer)
+{
+    char const *section = multiplayer ? "MultiplayerAdvancedCommandBar" : "AdvancedCommandBar";
+    if (ini.Find_Section(section) == 0)
+        return false;
+    for (int i = 0; i < TabClass::COMMAND_BUTTON_COUNT; i++)
+        TabClass::Set_Button_Slot(i, -1);
+    char buffer[0x200];
+    if (ini.Get_String(section, "ButtonList", "", buffer, sizeof(buffer)) != 0) {
+        int slot = 0;
+        for (char *token = strtok(buffer, ","); token != 0; token = strtok(0, ",")) {
+            int type = TabClass::Find_Button_Type(token);
+            if (type != -1)
+                TabClass::Set_Button_Slot(type, slot);
+            slot++;
+        }
+        TabClass::Set_Button_Count(slot);
+    }
+    return true;
 }
 
 // game.exe 0x00647E60

@@ -2766,12 +2766,12 @@ game.exe,0x00483360,,Control.cpp,unknown,near
 game.exe,0x00483370,,Control.cpp,unknown,near
 game.exe,0x00483390,,Control.cpp,unknown,near
 game.exe,0x00483410,,Control.cpp,unknown,near
-game.exe,0x00483430,ControlClass::ControlClass,Control.cpp,named,near
+game.exe,0x00483430,ControlClass::ControlClass,Control.cpp,reconstructed,port RA2/Control.cpp
 game.exe,0x00483480,,Control.cpp,unknown,near
 game.exe,0x004834b0,ControlClass::vf1f,Control.cpp,named,rtti:ra1
 game.exe,0x00483510,ControlClass::vf21,Control.cpp,named,rtti:ra1
 game.exe,0x00483520,ControlClass::vf11,Control.cpp,named,rtti:ra1
-game.exe,0x00483530,ControlClass::vf1b,Control.cpp,named,rtti:ra1
+game.exe,0x00483530,ControlClass::Draw_Me,Control.cpp,reconstructed,port RA2/Control.cpp
 game.exe,0x00483560,GadgetClass::PeerToPeer,Gadget.cpp,named,rtti:ra1
 game.exe,0x00483570,ControlClass::vf0,Control.cpp,named,rtti:ra1
 game.exe,0x00483590,,Control.cpp,unknown,near
@@ -3275,9 +3275,9 @@ game.exe,0x00494480,,CStream.cpp,unknown,near
 game.exe,0x004944b0,,CStream.cpp,unknown,near
 game.exe,0x004944e0,,CStream.cpp,unknown,near
 game.exe,0x004944f0,,CStream.cpp,unknown,near
-game.exe,0x00494510,TabDataClass::TabDataClass,CStream.cpp,named,near
-game.exe,0x00494530,,CStream.cpp,unknown,near
-game.exe,0x00494650,,CStream.cpp,unknown,near
+game.exe,0x00494510,TabDataClass::TabDataClass,CStream.cpp,reconstructed,port RA2/Tab.cpp
+game.exe,0x00494530,TabDataClass::Draw,CStream.cpp,partial,the count sound not ported; port RA2/Tab.cpp
+game.exe,0x00494650,TabDataClass::AI,CStream.cpp,partial,money from Tab_Player_Credits (skirmish credits until houses exist); mission timer redraw not ported; port RA2/Tab.cpp
 game.exe,0x00494760,CacheStraw::vf2,CStream.cpp,reconstructed,near; WWLib/Cstraw.cpp
 game.exe,0x00494800,,CStream.cpp,unknown,near
 game.exe,0x0049485a,,CStream.cpp,unknown,near
@@ -4403,33 +4403,33 @@ game.exe,0x004cee20,,Gadget.cpp,unknown,near
 game.exe,0x004ceee0,,Gadget.cpp,unknown,near
 game.exe,0x004cefa0,,Gadget.cpp,unknown,near
 game.exe,0x004cefc0,GadgetClass::GetColorScheme,Gadget.cpp,named,near
-game.exe,0x004cefe0,GadgetClass::GadgetClass,Gadget.cpp,named,near
+game.exe,0x004cefe0,GadgetClass::GadgetClass,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf030,,Gadget.cpp,unknown,near
-game.exe,0x004cf080,GadgetClass::~GadgetClass,Gadget.cpp,named,near
+game.exe,0x004cf080,GadgetClass::~GadgetClass,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf0e0,GadgetClass::Clicked,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf140,GadgetClass::Enable,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf150,GadgetClass::Disable,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf160,,Gadget.cpp,unknown,order
-game.exe,0x004cf170,GadgetClass::Remove,Gadget.cpp,named,rtti:ra1
+game.exe,0x004cf140,GadgetClass::Enable,Gadget.cpp,partial,vtable +0x54 call not ported; port RA2/Gadget.cpp
+game.exe,0x004cf150,GadgetClass::Disable,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
+game.exe,0x004cf160,GadgetClass::Is_Enabled,Gadget.cpp,reconstructed,inferred name; port RA2/Gadget.h
+game.exe,0x004cf170,GadgetClass::Remove,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf190,GadgetClass::GetNext,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf1a0,GadgetClass::GetPrev,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf1b0,GadgetClass::DeleteList,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf200,GadgetClass::OnMouseEnter,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf210,GadgetClass::OnMouseLeave,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf220,GadgetClass::Action,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf240,GadgetClass::Draw,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf260,GadgetClass::DrawAll,Gadget.cpp,named,rtti:ra1
+game.exe,0x004cf240,GadgetClass::Draw_Me,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
+game.exe,0x004cf260,GadgetClass::Draw_All,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf290,GadgetClass::ExtractGadgetAt,Gadget.cpp,named,calls
 game.exe,0x004cf330,GadgetClass::Input,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf560,GadgetClass::ExtractGadget,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf5a0,GadgetClass::MarkRedraw,Gadget.cpp,named,rtti:ra1
+game.exe,0x004cf5a0,GadgetClass::Flag_To_Redraw,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf5b0,GadgetClass::StickyProcess,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf5e0,GadgetClass::SetFocus,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf610,GadgetClass::KillFocus,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf630,GadgetClass::IsFocused,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf640,GadgetClass::IsListToRedraw,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf660,GadgetClass::SetPosition,Gadget.cpp,named,rtti:ra1
-game.exe,0x004cf680,GadgetClass::SetDimension,Gadget.cpp,named,rtti:ra1
+game.exe,0x004cf660,GadgetClass::Set_Position,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
+game.exe,0x004cf680,GadgetClass::Set_Size,Gadget.cpp,reconstructed,port RA2/Gadget.cpp
 game.exe,0x004cf6a0,GadgetClass::vf0,Gadget.cpp,named,rtti:ra1
 game.exe,0x004cf710,LinkClass::vf0,Link.cpp,named,rtti:ra1
 game.exe,0x004cf730,,Link.cpp,unknown,near
@@ -5263,15 +5263,15 @@ game.exe,0x004e08a0,,Gscreen.cpp,unknown,near
 game.exe,0x004e08b0,,Gscreen.cpp,unknown,near
 game.exe,0x004e08d0,,Gscreen.cpp,unknown,near
 game.exe,0x004e08f0,GScreenClass::vf0,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0950,GScreenClass::vf5,Gscreen.cpp,named,rtti:ra1
+game.exe,0x004e0950,GScreenClass::One_Time,Gscreen.cpp,reconstructed,port RA2/Gscreen.cpp
 game.exe,0x004e0960,GScreenClass::vf6,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0980,GScreenClass::vf7,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0990,GScreenClass::vf8,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e09a0,MapClass::RedrawSidebar,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e09d0,GScreenClass::vf9,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0aa0,GScreenClass::vfb,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0ac0,GScreenClass::vfc,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0b00,GScreenClass::vfd,Gscreen.cpp,named,rtti:ra1
+game.exe,0x004e0aa0,GScreenClass::Is_Button_In_List,Gscreen.cpp,reconstructed,inferred name; port RA2/Gscreen.cpp
+game.exe,0x004e0ac0,GScreenClass::Add_A_Button,Gscreen.cpp,reconstructed,port RA2/Gscreen.cpp
+game.exe,0x004e0b00,GScreenClass::Remove_A_Button,Gscreen.cpp,reconstructed,port RA2/Gscreen.cpp
 game.exe,0x004e0b30,GScreenClass::Render,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0c50,GScreenClass::vf11,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,"mouse draw (0x00839C68) unported; DirectDraw blit while dialogs are open (0x00A40D34), the platform clipper leaves the dialogs out; port RA2/Gscreen.cpp"
@@ -6067,7 +6067,7 @@ game.exe,0x00519960,,Init.CPP,unknown,order
 game.exe,0x00519e70,Init_Theater,Init.CPP,partial,"port RA2/Init.cpp; colour scheme remaps 0x00663B40, 0x00603750, 0x006DF640 unported"
 game.exe,0x0051a270,,Init.CPP,unknown,order
 game.exe,0x0051a2b0,Mount_Neutral_Mix,Shell.cpp,reconstructed,inferred name; NEUTRAL.MIX -> 0x008374F0
-game.exe,0x0051a330,,Init.CPP,unknown,order
+game.exe,0x0051a330,Init_Side_Art,Init.CPP,partial,inferred name; side -1 (CD number) not ported; port RA2/Init.cpp
 game.exe,0x0051a690,,Init.CPP,unknown,order
 game.exe,0x0051a880,,Init.CPP,unknown,order
 game.exe,0x0051ad10,,Init.CPP,unknown,order
@@ -7439,7 +7439,7 @@ game.exe,0x005480d0,MapClass::vf5,Map.cpp,named,rtti:ra1
 game.exe,0x005482c0,MapClass::vf7,Map.cpp,named,rtti:ra1
 game.exe,0x00548370,MapClass::vf16,Map.cpp,named,rtti:ra1
 game.exe,0x005483d0,MapClass::Free_Cells,Map.cpp,reconstructed,MapClass vf17; inferred name; port RA2/Map.cpp
-game.exe,0x00548490,MapClass::Init_Clear,Map.cpp,partial,MapClass vf18; port RA2/Map.cpp
+game.exe,0x00548490,MapClass::Init_Cells,Map.cpp,partial,"MapClass vf18, inferred name (the port called it Init_Clear, the name of slot 7); port RA2/Map.cpp"
 game.exe,0x005484e0,MapClass::Set_Map_Dimensions,Map.cpp,partial,MapClass vf1c; port RA2/Map.cpp; the layers' +0x11C unported
 game.exe,0x005499c0,,Map.cpp,unknown,calls
 game.exe,0x00549ae0,MapClass::vf1d,Map.cpp,named,rtti:ra1
@@ -10586,17 +10586,17 @@ game.exe,0x0061c3c0,,Power.CPP,unknown,near
 game.exe,0x0061c3f0,,Power.CPP,unknown,near
 game.exe,0x0061c420,,Power.CPP,unknown,near
 game.exe,0x0061c430,,Power.CPP,unknown,near
-game.exe,0x0061c450,,Power.CPP,unknown,near
-game.exe,0x0061c4d0,PowerClass::vf7,Power.CPP,named,rtti:ra1
-game.exe,0x0061c550,PowerClass::vf5,Power.CPP,named,rtti:ra1
-game.exe,0x0061c560,PowerClass::vf35,Power.CPP,named,rtti:ra1
-game.exe,0x0061c580,PowerClass::vf32,Power.CPP,named,rtti:ra1
+game.exe,0x0061c450,PowerClass::PowerClass,Power.CPP,reconstructed,port RA2/Power.cpp
+game.exe,0x0061c4d0,PowerClass::Init_Clear,Power.CPP,reconstructed,port RA2/Power.cpp
+game.exe,0x0061c550,PowerClass::One_Time,Power.CPP,reconstructed,jumps to RadarClass::One_Time; port RA2/Power.h
+game.exe,0x0061c560,PowerClass::Init_For_House,Power.CPP,reconstructed,port RA2/Power.cpp
+game.exe,0x0061c580,PowerClass::Free_Side_Art,Power.CPP,reconstructed,port RA2/Power.cpp
 game.exe,0x0061c5f0,,Power.CPP,unknown,calls
 game.exe,0x0061c700,,Power.CPP,unknown,calls
-game.exe,0x0061c8c0,PowerClass::vf10,Power.CPP,named,rtti:ra1
+game.exe,0x0061c8c0,PowerClass::Draw_It,Power.CPP,reconstructed,port RA2/Power.cpp
 game.exe,0x0061cbde,,Power.CPP,unknown,order
 game.exe,0x0061cc30,PowerClass::vfa,Power.CPP,named,rtti:ra1
-game.exe,0x0061d130,PowerClass::vf22,Power.CPP,named,rtti:ra1
+game.exe,0x0061d130,PowerClass::Reposition_Buttons,Power.CPP,partial,tool tip 999 not ported; port RA2/Power.cpp
 game.exe,0x0061d1c0,PowerClass::vf21,Power.CPP,named,path
 game.exe,0x0061d220,PowerClass::vf4,Power.CPP,named,rtti:ra1
 game.exe,0x0061d240,,Power.CPP,unknown,near
@@ -10820,22 +10820,22 @@ game.exe,0x0062ec60,,Queue.CPP,unknown,near
 game.exe,0x0062ec90,,Queue.CPP,unknown,near
 game.exe,0x0062ecc0,,Queue.CPP,unknown,near
 game.exe,0x0062ecd0,,Queue.CPP,unknown,near
-game.exe,0x0062ecf0,,Queue.CPP,unknown,near
+game.exe,0x0062ecf0,RadarGadget static init,Queue.CPP,reconstructed,GadgetClass 0x00AB6478; port RA2/Radar.cpp
 game.exe,0x0062ed20,,Queue.CPP,unknown,near
 game.exe,0x0062ed40,,Queue.CPP,unknown,near
 game.exe,0x0062ed50,,Queue.CPP,unknown,near
 game.exe,0x0062ed90,,Queue.CPP,unknown,near
 game.exe,0x0062eda0,,Queue.CPP,unknown,near
 game.exe,0x0062edc0,,Queue.CPP,unknown,near
-game.exe,0x0062ede0,,Radar.CPP,unknown,near
+game.exe,0x0062ede0,RadarClass::RadarClass,Radar.CPP,partial,mini map lists not ported; port RA2/Radar.cpp
 game.exe,0x0062f080,,Radar.CPP,unknown,near
-game.exe,0x0062f170,RadarClass::vf5,Radar.CPP,named,rtti:ra1
-game.exe,0x0062f210,RadarClass::vf32,Radar.CPP,named,rtti:ra1
-game.exe,0x0062f260,RadarClass::vf7,Radar.CPP,named,rtti:ra1
-game.exe,0x0062f2d0,,Radar.CPP,unknown,order
-game.exe,0x0062f310,RadarClass::vf35,Radar.CPP,named,rtti:ra1
-game.exe,0x0062f490,RadarClass::vf8,Radar.CPP,named,rtti:ra1
-game.exe,0x0062f580,RadarClass::vf10,Radar.CPP,named,rtti:ra1
+game.exe,0x0062f170,RadarClass::One_Time,Radar.CPP,partial,+0x14D0 (0x00716640) and the statics 0x00AB6488.. not ported; port RA2/Radar.cpp
+game.exe,0x0062f210,RadarClass::Free_Side_Art,Radar.CPP,reconstructed,inferred name (slot 50); port RA2/Radar.cpp
+game.exe,0x0062f260,RadarClass::Init_Clear,Radar.CPP,partial,the mini map lists +0x1220/+0x1258 not cleared; port RA2/Radar.cpp
+game.exe,0x0062f2d0,RadarClass::Activate_Buttons,Radar.CPP,reconstructed,inferred name; port RA2/Radar.cpp
+game.exe,0x0062f310,RadarClass::Init_For_House,Radar.CPP,reconstructed,inferred name (slot 53); port RA2/Radar.cpp
+game.exe,0x0062f490,RadarClass::Init_IO,Radar.CPP,reconstructed,port RA2/Radar.cpp
+game.exe,0x0062f580,RadarClass::Draw_It,Radar.CPP,partial,"frame, buttons, logo/switch animation; mini map 0x0063B910/0x00633210/0x00630350/0x00633D30 not ported; port RA2/Radar.cpp"
 game.exe,0x0062fbd0,RadarClass::vf33,Radar.CPP,named,rtti:ra1
 game.exe,0x0062fc80,RadarClass::vf24,Radar.CPP,named,rtti:ra1
 game.exe,0x0062fca0,RadarClass::vf25,Radar.CPP,named,rtti:ra1
@@ -10845,7 +10845,7 @@ game.exe,0x00630000,,RTactical.cpp,unknown,near
 game.exe,0x00630300,RadarClass::CreateEmptyMap,Radar.CPP,named,rtti:ra1
 game.exe,0x00630320,RadarClass::vf34,Radar.CPP,named,rtti:ra1
 game.exe,0x00630350,,Radar.CPP,unknown,path
-game.exe,0x006306d0,RadarClass::vf22,Radar.CPP,named,rtti:ra1
+game.exe,0x006306d0,RadarClass::Reposition_Buttons,Radar.CPP,partial,inferred name (slot 34); tool tips not ported; port RA2/Radar.cpp
 game.exe,0x00630840,RadarClass::SetVisibleRect,Radar.CPP,named,rtti:ra1
 game.exe,0x00630a00,,Radar.CPP,unknown,order
 game.exe,0x00630b70,,Radar.CPP,unknown,order
@@ -11314,7 +11314,7 @@ game.exe,0x0064d9e0,,Scenario.CPP,unknown,near
 game.exe,0x0064db10,,Scenario.CPP,unknown,near
 game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,named,near
 game.exe,0x0064dc90,RulesClass::Read_Movies,Scenario.CPP,named,near
-game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,named,near
+game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,reconstructed,port RA2/Rules.cpp
 game.exe,0x0064de70,,Scenario.CPP,unknown,near
 game.exe,0x0064e6b0,,Scenario.CPP,unknown,near
 game.exe,0x00651290,,Scenario.CPP,unknown,near
@@ -11913,16 +11913,16 @@ game.exe,0x00674c90,SHAEngine::Process_Block,Session.CPP,reconstructed,near; WWL
 game.exe,0x00674d10,SHAEngine::Result,Session.CPP,reconstructed,near; WWLib/Sha.cpp
 game.exe,0x00674e60,,Shapebtn.cpp,unknown,near
 game.exe,0x00675000,,Shapebtn.cpp,unknown,near
-game.exe,0x00675020,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,named,near
-game.exe,0x00675060,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,named,near
-game.exe,0x006750f0,,Shapebtn.cpp,unknown,near
-game.exe,0x00675130,ShapeButtonClass::vf22,Shapebtn.cpp,named,rtti:ra1
-game.exe,0x006751a0,ShapeButtonClass::ClearShape,Shapebtn.cpp,named,order yrpp
+game.exe,0x00675020,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x00675060,ShapeButtonClass::ShapeButtonClass,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x006750f0,ShapeButtonClass::~ShapeButtonClass,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x00675130,ShapeButtonClass::Set_Shape,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x006751a0,ShapeButtonClass::Clear_Shape,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
 game.exe,0x006751d0,ShapeButtonClass::SetLoadedStatus,Shapebtn.cpp,named,order yrpp
-game.exe,0x006751e0,ShapeButtonClass::vf1b,Shapebtn.cpp,named,rtti:ra1
-game.exe,0x006752d0,ShapeButtonClass::StartFlashing,Shapebtn.cpp,named,near
-game.exe,0x00675300,ShapeButtonClass::StopFlashing,Shapebtn.cpp,named,near
-game.exe,0x00675320,ShapeButtonClass::AI,Shapebtn.cpp,named,near
+game.exe,0x006751e0,ShapeButtonClass::Draw_Me,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x006752d0,ShapeButtonClass::Start_Flashing,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x00675300,ShapeButtonClass::Stop_Flashing,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
+game.exe,0x00675320,ShapeButtonClass::AI,Shapebtn.cpp,reconstructed,port RA2/Shapebtn.cpp
 game.exe,0x00675380,SHAPipe::vf4,Shapebtn.cpp,reconstructed,near; WWLib/Shapipe.cpp
 game.exe,0x006753b0,SHAPipe::Result,Shapebtn.cpp,reconstructed,near; WWLib/Shapipe.cpp
 game.exe,0x006753c0,SHAStraw::vf2,Shapebtn.cpp,reconstructed,near; WWLib/Shastraw.cpp
@@ -12032,7 +12032,7 @@ game.exe,0x0067b420,,Side.cpp,unknown,near
 game.exe,0x0067b450,,Side.cpp,unknown,near
 game.exe,0x0067b480,,Side.cpp,unknown,near
 game.exe,0x0067b490,,Side.cpp,unknown,near
-game.exe,0x0067b4b0,,Side.cpp,unknown,near
+game.exe,0x0067b4b0,SidebarGadget static init,Side.cpp,reconstructed,GadgetClass 0x00AB9718; port RA2/Sidebar.cpp
 game.exe,0x0067b4e0,,Side.cpp,unknown,near
 game.exe,0x0067b500,,Side.cpp,unknown,near
 game.exe,0x0067b520,,Side.cpp,unknown,near
@@ -12044,17 +12044,17 @@ game.exe,0x0067b5e0,,Sidebar.CPP,unknown,near
 game.exe,0x0067b600,,Sidebar.CPP,unknown,near
 game.exe,0x0067b620,,Sidebar.CPP,unknown,near
 game.exe,0x0067b640,,Sidebar.CPP,unknown,near
-game.exe,0x0067b660,,Sidebar.CPP,unknown,near
+game.exe,0x0067b660,SidebarClass::SelectClass static init,Sidebar.CPP,reconstructed,the 240 SelectClass objects 0x00AB9740; port RA2/Sidebar.cpp
 game.exe,0x0067b6b0,,Sidebar.CPP,unknown,near
-game.exe,0x0067b700,,Sidebar.CPP,unknown,near
+game.exe,0x0067b700,SidebarClass::SidebarClass,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
 game.exe,0x0067b7b0,,Sidebar.CPP,unknown,near
 game.exe,0x0067b880,,Sidebar.CPP,unknown,near
-game.exe,0x0067b890,SidebarClass::vf5,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067b8b0,SidebarClass::vf7,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067b910,,Sidebar.CPP,unknown,calls
-game.exe,0x0067bad0,SidebarClass::vf8,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067bd90,SidebarClass::vf35,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067bfc0,SidebarClass::vf32,Sidebar.CPP,named,rtti:ra1
+game.exe,0x0067b890,SidebarClass::One_Time,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
+game.exe,0x0067b8b0,SidebarClass::Init_Clear,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
+game.exe,0x0067b910,SidebarClass::Set_Layout,Sidebar.CPP,reconstructed,inferred name; port RA2/Sidebar.cpp
+game.exe,0x0067bad0,SidebarClass::Init_IO,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
+game.exe,0x0067bd90,SidebarClass::Init_For_House,Sidebar.CPP,reconstructed,inferred name (slot 53); port RA2/Sidebar.cpp
+game.exe,0x0067bfc0,SidebarClass::Free_Side_Art,Sidebar.CPP,reconstructed,inferred name (slot 50); port RA2/Sidebar.cpp
 game.exe,0x0067c100,,Techno.CPP,unknown,near
 game.exe,0x0067c150,,Techno.CPP,unknown,calls
 game.exe,0x0067c2d0,SidebarClass::RepaintSidebar,Techno.CPP,named,near
@@ -12067,16 +12067,16 @@ game.exe,0x0067c910,,Sidebar.CPP,unknown,near
 game.exe,0x0067ca50,,Sidebar.CPP,unknown,near
 game.exe,0x0067cdd0,SidebarClass::Scroll,Sidebar.CPP,named,near
 game.exe,0x0067ce90,,Sidebar.CPP,unknown,near
-game.exe,0x0067cf80,SidebarClass::Draw,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067d420,SidebarClass::BlitSidebar,Sidebar.CPP,named,calls
+game.exe,0x0067cf80,SidebarClass::Draw_It,Sidebar.CPP,partial,tool tip draw (0x008399B0) not ported; port RA2/Sidebar.cpp
+game.exe,0x0067d420,SidebarClass::Blit_Sidebar,Sidebar.CPP,partial,"whole surface copied, no top-16-lines path, no mouse hiding; port RA2/Sidebar.cpp"
 game.exe,0x0067d843,,Sidebar.CPP,unknown,order
 game.exe,0x0067d990,,Sidebar.CPP,unknown,order
 game.exe,0x0067dc90,SidebarClass::vfa,Sidebar.CPP,named,rtti:ra1
 game.exe,0x0067e1c0,,Sidebar.CPP,unknown,order
-game.exe,0x0067e210,SidebarClass::vf36,Sidebar.CPP,named,rtti:ra1
-game.exe,0x0067e660,,Sidebar.CPP,unknown,order
-game.exe,0x0067e770,,Sidebar.CPP,unknown,calls
-game.exe,0x0067e7e0,,Sidebar.CPP,unknown,calls
+game.exe,0x0067e210,SidebarClass::Activate,Sidebar.CPP,partial,the multiplayer lock 0x00A3F600 and 0x005A09E0 not ported; port RA2/Sidebar.cpp
+game.exe,0x0067e660,SidebarClass::StripClass::StripClass,Sidebar.CPP,partial,the Frame timers kept at 0; port RA2/Sidebar.cpp
+game.exe,0x0067e770,SidebarClass::StripClass::Init_Clear,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
+game.exe,0x0067e7e0,SidebarClass::StripClass::Init_IO,Sidebar.CPP,reconstructed,port RA2/Sidebar.cpp
 game.exe,0x0067e8f0,,Sidebar.CPP,unknown,order
 game.exe,0x0067e9a0,,Sidebar.CPP,unknown,order
 game.exe,0x0067ea20,,Sidebar.CPP,unknown,order
@@ -12086,7 +12086,7 @@ game.exe,0x0067f050,,Sidebar.CPP,unknown,calls
 game.exe,0x0067f580,,Sidebar.CPP,unknown,path
 game.exe,0x0067f680,,Sidebar.CPP,unknown,order
 game.exe,0x0067f730,,Sidebar.CPP,unknown,order
-game.exe,0x0067f800,,Sidebar.CPP,unknown,path
+game.exe,0x0067f800,SidebarClass::StripClass::Draw_It,Sidebar.CPP,partial,empty strip only (draws nothing); cameos need techno types and houses; port RA2/Sidebar.cpp
 game.exe,0x006802d0,,Select.cpp,unknown,near
 game.exe,0x006809f0,SidebarClass::StripClass::SelectClass::vf1f,Select.cpp,named,rtti:guess
 game.exe,0x00681600,SidebarClass::StripClass::SelectClass::vf1c,Select.cpp,named,rtti:guess
@@ -12098,7 +12098,7 @@ game.exe,0x006817d0,,SBGadget.cpp,unknown,near
 game.exe,0x006818b0,,Sidebar.CPP,unknown,near
 game.exe,0x006818d0,SidebarClass::GetObjectTabIdx,Sidebar.CPP,named,near
 game.exe,0x00681940,SidebarClass::GetObjectTabIdx,Sidebar.CPP,named,near
-game.exe,0x006819a0,SidebarClass::vf22,Sidebar.CPP,named,rtti:ra1
+game.exe,0x006819a0,SidebarClass::Reposition_Buttons,Sidebar.CPP,partial,inferred name (slot 34); tool tips not ported; port RA2/Sidebar.cpp
 game.exe,0x00681ed0,SidebarClass::vf21,Sidebar.CPP,named,path
 game.exe,0x006820a0,,Sidebar.CPP,unknown,order
 game.exe,0x006820f0,,Sidebar.CPP,unknown,order
@@ -13087,28 +13087,28 @@ game.exe,0x006a0500,,Tab.cpp,unknown,near
 game.exe,0x006a0520,,Tab.cpp,unknown,near
 game.exe,0x006a0540,,Tab.cpp,unknown,near
 game.exe,0x006a0580,ShapeButtonClass::FindIndex,Tab.cpp,named,near
-game.exe,0x006a05e0,,Tab.cpp,unknown,near
+game.exe,0x006a05e0,TabClass::Set_Button_Slot,Tab.cpp,reconstructed,inferred name; port RA2/Tab.cpp
 game.exe,0x006a0600,ShapeButtonClass::GetButton,Tab.cpp,named,near
-game.exe,0x006a0670,,Tab.cpp,unknown,near
-game.exe,0x006a06e0,,Tab.cpp,unknown,near
-game.exe,0x006a0b20,TabClass::vf5,Tab.cpp,named,rtti:ra1
-game.exe,0x006a0b30,TabClass::vf32,Tab.cpp,named,rtti:ra1
-game.exe,0x006a0b70,TabClass::vf35,Tab.cpp,named,rtti:ra1
-game.exe,0x006a0c50,TabClass::vf8,Tab.cpp,named,rtti:ra1
+game.exe,0x006a0670,TabClass::Set_Button_Count,Tab.cpp,reconstructed,inferred name; port RA2/Tab.cpp
+game.exe,0x006a06e0,TabClass::TabClass,Tab.cpp,reconstructed,the type index statics replaced by Find_Button_Type; port RA2/Tab.cpp
+game.exe,0x006a0b20,TabClass::One_Time,Tab.cpp,reconstructed,jumps to SidebarClass::One_Time; port RA2/Tab.h
+game.exe,0x006a0b30,TabClass::Free_Side_Art,Tab.cpp,reconstructed,port RA2/Tab.cpp
+game.exe,0x006a0b70,TabClass::Init_For_House,Tab.cpp,reconstructed,port RA2/Tab.cpp
+game.exe,0x006a0c50,TabClass::Init_IO,Tab.cpp,reconstructed,port RA2/Tab.cpp
 game.exe,0x006a0d50,,Tab.cpp,unknown,order
 game.exe,0x006a0d80,,Tab.cpp,unknown,calls
-game.exe,0x006a0da0,TabClass::vf36,Tab.cpp,named,rtti:ra1
+game.exe,0x006a0da0,TabClass::Activate,Tab.cpp,partial,tool tips not ported; port RA2/Tab.cpp
 game.exe,0x006a0f30,TabClass::vfa,Tab.cpp,named,rtti:ra1
 game.exe,0x006a1270,ShapeButtonClass::SetToolTip,Tab.cpp,named,order
-game.exe,0x006a12d0,TabClass::vf10,Tab.cpp,named,rtti:ra1
+game.exe,0x006a12d0,TabClass::Draw_It,Tab.cpp,partial,the redraw while the mouse moves over the bar not ported; port RA2/Tab.cpp
 game.exe,0x006a1700,,Tab.cpp,unknown,order
-game.exe,0x006a1710,,Tab.cpp,unknown,order
+game.exe,0x006a1710,TabClass::Draw_Credits_Tab,Tab.cpp,reconstructed,inferred name; port RA2/Tab.cpp
 game.exe,0x006a1770,,Tab.cpp,unknown,order
 game.exe,0x006a17b0,,Tab.cpp,unknown,order
 game.exe,0x006a1810,,Tab.cpp,unknown,order
-game.exe,0x006a1880,,Tab.cpp,unknown,calls
+game.exe,0x006a1880,TabClass::Layout_Command_Buttons,Tab.cpp,reconstructed,inferred name; port RA2/Tab.cpp
 game.exe,0x006a1a40,,Tab.cpp,unknown,order
-game.exe,0x006a1ab0,,Tab.cpp,unknown,order
+game.exe,0x006a1ab0,TabClass::Add_Command_Buttons,Tab.cpp,partial,inferred name; tool tips not ported; port RA2/Tab.cpp
 game.exe,0x006a1da0,,Tab.cpp,unknown,order
 game.exe,0x006a1e9f,,Tab.cpp,unknown,order
 game.exe,0x006a1ea0,,Tab.cpp,unknown,order
@@ -14334,9 +14334,9 @@ game.exe,0x006eafa0,,Toggle.cpp,unknown,near
 game.exe,0x006eb010,,Toggle.cpp,unknown,near
 game.exe,0x006eb040,,Toggle.cpp,unknown,near
 game.exe,0x006eb100,,Toggle.cpp,unknown,near
-game.exe,0x006eb120,ToggleClass::ToggleClass,Toggle.cpp,named,near
-game.exe,0x006eb160,ToggleClass::TurnOn,Toggle.cpp,named,near
-game.exe,0x006eb170,ToggleClass::TurnOff,Toggle.cpp,named,near
+game.exe,0x006eb120,ToggleClass::ToggleClass,Toggle.cpp,reconstructed,port RA2/Toggle.cpp
+game.exe,0x006eb160,ToggleClass::Turn_On,Toggle.cpp,reconstructed,port RA2/Toggle.cpp
+game.exe,0x006eb170,ToggleClass::Turn_Off,Toggle.cpp,reconstructed,port RA2/Toggle.cpp
 game.exe,0x006eb180,ToggleClass::vf1f,Toggle.cpp,named,rtti:ra1
 game.exe,0x006eb2c0,,Toggle.cpp,unknown,near
 game.exe,0x006eb2e0,ToolTipManager::ToolTipManager,Toggle.cpp,named,near yrpp
@@ -14655,18 +14655,18 @@ game.exe,0x006f4160,,UICmnds.cpp,unknown,near
 game.exe,0x006f42d0,,UICmnds.cpp,unknown,near
 game.exe,0x006f43fa,,UICmnds.cpp,unknown,near
 game.exe,0x006f4400,,UICmnds.cpp,unknown,near
-game.exe,0x006f44d0,,UICmnds.cpp,unknown,near
-game.exe,0x006f4590,,UICmnds.cpp,unknown,near
-game.exe,0x006f45a0,,UICmnds.cpp,unknown,near
-game.exe,0x006f45e0,,UICmnds.cpp,unknown,near
+game.exe,0x006f44d0,Init_UI_Art,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
+game.exe,0x006f4590,UI_Art_Loaded,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
+game.exe,0x006f45a0,Set_UI_Text_Color,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
+game.exe,0x006f45e0,UI_Sidebar_Palette,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f45f0,,UICmnds.cpp,unknown,near
 game.exe,0x006f461e,,UICmnds.cpp,unknown,near
 game.exe,0x006f4620,,UICmnds.cpp,unknown,near
-game.exe,0x006f4b00,,UICmnds.cpp,unknown,near
+game.exe,0x006f4b00,Load_UI_Shapes,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f4c89,,UICmnds.cpp,unknown,near
-game.exe,0x006f4c90,,UICmnds.cpp,unknown,near
-game.exe,0x006f5150,,UICmnds.cpp,unknown,near
-game.exe,0x006f5400,,UICmnds.cpp,unknown,near
+game.exe,0x006f4c90,Layout_UI_Art,UICmnds.cpp,reconstructed,inferred name; copies 0x00AC10C8/10A0/1080 unused; port RA2/UICmnds.cpp
+game.exe,0x006f5150,Free_UI_Art,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
+game.exe,0x006f5400,Free_UI_Rects,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f55f0,,UICmnds.cpp,unknown,near
 game.exe,0x006f5610,,UICmnds.cpp,unknown,near
 game.exe,0x006f5640,,UICmnds.cpp,unknown,near

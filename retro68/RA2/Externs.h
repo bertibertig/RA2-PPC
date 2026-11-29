@@ -28,6 +28,8 @@ extern MixFileClass *LocalMix;     // 0x008374EC LOCAL.MIX
 extern MixFileClass *MapsMix;      // 0x008374F4 MAPS%02d.MIX (inferred name)
 extern MixFileClass *MultiMix;     // 0x00837498 MULTI.MIX (inferred name)
 extern MixFileClass *ThemeMix;     // 0x00831448 THEME.MIX (inferred name)
+extern MixFileClass *SideMix;      // 0x00837500 SIDEC%02d.MIX (inferred name)
+extern MixFileClass *SideNCMix;    // 0x00837504 SIDENC%02d.MIX (inferred name)
 extern MixFileClass *MoviesMix;    // 0x008374D4 MOVIES%02d.MIX (inferred name)
 
 // The rules database (0x008396D0 points at it in the exe; Init_Rules loads
@@ -90,6 +92,7 @@ extern bool FrontEndMenus;                         // 0x00A40958 (inferred name;
 
 // The title screen Init_Game shows while it loads (Init.cpp).
 void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)
+bool Init_Side_Art(int side);  // game.exe 0x0051A330 (inferred name)
 void *Load_Whole_File_Ex(char const *name, bool *allocated);  // game.exe 0x00495270
 void Draw_Shell_Background(Surface *surface, bool blit);    // game.exe 0x005159B0 (inferred name)
 long long Audio_Get_Time(void);                              // game.exe 0x004092D0 (inferred name; Audio.cpp)
