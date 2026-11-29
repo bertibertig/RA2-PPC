@@ -1669,7 +1669,7 @@ game.exe,0x004395f0,,Building.cpp,unknown,calls
 game.exe,0x004397f0,BuildingClass::vf5f,Building.cpp,named,rtti:ra1
 game.exe,0x0043a200,BuildingClass::vf3f,Building.cpp,named,rtti:ra1
 game.exe,0x0043a380,BuildingClass::vf44,Building.cpp,named,rtti:ra1
-game.exe,0x0043a5e0,BuildingClass::vf43,Building.cpp,named,rtti:ra1
+game.exe,0x0043a5e0,BuildingClass::Draw_It,Building.cpp,partial,"vtable +0x10C; port RA2/Objdraw.cpp (body, damaged frame, bib, TerrainPalette; walls/gates/buildup/Z shape not ported)"
 game.exe,0x0043abd0,BuildingClass::vf11c,Building.cpp,named,rtti:ra1
 game.exe,0x0043b660,,Building.cpp,unknown,order
 game.exe,0x0043b7a0,BuildingClass::vfb0,Building.cpp,named,rtti:ra1
@@ -1863,7 +1863,7 @@ game.exe,0x00453c00,BuildingClass::vf3,Building.cpp,named,rtti:ra1
 game.exe,0x00453c40,BuildingClass::vfb,Building.cpp,named,rtti:ra1
 game.exe,0x00453c50,BuildingClass::vf23,Building.cpp,named,rtti:ra1
 game.exe,0x00453c60,BuildingClass::vf21,Building.cpp,named,rtti:ra1
-game.exe,0x00453c70,BuildingClass::vf2a,Building.cpp,named,rtti:ra1
+game.exe,0x00453c70,BuildingClass::Render_Coord,Building.cpp,reconstructed,vtable +0xA8; port RA2/Building.cpp
 game.exe,0x00453ca0,BuildingClass::vf8,Building.cpp,named,rtti:ra1
 game.exe,0x00453cc0,PBVParticleSystemTypeClass::__DynamicVectorClass::vf3,Building.cpp,named,near
 game.exe,0x00453cf0,PBVParticleSystemTypeClass::__DynamicVectorClass::vf5,Building.cpp,named,near
@@ -1962,7 +1962,7 @@ game.exe,0x00458980,BuildingTypeClass::vf1d,Bdata.cpp,named,rtti:ra1
 game.exe,0x004589f0,BuildingTypeClass::vf2b,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458a70,BuildingTypeClass::vf21,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458b10,,Bdata.cpp,unknown,order
-game.exe,0x00458ce0,BuildingTypeClass::vf27,Bdata.cpp,named,rtti:ra1
+game.exe,0x00458ce0,BuildingTypeClass::Get_Image,Bdata.cpp,reconstructed,"rtti:ra1; vf27; inferred name; port RA2/Bdata.cpp (DemandLoad: ImageName read on the first call, else the G name)"
 game.exe,0x00458e00,,Bdata.cpp,unknown,order
 game.exe,0x00458e50,,Bdata.cpp,unknown,order
 game.exe,0x00458ea0,BuildingTypeClass::Load_Building_Images,Bdata.cpp,reconstructed,order; port RA2/Bdata.cpp; inferred name
@@ -5779,7 +5779,7 @@ game.exe,0x004ff8b0,InfantryClass::vf9,Infantry.CPP,named,rtti:ra1
 game.exe,0x004ff980,,Infantry.CPP,unknown,calls
 game.exe,0x004ffb70,InfantryClass::vf56,Infantry.CPP,named,rtti:ra1
 game.exe,0x00500350,,Infantry.CPP,unknown,calls
-game.exe,0x00500550,InfantryClass::vf43,Infantry.CPP,named,rtti:ra1
+game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
 game.exe,0x00500aa0,InfantryClass::vf5d,Infantry.CPP,named,rtti:ra1
 game.exe,0x00501cb0,InfantryClass::vfa,Infantry.CPP,named,rtti:ra1
 game.exe,0x00501ce0,InfantryClass::vf104,Infantry.CPP,named,rtti:ra1
@@ -6064,7 +6064,7 @@ game.exe,0x00519240,,Init.CPP,unknown,order
 game.exe,0x00519480,,Init.CPP,unknown,order
 game.exe,0x00519500,Allocate_Surfaces,Init.cpp,reconstructed,inferred name
 game.exe,0x00519960,,Init.CPP,unknown,order
-game.exe,0x00519e70,Init_Theater,Init.CPP,partial,"port RA2/Init.cpp; colour scheme remaps 0x00663B40, 0x00603750, 0x006DF640 unported"
+game.exe,0x00519e70,Init_Theater,Init.CPP,partial,"port RA2/Init.cpp; colour schemes rebuilt (RA2/ColorScheme.cpp); 0x00603750, 0x006DF640 unported"
 game.exe,0x0051a270,,Init.CPP,unknown,order
 game.exe,0x0051a2b0,Mount_Neutral_Mix,Shell.cpp,reconstructed,inferred name; NEUTRAL.MIX -> 0x008374F0
 game.exe,0x0051a330,Init_Side_Art,Init.CPP,partial,inferred name; side -1 (CD number) not ported; port RA2/Init.cpp
@@ -9554,7 +9554,7 @@ game.exe,0x005d2df0,ObjectClass::vf51,Object.cpp,named,rtti:ra1
 game.exe,0x005d2e70,ObjectClass::vf50,Object.cpp,named,rtti:ra1
 game.exe,0x005d3060,ObjectClass::vf48,Object.cpp,named,rtti:ra1
 game.exe,0x005d31c0,ObjectClass::vf49,Object.cpp,named,rtti:ra1
-game.exe,0x005d34e0,ObjectClass::vf3f,Object.cpp,named,rtti:ra1
+game.exe,0x005d34e0,ObjectClass::Render,Object.cpp,partial,"YRpp name; port RA2/Objdraw.cpp Render_Object (limbo/visibility/clip, Draw_It)"
 game.exe,0x005d36e0,ObjectClass::vf4b,Object.cpp,named,rtti:ra1
 game.exe,0x005d36fe,,Object.cpp,unknown,order
 game.exe,0x005d3700,ObjectClass::vf34,Object.cpp,named,rtti:ra1
@@ -11594,13 +11594,13 @@ game.exe,0x00663540,,Scenario.CPP,unknown,calls
 game.exe,0x00663590,,Scenario.CPP,unknown,order
 game.exe,0x00663610,,Scenario.CPP,unknown,order
 game.exe,0x00663650,,Scenario.CPP,unknown,order
-game.exe,0x00663690,,Scenario.CPP,unknown,order
+game.exe,0x00663690,ColorScheme::Make_Convert,Scenario.CPP,reconstructed,inferred name; port RA2/ColorScheme.cpp Make_Scheme_Convert
 game.exe,0x006637e0,,Scenario.CPP,unknown,order
 game.exe,0x00663930,,Scenario.CPP,unknown,order
-game.exe,0x006639f0,ColorScheme::ColorScheme,Scenario.CPP,named,order
-game.exe,0x00663b40,,Scenario.CPP,unknown,order
+game.exe,0x006639f0,ColorScheme::ColorScheme,Scenario.CPP,reconstructed,port RA2/ColorScheme.cpp (the ten ints +0x314 not kept)
+game.exe,0x00663b40,ColorScheme::Init_Convert,Scenario.CPP,reconstructed,inferred name; port RA2/ColorScheme.cpp
 game.exe,0x00663bb0,ColorScheme::~ColorScheme,Scenario.CPP,named,order
-game.exe,0x00663ca0,ColorScheme::FindByName,Scenario.CPP,named,order
+game.exe,0x00663ca0,ColorScheme::FindByName,Scenario.CPP,reconstructed,YRpp FindOrAllocate; port RA2/ColorScheme.cpp Color_Scheme_Find_Or_Make
 game.exe,0x00663d30,,Scenario.CPP,unknown,order
 game.exe,0x00663d90,Color_Scheme_Index,Scenario.CPP,partial,inferred name; port RA2/House.cpp; scheme list not ported (2*index+1 inferred)
 game.exe,0x00663df0,,Scenario.CPP,unknown,near
@@ -13193,7 +13193,7 @@ game.exe,0x006a8c70,,Tactical.CPP,unknown,order
 game.exe,0x006a8c80,TacticalClass::Clamp_Position,Tactical.CPP,reconstructed,order; inferred name; LocalSize clamp; port RA2/Tactical.cpp
 game.exe,0x006a8d40,TacticalClass::GetOcclusion,Tactical.CPP,named,order
 game.exe,0x006a9170,TacticalClass::Update_Position,Tactical.CPP,reconstructed,order; inferred name; port RA2/Tactical.cpp
-game.exe,0x006a93f0,,Tactical.CPP,unknown,calls
+game.exe,0x006a93f0,TacticalClass::Draw_Layers,Tactical.CPP,partial,inferred name; port RA2/Objdraw.cpp Draw_Object_Layers (argument 1: techno objects of the five layers; anims/terrain/extras not ported)
 game.exe,0x006a9e10,TacticalClass::Draw_Terrain_Objects,Tactical.CPP,stub,calls; inferred name; logs unported
 game.exe,0x006a9f60,,Tactical.CPP,unknown,calls
 game.exe,0x006aa090,,Tactical.CPP,unknown,calls
@@ -13800,9 +13800,9 @@ game.exe,0x006d1460,TechnoClass::vff2,Techno.CPP,named,rtti:ra1
 game.exe,0x006d1470,,Techno.CPP,unknown,order
 game.exe,0x006d1480,TechnoClass::vf73,Techno.CPP,named,rtti:ra1
 game.exe,0x006d150f,,Techno.CPP,unknown,order
-game.exe,0x006d1510,,Techno.CPP,unknown,order
-game.exe,0x006d1d00,TechnoClass::vff6,Techno.CPP,named,rtti:ra1
-game.exe,0x006d21e0,,Techno.CPP,unknown,order
+game.exe,0x006d1510,TechnoClass::Draw_Object,Techno.CPP,partial,"vtable +0x494 target; port RA2/Objdraw.cpp Techno_Draw_Object (normal visual, Z read, alpha, shadow frame; cloak/disguise/staging not ported)"
+game.exe,0x006d1d00,TechnoClass::Draw_Voxel,Techno.CPP,partial,vtable +0x3D8; port RA2/Objdraw.cpp Draw_Voxel_Part with a port key (cache of images per type part)
+game.exe,0x006d21e0,TechnoClass::Draw_Voxel_Shadow,Techno.CPP,partial,"inferred name; port RA2/Objdraw.cpp Draw_Unit_Voxel shadow part (cache, staging mask)"
 game.exe,0x006d24e0,TechnoClass::Draw_Voxel_Uncached,Techno.CPP,partial,calls; name inferred; port RA2/Voxel.cpp Voxel_Render (the draw; blit flags are the caller's)
 game.exe,0x006d2810,TechnoClass::Draw_Voxel_Shadow,Techno.CPP,partial,order; name inferred; port RA2/Voxel.cpp Voxel_Render_Shadow + Voxel_Blit; HVA frame 0 always
 game.exe,0x006d29d0,,Techno.CPP,unknown,order
@@ -14812,9 +14812,9 @@ game.exe,0x006fdfc0,,Unit.CPP,unknown,calls
 game.exe,0x006fe610,UnitClass::vf5d,Unit.CPP,named,rtti:ra1
 game.exe,0x006ff350,UnitClass::vf3f,Unit.CPP,named,rtti:ra1
 game.exe,0x006ff3e0,UnitClass::vf138,Unit.CPP,named,rtti:ra1
-game.exe,0x006ff690,UnitClass::vf136,Unit.CPP,named,rtti:ra1
+game.exe,0x006ff690,UnitClass::Draw_Voxel,Unit.CPP,partial,"vtable +0x4D8; port RA2/Objdraw.cpp Draw_Unit_Voxel (staging 0x00AD0604, body/turret/barrel at rest, flat ground)"
 game.exe,0x007005b0,UnitClass::vf137,Unit.CPP,named,rtti:ra1
-game.exe,0x00700e70,UnitClass::vf43,Unit.CPP,named,rtti:ra1
+game.exe,0x00700e70,UnitClass::Draw_It,Unit.CPP,partial,"vtable +0x10C; port RA2/Objdraw.cpp (intensity, voxel/SHP; harvester, hover bob, flashing not ported)"
 game.exe,0x007013a0,,Unit.CPP,unknown,calls
 game.exe,0x00701580,UnitClass::vf89,Unit.CPP,named,rtti:ra1
 game.exe,0x007025a0,UnitClass::vf83,Unit.CPP,named,rtti:ra1
@@ -16954,7 +16954,7 @@ game.exe,0x00773ef0,XSurface::vf10,WWMouse.cpp,named,near
 game.exe,0x00773f00,XSurface::vf11,WWMouse.cpp,named,near
 game.exe,0x00774100,XSurface::Draw_Rect,Xsurface.cpp,partial,logged stand-in
 game.exe,0x00774130,XSurface::Draw_Rect,Xsurface.cpp,reconstructed,port WWLib/Xsurface.cpp (four Draw_Line)
-game.exe,0x007741d0,XSurface::Get_Pixel,Xsurface.cpp,partial,logged stand-in
+game.exe,0x007741d0,XSurface::Get_Pixel,Xsurface.cpp,reconstructed,port WWLib/Xsurface.cpp (0 outside the surface: port guard)
 game.exe,0x00774220,XSurface::Put_Pixel,Xsurface.cpp,partial,logged stand-in
 game.exe,0x00774280,XSurface::vf23,WWMouse.cpp,named,near
 game.exe,0x00774300,XSurface::vf22,WWMouse.cpp,named,near

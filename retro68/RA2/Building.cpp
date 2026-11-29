@@ -84,7 +84,18 @@ CoordStruct BuildingClass::Fixup_Coord(CoordStruct const &coord) const
 
 int BuildingClass::Sort_Y(void) const
 {
-    return ObjectClass::Sort_Y();
+    // ObjectClass::Sort_Y over Coord (the exe's own 0x00445380 is not
+    // reconstructed yet; Render_Coord moved to the corner for the drawing).
+    return Coord.Y + Coord.X;
+}
+
+// game.exe 0x00453C70
+CoordStruct BuildingClass::Render_Coord(void) const
+{
+    CoordStruct coord = Coord;
+    coord.X -= 0x80;
+    coord.Y -= 0x80;
+    return coord;
 }
 
 CellStruct const *BuildingClass::Occupy_List(void) const

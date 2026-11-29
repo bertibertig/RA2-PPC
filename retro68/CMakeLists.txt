@@ -100,6 +100,8 @@ set(RA2_GAME_SOURCES
     RA2/Abstract.cpp
     RA2/AbsType.cpp
     RA2/Object.cpp
+    RA2/Objdraw.cpp
+    RA2/ColorScheme.cpp
     RA2/Techno.cpp
     RA2/Random.cpp
     RA2/Layer.cpp
@@ -171,7 +173,7 @@ set_source_files_properties(${RA2_GAME_SOURCES} ${RA2_WWLIB_SOURCES} PROPERTIES
 
 # The voxel library reproduces game.exe's x87 results (Matrix3d.h): no
 # fused multiply-adds.
-set(RA2_VOXEL_SOURCES RA2/Matrix3d.cpp RA2/Motlib.cpp RA2/Voxdraw.cpp RA2/Voxel.cpp RA2/Voxlib.cpp)
+set(RA2_VOXEL_SOURCES RA2/Matrix3d.cpp RA2/Objdraw.cpp RA2/ColorScheme.cpp RA2/Motlib.cpp RA2/Voxdraw.cpp RA2/Voxel.cpp RA2/Voxlib.cpp)
 set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off")
 
 add_application(RA2PPC

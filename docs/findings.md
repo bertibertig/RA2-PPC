@@ -2285,3 +2285,125 @@ at frame 2276). (V) = the port's check log gives the same values.
   sight, layer), the layer and logic counts and the revealed cells
   ("Check:" lines). The revealed count (465 on MP02T2 with the default
   units) is not compared with the reference yet.
+
+## Drawing objects (m4.4/m4.5)
+
+V = verified (disassembly, data, host comparison), I = inferred. Port:
+`RA2/Objdraw.cpp` (layer pass, Render, Draw_Object, the unit voxel draw
+and cache, the Draw_It of units, infantry and buildings, Object_Blit) and
+`RA2/ColorScheme.cpp`.
+
+- Colour schemes (ColorScheme 0x33C bytes, list 0x00AB6EFC):
+  Read_Colors 0x00647E60 makes per [Colors] entry the scheme with 1 and
+  with 53 shades (FindByName 0x00663CA0: name strcmpi and shade count,
+  else new and retry), so entry k gives the indices 2k and 2k+1. The
+  constructor 0x006639F0 strdups the name, keeps HSV, writes ten ints at
+  +0x314 (0x10, 0xF, 0x19, 0x18, 0x16, 0x10, 0x13, 0x10, 0x10, 0x15; no
+  reader found) and sets ID = the count after the add (1-based). 0x00663690
+  copies the unit palette 0x00838A10 and writes entries 16..31: H kept,
+  S' = ftol(Fast_Sin(0.8727 + 0.04654 i) * S), V' = ftol(Fast_Cos(a) * V)
+  with a = 0.3491 + 0.08145 i, a = pi/16 for i = 0; HSV to RGB is
+  0x004FF050; then LightConvertClass(dest, 0x00837E10, primary, 1000,
+  1000, 1000, 0, table 0x007F264C, shades). Init_Theater 0x00519E70
+  rebuilds every scheme's convert (0x00663B40) after UNIT<theater>.PAL.
+  Techno vtable +0x1CC (0x006D1480) returns the type's custom palette
+  convert (+0xB8C) or the house scheme's +0x30C. (V)
+- Layer pass 0x006A93F0 (Render mode 2, argument 1): clears +0x85, then
+  per layer 0..4 (0x00852578, stride 0x18) and object: techno feet
+  (AbstractFlags +0x14 bit 2) when Coords_To_Screen(Center_Coord) - TacPos
+  lies in (-0x169, W+0x168] x (-0xB5, H+0xB4] of TacticalView (the fog
+  test is skipped for feet): DrawBehind (+0x104), Render (+0xFC, force);
+  other technos when Coord lies in the view's lepton box (IsoMatrix of
+  TacPos + (W/2, -H), (2W, H/2), (-W, H/2), widths doubled): DrawBehind,
+  DrawExtras (+0x108) when the client point is visible, Render. Anims,
+  terrain and the rest have their own branches; after layer 2 a pass over
+  the buildings draws the primary factory marker (0x0043B660); a last
+  pass draws DrawExtras of every marked techno. At rest without a
+  selection DrawBehind/DrawExtras draw nothing. (V)
+- ObjectClass::Render 0x005D34E0: limbo returns; point =
+  CoordsToClient(Render_Coord +0xA8); not visible returns (except RTTI
+  0x18); the rect is TacticalRect intersected; Draw_It (+0x10C).
+  BuildingClass::Render 0x0043A200 tests the building's dimension rect
+  instead and draws whatever CoordsToClient says. Building Render_Coord
+  0x00453C70 = Coord - (128, 128); Center_Coord 0x00444080 = Coord +
+  (w-1, h-1) * 128 of the foundation. (V)
+- UnitClass::Draw_It 0x00700E70: intensity = the cell's +0x10A (-500 with
+  cell flag 0x10000) + Rules +0x1418 (ExtraUnitLight * 1000, 200);
+  Voxel=no goes to 0x007005B0 (SHP), else 0x006FF690. (V)
+- 0x006FF690 draws every part into the 256x256 8-bit staging surface
+  0x00AD0604 at (128, 128) (convert 0x00AD0608 over the theater palette,
+  plain flags) and unions a dirty rect (0x00AD0490). Body matrix = camera
+  (0x00AF77A8) * locomotor Draw_Matrix: DriveLocomotion 0x004A0050 at rest
+  = ramp matrix (0x00718D60) * LocomotionClass::Draw_Matrix 0x0053D030 =
+  RotateZ((f32 - 8) * -pi/16), f32 = ((dir >> 10) + 1) >> 1 & 31 of the
+  facing at +0x2E0. Key = (ramp * 64 ... ) << 5 | f32, << 5 | HVA frame.
+  Turret: T = M; TranslateX(TurretOffset * 0x00AD04E0) (= 1 /
+  (Fast_Sqrt(2 * 256^2) / 60), post-multiplied); RotateZ(A(+0x2F8) -
+  A(+0x2E0)) (turret minus body); barrel B = T; Translate(-t);
+  RotateY(-A(+0x2C8)); Translate(t) with t = T's translation; barrel
+  before the turret unless ((turret >> 13) + 1) >> 1 & 3 is 1 or 2. Then
+  0x006FF3E0 blits the dirty rect to the logic page at point - 128
+  through ColorSchemes[house]->LightConvert with SelectPlainBlitter(0x2800
+  ZRead|Alpha; 0x2802/0x2804/0x280A/0x280C for the visual characters),
+  Z adjust vtable +0x2C0, gradient +0x2C4, brightness = intensity. (V)
+- The barrel facing +0x2C8 is 0 after the Techno constructor (0x004B89F0
+  ROT 3), which through the formula pitches the barrel by -pi/2; the
+  reference shows level barrels at rest, so something sets it to 0x4000
+  before the first draw (I; the port uses pitch 0, verified visually). 
+- Shadow (0x004C9A40 -> 0x006D21E0 -> 0x006D2810, only when the
+  locomotor's Is_To_Have_Shadow, Drive 0x0053D4E0 = 1): Shadow_Matrix
+  0x004A0500 -> 0x0053D0D0 = ramp matrix of the cell's +0x11C * RotateZ
+  of the body; the section ShadowIndex at HVA frame 0, scaled 0.5 with
+  type +0xB46; the staging surface is the mask (no shadow where the unit
+  is); cached per type (+0x23C) unless DisableShadowCache; blitted
+  Darken|ZRead (0x2001) at 1000. Ground units' Shadow_Point 0x0053D1C0 =
+  (0, Adjust_For_Z(height)). (V)
+- Voxel cache 0x006D1D00: flags (0x2000|0x800) & ~arg; key -1 without a
+  cache or with DisableVoxelCache (+0xB5A); per type part a sorted (key,
+  image) vector (+0x214 body, +0x228 turret, +0x250 barrel, +0x23C
+  shadow), binary search 0x006D9850, hit drawn by 0x006D29D0, miss
+  rendered (0x006D24E0) and stored in the arena 0x0069A1D0. The port
+  keeps the images in a hash keyed by type, part and the explicit inputs
+  (ramp, facings, frame). (V for the exe, port design I)
+- TechnoClass::Draw_Object 0x006D1510 (vtable +0x494; Foot 0x0041B490):
+  (shape, frame, point, window, rotation, scale, Z adjust, Z gradient,
+  bool, brightness, Z shape, frame, x, y). Flags: visual characters as
+  above, |0x2000 ZRead, |0x800 Alpha, |0x600 centre; convert vtable +0x1CC
+  (TerrainPalette buildings: the cell's light convert +0x34 and its
+  +0x10C intensity). Units and infantry on the ground add vtable +0x2C0
+  to the Z adjust; the main frame is drawn with Z adjust - 2, then (unless
+  type +0xB48 NoShadow, +0xBB0/+0xBB1, height > 0 or the staging case)
+  the shadow frame frame + count/2 with (flags & ~6) | 0x601, Z adjust
+  -Adjust_For_Z(z) - 4, gradient 0, brightness 1000. (V)
+- Z adjust (vtable +0x2C0): Techno 0x006CFEA0 = -Adjust_For_Z(z) - 1 on
+  flat ground (-2 or the cliff constant next to cliffs, -3/-14 for
+  special cases); Building 0x0043B7A0 = -Adjust_For_Z(z) (+ type +0xF70
+  with +0x135F). Gradient: Foot 0x004C9A10 = the locomotor's (Drive/Walk
+  2), Building 0x00453B70 = 2. Bit_Blit's Z (0x00434B40, table 0x007CE168
+  of six ints): gradient 2 counts from the clipped rect's bottom row,
+  value ((u16)(Max + BoundsY - bottom) + adjust) / 3 * 3 - h / 3, one more
+  every three rows down; the others from the top row, gradient 0 one less
+  per row. The Z read blitters draw where value < buffer. (V)
+- Alpha blitters (BlitTransXlatAlphaZRead 0x00488870, RLE 0x0048B0C0):
+  level = min(max(brightness, 0) * 0x105 >> 11, 0xFE), shade =
+  table0x0041E3E0[level][abuffer], pixel = full tables[shade | index]. (V)
+- InfantryClass::Draw_It 0x00500550 on the ground: intensity = cell +0x10A
+  (-500 with 0x10000) + Rules +0x141C (ExtraInfantryLight, 200); frame
+  0x00500350 = Sequence[+0x5AC or Ready; 16 in water].Start + (stage
+  +0xE0 % count) + 0x007A33F4[f32 of +0x2E0] * FacingMultiplier; Draw_Object
+  with Z adjust -10 (0x007DAEB8), gradient 2. (V)
+- BuildingClass::Draw_It 0x0043A5E0: image vtable +0x68 (buildup while
+  BState 0), frame 0x0043BE20 (stage; 1 at or below ConditionYellow),
+  capped at count/2; Z adjust = NormalZAdjust +0x11D4 - Adjust_For_Z(z),
+  gradient 2, intensity = cell +0x10A + ExtraLight +0x11FC, Z shape
+  0x0085029C at (0xC6, 0x1BE) + ZShapePointMove - AdjustForZShapeMove of
+  the foundation (none for foundations wider than 7); then the bib
+  (+0x11CC, Z adjust -1 - Adjust_For_Z(z), gradient 0); walls, gates and
+  the roof/door anims have their own branches. The active animations are
+  AnimClass objects. (V)
+- The civilian buildings of the default map (CAMIAM02, CATEXS06, ...) are
+  NewTheater=yes and DemandLoad=yes: Init leaves their shape 0 and
+  BuildingTypeClass vf27 0x00458CE0 (the image getter) reads ImageName
+  (+0x13EB, e.g. CTMIAM02.SHP) with CCFileClass/ReadWholeFile on the first
+  call, else the name with 'G' as the second letter, and sets
+  ImageAllocated (+0xA8). (V; port 10ea639, checked on the host by eye.)

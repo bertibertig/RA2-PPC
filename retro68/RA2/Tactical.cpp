@@ -4,6 +4,8 @@
 
 #include "Tactical.h"
 
+#include "Objdraw.h"
+
 #include <string.h>
 
 #include "Dsurface.h"
@@ -295,8 +297,11 @@ void TacticalClass::Draw_Tile_Layer_Buildings(Rect const &rect)
 
 void TacticalClass::Draw_Objects_And_Shroud(void)
 {
-    Log_Once(ObjectsLogged, "unported: TacticalClass mode 2: the layers, animations, radial "
-                            "indicators and the shroud edges (0x006AB360 .. 0x006A7E80)");
+    Draw_Object_Layers(*this);  // 0x006A93F0(1): the five layers (Objdraw.cpp)
+    // The rest of mode 2 (the shroud edges, the animations, the radial
+    // indicators: 0x006AB360 .. 0x006A7E80) follows here.
+    Log_Once(ObjectsLogged, "unported: TacticalClass mode 2: animations, radial indicators and "
+                            "the shroud edges (0x006AB360 .. 0x006A7E80)");
 }
 
 // game.exe 0x006A45A0. Simplified where the exe handles state the port

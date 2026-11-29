@@ -253,3 +253,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       weiterlaufen; Mausklicks während des Ladens lösen danach nichts
       Unerwartetes aus. Ein zweites Gefecht nach Escape lädt ebenso
       schnell; Speichern/Laden der Einstellungen (RA2.INI) geht weiter.
+- [ ] Objekte zeichnen m4.4/m4.5 (003e006): Gefecht mit der
+      Standardkarte starten (Autotest phase4-objects). MCV, fünf Panzer
+      und die Infanterie stehen in der Hausfarbe auf dem Gelände, Panzer
+      mit Turm und waagerechtem Rohr, alle mit Schatten (der Schatten liegt
+      nicht auf der Einheit selbst); keine Lebensbalken. Beim Scrollen
+      wandern die Einheiten mit dem Gelände, Klippen verdecken Einheiten
+      dahinter. Neutrale Gebäude (Zivilgebäude) und die Einheiten der
+      Computergegner erscheinen beim Scrollen in ihren Farben. Bildrate
+      mit Einheiten im Bild auf dem PowerBook messen (Voxel-Cache: nur das
+      erste Bild jeder Ausrichtung kostet).
+- [ ] Zivilgebäude (10ea639): im Gefecht auf der Standardkarte zur Stadt
+      südwestlich des Startpunkts scrollen; die Hochhäuser und Häuser
+      (CAMIAM*, CATEXS*, CANEWY* …) erscheinen, teils mit Schadensbild,
+      nicht unsichtbar. Erstes Erscheinen lädt die Grafik nach (kurzes
+      Stocken möglich, auf dem PowerBook messen).

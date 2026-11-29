@@ -407,15 +407,16 @@ and Set_Map_Dimensions' 20,000 cells took ~580 s; Platform/mac_alloc.cpp
   - [ ] PPC exactness on the PowerBook (needs a caller in the game; the
         float code is built with -ffp-contract=off, expected identical,
         not measured) and the render time per model on the G3.
-  - [ ] The image cache of the Techno draw (0x006D1D00: per-type sorted
+  - [x] The image cache of the Techno draw (0x006D1D00: per-type sorted
         index of (key, image), arena bump allocator 0x0069A1D0, RLE rows
         0x0063D1B0/0x0063D150, drawn by 0x006D29D0 with the RLE blitter)
-        when unit drawing arrives.
+        when unit drawing arrives. Done in the port's form (hash of type,
+        part and inputs, unpacked images; `RA2/Objdraw.cpp`, 003e006).
   - [ ] The shadow mask path (0x00719C10 with a surface; only checked
         without one) and the VoxelAnim variant of the finish
         (0x007176C0, 0x00717050 diffuse light) for debris.
-  - [ ] Turret/barrel matrices (Techno, locomotors) and the blit flags
-        belong to the unit drawing.
+  - [x] Turret/barrel matrices (Techno, locomotors) and the blit flags
+        belong to the unit drawing (003e006; at rest on flat ground).
 
 - [ ] m4.1 rules and type classes (part; docs/findings.md "Rules and
       type classes (Phase 4)"). **Done** (not committed to main yet; host
@@ -549,9 +550,41 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             RA2_START_CHECK=1 (RA2_AI_COUNTRY for the comparison). The
             player's start units match ra2ref (seed 0x012CD17B) cell by
             cell and draw by draw; Retro68 build-german-debug builds.
-      - [ ] Drawing: Draw_It (vtable +0x10C) for units, infantry,
-            buildings (layers in Layer.h, house colour scheme index
-            HouseClass::ColorSchemeIndex) — with the tactical renderer.
+      - [x] Drawing (m4.4 part 2 + m4.5, a873539/003e006, host build;
+            docs/findings.md "Drawing objects (m4.4/m4.5)"): the colour
+            scheme list from [Colors] with each scheme's LightConvert
+            (`RA2/ColorScheme.cpp`), the layer pass 0x006A93F0 for the
+            techno objects, Render, TechnoClass::Draw_Object with the
+            shadow frame, the unit voxel draw (body, turret, barrel,
+            shadow, staging surface, image cache), infantry and building
+            Draw_It with bib, damaged frame, TerrainPalette, the
+            DemandLoad shapes of the civilian buildings (0x00458CE0, 10ea639)
+            (`RA2/Objdraw.cpp`). Against ra2ref (seed 0x012CD17B, start
+            view, object pixels only): MCV 90 %, the five tanks 100/93/
+            100/100/100 %, GIs 10-17 % (they face elsewhere in the
+            reference, see below). Host Render about 3.5 ms per frame
+            (-O0). Open:
+            - [ ] Ramps: the slope matrices (0x00718D60) for the body and
+                  shadow, the neighbour-cliff cases of the Z adjust
+                  0x006CFEA0, the cell floor height.
+            - [ ] Building Z shapes (BUILDNGZ.SHP 0x0085029C,
+                  ZShapePointMove), walls, gates, buildup, the active
+                  anims (AnimClass, needs the anim drawer), the primary
+                  factory marker 0x0043B660; the neutral buildings are
+                  only checked by eye (host), not against ra2ref.
+            - [ ] The barrel facing +0x2C8 setter (the port draws pitch
+                  0); SHP vehicles' frame (0x007005B0, approximated);
+                  harvester/hover bob, parachute, jumpjets, aircraft.
+            - [ ] Infantry: the reference GIs turn after Unlimbo (game
+                  logic, Phase 5) and the reference shows 7 GIs where the
+                  port has 5 in view (start set-up).
+            - [ ] Visual characters (cloak, disguise, flashing), selection
+                  brackets and health bars (DrawBehind/DrawExtras), the
+                  last DrawExtras pass of 0x006A93F0.
+            - [ ] The shroud hook in Draw_Objects_And_Shroud (shroud
+                  agent); anims, terrain objects, overlays use
+                  Object_Blit or their own blitters.
+            - [ ] PowerBook: render time per unit, voxel cache memory.
       - [ ] A reference dump at load time (not at frame 2276): the
             alliance masks, the revealed cell count (465 in the port),
             the computer's start cells.
