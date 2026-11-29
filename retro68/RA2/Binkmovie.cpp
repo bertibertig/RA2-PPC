@@ -9,6 +9,7 @@
 
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Keyboard.h"
 #include "Mixfile.h"
 #include "Rawfile.h"
 
@@ -36,23 +37,24 @@ IDirectSound *Sound_Direct_Sound(void)
     return Audio_Direct_Sound();
 }
 
-// WWKeyboardClass (Clear 0x005329F0, Check 0x005322D0, Get 0x00532320) is
-// not ported yet: no key ends a movie (Phase 3).
+// WWKeyboardClass (Keyboard.cpp): Clear 0x005329F0, Check 0x005322D0,
+// Get 0x00532320.
 void Keyboard_Clear(void)
 {
+    WWKeyboard->Clear();
 }
 
 int Keyboard_Check(void)
 {
-    return 0;
+    return WWKeyboard->Check();
 }
 
 int Keyboard_Get(void)
 {
-    return 0;
+    return WWKeyboard->Get();
 }
 
-const int KN_ESC = 0x081B;  // WWKeyboard: VK_ESCAPE with the "key down" bit
+const int KN_ESC = 0x081B;  // WWKeyboard: VK_ESCAPE with WWKEY_RLS_BIT (the release ends a movie)
 
 LONG Bink_Volume(float volume)
 {

@@ -12,6 +12,7 @@
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Gscreen.h"
+#include "Keyboard.h"
 #include "Wwmous.h"
 
 #include "ra2_platform.h"
@@ -117,7 +118,7 @@ void Play_Movie(char const *name, int theme, bool clear_after, bool stretch, boo
         return;
     // Nothing plays in a multiplayer session (0x00A3D298 != 0); the port
     // has no sessions yet.
-    // WWKeyboard->Clear(): not ported.
+    WWKeyboard->Clear();
     if (!Is_Bink_Name(found)) {
         RA2Log("unported: VQA movie %s (0x005A1010)", found);
         return;
@@ -164,7 +165,7 @@ void Play_Movie(char const *name, int theme, bool clear_after, bool stretch, boo
         HiddenSurface->Fill(0);
         GScreenClass::DoBlit(false, HiddenSurface, 0);
     }
-    // WWKeyboard->Clear(): not ported.
+    WWKeyboard->Clear();
     WWMouse->Show_Mouse();
     // Map.RedrawSidebar(2): no map yet.
 }

@@ -14,6 +14,7 @@
 #include "Ccini.h"
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Stringtable.h"
 #include "Theme.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
@@ -313,4 +314,50 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
     if (feedback)
         Play_Rules_Sound(0x630, 0x2000, VoiceVolume);
     RA2Log("VoiceVolume = %f", VoiceVolume);
+}
+
+// The movies of the "Videos abspielen" list (0x007E8248 intro; Allied
+// 0x007E8258, Soviet 0x007E82F8, one per mission, each table ending with
+// an empty entry).
+static MovieListEntry const IntroMovie = {"A00_F00E", "Name:IntroMovie", -1};
+static MovieListEntry const AlliedMovies[] = {
+    {"A01_F00e", "Name:All01", 0}, {"A02_F00e", "Name:All02", 0}, {"A03_F00e", "Name:All03", 0},
+    {"A04_F00e", "Name:All04", 0}, {"A05_F00e", "Name:All05", 0}, {"A06_F00e", "Name:All06", 0},
+    {"A07_F00e", "Name:All07", 0}, {"A08_F00e", "Name:All08", 0}, {"A09_F00e", "Name:All09", 0},
+    {"A10_F00e", "Name:All10", 0}, {"A11_F00e", "Name:All11", 0}, {"A12_F00e", "Name:All12", 0},
+    {0, 0, 0}};
+static MovieListEntry const SovietMovies[] = {
+    {"S01_F00e", "Name:Sov01", 1}, {"S02_F00e", "Name:Sov02", 1}, {"S03_F00e", "Name:Sov03", 1},
+    {"S04_F00e", "Name:Sov04", 1}, {"S05_F00e", "Name:Sov05", 1}, {"S06_F00e", "Name:Sov06", 1},
+    {"S07_F00e", "Name:Sov07", 1}, {"S08_F00e", "Name:Sov08", 1}, {"S09_F00e", "Name:Sov09", 1},
+    {"S10_F00e", "Name:Sov10", 1}, {"S11_F00e", "Name:Sov11", 1}, {"S12_F00e", "Name:Sov12", 1},
+    {0, 0, 0}};
+
+// One line: the label's text (0x4CD, the wide-text add of the owner-drawn
+// list box) with the entry as its item data.
+static void Add_Movie_Line(HWND listbox, MovieListEntry const *entry)
+{
+    wchar_t const *text = StringTable::LoadString(entry->Label, 0, "D:\\Ra2\\Options.CPP", 0x4E0);
+    LRESULT index = SendMessageA(listbox, 0x4CD, 0, (LPARAM)text);
+    if (index != -1)
+        SendMessageA(listbox, LB_SETITEMDATA, (WPARAM)index, (LPARAM)entry);
+}
+
+// game.exe 0x005DA470: the intro, then the Soviet movies up to +0x40 and
+// the Allied ones up to +0x44.
+void OptionsClass::Fill_Movie_List(HWND listbox) const
+{
+    if (IntroMovie.Name != 0 && IntroMovie.Label != 0)
+        Add_Movie_Line(listbox, &IntroMovie);
+    MovieListEntry const *tables[2] = {SovietMovies, AlliedMovies};
+    int const lasts[2] = {NetIDLow, NetIDHigh};
+    for (int t = 0; t < 2; t++) {
+        if (lasts[t] < 0)
+            continue;
+        int count = lasts[t] + 1;
+        for (MovieListEntry const *entry = tables[t]; entry->Name != 0 && count > 0; entry++, count--) {
+            if (entry->Label != 0)
+                Add_Movie_Line(listbox, entry);
+        }
+    }
 }

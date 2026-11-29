@@ -143,6 +143,14 @@ void DrawItem(DRAWITEMSTRUCT const *item);
 // two unused values, maxchars, fade).
 int DrawWideText(Surface *surface, wchar_t const *text, RECT const *rect, BitFont *font,
                  unsigned color, int flags, int unused1, int unused2, int maxchars, int fade);
+// game.exe 0x005FE1B0 (inferred name; __fastcall color, font): one
+// line of `length` characters in `rect` (X, Y, width, height), placed by
+// halign (1 centred, 2 centred on X, 3 ending left of X, 4 right-aligned)
+// and valign (1 centred, 2 centred on Y, 3 ending above Y), clipped to the
+// rect; NULL font = the game font, NULL surface = the alternate surface.
+// Nothing (0) while the game is out of focus; else the printed width.
+int PrintTextFixedLength(unsigned color, BitFont *font, Rect const &rect, wchar_t const *text, int length,
+                         int halign, int valign, Surface *surface, int fade);
 
 // --- Shared with the control classes (Ownrctrl.cpp) ---------------------
 

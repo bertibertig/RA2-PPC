@@ -1291,3 +1291,103 @@ V = verified (disassembly, data, host dump), I = inferred.
   640x480, TV masked): options 98.61 %, network 97.96 %; the rest are
   owner-drawn control details (combo shading, edit frame brightness,
   slider grips). (V)
+
+### Message box and Videos & Team (m3.6, 2026-11-29)
+
+- WWMessageBox::Process 0x005B46B0 (MSChoice.cpp): Draw_Shell_Background
+  (NULL, true), then dialog 0xCE (one button), 0x120 (two) or 0x121
+  (three); the text goes to static 0x5B0 and the button labels to 0x5AE,
+  2 and 0x5AF with message 0x4B2. Procedure 0x005B48C0: StandardWndProc
+  first; BN_CLICKED 0x5AE answers 0, IDOK/IDCANCEL (1, 2) 1, 0x5AF 2,
+  written through DWL_USER. The loop runs UI::Updated until an answer and
+  redraws the shell after a focus change (0x00517370) only while
+  0x00A40958 (FrontEndMenus, set by Select_Game on every pass) is clear.
+  The mouse is shown while the box is up and hidden back afterwards. (V)
+- The popup art: style 2 of OwnerDraw::Paint is PUDLGBGN.SHP through the
+  dialog convert 0x006F2230; the buttons of the popup ids get MNBTTN
+  (list 0x005E79A0). The exit question is dialog 0x120: OK at 468,341,
+  Abbrechen at 468,373 at 640x480; Abbrechen redraws the shell and
+  returns to the main menu. (V)
+- While dialogs are open (0x00A40D34 != 0) DoBlit copies with the blit
+  flag, i.e. through DirectDraw Blt with the clipper; Windows leaves the
+  visible child windows out, so the network dialog 0xD7 stays visible
+  behind a warning box (port: Platform/ddraw.cpp clips around children). (V)
+- Videos & Team: Select_Game case 4 runs Run_Shell_Menu(0x101,
+  0x005133E0, TV on). 0x005133E0: 0x68D Kurzvorschau -> 0xD, 0x68E
+  Videos abspielen -> 0xE, 0x68F Team ansehen -> 0xF, 0x686 Hauptmenü ->
+  0x12; WM_PAINT sends 0x4F0 to the TV 0x71A. Buttons at x=560, y=220,
+  262, 304 and 430 (640x480). (V)
+- Case 0xD: Play_Movie("EMPRTRLR.BIK", -1, clear after, stretch, clear
+  before, escape allowed), Draw_Shell_Background, back to case 4. A
+  second path (byte 0x00A40D10, never written by the code) would play
+  Rules [Movies] entries through 0x005A07F0. (V)
+- Case 0xE: Run_Shell_Menu(0x129, 0x005134C0) answers a movie entry or
+  -1/0 (back to case 4); with an entry a CD check (CD object vtable
+  0x0079D868 slot 0 = 0x0046E4F0 with the entry's CD) and, if the CD is
+  there, Play_Movie(name, -1, 1, 1, 1, 0) and the shell; the list opens
+  again (case 0xE stays). 0x005134C0: 0x497 fills list box 0x744 with
+  0x005DA470 and selects 0x007DB558 (starts as -1: LB_SETCURSEL fails
+  and line 0 is selected); 0x745 or list notification 0 answers
+  LB_GETITEMDATA of LB_GETCURSEL; 0x686 answers -1. (V)
+- Movie list 0x005DA470 (Options.CPP): static 12-byte entries {movie,
+  CSF label, CD} at 0x007E8248 (A00_F00E, Name:IntroMovie, -1), Allied
+  0x007E8258 (A01_F00e..A12_F00e, Name:All01..12, CD 0) and Soviet
+  0x007E82F8 (S01..S12, Name:Sov01..12, CD 1). The Soviet list shows
+  entries 0..Options+0x40, the Allied 0..Options+0x44: the two numbers
+  of [Network] NetID are the campaign progress, not a network id. Lines
+  are added with 0x4CD (wide text) and LB_SETITEMDATA = the entry. (V)
+- Case 0xF: credits 0x004B37C0, then Theme.Queue(INTRO) and the shell.
+  The credits (Egos.CPP, descendant of RA1 Show_Who_Was_Responsible):
+  CREDITS.TXT; columns count spaces, a tab goes to the next multiple of
+  8, CR ends a line (16 px), LF is ignored; a run ends at tab/CR/LF/double
+  space; the run at the very end of the file is dropped; {Label} becomes
+  the CSF string ({Missing Label}, {Bad Label} from 32 chars). Start
+  column 4..7 centres the line (flag 0x100), above 8 right-aligns
+  (0x200). Lines start at Hidden height + 2. Then the theme stops, a
+  credit surface of the screen size is made, CREDITS is queued (score
+  volume 0.4 if it was 0) and each frame (2 ticks of timeGetTime >> 4):
+  all lines up 2 px, the first one above -20 deleted; the top and bottom
+  0x22 rows of the credit surface cleared; lines near the bottom or top
+  (all after a focus change) printed with 0x005FE1B0 (COLORREF 0x80FFFF,
+  rect x (W-520)/2, 520 wide); the top and bottom 32 rows darkened (row r
+  keeps (255 - min(256 - 8r, 255))/256 of each channel); the primary gets
+  the top band, its own middle moved up 2 px (Blt {0,0x22} to {0,0x20})
+  and the bottom band. Escape (key 0x1B) or the end of the list stops; a
+  tail of frames up to counter 0xBB follows; the score volume is
+  restored. (V)
+- 0x005FE1B0 (inferred PrintTextFixedLength): __fastcall colour, font;
+  rect, text, length, halign (1 centre, 2 centred on x, 3 left of x,
+  4 right), valign, surface (NULL: Alternate), fade; GetTextDimension
+  with the rect width, clip to the rect, BitText::Print. Nothing while
+  the game is out of focus. (V)
+- WWKeyboardClass (0x00832468; Check 0x005322D0, Get 0x00532320,
+  Put_Element 0x00532490, Put_Key_Message 0x005324D0, Clear 0x005329F0,
+  Message_Handler 0x00532A60) is RA1's design: a ring of 256 u16 at
+  +0x114, head +0x314, tail +0x318; a key is the VK code plus 0x100
+  shift, 0x200 ctrl, 0x400 alt, 0x800 release (GetKeyState through
+  0x005233D0 unless recording). The main window procedure passes every
+  message its switch leaves to Message_Handler (0x00737967): WM_KEYDOWN
+  and WM_SYSKEYDOWN (no repeats, not Scroll Lock) and the releases go
+  into the queue, the mouse buttons with their position. Movies end on
+  the Escape release (0x081B), the credits on the press (0x1B).
+  UI::EndDialog and UI::FocusOnWindow clear the queue. (V)
+- Disabled button text (0x005F070F): outside a game session
+  (Session+0x3080 clear) the colour struct 0x00AC109C = RGB 0x48,0,0
+  (static init 0x006F1A20) through the pixel format; in a session
+  0x00AC1008 or 0x00AC1100. (V)
+- Network choices without a network: Netzwerk (case 3) sets Session 3,
+  0x00523950, then case 0x10 creates the IPX manager and calls 0x005BC460;
+  it fails (0x005251C0, no network found) and the exe returns to the
+  main menu without a message, under Proton as in the port. Internet
+  (case 2, Session 4, 0x0073A300) opens the Westwood Online menu (stats,
+  icon legend, Schnelles Spiel, Lobby, Liste der Buddys, Weltherrschaft,
+  Eigene Daten, Hauptmenü); its online choices end in a message box that
+  the WOL support library is missing. Not ported. (V in ra2ref)
+- Port result (host, compare_screens.py against ra2ref 640x480):
+  exit question 100 %, network warnings 99.45 %; Videos & Team menu
+  100 % (TV and warning box masked), Kurzvorschau frame at 4 s 100 %,
+  the menu after Escape 100 %, movie list 99.34 % with the selected line
+  masked (the port draws the selection bar on line 0, the reference
+  none; the list frame is 1 px off), credits text 100 % at a vertical
+  offset (rows 40..440; about 64 px/s in both), single-player menu with
+  "Einsatz laden" disabled 100 %. (V)

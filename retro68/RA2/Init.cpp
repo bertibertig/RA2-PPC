@@ -24,6 +24,7 @@
 #include "Convert.h"
 #include "Dialog.h"
 #include "Dsurface.h"
+#include "Egos.h"
 #include "Gscreen.h"
 #include "Movie.h"
 #include "Mschoice.h"
@@ -909,6 +910,80 @@ static INT_PTR CALLBACK Single_Player_Procedure(HWND dialog, UINT message, WPARA
     return 0;
 }
 
+// game.exe 0x005133E0 (inferred name Movies_Credits_Procedure): the
+// Videos & Team menu (dialog 0x101): Kurzvorschau 0xD, Videos abspielen
+// 0xE, Team ansehen 0xF, Hauptmenü 0x12.
+static INT_PTR CALLBACK Movies_Credits_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    if (message == WM_PAINT) {
+        SendMessageA(GetDlgItem(dialog, 0x71A), 0x4F0, 0, 0);
+    } else if (message == WM_COMMAND) {
+        switch (LOWORD(wparam)) {
+        case 0x68D: *result = 0xD; break;   // Kurzvorschau
+        case 0x68E: *result = 0xE; break;   // Videos abspielen
+        case 0x68F: *result = 0xF; break;   // Team ansehen
+        case 0x686: *result = 0x12; break;  // Hauptmenü
+        default: break;
+        }
+    }
+    return 0;
+}
+
+static int MovieListSelection = -1;  // 0x007DB558
+
+// game.exe 0x005134C0 (inferred name Movie_List_Procedure): the movie
+// list (dialog 0x129): "Video abspielen" (0x745) or a click into the list
+// box 0x744 answers the selected line's MovieListEntry, Zurück (0x686)
+// -1; 0x497 fills the list (0x005DA470) and selects the line chosen last.
+static INT_PTR CALLBACK Movie_List_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    bool play = false;
+    HWND list = GetDlgItem(dialog, 0x744);
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    if (message == WM_COMMAND) {
+        switch (LOWORD(wparam)) {
+        case 0x686:
+            if (result != 0)
+                *result = -1;
+            break;
+        case 0x744:
+            if (HIWORD(wparam) == 0)
+                play = true;
+            break;
+        case 0x745:
+            play = true;
+            break;
+        default:
+            break;
+        }
+    } else if (message == 0x497) {
+        if (list == NULL) {
+            if (result != 0)
+                *result = -1;
+            return 0;
+        }
+        Options.Fill_Movie_List(list);
+        if (SendMessageA(list, LB_SETCURSEL, (WPARAM)MovieListSelection, 0) == -1)
+            SendMessageA(list, LB_SETCURSEL, 0, 0);
+    }
+    if (list != NULL && play) {
+        MovieListSelection = (int)SendMessageA(list, LB_GETCURSEL, 0, 0);
+        if (MovieListSelection != -1) {
+            LRESULT entry = SendMessageA(list, LB_GETITEMDATA, (WPARAM)MovieListSelection, 0);
+            if (entry != 0 && result != 0)
+                *result = (int)entry;
+        }
+    }
+    return 0;
+}
+
 // game.exe 0x00517370 (inferred name, __fastcall force): after a focus
 // change (or when forced) the shell background drawn and shown again;
 // the dialog loops of the front end call it every pass.
@@ -924,12 +999,12 @@ void Shell_Focus_Redraw(bool force)
 // game.exe 0x005135F0 (inferred name Select_Game): the front end's loop
 // over the menus until the player starts a game or quits; 0 = quit.
 // Partial: what the front end has so far: the main menu, the
-// single-player menu, the options (5), the exit question and the music
-// (the INTRO theme, stopped on quitting). Not ported: the per-game
-// resets before the loop, the recording, the attract mode; WOL (2),
-// network (3), Movies & Credits (4, dialog 0x101 with 0x005133E0), new
-// campaign (8), load (9) and skirmish (0xB) are logged and lead back to
-// the menu they came from, as when their dialogs are cancelled.
+// single-player menu, the options (5), the exit question, Videos & Team
+// (4, 0xD..0xF) and the music (the INTRO theme, stopped on quitting).
+// Not ported: the per-game resets before the loop, the recording, the
+// attract mode; WOL (2), network (3), new campaign (8), load (9) and
+// skirmish (0xB) are logged and lead back to the menu they came from, as
+// when their dialogs are cancelled.
 
 // Part of Select_Game (game.exe 0x0051431F..0x005143AA, the quit path):
 // the theme fades; while it and an EVA line still play, at most 3000
@@ -965,16 +1040,50 @@ int Select_Game(void)
             choice = UI::Run_Shell_Menu(0x100, Single_Player_Procedure, true);
             break;
         case 2:
-            RA2Log("unported: Westwood Online (Select_Game case 2, 0x00523950)");
+            // The exe opens the Westwood Online menu (Session 4,
+            // 0x00523950, case 0x10: 0x0073A300); its online choices need
+            // the WOL support library.
+            RA2Log("unported: Westwood Online (Select_Game case 2, 0x00523950, 0x0073A300)");
             choice = 0x12;
             break;
         case 3:
-            RA2Log("unported: network game (Select_Game case 3, 0x00523950)");
+            // Session 3, 0x00523950, case 0x10: the IPX manager and the
+            // LAN dialogs (0x005BC460, 0x005BD070). Without a network
+            // 0x005BC460 fails (0x005251C0) and the exe returns to the
+            // main menu, as here.
+            RA2Log("unported: network game (Select_Game case 3, 0x00523950, 0x005BC460, 0x005BD070)");
             choice = 0x12;
             break;
         case 4:
-            RA2Log("unported: Movies & Credits (Select_Game case 4, dialog 0x101, 0x005133E0)");
-            choice = 0x12;
+            choice = UI::Run_Shell_Menu(0x101, Movies_Credits_Procedure, true);
+            break;
+        case 0xD:
+            // 0x00513A95: the sneak preview. Its other path (0x00A40D10,
+            // never set: the movies of Rules [Movies], 0x005A07F0) is
+            // left out.
+            choice = 4;
+            Play_Movie("EMPRTRLR.BIK", -1, true, true, true, false);
+            Draw_Shell_Background(0, true);
+            break;
+        case 0xE: {
+            // 0x00513AF7: the movie list again after each movie.
+            int entry = UI::Run_Shell_Menu(0x129, Movie_List_Procedure, true);
+            if (entry == -1 || entry == 0) {
+                choice = 4;
+            } else {
+                MovieListEntry const *movie = (MovieListEntry const *)entry;
+                RA2Log("unported: CD check for movie CD %d (0x0046E4F0), assumed present", movie->CD);
+                Play_Movie(movie->Name, -1, true, true, true, false);
+                Draw_Shell_Background(0, true);
+            }
+            break;
+        }
+        case 0xF:
+            // 0x00513B58: the credits, then the menu music again.
+            choice = 4;
+            Show_Credits();
+            Theme.Queue(Theme.Find_Index("INTRO"));
+            Draw_Shell_Background(0, true);
             break;
         case 5:
             // 0x005139F4

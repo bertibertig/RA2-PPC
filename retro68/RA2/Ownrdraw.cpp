@@ -21,6 +21,7 @@
 #include "Convert.h"
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Keyboard.h"
 #include "Movie.h"
 #include "Ownrctrl.h"
 #include "Pcx.h"
@@ -1489,8 +1490,8 @@ LRESULT CALLBACK Dialog_Control_Proc(HWND window, UINT message, WPARAM wparam, L
 // game.exe 0x005F0320 (inferred name Owner_Draw_Button_Proc): the class
 // procedure of owner-drawn buttons (the press sound Rules+0x180 through
 // Vocclass.h). Partial: the PCX art and its sound Rules+0x62C
-// (style 0), the in-game art (style 2) and the colour of disabled text
-// (0x00AC109C, from the colour scheme) are not ported.
+// (style 0), the in-game art (style 2) and the in-game colours of
+// disabled text are not ported.
 LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
@@ -1567,9 +1568,11 @@ LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam
             Log_Once(logged, "unported: in-game button art (0x005F0320 style 2)");
         }
         if ((style & WS_DISABLED) != 0) {
-            static bool logged = false;
-            Log_Once(logged, "unported: disabled button text colour (0x00AC109C)");
-            color = DisabledTextColor;
+            // 0x005F070F: outside a game session (Session+0x3080 clear,
+            // 0x00672F10; the in-game colours 0x00AC1008/0x00AC1100 are
+            // not ported) the text takes the colour 0x00AC109C, RGB
+            // 0x48,0,0 (set by 0x006F1A20), through the pixel format.
+            color = 0x000048;
         }
         if (convert != 0 && shape != 0) {
             Point2D point;
@@ -2556,6 +2559,46 @@ int OwnerDraw::DrawWideText(Surface *surface, wchar_t const *text, RECT const *r
     return 0;
 }
 
+// game.exe 0x005FE1B0
+int OwnerDraw::PrintTextFixedLength(unsigned color, BitFont *font, Rect const &rect, wchar_t const *text,
+                                    int length, int halign, int valign, Surface *surface, int fade)
+{
+    if (!GameInFocus)
+        return 0;
+    if (surface == 0)
+        surface = AlternateSurface;
+    unsigned short pixel = Pixel_Of(color);
+    if (font == 0)
+        font = BitFont::Instance;
+    int x = rect.X;
+    int y = rect.Y;
+    int textwidth = 0;
+    int textheight = 0;
+    font->GetTextDimension(text, &textwidth, &textheight, rect.Width);
+    switch (halign) {
+    case 1: x += (rect.Width - textwidth + 1) / 2; break;
+    case 2: x -= (textwidth + 1) / 2; break;
+    case 3: x += -1 - textwidth; break;
+    case 4: x += rect.Width - textwidth - 1; break;
+    default: break;
+    }
+    switch (valign) {
+    case 1: y += (rect.Height - textheight + 1) / 2; break;
+    case 2: y -= (textheight + 1) / 2; break;
+    case 3: y += -1 - textheight; break;
+    default: break;
+    }
+    LTRBRect bounds;
+    bounds.Left = rect.X;
+    bounds.Top = rect.Y;
+    bounds.Right = rect.X + rect.Width;
+    bounds.Bottom = rect.Y + rect.Height;
+    font->Set_Clip(true);
+    font->Set_Bounds(&bounds);
+    font->Set_Color(pixel);
+    return BitText::Print(font, surface, text, x, y, length, fade) - x;
+}
+
 // --- Shared with the control classes (Ownrctrl.cpp) -----------------------
 
 unsigned short OwnerDraw::Pixel_Of(unsigned color)
@@ -2796,10 +2839,10 @@ HWND UI::BeginDialog(int id, DLGPROC proc, LPARAM param)
     return dialog;
 }
 
-// game.exe 0x005FF6E0. Partial: the keyboard queue is not cleared (no
-// WWKeyboardClass yet).
+// game.exe 0x005FF6E0
 void UI::EndDialog(HWND dialog)
 {
+    WWKeyboard->Clear();
     Close_Transition(dialog);
     DestroyWindow(dialog);
     for (int i = 0; i < DialogCount; i++) {
@@ -2819,11 +2862,12 @@ void UI::EndDialog(HWND dialog)
     }
 }
 
-// game.exe 0x005FF7C0. Partial: the keyboard queue is not cleared.
+// game.exe 0x005FF7C0
 void UI::FocusOnWindow(HWND window)
 {
     ShowWindow(window, SW_SHOWNORMAL);
     SetForegroundWindow(window);
+    WWKeyboard->Clear();
 }
 
 // game.exe 0x00737060

@@ -51,8 +51,10 @@ set(RA2_GAME_SOURCES
     RA2/Ccini.cpp
     RA2/Conquer.cpp
     RA2/Dialog.cpp
+    RA2/Egos.cpp
     RA2/Gscreen.cpp
     RA2/Init.cpp
+    RA2/Keyboard.cpp
     RA2/Mainopt.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp

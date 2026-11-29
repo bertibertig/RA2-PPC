@@ -13,6 +13,7 @@
 
 #include "Dsurface.h"
 #include "Gscreen.h"
+#include "Keyboard.h"
 #include "Wwmous.h"
 #include "ra2_platform.h"
 
@@ -42,8 +43,8 @@ static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM 
 {
     // Unported: the WOL chat window messages, the IME composition window
     // (OwnerDraw::ServiceIMEMessage), the tool tips (WM_CREATE creates the
-    // ToolTipManager), the mouse wheel, WM_MOVING and the keyboard queue
-    // (0x00532A60).
+    // ToolTipManager), the mouse wheel and WM_MOVING. The messages the
+    // switch leaves go to the keyboard queue (0x00737967, 0x00532A60).
     switch (message) {
     case WM_SHOWWINDOW:
         return 0;
@@ -87,6 +88,8 @@ static LRESULT CALLBACK Main_Window_Procedure(HWND window, UINT message, WPARAM 
             return 0;
         break;
     default:
+        if (WWKeyboard->Message_Handler(window, message, wparam, lparam))
+            return 0;
         break;
     }
     return DefWindowProcA(window, message, wparam, lparam);

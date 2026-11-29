@@ -1,0 +1,30 @@
+# m3.6: Videos & Team (dialog 0x101, 0x005133E0) at 640x480: the menu,
+# "Videos abspielen" (the movie list 0x129, 0x005134C0, filled by
+# 0x005DA470), "Zurück", "Kurzvorschau" (EMPRTRLR.BIK, full screen) ended
+# with Escape (WWKeyboard, the release ends a movie), "Hauptmenü" and
+# quitting. Buttons of 0x101 at x=560: 220 Kurzvorschau, 262 Videos
+# abspielen, 304 Team ansehen, 430 Hauptmenü (as in ra2ref).
+timeout 120
+wait 18000
+click 560 346
+wait 2500
+move 300 470
+wait 800
+shot m36v-01-menu.bmp
+click 560 262
+wait 2500
+shot m36v-02-list.bmp
+click 560 430
+wait 2500
+click 560 220
+wait 4000
+shot m36v-03-preview.bmp
+key Escape
+wait 3000
+shot m36v-04-after-preview.bmp
+click 560 430
+wait 2500
+click 560 430
+wait 2500
+click 468 341
+expect_exit
