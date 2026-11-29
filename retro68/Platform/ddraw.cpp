@@ -65,6 +65,10 @@ static DDrawSurfaceImpl *s_pPrimary;
 static RECT s_aDirty[MAX_DIRTY];
 static unsigned s_nDirty;
 static bool s_bAllDirty;
+/* A picture was copied into the primary (RA2DDrawCopyChanged) since the
+   last present, even if nothing in it changed: it still counts as a
+   picture shown (profiler frame, autotest frames), with the pointer. */
+static bool s_bPictureMade;
 
 static void AddDirty(const RECT &rect)
 {
@@ -500,6 +504,109 @@ static void Copy(DDrawSurfaceImpl *dest, const RECT &d, DDrawSurfaceImpl *source
     }
 }
 
+/* The first and one past the last 32-bit word in which two rows differ
+   (first == count when they are equal). */
+static void DiffSpan(const unsigned int *a, const unsigned int *b, LONG count, LONG &first, LONG &last)
+{
+    LONG i = 0;
+    while (i + 4 <= count && a[i] == b[i] && a[i + 1] == b[i + 1] && a[i + 2] == b[i + 2] && a[i + 3] == b[i + 3])
+        i += 4;
+    while (i < count && a[i] == b[i])
+        ++i;
+    first = i;
+    if (i == count) {
+        last = count;
+        return;
+    }
+    LONG j = count;
+    while (j > i + 4 && a[j - 1] == b[j - 1] && a[j - 2] == b[j - 2] && a[j - 3] == b[j - 3] && a[j - 4] == b[j - 4])
+        j -= 4;
+    while (j > i && a[j - 1] == b[j - 1])
+        --j;
+    last = j;
+}
+
+/* Port-only fast path of the game's software copies into the primary
+   (DSurface::Copy_From, WWLib): the same pixels end up in the primary,
+   but each row is compared first and only the changed part is written and
+   reported dirty, so a picture where little changed is presented with
+   little more than that (the present's CopyBits into screen memory is the
+   G3's dearest copy). Rows of changes that lie close together share one
+   dirty rectangle. */
+extern "C" int RA2DDrawCopyChanged(IDirectDrawSurface *destSurface, const RECT *dr, IDirectDrawSurface *sourceSurface,
+                                   LONG sx, LONG sy)
+{
+    DDrawSurfaceImpl *dest = static_cast<DDrawSurfaceImpl *>(destSurface);
+    DDrawSurfaceImpl *source = static_cast<DDrawSurfaceImpl *>(sourceSurface);
+
+    if (dest == NULL || source == NULL || dest == source || !dest->IsPrimary() || dest->m_pBack != NULL)
+        return 0;
+    LONG width = dr->right - dr->left, height = dr->bottom - dr->top;
+    if (width <= 0 || height <= 0)
+        return 1;
+    if (dr->left < 0 || dr->top < 0 || dr->right > (LONG)dest->m_nWidth || dr->bottom > (LONG)dest->m_nHeight ||
+        sx < 0 || sy < 0 || sx + width > (LONG)source->m_nWidth || sy + height > (LONG)source->m_nHeight)
+        return 0;
+    /* Words need the same 4-byte alignment in both rows. */
+    if (((dr->left ^ sx) & 1) != 0 || ((dest->m_nPitch | source->m_nPitch) & 3) != 0)
+        return 0;
+    RA2ProfScope zone(RA2_PROF_BLIT);
+    s_bPictureMade = true;
+    LONG lead = dr->left & 1;            /* a pixel before the first word */
+    LONG words = (width - lead) / 2;
+    LONG tail = (width - lead) & 1;      /* a pixel after the last word */
+    /* The open band of changed rows: [top, bottom) x [left, right). */
+    LONG top = -1, bottom = 0, left = 0, right = 0;
+    for (LONG y = 0; y < height; ++y) {
+        unsigned short *to = dest->Row(dr->top + y) + dr->left;
+        const unsigned short *from = source->Row(sy + y) + sx;
+        LONG lo = width, hi = 0;
+        if (lead && to[0] != from[0]) {
+            to[0] = from[0];
+            lo = 0;
+            hi = 1;
+        }
+        LONG first, last;
+        DiffSpan((const unsigned int *)(to + lead), (const unsigned int *)(from + lead), words, first, last);
+        if (first < words) {
+            LONG a = lead + first * 2, b = lead + last * 2;
+            RA2CopyPixels(to + a, from + a, (size_t)(b - a) * 2);
+            if (a < lo)
+                lo = a;
+            if (b > hi)
+                hi = b;
+        }
+        if (tail && to[width - 1] != from[width - 1]) {
+            to[width - 1] = from[width - 1];
+            if (width - 1 < lo)
+                lo = width - 1;
+            hi = width;
+        }
+        if (lo < hi) {
+            if (top >= 0 && y - bottom >= 16) {
+                RECT band = {dr->left + left, dr->top + top, dr->left + right, dr->top + bottom};
+                AddDirty(band);
+                top = -1;
+            }
+            if (top < 0) {
+                top = y;
+                left = lo;
+                right = hi;
+            }
+            if (lo < left)
+                left = lo;
+            if (hi > right)
+                right = hi;
+            bottom = y + 1;
+        }
+    }
+    if (top >= 0) {
+        RECT band = {dr->left + left, dr->top + top, dr->left + right, dr->top + bottom};
+        AddDirty(band);
+    }
+    return 1;
+}
+
 /* A window clipper's clip list leaves out the visible child windows of its
    window (the dialogs of RA2's front end). Seen in the reference under
    Wine: game.exe's GScreenClass::DoBlit (0x004E0C90) blits the hidden
@@ -857,13 +964,15 @@ extern "C" void RA2DDrawInvalidate(void)
 
 extern "C" void RA2DDrawPresent(void)
 {
-    if (s_pPrimary == NULL || (!s_bAllDirty && s_nDirty == 0))
+    if (s_pPrimary == NULL || (!s_bAllDirty && s_nDirty == 0 && !s_bPictureMade))
         return;
+    /* An unchanged picture goes out as an empty list (only the pointer). */
     if (gpRA2DDPresent)
         gpRA2DDPresent((const unsigned short *)s_pPrimary->m_pPixels, s_pPrimary->m_nPitch, s_pPrimary->m_nWidth,
                         s_pPrimary->m_nHeight, s_bAllDirty ? NULL : s_aDirty, s_bAllDirty ? 0 : s_nDirty);
     s_nDirty = 0;
     s_bAllDirty = false;
+    s_bPictureMade = false;
 }
 
 extern "C" const unsigned short *RA2DDrawPrimary(unsigned int *width, unsigned int *height, unsigned int *pitch)

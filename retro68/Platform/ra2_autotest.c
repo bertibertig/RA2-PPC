@@ -17,9 +17,9 @@
  *   move <x> <y>         move the mouse to game picture coordinates
  *   click <x> <y> [right]
  *   down|up <x> <y> [right]  press or release a button there (drags)
- *   key <name>           SDL key name (Escape, Return, Space, Q, F1, ...);
- *                        held for 150 ms, as the movie loop polls the
- *                        key's down state
+ *   key <name> [ms]      SDL key name (Escape, Return, Space, Q, F1, ...);
+ *                        held for 150 ms (or ms), as the movie loop polls
+ *                        the key's down state
  *   shot <name>          save the next picture (after 500 ms without one:
  *                        the current one) (the game's own primary
  *                        surface, 640x480 or 800x600, before scaling) to
@@ -380,7 +380,16 @@ static int RunCommand(char *line)
         return 1;
     }
     if (strcmp(command, "key") == 0) {
-        SDL_Keycode key = SDL_GetKeyFromName(argument);
+        /* "key <name> <ms>": held that long (the last word all digits). */
+        unsigned long hold = AUTOTEST_KEY_HOLD_MS;
+        char *last = strrchr(argument, ' ');
+        SDL_Keycode key;
+
+        if (last != NULL && last[1] != 0 && strspn(last + 1, "0123456789") == strlen(last + 1)) {
+            hold = strtoul(last + 1, NULL, 10);
+            *last = 0;
+        }
+        key = SDL_GetKeyFromName(argument);
 
         if (key == SDLK_UNKNOWN) {
             ++gFailures;
@@ -389,8 +398,8 @@ static int RunCommand(char *line)
         }
         PushKey(SDL_KEYDOWN, key);
         gHeldKey = key;
-        gReleaseTicks = SDL_GetTicks() + AUTOTEST_KEY_HOLD_MS;
-        AutotestLog("key %s", argument);
+        gReleaseTicks = SDL_GetTicks() + hold;
+        AutotestLog("key %s (%lu ms)", argument, hold);
         return 1;
     }
     if (strcmp(command, "shot") == 0) {

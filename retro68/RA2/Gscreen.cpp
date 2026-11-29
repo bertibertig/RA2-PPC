@@ -16,6 +16,7 @@
 #include "Theater.h"
 #include "Wwmous.h"
 #include "ra2_platform.h"
+#include "ra2_prof.h"
 
 extern int OpenDialogs;  // 0x00A40D34 (Ownrdraw.cpp)
 
@@ -56,6 +57,20 @@ bool GScreenClass::Remove_A_Button(GadgetClass &gadget)
         return false;
     Buttons = gadget.Remove();
     return true;
+}
+
+// game.exe 0x004E09A0
+void GScreenClass::Redraw_Sidebar(int redraw)
+{
+    if (redraw != 0) {
+        if (IsToRedraw != 2)
+            IsToRedraw = redraw;
+        static bool logged = false;
+        if (!logged) {
+            logged = true;
+            RA2Log("unported: RedrawSidebar's 0x0055ACC0");
+        }
+    }
 }
 
 // game.exe 0x004E0C90
@@ -147,7 +162,10 @@ void GScreenClass::Render(void)
         TacticalMap->Render(CompositeSurface, complete, 0);
         TacticalMap->Render(CompositeSurface, complete, 1);
     }
-    Draw_It(redraw == 2);
+    {
+        RA2ProfScope zone(RA2_PROF_DRAWIT);
+        Draw_It(redraw == 2);
+    }
     if (TacticalMap != 0)
         TacticalMap->Render(CompositeSurface, complete, 2);
     if (WWMouse != 0)
@@ -159,5 +177,6 @@ void GScreenClass::Render(void)
 // game.exe 0x004E0C50
 void GScreenClass::Blit_Display(void)
 {
+    RA2ProfScope zone(RA2_PROF_DOBLIT);
     DoBlit(false, CompositeSurface, 0);
 }

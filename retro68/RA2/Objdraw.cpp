@@ -87,7 +87,7 @@ static ZGradientStruct const ZGradients[4] = {
 
 void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char const *pixels,
                  int pitch, int width, int height, unsigned flags, ConvertClass *convert,
-                 int zadjust, int zgradient, int brightness)
+                 int zadjust, int zgradient, int brightness, bool rle)
 {
     if (pixels == 0 || width <= 0 || height <= 0 || convert == 0)
         return;
@@ -160,8 +160,81 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
     if (base == 0)
         return;
     int dpitch = dest.Get_Pitch() / 2;
+    // RLE: the first clipped row (each row starts with its length).
+    unsigned char const *rlerow = pixels;
+    bool rleend = false;
+    if (rle) {
+        for (int r = 0; r < y0 - top && !rleend; r++) {
+            int length = WW_Get_LE16(rlerow);
+            if (length <= 0)
+                rleend = true;
+            else
+                rlerow += length;
+        }
+    }
     for (int row = 0; row < h; row++) {
         int sy = y0 + row;
+        if (rle) {
+            // The row's literal pixels inside columns [x0 - left, + w);
+            // everything else is transparent (Unpack_RLE's rule: a row
+            // ends at its length or the frame width, rows after a length
+            // of 0 or less are empty).
+            if (!rleend) {
+                int length = WW_Get_LE16(rlerow);
+                unsigned char const *p = rlerow + 2;
+                unsigned char const *end = rlerow + length;
+                int c0 = x0 - left;
+                int c1 = c0 + w;
+                unsigned short *to = base + sy * dpitch + x0;
+                unsigned short *zrow = 0;
+                unsigned short *arow = 0;
+                if (zread)
+                    zrow = ZBuffer->Get_Buffer(x0 - ZBuffer->Bounds.X, sy - ZBuffer->Bounds.Y);
+                if (remap != 0 && ABuffer != 0)
+                    arow = ABuffer->Get_Buffer(x0 - ABuffer->Bounds.X, sy - ABuffer->Bounds.Y);
+                int col = 0;
+                while (p < end && col < width && col < c1) {
+                    if (*p == 0) {
+                        if (p + 1 >= end)
+                            break;
+                        col += p[1];
+                        p += 2;
+                        continue;
+                    }
+                    unsigned char pixel = *p++;
+                    int i = col++ - c0;
+                    if (i < 0)
+                        continue;
+                    if (zrow != 0) {
+                        unsigned short *zp = ZBuffer->Wrap(zrow + i);
+                        if (!(zval < (int)*zp))
+                            continue;
+                    }
+                    if (darken) {
+                        to[i] = (unsigned short)((to[i] >> 1) & mask);
+                    } else if (remap != 0) {
+                        unsigned short shade = 0x7F;
+                        if (arow != 0)
+                            shade = *ABuffer->Wrap(arow + i);
+                        to[i] = colors[remap[shade] | pixel];
+                    } else {
+                        to[i] = colors[pixel];
+                    }
+                }
+                if (length <= 0)
+                    rleend = true;
+                else
+                    rlerow += length;
+            }
+            if (zread) {
+                counter += g.CountStep;
+                if (counter >= g.Period) {
+                    zval += g.Change;
+                    counter -= g.Period;
+                }
+            }
+            continue;
+        }
         unsigned char const *from = pixels + (sy - top) * pitch + (x0 - left);
         unsigned short *to = base + sy * dpitch + x0;
         unsigned short *zbuf = 0;
@@ -200,42 +273,6 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
     dest.Unlock();
 }
 
-// An RLE (format 3) frame's rows unpacked into a buffer (0 transparent).
-static unsigned char *Unpack_RLE(unsigned char const *data, int width, int height)
-{
-    static unsigned char *buffer = 0;
-    static int size = 0;
-    int need = width * height;
-    if (need > size) {
-        delete[] buffer;
-        buffer = new unsigned char[need];
-        size = need;
-    }
-    memset(buffer, 0, need);
-    unsigned char const *row = data;
-    for (int y = 0; y < height; y++) {
-        int length = WW_Get_LE16(row);
-        unsigned char const *p = row + 2;
-        unsigned char const *end = row + length;
-        unsigned char *to = buffer + y * width;
-        int x = 0;
-        while (p < end && x < width) {
-            if (*p == 0) {
-                if (p + 1 >= end)
-                    break;
-                x += p[1];
-                p += 2;
-            } else {
-                to[x++] = *p++;
-            }
-        }
-        if (length <= 0)
-            break;
-        row += length;
-    }
-    return buffer;
-}
-
 // game.exe 0x0049EEA0 for the object blits
 void Object_Draw_Shape(Surface &dest, ConvertClass *convert, SHPStruct const *shape, int frame,
                        Point2D const &point, Rect const &window, unsigned flags, int zadjust,
@@ -257,11 +294,17 @@ void Object_Draw_Shape(Surface &dest, ConvertClass *convert, SHPStruct const *sh
     }
     x += bounds.X;
     y += bounds.Y;
-    unsigned char const *pixels = data;
-    if (SHP_Frame_Is_RLE(shape, frame))
-        pixels = Unpack_RLE(data, bounds.Width, bounds.Height);
-    Object_Blit(dest, window, x, y, pixels, bounds.Width, bounds.Width, bounds.Height, flags,
-                convert, zadjust, zgradient, brightness);
+    // Port: a frame that misses the window and the surface (Object_Blit's
+    // clip) is left before it is unpacked; Object_Blit would draw nothing.
+    int left = window.X + x;
+    int top = window.Y + y;
+    if (left >= window.X + window.Width || top >= window.Y + window.Height
+        || left + bounds.Width <= window.X || top + bounds.Height <= window.Y
+        || left >= dest.Get_Width() || top >= dest.Get_Height() || left + bounds.Width <= 0
+        || top + bounds.Height <= 0)
+        return;
+    Object_Blit(dest, window, x, y, data, bounds.Width, bounds.Width, bounds.Height, flags,
+                convert, zadjust, zgradient, brightness, SHP_Frame_Is_RLE(shape, frame));
 }
 
 // game.exe 0x006D1510 (the parts at rest; see Objdraw.h)

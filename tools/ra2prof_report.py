@@ -4,6 +4,7 @@
     ra2prof_report.py run.csv                 # one run
     ra2prof_report.py baseline.csv new.csv    # compare, new vs baseline
     ra2prof_report.py run.csv --budget-ms 33  # flag frames over a budget
+    ra2prof_report.py run.csv --segments      # mean per zone between markers
 
 Zones are inclusive (blit/present are also counted inside render/video).
 Only the last 1024 frames are stored per frame; the summary covers all frames.
@@ -76,6 +77,37 @@ def print_budget(run, budget_ms):
         print(f"     frame {row[0]}: {row[frame_index] / 1000:.1f} ms ({detail})")
 
 
+def segments(run):
+    """(label, rows) per marker span of the stored frames."""
+    markers = sorted(run["markers"])
+    spans = []
+    for i, (start, label) in enumerate(markers):
+        end = markers[i + 1][0] if i + 1 < len(markers) else None
+        rows = [row for row in run["frames"]
+                if row[0] >= start and (end is None or row[0] < end)]
+        if rows:
+            spans.append((label, rows))
+    return spans
+
+
+def print_segments(run):
+    columns = run["columns"][1:]  # after free_kb
+    frame_col = columns.index("frame_us")
+    names = [name[:-3] for name in columns]
+    for label, rows in segments(run):
+        count = len(rows)
+        means = [sum(row[2 + i] for row in rows) / count for i in range(len(columns))]
+        frame = means[frame_col]
+        busy = frame - means[names.index("idle")] if "idle" in names else frame
+        fps = 1e6 / frame if frame else 0
+        worst = max(row[2 + frame_col] for row in rows)
+        print(f"## segment {label}: {count} frames, {fps:.1f} fps, frame {frame / 1000:.2f} ms"
+              f" (busy {busy / 1000:.2f}, worst {worst / 1000:.1f})")
+        parts = [(means[i], names[i]) for i in range(len(names))
+                 if names[i] != "frame" and means[i] >= 50]
+        print("   " + ", ".join(f"{name}={value / 1000:.2f}" for value, name in parts))
+
+
 def print_compare(base, new):
     print("## comparison (new vs baseline, mean / p95)")
     for zone, stats in new["summary"].items():
@@ -97,6 +129,8 @@ def main():
     parser.add_argument("csv", nargs="+", help="one run, or baseline then new")
     parser.add_argument("--budget-ms", type=float, default=0,
                         help="list stored frames slower than this budget")
+    parser.add_argument("--segments", action="store_true",
+                        help="mean per zone for each span between profiler markers")
     args = parser.parse_args()
     if len(args.csv) > 2:
         parser.error("pass one or two CSV files")
@@ -105,6 +139,8 @@ def main():
         print_summary(run, path)
         if args.budget_ms:
             print_budget(run, args.budget_ms)
+        if args.segments:
+            print_segments(run)
     if len(runs) == 2:
         print_compare(runs[0], runs[1])
     return 0

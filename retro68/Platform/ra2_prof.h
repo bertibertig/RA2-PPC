@@ -30,6 +30,17 @@ enum {
     RA2_PROF_SHAPES,   /* SHP blitters */
     RA2_PROF_SIDEBAR,  /* sidebar and radar */
     RA2_PROF_YIELD,    /* WaitNextEvent that hands the CPU to other processes (SDL hook) */
+    /* Parts of the tactical view and the frame's surface copies (inside
+       tactical / the frame): */
+    RA2_PROF_TILES,    /* TacticalClass::Draw_Tiles */
+    RA2_PROF_SHROUD,   /* TacticalClass::Draw_Shroud_Alpha */
+    RA2_PROF_OVERLAY,  /* TacticalClass::Draw_Overlays */
+    RA2_PROF_TERRAIN,  /* TacticalClass::Draw_Terrain_Objects */
+    RA2_PROF_LAYERS,   /* the object layers (Draw_Object_Layers) */
+    RA2_PROF_SCROLL,   /* the shifted copy and Z/alpha buffer shifts of a scroll */
+    RA2_PROF_TCOPY,    /* tile surface -> composite surface (Render mode 1) */
+    RA2_PROF_DRAWIT,   /* GScreen Draw_It (sidebar, power, tabs, radar) */
+    RA2_PROF_DOBLIT,   /* composite surface -> primary (GScreenClass::DoBlit) */
     RA2_PROF_ZONE_COUNT
 };
 

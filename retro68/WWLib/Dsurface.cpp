@@ -310,6 +310,31 @@ bool DSurface::Copy_From(Rect const &toarea, Rect const &torect, Surface &source
         return false;
     Restore_Check();
 
+    if (software && IsPrimary && !trans && source.Is_Direct_Draw() && Get_Bytes_Per_Pixel() == 2
+        && source.Get_Bytes_Per_Pixel() == 2 && !source.Is_Locked()) {
+        // Port: the software copy into the primary, clipped as
+        // XSurface::Copy_From and Bit_Blit clip it, through the platform's
+        // compare-and-copy (only what changed is written and presented).
+        Rect drect = torect;
+        Rect srect = fromrect;
+        if (!Blit_Clip(drect, toarea, srect, fromarea))
+            return false;
+        Rect dwindow = Get_Rect();
+        Rect swindow = source.Get_Rect();
+        if (drect.Width > 0 && drect.Height > 0 && srect.Width > 0 && srect.Height > 0
+            && Blit_Clip(drect, dwindow, srect, swindow)) {
+            int width = drect.Width < srect.Width ? drect.Width : srect.Width;
+            int height = drect.Height < srect.Height ? drect.Height : srect.Height;
+            RECT dest;
+            dest.left = drect.X;
+            dest.top = drect.Y;
+            dest.right = drect.X + width;
+            dest.bottom = drect.Y + height;
+            if (RA2DDrawCopyChanged(VideoSurfacePtr, &dest, ((DSurface &)source).VideoSurfacePtr,
+                                    srect.X, srect.Y))
+                return true;
+        }
+    }
     if (software)
         return XSurface::Copy_From(toarea, torect, source, fromarea, fromrect, trans, true);
 

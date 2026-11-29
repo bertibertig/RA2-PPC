@@ -320,6 +320,13 @@ void RA2DDrawInvalidate(void);
    starts (1 = RGB555, 0 = RGB565). */
 void RA2DDrawSetRGB555(int rgb555);
 int RA2DDrawIsRGB555(void);
+/* A plain copy of the rectangle `dest` from (sx, sy) of `source` into
+   the primary that writes and marks dirty only what changed; 0 when it
+   cannot (not the primary, a flip chain, misaligned rows, outside a
+   surface): the caller copies as usual then. */
+#ifdef __cplusplus
+int RA2DDrawCopyChanged(IDirectDrawSurface *dest, const RECT *rect, IDirectDrawSurface *source, LONG sx, LONG sy);
+#endif
 /* The primary surface's pixels (for screenshots); NULL before one exists. */
 const unsigned short *RA2DDrawPrimary(unsigned int *width, unsigned int *height, unsigned int *pitch);
 

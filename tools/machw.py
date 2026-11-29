@@ -70,6 +70,17 @@ def run_autotest(args):
     if not os.path.isfile(os.path.join(build_dir, APP + " Bundle", "options.cfg")):
         p.setdefault("options", "retro68/options.cfg")
     print(ops.OPS["agent_update"].func(target=t["id"]))
+    # --put: files into the project's Mac folder before the start (e.g.
+    # the install's unchanged ra2.ini, so that a run does not depend on
+    # the menu choices the game saved in the previous one).
+    for item in args.put:
+        local, _, name = item.partition("=")
+        local = os.path.abspath(local)
+        if not os.path.isfile(local):
+            sys.exit(f"--put: missing {local}")
+        remote = p["mac_dir"].rstrip("/") + "/" + (name or os.path.basename(local))
+        print(json.dumps(ops.OPS["put"].func(target=t["id"], local=local, remote=remote, raw=True),
+                         default=str))
     result = ops_autotest.run_autotest(t, p, os.path.abspath(args.script), binary, overrides,
                                        args.out, args.max_wait, args.capture,
                                        progress=lambda text: print(text, flush=True))
@@ -97,6 +108,9 @@ def main():
     autotest.add_argument("--out", default=os.path.join(ROOT, ".hw-out"))
     autotest.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                           help="extra options.cfg entries, e.g. skip_intros=1")
+    autotest.add_argument("--put", action="append", default=[], metavar="LOCAL[=NAME]",
+                          help="upload a file into the Mac folder first (raw bytes; NAME default "
+                               "its own name), e.g. the install's ra2.ini")
     autotest.add_argument("--capture", type=int, default=0, metavar="SECONDS",
                           help="record the Cam Link in parallel")
     autotest.add_argument("--video-device", default="/dev/video0")

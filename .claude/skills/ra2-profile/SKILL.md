@@ -32,7 +32,10 @@ performance numbers are taken.
   in `ra2_prof.h` and the names in `ra2_prof.c`: `events`, `logic`,
   `audio`, `video` (Bink), `render` (scaling/conversion into the window),
   `blit` (DirectDraw Blt/BltFast), `present`, `decode` (LCW/LZO), `file`,
-  `idle`, `tactical`, `voxel`, `shapes`, `sidebar`, `yield`, plus `frame`.
+  `idle`, `tactical`, `voxel`, `shapes`, `sidebar`, `yield`, the
+  tactical passes `tiles`, `shroud`, `overlay`, `terrain`, `layers`
+  (objects), `scroll` (mode 0 shift), `tcopy` (Tile→Composite), `drawit`
+  (sidebar/tab), `doblit` (Blit_Display), plus `frame`.
   Zones beyond the platform ones are placeholders until the game code
   that fills them is reconstructed; rename them then.
 - Markers: `RA2_PROF_MARK("name")` at screen transitions (title, main_menu,
@@ -66,7 +69,12 @@ profile_label=menu     # tag stored in the CSV
    With `profile_frames` set the app exits by itself.
 3. The CSV is `<out>/RA2PROF.csv`.
 4. `python3 -I tools/ra2prof_report.py <csv> --budget-ms 33` or
-   `python3 -I tools/ra2prof_report.py <baseline.csv> <new.csv>`.
+   `python3 -I tools/ra2prof_report.py <baseline.csv> <new.csv>`;
+   `--segments` gives mean per zone, fps and busy time for each span
+   between two markers (autotest `mark <name>`).
+   Redraw speed: `tests/autotest/perf-tactical.txt` (still, keys, edge,
+   jump) with `--put "<install>/ra2.ini"` (machw uploads it raw into the
+   Mac folder first; otherwise the Mac's ra2.ini picks another map).
 5. Report mean/p95 per zone and the delta against the baseline.
 
 ## Budgets

@@ -383,25 +383,58 @@ void IsometricTileTypeClass::Draw(ConvertClass *convert, int subtile, Surface *s
                 unsigned char const *pixels = cell->Pixels + src;
                 unsigned short *abuf = ABuffer != 0 ? ABuffer->Get_Buffer(sx, sy - TacticalRect.Y) : 0;
                 int n = c1 - c0;
+                // Port: the row in runs up to the ring buffers' ends, so
+                // the wrap is tested once per run instead of per pixel
+                // (same pixels and Z values as the exe's per-pixel wrap).
                 if (cellz) {
                     unsigned char const *zdata = cell->ZData + src;
                     unsigned short *zbuf = ZBuffer->Get_Buffer(sx, sy - TacticalRect.Y);
-                    for (int i = 0; i < n; i++) {
-                        unsigned short z = (unsigned short)(zdata[i] + zbase);
-                        if (z <= *zbuf) {
-                            *zbuf = z;
-                            dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixels[i]];
+                    int i = 0;
+                    while (i < n) {
+                        int run = n - i;
+                        int zleft = (int)(ZBuffer->BufferEnd - zbuf);
+                        if (zleft < run)
+                            run = zleft;
+                        if (abuf != 0) {
+                            int aleft = (int)(ABuffer->BufferEnd - abuf);
+                            if (aleft < run)
+                                run = aleft;
+                            for (int end = i + run; i < end; i++, zbuf++, abuf++) {
+                                unsigned short z = (unsigned short)(zdata[i] + zbase);
+                                if (z <= *zbuf) {
+                                    *zbuf = z;
+                                    dest[i] = colors[remap[*abuf] | pixels[i]];
+                                }
+                            }
+                            abuf = ABuffer->Wrap(abuf);
+                        } else {
+                            unsigned short const *lit = colors;
+                            unsigned short shade = remap[0x7F];
+                            for (int end = i + run; i < end; i++, zbuf++) {
+                                unsigned short z = (unsigned short)(zdata[i] + zbase);
+                                if (z <= *zbuf) {
+                                    *zbuf = z;
+                                    dest[i] = lit[shade | pixels[i]];
+                                }
+                            }
                         }
-                        zbuf = ZBuffer->Wrap(zbuf + 1);
-                        if (abuf != 0)
-                            abuf = ABuffer->Wrap(abuf + 1);
+                        zbuf = ZBuffer->Wrap(zbuf);
+                    }
+                } else if (abuf != 0) {
+                    int i = 0;
+                    while (i < n) {
+                        int run = n - i;
+                        int aleft = (int)(ABuffer->BufferEnd - abuf);
+                        if (aleft < run)
+                            run = aleft;
+                        for (int end = i + run; i < end; i++, abuf++)
+                            dest[i] = colors[remap[*abuf] | pixels[i]];
+                        abuf = ABuffer->Wrap(abuf);
                     }
                 } else {
-                    for (int i = 0; i < n; i++) {
-                        dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixels[i]];
-                        if (abuf != 0)
-                            abuf = ABuffer->Wrap(abuf + 1);
-                    }
+                    unsigned short shade = remap[0x7F];
+                    for (int i = 0; i < n; i++)
+                        dest[i] = colors[shade | pixels[i]];
                 }
             }
             surface->Unlock();

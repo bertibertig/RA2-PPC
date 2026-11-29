@@ -1,0 +1,69 @@
+# Redraw performance of the game screen (profile build, RA2PROF.csv).
+# The phase4-exit skirmish (MP06T2, fixed seed) at 640x480, then four
+# phases separated by profiler marks:
+#   still   the view does not move (only the unchanged-frame copies)
+#   keys    arrow keys held back and forth over the revealed area around
+#           the start units: the view scrolls 21 px per frame (shifted
+#           copy plus the strips that came into view)
+#   edge    the pointer at the right edge (edge scroll, larger steps)
+#   jump    single key taps back and forth (short scrolls)
+# Run with --put "<install>/ra2.ini" (tools/machw.py): the game saves the
+# chosen map in ra2.ini, so without the install's copy every run plays
+# another map. Report: python3 -I tools/ra2prof_report.py <out>/RA2PROF.csv
+# --segments; the
+# Game loop's log line gives the slowest Render (a complete redraw).
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 6000
+mark still
+wait 6000
+shot perf-s01-still.bmp
+mark keys
+key Left 500
+key Right 1000
+key Left 500
+key Up 400
+key Down 800
+key Up 400
+key Right 500
+key Left 1000
+key Right 500
+shot perf-s02-keys.bmp
+mark edge
+move 639 200
+wait 2500
+move 600 470
+wait 500
+move 0 200
+wait 2500
+move 600 470
+wait 1000
+shot perf-s03-edge.bmp
+mark jump
+key Left
+wait 300
+key Right
+wait 300
+key Up
+wait 300
+key Down
+wait 1000
+mark end
+key Escape
+wait 6000
+quit

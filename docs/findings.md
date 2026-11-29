@@ -2653,3 +2653,53 @@ pixel. Every remaining difference, by class:
   (MP02T2, seed 0x012CD17B); here the MCV and all five tanks match at
   both sizes. That seed cannot be forced in the reference, so the MP02T2
   case stays open.
+
+## Redraw speed on the G3 (after Phase 4, 2026-11-29)
+
+Target from the original: MainLoop 0x0053FBD0 sets the FrameTimer
+(0x00839990 start, 0x00839998 rate) to `Options.GameSpeed` in 60 Hz ticks;
+campaign games (SessionType 0) force GameSpeed 2 (30 fps), skirmish uses
+the ini value (the install's ra2.ini: GameSpeed=1, 60 fps). The port waits
+`Frame_Rate_Ticks()` (Conquer.cpp) the same way instead of a fixed 30 fps.
+Must-have 30 fps (33 ms), stretch 60 fps (16.7 ms).
+
+Measured with `tests/autotest/perf-tactical.txt` (profile build, MP06T2,
+seed 0x01D1B1A1, 640x480, run with `--put <install>/ra2.ini`: the game
+saves the chosen map in ra2.ini, so without it every run plays another
+map; that made "random" 14 ms object passes that were really offscreen
+buildings of another map), report `ra2prof_report.py --segments`.
+
+| Build | still | keys (21 px/frame) | edge | jump |
+|---|---|---|---|---|
+| Phase 4 exit (5670719) | 8.3 fps, full redraw every frame | — | — | — |
+| this work | 49.8 fps (20 ms) | 29.9 fps (33.4 ms) | 36.8 fps | 33.0 fps |
+
+What changed, by size:
+- Real bug: TabDataClass::AI called `Flag_To_Redraw(false)` while the
+  credits counted; the exe calls MapClass::RedrawSidebar(0) (0x004E09A0),
+  which only redraws the sidebar. The port forced a complete tactical
+  redraw (76-81 ms) on every frame of the count-up. `GScreenClass::
+  Redraw_Sidebar` now; RedrawSidebar's call 0x0055ACC0 is still unported
+  (logged once).
+- Present: DSurface::Copy_From to the primary (Blit_Display, Blit_Sidebar)
+  compares against the primary and copies only the changed span of each
+  row (`RA2DDrawCopyChanged`, ddraw.cpp); bands of changed rows become the
+  dirty list for CopyBits. CopyBits RAM→VRAM is already the cheapest
+  present (Siedler 4 PPC), so presenting fewer pixels is the only lever.
+- Scroll: mode 0 shifts the composite and the tile surface in one pass
+  (Shift_Both, Tactical.cpp), and mode 1 then copies only the new strips
+  from Tile to Composite instead of the whole 472x448 view. Host shots
+  are pixel-identical to the full-copy build (five scroll shots).
+- Objects: Object_Draw_Shape rejects frames outside the window first, and
+  Object_Blit reads RLE (format 3) rows in place, skipping to the first
+  visible row and column (no Unpack_RLE into a buffer): layers 12 → 8.6 ms
+  with many buildings on screen.
+- Tiles: the diamond loops split rows at the Z/alpha ring buffer end
+  (one wrap test per run); BlitPlain copies with RA2CopyPixels (dcbz).
+
+Still frame now (ms): tcopy 5.5 (the whole tactical view restored from
+Tile to erase last frame's objects), doblit 6.6, drawit 3.7, layers 3.3,
+present 0.25. Scroll frame: scroll 8.4, tcopy 1.3, doblit 6.6, drawit
+3.7, present 4.9. Next levers toward 60 fps: restore only the rectangles
+objects were drawn into (tcopy), and avoid comparing the unchanged
+sidebar every frame (doblit).

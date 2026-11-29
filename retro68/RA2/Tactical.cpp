@@ -17,6 +17,8 @@
 #include "Theater.h"
 #include "Zbuffer.h"
 #include "ra2_platform.h"
+#include "ra2_prof.h"
+#include "ra2_copy.h"
 
 TacticalClass *TacticalMap = 0;  // 0x0083996C
 Rect TacticalView = {0, 0, 0, 0};  // 0x00ABE560
@@ -472,12 +474,69 @@ void TacticalClass::Draw_Tile_Layer_Buildings(Rect const &rect)
 
 void TacticalClass::Draw_Objects_And_Shroud(void)
 {
+    RA2ProfScope zone(RA2_PROF_LAYERS);
     Draw_Object_Layers(*this);  // 0x006A93F0(1): the five layers (Objdraw.cpp)
     // The rest of mode 2 (the shroud edges, the animations, the radial
     // indicators: 0x006AB360 .. 0x006A7E80) follows here.
     Log_Once(ObjectsLogged, "unported: TacticalClass mode 2: animations, radial indicators and "
                             "the shroud edges (0x006AB360 .. 0x006A7E80)");
 }
+
+namespace {
+
+// Port: set by a scroll that also shifted the composite surface's memory
+// (Shift_Both), so that Render mode 1 copies only the strips drawn into
+// the tile surface instead of the whole view (the rest is equal already).
+bool CompositeShifted = false;
+
+// Port: the exe's shifted copy of the kept terrain (Copy_From `from` of
+// `tile` to `to` of `composite`, before the two swap) that also moves the
+// same pixels inside `tile` itself, in one pass (the second write comes
+// from the row just written, in the cache). After the swap the composite
+// then holds the shifted terrain too; mode 1 copies only the new strips.
+// False (nothing done) when the rectangles do not lie inside both
+// surfaces; the caller copies as the exe does then.
+bool Shift_Both(DSurface &composite, Rect const &to, DSurface &tile, Rect const &from)
+{
+    if (to.Width != from.Width || to.Height != from.Height || to.Width <= 0 || to.Height <= 0)
+        return false;
+    if (composite.Get_Bytes_Per_Pixel() != 2 || tile.Get_Bytes_Per_Pixel() != 2
+        || composite.Get_Pitch() != tile.Get_Pitch())
+        return false;
+    Rect const *rects[2] = {&to, &from};
+    for (int i = 0; i < 2; i++) {
+        Rect const &r = *rects[i];
+        if (r.X < 0 || r.Y < 0 || r.X + r.Width > tile.Get_Width() || r.Y + r.Height > tile.Get_Height()
+            || r.X + r.Width > composite.Get_Width() || r.Y + r.Height > composite.Get_Height())
+            return false;
+    }
+    unsigned char *c = (unsigned char *)composite.Lock(0, 0);
+    if (c == 0)
+        return false;
+    unsigned char *t = (unsigned char *)tile.Lock(0, 0);
+    if (t == 0) {
+        composite.Unlock();
+        return false;
+    }
+    int pitch = tile.Get_Pitch();
+    size_t bytes = (size_t)to.Width * 2;
+    // Moving down: bottom-up, so that no source row of `tile` is
+    // overwritten before it is read.
+    bool up = to.Y > from.Y;
+    for (int i = 0; i < to.Height; i++) {
+        int row = up ? to.Height - 1 - i : i;
+        unsigned char *dc = c + (to.Y + row) * pitch + to.X * 2;
+        unsigned char const *src = t + (from.Y + row) * pitch + from.X * 2;
+        unsigned char *dt = t + (to.Y + row) * pitch + to.X * 2;
+        RA2CopyPixels(dc, src, bytes);
+        memcpy(dt, dc, bytes);
+    }
+    tile.Unlock();
+    composite.Unlock();
+    return true;
+}
+
+} // namespace
 
 // game.exe 0x006A45A0. Simplified where the exe handles state the port
 // does not have yet: the redraw rect list (0x00ABE5B4, count 0x00ABE5C0)
@@ -539,7 +598,10 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
                 from.Height += dy;
                 to.Height += dy;
             }
-            CompositeSurface->Copy_From(to, *TileSurface, from, false, true);
+            RA2ProfScope zone(RA2_PROF_SCROLL);
+            CompositeShifted = Shift_Both(*CompositeSurface, to, *TileSurface, from);
+            if (!CompositeShifted)
+                CompositeSurface->Copy_From(to, *TileSurface, from, false, true);
             if (ZBuffer != 0)
                 ZBuffer->Shift(-dx, -dy, 0xFFFF);
             if (ABuffer != 0)
@@ -584,22 +646,51 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
             Rect r = Intersect(TacticalRect, strips[i]);
             if (r.Width <= 0 || r.Height <= 0)
                 continue;
-            Draw_Shroud_Alpha(r);
-            Draw_Tiles(r);
+            {
+                RA2ProfScope zone(RA2_PROF_SHROUD);
+                Draw_Shroud_Alpha(r);
+            }
+            {
+                RA2ProfScope zone(RA2_PROF_TILES);
+                Draw_Tiles(r);
+            }
             Log_Once(FogLogged, "unported: TacticalClass fogged objects (0x006A3D00, 0x004C1010)");
-            Draw_Overlays(r);
-            Draw_Terrain_Objects(r);
+            {
+                RA2ProfScope zone(RA2_PROF_OVERLAY);
+                Draw_Overlays(r);
+            }
+            {
+                RA2ProfScope zone(RA2_PROF_TERRAIN);
+                Draw_Terrain_Objects(r);
+            }
             Log_Once(ShadowLogged, "unported: TacticalClass tile shadow casters (0x006A38D0, "
                                    "0x006A8240, 0x00475D60)");
             Draw_Tile_Layer_Buildings(r);
         }
         TempSurface = page;
         DirtyCellCount = 0;
+        if (CompositeShifted && mode == 1) {
+            // Port (Shift_Both): the composite holds the shifted terrain;
+            // only the strips drawn into the tile surface are copied.
+            RA2ProfScope zone(RA2_PROF_TCOPY);
+            for (int i = 0; i < count; i++) {
+                Rect r = Intersect(TacticalRect, strips[i]);
+                if (r.Width > 0 && r.Height > 0)
+                    TempSurface->Copy_From(r, *TileSurface, r, false, true);
+            }
+            CompositeShifted = false;
+            LastCenter = Center;
+            LastTacPos = TacPos;
+            return;
+        }
     }
+    CompositeShifted = false;
     LastCenter = Center;
     LastTacPos = TacPos;
-    if (mode == 1 || mode == 3)
+    if (mode == 1 || mode == 3) {
+        RA2ProfScope zone(RA2_PROF_TCOPY);
         TempSurface->Copy_From(TacticalRect, *TileSurface, TacticalRect, false, true);
+    }
     if (mode == 2 || mode == 3) {
         Draw_Objects_And_Shroud();
         IsToRedraw = false;

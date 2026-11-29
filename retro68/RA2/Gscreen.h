@@ -29,6 +29,11 @@ public:
     // vtable +0x1C (game.exe 0x004E0980 sets 2): a redraw on the next
     // Render (complete: everything, else the layers' own flags).
     virtual void Flag_To_Redraw(bool complete) { IsToRedraw = complete ? 2 : (IsToRedraw ? IsToRedraw : 1); }
+    // game.exe 0x004E09A0 (MapClass::RedrawSidebar): flags the stretched
+    // screen's redraw (0x0083996C +0xD7D, not ported); only with `redraw`
+    // 1 or 2 also the map (IsToRedraw, unless already 2) and 0x0055ACC0.
+    // RedrawSidebar(0) (the credits tab) leaves the tactical view alone.
+    void Redraw_Sidebar(int redraw);
     // vtable +0x28 (MouseClass 0x0059F390 down to ScrollClass 0x00669630):
     // the layers' per-frame input handling; `input` the key of this frame
     // (0 none), `mouse` the pointer in screen coordinates.

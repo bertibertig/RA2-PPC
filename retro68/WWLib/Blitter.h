@@ -27,6 +27,8 @@
 
 #include <string.h>
 
+#include "ra2_copy.h"
+
 // game.exe Blitter (vtable 0x0079E52C).
 class Blitter
 {
@@ -90,6 +92,13 @@ public:
         // (safe for an overlapping destination before the source).
         T *to = (T *)dest;
         T const *from = (T const *)source;
+        // Port: rows that do not overlap go through the cache-line copy
+        // (ra2_copy.h; the surfaces are all in RAM): same bytes, about
+        // twice the speed of element moves on the G3.
+        if (length > 0 && (to + length <= from || from + length <= to)) {
+            RA2CopyPixels(to, from, (size_t)length * sizeof(T));
+            return;
+        }
         for (; length > 0; length--)
             *to++ = *from++;
     }

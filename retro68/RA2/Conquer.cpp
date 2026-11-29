@@ -13,6 +13,7 @@
 #include "Scenario.h"
 #include "Keyboard.h"
 #include "Mouse.h"
+#include "Options.h"
 #include "Session.h"
 #include "Tactical.h"
 #include "Theme.h"
@@ -29,9 +30,17 @@ unsigned KeyScrollFlags = 0;
 // 0x007DFB70: the keyboard scroll distance per frame in pixels.
 int const KeyScrollDistance = 21;
 
-// Port: the frame pacing of the view-only loop (the exe's game speed
-// timer and the logic follow with Phase 5).
-DWORD const FrameMilliseconds = 1000 / 30;
+// game.exe 0x0053FBD0: the frame timer (0x00839990 start, 0x00839998
+// rate) runs in 60 Hz ticks; MainLoop sets its rate to Options.GameSpeed
+// (0x00A40B18; 0 = no wait), the campaign forces 2 (30 frames a second).
+// Port: the loop waits for it at the end of the frame (the exe's wait
+// sits with the logic, Phase 5).
+int Frame_Rate_Ticks(void)
+{
+    if (SessionType == 0)
+        return 2;
+    return Options.GameSpeed < 0 ? 0 : Options.GameSpeed;
+}
 
 bool LogicLogged = false;
 DWORD RenderMilliseconds = 0;  // port: the time in Render, for the frame log
@@ -122,10 +131,12 @@ bool Main_Loop(void)
         RenderMax = took;
     Call_Back();
 
+    // The frame lasts `rate` ticks of 1/60 s from its start.
+    DWORD wait = ((DWORD)Frame_Rate_Ticks() * 1000 + 59) / 60;
     DWORD used = GetTickCount() - start;
-    if (used < FrameMilliseconds) {
+    if (used < wait) {
         RA2_PROF_BEGIN(RA2_PROF_IDLE);
-        Sleep(FrameMilliseconds - used);
+        Sleep(wait - used);
         RA2_PROF_END(RA2_PROF_IDLE);
     }
     return QuitRequested;

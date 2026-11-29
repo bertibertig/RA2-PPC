@@ -53,9 +53,12 @@ bool Render_Object(ObjectClass *object, bool force);
 // drawn only where its Z value is below the Z buffer's, the row values
 // from `zadjust` and the gradient `zgradient` (0..3, table 0x007CE168) as
 // Bit_Blit (0x00434B40) computes them. The Z buffer is never written.
+// With `rle` the pixels are an RLE (format 3) frame's rows (`pitch`
+// unused), read in place as the exe's RLE blitters do: only the clipped
+// rows, transparent runs skipped.
 void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char const *pixels,
                  int pitch, int width, int height, unsigned flags, ConvertClass *convert,
-                 int zadjust, int zgradient, int brightness);
+                 int zadjust, int zgradient, int brightness, bool rle = false);
 
 // CC_Draw_Shape (0x0049EEA0) for the objects: `frame` of `shape` (plain or
 // RLE) through Object_Blit; SHAPE_CENTER centres the full image on `point`.

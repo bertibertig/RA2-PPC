@@ -392,8 +392,19 @@ Still open for Phase 8 (not blocking):
   - [ ] What is left: Init_Theater 2.4 s (18 MB of digest archives,
         disk and SHA), Rule.Initialize 1.8 s (1.1 s CPU), the used tiles
         0.7 s (403 seeks into ISOTEM.MIX).
-  - [ ] Render 76-81 ms per full redraw at 640x480 (18 ms when nothing
-        changed); rendering work, not load time.
+  - [x] Render 76-81 ms per full redraw at 640x480: the credits
+        count-up forced full redraws (Tab.cpp, RedrawSidebar(0));
+        changed-span present, shifted scroll, RLE in place. PowerBook
+        still 49.8 fps, scrolling 29.9 fps (docs/findings.md "Redraw
+        speed on the G3").
+  - [ ] 60 fps while scrolling and still: restore only the object
+        rectangles instead of the whole view (tcopy 5.5 ms), skip the
+        sidebar compare when nothing in it changed (doblit 6.6 ms).
+  - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
+  - [ ] Skirmish game speed slider → Options.GameSpeed path unverified
+        (Frame_Rate_Ticks reads Options.GameSpeed).
+  - [ ] Other autotests should upload the install's ra2.ini
+        (`machw.py autotest --put`), the Mac copy keeps the last map.
 - [x] The start-up and the load yield (RA2LoadYield from CreateFileA and
       ReadFile, WaitNextEvent without events every load_yield_ticks,
       default 200 ms): phase4-terrain passes without yield_ticks=120.

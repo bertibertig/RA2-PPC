@@ -129,7 +129,7 @@ void TabDataClass::AI(bool init)
         Current = Credits;
     }
     IsToRedraw = true;
-    Map.Flag_To_Redraw(false);
+    Map.Redraw_Sidebar(0);
     Map.IsToBlitTop = true;
 }
 
