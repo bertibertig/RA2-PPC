@@ -105,7 +105,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Netzwerk-Optionen öffnet 0xD7: Gruppenrahmen, Eingabefeld nimmt
       Ziffern an, Backspace löscht; „OK“ führt zurück zu den Optionen,
       „Zurück“ ins Hauptmenü.
-- [ ] Optionen-Dialog m3.4 (noch nicht committet): Hauptmenü →
+- [ ] Optionen-Dialog m3.4 (408665c): Hauptmenü →
       „Optionen“ zeigt die Beschriftungen wie unter Windows
       (Grafikdetails „Hoch/Niedrig“, Schwierigkeit „Leicht/Normal/
       Schwer“, Scrollgeschwindigkeit „Sehr langsam“ … „Sehr schnell“
