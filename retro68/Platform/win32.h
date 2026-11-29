@@ -1026,6 +1026,11 @@ typedef void (*RA2BackgroundProc)(void);
 BOOL RA2AddBackgroundTask(RA2BackgroundProc proc, DWORD interval);
 void RA2RemoveBackgroundTask(RA2BackgroundProc proc);
 void RA2RunBackgroundTasks(void);
+/* Port only: one pass of the message pump without taking a message (the
+   picture presented, input taken into the queue, the background tasks
+   run). For long stretches without a message loop that Windows would
+   still show and serve, such as the scenario load (RA2/LdPrgMgr.cpp). */
+void RA2PumpWithoutDispatch(void);
 /* Current key state for GetAsyncKeyState/GetKeyState (bit 0x8000 down). */
 void RA2SetKeyState(int virtualKey, int down);
 /* Main window and its procedure (NULL before CreateWindowExA). */

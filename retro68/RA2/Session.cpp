@@ -4,6 +4,9 @@
 
 #include "Session.h"
 
+#include "ProgressScreen.h"
+#include "Scenario.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -464,4 +467,15 @@ void Session_Read_MultiPlayer_Settings(void)
     SessionGameMode = MP_Game_Mode_Or_First(RA2INI.Get_Int("MultiPlayer", "GameMode", 1));
 
     Read_Game_Prefs(SkirmishPrefs, RA2INI, "Skirmish", 1, 6);
+}
+
+// game.exe 0x00672160 (partial)
+void Session_Loading_Progress(int percent)
+{
+    // 0x00A40D13 (no progress screen) is false in the game.
+    if (Scen.IsRandom)
+        percent /= 2;
+    if (ProgressScreen.Get_Percent(0) * 100.0 < (double)percent)
+        ProgressScreen.Set_Percent(0, (double)percent);
+    Call_Back();
 }

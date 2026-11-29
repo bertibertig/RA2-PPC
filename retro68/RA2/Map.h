@@ -1,0 +1,87 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// MapClass of game.exe 1.006 (Map.cpp; the one map object 0x008324E0 is a
+// MouseClass: MapClass <- GScreenClass ... <- MouseClass, vtable
+// 0x0079A954). Only the cell store and what the map load needs; the
+// display layers (DisplayClass, RadarClass, ...) follow with the renderer.
+// Offsets are those of the exe's object.
+//
+// Cells: a 512 x 512 array of cell pointers indexed x + y * 512 (cell
+// coordinates of the isometric grid). A map of [Map] Size=x,y,w,h holds
+// the cells with  w < x + y,  x - y < w,  y - x < w,  x + y <= w + 2h
+// (a diamond in the array, a w x h rectangle of half-shifted rows on the
+// screen); there are (2w - 1) * h + ... of them (Map.cpp).
+
+#ifndef RA2_MAP_H
+#define RA2_MAP_H
+
+#include "Cell.h"
+#include "Surface.h"
+
+class CCINIClass;
+class Straw;
+
+enum {
+    MAP_CELL_W = 512,           // cells per array row
+    MAP_CELL_TOTAL = 0x40000    // 512 * 512
+};
+
+class MapClass
+{
+public:
+    MapClass(void);
+
+    // game.exe 0x00548070 (MapClass::operator[]): the cell, or the work
+    // cell 0x00A6F9F8 (coordinates set to `cell`) when there is none.
+    CellClass *operator[](CellStruct const &cell);
+    CellClass *Cell_Ptr(int x, int y);  // the cell or 0 (no work cell)
+    // game.exe 0x0054AAB0
+    bool Coordinates_Legal(CellStruct const &cell) const;
+
+    // vtable +0x60 (game.exe 0x00548490, MapClass::vf18): every cell back
+    // to its constructed state.
+    void Init_Clear(void);
+    // vtable +0x70 (game.exe 0x005484E0 through RadarClass 0x00630300;
+    // inferred name Set_Map_Dimensions): MapSize, the cell diamond (new
+    // cells at level `level`). With `discard` false the exe saves the old
+    // cells and moves them by the size change (the map editor's resize;
+    // not ported); the map load passes true.
+    void Set_Map_Dimensions(Rect const &size, bool discard, int level);
+
+    // game.exe 0x0055A550 / 0x0055A490 (inferred names): walks the map's
+    // cells row by row of the screen (x + 1, y - 1), 0 at the end.
+    void Iterator_Reset(void);
+    CellClass *Iterator_Next(void);
+
+    // game.exe 0x0054E1E0 (inferred name): the unpacked IsoMapPack5
+    // records into the cells; returns the number of cells set (port).
+    int Read_IsoMapPack5(Straw &straw);
+
+    // DisplayClass::Read_INI (game.exe 0x0049CFD0, DisplayClass vf20,
+    // Display.cpp): [Map], the theater, waypoints, cell tags and the
+    // IsoMapPack.
+    void Read_INI(CCINIClass &ini);
+
+    int Cell_Count(void) const;
+
+    Rect MapSize;           // +0xE8 [Map] Size (X, Y forced to 0)
+    Rect LocalSize;         // +0xF8 [Map] LocalSize (DisplayClass)
+    int IterX;              // +0x108
+    int IterY;              // +0x10C
+    int IterLeft;           // +0x110
+    CellClass **IterCell;   // +0x114
+    int ArrayX;             // +0x120 (1)
+    int ArrayY;             // +0x124 (1)
+    int ArrayWidth;         // +0x128 w + h - 1
+    int ArrayHeight;        // +0x12C w + h - 1
+    CellClass **Cells;      // +0x138 (MAP_CELL_TOTAL pointers)
+    int CellArraySize;      // +0x13C
+    int IsoMapPackCells;    // port: the cells the last IsoMapPack5 set
+};
+
+extern MapClass Map;            // 0x008324E0
+extern CellClass WorkCell;      // 0x00A6F9F8 (returned for cells off the map)
+extern int MapRightEdge;        // 0x00A70A1C (MapSize.Width, inferred name)
+extern int MapBottomEdge;       // 0x00A70A20 (Width + 2 * Height, inferred name)
+
+#endif

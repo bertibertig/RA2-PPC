@@ -34,6 +34,7 @@ class FileClass;
 class Straw;
 class Pipe;
 class PKey;
+struct Rect;
 
 // A kept comment line (8 bytes in the exe: text, next).
 struct INICommentClass {
@@ -110,6 +111,9 @@ public:
     bool Get_Bool(char const *section, char const *entry, bool defvalue = false);
     bool Put_Double(char const *section, char const *entry, double number);
     double Get_Double(char const *section, char const *entry, double defvalue = 0.0);
+    // game.exe 0x0050DD50: "x,y,w,h"; a missing entry reads as "0,0,0,0"
+    // (the exe's fallback text), numbers missing at the end keep `defvalue`.
+    Rect Get_Rect(char const *section, char const *entry, Rect const &defvalue);
     // RA2: a wide string as its characters in hex, each followed by ','.
     bool Put_UnicodeString(char const *section, char const *entry, wchar_t const *string);
     int Get_UnicodeString(char const *section, char const *entry, wchar_t const *defvalue,

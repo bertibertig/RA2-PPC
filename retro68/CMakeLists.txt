@@ -51,31 +51,39 @@ set(RA2_GAME_SOURCES
     RA2/Binkmovie.cpp
     RA2/Campaign.cpp
     RA2/Ccini.cpp
+    RA2/Cell.cpp
     RA2/Conquer.cpp
     RA2/Dialog.cpp
+    RA2/Display.cpp
     RA2/Egos.cpp
     RA2/Gdlgsupp.cpp
     RA2/Gscreen.cpp
     RA2/Hdata.cpp
     RA2/Init.cpp
+    RA2/IsometricTileType.cpp
     RA2/Loaddlg.cpp
     RA2/Keyboard.cpp
+    RA2/LdPrgMgr.cpp
     RA2/Mainopt.cpp
+    RA2/Map.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
     RA2/Multiplayer.cpp
     RA2/Netshare.cpp
     RA2/Options.cpp
+    RA2/Overlay.cpp
     RA2/Ownrctrl.cpp
     RA2/Ownrdraw.cpp
     RA2/Pcx.cpp
     RA2/Preview.cpp
+    RA2/ProgressScreen.cpp
     RA2/Scenario.cpp
     RA2/Session.cpp
     RA2/Skirmish.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
+    RA2/Theater.cpp
     RA2/Theme.cpp
     RA2/Vocclass.cpp
     RA2/Winstub.cpp

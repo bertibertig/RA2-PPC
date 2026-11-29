@@ -39,11 +39,13 @@
 #include "Pk.h"
 #include "Rawfile.h"
 #include "Shape.h"
+#include "Scenario.h"
 #include "Session.h"
 #include "Shell.h"
 #include "Skirmish.h"
 #include "Stringtable.h"
 #include "Theme.h"
+#include "Theater.h"
 #include "Vocclass.h"
 #include "Wwmous.h"
 #include "ra2_autotest.h"
@@ -63,6 +65,15 @@ MixFileClass *MoviesMix;
 CCINIClass *RuleINI;
 CCINIClass *ArtINI;
 CCINIClass *AIINI;
+// The theater archives Init_Theater mounts (inferred names).
+MixFileClass *TheaterMix;        // 0x008374C0 <Root>.MIX
+MixFileClass *TheaterSuffixMix;  // 0x008374C4 <Suffix>.MIX
+MixFileClass *GenericMix;        // 0x008374C8 GENERIC.MIX
+MixFileClass *IsoTheaterMix;     // 0x008374CC <IsoRoot>.MIX
+MixFileClass *IsoGenericMix;     // 0x008374D0 ISOGEN.MIX
+// 0x00838110: the copy of the theater palette FUN_00603080 makes
+// (inferred name; its users are the renderer's).
+unsigned char TheaterPaletteCopy[768];
 int SinglePlayerChoice;  // 0x00A72C68 (inferred name; Select_Game clears it before the single-player menu)
 
 namespace {
@@ -1433,7 +1444,16 @@ int Select_Game(void)
             SessionType = 5;
             Session_Read_MultiPlayer_Settings();
             if (Skirmish_Dialog()) {
-                RA2Log("unported: start the skirmish (Select_Game, Session.Type 5)");
+                // 0x005142F1: Start_Scenario(Scen.FileName, true, -1); the
+                // session set-up put the map's name there (a success
+                // returns into Main_Game).
+                strncpy(Scen.FileName, ScenarioFile, sizeof(Scen.FileName) - 1);
+                Scen.FileName[sizeof(Scen.FileName) - 1] = 0;
+                if (Start_Scenario(Scen.FileName, -1))
+                    RA2Log("unported: the skirmish after the load (the houses, the objects, the game "
+                           "loop of Main_Game); back to the menu");
+                else
+                    RA2Log("Start_Scenario failed for %s", ScenarioFile);
                 Draw_Shell_Background(0, true);
             }
             SessionType = 0;
@@ -1448,4 +1468,70 @@ int Select_Game(void)
         if (MainWindow == NULL)
             return 0;
     }
+}
+
+// game.exe 0x00519E70 (__fastcall theater): the theater's archives and
+// palettes. GENERIC.MIX is mounted for every theater but SNOW when the one
+// before was SNOW or none (the exe's test); the rest only when the theater
+// changes. Partial: the colour schemes' remaps (0x00663B40 per scheme of
+// rules [Colors]), 0x00603750 and 0x006DF640 are not ported.
+void Init_Theater(TheaterType theater)
+{
+    TheaterDataType const &data = Theaters[theater];
+    char root[16];
+    char iso[16];
+    char suffix[16];
+    wsprintfA(root, "%s.MIX", data.Root);
+    wsprintfA(iso, "%s.MIX", data.IsoRoot);
+    wsprintfA(suffix, "%s.MIX", data.Suffix);
+    RA2Log("Init theater %s", data.Name);
+    Scen.Theater = theater;
+    Session_Loading_Progress(8);
+    if (theater != THEATER_SNOW && (LastTheater == THEATER_SNOW || LastTheater == THEATER_NONE)) {
+        delete GenericMix;
+        GenericMix = new MixFileClass("GENERIC.MIX", &FastKey);
+        GenericMix->Cache();
+    }
+    if (theater == LastTheater)
+        return;
+    delete TheaterMix;
+    TheaterMix = new MixFileClass(root, &FastKey);
+    delete TheaterSuffixMix;
+    TheaterSuffixMix = new MixFileClass(suffix, &FastKey);
+    TheaterMix->Cache();
+    TheaterSuffixMix->Cache();
+    Session_Loading_Progress(6);
+    delete IsoTheaterMix;
+    IsoTheaterMix = new MixFileClass(iso, &FastKey);
+    delete IsoGenericMix;
+    IsoGenericMix = new MixFileClass("ISOGEN.MIX", &FastKey);
+    Session_Loading_Progress(12);
+
+    // <Root>.PAL (6-bit components), else a grey ramp.
+    wsprintfA(root, "%s.PAL", data.Root);
+    unsigned char const *pal = (unsigned char const *)MixFileClass::Retrieve(root);
+    for (int i = 0; i < 256; i++) {
+        if (pal != 0) {
+            TheaterPalette[i * 3] = (unsigned char)(pal[i * 3] << 2);
+            TheaterPalette[i * 3 + 1] = (unsigned char)(pal[i * 3 + 1] << 2);
+            TheaterPalette[i * 3 + 2] = (unsigned char)(pal[i * 3 + 2] << 2);
+        } else {
+            TheaterPalette[i * 3] = (unsigned char)i;
+            TheaterPalette[i * 3 + 1] = (unsigned char)(255 - i);
+            TheaterPalette[i * 3 + 2] = (unsigned char)(i << 2);
+        }
+    }
+    memcpy(TheaterPaletteCopy, TheaterPalette, sizeof(TheaterPaletteCopy));
+    // UNIT<Suffix>.PAL; the shift by two runs on whatever the buffer holds.
+    wsprintfA(root, "UNIT%s.PAL", data.Suffix);
+    pal = (unsigned char const *)MixFileClass::Retrieve(root);
+    Call_Back();
+    if (pal != 0)
+        memcpy(UnitPalette, pal, sizeof(UnitPalette));
+    for (int i = 0; i < 768; i++)
+        UnitPalette[i] = (unsigned char)(UnitPalette[i] << 2);
+    RA2Log("unported: the colour schemes' theater remaps (0x00663B40), 0x00603750, 0x006DF640");
+    Session_Loading_Progress(0x19);
+    if (pal == 0)
+        RA2Log("Init_Theater: %s missing", root);
 }

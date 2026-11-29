@@ -1,0 +1,26 @@
+# m4.1: the skirmish start and the map load (Start_Scenario 0x0065BC70,
+# Read_Scenario 0x0065C7D0, Read_Scenario_INI 0x0065E760) at 640x480:
+# Einzelspieler, Gefecht, "Spiel starten" with the default map ("Insel des
+# Krieges (2)", TEMPERATE). The loading screen (LS640<country>.SHP, the
+# country's name, unit and briefing texts, "Lade..." and the progress bar)
+# appears; the log shows "Map summary:" lines (map size, theater, tile
+# types, cells set by IsoMapPack5, overlays, start waypoints) and
+# "unported: the skirmish after the load", then the game returns to the
+# single-player menu. quit.
+timeout 180
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+shot m41-s01-skirmish.bmp
+click 560 262
+wait 550
+shot m41-l01-loading.bmp
+wait 100
+shot m41-l02-loading.bmp
+wait 100
+shot m41-l03-loading.bmp
+wait 8000
+shot m41-s02-back.bmp
+quit
