@@ -25,6 +25,10 @@ EXE_DIR="${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}"
 PROJ="$ROOT_DIR/re/ghidra"
 MODULES=(game.exe gamemd.exe)
 mkdir -p "$PROJ"
+# One headless run at a time: the project is locked while Ghidra has it
+# open, so parallel agents queue here instead of failing.
+exec 9>"$PROJ/.headless.flock"
+flock 9
 
 case "${1:-}" in
     import)
