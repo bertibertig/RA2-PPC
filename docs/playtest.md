@@ -225,3 +225,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Laden erneut Gefecht, eine kleinere Karte wählen (z. B. „Sturm in
       der Vorstadt“), „Spiel starten“: lädt ohne Absturz, „Map
       summary:“ nennt die Zellen der neuen Karte ((2·Breite−1)·Höhe).
+- [ ] Spielfeld und Scrollen m4.2/m4.6 (90e58bf): Gefecht mit „Insel
+      des Krieges (2)“ starten: nach dem Laden erscheint das Gelände um
+      den Startpunkt (Gras, Sand, Klippen mit Höhen, Beleuchtung wie
+      unter Windows; noch ohne Einheiten, Bäume, Overlays, Nebel und
+      Seitenleiste). Pfeiltasten scrollen gleichmäßig, am Kartenrand
+      bleibt die Ansicht stehen; Zeiger an den Bildschirmrand scrollt in
+      diese Richtung. Escape führt zurück ins Hauptmenü (nur im Port).
+      Bildrate beim Scrollen auf dem PowerBook messen.

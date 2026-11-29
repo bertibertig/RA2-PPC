@@ -459,9 +459,36 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             [Basic] movies, AllowableUnits, the rules overrides.
       - [ ] Random maps (.MPR generator 0x005791A0) and the progress
             halving.
-- [ ] m4.2 terrain renderer: draw the cells from the TMP images
-      (IsometricTileTypeClass::Get_Image, CellClass::IsoTileTypeIndex/
-      SubTile/Level, Scen.ViewCell as the start view).
+- [ ] m4.2 game screen and terrain (90e58bf, host build; worktree
+      branch, not merged; PowerBook and QEMU open): view-only MainLoop
+      after the skirmish load, GScreenClass::Render, TacticalClass
+      (conversions, clamp, Render modes 0/1, tile pass), ZBuffer/ABuffer,
+      LightConvertClass and the cell lighting, the Z-buffered TMP blit
+      with heights, extra images and variants. Start terrain vs ra2ref
+      640x480 equal up to one 5-bit step except the random-variant
+      cells, units and shroud (docs/findings.md "Tactical view and
+      terrain (m4.2)"). tests/autotest/phase4-terrain.txt.
+      Open in m4.2:
+      - [ ] PowerBook run of phase4-terrain, frame time on the G3
+            (host -O0: 0.53 ms average, 7 ms complete redraw).
+      - [ ] Overlays (0x006A7350, CellClass::DrawOverlay 0x004749C0),
+            smudges (SmudgeTypeClass::Draw_It needs the alpha/Z shape
+            blitters), terrain objects (TerrainClass, 0x006A9E10,
+            [Terrain]/[Smudge] reading): need the Z/alpha blitter slots
+            (RLE 34, plain 45, alpha 25) wired to ZBuffer/ABuffer.
+      - [ ] Tile_Variant's 8x8 pattern from the scenario RNG (Phase 5;
+            the exe makes it once per process).
+      - [ ] The exe's start view is off the start waypoint by (13, 88)
+            and (23, -10) px; find the cause (house set-up 0x0065FBB0,
+            GetCellFloorHeight ramps 0x004706C0).
+      - [ ] Dirty cells and redraw rects (0x006A33F0), fogged objects,
+            tile shadow casters, ion storm colours, 800x600 vs ra2ref.
+- [ ] m4.6 scrolling (90e58bf, host build): arrow keys 21 px per frame,
+      edge scroll with ScrollRate and ScrollMultiplier, LocalSize clamp.
+      Open: the scroll cursors (default pointer only), the distance
+      modifiers (0x00A40BAC..), leaving the edge stops at once (the exe
+      keeps its counter), right-button drag scrolling, ra2ref edge-scroll
+      comparison.
 
 ## Final polish (later)
 
