@@ -43,4 +43,5 @@ set(RA2_WWLIB_SOURCES
     WWLib/Xpipe.cpp
     WWLib/Xstraw.cpp
     WWLib/Xsurface.cpp
+    WWLib/Zbuffer.cpp
 )

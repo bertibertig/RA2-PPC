@@ -26,6 +26,8 @@
 #include <windows.h>
 
 #include "Dsurface.h"
+#include "Options.h"
+#include "Theater.h"
 #include "Shape.h"
 #include "ra2_platform.h"
 
@@ -49,9 +51,9 @@ bool MouseAllowNegativeY = false;
 // (0x00B2AF20).
 Rect const MouseEmptyRect = {0, 0, 0, 0};
 
-// The flag at 0x00A40B30 that DoBlit and Draw_Mouse test together with
-// the screen offsets (0x00839630..); off in the front end, not ported.
-bool const Flag_00A40B30 = false;
+// Draw_Mouse and DoBlit shift a surface narrower than the screen right of
+// the sidebar unless Options.SidebarOnRight (0x00A40B30, always set) or
+// ScenarioInit (0x00A40D13).
 
 // game.exe 0x00522E80 (inferred meaning): non-zero while a recorded input
 // session plays back (0x00A522AC); the mouse position then comes from the
@@ -260,7 +262,7 @@ void WWMouseClass::Draw_Mouse(Surface *surface, bool sidebar)
         save = SidebarSave;
         rect = &SidebarSaveRect;
     } else {
-        if (!Flag_00A40B30) {
+        if (!Options.SidebarOnRight && !ScenarioInit) {
             int sidebarwidth = SidebarSurface != 0 ? SidebarSurface->Get_Width() : 0;
             xoffset = surface->Get_Width() - ScreenRect.Width;
             if (-sidebarwidth > xoffset)

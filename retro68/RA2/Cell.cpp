@@ -6,9 +6,15 @@
 
 #include "Cell.h"
 
+#include "Dsurface.h"
+#include "Externs.h"
 #include "IsometricTileType.h"
+#include "LightConvert.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Scenario.h"
+#include "Tactical.h"
+#include "Type.h"
 #include "ra2_platform.h"
 
 namespace {
@@ -83,6 +89,16 @@ void CellClass::Clear(void)
     SlopeIndex = 0;
     Height = 0;
     OverlayData = 0;
+    SmudgeData = 0;
+    LightConvert = 0;
+    Intensity = 0x10000;
+    Ambient = 0;
+    IntensityNormal = 1000;
+    IntensityTerrain = 1000;
+    IntensityObject = 1000;
+    TintRed = 1000;
+    TintGreen = 1000;
+    TintBlue = 1000;
     // +0x140 &= 0xFF800000 in the exe; the port's flags have no upper bits.
     Flags = 0;
 }
@@ -145,4 +161,228 @@ void CellClass::Recalc_Attributes(int level)
     int height = 0;
     type->Cell_Size(SubTile, &width, &height);
     Height = (signed char)((height - 30) / 15);
+}
+
+// game.exe 0x00479440. The light sources (LightSourceClass, the list
+// 0x00A6E81C) and the ion storm lighting (0x0051FC50/0x0051FC60) are not
+// ported: no light sources, no ion storm.
+void CellClass::Process_Colour_Components(int *mult, int *lightsum, int *normal, int *terrain,
+                                          int *object, int *red, int *green, int *blue) const
+{
+    if ((MapCoords.X == 0 && MapCoords.Y == 0) || (MapCoords.X == -1 && MapCoords.Y == -1)) {
+        *mult = 0x10000;
+        *lightsum = 0;
+        *normal = 1000;
+        *terrain = 1000;
+        *object = 1000;
+        *red = 1000;
+        *green = 1000;
+        *blue = 1000;
+        return;
+    }
+    *normal = Scen.AmbientCurrent * 1000 / 100;
+    *red = Scen.Red * 1000 / 100;
+    *green = Scen.Green * 1000 / 100;
+    *blue = Scen.Blue * 1000 / 100;
+    *lightsum = 0;
+    int base = *normal + *lightsum;
+    *normal = base + (Scen.Level * Level - Scen.Ground);
+    *object = base + ((Level + 4) * Scen.Level - Scen.Ground);
+    if (*normal > 1999)
+        *normal = 2000;
+    *terrain = *normal;
+    // 0x005383C0 (LightConvert.cpp, fastcall): the colour to 0..2000; the
+    // strongest channel (red, then green, then blue on ties) becomes 1000,
+    // its factor (c * 65536 * 0.001, truncated) the multiplier, the others
+    // c * 65536 / factor (red: the unrounded x87 product, else the int).
+    int r = *red < 0 ? 0 : *red > 1999 ? 2000 : *red;
+    int g = *green < 0 ? 0 : *green > 1999 ? 2000 : *green;
+    int b = *blue < 0 ? 0 : *blue > 1999 ? 2000 : *blue;
+    *mult = 0x10000;
+    if (r != 1000 || g != 1000 || b != 1000) {
+        int m;
+        if (g <= r && b <= r) {
+            double x = (double)r * 65536.0 * 0.001;
+            m = (int)x;
+            if (m >= 0x42) {
+                r = 1000;
+                g = (int)((double)g * 65536.0 / x);
+                b = (int)((double)b * 65536.0 / x);
+            }
+        } else if (r < g && b <= g) {
+            m = (int)((double)g * 65536.0 * 0.001);
+            if (m >= 0x42) {
+                g = 1000;
+                r = (int)((double)r * 65536.0 / m);
+                b = (int)((double)b * 65536.0 / m);
+            }
+        } else {
+            m = (int)((double)b * 65536.0 * 0.001);
+            if (m >= 0x42) {
+                b = 1000;
+                r = (int)((double)r * 65536.0 / m);
+                g = (int)((double)g * 65536.0 / m);
+            }
+        }
+        if (m < 0x42) {
+            *mult = 0x10000;
+            r = g = b = 1000;
+            *terrain = 0;
+        } else {
+            *mult = m;
+            *terrain = m * *terrain >> 16;
+        }
+    }
+    if (*terrain > 1999)
+        *terrain = 2000;
+    *red = r;
+    *green = g;
+    *blue = b;
+    *object = *object * *mult >> 16;
+    if (*object > 1999)
+        *object = 2000;
+    if (*normal < 0)
+        *normal = 0;
+    if (*terrain < 0)
+        *terrain = 0;
+    if (*object < 0)
+        *object = 0;
+}
+
+// game.exe 0x004790F0. The exe counts the cells per light convert only in
+// the front end flag 0x00A40958's state; the port always counts.
+void CellClass::Init_Light_Convert(LightConvertClass *convert, int intensity, int ambient,
+                                   int red, int green, int blue)
+{
+    (void)intensity;
+    (void)ambient;
+    (void)red;
+    (void)green;
+    (void)blue;
+    int mult, lightsum, normal, terrain, object, r, g, b;
+    if (convert == 0) {
+        if ((MapCoords.X == 0 && MapCoords.Y == 0) || (MapCoords.X == -1 && MapCoords.Y == -1)) {
+            LightConvert = Get_Light_Convert(1000, 1000, 1000);
+            if (LightConvert != 0)
+                LightConvert->RefCount++;
+            IntensityNormal = 1000;
+            IntensityTerrain = 1000;
+            IntensityObject = 1000;
+            TintRed = 1000;
+            TintGreen = 1000;
+            TintBlue = 1000;
+            Intensity = 0x10000;
+            Ambient = 0;
+            return;
+        }
+        Process_Colour_Components(&mult, &lightsum, &normal, &terrain, &object, &r, &g, &b);
+        if (LightConvert != 0) {
+            int cr = r, cg = g, cb = b;
+            Scenario_Lighting(cr, cg, cb);
+            if (LightConvert->Red != cr || LightConvert->Green != cg || LightConvert->Blue != cb) {
+                LightConvert->RefCount--;
+                LightConvert = 0;
+            }
+        }
+        if (LightConvert == 0) {
+            LightConvert = Get_Light_Convert(r, g, b);
+            if (LightConvert != 0)
+                LightConvert->RefCount++;
+        }
+    } else {
+        // The exe takes the arguments as the light here.
+        mult = intensity;
+        lightsum = ambient;
+        normal = red;
+        terrain = green;
+        object = blue;
+        if (LightConvert != 0)
+            LightConvert->RefCount--;
+        LightConvert = convert;
+        convert->RefCount++;
+        r = convert->Red;
+        g = convert->Green;
+        b = convert->Blue;
+    }
+    Intensity = mult;
+    Ambient = (short)lightsum;
+    IntensityNormal = (short)normal;
+    IntensityTerrain = (short)terrain;
+    IntensityObject = (short)object;
+    TintRed = (short)r;
+    TintGreen = (short)g;
+    TintBlue = (short)b;
+}
+
+// game.exe 0x004752B0
+Rect CellClass::Shape_Rect(void) const
+{
+    CoordStruct corner = {MapCoords.X * 256, MapCoords.Y * 256, 0};
+    Point2D client;
+    TacticalMap->Coords_To_Client(corner, client);
+    Rect rect = Make_Rect(client.X - 30, client.Y + TacticalRect.Y - Level * 15, 60, 30);
+    if (IsoTileTypeIndex == ISOTILE_NONE)
+        return rect;
+    if (IsoTileTypeIndex < 0 || IsoTileTypeIndex >= IsoTileTypeCount) {
+        RA2Log("Invalid tile at (%d,%d)", MapCoords.X, MapCoords.Y);
+        return rect;
+    }
+    TMPImage *image = IsoTileTypes[IsoTileTypeIndex]->Get_Image();
+    if (image == 0)
+        return rect;
+    int last = image->Width * image->Height - 1;
+    int index = SubTile < last ? SubTile : last;
+    TMPCell const *cell = image->Cells[index];
+    if (cell != 0 && (cell->Flags & 1) != 0) {
+        int above = cell->Y - cell->ExtraY;
+        if (above < 0)
+            above = 0;
+        rect.Y -= above;
+        rect.Height = 30 + above;
+    }
+    return rect;
+}
+
+// game.exe 0x00475680. 0x00A35F28 counts the tiles drawn (port: not kept).
+void CellClass::Draw_Tile(Point2D const &point, Rect const &clip, bool dirty)
+{
+    if (dirty)
+        return;
+    if (LightConvert == 0)
+        Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    IsometricTileTypeClass *type;
+    int subtile;
+    int variant = 0;
+    if (IsoTileTypeIndex == ISOTILE_NONE) {
+        // 0x00A52F00: the theater's ClearTile.
+        int clear = TheaterTileSets[TS_CLEAR_TILE];
+        if (clear < 0 || clear >= IsoTileTypeCount)
+            return;
+        type = IsoTileTypes[clear];
+        subtile = 0;
+        variant = Tile_Variant(clear, type->VariantCount);
+    } else {
+        type = IsoTileTypes[IsoTileTypeIndex];
+        subtile = SubTile;
+        if (type->VariantCount >= 2) {
+            // 0x0052B730: a damaged cell picks the damaged variant.
+            TMPCell const *cell = type->Get_Cell(subtile);
+            if (cell != 0 && (cell->Flags & 4) != 0)
+                variant = (Flags >> 13) & 1;
+            else
+                variant = Tile_Variant(IsoTileTypeIndex, type->VariantCount);
+        }
+    }
+    int y = point.Y - Level * 15;
+    if (type->Get_Image() != 0 && LightConvert != 0) {
+        type->Draw(LightConvert, subtile, TempSurface, point.X, TacticalRect.Y + y, clip, Level,
+                   IntensityTerrain, true, variant);
+    }
+    if (SmudgeTypeIndex != -1 && SmudgeTypeIndex < SmudgeTypeClass::Array.Count()) {
+        Point2D at;
+        at.X = point.X + 30 - clip.X;
+        at.Y = TacticalRect.Y + y - clip.Y;
+        SmudgeTypeClass::Array[SmudgeTypeIndex]->Draw_It(at, clip, SmudgeData, Level * 104,
+                                                         MapCoords);
+    }
 }

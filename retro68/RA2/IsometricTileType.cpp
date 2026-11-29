@@ -14,8 +14,11 @@
 
 #include "Ccfile.h"
 #include "Ccini.h"
+#include "Convert.h"
 #include "Externs.h"
+#include "LightConvert.h"
 #include "Map.h"
+#include "Zbuffer.h"
 #include "Mouse.h"
 #include "Mixfile.h"
 #include "ra2_platform.h"
@@ -277,6 +280,198 @@ TMPCell const *IsometricTileTypeClass::Get_Cell(int subtile) const
     return Image->Cells[subtile % count];
 }
 
+// The rows of a 60 x 30 tile cell's diamond: 29 rows of 4, 8 .. 60 .. 8, 4
+// pixels, centred (the exe builds its clipping tables once from the mask
+// at 0x007A4A28, flag 0x00A6E395).
+static int DiamondStart[29];   // first column
+static int DiamondWidth[29];
+static int DiamondOffset[29];  // the row's first pixel in the 900 bytes
+
+static void Make_Diamond_Tables(void)
+{
+    int offset = 0;
+    for (int row = 0; row < 29; row++) {
+        int width = row <= 14 ? 4 * (row + 1) : 4 * (29 - row);
+        DiamondStart[row] = (60 - width) / 2;
+        DiamondWidth[row] = width;
+        DiamondOffset[row] = offset;
+        offset += width;
+    }
+}
+
+// game.exe 0x0052C230. The exe's clipping tables (0x00A6CF68, 0x00A52594,
+// 0x00A53398) give, per first row and column, each row's source offset,
+// start and width; the port clips each diamond row directly (same
+// pixels). The exe has MMX copies of the Z loops (flag 0x00A6E394) that
+// do the same. Z and alpha pointers wrap at the end of their ring buffer.
+void IsometricTileTypeClass::Draw(ConvertClass *convert, int subtile, Surface *surface, int x,
+                                  int y, Rect const &clip, int level, int intensity, bool zbuffer,
+                                  int variant)
+{
+    if (convert == 0)
+        return;
+    IsometricTileTypeClass *tile = this;
+    while (variant != 0) {
+        if (variant > tile->VariantCount - 1)
+            variant %= tile->VariantCount;
+        if (variant == 0)
+            break;
+        IsometricTileTypeClass *next = tile;
+        do {
+            next = next->NextTile;
+        } while (--variant != 0 && next != 0);
+        if (next == 0 || next == tile)
+            break;
+        variant = 0;
+        tile = next;
+    }
+    unsigned short const *remap = Alpha_Lighting_Remap(convert->Get_Shade_Count());
+    int row = (intensity < 0 ? 0 : intensity) * 0x105 >> 11;
+    if (row > 0xFE)
+        row = 0xFE;
+    remap += row * 256;
+    unsigned short const *colors = (unsigned short const *)convert->Get_Full_Color_Data();
+    if (DiamondWidth[0] == 0)
+        Make_Diamond_Tables();
+
+    TMPImage *image = tile->Get_Image();
+    if (surface->Get_Bytes_Per_Pixel() != 2 || image == 0)
+        return;
+    int count = image->Width * image->Height;
+    if (count <= 0)
+        return;
+    TMPCell const *cell = image->Cells[subtile % count];
+    if (cell == 0)
+        return;
+    bool usez = zbuffer && ZBuffer != 0;
+    // 0x00A52F54: the cell's depth base.
+    unsigned short zbase = 0;
+    if (usez) {
+        zbase = (unsigned short)((short)(ZBuffer->MaxValue + ZBuffer->Bounds.Y) - (short)y
+                                 - (short)image->BlockHeight)
+                - image->BlockHeight * level / 2;
+    }
+    int pitch = surface->Get_Pitch() / 2;
+
+    // The diamond.
+    int left = clip.X - x;                // columns before the clip
+    int right = clip.X + clip.Width - x;  // first column after it
+    int top = clip.Y - y;
+    int bottom = clip.Y + clip.Height - y;
+    int r0 = top > 0 ? top : 0;
+    int r1 = bottom < 29 ? bottom : 29;
+    bool cellz = usez && (cell->Flags & 2) != 0 && cell->ZData != 0;
+    if (r0 < r1 && left < 60 && right > 0) {
+        unsigned short *base = (unsigned short *)surface->Lock(0, 0);
+        if (base != 0) {
+            for (int r = r0; r < r1; r++) {
+                int c0 = DiamondStart[r];
+                int c1 = c0 + DiamondWidth[r];
+                if (c0 < left)
+                    c0 = left;
+                if (c1 > right)
+                    c1 = right;
+                if (c0 >= c1)
+                    continue;
+                int sx = x + c0;
+                int sy = y + r;
+                unsigned short *dest = base + sy * pitch + sx;
+                int src = DiamondOffset[r] + c0 - DiamondStart[r];
+                unsigned char const *pixels = cell->Pixels + src;
+                unsigned short *abuf = ABuffer != 0 ? ABuffer->Get_Buffer(sx, sy - TacticalRect.Y) : 0;
+                int n = c1 - c0;
+                if (cellz) {
+                    unsigned char const *zdata = cell->ZData + src;
+                    unsigned short *zbuf = ZBuffer->Get_Buffer(sx, sy - TacticalRect.Y);
+                    for (int i = 0; i < n; i++) {
+                        unsigned short z = (unsigned short)(zdata[i] + zbase);
+                        if (z <= *zbuf) {
+                            *zbuf = z;
+                            dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixels[i]];
+                        }
+                        zbuf = ZBuffer->Wrap(zbuf + 1);
+                        if (abuf != 0)
+                            abuf = ABuffer->Wrap(abuf + 1);
+                    }
+                } else {
+                    for (int i = 0; i < n; i++) {
+                        dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixels[i]];
+                        if (abuf != 0)
+                            abuf = ABuffer->Wrap(abuf + 1);
+                    }
+                }
+            }
+            surface->Unlock();
+        }
+    }
+
+    // The extra image (index 0 transparent).
+    if ((cell->Flags & 1) == 0 || cell->ExtraPixels == 0)
+        return;
+    int ex = x + cell->ExtraX - cell->X;
+    int ey = y + cell->ExtraY - cell->Y;
+    int ew = cell->ExtraWidth;
+    int eh = cell->ExtraHeight;
+    int skipx = 0;
+    int skipy = 0;
+    if (ex < clip.X) {
+        ew += ex - clip.X;
+        skipx = clip.X - ex;
+        ex = clip.X;
+        if (ew < 1)
+            return;
+    }
+    if (ey < clip.Y) {
+        eh += ey - clip.Y;
+        skipy = clip.Y - ey;
+        ey = clip.Y;
+        if (eh < 1)
+            return;
+    }
+    if (ex + ew > clip.X + clip.Width) {
+        ew = clip.X + clip.Width - ex;
+        if (ew < 1)
+            return;
+    }
+    if (ey + eh > clip.Y + clip.Height) {
+        eh = clip.Y + clip.Height - ey;
+        if (eh < 1)
+            return;
+    }
+    unsigned short *base = (unsigned short *)surface->Lock(0, 0);
+    if (base == 0)
+        return;
+    bool extraz = usez && cell->ExtraZData != 0;
+    for (int r = 0; r < eh; r++) {
+        int sy = ey + r;
+        unsigned short *dest = base + sy * pitch + ex;
+        int src = (skipy + r) * cell->ExtraWidth + skipx;
+        unsigned char const *pixels = cell->ExtraPixels + src;
+        unsigned char const *zdata = extraz ? cell->ExtraZData + src : 0;
+        unsigned short *abuf = ABuffer != 0 ? ABuffer->Get_Buffer(ex, sy - TacticalRect.Y) : 0;
+        unsigned short *zbuf = extraz ? ZBuffer->Get_Buffer(ex, sy - TacticalRect.Y) : 0;
+        for (int i = 0; i < ew; i++) {
+            unsigned char pixel = pixels[i];
+            if (pixel != 0) {
+                if (zbuf == 0) {
+                    dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixel];
+                } else {
+                    unsigned short z = (unsigned short)(zdata[i] + zbase);
+                    if (z <= *zbuf) {
+                        dest[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixel];
+                        *zbuf = z;
+                    }
+                }
+            }
+            if (zbuf != 0)
+                zbuf = ZBuffer->Wrap(zbuf + 1);
+            if (abuf != 0)
+                abuf = ABuffer->Wrap(abuf + 1);
+        }
+    }
+    surface->Unlock();
+}
+
 // game.exe 0x00529340
 bool IsometricTileTypeClass::Has_Cell(int subtile, bool load)
 {
@@ -371,7 +566,8 @@ void IsometricTileType_Init(TheaterType theater, bool on_demand)
                 IsoPalette[i] = (unsigned char)(IsoPalette[i] << 2);
         }
     }
-    RA2Log("unported: the iso palette's LightConvertClass (0x00529720)");
+    // 0x0052999D: the light converts for the new palette.
+    Reset_Light_Converts();
 
     sprintf(name, "%s.INI", data.Root);
     CCFileClass inifile(name);
