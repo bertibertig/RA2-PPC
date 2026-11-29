@@ -235,6 +235,8 @@ Measures so that the pace holds in Phases 4 and 5:
 
 **Re-check** at the end of Phase 4 with the same tool (`tools/recon_rate.py --history`). If the KB-per-hour rate falls below half of today's, re-open this question for the non-hot leaves.
 
+**Re-check, end of Phase 4 (2026-11-29 18:35, f56eff5):** 1,213 functions, 594.5 KB, 16.6 % of the game code. Phase 4 added 296 KB in about 5 hours (13:29 → 18:35). That is roughly 60 KB per hour, eight times the Phase 3 rate. Parallel agents and the shared decompile dump (`re/decomp-out/`) carried most of it. The rate has not fallen, so the decision stands: Variante D, no hybrid.
+
 ## Testing
 
 As in Siedler 4 PPC:
