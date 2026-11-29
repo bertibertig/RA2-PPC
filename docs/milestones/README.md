@@ -23,4 +23,4 @@ removed before the repository is ever made public.
 | [m3.1](m3.1/) | 2026-11-28 | Main menu as game.exe's dialog 0xE2: buttons, German texts, title, warning box, TV control on the PowerBook, 100 % outside the TV against Windows |
 | [m3.2](m3.2/) | 2026-11-28 | Menu navigation on the PowerBook: slide transitions, tool tips, single-player submenu, back, exit; screens equal to Windows |
 | [m3.3](m3.3/) | 2026-11-29 | Menu sound and music: Westwood logo sound, GRINDER, slide and click sounds on the PowerBook at 640x480 and 800x600; the 800x600 hang was a Bink catch-up loop at the TV's loop (fixed) |
-| [m3.4](m3.4/) | 2026-11-29 | Options dialog stage 1: owner-drawn controls and PCX art, 98 % against Windows on the host, runs in QEMU and on the PowerBook; real procedure still open |
+| [m3.4](m3.4/) | 2026-11-29 | Options and network dialogs reconstructed (0x00542590, 0x00542D60), values saved to ra2.ini; PowerBook 98.6 % / 98.0 % against Windows |

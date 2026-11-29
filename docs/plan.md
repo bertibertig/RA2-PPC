@@ -181,8 +181,8 @@ uses the unscaled back buffer.
 
 Status: **Phase 0 done 2026-11-27, Phase 1 and Phase 2 done 2026-11-28**
 (details docs/findings.md, docs/todo.md and docs/milestones/); Phase 3 in
-progress: m3.1/m3.2 done; m3.3 (sound) and m3.4 (options) committed as
-stages, an occasional 800x600 freeze on the PowerBook open (2026-11-29;
+progress: m3.1/m3.2 done; m3.3 (sound) and m3.4 (options) done
+(2026-11-29;
 milestones m3.1-m3.6 in docs/todo.md).
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per

@@ -224,8 +224,8 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       event manager's positional/loop/delay parts, EVA speech (VoxClass),
       GenericClick of PCX buttons (style 0); the other command line
       switches of Parse_Command_Line 0x00515110.
-- [ ] m3.4 options dialog: trackbars, check boxes, combo boxes, saving
-      ra2.ini.
+- [x] m3.4 options dialog (2026-11-29, docs/milestones/m3.4): trackbars,
+      check boxes, combo boxes, saving ra2.ini.
       Done (2026-11-28, host only): the owner-drawn control classes
       (check box, trackbar, group box, combo box with ComboDropWin,
       scroll bar, list box, NewEdit via ReplaceEditWithListboxProc),
@@ -248,12 +248,13 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       the Session settings 0x0066F3A0; detail level 0x0049E570, action
       lines 0x006D79C0, 0x0067B880, speech volume 0x00715EF0, shell art
       reload 0x006F33B0; WWMessageBox and popup art (0xD9 without art);
-      PowerBook run of the new scripts phase3-options-save.txt and
-      phase3-network.txt; radio buttons, progress bars, tab and hotkey controls;
+      radio buttons, progress bars, tab and hotkey controls;
       the darker combo/edit backgrounds in the 0xD7 reference; the 1 px
       trackbar thumb offset; NewEdit selection/clipboard and the
-      list/combo keyboard. QEMU and PowerBook 640x480 pass
-      tests/autotest/phase3-options.txt (2026-11-29).
+      list/combo keyboard. PowerBook 640x480 (2026-11-29): the
+      phase3-options, phase3-options-save and phase3-network scripts
+      pass, RA2.INI on the Mac gets the changed values; options 98.63 %,
+      network 97.99 % against ra2ref (warning box masked).
 - [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
       edit fields, map list; load/save dialog.
 - [ ] m3.6 Movies & Credits, network/WOL screens as far as they open
