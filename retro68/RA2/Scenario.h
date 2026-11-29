@@ -1,9 +1,10 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
-// Scenario.CPP of game.exe 1.006. So far only SavegameInformation, the
+// Scenario.CPP of game.exe 1.006: SavegameInformation, the
 // summary a save game carries in its "\005SummaryInformation" property
 // set (FMTID_SummaryInformation, read by the load dialog's list,
-// Loaddlg.cpp). ScenarioClass follows with the game logic.
+// Loaddlg.cpp), and ScenarioClass with the scenario start and load
+// (Start_Scenario, Read_Scenario, Read_Scenario_INI; milestone m4.1).
 
 #ifndef RA2_SCENARIO_H
 #define RA2_SCENARIO_H
@@ -38,5 +39,126 @@ struct SavegameInformation
 
 // The save game version of this executable (0x007F1B18).
 int const SAVEGAME_VERSION = 0x288CC;
+
+#include "Cell.h"
+
+class CCINIClass;
+
+enum {
+    WAYPOINT_COUNT = 101,      // Scen +0x632 CellStruct[101]
+    WAYPOINT_HOME = 0x62,      // [Basic] HomeCell default (98)
+    VARIABLE_COUNT = 50        // [VariableNames]
+};
+
+// One scenario variable ([VariableNames] "name,value"): 0x29 bytes at
+// Scen +0x1210.
+struct ScenarioVariable
+{
+    char Name[0x28];
+    bool Value;
+};
+
+// ScenarioClass of game.exe 1.006 (one object, the pointer at 0x00A3D290).
+// Only the fields the scenario load fills; offsets of the exe's object in
+// the comments. Names after YRpp where they match.
+class ScenarioClass
+{
+public:
+    // game.exe 0x0065B830 (inferred name Init): the defaults (the exe's
+    // constructor and the clear before every load call it).
+    void Init(void);
+    // game.exe 0x00661980 (ScenarioClass::Read_INI, partial): [Basic],
+    // [Lighting]; the player house set-up after it is not ported.
+    void Read_INI(CCINIClass &ini);
+    // game.exe 0x00663280 (inferred name): [Waypoints] "%d=%d" (cell =
+    // value % 1000, value / 1000).
+    void Read_Waypoints(CCINIClass &ini);
+    // game.exe 0x00663240 (inferred name): the waypoint is set.
+    bool Is_Waypoint_Valid(int waypoint) const;
+    // game.exe 0x00663400 (inferred name): sets a waypoint (the cell gets
+    // flag bit 2).
+    void Set_Waypoint(int waypoint, CellStruct const &cell);
+    CellStruct Get_Waypoint(int waypoint) const { return Waypoints[waypoint]; }
+
+    char NextScenario[0x104];       // +0x004 [Basic] NextScenario
+    char AltNextScenario[0x104];    // +0x108 [Basic] AltNextScenario
+    int HomeCell;                   // +0x20C [Basic] HomeCell (WAYPOINT_HOME)
+    int AltHomeCell;                // +0x210 [Basic] AltHomeCell
+    int UniqueID;                   // +0x214 (+10000 per map read)
+    int Difficulty;                 // +0x60C the player's (from 0x00A3D2D8)
+    int CDifficulty;                // +0x610 the computer's (2 - Difficulty)
+    int ElapsedTimeStart;           // +0x614 (-1 until Start_Scenario sets it)
+    CellStruct Waypoints[WAYPOINT_COUNT];  // +0x632
+    int Theater;                    // +0x838 TheaterType
+    char FileName[0x104];           // +0x83C upper-cased scenario name
+    int IntroMovie;                 // +0x9BC [Basic] Intro (movie index, -1)
+    int BriefMovie;                 // +0x9C0 Brief
+    int WinMovie;                   // +0x9C4 Win
+    int LoseMovie;                  // +0x9C8 Lose
+    int ActionMovie;                // +0x9CC Action
+    int PostScoreMovie;             // +0x9D0 PostScore
+    int PreMapSelectMovie;          // +0x9D4 PreMapSelect
+    int Theme;                      // +0x11F8 [Basic] Theme (theme index, -1)
+    double CarryOverMoney;          // +0x1200
+    int CarryOverCap;               // +0x1208
+    int Percent;                    // +0x120C
+    ScenarioVariable Variables[VARIABLE_COUNT];  // +0x1210 (Variables[0].Value, +0x1238, picks AltHomeCell)
+    CellStruct ViewCell;            // +0x2214.. the start view (the exe keeps its coordinates)
+    bool FreeRadar;                 // +0x2228
+    bool TrainCrate;                // +0x2229
+    bool TiberiumGrowthEnabled;     // +0x222A
+    bool VeinGrowthEnabled;         // +0x222B
+    bool IceGrowthEnabled;          // +0x222C
+    bool EndOfGame;                 // +0x2230
+    bool TimerInherit;              // +0x2231
+    bool SkipScore;                 // +0x2232
+    bool OneTimeOnly;               // +0x2233
+    bool SkipMapSelect;             // +0x2234
+    bool TruckCrate;                // +0x2235
+    bool FillSilos;                 // +0x2236
+    bool TiberiumDeathToVisceroid;  // +0x2237
+    bool IgnoreGlobalAITriggers;    // +0x2238
+    bool IsAllied;                  // +0x2239 (the player's side is 0)
+    bool MultiplayerOnly;           // +0x223A
+    bool IsRandom;                  // +0x223B
+    int ScenarioIndex;              // +0x224C (Start_Scenario's argument)
+    int StartingDropships;          // +0x2250
+    // [Lighting] (+0x22A8..): the INI's doubles times 100 (Ground and
+    // Level times 1000), truncated.
+    int AmbientOriginal;            // +0x22A8
+    int AmbientCurrent;             // +0x22AC
+    int AmbientTarget;              // +0x22B0
+    int Red;                        // +0x22B4
+    int Green;                      // +0x22B8
+    int Blue;                       // +0x22BC
+    int Ground;                     // +0x22C0
+    int Level;                      // +0x22C4
+    int IonAmbient;                 // +0x22C8
+    int IonRed;                     // +0x22CC
+    int IonGreen;                   // +0x22D0
+    int IonBlue;                    // +0x22D4
+    int IonGround;                  // +0x22D8
+    int IonLevel;                   // +0x22DC
+    int Unknown22E0[4];             // +0x22E0 (200, 0xAF, 0x96, 0x7D)
+    int Unknown22F0[2];             // +0x22F0 (100, 100)
+    int NukeAmbientChangeRate;      // +0x22F8
+    bool IsLoading;                 // +0x22FC (Read_Scenario sets it while it loads)
+    int InitTime;                   // +0x2300 [Basic] InitTime (10000)
+    bool Official;                  // [Basic] Official (read by 0x0065EB40; where it goes is not traced)
+};
+
+extern ScenarioClass Scen;          // *0x00A3D290
+extern int NewINIFormat;            // 0x00A40D24 [Basic] NewINIFormat (inferred name)
+
+// game.exe 0x0065BC70 (inferred name Start_Scenario, __thiscall name):
+// starts the scenario `name` (index for the campaigns, -1 else). Partial,
+// see Scenario.cpp. True when it was read.
+bool Start_Scenario(char const *name, int index);
+// game.exe 0x0065C7D0 (__fastcall name): the loading screen, then
+// Read_Scenario_INI, then the fill-in. True when it was read.
+bool Read_Scenario(char const *name);
+// game.exe 0x0065E760 (__fastcall name): the scenario INI loaded, then
+// 0x0065EB40 reads it. True when it was read.
+bool Read_Scenario_INI(char const *name);
 
 #endif

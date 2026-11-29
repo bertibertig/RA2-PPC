@@ -287,7 +287,7 @@ void AnimTypeClass::Init(TheaterType theater)
             type->ImageAllocated = false;
             type->Image = 0;
             if (theater != THEATER_NONE)
-                type->Image = Retrieve_Shape(type->ID, Theaters[theater].Extension);
+                type->Image = Retrieve_Shape(type->ID, Theaters[theater].Suffix);
             if (type->Image == 0)
                 type->Image = Retrieve_Shape(type->ID);
         } else if (type->Theater || type->NewTheater) {

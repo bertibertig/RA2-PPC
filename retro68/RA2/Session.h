@@ -123,6 +123,11 @@ extern int SessionColorCopy, SessionColorExCopy, SessionSideCopy, SessionSideExC
 // 0x0062A340) are not ported.
 void Session_One_Time_Init(void);
 
+// game.exe 0x00672160 (inferred name, __thiscall Session): the loading
+// progress to `percent` (halved for a random map) when it grows; the
+// network games' progress messages (Session.Type 1..4) are not ported.
+void Session_Loading_Progress(int percent);
+
 // game.exe 0x00670C50 (inferred name, __fastcall Session): the map list
 // from MISSIONS.PKT, the other *.PKT files and the *.MMX map packs. The
 // random map templates (*.MPR) are not ported (1.006 ships none).

@@ -70,7 +70,7 @@ void Theater_Name(char *name, TheaterType theater)
     if (second >= 'A' && second <= 'Z')
         second += ' ';
     if ((first == 'g' || first == 'n' || first == 'c') && (second == 'a' || second == 't'))
-        name[1] = Theaters[theater].Letter;
+        name[1] = Theaters[theater].Letter[0];
 }
 
 // The comma lists of the techno and anim readers (0x00782EC2 is strtok):
@@ -208,7 +208,7 @@ bool ObjectTypeClass::Read_INI(CCINIClass &ini)
 // game.exe 0x005D7630
 void ObjectTypeClass::Load_Image(void)
 {
-    if (!AlternateArcticArt || ScenarioTheater != THEATER_SNOW || ImageAllocated) {
+    if (!AlternateArcticArt || Scenario_Theater() != THEATER_SNOW || ImageAllocated) {
         ArcticArtInUse = false;
     } else if (!ArcticArtInUse) {
         char name[0x100];
@@ -219,14 +219,14 @@ void ObjectTypeClass::Load_Image(void)
     }
 
     char name[0x100];
-    if (Theater && ScenarioTheater != THEATER_NONE) {
-        snprintf(name, sizeof(name), "%s.%s", ImageFile, Theaters[ScenarioTheater].Extension);
+    if (Theater && Scenario_Theater() != THEATER_NONE) {
+        snprintf(name, sizeof(name), "%s.%s", ImageFile, Theaters[Scenario_Theater()].Suffix);
     } else {
         snprintf(name, sizeof(name), "%s.SHP", ImageFile);
         // The exe lowercases the first letter while it checks (the
         // archives do not care about case).
         if (NewTheater)
-            Theater_Name(name, ScenarioTheater);
+            Theater_Name(name, Scenario_Theater());
     }
 
     if (ImageAllocated && Image != 0)

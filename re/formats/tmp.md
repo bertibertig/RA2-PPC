@@ -59,3 +59,29 @@ pixels), z data (900 bytes), and, if flagged, the extra image
   seen.
 - Fields 40–51 and the extra fields of cells without extra data are often
   MSVC fill bytes (`0xCD`).
+
+## In game.exe (m4.1, verified in code)
+
+- File names (`0x00529870`): `<FileName><nn><v>.<ext>`, `nn` = tile number
+  in the set from 01 (`%02d`), `v` empty for the main tile and `a`, `b`, …
+  (`'`' + n`) for its variants; the extension is the theater's suffix
+  (theater.md), with the marble-madness suffix (`MMT`, `MMS`, `MMU`) as
+  fallback when the set has `NonMarbleMadness`. Tiles load on demand: at
+  init only `Is_Available` is checked and the file name kept; variants are
+  created only if their file exists, chain off the main tile
+  (`NextTile`), and are not in the tile list (the map's tile numbers count
+  main tiles only). `VariantCount` on the main tile is the number of
+  images in the chain.
+- After the map is read, `0x0052B2E0` counts the tiles the cells use
+  (picking the variant per cell, `0x004767A0`: a random 8×8 pattern
+  without equal neighbours) and loads only those ("Loaded %d isometric
+  tiles consuming %d Kb"); the rest are freed.
+- Cell fields used by `CellClass::RecalcAttributes` (`0x00472540`): land
+  type (byte 41, `& 15`, mapped through the table `0,8,8,8,8,10,9,3,3,2,6,
+  1,1,0,7,3` to the LandType), ramp type (byte 42), height level (byte 40);
+  the cell's height is `(cell size h − 30) / 15`. Flag bit 2 (damaged
+  variant) picks the variant from the cell's flag bit 13 instead of the
+  pattern.
+
+Port check (host, MP02T2.MAP): TEMPERAT.INI 82 tile sets, 838 tiles plus
+226 variants; 403 TMP images loaded (2362 KB).

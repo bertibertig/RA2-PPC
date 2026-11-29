@@ -102,7 +102,7 @@ void OverlayTypeClass::Init(TheaterType theater)
         }
         char name[0x104];
         if (type->Theater) {
-            snprintf(name, sizeof(name), "%s.%s", type->ImageFile, Theaters[theater].Extension);
+            snprintf(name, sizeof(name), "%s.%s", type->ImageFile, Theaters[theater].Suffix);
         } else if (type->NewTheater) {
             snprintf(name, sizeof(name), "%s.SHP", type->ImageFile);
             Theater_Name(name, theater);

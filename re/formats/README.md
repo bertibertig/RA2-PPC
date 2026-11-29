@@ -18,6 +18,7 @@ the files or in game.exe.
 | [fnt.md](fnt.md) | GAME.FNT bitmap font ("fonT", "FoNt") | BitFont, BitText |
 | [audio.md](audio.md) | audio.idx/audio.bag, AUD, IMA ADPCM WAV | AudioIDXData, AudioStream |
 | [bink.md](bink.md) | Bink header facts | BinkMovieHandle |
+| [theater.md](theater.md) | Theater table, Init_Theater, theater INI ([General], [TileSetNNNN]) | Init_Theater, IsometricTileTypeClass |
 | [map.md](map.md) | Map INI with IsoMapPack5/OverlayPack/OverlayDataPack/PreviewPack, `.mmx`, `.mpr` | INIClass, Base64Straw, LZOStraw, LCWStraw |
 | [ini.md](ini.md) | rules/art/sound/eva/theme INI, `ra2.ini` | INIClass, CCINIClass |
 | [save.md](save.md) | Save games (OLE compound file) | CStreamClass, SwizzleManagerClass |

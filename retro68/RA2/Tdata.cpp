@@ -94,6 +94,6 @@ void TerrainTypeClass::Init(TheaterType theater)
         if (type->ImageAllocated && type->Image != 0)
             delete[] (char *)type->Image;
         type->ImageAllocated = false;
-        type->Image = Retrieve_Shape(type->ID, Theaters[theater].Extension);
+        type->Image = Retrieve_Shape(type->ID, Theaters[theater].Suffix);
     }
 }

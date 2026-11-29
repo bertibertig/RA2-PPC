@@ -210,15 +210,53 @@ unsigned XSurface::Get_Pixel(Point2D const &point)
     return 0;
 }
 
-// game.exe 0x00773980
+// game.exe 0x00773980 (partial: the exe clips the line to `area` and
+// draws it with its own Bresenham; the port plots each point of a
+// Bresenham line (relative to `area`) inside the clipped window).
 bool XSurface::Draw_Line(Rect const &area, Point2D const &start, Point2D const &end, unsigned color)
 {
-    (void)area;
-    (void)start;
-    (void)end;
-    (void)color;
-    RA2Log("unported: XSurface::Draw_Line (0x00773980)");
-    return false;
+    Rect window = Intersect(Get_Rect(), area);
+    if (!window.Is_Valid())
+        return false;
+    int x0 = area.X + start.X;
+    int y0 = area.Y + start.Y;
+    int x1 = area.X + end.X;
+    int y1 = area.Y + end.Y;
+    int dx = x1 > x0 ? x1 - x0 : x0 - x1;
+    int dy = y1 > y0 ? y1 - y0 : y0 - y1;
+    int sx = x0 < x1 ? 1 : -1;
+    int sy = y0 < y1 ? 1 : -1;
+    int pitch = Get_Pitch();
+    int bpp = Get_Bytes_Per_Pixel();
+    unsigned char *base = (unsigned char *)Lock(0, 0);
+    if (base == 0)
+        return false;
+    bool drawn = false;
+    int error = dx - dy;
+    for (;;) {
+        if (x0 >= window.X && x0 < window.X + window.Width && y0 >= window.Y &&
+            y0 < window.Y + window.Height) {
+            unsigned char *at = base + y0 * pitch + x0 * bpp;
+            if (bpp == 1)
+                *at = (unsigned char)color;
+            else
+                *(unsigned short *)at = (unsigned short)color;
+            drawn = true;
+        }
+        if (x0 == x1 && y0 == y1)
+            break;
+        int twice = error * 2;
+        if (twice > -dy) {
+            error -= dy;
+            x0 += sx;
+        }
+        if (twice < dx) {
+            error += dx;
+            y0 += sy;
+        }
+    }
+    Unlock();
+    return drawn;
 }
 
 // game.exe 0x00773950
@@ -227,14 +265,22 @@ bool XSurface::Draw_Line(Point2D const &start, Point2D const &end, unsigned colo
     return Draw_Line(Get_Rect(), start, end, color);
 }
 
-// game.exe 0x00774130
+// game.exe 0x00774130: the four edges through Draw_Line (vtable +0x2C).
 bool XSurface::Draw_Rect(Rect const &area, Rect const &rect, unsigned color)
 {
-    (void)area;
-    (void)rect;
-    (void)color;
-    RA2Log("unported: XSurface::Draw_Rect (0x00774130)");
-    return false;
+    int left = rect.X;
+    int top = rect.Y;
+    int right = rect.X + rect.Width - 1;
+    int bottom = rect.Y + rect.Height - 1;
+    Point2D topleft = {left, top};
+    Point2D topright = {right, top};
+    Point2D bottomleft = {left, bottom};
+    Point2D bottomright = {right, bottom};
+    Draw_Line(area, topleft, topright, color);
+    Draw_Line(area, topright, bottomright, color);
+    Draw_Line(area, bottomleft, bottomright, color);
+    Draw_Line(area, topleft, bottomleft, color);
+    return true;
 }
 
 // game.exe 0x00774100

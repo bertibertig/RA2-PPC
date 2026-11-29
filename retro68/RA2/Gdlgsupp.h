@@ -17,6 +17,13 @@
 int Country_Combo(int player);
 int Color_Combo(int player);
 int Flag_Picture(int player);
+// game.exe 0x004D1120 (__fastcall country): the country's flag (the PCX
+// Preload_Dialog_Background loaded; -2 random, -3 observer), or NULL.
+class BSurface;
+BSurface *Flag_Of(int country);
+// The colour table's colour of MP colour `color` (0x007E6D94), R | G << 8
+// | B << 16; 0 out of range (port accessor).
+unsigned Combo_Color(int color);
 // game.exe 0x004D13B0 / 0x004D1D10 (__fastcall id): the player of a
 // country / colour combo, -1 for another control.
 int Country_Combo_Player(int id);

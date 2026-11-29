@@ -7,6 +7,7 @@
 // at the exe's place.
 
 #include "Rules.h"
+#include "Scenario.h"
 
 #include <string.h>
 
@@ -512,7 +513,7 @@ void Rules_Check(void)
         ConquerMix->Cache();
     if (CameoMix != 0)
         CameoMix->Cache();
-    ScenarioTheater = THEATER_TEMPERATE;
+    Scen.Theater = THEATER_TEMPERATE;
     DWORD start = GetTickCount();
     Rule.Initialize(*RuleINI);
     DWORD time = GetTickCount() - start;

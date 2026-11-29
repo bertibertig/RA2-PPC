@@ -1820,3 +1820,86 @@ port `RA2/Rules.cpp`, `Type.h` and one file per type class).
   agent's part), and the voxel units until the voxel library is linked.
   Not checked against the exe's own heap counts, because the reference
   was not run for this.
+
+## Map loading (m4.1)
+
+Start of a skirmish, read from game.exe 1.006 (decompiled and checked
+against the disassembly; formats in re/formats/map.md, tmp.md,
+theater.md). (V) = verified in the port on the host build.
+
+- Select_Game case 0xB, after "Spiel starten" (0x005142F1): for a
+  non-campaign game it calls `Start_Scenario(Scen.FileName, true, -1)`
+  (0x0065BC70); the skirmish set-up has put the map's name there.
+  Start_Scenario stores the index (Scen +0x224C), logs
+  "----- Starting scnenario: %s -----" (sic) and the player count,
+  upper-cases the name into Scen.FileName, does the CD checks, plays the
+  theme "LOADING" and calls Read_Scenario. After a successful read: the
+  starting dropships, 0x006F30F0, OptionsClass::Set (0x005D95E0), a black
+  fill and blit of the hidden surface, ElapsedTimeStart, then the map's
+  theme queued or the music stopped. (V: up to the music)
+- Read_Scenario (0x0065C7D0): ProgressScreenClass (one object 0x00A769E8)
+  set up for 100 % with one bar (campaign and skirmish; the player count
+  in network games), LoadProgressMgr (0x00A6E7C4) created, the player's
+  side (HouseType +0xBC of the country) into Scen.IsAllied and the
+  manager, LOAD.MIX and MPLS.PAL (MPLSOBS.PAL for observers), the bar
+  shape PROGBARM.SHP (SPLDBR.SHP with its own convert in the campaign),
+  then Read_Scenario_INI (0x0065E760, CCINIClass load) and 0x0065EB40,
+  which reads the map in the order in map.md. (V)
+- The loading screen (0x00535BF0, skirmish half): a screen-sized surface
+  filled with the colour at 0x00AB6841, `ls640<country>.shp`
+  (`ls800…` at 800x600; `ls640obs.shp`) through the MPLS palette at the
+  layout origin; the country's name right-aligned at (0x181, 0x1B4), the
+  unit title upper-cased at (0x10, 0x48) in the fill colour (black), the
+  briefing in its box and "Wird geladen..." (GUI:LoadingEx), each over a
+  shade (Shade_Rect, alpha 0x9F, rect inflated by 4); text colour
+  [Colors] AlliedLoad or SovietLoad by side, LightGrey for observers.
+  The bar row (0x0061FC20): bar at (layout + 12, 256) at 640x480, width
+  0x146; the row shade is (x, y, width, max(flag h, bar h + 6, line h)
+  + 4); the bar's outline is the bar rectangle inflated by 3, in the
+  player's colour scheme's base colour (scheme +0x308, HSV → RGB
+  0x004FF050); the bar is drawn with the scheme's LightConvert (+0x30C)
+  over the width `ftol(fraction · frame width)`; then the flag
+  (Flag_Of) at bar + 0x15 and the player's name at flag + 10. (V)
+- Player colours: the session colour (combo index) maps to a colour
+  scheme (0x006715D0, table {3,11,21,29,13,25,17,15,5}); the base colours
+  match the multiplayer [Colors] entries Gold, DarkRed, DarkBlue,
+  DarkGreen, Orange, DarkSky, Purple, Magenta in combo order (blue =
+  DarkBlue = 153,214,212 → RGB 34,105,212, the ref's outline pixel 33,105,214).
+- The loading progress goes through SessionClass 0x00672160: halved for
+  random maps, and only forward; ProgressScreenClass::Set_Percent
+  (0x006201C0) redraws when the value changed and copies the manager's
+  screen back onto the hidden surface (manager vf0, message 0x11AE).
+- Init_Theater is called only from 0x0065EB40; DisplayClass::Read_INI
+  calls GScreenClass vf6 (0x004E0960) at vtable +0x18, which is not
+  Init_Theater. Tile sets: re-built only when the theater changes
+  (LastTheater), else only the usage counts are reset.
+- The map iterator (0x0055A550/0x0055A490) has no end test of its own:
+  it walks the diagonals and stops at the first missing cell. That works
+  because the scenario clear (0x0065D370) deletes every cell first
+  (MapClass vf17 0x005483D0, inferred name Free_Cells); without it a
+  smaller map read after a bigger one walks into the old cells (seen in
+  the port: 12 772 instead of 5 459 cells, fixed). (V: MP02T2 then
+  MP06T2 5 459, MP11T2 120×70 16 730 = (2w−1)·h)
+- ScenarioClass defaults (0x0065B830) and [Lighting] scaling: map.md.
+  The lighting reads use the normal values as the Ion* defaults; Ground
+  and Level are ×1000 (a summary from earlier analysis had ×100). (V)
+
+Port (host build, MP02T2.MAP "Insel des Krieges (2)", TEMPERATE):
+TEMPERAT.INI 82 tile sets, 838 tiles + 226 variants, IsoMapPack5 19 900
+cells (all of the 100×100 diamond), 18 322 with a tile, 403 TMP images
+loaded (2362 KB), 407 overlays, start waypoints 0 (135,80) and 1
+(71,118), land types clear 3808 / road 698 / water 12986 / rock 562 /
+beach 403 / rough 1443 (LandType numbering of Cell.h). The loading screen
+compared with ra2ref 640x480 (tools/compare_screens.py): 99.89 % match,
+100.00 % with the bar's fill (20,267)-(100,273) left out; the bar shows
+its unremapped colours because the colour schemes are not ported.
+
+Port-only: on Windows the blit to the primary surface shows at once and
+the audio and mouse threads keep running during the load; the port
+presents its picture and runs its background tasks from the message
+pump, which the load never calls. `RA2PumpWithoutDispatch`
+(Platform/win32_msg.c) does one pump pass without taking a message after
+every bar draw, so the loading screen shows, the music keeps playing and
+input stays queued as on Windows. Long stretches without a progress step
+(Init_Theater's MIX mounting, the tile list) still starve the audio; to
+be measured on the PowerBook.

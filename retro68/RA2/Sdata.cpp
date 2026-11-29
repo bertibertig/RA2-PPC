@@ -39,8 +39,8 @@ bool SmudgeTypeClass::Read_INI(CCINIClass &ini)
     Burn = ini.Get_Bool(ID, "Burn", Burn);
     Width = ini.Get_Int(ID, "Width", Width);
     Height = ini.Get_Int(ID, "Height", Height);
-    if (Theater && ScenarioTheater != THEATER_NONE)
-        Image = Retrieve_Shape(ImageFile, Theaters[ScenarioTheater].Extension);
+    if (Theater && Scenario_Theater() != THEATER_NONE)
+        Image = Retrieve_Shape(ImageFile, Theaters[Scenario_Theater()].Suffix);
     else
         Image = Retrieve_Shape(ImageFile);
     return true;
@@ -54,6 +54,6 @@ void SmudgeTypeClass::Init(TheaterType theater)
     for (int i = 0; i < Array.Count(); i++) {
         SmudgeTypeClass *type = Array[i];
         if (type->Theater)
-            type->Image = Retrieve_Shape(type->ID, Theaters[theater].Extension);
+            type->Image = Retrieve_Shape(type->ID, Theaters[theater].Suffix);
     }
 }

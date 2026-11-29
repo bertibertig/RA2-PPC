@@ -26,6 +26,7 @@
 #include "Cstraw.h"
 #include "Pk.h"
 #include "Readline.h"
+#include "Surface.h"
 #include "Wwfile.h"
 #include "Xpipe.h"
 #include "Xstraw.h"
@@ -760,6 +761,28 @@ bool INIClass::Put_Double(char const *section, char const *entry, double number)
     char buffer[0x200];
     sprintf(buffer, "%f", number);
     return Put_String(section, entry, buffer);
+}
+
+// game.exe 0x0050DD50
+Rect INIClass::Get_Rect(char const *section, char const *entry, Rect const &defvalue)
+{
+    if (section == 0 || entry == 0) {
+        return defvalue;
+    }
+    char const *value = "0,0,0,0";
+    INIEntry *entryptr = Find_Entry(section, entry);
+    if (entryptr != 0 && entryptr->Value != 0) {
+        value = entryptr->Value;
+    }
+    char buffer[64];
+    strncpy(buffer, value, sizeof(buffer));
+    buffer[sizeof(buffer) - 1] = 0;
+    strtrim(buffer);
+    Rect rect = defvalue;
+    if (buffer[0] != 0) {
+        sscanf(buffer, "%d,%d,%d,%d", &rect.X, &rect.Y, &rect.Width, &rect.Height);
+    }
+    return rect;
 }
 
 // game.exe 0x0050E3A0

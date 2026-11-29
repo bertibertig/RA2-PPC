@@ -34,6 +34,7 @@ class FileClass;
 class Straw;
 class Pipe;
 class PKey;
+struct Rect;
 
 // A kept comment line (8 bytes in the exe: text, next).
 struct INICommentClass {
@@ -116,6 +117,9 @@ public:
     // not reach keep the default (in the exe: stale stack words).
     void Get_Point2D(char const *section, char const *entry, int value[2], int const defvalue[2]);
     void Get_Point3D(char const *section, char const *entry, int value[3], int const defvalue[3]);
+    // game.exe 0x0050DD50: "x,y,w,h"; a missing entry reads as "0,0,0,0"
+    // (the exe's fallback text), numbers missing at the end keep `defvalue`.
+    Rect Get_Rect(char const *section, char const *entry, Rect const &defvalue);
     // RA2: a wide string as its characters in hex, each followed by ','.
     bool Put_UnicodeString(char const *section, char const *entry, wchar_t const *string);
     int Get_UnicodeString(char const *section, char const *entry, wchar_t const *defvalue,

@@ -318,7 +318,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
     art.Get_Point2D(ImageFile, "QueueingCell", QueueingCell, QueueingCell);
     if (art.Get_String(ImageFile, "Buildup", "", buffer, 0x10) != 0)
         Copy_Type_Name(BuildupFile, buffer, sizeof(BuildupFile));
-    Load_Building_Images(ScenarioTheater);
+    Load_Building_Images(Scenario_Theater());
     Read_Anim_Triple(art, ImageFile, "AnimIdle", AnimIdle);
     Read_Anim_Triple(art, ImageFile, "AnimActive", AnimActive);
     Read_Anim_Triple(art, ImageFile, "AnimAux1", AnimAux1);
@@ -379,7 +379,7 @@ void BuildingTypeClass::Load_Building_Images(TheaterType theater)
     char const *base = buffer[0] != 0 ? buffer : ImageFile;
     char name[0x104];
     if (Theater && theater != THEATER_NONE)
-        snprintf(name, sizeof(name), "%s.%s", base, Theaters[theater].Extension);
+        snprintf(name, sizeof(name), "%s.%s", base, Theaters[theater].Suffix);
     else
         snprintf(name, sizeof(name), "%s.SHP", base);
     Theater_Name(name, theater);
@@ -424,11 +424,11 @@ void BuildingTypeClass::Init(TheaterType theater)
             continue;
         }
         if (!type->DemandLoad)
-            type->Image = Retrieve_Shape(type->ImageFile, Theaters[theater].Extension);
+            type->Image = Retrieve_Shape(type->ImageFile, Theaters[theater].Suffix);
         else
             type->Image = 0;
         if (!type->DemandLoadBuildup)
-            type->Buildup = Retrieve_Shape(type->BuildupFile, Theaters[theater].Extension);
+            type->Buildup = Retrieve_Shape(type->BuildupFile, Theaters[theater].Suffix);
         else
             type->Buildup = 0;
         if (type->Buildup != 0) {

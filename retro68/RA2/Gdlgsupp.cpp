@@ -99,6 +99,8 @@ void Fill_Color_Combo(HWND dialog, int id)
         ShowWindow(combo, SW_SHOW);
 }
 
+} // namespace
+
 // The flag of a country (game.exe 0x004D1120, __fastcall country): the
 // PCX that Preload_Dialog_Background loaded.
 BSurface *Flag_Of(int country)
@@ -114,6 +116,8 @@ BSurface *Flag_Of(int country)
         name = flags[country];
     return name != 0 ? PCX::Instance.GetSurface(name) : 0;
 }
+
+namespace {
 
 // game.exe 0x005E1F30 (inferred name Set_Static_Image, __fastcall
 // window, surface): the static shows `image` (effect 2).
@@ -172,6 +176,13 @@ void Fill_Country_Combos(HWND dialog)
 {
     for (int player = 0; player < 8; player++)
         Fill_Country_Combo(dialog, Country_Combo(player));
+}
+
+unsigned Combo_Color(int color)
+{
+    if (color < 0 || color >= kColors)
+        return 0;
+    return kComboColors[color];
 }
 
 void Init_Color_Table(void)

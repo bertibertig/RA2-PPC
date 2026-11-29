@@ -193,6 +193,11 @@ static void Pump(BOOL wait)
     RA2RunBackgroundTasks();
 }
 
+void RA2PumpWithoutDispatch(void)
+{
+    Pump(FALSE);
+}
+
 static int Matches(const MSG *message, HWND window, UINT first, UINT last)
 {
     if (window && message->hwnd != window)
