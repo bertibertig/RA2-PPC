@@ -373,7 +373,7 @@ the start screen (terrain + sidebar) is 99.97 % equal to the host's shot.
 The first run "froze" for macdbg: Retro68's malloc is a NewPtr per block
 and Set_Map_Dimensions' 20,000 cells took ~580 s; Platform/mac_alloc.cpp
 (pooled operator new) fixed it. Still open for Phase 8 (not blocking):
-- [x] Load time (docs/findings.md "Load time on the G3 (Phase 4)",
+- [x] Load time (ca0676e; docs/findings.md "Load time on the G3 (Phase 4)",
       not merged yet): the skirmish load took 110 s (the "Init_Rules
       ~25 s" was Rule.Initialize in the load, 36 s; the tile set 22.5 s,
       the used tiles 42.5 s), now 6.9 s. Causes: Retro68's NewPtr per C

@@ -245,7 +245,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       „[Structures]: 25 of 25“, „Start units: … budget …“ und „Finished
       unit generation“; kein Absturz, danach zurück im Menü (noch nichts
       gezeichnet). Ladezeit gegenüber m4.1 vergleichen.
-- [ ] Ladezeit auf dem G3 (noch nicht committet): auf dem PowerBook
+- [ ] Ladezeit auf dem G3 (ca0676e): auf dem PowerBook
       Gefecht mit „Insel des Krieges (2)“ starten: der Ladebildschirm
       läuft in etwa 7 s durch (vorher fast 2 Minuten), das Spielfeld
       sieht aus wie vorher. Während des Ladens bleibt der Mac
