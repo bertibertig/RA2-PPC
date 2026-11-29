@@ -1971,3 +1971,6 @@ verified on the host build against ra2ref (RA2_SIDEBAR_TEST).
 - Not ported: the mini map, the power values (PowerClass::AI 0x0061CC30
   and the float segment split 0x0061C700 need the house's power), the
   cameos and factories, tool tips, the layers' input (AI), sounds.
+- Test (V): RA2_SIDEBAR_TEST host shot vs ra2ref skirmish start (Allied,
+  tactical view and cursor masked): 800x600 99.98 %, 640x480 99.98 %
+  (the remaining 0.02 % not analysed).

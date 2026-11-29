@@ -465,7 +465,7 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       TabClass One_Time, Init_Clear, Init_IO, Init_For_House,
       Reposition_Buttons, Activate, Draw_It; gadget classes; UI art
       (UICmnds.cpp); Init_Side_Art. RA2_SIDEBAR_TEST vs ra2ref (tactical
-      view masked): 800x600 99.98 %, 640x480 see findings.
+      view masked): 800x600 99.98 %, 640x480 99.98 %.
       Open in m4.3:
       - [ ] The lead: call Map.One_Time at start-up and the
             Set_Display_Mode sequence (surfaces, TacticalRect,
