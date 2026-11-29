@@ -41,6 +41,7 @@
 /.hw-out/
 /.ra2ref-out/
 /.host-out/
+/.host-out-asan/
 __pycache__/
 RA2TRACE.txt
 # Ad-hoc test run output in the root

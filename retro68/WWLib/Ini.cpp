@@ -592,7 +592,10 @@ int INIClass::Get_String(char const *section, char const *entry, char const *def
         buffer[0] = '\0';
         return 0;
     }
-    strncpy(buffer, value, (size_t)size);
+    // The callers pass their buffer as the default as well (the exe's
+    // strncpy onto itself is a no-op there).
+    if (value != buffer)
+        strncpy(buffer, value, (size_t)size);
     buffer[size - 1] = '\0';
     strtrim(buffer);
     return (int)strlen(buffer);

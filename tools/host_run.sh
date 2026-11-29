@@ -8,21 +8,28 @@ set -euo pipefail
 # RA2Cursors.dat, RA2Resources.dat and RA2Voxel.dat.
 # A debugging aid (gdb, fast turnaround); the Mac stays the reference. See
 # Platform/host.c for the RA2_HOST_* variables. Taken over from Siedler 4 PPC.
+# --asan builds with AddressSanitizer (own object dir, .host-out-asan).
 #
-#   tools/host_run.sh [--gdb] [--build-only]
+#   tools/host_run.sh [--gdb] [--asan] [--build-only]
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT/tools/local-env.sh"
 GDB=0
+ASAN=0
 BUILD_ONLY=0
 for arg in "$@"; do
     case "$arg" in
         --gdb) GDB=1 ;;
+        --asan) ASAN=1 ;;
         --build-only) BUILD_ONLY=1 ;;
         *) sed -n '4,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
     esac
 done
-OUT="${RA2_HOST_BUILD:-$ROOT/.host-out}"
+if [ "$ASAN" = 1 ]; then
+    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out-asan}"
+else
+    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out}"
+fi
 P="$ROOT/retro68"
 mkdir -p "$OUT/obj"
 
@@ -32,6 +39,12 @@ LANGUAGE_UPPER=$(printf '%s' "${RA2_LANGUAGE:-german}" | tr '[:lower:]' '[:upper
 DEFS=(-DRA2_LANGUAGE_"$LANGUAGE_UPPER"=1 -DRA2_DEBUG_BUILD=1)
 CFLAGS=(-m32 -g -O0 -std=gnu99 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Wno-unused-parameter)
 CXXFLAGS=(-m32 -g -O0 -std=gnu++98 -fshort-wchar -finput-charset=ISO-8859-1 -Wall -Wno-unused-parameter)
+SAN=()
+if [ "$ASAN" = 1 ]; then
+    SAN=(-fsanitize=address -fno-omit-frame-pointer)
+    CFLAGS+=("${SAN[@]}")
+    CXXFLAGS+=("${SAN[@]}")
+fi
 
 # Source lists from CMakeLists.txt and, once it exists, WWLib/WWLib.cmake
 # (one path per line between "set(<LIST>" and ")"; # lines are comments).
@@ -73,7 +86,7 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done
-g++ -m32 -g -o "$OUT/ra2host" "${OBJS[@]}" -lm
+g++ -m32 -g "${SAN[@]}" -o "$OUT/ra2host" "${OBJS[@]}" -lm
 [ "$BUILD_ONLY" = 1 ] && exit 0
 
 # The game root as on the Mac: the data items os9-emu.sh deploys
