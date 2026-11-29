@@ -152,3 +152,27 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Spieler“; mit Gegner steht im Log „unported: start the skirmish“.
       Noch nicht da: Länder, Farben, Flaggen, Karte, Vorschau, „Karte
       wählen“.
+- [ ] Gefecht vollständig m3.5 (428f348): der Gefechtsbildschirm zeigt
+      Land (Amerika mit Flagge, Gegner „Zufällig (???)“ mit ???-Flagge),
+      Farbe (blaues Farbfeld ohne Text, Gegner „???“), Spielmodus
+      „Schlacht“, Karte „Insel des Krieges (2)“ und ihre Vorschau oben
+      rechts; bei einer Karte für zwei Spieler nur eine Gegnerzeile.
+      Land- und Farblisten öffnen sich (Farben als Farbfelder, belegte
+      Farben fehlen bei den anderen Spielern); eine andere Wahl ändert
+      Flagge bzw. Farbe und bleibt nach „Zurück“ erhalten (RA2.INI
+      [MultiPlayer] Side/Color).
+- [ ] Karte wählen m3.5 (428f348): „Karte wählen“ öffnet den Dialog
+      mit Spielmodus (Schlacht, Jeder gegen jeden) und Kartenliste
+      (177 Karten inkl. der *.mmx-Pakete, z. B. „Sturm in der
+      Vorstadt (2)“), die Vorschau wechselt mit der Auswahl;
+      „Karte verwenden“ übernimmt Karte und Vorschau in den
+      Gefechtsbildschirm, „Abbrechen“ lässt die alte Karte. Eine
+      größere Karte (z. B. 2-4 Spieler) zeigt mehr Gegnerzeilen; zu
+      viele Gegner für eine kleine Karte → Rückfrage „KI-Spieler
+      entfernen“; zu wenige Plätze beim Start → Meldung „Szenario zu
+      klein“. „Karte erstellen“ schreibt nur „unported“ ins Log.
+      Ladezeit beim Programmstart (Kartenliste) auf dem PowerBook
+      messen.
+- [ ] Combo-Felder m3.5 (428f348): Auswahlfelder (Gefecht, Optionen:
+      Auflösung) sind 1 px niedriger als vorher, gleich hoch wie unter
+      Windows; aufgeklappte Listen sitzen weiter direkt unter dem Feld.
