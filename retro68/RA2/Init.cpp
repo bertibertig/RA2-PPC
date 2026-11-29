@@ -13,6 +13,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <windows.h>
@@ -45,6 +46,7 @@
 #include "Stringtable.h"
 #include "Theme.h"
 #include "Vocclass.h"
+#include "Voxel.h"
 #include "Wwmous.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
@@ -673,6 +675,11 @@ int Init_Game(void)
         RA2Log("Failed to initialize bootstrap mixfiles!");
         RA2Log(" ...Failed to bootstrap!");
         return -1;
+    }
+    // Port only: the voxel library's host test (Voxtest.cpp).
+    if (getenv("RA2_VOXEL_TEST") != NULL) {
+        Voxel_Host_Test();
+        exit(0);
     }
     BitText::Instance = new BitText;
     RA2Log("unported: palettes (0x005EAC10)");

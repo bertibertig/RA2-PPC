@@ -11,6 +11,8 @@ Nothing is installed system-wide; uv fetches the pinned packages:
 
     uv run -q --with unicorn==2.1.1 --with pefile python -I tools/x86oracle/test_lcw.py [CASES]
     uv run -q --with unicorn==2.1.1 --with pefile python -I tools/x86oracle/test_crc32.py
+    RA2_VOXEL_TEST=1 RA2_VOXEL_OUT=DIR tools/host_run.sh      # host dumps first
+    uv run -q --with unicorn==2.1.1 --with pefile python -I tools/x86oracle/test_voxel.py DIR
 
 The exe is taken from `RA2_INSTALL_DIR` (environment or `local.env`, read
 through `tools/local-env.sh`); `game.exe` sits directly in that folder.
@@ -23,6 +25,7 @@ through `tools/local-env.sh`); `game.exe` sits directly in that folder.
 |---|---|---|
 | `test_lcw.py` | `0x00534B50` LCW_Uncompress, `0x00534D40` LCW_Comp | constructed streams with every LCW command at every destination alignment vs. `lcw_ref.py` (port of EA's `LCWUNCMP.CPP`, whole destination window and return value); game-compressed random data round-tripped through both decompressors |
 | `test_crc32.py` | `0x00494190` CRC-32 update | against `zlib.crc32`, direct and chained |
+| `test_voxel.py` | the voxel library (`0x00716F40` .. `0x007178E0`, loaders, rasterizers) | the whole render path of 0x006D24E0 and 0x006D2810 on real models from `local.mix` (fake FileClass) at 32 facings; colour/depth buffer and rectangle vs. the host build's dumps (`retro68/RA2/Voxtest.cpp`) |
 
 `lcw_ref.py` contains EA code and carries EA's header and additional terms
 (docs/licenses.md).

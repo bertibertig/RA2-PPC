@@ -366,6 +366,33 @@ move to "Final polish":
 Game start, random maps, WOL and LAN belong to Phases 4/5 and 10.
 Gate: continue Variante D (docs/plan.md "Phase 3 gate").
 
+## Phase 4
+
+- [x] Voxel library (m4.5 groundwork; worktree branch, not merged yet):
+      VXL/HVA/voxels.vpl loaders, Matrix3D and the fast sin/sqrt
+      tables, lighting, section/shadow records, sort, rasterizers
+      (modes 4/5/12/13) and shadow plotter in `retro68/RA2/Voxlib.cpp`,
+      `Motlib.cpp`, `Matrix3d.cpp`, `Voxdraw.cpp`; interface `Voxel.h`
+      (Load_Voxel, Voxel_Render, Voxel_Render_Shadow, Voxel_Blit). x86
+      oracle (`tools/x86oracle/test_voxel.py`) vs. the host build: 11
+      models (MCV, GTNK, GTNKTUR, HTNK, SHAD with 3 sections and 2
+      frames, DRED, SREF, V3, HARV, ZEP, CARRIER) x 32 facings, body
+      and shadow: 704 dumps, 100 % identical. Normal tables from the
+      user's game.exe (`tools/make_voxeldata.py` -> RA2Voxel.dat; owner
+      to confirm this route). Open:
+  - [ ] PPC exactness on the PowerBook (needs a caller in the game; the
+        float code is built with -ffp-contract=off, expected identical,
+        not measured) and the render time per model on the G3.
+  - [ ] The image cache of the Techno draw (0x006D1D00: per-type sorted
+        index of (key, image), arena bump allocator 0x0069A1D0, RLE rows
+        0x0063D1B0/0x0063D150, drawn by 0x006D29D0 with the RLE blitter)
+        when unit drawing arrives.
+  - [ ] The shadow mask path (0x00719C10 with a surface; only checked
+        without one) and the VoxelAnim variant of the finish
+        (0x007176C0, 0x00717050 diffuse light) for debris.
+  - [ ] Turret/barrel matrices (Techno, locomotors) and the blit flags
+        belong to the unit drawing.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
