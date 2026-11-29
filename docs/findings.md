@@ -2524,3 +2524,21 @@ and cache, the Draw_It of units, infantry and buildings, Object_Blit) and
   (+0x13EB, e.g. CTMIAM02.SHP) with CCFileClass/ReadWholeFile on the first
   call, else the name with 'G' as the second letter, and sets
   ImageAllocated (+0xA8). (V; port 10ea639, checked on the host by eye.)
+
+## Uninitialized members and the pooled allocator (Phase 4)
+
+2026-11-29: phase4-terrain crashed at random on the PowerBook G3 (once at
+the first object draw, once while scrolling) and never in QEMU or on the
+host. Cause: `BuildingTypeClass` never set `BibShape`, `SpecialZOverlay`
+and `UnderRoofDoorAnim` when the art had no entry, and `BuildingClass::
+Draw_It` read the garbage pointer as a shape. On the Mac,
+`Platform/mac_alloc.cpp` hands back freed blocks unchanged, so a type
+object gets whatever the last owner left there. glibc and QEMU's fresh
+memory are mostly zero, so the bug did not show there. `tools/host_run.sh --asan`
+(AddressSanitizer, 32-bit) fills every new block with 0xBE
+(`ASAN_OPTIONS=detect_leaks=0:halt_on_error=1:alloc_dealloc_mismatch=0:max_malloc_fill_size=16777216`)
+and found it at once. phase4-terrain and phase4-objects then run clean.
+`alloc_dealloc_mismatch=0` is needed because the port mixes new and
+delete[] for buffers, as the exe does; the pool treats both the same.
+Rule: every constructor initializes every member, and new code runs
+under --asan before it goes to the hardware.

@@ -372,7 +372,15 @@ PowerBook G3 (2026-11-29, main 7632fc3, 640x480): phase4-terrain passes;
 the start screen (terrain + sidebar) is 99.97 % equal to the host's shot.
 The first run "froze" for macdbg: Retro68's malloc is a NewPtr per block
 and Set_Map_Dimensions' 20,000 cells took ~580 s; Platform/mac_alloc.cpp
-(pooled operator new) fixed it. Still open for Phase 8 (not blocking):
+(pooled operator new) fixed it.
+PowerBook G3 (2026-11-29, a4c3a2f): phase4-load, phase4-terrain and
+phase4-objects pass (units, infantry, buildings, sidebar, scrolling). The
+random crash at the first object draw or while scrolling was
+BuildingTypeClass::BibShape left uninitialized (heap garbage from the pool;
+QEMU happened to survive it); found with `tools/host_run.sh --asan`. Run
+new code under --asan before the hardware (docs/findings.md "Uninitialized
+members and the pooled allocator").
+Still open for Phase 8 (not blocking):
 - [x] Load time (ca0676e; docs/findings.md "Load time on the G3 (Phase 4)",
       not merged yet): the skirmish load took 110 s (the "Init_Rules
       ~25 s" was Rule.Initialize in the load, 36 s; the tile set 22.5 s,
