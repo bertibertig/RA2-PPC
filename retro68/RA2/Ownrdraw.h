@@ -19,6 +19,7 @@ class ConvertClass;
 class MovieHandle;
 class Surface;
 struct SHPStruct;
+struct Rect;
 
 // The 0x200 bytes the exe keeps per subclassed window (after the HWND in
 // a 0x208-byte record: hwnd, data, next). Offsets are the exe's, relative
@@ -142,6 +143,63 @@ void DrawItem(DRAWITEMSTRUCT const *item);
 // two unused values, maxchars, fade).
 int DrawWideText(Surface *surface, wchar_t const *text, RECT const *rect, BitFont *font,
                  unsigned color, int flags, int unused1, int unused2, int maxchars, int fade);
+
+// --- Shared with the control classes (Ownrctrl.cpp) ---------------------
+
+// The default colours RegisterChildControlProc sets on the first
+// registration, R | G << 8 | B << 16 (names inferred from their use).
+extern unsigned TextColor;            // 0x00A733E4 0xFFFF (yellow)
+extern unsigned DisabledTextColor;    // 0x00A737EC 0x9F
+extern unsigned DisabledFrameColor;   // 0x00A737E0 0x9F
+extern unsigned FrameColor;           // 0x00A76158 0xFF (red)
+extern int DisabledAlpha;             // 0x00A763B8 0x60
+extern int BevelAlpha;                // 0x00A733D0 0x7F
+extern unsigned LightTextColor;       // 0x00A737E8 0xEEEEEE
+extern unsigned CaretColor;           // 0x00A7338C 0xFFFFFF
+extern unsigned SelectColor;          // 0x00A7613C 0xFF
+extern unsigned GreySelectColor;      // 0x00A763B0 0x626262
+extern unsigned GreyFrameColor;       // 0x00A73910 0x929292
+extern unsigned GreyDisabledText;     // 0x00A7363C 0x8F8F8F
+extern unsigned GreyDisabledFrame;    // 0x00A76154 0x646464
+
+// The pixel of an R | G << 8 | B << 16 colour on the primary (the exe
+// inlines it with the shifts 0x00852FB8..0x00852FCC).
+unsigned short Pixel_Of(unsigned color);
+// The window's procedure before it was subclassed, called with the message.
+LRESULT Call_Original(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+// The window's original procedure (0 when it is not subclassed).
+WNDPROC Original_Proc_Of(HWND window);
+// game.exe 0x006002F0 (inferred): a new record for `window`.
+OwnerDrawData *Create_Data(HWND window);
+// The record of `window` freed (what WM_NCDESTROY of the common
+// subclass does; for windows that are not subclassed, the ComboDrop).
+void Remove_Data(HWND window);
+// Hold input to `window` (0x4A9 of the common subclass): on top of the
+// capture stack (hold) or off it.
+void Hold_Input(HWND window, bool hold);
+
+// game.exe 0x005FEB60 (inferred name Shade_Rect, __fastcall rect,
+// surface; stack pixel, alpha): blends the 16-bit `pixel` over `rect`
+// with `alpha` (0..255). Port: clipped to the surface.
+void Shade_Rect(Rect const &rect, Surface *surface, unsigned pixel, int alpha);
+// game.exe 0x005FDB20 (inferred name Draw_Frame, __fastcall surface,
+// rect; stack thickness, pixel): `thickness` outlines around `rect`
+// (outside it); pixel -1 is FrameColor.
+void Draw_Frame(Surface *surface, Rect const &rect, int thickness, int pixel);
+// game.exe 0x005FE490 (OwnerDraw::CopyDimmedBackground, __fastcall rect,
+// window; stack alpha): the window's background (its parent's, dimmed by
+// `alpha`, kept in the data +0x10) copied to `rect` of the Alternate
+// surface.
+void CopyDimmedBackground(Rect const &rect, HWND window, int alpha);
+// game.exe 0x005FD960 (inferred name Draw_Arrow): the arrow
+// [g]uparrow / [g]dnarrow (r released, p pressed) PCX at the rect's
+// origin; the "g" (grey) art when `grey`.
+void Draw_Arrow(Surface *surface, Rect const &rect, bool up, bool pressed, bool grey);
+// game.exe 0x005FD810 (inferred name Draw_Bevel): `thickness` bevelled
+// outlines inside `rect`, white top/left and black bottom/right when
+// raised (swapped when not), each blended with its alpha.
+void Draw_Bevel(Surface *surface, Rect const &rect, bool raised, int thickness, int left, int top,
+                int bottom, int right);
 
 } // namespace OwnerDraw
 

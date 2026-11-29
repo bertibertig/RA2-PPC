@@ -212,10 +212,37 @@ HGDIOBJ SelectObject(HDC handle, HGDIOBJ object)
     return (HGDIOBJ)previous;
 }
 
+/* A solid brush: only its colour (the game creates one for the combo
+   drop-down, 0x005EAD20, and never paints with GDI). */
+#define BRUSH_MAGIC 0x52324252UL /* "R2BR" */
+typedef struct Brush {
+    DWORD magic;
+    COLORREF color;
+} Brush;
+
+HBRUSH CreateSolidBrush(COLORREF color)
+{
+    Brush *brush = (Brush *)calloc(1, sizeof(Brush));
+
+    if (brush == NULL)
+        return NULL;
+    brush->magic = BRUSH_MAGIC;
+    brush->color = color;
+    return (HBRUSH)brush;
+}
+
 BOOL DeleteObject(HGDIOBJ object)
 {
     Font *font = (Font *)object;
 
+    /* Stock objects are small integers (GetStockObject). */
+    if ((unsigned long)object < 0x10000UL)
+        return FALSE;
+    if (((Brush *)object)->magic == BRUSH_MAGIC) {
+        ((Brush *)object)->magic = 0;
+        free(object);
+        return TRUE;
+    }
     if (font == NULL || font == &gSystemFont || font->magic != FONT_MAGIC)
         return FALSE;
     font->magic = 0;

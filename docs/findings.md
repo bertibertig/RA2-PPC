@@ -1182,3 +1182,53 @@ V = verified (disassembly, data, host dump), I = inferred.
   m3.3); QEMU (also VM on) never shows it, and its Sound Manager plays
   the ring at about a quarter of the real rate, so it is no reference for
   audio timing.
+
+### Owner-drawn controls (m3.4, 2026-11-28)
+- RegisterChildControlProc 0x005ED180 picks the control proc by class
+  name and style: Button &7 == 7 group box 0x005FC020, &0xB == 0xB
+  owner-draw button 0x005F0320, &3 == 3 check box 0x005F3CF0; ScrollBar
+  0x005F9FB0, ListBox 0x005F6690, ComboBox 0x005F4BA0, msctls_trackbar32
+  0x005FB270, NewEdit 0x005F22A0. Radio buttons, progress bars, Edit,
+  tab and hotkey controls are not owner drawn by this path in the port
+  yet (logged). (V)
+- ReplaceEditWithListboxProc 0x005ECB00 replaces every Edit of a dialog
+  template by a ListBox window whose class override is "NewEdit" (data
+  Type 1); the NewEdit class (0x005EAD00, DefWindowProc) and ComboDropWin
+  (0x005EAD20, CS_HREDRAW|CS_VREDRAW) are registered once by 0x005EAC30. (V)
+- List and combo items: records {Next, User, Text (wide), IsWide} in a
+  list at data+0x34; the native control holds an ANSI copy with the
+  record as its item data. Combo colours at +0x110 (0x33 entries, -1
+  none, 0x498). (V)
+- The open combo list is a real ComboDropWin child of the dialog (not a
+  subclass). It holds the capture (a 20 ms timer renews it), adds a
+  scroll bar when the items do not fit, sounds Rules+0x1A0 on a click and
+  posts CBN_SELCHANGE; it copies itself to the primary 1 px larger for
+  its frame and is painted after the dialog's other children. (V)
+- Trackbar 0x005FB270: W = client.right - value box - 13, thumb x =
+  1 + W * pos / range; state at +0xE8..+0x108, sound Rules+0x62C,
+  WM_HSCROLL TB_THUMBTRACK to the parent. The port's thumb sits 1 px left
+  of the reference; the cause is open. (V formula, I offset)
+- Frames: Draw_Frame 0x005FDB20 draws outside the rect (left x-1, right
+  x+w at thickness 1). Measured on ra2ref: combo and list frames use the
+  area rect directly; the group box text is indented 10, its line gap is
+  1 px before and 2 px after the text, the right and bottom lines sit at
+  area.right/area.bottom. (V measurement)
+- Set_Child_Margin 0x005E8720, second half: only for the popup ids
+  (PopupDialogs, 0x10D ... 0x126) every control gets +0xB0 = 2 and +0xC8
+  = 0xC0 when its class is "Edit" or "NewEdit", "ListBox" with Type 1,
+  or "ComboBox" with (style & 3) != 3; everything else 0. Options 0xD5 and
+  network 0xD7 are not popups, so +0xC8 is 0 there; the darker combo and
+  edit backgrounds in the 0xD7 reference (ratio about 0.87) come from
+  somewhere else (open). (V)
+- Preload_Dialog_Background 0x005FC8A0 loads 132 dialog PCX through
+  PCX::ForceLoadFile 0x0068C600 (mode 2, no remap; dlgsysi/dlgsysa mode 1
+  after bar_ur.pcx). Missing in the repack: sb_psh_u/d, sb_rel_u/d,
+  bst_*, ccd_i, cud_i (10 files). (V)
+- PCX: Read_PCX_File 0x0060D110 (128-byte header, RLE through a 0x800
+  buffer, 3-plane 24-bit to 16-bit, 256-colour palette at the end);
+  PCX::GetSurface 0x0068CA40 looks names up case-insensitively in 64
+  buckets; 0x0068CCE0 tiles a PCX into a rect. (V)
+- Port result (host, compare_screens.py against ra2ref 640x480): options
+  0xD5 97.96 %, network 0xD7 97.38 %; the rest is the labels the stand-in
+  procedure does not fill, the TV, the 0xD7 background dimming and the
+  1 px trackbar thumb. (V)

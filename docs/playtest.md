@@ -96,3 +96,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       während die Maus bewegt wird; „Spiel beenden“ beendet die Musik.
       Mit anderen Werten für SoundVolume/ScoreVolume in ra2.ini werden
       Effekte bzw. Musik lauter oder leiser.
+- [ ] Optionen-Steuerelemente m3.4 (e3d8fe3): Hauptmenü →
+      „Optionen“ öffnet den Optionen-Dialog (vorläufige Port-Prozedur,
+      Beschriftungen fehlen noch). Kontrollkästchen schalten per Klick um;
+      Schieberegler springen per Klick und lassen sich ziehen; die
+      Auflösungs-Liste klappt auf, hebt den Eintrag unter dem Zeiger hervor,
+      übernimmt die Auswahl und schließt bei Klick daneben. Der Knopf für
+      die Netzwerk-Optionen öffnet 0xD7: Gruppenrahmen, Eingabefeld nimmt
+      Ziffern an, Backspace löscht; „OK“ führt zurück zu den Optionen,
+      „Zurück“ ins Hauptmenü.

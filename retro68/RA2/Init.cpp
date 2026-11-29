@@ -905,6 +905,132 @@ static INT_PTR CALLBACK Single_Player_Procedure(HWND dialog, UINT message, WPARA
     return 0;
 }
 
+// ======================================================================
+// PORT-ONLY TEST CODE (not in game.exe): a stand-in for the options
+// dialog procedure 0x00542590 until it is reconstructed (m3.4 step 2),
+// so that dialog 0xD5 opens and its owner-drawn controls (Ownrctrl.cpp)
+// can be tried: the controls get the ranges and positions the real
+// procedure gives them (fixed values instead of OptionsClass), the
+// resolution list comes from IDirectDraw::EnumDisplayModes, and every
+// change is only logged. "Hauptmenü" (0x686) closes it. Remove it with
+// the real procedure.
+namespace {
+
+HRESULT Options_Stand_In_Mode(LPDDSURFACEDESC desc, LPVOID context)
+{
+    HWND combo = (HWND)context;
+    if (desc->ddpfPixelFormat.dwRGBBitCount != 16)
+        return DDENUMRET_OK;
+    char text[32];
+    sprintf(text, "%d x %d x 16", (int)desc->dwWidth, (int)desc->dwHeight);
+    int index = (int)SendMessageA(combo, 0x4BC, 0, (LPARAM)text);
+    SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, (LPARAM)index);
+    return DDENUMRET_OK;
+}
+
+// The network options dialog 0xD7 (procedure 0x00542D60): group boxes,
+// three NewEdits, a combo box and a check box. The stand-in fills the
+// card list with a placeholder (the exe enumerates the IPX cards) and
+// limits the edits as the real procedure does; OK and Cancel close it.
+INT_PTR CALLBACK Network_Stand_In_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    switch (message) {
+    case 0x497: {
+        HWND combo = GetDlgItem(dialog, 0x5D4);
+        SendMessageA(combo, 0x4BC, 0, (LPARAM) "IPX (port test)");
+        SendMessageA(combo, CB_SETCURSEL, 0, 0);
+        SendDlgItemMessageA(dialog, 0x5D1, EM_LIMITTEXT, 5, 0);
+        SendDlgItemMessageA(dialog, 0x5D3, EM_LIMITTEXT, 0xB, 0);
+        SendDlgItemMessageA(dialog, 0x5D7, EM_LIMITTEXT, 5, 0);
+        return 0;
+    }
+    case WM_COMMAND:
+        if (LOWORD(wparam) == 1 || LOWORD(wparam) == 2) {
+            char text[16];
+            SendDlgItemMessageA(dialog, 0x5D7, 0x4B5, sizeof(text), (LPARAM)text);
+            RA2Log("network stand-in: closed with %d, port field \"%s\", send delay %d", LOWORD(wparam), text,
+                   (int)SendDlgItemMessageA(dialog, 0x762, BM_GETCHECK, 0, 0));
+            *result = 2;
+            return 0;
+        }
+        RA2Log("network stand-in: WM_COMMAND 0x%X code 0x%X", LOWORD(wparam), HIWORD(wparam));
+        return 0;
+    default:
+        break;
+    }
+    return 0;
+}
+
+INT_PTR CALLBACK Options_Stand_In_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    switch (message) {
+    case 0x497: {
+        // Detail 0..1, difficulty 0..2, scroll rate 0..6 without value
+        // boxes; the volumes 0..10 with (as 0x00542590 sets them up).
+        static int const plain[][3] = {{0x52B, 1, 1}, {0x50F, 2, 0}, {0x52A, 6, 3}};
+        for (int i = 0; i < 3; i++) {
+            HWND bar = GetDlgItem(dialog, plain[i][0]);
+            SendMessageA(bar, 0x4AC, 0, 0);
+            SendMessageA(bar, TBM_SETRANGE, 1, MAKELPARAM(0, plain[i][1]));
+            SendMessageA(bar, TBM_SETPOS, 1, plain[i][2]);
+        }
+        static int const volumes[][2] = {{0x52F, 3}, {0x532, 7}, {0x536, 7}};
+        for (int i = 0; i < 3; i++) {
+            HWND bar = GetDlgItem(dialog, volumes[i][0]);
+            SendMessageA(bar, 0x4AE, 0, 0);
+            SendMessageA(bar, TBM_SETRANGE, 1, MAKELPARAM(0, 10));
+            SendMessageA(bar, TBM_SETPOS, 1, volumes[i][1]);
+            SendMessageA(bar, 0x4AE, 1, 0);
+        }
+        SendDlgItemMessageA(dialog, 0x601, BM_SETCHECK, 1, 0);
+        SendDlgItemMessageA(dialog, 0x602, BM_SETCHECK, 1, 0);
+        SendDlgItemMessageA(dialog, 0x604, BM_SETCHECK, 0, 0);
+        HWND combo = GetDlgItem(dialog, 0x6ED);
+        if (combo != NULL && DirectDrawObject != 0) {
+            DirectDrawObject->EnumDisplayModes(0, 0, (LPVOID)combo, (void *)Options_Stand_In_Mode);
+            SendMessageA(combo, CB_SETCURSEL, 0, 0);
+        }
+        return 0;
+    }
+    case WM_HSCROLL:
+        if (LOWORD(wparam) == TB_THUMBTRACK)
+            RA2Log("options stand-in: trackbar 0x%X at %d", GetDlgCtrlID((HWND)lparam), (int)(short)HIWORD(wparam));
+        break;
+    case WM_COMMAND:
+        switch (LOWORD(wparam)) {
+        case 0x686:
+            *result = 0x5CB;
+            return 0;
+        case 0x5CD:
+        case 0x5CE:
+            *result = LOWORD(wparam);
+            return 0;
+        case 0x6ED:
+            if (HIWORD(wparam) == CBN_SELCHANGE)
+                RA2Log("options stand-in: resolution item %d",
+                       (int)SendDlgItemMessageA(dialog, 0x6ED, CB_GETCURSEL, 0, 0));
+            return 0;
+        default:
+            RA2Log("options stand-in: WM_COMMAND 0x%X code %d", LOWORD(wparam), HIWORD(wparam));
+            return 0;
+        }
+    default:
+        break;
+    }
+    return 0;
+}
+
+} // namespace
+// ======================================================================
+
 // game.exe 0x005135F0 (inferred name Select_Game): the front end's loop
 // over the menus until the player starts a game or quits; 0 = quit.
 // Partial: what the front end has so far: the main menu, the
@@ -959,7 +1085,17 @@ int Select_Game(void)
             choice = 0x12;
             break;
         case 5:
-            RA2Log("unported: options (Select_Game case 5, 0x00542460)");
+            // PORT-ONLY TEST CODE: dialog 0xD5 with the stand-in above.
+            RA2Log("unported: options runner (Select_Game case 5, 0x00542460); port-only stand-in procedure");
+            for (;;) {
+                int button = UI::Run_Shell_Menu(0xD5, Options_Stand_In_Procedure, false);
+                if (button == 0x5CD)
+                    UI::Run_Shell_Menu(0xD7, Network_Stand_In_Procedure, false);
+                else if (button == 0x5CE)
+                    RA2Log("unported: keyboard dialog 0xA3 (0x005DA360)");
+                else
+                    break;
+            }
             choice = 0x12;
             break;
         case 6: {

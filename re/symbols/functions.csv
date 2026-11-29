@@ -9879,7 +9879,7 @@ game.exe,0x005e8130,Set_Static_Effect,ownrdraw.cpp,reconstructed,order; inferred
 game.exe,0x005e8590,,ownrdraw.cpp,unknown,order
 game.exe,0x005e86d0,OwnerDraw::SendTransitionCompleteToCustomTextChildProc,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005e8710,,ownrdraw.cpp,unknown,order
-game.exe,0x005e8720,Set_Child_Margin,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
+game.exe,0x005e8720,Set_Child_Margin,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback; margin, popup ArtStyle 2 and background dim +0xC8; port RA2/Ownrdraw.cpp"
 game.exe,0x005e8a35,,ownrdraw.cpp,unknown,order
 game.exe,0x005e8ba0,Move_To_Custom_Rect,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e8c50,Place_Column_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
@@ -9905,14 +9905,14 @@ game.exe,0x005eab00,,ownrdraw.cpp,unknown,order
 game.exe,0x005eab60,UI::Run_Shell_Menu,ownrdraw.cpp,partial,order; inferred name; runs a shell submenu dialog until its result is set; calls Call_Back (partial Game::CallBack); port-only result 7 when MainWindow is gone or the autotest quits; port RA2/Ownrdraw.cpp
 game.exe,0x005eac10,,ownrdraw.cpp,unknown,order
 game.exe,0x005eac20,,ownrdraw.cpp,unknown,order
-game.exe,0x005eac30,UI::RegisterComboDropAndNewEditClasses,ownrdraw.cpp,stub,order; yrpp name; logs only; port RA2/Ownrdraw.cpp
-game.exe,0x005ead00,,ownrdraw.cpp,unknown,order
-game.exe,0x005ead20,,ownrdraw.cpp,unknown,order
-game.exe,0x005ecb00,OwnerDraw::ReplaceEditWithListboxProc,ownrdraw.cpp,stub,order yrpp; yrpp name; no-op until edits/lists; port RA2/Ownrdraw.cpp
+game.exe,0x005eac30,UI::RegisterComboDropAndNewEditClasses,ownrdraw.cpp,reconstructed,order; yrpp name; ComboDropWin and NewEdit classes; port RA2/Ownrdraw.cpp
+game.exe,0x005ead00,OwnerDraw::New_Edit_Window_Proc,ownrdraw.cpp,reconstructed,order; inferred name; NewEdit class proc (DefWindowProc); port RA2/Ownrctrl.cpp
+game.exe,0x005ead20,OwnerDraw::Combo_Drop_Proc,ownrdraw.cpp,partial,"order; inferred name; open combo list (hover, scroll bar, select); keyboard not ported; port RA2/Ownrctrl.cpp"
+game.exe,0x005ecb00,OwnerDraw::ReplaceEditWithListboxProc,ownrdraw.cpp,reconstructed,order yrpp; yrpp name; edit replaced by a ListBox host with class NewEdit; port RA2/Ownrdraw.cpp
 game.exe,0x005ecc90,OwnerDraw::PrepareDialogChildControls,ownrdraw.cpp,named,calls yrpp
 game.exe,0x005ecf40,OwnerDraw::SetNeedsControlImage,ownrdraw.cpp,reconstructed,order yrpp; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ed17c,,ownrdraw.cpp,unknown,order
-game.exe,0x005ed180,OwnerDraw::RegisterChildControlProc,ownrdraw.cpp,partial,path; yrpp name; button/static/dialog classes; edit/list/combo/trackbar not yet; port RA2/Ownrdraw.cpp
+game.exe,0x005ed180,OwnerDraw::RegisterChildControlProc,ownrdraw.cpp,partial,"path; yrpp name; button/static/dialog/check/group/trackbar/combo/scroll/list/NewEdit; radio, progress, tab, hotkey not yet; port RA2/Ownrdraw.cpp"
 game.exe,0x005edcf9,,ownrdraw.cpp,unknown,order
 game.exe,0x005edf45,,ownrdraw.cpp,unknown,order
 game.exe,0x005edf60,,ownrdraw.cpp,unknown,order
@@ -9929,15 +9929,17 @@ game.exe,0x005f11ca,,ownrdraw.cpp,unknown,order
 game.exe,0x005f1900,,ownrdraw.cpp,unknown,order
 game.exe,0x005f1f8f,,ownrdraw.cpp,unknown,order
 game.exe,0x005f2120,,ownrdraw.cpp,unknown,order
-game.exe,0x005f22a0,,ownrdraw.cpp,unknown,order
+game.exe,0x005f22a0,OwnerDraw::New_Edit_Proc,ownrdraw.cpp,partial,"order; inferred name; single-line edit (caret, keys, limit); selection and clipboard not ported; port RA2/Ownrctrl.cpp"
 game.exe,0x005f28bd,,ownrdraw.cpp,unknown,order
 game.exe,0x005f2b50,Static_Control_Proc,ownrdraw.cpp,partial,"inferred name; text, typewriter, movie and animation effects; images (effect 2) missing; port RA2/Ownrdraw.cpp"
 game.exe,0x005f31ea,,ownrdraw.cpp,unknown,order
 game.exe,0x005f38cb,,ownrdraw.cpp,unknown,order
+game.exe,0x005f3cf0,OwnerDraw::Check_Box_Proc,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrctrl.cpp
 game.exe,0x005f3fad,,ownrdraw.cpp,unknown,order
-game.exe,0x005f4ba0,,ownrdraw.cpp,unknown,order
+game.exe,0x005f4ba0,OwnerDraw::Combo_Box_Proc,ownrdraw.cpp,partial,order; inferred name; CBS_DROPDOWNLIST path; editable combo not ported; port RA2/Ownrctrl.cpp
 game.exe,0x005f5450,,ownrdraw.cpp,unknown,order
 game.exe,0x005f645c,,ownrdraw.cpp,unknown,order
+game.exe,0x005f6690,OwnerDraw::List_Box_Proc,ownrdraw.cpp,partial,order; inferred name; single selection; multi-column and keyboard not ported; port RA2/Ownrctrl.cpp
 game.exe,0x005f76b1,,ownrdraw.cpp,unknown,order
 game.exe,0x005f7b46,,ownrdraw.cpp,unknown,order
 game.exe,0x005f7d90,,ownrdraw.cpp,unknown,order
@@ -9948,31 +9950,32 @@ game.exe,0x005f8d99,,ownrdraw.cpp,unknown,order
 game.exe,0x005f9478,,ownrdraw.cpp,unknown,order
 game.exe,0x005f990c,,ownrdraw.cpp,unknown,order
 game.exe,0x005f9d74,,ownrdraw.cpp,unknown,order
+game.exe,0x005f9fb0,OwnerDraw::Scroll_Bar_Proc,ownrdraw.cpp,reconstructed,order; inferred name; vertical only as used; port RA2/Ownrctrl.cpp
 game.exe,0x005fa913,,ownrdraw.cpp,unknown,order
 game.exe,0x005fab5d,,ownrdraw.cpp,unknown,order
 game.exe,0x005fada7,,ownrdraw.cpp,unknown,order
-game.exe,0x005fb270,,ownrdraw.cpp,unknown,order
+game.exe,0x005fb270,OwnerDraw::Trackbar_Proc,ownrdraw.cpp,reconstructed,order; inferred name; thumb 1 px left of the reference (open); port RA2/Ownrctrl.cpp
 game.exe,0x005fb919,,ownrdraw.cpp,unknown,order
 game.exe,0x005fbdad,,ownrdraw.cpp,unknown,order
-game.exe,0x005fc020,,ownrdraw.cpp,unknown,order
+game.exe,0x005fc020,OwnerDraw::Group_Box_Proc,ownrdraw.cpp,reconstructed,order; inferred name; text indent measured on the reference; port RA2/Ownrctrl.cpp
 game.exe,0x005fc240,,ownrdraw.cpp,unknown,order
 game.exe,0x005fc330,,ownrdraw.cpp,unknown,order
 game.exe,0x005fc600,UI::GetKeyboardKeyString,ownrdraw.cpp,named,order
-game.exe,0x005fc8a0,Preload_Dialog_Background,ownrdraw.cpp,stub,calls; inferred name; logs only; port RA2/Ownrdraw.cpp
-game.exe,0x005fd290,,ownrdraw.cpp,unknown,order
-game.exe,0x005fd810,,ownrdraw.cpp,unknown,order
-game.exe,0x005fd960,,ownrdraw.cpp,unknown,order
-game.exe,0x005fdb20,,ownrdraw.cpp,unknown,order
+game.exe,0x005fc8a0,Preload_Dialog_Background,ownrdraw.cpp,reconstructed,calls; inferred name; 132 dialog PCX through PCX::ForceLoadFile; port RA2/Ownrdraw.cpp
+game.exe,0x005fd290,OwnerDraw::Draw_Blended_Line,ownrdraw.cpp,partial,order; inferred name; folded into Draw_Bevel as one-pixel Shade_Rect; port RA2/Ownrdraw.cpp
+game.exe,0x005fd810,OwnerDraw::Draw_Bevel,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005fd960,OwnerDraw::Draw_Arrow,ownrdraw.cpp,reconstructed,order; inferred name; [g]uparrow/dnarrow PCX; port RA2/Ownrdraw.cpp
+game.exe,0x005fdb20,OwnerDraw::Draw_Frame,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005fddb4,__break,ownrdraw.cpp,named,order
 game.exe,0x005fdf40,,ownrdraw.cpp,unknown,order
 game.exe,0x005fe020,OwnerDraw::DrawWideText,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe130,,ownrdraw.cpp,unknown,order
 game.exe,0x005fe1b0,OwnerDraw::PrintTextFixedLength,ownrdraw.cpp,named,order
 game.exe,0x005fe380,OwnerDraw::DrawItem,ownrdraw.cpp,partial,order; yrpp name; port RA2/Ownrdraw.cpp
-game.exe,0x005fe490,OwnerDraw::CopyDimmedBackground,ownrdraw.cpp,named,order yrpp
+game.exe,0x005fe490,OwnerDraw::CopyDimmedBackground,ownrdraw.cpp,reconstructed,order yrpp; port RA2/Ownrdraw.cpp
 game.exe,0x005fe7c0,OwnerDraw::BlendGradientRect,ownrdraw.cpp,named,order
 game.exe,0x005fe9b0,,ownrdraw.cpp,unknown,order
-game.exe,0x005feb60,Shade_Rect,ownrdraw.cpp,stub,order; inferred name; port RA2/Ownrdraw.cpp
+game.exe,0x005feb60,OwnerDraw::Shade_Rect,ownrdraw.cpp,reconstructed,order; inferred name; per-channel blend toward a pixel; port RA2/Ownrdraw.cpp
 game.exe,0x005fedb6,,ownrdraw.cpp,unknown,order
 game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,order; yrpp name; shell art style; popup (style 2) missing; port RA2/Ownrdraw.cpp
 game.exe,0x005ff380,,ownrdraw.cpp,unknown,order
@@ -9999,7 +10002,7 @@ game.exe,0x006005c0,Create_Data,ownrdraw.cpp,reconstructed,order; inferred name;
 game.exe,0x006006db,,ownrdraw.cpp,unknown,order
 game.exe,0x006006e0,,ownrdraw.cpp,unknown,order
 game.exe,0x006007f0,,ownrdraw.cpp,unknown,order
-game.exe,0x00600830,OwnerDraw::DrawEditText,ownrdraw.cpp,named,order
+game.exe,0x00600830,OwnerDraw::DrawEditText,ownrdraw.cpp,partial,order; simplified inside New_Edit_Proc (no selection); port RA2/Ownrctrl.cpp
 game.exe,0x00600c80,,ownrdraw.cpp,unknown,order
 game.exe,0x00600d50,,ownrdraw.cpp,unknown,order
 game.exe,0x00600db0,,ownrdraw.cpp,unknown,order
@@ -10250,7 +10253,7 @@ game.exe,0x0060d030,ParticleSystemClass::vf8,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060d050,,ParticleSystem.cpp,unknown,calls
 game.exe,0x0060d0a0,,ParticleSystem.cpp,unknown,calls
 game.exe,0x0060d0f0,,ParticleSystem.cpp,unknown,near
-game.exe,0x0060d110,,ParticleSystem.cpp,unknown,near
+game.exe,0x0060d110,Read_PCX_File,Pcx.cpp,reconstructed,"near; inferred name; header field by field, RLE, 8-bit and 24-bit; port RA2/Pcx.cpp"
 game.exe,0x0060d780,,PhoneEd.cpp,unknown,near
 game.exe,0x0060d7a0,,PhoneEd.cpp,unknown,near
 game.exe,0x0060d7d0,,PhoneEd.cpp,unknown,near
@@ -12337,11 +12340,11 @@ game.exe,0x0068bde0,,SpawnManager.cpp,unknown,near
 game.exe,0x0068be30,,SpawnManager.cpp,unknown,near
 game.exe,0x0068bfb0,,SpawnManager.cpp,unknown,near
 game.exe,0x0068c040,,SpawnManager.cpp,unknown,near
-game.exe,0x0068c600,PCX::ForceLoadFile,Startup.CPP,named,near yrpp
-game.exe,0x0068ca20,,Startup.CPP,unknown,near
-game.exe,0x0068ca40,PCX::GetSurface,Startup.CPP,named,near
+game.exe,0x0068c600,PCX::ForceLoadFile,Startup.CPP,reconstructed,near yrpp; port RA2/Pcx.cpp
+game.exe,0x0068ca20,PCX::LoadFile,Startup.CPP,reconstructed,near; yrpp name; port RA2/Pcx.cpp
+game.exe,0x0068ca40,PCX::GetSurface,Startup.CPP,reconstructed,near; port RA2/Pcx.cpp
 game.exe,0x0068cb20,,Startup.CPP,unknown,near
-game.exe,0x0068cce0,,Startup.CPP,unknown,near
+game.exe,0x0068cce0,PCX::Blit_Tiled,Startup.CPP,reconstructed,near; inferred name; port RA2/Pcx.cpp
 game.exe,0x0068ce80,PCX::BlitToSurface,Startup.CPP,named,near
 game.exe,0x0068cf90,,Startup.CPP,unknown,near
 game.exe,0x0068d149,,Startup.CPP,unknown,near
