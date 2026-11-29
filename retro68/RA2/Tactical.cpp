@@ -10,8 +10,10 @@
 
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Layer.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Terrain.h"
 #include "Theater.h"
 #include "Zbuffer.h"
 #include "ra2_platform.h"
@@ -313,12 +315,27 @@ void TacticalClass::Draw_Overlays(Rect const &rect)
     }
 }
 
-// game.exe 0x006A9E10. Not reconstructed yet (TerrainClass).
+// game.exe 0x006A9E10 (called with force 1 and the same rect twice from
+// 0x006A4350): the ground layer's terrain objects from the last to the
+// first; those the layer pass draws (animated, falling), inactive ones and
+// those whose redraw rect misses `rect` are skipped.
 void TacticalClass::Draw_Terrain_Objects(Rect const &rect)
 {
-    (void)rect;
-    static bool logged = false;
-    Log_Once(logged, "unported: TacticalClass terrain objects (0x006A9E10, TerrainClass)");
+    LayerClass &layer = Layers[LAYER_GROUND];
+    for (int i = layer.Count() - 1; i >= 0; i--) {
+        ObjectClass *object = layer[i];
+        if (object->What_Am_I() != RTTI_TERRAIN || !object->IsActive)
+            continue;
+        TerrainClass *terrain = (TerrainClass *)object;
+        if (terrain->Is_Drawn_In_Layers())
+            continue;
+        Rect r = terrain->Redraw_Rect();
+        int x = r.X + TacticalRect.X;
+        int y = r.Y + TacticalRect.Y;
+        if (x < rect.X + rect.Width && y < rect.Y + rect.Height && rect.X < r.Width + x &&
+            rect.Y < r.Height + y)
+            terrain->Render(rect, true);
+    }
 }
 
 // game.exe 0x006A7820 (called from 0x006A3EF0 with the whole view for a

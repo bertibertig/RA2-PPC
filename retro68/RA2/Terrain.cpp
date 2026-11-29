@@ -1,0 +1,296 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// TerrainClass of game.exe 1.006 (Terrain.cpp; see Terrain.h).
+
+#include "Terrain.h"
+
+#include <stdlib.h>
+
+#include "Ccini.h"
+#include "Cell.h"
+#include "Convert.h"
+#include "Dsurface.h"
+#include "Externs.h"
+#include "LightConvert.h"
+#include "Map.h"
+#include "Mixfile.h"
+#include "Mouse.h"
+#include "Scenario.h"
+#include "Shape.h"
+#include "Tactical.h"
+#include "Theater.h"
+#include "Type.h"
+#include "ra2_platform.h"
+
+TypeList<TerrainClass *> Terrains;
+
+namespace {
+
+// 0x00851A70: the eight neighbour cells, north (-Y) first, clockwise
+// (filled at start-up).
+signed char const NeighbourX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+signed char const NeighbourY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+// 0x008323BC: the convert the ore mines (SpawnsTiberium) are drawn
+// through. Init_Game (0x00511C0F..0x00511CAA) makes it from UNITSNO.PAL
+// (6-bit components << 2) over the theater palette with 53 shades and
+// 0x00511E1B copies 0x008323B4 here. That part of Init_Game is not ported;
+// the port makes the same convert on first use.
+ConvertClass *Ore_Mine_Convert(void)
+{
+    static ConvertClass *convert = 0;
+    if (convert == 0) {
+        unsigned char palette[768];
+        unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("UNITSNO.PAL");
+        for (int i = 0; i < 768; i++)
+            palette[i] = data != 0 ? (unsigned char)(data[i] << 2) : 0;
+        convert = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
+    }
+    return convert;
+}
+
+// The shape's frame rectangle as 0x006E4910 reads it from the header
+// (x, y, width, height of the frame record); `ok` false without the
+// frame.
+Rect Frame_Record(SHPStruct const *shape, int frame, bool &ok)
+{
+    unsigned char const *header = SHP_Frame_Header(shape, frame);
+    ok = header != 0;
+    if (!ok)
+        return Make_Rect(0, 0, 0, 0);
+    return Make_Rect((WWInt16)WW_Get_LE16(header), (WWInt16)WW_Get_LE16(header + 2),
+                     (WWInt16)WW_Get_LE16(header + 4), (WWInt16)WW_Get_LE16(header + 6));
+}
+
+}  // namespace
+
+// game.exe 0x006E33D0
+TerrainClass::TerrainClass(TerrainTypeClass *type, CellStruct const &cell) :
+    Stage(0),
+    Type(type),
+    FieldB4(0),
+    Crumbling(0)
+{
+    ScreenPoint.X = 0;
+    ScreenPoint.Y = 0;
+    Strength = type != 0 ? type->Strength : 0;
+    // 0x00AC0368: the invalid cell (-1, -1 in the port's sense: none).
+    if (cell.X != -1 || cell.Y != -1) {
+        CoordStruct coord = Cell_Coord(cell, 0);
+        if (!Unlimbo(coord, 0)) {
+            // ObjectClass::UnInit: the object goes away. The port keeps it
+            // in limbo (not drawn); the vector still lists it.
+            RA2Log("Terrain: %s at %d,%d not placed", Name(), cell.X, cell.Y);
+        }
+    }
+    // The StageClass timer restarts (frame counter 0x00A40D2C, rate 0).
+    Terrains.Add(this);
+}
+
+TerrainClass::~TerrainClass(void)
+{
+    if (IsDown)
+        Mark(MARK_UP);
+    Terrains.Remove(this);
+}
+
+ObjectTypeClass const *TerrainClass::Class_Of(void) const
+{
+    return Type;
+}
+
+// game.exe 0x006E5850 (TerrainTypeClass vtable +0x6C)
+CoordStruct TerrainClass::Fixup_Coord(CoordStruct const &coord) const
+{
+    CoordStruct c = coord;
+    int floor = Map.Get_Cell_Floor_Height(c);
+    if (c.Z < floor)
+        c.Z = floor;
+    return c;
+}
+
+// game.exe 0x006E47D0
+bool TerrainClass::Unlimbo(CoordStruct const &coord, int dir)
+{
+    if (!ObjectClass::Unlimbo(coord, dir))
+        return false;
+    CellStruct cell = Coord_Cell(coord);
+    for (int i = 0; i < 8; i++) {
+        CellClass *neighbour = Map[Make_Cell(cell.X + NeighbourX[i], cell.Y + NeighbourY[i])];
+        if (neighbour != 0)
+            neighbour->TerrainAround++;
+    }
+    // Coords_To_Client of the Render_Coord plus TacPos.
+    ScreenPoint = TacticalClass::Coords_To_Screen(Render_Coord());
+    if (Type != 0 && Type->SpawnsTiberium) {
+        // The ore mine's cell loses its overlay.
+        CellClass *ptr = Map[cell];
+        if (ptr != 0) {
+            ptr->OverlayTypeIndex = -1;
+            ptr->OverlayData = 0;
+        }
+    }
+    return true;
+}
+
+// The type's occupation bits (theater 1 = snow) as cell bits 2..4.
+static unsigned Terrain_Occupation_Bits(TerrainTypeClass const *type)
+{
+    if (type == 0)
+        return 0;
+    unsigned bits = (unsigned)(Scen.Theater == THEATER_SNOW ? type->SnowOccupationBits
+                                                            : type->TemperateOccupationBits);
+    unsigned flags = 0;
+    if (bits & 1)
+        flags |= 0x04;
+    if (bits & 2)
+        flags |= 0x08;
+    if (bits & 4)
+        flags |= 0x10;
+    return flags;
+}
+
+// game.exe 0x006E38F0
+void TerrainClass::Mark_Occupation_Bits(CoordStruct const &coord)
+{
+    CellClass *cell = Map[Coord_Cell(coord)];
+    if (cell != 0)
+        cell->OccupationFlags |= Terrain_Occupation_Bits(Type);
+}
+
+// game.exe 0x006E3850
+void TerrainClass::Clear_Occupation_Bits(CoordStruct const &coord)
+{
+    CellClass *cell = Map[Coord_Cell(coord)];
+    if (cell != 0)
+        cell->OccupationFlags &= ~Terrain_Occupation_Bits(Type);
+}
+
+bool TerrainClass::Is_Drawn_In_Layers(void) const
+{
+    return (Type != 0 && Type->IsAnimated) || Crumbling != 0;
+}
+
+// game.exe 0x006E4910
+Rect TerrainClass::Redraw_Rect(void) const
+{
+    SHPStruct const *shape = Type != 0 ? Type->Get_Image() : 0;  // vtable +0x68
+    if (shape == 0)
+        return Make_Rect(0, 0, 0, 0);
+    int count = SHP_Get_Frame_Count(shape);
+    bool ok0, ok1;
+    Rect r0 = Frame_Record(shape, 0, ok0);
+    if (count == 0)
+        r0 = Make_Rect(0, 0, 0, 0);
+    Rect r1 = Frame_Record(shape, count / 2, ok1);
+    Rect r;
+    if (r0.Width < 1 || r0.Height < 1) {
+        r = r1;
+    } else if (r1.Width < 1 || r1.Height < 1) {
+        r = r0;
+    } else {
+        // The union as the exe computes it (one pixel more on the right or
+        // bottom when the shadow frame sticks out).
+        r = r0;
+        if (r1.X < r.X) {
+            r.Width += r.X - r1.X;
+            r.X = r1.X;
+        }
+        if (r1.Y < r.Y) {
+            r.Height += r.Y - r1.Y;
+            r.Y = r1.Y;
+        }
+        if (r.X + r.Width < r1.Width + r1.X)
+            r.Width = (r1.X - r.X) + 1 + r1.Width;
+        if (r.Height + r.Y < r1.Y + r1.Height)
+            r.Height = (r1.Y - r.Y) + 1 + r1.Height;
+    }
+    r.X += -SHP_Get_Width(shape) / 2 + (ScreenPoint.X - TacticalMap->TacPos.X);
+    r.Y += -SHP_Get_Height(shape) / 2 + (ScreenPoint.Y - TacticalMap->TacPos.Y);
+    return r;
+}
+
+// game.exe 0x006E4430
+bool TerrainClass::Render(Rect const &rect, bool force)
+{
+    if (!force || !IsDown || IsInLimbo)
+        return false;
+    Rect clip = Intersect(TacticalRect, rect);
+    Rect r = Redraw_Rect();
+    int x = r.X + TacticalRect.X;
+    int y = r.Y + TacticalRect.Y;
+    if (!(clip.X < x + r.Width && clip.Y < y + r.Height && x < clip.X + clip.Width &&
+          y < clip.Y + clip.Height))
+        return false;
+    Point2D point;
+    TacticalMap->Coords_To_Client(Render_Coord(), point);
+    if (clip.X > TacticalRect.X)
+        point.X += TacticalRect.X - clip.X;
+    if (clip.Y > TacticalRect.Y)
+        point.Y += TacticalRect.Y - clip.Y;
+    Draw_It(point, clip);
+    return true;
+}
+
+// game.exe 0x006E3990
+void TerrainClass::Draw_It(Point2D const &point, Rect const &clip)
+{
+    CellClass *cell = Map[Get_Cell()];
+    SHPStruct const *shape = Type != 0 ? Type->Get_Image() : 0;  // vtable +0x68
+    if (cell == 0 || shape == 0 || TempSurface == 0)
+        return;
+    int frame = 0;
+    if (Type->IsAnimated)
+        frame = Stage;
+    else if (Crumbling != 0)
+        frame = Stage + Crumbling;
+    else if (Strength < 2)
+        frame = 1;  // the damaged frame
+    Point2D at = point;
+    int z = TacticalClass::Adjust_For_Z(Coord.Z);  // vtable +0x1B8: Coord.Z
+    if (cell->LightConvert == 0)
+        cell->Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    ConvertClass *convert = cell->LightConvert;
+    int brightness = cell->IntensityTerrain;
+    if (Type->SpawnsTiberium) {
+        convert = Ore_Mine_Convert();
+        brightness = cell->IntensityNormal;
+        at.Y -= 16;
+    }
+    unsigned flags = Is_Drawn_In_Layers()
+                         ? (unsigned)(SHAPE_ZREAD & 0x2000) | SHAPE_ALPHA | SHAPE_0x400 | SHAPE_CENTER
+                         : (unsigned)SHAPE_ZREADWRITE | SHAPE_ALPHA | SHAPE_0x400 | SHAPE_CENTER;
+    CC_Draw_Shape(TempSurface, convert, shape, frame, at, clip, flags, 0, -z - 12, 2, brightness, 0,
+                  0, 0, 0);
+    // 0x007D88D5 (shadows, always 1): the shadow frame through the cell's
+    // convert.
+    CC_Draw_Shape(TempSurface, cell->LightConvert, shape, SHP_Get_Frame_Count(shape) / 2 + frame,
+                  at, clip, flags | SHAPE_DARKEN, 0, -z - 3, 0, 1000, 0, 0, 0, 0);
+}
+
+// game.exe 0x006E4260
+int TerrainClass::Read_INI(CCINIClass &ini)
+{
+    static char const section[] = "Terrain";
+    int count = ini.Entry_Count(section);
+    int placed = 0;
+    for (int index = 0; index < count; index++) {
+        char const *entry = ini.Get_Entry(section, index);
+        char text[0x80];
+        TerrainTypeClass *type = 0;
+        if (ini.Get_String(section, entry, "", text, sizeof(text)) != 0)
+            type = TerrainTypeClass::Find_Or_Make(text);
+        int number = atoi(entry);
+        CellStruct cell;
+        if (NewINIFormat < 4)
+            cell = Make_Cell(number % 128, number / 128);
+        else
+            cell = Make_Cell(number % 1000, number / 1000);
+        if (type == 0)
+            continue;
+        TerrainClass *terrain = new TerrainClass(type, cell);
+        if (!terrain->IsInLimbo)
+            placed++;
+    }
+    return placed;
+}

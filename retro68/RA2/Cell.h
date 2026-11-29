@@ -179,6 +179,7 @@ public:
 
     signed char ShroudMask;         // +0x120 the shroud frame (Get_Occlusion: -2 dark, -1 clear, 1..46 an edge)
     signed char FogMask;            // +0x121 the fog frame (the same for the fog flags +0x140)
+    unsigned char TerrainAround;    // +0x122 terrain objects in the eight neighbour cells (TerrainClass::Unlimbo; inferred name)
     bool NeedsRedraw;               // +0x138 (TacticalClass::RegisterCellAsVisible)
     unsigned OccupationFlags;       // +0x124 OCCUPY_*
     unsigned AltOccupationFlags;    // +0x128 on the bridge

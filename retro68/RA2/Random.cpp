@@ -111,7 +111,7 @@ int RandomClass::Random_Ranged(int a, int b)
 void Init_Random(void)
 {
     unsigned seed = (unsigned)GetTickCount();
-    char const *fixed = getenv("RA2_SEED");
+    char const *fixed = RA2GetEnv("RA2_SEED");
     if (fixed != 0 && *fixed != 0)
         seed = (unsigned)strtoul(fixed, 0, 0);
     GameSeed = seed;

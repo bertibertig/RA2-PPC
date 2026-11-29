@@ -8,6 +8,7 @@
 
 #include "Scenario.h"
 #include "Smudge.h"
+#include "Terrain.h"
 
 #include "LightConvert.h"
 #include "Tactical.h"
@@ -460,6 +461,8 @@ static bool Read_Scenario_Data(CCINIClass &ini)
         delete Buildings[Buildings.Count() - 1];
     while (Aircraft.Count() > 0)
         delete Aircraft[Aircraft.Count() - 1];
+    while (Terrains.Count() > 0)
+        delete Terrains[Terrains.Count() - 1];
     for (int i = 0; i < LAYER_COUNT; i++)
         Layers[i].Clear();
     Logic.Clear();
@@ -527,13 +530,15 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     Map.Iterator_Reset();
     for (CellClass *cell = Map.Iterator_Next(); cell != 0; cell = Map.Iterator_Next())
         cell->Recalc_Attributes(-1);
-    // 0x0065EB40's object readers, in the exe's order.
+    // 0x0065EB40's object readers, in the exe's order: [Terrain]
+    // (0x006E4260) first.
+    int terrains = TerrainClass::Read_INI(ini);
+    RA2Log("[Terrain]: %d placed", terrains);
     UnitClass::Read_INI(ini);
     AircraftClass::Read_INI(ini);
     InfantryClass::Read_INI(ini);
     BuildingClass::Read_INI(ini);
-    RA2Log("unported: terrain (0x006E4260, before the units), the base nodes, the cell tags "
-           "(0x0065EB40)");
+    RA2Log("unported: the base nodes, the cell tags (0x0065EB40)");
     // 0x006877F0 [Smudge].
     int smudges = SmudgeClass::Read_INI(ini);
     RA2Log("[Smudge]: %d placed", smudges);
@@ -935,7 +940,7 @@ void Check_Techno(char const *kind, int index, TechnoClass const *techno)
 // Port: see Scenario.h.
 void Start_Check_Log(void)
 {
-    char const *env = getenv("RA2_START_CHECK");
+    char const *env = RA2GetEnv("RA2_START_CHECK");
     if (env == 0 || atoi(env) == 0)
         return;
     RA2Log("Check: seed 0x%08X, %u draws of the scenario generator", GameSeed, Scen.Random.Draws);

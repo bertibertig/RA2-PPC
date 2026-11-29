@@ -2268,12 +2268,7 @@ places the type through 0x00688B40: SmudgeTypeIndex goes to cell +0x48,
 and SmudgeData = row·Width + column. The port stamps the cells
 directly. MP02T2: 55 placed.
 
-Terrain objects: not done. [Terrain] (0x006E4260, read before the units)
-makes TerrainClass objects. Draw_Terrain_Objects 0x006A9E10 walks the
-visible object list 0x008525AC (count 0x008525B8, RTTI 0x24). It skips
-objects in limbo, animated objects (+0x283) and +0xB5. It draws through
-vf +0xFC (0x006E4430) with the rect vf +0x124 (0x006E4910). This needs
-the ObjectClass draw hierarchy from the objects pass.
+Terrain objects: done, see "Terrain objects (TerrainClass, Phase 4 exit)".
 
 Comparison with ra2ref (host build, same RA2_SEED and RA2_AI_COUNTRY,
 tactical area only, units masked):
@@ -2542,3 +2537,119 @@ and found it at once. phase4-terrain and phase4-objects then run clean.
 delete[] for buffers, as the exe does; the pool treats both the same.
 Rule: every constructor initializes every member, and new code runs
 under --asan before it goes to the hardware.
+
+## Terrain objects (TerrainClass, Phase 4 exit)
+
+Port: `RA2/Terrain.cpp` (TerrainClass 0x007AD3CC, 200 bytes, an
+ObjectClass with a StageClass at +0x98). V = disassembly/decompile and the
+ra2ref comparison below.
+
+- [Terrain] 0x006E4260 runs in 0x0065EB40 after the overlays and their
+  Recalc_Attributes, before 0x00711280 .. 0x00630A00 and the [Units]
+  reader. Key = cell number (x + y * 1000; x + y * 128 before
+  NewINIFormat 4), value = the type through TerrainTypeClass Find_Or_Make
+  0x006E5A20; an empty value is skipped. MP02T2 has 206 objects, MP06T2
+  267. (V)
+- Constructor 0x006E33D0: Stage 0, Type +0xB0, +0xB4/+0xB5 0, Strength
+  = type Strength (+0xA0); unless the cell is 0x00AC0368 (invalid) it
+  Unlimbos at the cell centre, z 0; a failed Unlimbo calls UnInit
+  (the port keeps the object in limbo). Then it joins the terrain vector
+  0x00A40944 (count 0x00A40950) and the unique-ID list 0x00ABFF58. No
+  draw of the scenario generator. (V)
+- TerrainTypeClass vtable +0x6C 0x006E5850 raises z to the cell's floor.
+  Unlimbo 0x006E47D0: ObjectClass::Unlimbo, then each of the 8 neighbour
+  cells (0x00851A70) counts +0x122 up (vf34 0x006E4120 counts it down);
+  +0xC0/+0xC4 = Coords_To_Client(Render_Coord) + TacPos (the screen
+  point); SpawnsTiberium clears the cell's overlay (+0x44 = -1, +0x11E 0).
+  Mark 0x006E37E0 = ObjectClass::Mark + Place_Down/Pick_Up; occupation
+  bits 0x006E38F0/0x006E3850: TemperateOccupationBits (SnowOccupationBits
+  when Scen +0x838 is 1, snow) bits 1/2/4 -> cell +0x124 bits 4/8/0x10 (the
+  infantry spots 2..4: units then refuse the cell, infantry when all three
+  are set). (V)
+- Objects live in the ground layer (0x008525A8 = DisplayClass layer 2,
+  sorted by Sort_Y). Draw_Terrain_Objects 0x006A9E10 (force, rect, rect)
+  is called by 0x006A4350 in Render mode 1 for the dirty cells, the
+  redraw rects, and the whole view or the two strips that scrolled in; it
+  walks the ground layer from the last object to the first, takes RTTI
+  0x24, active (+0x7D, vtable +0x44), not animated (type +0x283) and not
+  falling (+0xB5), and calls Render (+0xFC) when the redraw rect (+0x124)
+  plus TacticalRect.XY meets the rect. Animated/falling terrain is drawn
+  by the layer pass 0x006A93F0 (coordinate in the view's lepton box, not
+  fogged 0x005683C0) through the same Render. (V)
+- Render 0x006E4430: draws when 0x00A40D13 is set, 0x00B263D8 is 0, or
+  (force or redraw +0x75) and down and not in limbo; clip = rect ∩
+  TacticalRect; the redraw rect must meet it; point = Coords_To_Client
+  (Render_Coord), moved by TacticalRect.XY - clip.XY when the clip starts
+  further right/down (so the point is window-relative); Draw_It. (V)
+- Redraw rect 0x006E4910: the union of frame 0 and the shadow frame
+  (count / 2) of the image (vtable +0x68 -> type +0x9C), as the exe
+  computes it (+1 when the second frame sticks out right or down), moved
+  by -(width/2, height/2) and the kept screen point - TacPos. (V)
+- Draw_It 0x006E3990: frame = Stage for animated types, Stage + +0xB5
+  while falling, else 1 when Strength < 2 (the damaged frame), else 0.
+  Convert = the cell's light convert (made with 0x004790F0 if none),
+  brightness = the cell's IntensityTerrain (+0x10C); ore mines
+  (SpawnsTiberium) take the convert 0x008323BC (= 0x008323B4, made by
+  Init_Game 0x00511C0F from UNITSNO.PAL with 53 shades; the port makes it
+  on first use), IntensityNormal (+0x10A) and y - 16. CC_Draw_Shape on
+  TempSurface: flags 0x4E00 (Z read/write, alpha, centred) or 0x2E00 (Z
+  read only) for animated/falling ones, Z adjust -Adjust_For_Z(Coord.Z) -
+  12 (vtable +0x1B8 returns Coord.Z), gradient 2; then, since 0x007D88D5 is
+  1 (static data), the shadow frame count / 2 + frame with flags | 1
+  through the cell's convert, Z adjust -Adjust_For_Z - 3, gradient 0,
+  brightness 1000. (V)
+- The AI vf17 0x006E3F10 (not ported, Phase 5): an animated type with no
+  animation running starts one when Random() % 1000000 * K is below
+  AnimationProbability; this draws from the scenario generator every
+  frame per ore mine, so it matters for the frame CRC. Ore mines spread
+  tiberium at the middle frame (CellClass::SpreadTiberium); a falling tree
+  calls vtable +0xF0 (delete) at its last frame.
+
+## Phase 4 exit comparison (2026-11-29)
+
+Host build (main a4c3a2f + this work) against ra2ref, whole screen
+(tactical view, sidebar, command bar), units not masked. Map MP06T2
+("second in the map list", roads, cliffs, trees around both starts;
+ra2ref's ra2.ini [Skirmish] ScenIndex=1), seed read from ra2ref
+(0x00A40D3C with winedbg after the shots: attaching froze the reference's
+window, so read it last), the computer player fixed (ra2ref: Slot01=6,5,4,
+Africans; port: RA2_AI_COUNTRY), shots 12 s (port) / 27 s (ref) after
+the game loop starts, pointer parked at the bottom right.
+Scrolled views: the keyboard step differs in time (ra2ref 63 px per
+xdotool tap, the host's 150 ms key 105 px) and edge scrolling as well, so
+the scrolled pictures are aligned on the tactical area first (best
+shift, then the overlap compared); the rest of the screen unshifted.
+
+| Size | Seed | Shot | Picture | Match | Remaining |
+|---|---|---|---|---|---|
+| 640x480 | 0x01D1B1A1 | start | whole screen | 99.34 % | infantry 3 groups (1 883 px), ref pointer 120 px, power bar 22 px |
+| 640x480 | 0x01D1B1A1 | Left, Up (shift 0/63) | tactical overlap 472x385 | 99.37 % | infantry 2 groups |
+| 640x480 | 0x01D1B1A1 | right edge (shift 63/63) | tactical overlap 409x385 | 99.13 % | infantry 3 groups |
+| 640x480 | | both scrolls | sidebar + command bar | 99.85 % | pointer, power bar |
+| 800x600 | 0x01D494A0 | start | whole screen | 99.59 % | infantry 3 groups, pointer 117 px, power bar 22 px, 1 tile px |
+| 800x600 | 0x01D494A0 | Left, Up (shift 0/63) | tactical overlap 632x505 | 99.41 % | infantry 3 groups, 1 px |
+| 800x600 | 0x01D494A0 | right edge (shift 196/63) | tactical overlap 436x505 | 99.16 % | infantry 3 groups, 1 px |
+| 800x600 | | both scrolls | sidebar + command bar | 99.89 % | pointer, power bar |
+| 640x480 | 0x01CCBA27 | start (earlier run, 2 s after start) | whole screen | 99.26 % | as above, credits counter still counting (8723 vs 10000) |
+
+Terrain, trees with shadows, cliffs, roads, the shroud edge, the MCV and
+all tanks (the shroud and the units after scrolling too) match pixel for
+pixel. Every remaining difference, by class:
+- Infantry facing (game logic, Phase 5): the reference's GIs turn after
+  Unlimbo ("Drawing objects (m4.4/m4.5)"); same cells and spots.
+- The pointer (input/cursor, m4.6 open): the reference draws the game's
+  MOUSE.SHP pointer; the port's MouseClass::Set_Default_Mouse 0x0059F060
+  and the in-game pointer are not ported, the port draws none.
+- Power bar top segment (sidebar logic, m4.3 open): the reference's
+  PowerClass::AI (0x0061CC30) animates the bar from the house's power;
+  the port draws the initial state.
+- Credits counter (timing): the tab counts up to the money; a shot 2 s
+  after the start catches it at 8723, after 12 s it shows 10000 as in the
+  reference.
+- One tile pixel at 800x600 (264,433 at the start; the same pixel after
+  the scrolls): (115,113,107) in ra2ref, (115,121,123) in the port; not
+  traced (a single pixel of a TMP extra image or the alpha remap).
+- Not reproduced on MP06T2: the MCV 90 % / tank 93 % of the m4.5 notes
+  (MP02T2, seed 0x012CD17B); here the MCV and all five tanks match at
+  both sizes. That seed cannot be forced in the reference, so the MP02T2
+  case stays open.

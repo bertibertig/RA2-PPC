@@ -30,6 +30,12 @@
  *   mark <label>         profiler marker (profile builds) + log line
  *   log <text>           log line
  *   seed <n>             reseed the game's rand() (MSVC generator)
+ *   env <name> <value>   a port test setting the game reads instead of an
+ *                        environment variable (RA2GetEnv): RA2_SEED (the
+ *                        skirmish seed, as ra2ref's 0x00A40D3C),
+ *                        RA2_AI_COUNTRY, RA2_START_CHECK, RA2_VIEW_CENTER;
+ *                        before the game reads it (the seed: before the
+ *                        skirmish starts)
  *   file <windows path>  fail unless the game would find that file (the
  *                        platform's path mapping, HFS short names)
  *   trace                the logic trace on (RA2TRACE.txt), before the game
@@ -415,6 +421,17 @@ static int RunCommand(char *line)
     if (strcmp(command, "seed") == 0) {
         RA2Srand((unsigned int)strtoul(argument, NULL, 10));
         AutotestLog("seed %s", argument);
+        return 0;
+    }
+    if (strcmp(command, "env") == 0) {
+        char name[32], value[64];
+        if (sscanf(argument, "%31s %63s", name, value) == 2) {
+            RA2SetEnv(name, value);
+            AutotestLog("env %s %s", name, value);
+        } else {
+            ++gFailures;
+            AutotestLog("FAIL env needs a name and a value: %s", argument);
+        }
         return 0;
     }
     if (strcmp(command, "file") == 0) {

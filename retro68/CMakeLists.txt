@@ -87,6 +87,7 @@ set(RA2_GAME_SOURCES
     RA2/Stringtable.cpp
     RA2/Theater.cpp
     RA2/Tactical.cpp
+    RA2/Terrain.cpp
     RA2/Smudge.cpp
     RA2/Theme.cpp
     RA2/Tiberium.cpp
