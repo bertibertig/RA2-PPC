@@ -225,7 +225,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Laden erneut Gefecht, eine kleinere Karte wählen (z. B. „Sturm in
       der Vorstadt“), „Spiel starten“: lädt ohne Absturz, „Map
       summary:“ nennt die Zellen der neuen Karte ((2·Breite−1)·Höhe).
-- [ ] Häuser und Starteinheiten m4.4 (noch nicht committet): Gefecht mit
+- [ ] Häuser und Starteinheiten m4.4 (5ec56ae): Gefecht mit
       der Standardkarte starten; RA2PPC-Debug.log zeigt
       „Create_Multiplayer_Houses: 4 houses“, „[Units]: 5 of 5“,
       „[Structures]: 25 of 25“, „Start units: … budget …“ und „Finished
