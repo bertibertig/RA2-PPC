@@ -806,8 +806,22 @@ static void SecondsToFileTime(unsigned long long secondsSince1601, FILETIME *tim
 
 BOOL FileTimeToLocalFileTime(const FILETIME *fileTime, FILETIME *localTime)
 {
+#if defined(macintosh)
     /* Mac OS file dates are already local time. */
     *localTime = *fileTime;
+#else
+    /* POSIX file times are UTC: add the host's offset, as Windows does. */
+    unsigned long long ticks = ((unsigned long long)fileTime->dwHighDateTime << 32) | fileTime->dwLowDateTime;
+    time_t now = (time_t)(ticks / 10000000ULL - 11644473600ULL);
+    struct tm local;
+    long long offset = 0;
+
+    if (localtime_r(&now, &local) != NULL)
+        offset = (long long)local.tm_gmtoff;
+    ticks += (unsigned long long)(offset * 10000000LL);
+    localTime->dwLowDateTime = (DWORD)(ticks & 0xffffffffUL);
+    localTime->dwHighDateTime = (DWORD)(ticks >> 32);
+#endif
     return TRUE;
 }
 
@@ -874,6 +888,101 @@ BOOL DosDateTimeToFileTime(WORD dosDate, WORD dosTime, FILETIME *fileTime)
               + (dosTime & 31) * 2;
     SecondsToFileTime(seconds, fileTime);
     return TRUE;
+}
+
+BOOL FileTimeToSystemTime(const FILETIME *fileTime, SYSTEMTIME *systemTime)
+{
+    unsigned long long ticks = ((unsigned long long)fileTime->dwHighDateTime << 32)
+                               | fileTime->dwLowDateTime;
+    unsigned long long seconds = ticks / 10000000ULL;
+    unsigned long long days = seconds / 86400ULL;
+    unsigned long rest = (unsigned long)(seconds % 86400ULL);
+    int year = 1601;
+    unsigned month = 1;
+
+    while (DaysFromCivil(year + 1, 1, 1) <= days) {
+        ++year;
+    }
+    while (month < 12 && DaysFromCivil(year, month + 1, 1) <= days) {
+        ++month;
+    }
+    systemTime->wYear = (WORD)year;
+    systemTime->wMonth = (WORD)month;
+    systemTime->wDay = (WORD)(days - DaysFromCivil(year, month, 1) + 1);
+    /* 1601-01-01 was a Monday. */
+    systemTime->wDayOfWeek = (WORD)((days + 1) % 7);
+    systemTime->wHour = (WORD)(rest / 3600);
+    systemTime->wMinute = (WORD)((rest / 60) % 60);
+    systemTime->wSecond = (WORD)(rest % 60);
+    systemTime->wMilliseconds = (WORD)((ticks / 10000ULL) % 1000ULL);
+    return TRUE;
+}
+
+BOOL SystemTimeToFileTime(const SYSTEMTIME *systemTime, FILETIME *fileTime)
+{
+    unsigned long long ticks;
+
+    if (systemTime->wMonth < 1 || systemTime->wMonth > 12 || systemTime->wDay < 1) {
+        return FALSE;
+    }
+    ticks = (DaysFromCivil(systemTime->wYear, systemTime->wMonth, systemTime->wDay) * 86400ULL
+             + systemTime->wHour * 3600ULL + systemTime->wMinute * 60ULL + systemTime->wSecond)
+                * 10000000ULL
+            + systemTime->wMilliseconds * 10000ULL;
+    fileTime->dwLowDateTime = (DWORD)(ticks & 0xffffffffUL);
+    fileTime->dwHighDateTime = (DWORD)(ticks >> 32);
+    return TRUE;
+}
+
+void GetSystemTime(SYSTEMTIME *result)
+{
+    FILETIME now;
+#if defined(macintosh)
+    unsigned long seconds;
+
+    /* Local time (as the file dates, FileTimeToLocalFileTime). */
+    GetDateTime(&seconds);
+    SecondsToFileTime((unsigned long long)seconds + 9561628800ULL, &now);
+#else
+    SecondsToFileTime((unsigned long long)time(NULL) + 11644473600ULL, &now);
+#endif
+    FileTimeToSystemTime(&now, result);
+}
+
+int GetDateFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR format, LPSTR buffer, int size)
+{
+    char text[32];
+    int length;
+
+    (void)locale;
+    (void)flags;
+    (void)format;
+    sprintf(text, "%02u.%02u.%04u", (unsigned)time->wDay, (unsigned)time->wMonth, (unsigned)time->wYear);
+    length = (int)strlen(text) + 1;
+    if (buffer == NULL || size == 0)
+        return length;
+    if (size < length)
+        return 0;
+    memcpy(buffer, text, (size_t)length);
+    return length;
+}
+
+int GetTimeFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR format, LPSTR buffer, int size)
+{
+    char text[32];
+    int length;
+
+    (void)locale;
+    (void)flags;
+    (void)format;
+    sprintf(text, "%02u:%02u:%02u", (unsigned)time->wHour, (unsigned)time->wMinute, (unsigned)time->wSecond);
+    length = (int)strlen(text) + 1;
+    if (buffer == NULL || size == 0)
+        return length;
+    if (size < length)
+        return 0;
+    memcpy(buffer, text, (size_t)length);
+    return length;
 }
 
 BOOL GetFileInformationByHandle(HANDLE handle, LPBY_HANDLE_FILE_INFORMATION info)

@@ -257,6 +257,28 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       network 97.99 % against ra2ref (warning box masked).
 - [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
       edit fields, map list; load/save dialog.
+      Done (2026-11-29, host): the faction choice 0x94 (Campaign.cpp,
+      Init_Campaigns 0x005127F0, Campaign_Procedure 0x005147A0, faction
+      art 0x006F2C40, its owner-draw parts and 800x600 rects) and the
+      load dialog 0xB7 (Loaddlg.cpp: LoadOptionsClass, the save list
+      from the summary property set, Scenario.cpp SavegameInformation,
+      Platform/win32_storage.c compound file reader; list box columns;
+      list box frame/text placement as in 0x005F6690). Host against
+      ra2ref 640x480: faction choice 100 %, load dialog 100 %. QEMU
+      9.2.2 (phase3-campaign/phase3-load pass): faction choice 100 %,
+      "Schwer" 100 %, load dialog 99.96 % (only the file time, which
+      the deploy sets).
+      ALL01T.sav is in the default data items of host_run.sh and
+      os9-emu.sh.
+      Open: starting the chosen campaign and loading a save (log
+      "unported: start the campaign" / "load the saved game");
+      0x004B5A70 before the faction choice; the AudioController (the
+      voice of the previous emblem is not stopped, no 3000-tick wait
+      after the dialog); FinalMovie as a movie index; the debug campaign
+      list (0x00A4168D); list cell images/gradients, 0x4A7/0x4AD; the
+      save and delete modes of LoadOptionsClass; GetDateFormat/
+      GetTimeFormat are German only (English build: Phase 9); the Mac's
+      file dates are local time, its GetSystemTime too.
 - [ ] m3.6 Movies & Credits, network/WOL screens as far as they open
       without a network; reconstruction-rate gate (docs/plan.md).
 

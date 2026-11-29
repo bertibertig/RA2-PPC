@@ -2114,11 +2114,11 @@ game.exe,0x004653c0,,Campaign.cpp,unknown,near
 game.exe,0x004653f0,,Campaign.cpp,unknown,near
 game.exe,0x00465420,,Campaign.cpp,unknown,near
 game.exe,0x00465430,,Campaign.cpp,unknown,near
-game.exe,0x00465450,CampaignClass::CampaignClass,Campaign.cpp,named,near yrpp
+game.exe,0x00465450,CampaignClass::CampaignClass,Campaign.cpp,reconstructed,"near yrpp; fields the front end needs (ID, Name, UIName, CD, Scenario, FinalMovie, Description); port RA2/Campaign.cpp"
 game.exe,0x00465542,,Campaign.cpp,unknown,near
-game.exe,0x00465580,CampaignClass::FindIndex,Campaign.cpp,named,near
-game.exe,0x004655c0,CampaignClass::vf19,Campaign.cpp,named,rtti:guess
-game.exe,0x004656f0,,Campaign.cpp,unknown,order
+game.exe,0x00465580,CampaignClass::Find_Index,Campaign.cpp,reconstructed,"near; __fastcall name, case-insensitive; port RA2/Campaign.cpp"
+game.exe,0x004655c0,CampaignClass::Read_INI,Campaign.cpp,partial,rtti:guess; vtable +0x64; FinalMovie kept as a name (0x0046AC10 not ported); port RA2/Campaign.cpp
+game.exe,0x004656f0,CampaignClass::Read_Campaigns,Campaign.cpp,reconstructed,order; inferred name; [Battles] of an INI; port RA2/Campaign.cpp
 game.exe,0x00465860,CampaignClass::vf3,Campaign.cpp,named,rtti:guess
 game.exe,0x004658a0,CampaignClass::vfd,Campaign.cpp,named,rtti:guess
 game.exe,0x004658e0,CampaignClass::vf5,Campaign.cpp,named,rtti:guess
@@ -6032,14 +6032,15 @@ game.exe,0x005115c0,,Init.CPP,unknown,near
 game.exe,0x005115d0,,Init.CPP,unknown,near
 game.exe,0x005115f0,Start_Menu_TV,Init.CPP,reconstructed,near; inferred name; port RA2/Init.cpp
 game.exe,0x005116a0,Init_Game,Init.CPP,partial,path
-game.exe,0x005127f0,,Init.CPP,unknown,order
+game.exe,0x005127f0,Init_Campaigns,Init.CPP,reconstructed,order; inferred name; BATTLE*.INI then BATTLE.INI; port RA2/Init.cpp
 game.exe,0x005129c0,Init_Rules,Init.CPP,partial,calls
 game.exe,0x00513080,,Init.CPP,unknown,order
 game.exe,0x00513260,,Init.CPP,unknown,order
 game.exe,0x00513290,Single_Player_Procedure,Init.CPP,reconstructed,order; inferred name; dialog 0x100; port RA2/Init.cpp
 game.exe,0x005133e0,,Init.CPP,unknown,order
 game.exe,0x00513541,,Init.CPP,unknown,order
-game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu/single-player/exit loop only, INTRO theme at the start and the quit-path theme stop; choices 2,3,4,5,8,9,10,0xB log unported; port RA2/Init.cpp"
+game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu/single-player/exit loop, INTRO theme at the start and the quit-path theme stop; campaign (8: faction choice) and load (9: load dialog) up to the game start; choices 2,3,4,10,0xB log unported; port RA2/Init.cpp"
+game.exe,0x005147a0,Campaign_Procedure,Init.CPP,partial,order; inferred name; faction choice dialog 0x94; AudioController (stop of the earlier voice) not ported; port RA2/Init.cpp
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
 game.exe,0x00515710,Game::InitRandom,Init.CPP,named,calls
@@ -7226,25 +7227,25 @@ game.exe,0x0053b050,,Slider.cpp,unknown,near
 game.exe,0x0053b080,,Slider.cpp,unknown,near
 game.exe,0x0053b0b0,,Slider.cpp,unknown,near
 game.exe,0x0053b0c0,,Slider.cpp,unknown,near
-game.exe,0x0053b0e0,LoadOptionsClass::LoadOptionsClass,Slider.cpp,named,near
-game.exe,0x0053b130,,Slider.cpp,unknown,near
-game.exe,0x0053b190,LoadOptionsClass::LoadDialog,LoadDlg.CPP,named,near
+game.exe,0x0053b0e0,LoadOptionsClass::LoadOptionsClass,Slider.cpp,reconstructed,near; port RA2/Loaddlg.cpp
+game.exe,0x0053b130,LoadOptionsClass::~LoadOptionsClass,Slider.cpp,reconstructed,near; inferred name; port RA2/Loaddlg.cpp
+game.exe,0x0053b190,LoadOptionsClass::LoadDialog,LoadDlg.CPP,reconstructed,near; port RA2/Loaddlg.cpp
 game.exe,0x0053b1b0,,LoadDlg.CPP,unknown,near
 game.exe,0x0053b1e0,,LoadDlg.CPP,unknown,near
 game.exe,0x0053b280,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b3d0,,LoadDlg.CPP,unknown,near
+game.exe,0x0053b3d0,Load_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0xB7; port RA2/Loaddlg.cpp
 game.exe,0x0053b530,,LoadDlg.CPP,unknown,near
 game.exe,0x0053b650,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b770,,LoadDlg.CPP,unknown,path
-game.exe,0x0053c010,,LoadDlg.CPP,unknown,order
-game.exe,0x0053c040,,LoadDlg.CPP,unknown,path
-game.exe,0x0053c5c0,Has_Saved_Games,LoadDlg.CPP,stub,"order; inferred name; LoadOptionsClass save scan, answers no saves; port RA2/Init.cpp"
-game.exe,0x0053c650,,LoadDlg.CPP,unknown,order
+game.exe,0x0053b770,LoadOptionsClass::Process,LoadDlg.CPP,partial,path; inferred name; mode 1 (load) only; loading the save not ported; port RA2/Loaddlg.cpp
+game.exe,0x0053c010,LoadOptionsClass::Clear_Files,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
+game.exe,0x0053c040,LoadOptionsClass::Fill_List,LoadDlg.CPP,partial,path; inferred name; the save mode's new entry not ported; port RA2/Loaddlg.cpp
+game.exe,0x0053c5c0,LoadOptionsClass::Has_Saved_Games,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
+game.exe,0x0053c650,Compare_Entries,LoadDlg.CPP,reconstructed,order; inferred name; qsort newest first; port RA2/Loaddlg.cpp
 game.exe,0x0053c680,LoadOptionsClass::LoadMission,LoadDlg.CPP,named,path yrpp
 game.exe,0x0053c760,LoadOptionsClass::vf2,LoadDlg.CPP,named,path
 game.exe,0x0053c7d0,LoadOptionsClass::DeleteMission,LoadDlg.CPP,named,rtti:ra1
-game.exe,0x0053c7f0,LoadOptionsClass::GetFileEntry,LoadDlg.CPP,named,rtti:ra1
-game.exe,0x0053c970,LoadOptionsClass::GetUIString_Load,LoadDlg.CPP,named,path
+game.exe,0x0053c7f0,LoadOptionsClass::GetFileEntry,LoadDlg.CPP,reconstructed,rtti:ra1; vtable +0x10; port RA2/Loaddlg.cpp (Get_File_Entry)
+game.exe,0x0053c970,LoadOptionsClass::GetUIString_Load,LoadDlg.CPP,reconstructed,"path; GUI:LoadMissionMenu, inlined in RA2/Loaddlg.cpp"
 game.exe,0x0053c990,LoadOptionsClass::GetUIString_Save,LoadDlg.CPP,named,path
 game.exe,0x0053c9b0,LoadOptionsClass::GetUIString_Delete,LoadDlg.CPP,named,path
 game.exe,0x0053c9d0,LoadOptionsClass::GetUIString_GameSaved,LoadDlg.CPP,named,path
@@ -9845,7 +9846,7 @@ game.exe,0x005e1272,,ownrdraw.cpp,unknown,order
 game.exe,0x005e14c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e170e,,ownrdraw.cpp,unknown,order
 game.exe,0x005e195d,,ownrdraw.cpp,unknown,order
-game.exe,0x005e1a80,Static_Animation_Shape,ownrdraw.cpp,partial,order; inferred name; SDWRNANM.SHP of 0x71C only; port RA2/Ownrdraw.cpp
+game.exe,0x005e1a80,Static_Animation_Shape,ownrdraw.cpp,partial,order; inferred name; SDWRNANM.SHP of 0x71C and the faction emblems of 0x94; 0x72B not ported; port RA2/Ownrdraw.cpp
 game.exe,0x005e1df9,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1f30,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1fb0,,ownrdraw.cpp,unknown,order
@@ -9854,7 +9855,7 @@ game.exe,0x005e2040,,ownrdraw.cpp,unknown,order
 game.exe,0x005e2100,,ownrdraw.cpp,unknown,calls
 game.exe,0x005e2160,,ownrdraw.cpp,unknown,order
 game.exe,0x005e2260,,ownrdraw.cpp,unknown,path
-game.exe,0x005e22b0,OwnerDraw::GetTooltipStringLabel,ownrdraw.cpp,partial,"calls; yrpp name; labels of dialogs 0xE2 and 0x100 only, others logged; port RA2/Ownrdraw.cpp"
+game.exe,0x005e22b0,OwnerDraw::GetTooltipStringLabel,ownrdraw.cpp,partial,"calls; yrpp name; labels of dialogs 0xE2, 0x100, 0x94, 0xB7, 0x102, 0x6B; others logged; port RA2/Ownrdraw.cpp"
 game.exe,0x005e46c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e4720,,ownrdraw.cpp,unknown,order
 game.exe,0x005e4780,Suppress_Transition_Paint,ownrdraw.cpp,partial,order; inferred name; sets/clears PaintSuppressed (+0xBC) on the animated controls; 0x5E0DA0 lookup reduced to the ported dialogs; port RA2/Ownrdraw.cpp
@@ -9866,7 +9867,7 @@ game.exe,0x005e61b0,Open_Transition,ownrdraw.cpp,reconstructed,order; inferred n
 game.exe,0x005e62d0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6330,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6390,,ownrdraw.cpp,unknown,order
-game.exe,0x005e6450,Custom_Control_Rect,ownrdraw.cpp,stub,order; inferred name; no fixed rects yet (none for 0xE2); port RA2/Ownrdraw.cpp
+game.exe,0x005e6450,Custom_Control_Rect,ownrdraw.cpp,partial,order; inferred name; the rects of dialog 0x94 from 800x600 on; 0x72B/0x72F not ported; port RA2/Ownrdraw.cpp
 game.exe,0x005e6860,Is_Column_Control,ownrdraw.cpp,reconstructed,order; inferred name; full per-dialog table; port RA2/Ownrdraw.cpp
 game.exe,0x005e72c0,Is_Bottom_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e77cd,,ownrdraw.cpp,unknown,order
@@ -9899,7 +9900,7 @@ game.exe,0x005ea390,OwnerDraw::UpdateButtonAnimationFlag,ownrdraw.cpp,reconstruc
 game.exe,0x005ea550,OwnerDraw::UpdateTopPanelAnimationFlag,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ea720,OwnerDraw::UpdateMainScreenAnimationFlag,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ea810,OwnerDraw::UpdateFlagD8FromDialogID,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
-game.exe,0x005ea960,Set_Dialog_Art,ownrdraw.cpp,reconstructed,order; inferred name; main-screen shapes; port RA2/Ownrdraw.cpp
+game.exe,0x005ea960,Set_Dialog_Art,ownrdraw.cpp,partial,order; inferred name; main-screen shapes and the faction background of 0x94; 0x103/0xBC7/0x108/0xBC6 not ported; port RA2/Ownrdraw.cpp
 game.exe,0x005eaaa0,OwnerDraw::SetDialogID,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005eab00,,ownrdraw.cpp,unknown,order
 game.exe,0x005eab60,UI::Run_Shell_Menu,ownrdraw.cpp,partial,order; inferred name; runs a shell submenu dialog until its result is set; calls Call_Back (partial Game::CallBack); port-only result 7 when MainWindow is gone or the autotest quits; port RA2/Ownrdraw.cpp
@@ -9939,7 +9940,7 @@ game.exe,0x005f3fad,,ownrdraw.cpp,unknown,order
 game.exe,0x005f4ba0,OwnerDraw::Combo_Box_Proc,ownrdraw.cpp,partial,order; inferred name; CBS_DROPDOWNLIST path; editable combo not ported; port RA2/Ownrctrl.cpp
 game.exe,0x005f5450,,ownrdraw.cpp,unknown,order
 game.exe,0x005f645c,,ownrdraw.cpp,unknown,order
-game.exe,0x005f6690,OwnerDraw::List_Box_Proc,ownrdraw.cpp,partial,order; inferred name; single selection; multi-column and keyboard not ported; port RA2/Ownrctrl.cpp
+game.exe,0x005f6690,OwnerDraw::List_Box_Proc,ownrdraw.cpp,partial,"order; inferred name; single selection, text columns (0x4A6/0x4A8); cell images, multiple selection and keyboard not ported; port RA2/Ownrctrl.cpp"
 game.exe,0x005f76b1,,ownrdraw.cpp,unknown,order
 game.exe,0x005f7b46,,ownrdraw.cpp,unknown,order
 game.exe,0x005f7d90,,ownrdraw.cpp,unknown,order
@@ -11440,7 +11441,7 @@ game.exe,0x00656890,ScenarioClass::LoadGame,Scenario.CPP,named,near
 game.exe,0x00656b80,,Scenario.CPP,unknown,near
 game.exe,0x00657a60,,Scenario.CPP,unknown,near
 game.exe,0x00657c40,,Scenario.CPP,unknown,near
-game.exe,0x00657fa0,SavegameInformation::ReadFromFile,Scenario.CPP,named,near
+game.exe,0x00657fa0,SavegameInformation::ReadFromFile,Scenario.CPP,reconstructed,near; compound file read by RA2StgReadStream (Platform/win32_storage.c); port RA2/Scenario.cpp
 game.exe,0x00658050,,Scenario.CPP,unknown,near
 game.exe,0x00658060,,Scenario.CPP,unknown,near
 game.exe,0x00658070,,Scenario.CPP,unknown,near
@@ -11479,7 +11480,7 @@ game.exe,0x00659040,,Scenario.CPP,unknown,near
 game.exe,0x006590c0,,Scenario.CPP,unknown,near
 game.exe,0x00659140,,Scenario.CPP,unknown,near
 game.exe,0x006591c0,,Scenario.CPP,unknown,near
-game.exe,0x00659240,SavegameInformation::SavegameInformation,Scenario.CPP,named,near
+game.exe,0x00659240,SavegameInformation::SavegameInformation,Scenario.CPP,reconstructed,near; port RA2/Scenario.cpp
 game.exe,0x006592b0,,Scenario.CPP,unknown,near
 game.exe,0x006592d0,,Scenario.CPP,unknown,near
 game.exe,0x006592e0,,Scenario.CPP,unknown,near
@@ -11499,7 +11500,7 @@ game.exe,0x0065950c,,Scenario.CPP,unknown,near
 game.exe,0x00659510,,Scenario.CPP,unknown,near
 game.exe,0x00659520,,Scenario.CPP,unknown,near
 game.exe,0x00659530,SavegameInformation::Write,Scenario.CPP,named,near
-game.exe,0x00659a90,SavegameInformation::Read,Scenario.CPP,named,near
+game.exe,0x00659a90,SavegameInformation::Read,Scenario.CPP,reconstructed,near; the summary property set decoded field by field; port RA2/Scenario.cpp
 game.exe,0x0065a3a0,,Scenario.CPP,unknown,near
 game.exe,0x0065a490,,Scenario.CPP,unknown,near
 game.exe,0x0065a540,,Scenario.CPP,unknown,near
@@ -14625,9 +14626,9 @@ game.exe,0x006f2840,,TextLabel.cpp,unknown,near
 game.exe,0x006f2a30,,TextLabel.cpp,unknown,near
 game.exe,0x006f2ab0,,TextLabel.cpp,unknown,near
 game.exe,0x006f2b40,,TextLabel.cpp,unknown,near
-game.exe,0x006f2c40,,TextLabel.cpp,unknown,near
-game.exe,0x006f2d00,,TextLabel.cpp,unknown,near
-game.exe,0x006f2de0,,TextLabel.cpp,unknown,near
+game.exe,0x006f2c40,Load_Faction_Art,TextLabel.cpp,reconstructed,"near; inferred name; FSA/FSBC/FSS/FSBKGD SM or LG SHP, FSSCRN.PAL; port RA2/Shell.cpp"
+game.exe,0x006f2d00,Free_Faction_Art,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
+game.exe,0x006f2de0,Faction_Convert,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
 game.exe,0x006f2e93,,TextLabel.cpp,unknown,near
 game.exe,0x006f30b7,,TextLabel.cpp,unknown,near
 game.exe,0x006f30f0,,TextLabel.cpp,unknown,near

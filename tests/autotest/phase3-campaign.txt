@@ -1,0 +1,32 @@
+# m3.5: the faction choice (dialog 0x94, Campaign_Procedure 0x005147A0)
+# at 640x480: Einzelspieler, Neue Kampagne; the screen with its three
+# emblems, the pointer over the Allied emblem (animation, status line,
+# after 500 ms the voice), the difficulty slider, back to the
+# single-player menu; then the Allied emblem clicked (the port logs
+# "unported: start the campaign ALL1" and returns to the menu), quit.
+timeout 150
+wait 18000
+click 560 220
+wait 3000
+shot m35-c01-sp.bmp
+click 560 220
+wait 4000
+shot m35-c02-camp.bmp
+move 240 70
+wait 400
+shot m35-c03-hover.bmp
+wait 1200
+shot m35-c04-hover-later.bmp
+# difficulty: Schwer (the slider's right end)
+click 340 416
+wait 500
+shot m35-c05-hard.bmp
+click 560 430
+wait 3000
+shot m35-c06-back.bmp
+click 560 220
+wait 4000
+click 240 70
+wait 3000
+shot m35-c07-chosen.bmp
+quit

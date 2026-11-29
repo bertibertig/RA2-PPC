@@ -1492,14 +1492,147 @@ void Update_List_Scroll(HWND list, OwnerDrawData *data)
     SendMessageA(scroll, SBM_SETSCROLLINFO, 0, (LPARAM)&info);
 }
 
+// The columns of a list box (0x4A6; the exe's vector at the data +0xF8:
+// 0x14 bytes each, X key, width, the cells of every row, 0x18 bytes
+// each). The port keeps the text cells only.
+const int kListColumns = 0xF8;
+
+struct List_Column
+{
+    int X;           // the key 0x4A8 names it by; the text's x in the list
+    int Width;       // 0: to the list's right edge
+    int RowCount;
+    wchar_t **Rows;  // the text of each row's cell, 0 none
+};
+
+struct List_Columns
+{
+    int Count;
+    List_Column *Column;
+};
+
+List_Columns *Columns_Of(OwnerDrawData *data)
+{
+    return (List_Columns *)Int_At(data, kListColumns);
+}
+
+void Free_Columns(OwnerDrawData *data)
+{
+    List_Columns *columns = Columns_Of(data);
+    if (columns == 0)
+        return;
+    for (int i = 0; i < columns->Count; i++) {
+        for (int j = 0; j < columns->Column[i].RowCount; j++)
+            delete[] columns->Column[i].Rows[j];
+        delete[] columns->Column[i].Rows;
+    }
+    delete[] columns->Column;
+    delete columns;
+    Int_At(data, kListColumns) = 0;
+}
+
+// The cells of every column emptied (with LB_RESETCONTENT).
+void Clear_Cells(OwnerDrawData *data)
+{
+    List_Columns *columns = Columns_Of(data);
+    if (columns == 0)
+        return;
+    for (int i = 0; i < columns->Count; i++) {
+        for (int j = 0; j < columns->Column[i].RowCount; j++)
+            delete[] columns->Column[i].Rows[j];
+        delete[] columns->Column[i].Rows;
+        columns->Column[i].Rows = 0;
+        columns->Column[i].RowCount = 0;
+    }
+}
+
+// 0x4A6 (wparam the width, lparam the X key): a column added, kept in
+// the order of X; a known X is left as it is.
+LRESULT Add_Column(OwnerDrawData *data, int width, int x)
+{
+    List_Columns *columns = Columns_Of(data);
+    if (columns == 0) {
+        columns = new List_Columns;
+        columns->Count = 0;
+        columns->Column = 0;
+        Int_At(data, kListColumns) = (int)columns;
+    }
+    int at = 0;
+    for (; at < columns->Count; at++) {
+        if (columns->Column[at].X == x)
+            return x;
+        if (columns->Column[at].X > x)
+            break;
+    }
+    List_Column *list = new List_Column[columns->Count + 1];
+    for (int i = 0, j = 0; i <= columns->Count; i++) {
+        if (i == at) {
+            list[i].X = x;
+            list[i].Width = width;
+            list[i].RowCount = 0;
+            list[i].Rows = 0;
+        } else {
+            list[i] = columns->Column[j++];
+        }
+    }
+    delete[] columns->Column;
+    columns->Column = list;
+    columns->Count++;
+    return x;
+}
+
+// 0x4A8 (wparam row << 16 | X key, lparam {int type, wide text}): the
+// text of a cell. Partial: types other than 1 (text), the images (2) and
+// gradients (3) of the exe, are logged and ignored.
+LRESULT Set_Cell(HWND window, OwnerDrawData *data, WPARAM wparam, LPARAM lparam)
+{
+    List_Columns *columns = Columns_Of(data);
+    if (columns == 0)
+        return -1;
+    int key = (int)(wparam & 0xFFFF);
+    int row = (int)(wparam >> 16);
+    int index = 0;
+    while (index < columns->Count && columns->Column[index].X != key)
+        index++;
+    if (index == columns->Count)
+        return -1;
+    if (row >= (int)Call_Original(window, LB_GETCOUNT, 0, 0))
+        return -1;
+    int const *cell = (int const *)lparam;
+    if (cell == 0)
+        return -1;
+    if (cell[0] != 1) {
+        static bool logged = false;
+        if (!logged) {
+            RA2Log("unported: list box cell type %d (0x005F6690 0x4A8)", cell[0]);
+            logged = true;
+        }
+        return key;
+    }
+    List_Column &column = columns->Column[index];
+    if (row >= column.RowCount) {
+        wchar_t **rows = new wchar_t *[row + 1];
+        for (int i = 0; i <= row; i++)
+            rows[i] = i < column.RowCount ? column.Rows[i] : 0;
+        delete[] column.Rows;
+        column.Rows = rows;
+        column.RowCount = row + 1;
+    }
+    delete[] column.Rows[row];
+    column.Rows[row] = Wide_Copy(*(wchar_t const *const *)(cell + 1));
+    InvalidateRect(window, NULL, FALSE);
+    return key;
+}
+
 } // namespace
 
 // game.exe 0x005F6690: the items with wide texts (0x4CD adds one; the
 // records as with the combo box), painted on the dimmed background in a
 // frame, the selection as a bar in SelectColor; a click selects
 // (Rules+0x62C, LBN_SELCHANGE to the parent; a double click also
-// LBN_DBLCLK); a scroll bar appears when the items do not fit. Partial:
-// the columns (0x4A6/0x4A8), item images and colours (0x4C4..0x4CC,
+// LBN_DBLCLK); a scroll bar appears when the items do not fit; columns
+// of text cells (0x4A6/0x4A8). Partial: cell images and gradients, the
+// column queries (0x4A7, 0x4AD), item images and colours (0x4C4..0x4CC,
 // 0x4EF), multiple selection and the keyboard.
 LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -1544,6 +1677,7 @@ LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wpar
     }
     case LB_RESETCONTENT: {
         Free_Records(data);
+        Clear_Cells(data);
         LRESULT result = Call_Original(window, message, wparam, lparam);
         Update_List_Scroll(window, data);
         InvalidateRect(window, NULL, FALSE);
@@ -1589,16 +1723,12 @@ LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wpar
         return 0;
     }
     case 0x4A6:
-    case 0x4A8: {
-        static bool logged = false;
-        if (!logged) {
-            RA2Log("unported: list box columns (0x005F6690 0x4A6/0x4A8)");
-            logged = true;
-        }
-        return 0;
-    }
+        return Add_Column(data, (int)wparam, (int)lparam);
+    case 0x4A8:
+        return Set_Cell(window, data, wparam, lparam);
     case WM_DESTROY: {
         Free_Records(data);
+        Free_Columns(data);
         HWND scroll = (HWND)Int_At(data, kListScroll);
         if (scroll != NULL && IsWindow(scroll))
             DestroyWindow(scroll);
@@ -1612,10 +1742,14 @@ LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wpar
         RECT area, client;
         GetRectangle(window, &area);
         GetClientRect(window, &client);
+        // 0x005F67BB..: the rect inside the border (0x00A73928, 1)
+        // gets the dimmed background and the frame around it (on the
+        // window's edge); items and texts are placed from its corner.
         Rect a = Rect_Of(area);
-        CopyDimmedBackground(a, window, data->ValueC8);
+        Rect inner = Make_Rect(a.X + 1, a.Y + 1, a.Width - 2, a.Height - 2);
+        CopyDimmedBackground(inner, window, data->ValueC8);
         bool disabled = Is_Disabled(window);
-        Draw_Frame(AlternateSurface, a, 1,
+        Draw_Frame(AlternateSurface, inner, 1,
                    Pixel_Of(disabled ? DisabledFrameColor : FrameColor));
         int right = area.right - 1;
         if (Int_At(data, kListScroll) != 0)
@@ -1628,17 +1762,42 @@ LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wpar
                 break;
             if (item.bottom > client.bottom - 1)
                 break;
-            int top = area.top + item.top + 1;
-            int bottom = area.top + item.bottom + 1;
+            int top = inner.Y + item.top;
+            int bottom = inner.Y + item.bottom;
+            int x = inner.X + item.left;
             if (i == sel)
-                AlternateSurface->Fill_Rect(Make_Rect(a.X + 2, top, right - a.X - 3, bottom - top),
-                                            Pixel_Of(SelectColor));
+                AlternateSurface->Fill_Rect(Make_Rect(x, top, right - x, bottom - top), Pixel_Of(SelectColor));
             Item_Record *record = Record_At(window, data, i, LB_GETITEMDATA);
-            if (record != 0 && record->Text != 0) {
+            List_Columns *columns = Columns_Of(data);
+            // The texts at the top left of their rect (0x005FE1B0 without
+            // alignment).
+            if (columns != 0 && columns->Count > 0) {
+                // One cell per column at its X, clipped to its width (0:
+                // the list's right); the first column shows the item's
+                // own text when it has no cell.
+                for (int c = 0; c < columns->Count; c++) {
+                    List_Column const &column = columns->Column[c];
+                    wchar_t const *cell = i < column.RowCount ? column.Rows[i] : 0;
+                    if (cell == 0 && c == 0 && record != 0)
+                        cell = record->Text;
+                    if (cell == 0)
+                        continue;
+                    int left = x + column.X;
+                    int end = column.Width != 0 ? left + column.Width : right;
+                    if (end > right)
+                        end = right;
+                    if (end <= left)
+                        continue;
+                    wchar_t text[0x100];
+                    Fit_Text(data->Font, cell, end - left, text, 0x100);
+                    RECT rect = Make_RECT(left, top, end, bottom);
+                    Draw_Text(text, rect, data->Font, disabled ? DisabledTextColor : TextColor, 0);
+                }
+            } else if (record != 0 && record->Text != 0) {
                 wchar_t text[0x100];
-                Fit_Text(data->Font, record->Text, right - a.X - 6, text, 0x100);
-                RECT rect = Make_RECT(area.left + 4, top, right, bottom);
-                Draw_Text(text, rect, data->Font, disabled ? DisabledTextColor : TextColor, 4);
+                Fit_Text(data->Font, record->Text, right - x - 2, text, 0x100);
+                RECT rect = Make_RECT(x + 2, top, right, bottom);
+                Draw_Text(text, rect, data->Font, disabled ? DisabledTextColor : TextColor, 0);
             }
         }
         ValidateRect(window, NULL);

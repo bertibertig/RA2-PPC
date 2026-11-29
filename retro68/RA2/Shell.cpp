@@ -226,6 +226,65 @@ void Init_Shell_Art(void)
     }
 }
 
+// The faction choice (campaign dialog 0x94): the three emblems, the
+// background and their palette, loaded while the dialog is open.
+static SHPStruct *FactionAllied;            // 0x00AC1120 FSASM.SHP / FSALG.SHP
+static SHPStruct *FactionBootCamp;          // 0x00AC1040 FSBCSM.SHP / FSBCLG.SHP
+static SHPStruct *FactionSoviet;            // 0x00AC10FC FSSSM.SHP / FSSLG.SHP
+SHPStruct *FactionBackground;               // 0x00AC1074 FSBKGDSM.SHP / FSBKGDLG.SHP
+static bool FactionShapeAllocated[4];       // 0x00AC1228..0x00AC122B
+static unsigned char *FactionPalette;       // 0x00AC1178 FSSCRN.PAL
+static ConvertClass *FactionConvert;        // 0x00AC117C
+
+// game.exe 0x006F2C40 (inferred name): the 640x480 ("SM") or larger
+// ("LG") art (names through the pointers 0x007F8790..0x007F87AC) and
+// FSSCRN.PAL (0x007F8718).
+void Load_Faction_Art(void)
+{
+    bool small = VideoWidth == 640;
+    FactionAllied = (SHPStruct *)Load_Whole_File_Ex(small ? "FSASM.SHP" : "FSALG.SHP", &FactionShapeAllocated[0]);
+    FactionBootCamp = (SHPStruct *)Load_Whole_File_Ex(small ? "FSBCSM.SHP" : "FSBCLG.SHP",
+                                                      &FactionShapeAllocated[1]);
+    FactionSoviet = (SHPStruct *)Load_Whole_File_Ex(small ? "FSSSM.SHP" : "FSSLG.SHP", &FactionShapeAllocated[2]);
+    FactionBackground = (SHPStruct *)Load_Whole_File_Ex(small ? "FSBKGDSM.SHP" : "FSBKGDLG.SHP",
+                                                        &FactionShapeAllocated[3]);
+    Create_Convert_From_File("FSSCRN.PAL", &FactionPalette, &FactionConvert);
+}
+
+// game.exe 0x006F2D00 (inferred name)
+void Free_Faction_Art(void)
+{
+    SHPStruct **shapes[4] = {&FactionAllied, &FactionBootCamp, &FactionSoviet, &FactionBackground};
+    for (int i = 0; i < 4; i++) {
+        if (FactionShapeAllocated[i]) {
+            operator delete(*shapes[i]);
+            FactionShapeAllocated[i] = false;
+        }
+        *shapes[i] = 0;
+    }
+    if (FactionPalette != 0) {
+        operator delete(FactionPalette);
+        FactionPalette = 0;
+    }
+    delete FactionConvert;
+    FactionConvert = 0;
+}
+
+// game.exe 0x006F2DE0 (inferred name)
+ConvertClass *Faction_Convert(void) { return FactionConvert; }
+
+// The emblem of a faction control of dialog 0x94 (0x6EA allied, 0x6EB boot
+// camp, 0x6EC soviet; part of 0x005E1A80), else NULL.
+SHPStruct *Faction_Shape(int control)
+{
+    switch (control) {
+    case 0x6EA: return FactionAllied;
+    case 0x6EB: return FactionBootCamp;
+    case 0x6EC: return FactionSoviet;
+    }
+    return 0;
+}
+
 // The area the frame pieces are clipped to: `window`, with a width/height
 // beyond 800x600 cut to the centred 800x600 part's far edge.
 static Rect Shell_Window(Rect const &window)

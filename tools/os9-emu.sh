@@ -45,7 +45,7 @@ EMU_SCREENSHOTS="${EMU_SCREENSHOTS:-20}"
 # Top-level entries of the game bundle beside the app: the MIX archives of
 # the Windows install (docs/findings.md, "Data on the Mac"). ra2.mix alone is
 # 282 MB; smoke tests of the menu can drop movies*.mix with EMU_DATA_ITEMS.
-RA2_DATA_ITEMS="${EMU_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini}"
+RA2_DATA_ITEMS="${EMU_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav}"
 # The port's own files from the build (fonts, exe tables), small and rebuilt
 # often: copied on every deploy.
 RA2_PORT_FILES="${RA2_PORT_FILES:-RA2Fonts.dat RA2Cursors.dat RA2Resources.dat}"

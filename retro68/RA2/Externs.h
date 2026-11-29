@@ -78,6 +78,7 @@ bool Init_Bootstrap_Mixfiles(void);                // game.exe 0x00515C90
 bool Init_Expansion_Mixfiles(void);                // game.exe 0x00515AF0
 bool Init_Secondary_Mixfiles(void);                // game.exe 0x00515E70
 bool Init_Rules(void);                             // game.exe 0x005129C0
+void Init_Campaigns(void);                         // game.exe 0x005127F0 (inferred name)
 void Main_Game(void);                              // game.exe 0x00481BF0
 void Call_Back(void);                              // game.exe 0x00481FB0 (Game::CallBack, partial)
 int Main_Menu(void);                               // game.exe 0x00516F00 (inferred name)
