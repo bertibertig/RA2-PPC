@@ -79,7 +79,9 @@ BUNDLE="$OUT/bundle"
 ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav}"
 if [ ! -e "$BUNDLE/.complete" ]; then
     mkdir -p "$BUNDLE"
-    for item in $ITEMS; do
+    # The multiplayer map packs (*.mmx) as well.
+    PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i '\.mmx$' || true)
+    for item in $ITEMS $PACKS; do
         src="${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}/$item"
         [ -e "$src" ] || continue
         case "$item" in

@@ -256,7 +256,7 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       phase3-options, phase3-options-save and phase3-network scripts
       pass, RA2.INI on the Mac gets the changed values; options 98.63 %,
       network 97.99 % against ra2ref (warning box masked).
-- [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
+- [x] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,
       edit fields, map list; load/save dialog.
       Done (2026-11-29, host): the faction choice 0x94 (Campaign.cpp,
       Init_Campaigns 0x005127F0, Campaign_Procedure 0x005147A0, faction
@@ -290,20 +290,37 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       Read_Game_Prefs 0x0066F1F0, Rules [MultiplayerDialogSettings]
       0x0064B690 in part). 96.64 % against ra2ref with the unported
       parts masked.
-      Open (skirmish): the country/colour/flag lists and choices
-      (GDlgSupp.cpp 0x004D16D0, 0x004D1EA0, 0x004D2300, 0x004D1820,
-      0x004D23C0, 0x004D1A90, 0x004D2480, 0x004D13B0, 0x004D1230,
-      0x004D2700, 0x004D1C70, 0x004D2900); MPGameModeClass and the
-      map scan (0x005B6EC0, 0x005C34D0, 0x005C7C30, 0x005C6600), the
-      mode/map labels and the preview (PreviewClass, RandMap.img,
-      0x005C7570); hiding the rows the map has no room for (0x00683920,
-      0x006836F0) and TXT_SCENARIO_TOO_SMALL; the map choice dialog 0x6B
-      (0x005C6960); the mode's setup check (vtable +0x14) and the
-      session's player list (0x00672A30, 0x00672AE0, 0x00A3D2DC..);
-      the rest of 0x0066F3A0/0x00670380 (Color, Side, GameMode, [LAN],
-      [WonlinePref], serial and phone book); starting the game; the
-      darker edit/combo backgrounds, the 1 px taller combo fields and
-      the 1 px check box/grip offset against ra2ref.
+      Skirmish finished (2026-11-29, host and QEMU 9.2.2): GDlgSupp.cpp
+      (country/colour/flag lists and choices, tool tips), HouseTypeClass
+      ([Countries] UIName/Multiplay), MPGameModeClass (mpmodes.ini,
+      Multiplayer.cpp), the map scan 0x00670C50 (MISSIONS.PKT, *.PKT,
+      *.MMX; the map packs are now bundle items in host_run.sh,
+      os9-emu.sh and CMakeLists.txt), PreviewClass (Base64 + LZO,
+      WWLib/Lzo.cpp, Lzostraw.cpp), mode/map labels, Hide_Rows/
+      Show_Rows 0x00683920/0x006836F0 with TXT_SCENARIO_TOO_SMALL, the
+      map choice dialog 0x6B (Netshare.cpp, WinModem dialog stack
+      0x00735700..), Session Color/ColorEx/Side/SideEx/GameMode read and
+      written, Session_Set_Side/Color. Colour combos draw their swatch
+      as the original (text in the swatch colour); combo fields 1 px
+      lower (RA2_COMBO_BORDER 5). phase3-skirmish (with the map dialog)
+      passes on host and QEMU with identical shots: setup 96.48 %, map
+      dialog 99.42 %, map picked 99.39 %, setup with the new map
+      96.43 % against ra2ref (status line masked).
+      Open (skirmish): starting the game ("unported: start the
+      skirmish"); "Karte erstellen" 0x583 (random maps, RandMap.img);
+      the mode's setup check (vtable +0x14) and Scenario flag 0x400
+      (vtable +0x68); [LAN], [WonlinePref], serial and phone book in
+      0x0066F3A0/0x00670380; the rest of Init_Bulk_Data and the rules
+      readers; the status-line tool tip of the control under a resting
+      cursor after a dialog opens; the darker edit/combo/list
+      backgrounds in the reference (about half as bright, not the +0xC8
+      dim: 0x102 and 0x6B are not popups); the 1 px check box/slider
+      grip offset (same DLU x as the combos, cause open); the name edit
+      is 1 px lower than in the reference; the map scan takes about
+      2.3 s in QEMU (177 maps, 40 *.MMX mounted; measure on the
+      PowerBook); Scenario_Max_Players reads the whole map INI per call
+      as the exe does; the AI list under Wine (ra2ref) opens narrow, so
+      the AI-list shots are not comparable there.
 - [x] m3.6 Movies & Credits, network/WOL screens as far as they open
       without a network; reconstruction-rate gate (docs/plan.md).
       Done (2026-11-29, host and QEMU): WWMessageBox 0x005B46B0 /

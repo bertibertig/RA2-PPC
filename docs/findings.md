@@ -1530,3 +1530,64 @@ V = verified (disassembly, data, host dump), I = inferred.
   none; the list frame is 1 px off), credits text 100 % at a vertical
   offset (rows 40..440; about 64 px/s in both), single-player menu with
   "Einsatz laden" disabled 100 %. (V)
+
+### Skirmish setup, map choice (m3.5, 2026-11-29)
+- Session globals: Type 0x00A3D298, mode pointer 0x00A3D29C, mode ID
+  0x00A3D2B0, scenario index 0x00A3D2B4, AI count 0x00A3D2D4, AI
+  types/countries/colours 0x00A3D2DC/0x00A3D2FC/0x00A3D31C (index
+  slot + 1); 0x00672810 (ECX 0x00A3D2B0) clears count, countries and
+  colours. Color/ColorEx/Side/SideEx at 0x00A3D3C4.., their copies at
+  0x00A3D3B4... Side is written as the house type's name (0x0046AAB0)
+  and read through 0x0046AA00 (Find_Index, a new type when missing). (V)
+- Map list 0x00670C50: [MultiMaps] of MISSIONS.PKT, then every *.PKT,
+  then every *.MMX in the game folder (mounted as MixFileClass with the
+  fast key, <name>.PKT read from it, the description gets " (n)" or
+  " (n-m)" players, TXT_NO_NAME when longer than 0x2B). Each map
+  (MultiMission 0x00671670):
+  Description (CSF label or DescriptionText), MinPlayers, MaxPlayers,
+  GameMode list (empty = "standard"), the SHA digest from the map's
+  last 100 bytes. MISSIONS.PKT also lists the campaign maps C1M1A ..;
+  the missing ones log "Unable to locate scenario ... No digest info".
+  The German install has 177 maps (40 *.MMX). (V)
+- mpmodes.ini 0x005B8BD0: sections Battle, ManBattle, Siege, Unholy,
+  FreeForAll, Cooperative (UIName, ToolTip, ID, RulesFile, Filter,
+  RandomMapsAllowed, WOLTournament), inserted sorted by ID. Vtable:
+  +0x2C random maps, +0x30 skirmish allowed (Battle and FreeForAll
+  only), +0x34 first valid map, +0x3C fill the map list (0x4CD adds the
+  wide text, LB_SETITEMDATA the map pointer), +0x80 max players (-1).
+  0x005B7470: a map allows a mode when its GameMode list names the
+  mode's Filter. (V)
+- Colour table 0x008660D8: 9 entries {name, COLORREF, owner}; names
+  GUI:GoldAbbrev .. GUI:GrayAbbrev, COLORREFs from 0x007E6D94
+  (0x0DE2DD, 0x1919FF, 0xE2742A, 0x2ED13E, 0x19A0FF, 0xE6D732,
+  0xBD2895, 0xEB9AFF, 0x606060). A colour combo (0x4DD swatch mode,
+  0x4DE 9 items) offers "???" (GUI:RandomAsSymbols, -2) and the colours
+  free or owned by its row. The combo field paints the swatch at the
+  field less the arrow, inset 2 px, and then the item text in the
+  swatch's colour (0x005F5424), so the abbreviation is invisible; the
+  drop-down list does the same per item (0x005EB661). Country combos:
+  GUI:RandomEx (-2) and the Multiplay house types; the flag static
+  (0x6DA + player) shows the country's flag PCX (static effect 2,
+  PCX::BlitToSurface 0x0068CE80, magenta key, centred). (V)
+- Preview 0x0061DED0: [Preview] Size=x,y,w,h, [PreviewPack] lines
+  joined, Base64, then LZO1X blocks (LZOStraw, block size 0x2000) to
+  24-bit RGB, converted into a DSurface in the primary's format; Draw
+  0x0061D460 fills control 0x468 black and stretches the picture into
+  it. (V)
+- Map choice 0x005C6960: dialog 0x6B on the WinModem dialog stack
+  (0x00735700 create, 0x007357E0 end, 0x00735940 find, 0x007359E0 loop),
+  set up by UI::RegisterWindow 0x005FF7E0 (the dialog procedure does
+  not call StandardWndProc); 0x6C5 "Karte verwenden" (asks
+  GUI:EjectAIPlayers when computer players sit beyond the new map's
+  room, 0x00682930), 0x5C0 cancel, 0x583 "Karte erstellen" (random
+  maps), LBN_SELCHANGE on the mode list refills the map list. Result 1
+  use, 2 cancel. (V)
+- Port result (host and QEMU 9.2.2 identical, phase3-skirmish passes,
+  status line masked): setup 96.48 %, map dialog 99.42 %, map picked
+  99.39 %, setup with "Sturm in der Vorstadt" 96.43 % against ra2ref
+  640x480. The rest: the edit/combo/list backgrounds are about half as
+  bright in the reference, the 1 px check box/grip offset, the name
+  edit 1 px lower, the blinking edit caret and the scroll bar's arrow
+  frame in the map list. The combo fields now match (RA2_COMBO_BORDER
+  5: 26 px outer frame as in the reference; options 0xD5 98.54 % ->
+  98.63 %). (V)

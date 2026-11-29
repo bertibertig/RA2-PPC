@@ -327,3 +327,31 @@ bool PCX::Blit_Tiled(Rect const &dest, Surface &surface, Surface &source, int x,
     surface.Unlock();
     return true;
 }
+
+bool PCX::BlitToSurface(Rect const &dest, Surface &surface, Surface &source, unsigned short key)
+{
+    unsigned short *to = (unsigned short *)surface.Lock(0, 0);
+    if (to == 0)
+        return false;
+    unsigned short const *from = (unsigned short const *)source.Lock(0, 0);
+    if (from == 0) {
+        surface.Unlock();
+        return false;
+    }
+    int width = source.Get_Width();
+    int height = source.Get_Height();
+    int pitch = surface.Get_Pitch() / 2;
+    // The exe walks the source as one run of width x height pixels.
+    unsigned short *row = to + dest.Y * pitch + dest.X;
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            if (*from != key)
+                row[x] = *from;
+            from++;
+        }
+        row += pitch;
+    }
+    surface.Unlock();
+    source.Unlock();
+    return true;
+}

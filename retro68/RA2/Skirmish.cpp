@@ -5,10 +5,10 @@
 //
 // The rows: the player (row 0: name edit 0x6A0) and seven computer
 // players, each with an AI combo box (0x50B, 0x50E, 0x516, 0x51A, 0x51B,
-// 0x51C, 0x51D), a country combo, a colour combo and a flag picture. The
-// country, colour and flag parts (GDlgSupp.cpp, 0x004D....), the map
-// (scan, preview, mode and map labels, the rows a map has room for) and
-// the map choice 0x6B are not ported yet; see the "unported" logs.
+// 0x51C, 0x51D), a country combo, a colour combo and a flag picture
+// (GDlgSupp.cpp). Only the rows the chosen map has room for are shown.
+// The game mode, the map (its preview in static 0x468) and the map
+// choice (dialog 0x6B, netshare.cpp) come from the session.
 
 #include "Skirmish.h"
 
@@ -18,10 +18,16 @@
 #include "Ccfile.h"
 #include "Ccini.h"
 #include "Externs.h"
+#include "Gdlgsupp.h"
+#include "Hdata.h"
 #include "Mschoice.h"
+#include "Multiplayer.h"
+#include "Netshare.h"
 #include "Ownrdraw.h"
+#include "Preview.h"
 #include "Session.h"
 #include "Stringtable.h"
+#include "Widestr.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -34,6 +40,9 @@ int const kStart = 0x617;       // "Spiel starten"
 int const kBack = 0x5C0;        // "Zurück"
 int const kMapChoice = 0x5AA;   // "Karte wählen"
 int const kHandle = 0x6A0;
+int const kPreview = 0x468;
+
+HWND SkirmishDialog = NULL;     // 0x00ABCDFC
 
 // The AI combo of computer slot `slot` (0..6; inlined everywhere).
 int AI_Combo(int slot)
@@ -42,26 +51,13 @@ int AI_Combo(int slot)
     return slot >= 0 && slot < kRows ? ids[slot] : -1;
 }
 
-// game.exe 0x004D1350 (inferred name, __fastcall player): the country
-// combo of player `player` (0 the human, 1..7 the computer slots).
-int Country_Combo(int player)
-{
-    static int const ids[8] = {0x6A1, 0x510, 0x513, 0x51E, 0x514, 0x51F, 0x520, 0x521};
-    return player >= 0 && player < 8 ? ids[player] : -1;
-}
-
-// game.exe 0x004D1CB0 (inferred name): the colour combo of a player.
-int Color_Combo(int player)
-{
-    static int const ids[8] = {0x6A2, 0x522, 0x523, 0x524, 0x525, 0x526, 0x527, 0x528};
-    return player >= 0 && player < 8 ? ids[player] : -1;
-}
-
 // The item data of the AI combos: -1 none, 0 hard, 1 normal, 2 easy;
 // RA2.INI keeps the slot types 1 (none), 4, 5, 6.
 int Type_To_AI(int type)
 {
     switch (type) {
+    case 1:
+        return -1;
     case 4:
         return 0;
     case 5:
@@ -76,6 +72,8 @@ int Type_To_AI(int type)
 int AI_To_Type(int ai)
 {
     switch (ai) {
+    case -1:
+        return 1;
     case 0:
         return 4;
     case 1:
@@ -83,7 +81,7 @@ int AI_To_Type(int ai)
     case 2:
         return 6;
     default:
-        return 1;
+        return 0;
     }
 }
 
@@ -102,7 +100,7 @@ bool Is_AI_Player(HWND dialog, int id)
 }
 
 // Selects the item whose data is `value` (the loop of 0x00683FC0 and
-// 0x004D1A90).
+// 0x00683920).
 void Select_Data(HWND dialog, int id, int value)
 {
     LRESULT count = SendDlgItemMessageA(dialog, id, CB_GETCOUNT, 0, 0);
@@ -113,16 +111,74 @@ void Select_Data(HWND dialog, int id, int value)
         }
 }
 
-void Enable_Row(HWND dialog, int player, bool enable)
+// A computer row's country and colour follow its AI combo: enabled for
+// a computer player, random and disabled for none (inlined in 0x006829F0,
+// 0x00683920, 0x006836F0).
+void Update_Row(HWND dialog, int slot)
 {
-    static bool logged = false;
-    if (!enable && !logged) {
-        // 0x004D2480 / 0x004D1A90 with -2 (random colour and country).
-        RA2Log("unported: reset a row's country and colour to random (0x004D2480, 0x004D1A90)");
-        logged = true;
+    int player = slot + 1;
+    bool ai = Is_AI_Player(dialog, AI_Combo(slot));
+    if (!ai) {
+        Select_Color(dialog, Color_Combo(player), -2);
+        Select_Country(dialog, Country_Combo(player), -2);
     }
-    EnableWindow(GetDlgItem(dialog, Color_Combo(player)), enable);
-    EnableWindow(GetDlgItem(dialog, Country_Combo(player)), enable);
+    EnableWindow(GetDlgItem(dialog, Color_Combo(player)), ai);
+    EnableWindow(GetDlgItem(dialog, Country_Combo(player)), ai);
+}
+
+// game.exe 0x00683920 (inferred name Hide_Rows, __fastcall dialog,
+// first): the computer rows from player `first` on emptied and hidden.
+void Hide_Rows(HWND dialog, int first)
+{
+    if (first > 7)
+        return;
+    for (int slot = first - 1; slot < kRows; slot++) {
+        Select_Data(dialog, AI_Combo(slot), -1);
+        Update_Row(dialog, slot);
+    }
+    for (int slot = first - 1; slot < kRows; slot++) {
+        int player = slot + 1;
+        ShowWindow(GetDlgItem(dialog, AI_Combo(slot)), SW_HIDE);
+        ShowWindow(GetDlgItem(dialog, Flag_Picture(player)), SW_HIDE);
+        ShowWindow(GetDlgItem(dialog, Country_Combo(player)), SW_HIDE);
+        ShowWindow(GetDlgItem(dialog, Color_Combo(player)), SW_HIDE);
+    }
+}
+
+// game.exe 0x006836F0 (inferred name Show_Rows, __fastcall dialog,
+// first; stack count): `count` computer rows from player `first` on
+// shown.
+void Show_Rows(HWND dialog, int first, int count)
+{
+    for (int slot = first - 1; slot + 1 < first + count; slot++) {
+        int player = slot + 1;
+        ShowWindow(GetDlgItem(dialog, AI_Combo(slot)), SW_SHOW);
+        ShowWindow(GetDlgItem(dialog, Flag_Picture(player)), SW_SHOW);
+        ShowWindow(GetDlgItem(dialog, Color_Combo(player)), SW_SHOW);
+        ShowWindow(GetDlgItem(dialog, Country_Combo(player)), SW_SHOW);
+        Update_Row(dialog, slot);
+    }
+}
+
+// The rows for a change from a map with room for `before` players to
+// one with `after` (0x00682CC6.. and 0x00684415..).
+void Fit_Rows(HWND dialog, int before, int after)
+{
+    int extra = after - before;
+    if (extra > 0)
+        Show_Rows(dialog, before, extra);
+    else if (extra < 0)
+        Hide_Rows(dialog, after);
+}
+
+// The preview of the session's map (a random map's RandMap.img is not
+// ported; 1.006 ships no random map templates).
+void Show_Preview(HWND dialog)
+{
+    if (SessionScenarioIndex != -1 && MultiMissionAt(SessionScenarioIndex) != 0 &&
+        MultiMissionAt(SessionScenarioIndex)->Is_Random_Map())
+        RA2Log("unported: the random map preview (PreviewClass::ReadPCXPreview RandMap.img)");
+    Load_Preview(dialog);
 }
 
 // The working copy of the settings (Session +0x24..: 0x00A3D2BC credits,
@@ -151,15 +207,10 @@ Check const Checks[] = {
 };
 
 // game.exe 0x00683FC0 (inferred name Skirmish_Init, __fastcall dialog):
-// 0x497 of the dialog. Partial: the session's player list reset
-// (0x00672810 on 0x00A3D2B0), the country/colour lists (0x004D16D0,
-// 0x004D1EA0, 0x004D2300, 0x004D1820, 0x004D23C0) and the rows'
-// countries and colours, the game mode and map (0x005B6EC0, 0x005C34D0,
-// 0x005C7C30, ...), the rows the map has room for (0x00683920,
-// 0x006836F0), the mode setup (vtable +0x20, 0x005C3450, 0x005C34B0,
-// 0x005A7480) and the preview (PreviewClass, RandMap.img, 0x005C7570).
+// 0x497 of the dialog.
 void Skirmish_Init(HWND dialog)
 {
+    Session_Reset_AI_Players();
     HWND handle = GetDlgItem(dialog, kHandle);
     if (handle != NULL) {
         SendMessageA(handle, EM_LIMITTEXT, 0x13, 0);
@@ -188,20 +239,60 @@ void Skirmish_Init(HWND dialog)
         }
         SendMessageA(combo, CB_SETCURSEL, 0, 0);
     }
-    RA2Log("unported: the skirmish country and colour lists and the player's row (0x004D16D0, 0x004D1EA0, "
-           "0x004D2300, 0x004D1820, 0x004D23C0)");
+    Fill_Country_Combos(dialog);
+    Init_Color_Table();
+    Fill_Color_Combos(dialog);
+    Select_Session_Country(dialog, 0);
+    Select_Session_Color(dialog, 0);
     for (int slot = 0; slot < kRows; slot++) {
         int ai = Type_To_AI(SkirmishPrefs.SlotType[slot]);
         Select_Data(dialog, AI_Combo(slot), ai);
-        if (ai == -1)
-            Enable_Row(dialog, slot + 1, false);
-        else
-            RA2Log("unported: country %d and colour %d of player %d (0x004D1A90, 0x004D2480)",
-                   SkirmishPrefs.SlotCountry[slot], SkirmishPrefs.SlotColor[slot], slot + 1);
+        int player = slot + 1;
+        if (ai == -1) {
+            Select_Country(dialog, Country_Combo(player), -2);
+            Select_Color(dialog, Color_Combo(player), -2);
+            EnableWindow(GetDlgItem(dialog, Country_Combo(player)), FALSE);
+            EnableWindow(GetDlgItem(dialog, Color_Combo(player)), FALSE);
+        } else {
+            Select_Country(dialog, Country_Combo(player), SkirmishPrefs.SlotCountry[slot]);
+            Select_Color(dialog, Color_Combo(player), SkirmishPrefs.SlotColor[slot]);
+        }
     }
-    RA2Log("unported: skirmish game mode %d and map %d (0x005B6EC0, 0x005C34D0, 0x005C7C30), the rows the map "
-           "has room for (0x00683920, 0x006836F0), the mode setup and the preview (0x005C7570)",
-           SkirmishPrefs.GameMode, SkirmishPrefs.ScenIndex);
+
+    // The game mode and the map.
+    if (SkirmishPrefs.GameMode < 0 || MPGameModeClass::Count() <= SkirmishPrefs.GameMode)
+        SkirmishPrefs.GameMode = MPGameModeClass::First()->ID;
+    SessionGameModeID = SkirmishPrefs.GameMode;
+    MPGameModeClass *mode = MP_Game_Mode_Or_First(SessionGameModeID);
+    SkirmishPrefs.GameMode = mode->ID;
+    SessionGameModeID = mode->ID;
+    if (SkirmishPrefs.ScenIndex < 0 || MultiMissionCount() <= SkirmishPrefs.ScenIndex)
+        SkirmishPrefs.ScenIndex = 0;
+    SessionScenarioIndex = Select_Scenario(SkirmishPrefs.ScenIndex) ? SkirmishPrefs.ScenIndex : 0;
+    MultiMission *map = MultiMissionAt(SessionScenarioIndex);
+    if (map == 0 || !mode->Allows(map)) {
+        int index = mode->First_Valid_Map();
+        if (index == -1) {
+            mode = MPGameModeClass::First();
+            SkirmishPrefs.GameMode = mode->ID;
+            SessionGameModeID = mode->ID;
+            index = mode->First_Valid_Map();
+        }
+        SessionScenarioIndex = index;
+        SkirmishPrefs.ScenIndex = index;
+    }
+    int players = Scenario_Max_Players(SessionScenarioIndex);
+    if (SessionScenarioIndex == -1) {
+        Hide_Rows(dialog, 1);
+        Show_Rows(dialog, 1, players - 1);
+    }
+    Fit_Rows(dialog, 8, players);
+    SessionGameMode = mode;
+    mode->Setup();
+    Set_Mode_Label(dialog, mode);
+    Set_Map_Label(dialog);
+    // 0x005A7480: the list of network players (0x00A3FA7C) emptied; the
+    // port has none.
 
     Current.GameSpeed = SkirmishPrefs.GameSpeed;
     Current.Credits = SkirmishPrefs.Credits;
@@ -232,6 +323,58 @@ void Skirmish_Init(HWND dialog)
         if (box != NULL)
             SendMessageA(box, BM_SETCHECK, Current.*Checks[i].Flag ? 1 : 0, 0);
     }
+    Show_Preview(dialog);
+}
+
+// The part of 0x006829F0 for "Karte wählen" (0x00682A9B..): the map
+// choice over the hidden setup; the rows follow the new map's room.
+void Skirmish_Choose_Map(HWND dialog)
+{
+    int oldmode = SessionGameModeID;
+    int oldmap = SessionScenarioIndex;
+    OwnerDraw::Close_Transition(dialog);
+    ShowWindow(dialog, SW_HIDE);
+    int result = Map_Dialog(MainWindow);
+    if (result == 2 || MainWindow == NULL) {
+        SessionGameModeID = oldmode;
+        SessionScenarioIndex = oldmap;
+        Select_Scenario(oldmap);
+        ShowWindow(dialog, SW_SHOWNORMAL);
+        // The exe reads the preview twice here (0x005C7570 before and
+        // after showing the dialog); once gives the same picture.
+        Show_Preview(dialog);
+        InvalidateRect(dialog, NULL, FALSE);
+        return;
+    }
+    int before = oldmap == -1 ? 8 : Scenario_Max_Players(oldmap);
+    int after = Scenario_Max_Players(SessionScenarioIndex);
+    if (oldmap == SessionScenarioIndex) {
+        Hide_Rows(dialog, 1);
+        Show_Rows(dialog, 1, after - 1);
+    }
+    Fit_Rows(dialog, before, after);
+    ShowWindow(dialog, SW_SHOWNORMAL);
+    if (!Select_Scenario(SessionScenarioIndex)) {
+        SessionScenarioIndex = oldmap;
+        SessionGameModeID = oldmode;
+        return;
+    }
+    Set_Mode_Label(dialog, MPGameModeClass::Get(SessionGameModeID));
+    Set_Map_Label(dialog);
+    Show_Preview(dialog);
+    InvalidateRect(dialog, NULL, FALSE);
+}
+
+// game.exe 0x00682930 (inferred name, __fastcall players): a computer
+// player sits in a row beyond the first `players`.
+bool AI_Beyond(int players)
+{
+    if (players >= 8)
+        return false;
+    for (int slot = players - 1; slot < kRows; slot++)
+        if (slot >= 0 && Is_AI_Player(SkirmishDialog, AI_Combo(slot)))
+            return true;
+    return false;
 }
 
 // The part of 0x006829F0 for "Spiel starten" and "Zurück": counts the
@@ -241,26 +384,37 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
 {
     if (id == kStart)
         EnableWindow(GetDlgItem(dialog, kStart), FALSE);
+    int players = Scenario_Max_Players(SessionScenarioIndex);
     int computers = 0;
     for (int slot = 0; slot < kRows; slot++)
         if (Is_AI_Player(dialog, AI_Combo(slot)))
             computers++;
+    SessionAICount = computers;
     if (id == kStart) {
-        // The map's player count (0x005C6600) is not known yet, so
-        // TXT_SCENARIO_TOO_SMALL (line 0x334) cannot come up.
-        RA2Log("unported: the map's player count against %d players (0x005C6600, TXT_SCENARIO_TOO_SMALL)",
-               computers + 1);
-        if (computers + 1 < 2) {
-            // 0x00682F6D: the format takes the map's player count.
-            wchar_t const *text = StringTable::LoadString("TXT_NEED_AT_LEAST_TWO_PLAYERS", 0, kFile, 0x33C);
-            wchar_t const *ok = StringTable::LoadString("TXT_OK", 0, kFile, 0x33D);
+        if (players < computers + 1 || computers + 1 < 2) {
+            bool small = players < computers + 1;
+            wchar_t const *format = small
+                                        ? StringTable::LoadString("TXT_SCENARIO_TOO_SMALL", 0, kFile, 0x334)
+                                        : StringTable::LoadString("TXT_NEED_AT_LEAST_TWO_PLAYERS", 0, kFile, 0x33C);
+            wchar_t text[0x100];
+            Wide_Format(text, 0x100, format, &players, 1);
+            wchar_t const *ok = StringTable::LoadString("TXT_OK", 0, kFile, small ? 0x335 : 0x33D);
             WWMessageBox box(" ");
             box.Process(text, ok, 0, 0, 0);
             EnableWindow(GetDlgItem(dialog, kStart), TRUE);
             return;
         }
     }
-    RA2Log("unported: the game mode's check of the setup (vtable +0x14, 0x0076F9B0) and the map index");
+    // vtable +0x14: the mode's check of the set-up (true for every mode
+    // of 1.006 in a skirmish; else its text with TXT_OK, line 0x34B).
+    if (SessionGameMode != 0 && !SessionGameMode->Check_Setup() && id == kStart) {
+        EnableWindow(GetDlgItem(dialog, kStart), TRUE);
+        return;
+    }
+    SkirmishPrefs.GameMode = SessionGameModeID;
+    SkirmishPrefs.ScenIndex = SessionScenarioIndex;
+    if (MultiMissionCount() <= SessionScenarioIndex)
+        SkirmishPrefs.ScenIndex = 0;
     wchar_t wide[0x14];
     wide[0] = 0;
     SendMessageA(GetDlgItem(dialog, kHandle), 0x4B3, 0x14, (LPARAM)wide);
@@ -268,10 +422,24 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     for (; i < 0x13 && wide[i] != 0; i++)
         PlayerHandle[i] = (char)wide[i];
     PlayerHandle[i] = 0;
-    RA2Log("unported: the player's and the computer players' countries and colours into the session "
-           "(0x00672A30, 0x00672AE0, 0x00A3D2DC.., the IPX address entry 0x00A3FA80)");
-    for (int slot = 0; slot < kRows; slot++)
+    Session_Set_Side(Country_Of(dialog, Country_Combo(0)), true);
+    for (int slot = 0; slot < kRows; slot++) {
+        int player = slot + 1;
+        if (Is_AI_Player(dialog, AI_Combo(slot))) {
+            SessionAIType[player] = Selected_Data(dialog, AI_Combo(slot));
+            SessionAICountry[player] = Country_Of(dialog, Country_Combo(player));
+            SessionAIColor[player] = Color_Of(dialog, Color_Combo(player));
+        }
+    }
+    for (int slot = 0; slot < kRows; slot++) {
+        int player = slot + 1;
         SkirmishPrefs.SlotType[slot] = AI_To_Type(Selected_Data(dialog, AI_Combo(slot)));
+        SkirmishPrefs.SlotCountry[slot] = Country_Of(dialog, Country_Combo(player));
+        SkirmishPrefs.SlotColor[slot] = Color_Of(dialog, Color_Combo(player));
+    }
+    Session_Set_Color(Color_Of(dialog, Color_Combo(0)), true);
+    RA2Log("unported: the player's network entry (IPXAddressClass, 0x00A3FA80) and the random countries and "
+           "colours of the players (0x00672BB0)");
     HWND speed = GetDlgItem(dialog, 0x529);
     if (speed != NULL)
         Current.GameSpeed = 6 - (int)SendMessageA(speed, TBM_GETPOS, 0, 0);
@@ -294,21 +462,19 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     SkirmishPrefs.BuildOffAlly = Current.BuildOffAlly;
     SkirmishPrefs.MCVRepacks = Current.MCVRepacks;
     SkirmishPrefs.CratesAppear = Current.Crates;
+    delete MapPreview;
+    MapPreview = 0;
     *result = id;
 }
 
 // game.exe 0x006829F0 (inferred name Skirmish_Command, __fastcall
-// dialog, id, lparam, code): WM_COMMAND. An AI combo enables its row's
-// country and colour; "Spiel starten" and "Zurück" leave. Partial: the
-// map choice 0x5AA (dialog 0x6B, 0x005C6960), the country combos
-// (0x004D13B0, 0x004D1230: flag pictures) and the colour combos
-// (0x004D2700: one colour per player).
+// dialog, id, lparam, code): WM_COMMAND.
 void Skirmish_Command(HWND dialog, int id, int code)
 {
     int *result = (int *)GetWindowLongA(dialog, DWL_USER);
     for (int slot = 0; slot < kRows; slot++)
         if (id == AI_Combo(slot)) {
-            Enable_Row(dialog, slot + 1, Is_AI_Player(dialog, id));
+            Update_Row(dialog, slot);
             return;
         }
     if (id == kStart || id == kBack) {
@@ -317,26 +483,21 @@ void Skirmish_Command(HWND dialog, int id, int code)
         return;
     }
     if (id == kMapChoice) {
-        RA2Log("unported: the skirmish map choice (dialog 0x6B, 0x005C6960)");
+        Skirmish_Choose_Map(dialog);
         return;
     }
-    if ((id >= 0x522 && id <= 0x528) || id == 0x6A2) {
+    if (Color_Combo_Player(id) != -1) {
         if (code == CBN_SELCHANGE)
-            RA2Log("unported: skirmish colour choice (0x004D2700)");
+            Color_Changed(dialog, id);
         return;
     }
-    for (int player = 0; player < 8; player++)
-        if (id == Country_Combo(player)) {
-            RA2Log("unported: skirmish country choice (0x004D13B0, 0x004D1230)");
-            return;
-        }
+    int player = Country_Combo_Player(id);
+    if (player != -1)
+        Show_Flag(dialog, player);
 }
 
 // game.exe 0x00683D10 (inferred name Skirmish_Procedure). 0x4E9 names
-// an AI combo's choice in the status line (STT:PlayerNone/DumbAI/
-// SmartAI/GeniusAI); the countries' and colours' texts (0x004D13B0,
-// 0x004D1C70, 0x004D1420, 0x004D1D10, 0x004D2900, 0x004D1D80) and the
-// preview's paint (0x005E4720, 0x0061D460) are not ported.
+// the choice of an AI, country or colour combo in the status line.
 INT_PTR CALLBACK Skirmish_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
     LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
@@ -347,6 +508,11 @@ INT_PTR CALLBACK Skirmish_Procedure(HWND dialog, UINT message, WPARAM wparam, LP
         Skirmish_Init(dialog);
         return 0;
     case WM_PAINT:
+        if (MapPreview != 0) {
+            OwnerDrawData *data = OwnerDraw::Find_Data(GetDlgItem(dialog, kPreview));
+            if (data == 0 || !data->PaintSuppressed)
+                MapPreview->Draw(dialog);
+        }
         ValidateRect(dialog, NULL);
         return 0;
     case WM_COMMAND:
@@ -358,43 +524,45 @@ INT_PTR CALLBACK Skirmish_Procedure(HWND dialog, UINT message, WPARAM wparam, LP
         if (query->Window == NULL || query->Value == -1)
             return 1;
         int id = GetDlgCtrlID(query->Window);
+        wchar_t const *text = 0;
+        bool ai = false;
         for (int slot = 0; slot < kRows; slot++)
-            if (id == AI_Combo(slot)) {
-                LRESULT item = query->Value;
-                if (item == -1)
-                    item = SendDlgItemMessageA(dialog, id, CB_GETCURSEL, 0, 0);
-                LRESULT ai = SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)item, 0);
-                char const *label = 0;
-                int line = 0;
-                switch (ai) {
-                case -1:
-                    label = "STT:PlayerNone";
-                    line = 0x85;
-                    break;
-                case 2:
-                    label = "STT:PlayerDumbAI";
-                    line = 0x87;
-                    break;
-                case 1:
-                    label = "STT:PlayerSmartAI";
-                    line = 0x89;
-                    break;
-                case 0:
-                    label = "STT:PlayerGeniusAI";
-                    line = 0x8B;
-                    break;
-                default:
-                    break;
-                }
-                if (label != 0) {
-                    wchar_t const *text = StringTable::LoadString(label, 0, kFile, line);
-                    int i = 0;
-                    for (; text != 0 && text[i] != 0 && i < kToolTipLength - 1; i++)
-                        query->Text[i] = text[i];
-                    query->Text[i] = 0;
-                }
-                return 1;
+            if (id == AI_Combo(slot))
+                ai = true;
+        if (ai) {
+            LRESULT item = query->Value;
+            if (item == -1)
+                item = SendDlgItemMessageA(dialog, id, CB_GETCURSEL, 0, 0);
+            LRESULT value = SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)item, 0);
+            switch (value) {
+            case -1:
+                text = StringTable::LoadString("STT:PlayerNone", 0, kFile, 0x85);
+                break;
+            case 2:
+                text = StringTable::LoadString("STT:PlayerDumbAI", 0, kFile, 0x87);
+                break;
+            case 1:
+                text = StringTable::LoadString("STT:PlayerSmartAI", 0, kFile, 0x89);
+                break;
+            case 0:
+                text = StringTable::LoadString("STT:PlayerGeniusAI", 0, kFile, 0x8B);
+                break;
+            default:
+                break;
             }
+        } else if (Country_Combo_Player(id) != -1) {
+            int country = Country_Of(dialog, id, (int)query->Value);
+            if (country != -1)
+                text = Country_Tool_Tip(country);
+        } else if (Color_Combo_Player(id) != -1) {
+            text = Color_Tool_Tip(Color_Of(dialog, id, (int)query->Value));
+        }
+        if (text != 0) {
+            int i = 0;
+            for (; text[i] != 0 && i < kToolTipLength - 1; i++)
+                query->Text[i] = text[i];
+            query->Text[i] = 0;
+        }
         return 1;
     }
     default:
@@ -426,20 +594,40 @@ void Write_Game_Prefs(GamePrefsStruct const &prefs, CCINIClass &ini, char const 
     }
 }
 
+// game.exe 0x0046AAB0 (inferred name, Object.cpp): a house type by name
+// ("<random>" for -2 and -3, "<none>" for others out of range).
+void Put_House_Type(CCINIClass &ini, char const *section, char const *entry, int index)
+{
+    if (index == -2 || index == -3) {
+        ini.Put_String(section, entry, "<random>");
+        return;
+    }
+    char const *name = "<none>";
+    if (index != -1 && index >= 0 && index < HouseTypeClass::Count())
+        name = HouseTypeClass::Get(index)->Name;
+    ini.Put_String(section, entry, name);
+}
+
 // game.exe 0x00670380 (inferred name Session_Write_MultiPlayer_Settings,
-// __thiscall Session). Partial: Handle and [Skirmish]; PhoneIndex,
-// WOLLimitResolution, LastNickSlot, Color(Ex), Side(Ex), GameMode, [LAN],
-// [WonlinePref], [SerialDefaults], [InitStrings] and [PhoneBook] are
-// left as they are in RA2.INI (the port does not hold them yet).
+// __thiscall Session). Partial: Handle, Color, ColorEx, Side, SideEx,
+// GameMode and [Skirmish]; PhoneIndex, WOLLimitResolution, LastNickSlot,
+// [LAN], [WonlinePref], [SerialDefaults], [InitStrings] and [PhoneBook]
+// are left as they are in RA2.INI (the port does not hold them yet).
 void Session_Write_MultiPlayer_Settings(void)
 {
-    RA2Log("unported: Session settings written to RA2.INI (0x00670380) except Handle and [Skirmish]");
+    RA2Log("unported: Session settings written to RA2.INI (0x00670380) except Handle, Color, Side, GameMode and "
+           "[Skirmish]");
     wchar_t wide[0x14];
     int i = 0;
     for (; PlayerHandle[i] != 0 && i < 0x13; i++)
         wide[i] = (unsigned char)PlayerHandle[i];
     wide[i] = 0;
     RA2INI.Put_UnicodeString("MultiPlayer", "Handle", wide);
+    RA2INI.Put_Int("MultiPlayer", "Color", SessionColor);
+    RA2INI.Put_Int("MultiPlayer", "ColorEx", SessionColorEx);
+    Put_House_Type(RA2INI, "MultiPlayer", "Side", SessionSide);
+    RA2INI.Put_Int("MultiPlayer", "SideEx", SessionSideEx);
+    RA2INI.Put_Int("MultiPlayer", "GameMode", SessionGameMode != 0 ? SessionGameMode->ID : 0);
     Write_Game_Prefs(SkirmishPrefs, RA2INI, "Skirmish");
     CCFileClass file("RA2.INI");
     RA2INI.Save(file, false);
@@ -447,13 +635,21 @@ void Session_Write_MultiPlayer_Settings(void)
 
 } // namespace
 
+bool Skirmish_AI_Beyond(int players)
+{
+    return AI_Beyond(players);
+}
+
 bool Skirmish_Dialog(void)
 {
     int result = -1;
-    RA2Log("unported: the rules' type lists and sides before the skirmish (0x0064BAC0, 0x0064BC10, the "
-           "houses' vtable +0x64)");
+    // 0x0064BAC0 and the houses' vtable +0x64: the countries of the rules
+    // (RulesClass::Read_Sides, 0x0064BC10, is not ported).
+    Rules_Read_Countries(*RuleINI);
+    Read_House_Types(*RuleINI);
     HWND dialog = UI::BeginDialog(0x102, Skirmish_Procedure, 0);
     if (dialog != NULL) {
+        SkirmishDialog = dialog;
         SetWindowLongA(dialog, DWL_USER, (LONG)&result);
         UI::FocusOnWindow(dialog);
         while (result != kStart && result != kBack) {
@@ -469,7 +665,10 @@ bool Skirmish_Dialog(void)
         }
         if (MainWindow != NULL)
             UI::EndDialog(dialog);
+        SkirmishDialog = NULL;
     }
+    delete MapPreview;
+    MapPreview = 0;
     Session_Write_MultiPlayer_Settings();
     if (result == kBack && MainWindow != NULL)
         Draw_Shell_Background(0, true);

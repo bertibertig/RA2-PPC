@@ -2296,8 +2296,8 @@ game.exe,0x0046a8b0,,Object.cpp,unknown,calls
 game.exe,0x0046a920,,Object.cpp,unknown,near
 game.exe,0x0046a970,,Object.cpp,unknown,near
 game.exe,0x0046a9d0,,Object.cpp,unknown,near
-game.exe,0x0046aa00,,Object.cpp,unknown,near
-game.exe,0x0046aab0,,Object.cpp,unknown,near
+game.exe,0x0046aa00,Get_House_Type,Object.cpp,reconstructed,"inferred name; INI entry -> house type index (Find_Index, new type when missing); port RA2/Session.cpp"
+game.exe,0x0046aab0,Put_House_Type,Object.cpp,reconstructed,inferred name; house type index -> INI entry; port RA2/Skirmish.cpp
 game.exe,0x0046ab30,,Object.cpp,unknown,near
 game.exe,0x0046ac10,,Object.cpp,unknown,near
 game.exe,0x0046ac60,,Object.cpp,unknown,near
@@ -4485,31 +4485,31 @@ game.exe,0x004d0e50,,Gauge.cpp,unknown,near
 game.exe,0x004d0e80,,Gauge.cpp,unknown,near
 game.exe,0x004d0eb0,,Gauge.cpp,unknown,near
 game.exe,0x004d0ec0,,Gauge.cpp,unknown,near
-game.exe,0x004d0ee0,,Gauge.cpp,unknown,near
+game.exe,0x004d0ee0,Flag_Picture,GDlgSupp.cpp,reconstructed,inferred name; __fastcall player -> flag static 0x6DA+player; port RA2/Gdlgsupp.cpp
 game.exe,0x004d1060,,Gauge.cpp,unknown,near
-game.exe,0x004d1120,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d1230,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d1350,Country_Combo,Skirmish.cpp,reconstructed,inferred name; __fastcall player 0..7 -> country combo id; port RA2/Skirmish.cpp (GDlgSupp.cpp not yet a file)
-game.exe,0x004d13b0,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d1420,,GDlgSupp.cpp,unknown,path
-game.exe,0x004d1560,,GDlgSupp.cpp,unknown,path
+game.exe,0x004d1120,Flag_Of,GDlgSupp.cpp,reconstructed,inferred name; __fastcall country -> the flag PCX Preload_Dialog_Background loaded; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1230,Show_Flag,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, player; the country's flag PCX into the static (effect 2); port RA2/Gdlgsupp.cpp"
+game.exe,0x004d1350,Country_Combo,GDlgSupp.cpp,reconstructed,inferred name; __fastcall player 0..7 -> country combo id; port RA2/Gdlgsupp.cpp
+game.exe,0x004d13b0,Country_Combo_Player,GDlgSupp.cpp,reconstructed,inferred name; __fastcall id -> player or -1; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1420,Country_Tool_Tip,GDlgSupp.cpp,reconstructed,inferred name; __fastcall value; STT:PlayerSide*; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1560,Fill_Country_Combo,GDlgSupp.cpp,reconstructed,"inferred name; GUI:RandomEx then the Multiplay house types (item data = index, -2 random); port RA2/Gdlgsupp.cpp"
 game.exe,0x004d1640,,GDlgSupp.cpp,unknown,path
-game.exe,0x004d16d0,,GDlgSupp.cpp,unknown,path
-game.exe,0x004d1820,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d1a90,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d1c70,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d1cb0,Color_Combo,Skirmish.cpp,reconstructed,inferred name; __fastcall player 0..7 -> colour combo id; port RA2/Skirmish.cpp (GDlgSupp.cpp not yet a file)
-game.exe,0x004d1d10,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d1d80,,GDlgSupp.cpp,unknown,path
-game.exe,0x004d1ea0,,GDlgSupp.cpp,unknown,path
+game.exe,0x004d16d0,Fill_Country_Combos,GDlgSupp.cpp,reconstructed,inferred name; __fastcall dialog; every country combo; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1820,Select_Session_Country,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, player; Side or SideEx -2/-3; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d1a90,Select_Country,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, id, value; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d1c70,Country_Of,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, id; the item data of the selection; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d1cb0,Color_Combo,GDlgSupp.cpp,reconstructed,inferred name; __fastcall player 0..7 -> colour combo id; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1d10,Color_Combo_Player,GDlgSupp.cpp,reconstructed,inferred name; __fastcall id -> player or -1; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1d80,Color_Tool_Tip,GDlgSupp.cpp,reconstructed,inferred name; __fastcall value; STT:PlayerColor*; port RA2/Gdlgsupp.cpp
+game.exe,0x004d1ea0,Init_Color_Table,GDlgSupp.cpp,reconstructed,"inferred name; 9 entries at 0x008660D8 (GUI:*Abbrev, COLORREFs 0x007E6D94, owner -1); port RA2/Gdlgsupp.cpp"
 game.exe,0x004d1fd5,,GDlgSupp.cpp,unknown,order
-game.exe,0x004d2080,,GDlgSupp.cpp,unknown,path
+game.exe,0x004d2080,Fill_Color_Combo,GDlgSupp.cpp,reconstructed,"inferred name; GUI:RandomAsSymbols, then the colours free or the row's own (0x4DD swatch mode, 0x498 colours); port RA2/Gdlgsupp.cpp"
 game.exe,0x004d2250,,GDlgSupp.cpp,unknown,path
-game.exe,0x004d2300,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d23c0,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d2480,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d2700,,GDlgSupp.cpp,unknown,near
-game.exe,0x004d2900,,GDlgSupp.cpp,unknown,near
+game.exe,0x004d2300,Fill_Color_Combos,GDlgSupp.cpp,reconstructed,inferred name; __fastcall dialog; port RA2/Gdlgsupp.cpp
+game.exe,0x004d23c0,Select_Session_Color,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, player; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d2480,Select_Color,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, id, value; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d2700,Color_Changed,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, id; the owners updated and every colour combo refilled; port RA2/Gdlgsupp.cpp"
+game.exe,0x004d2900,Color_Of,GDlgSupp.cpp,reconstructed,"inferred name; __fastcall dialog, id; port RA2/Gdlgsupp.cpp"
 game.exe,0x004d2940,,GDlgSupp.cpp,unknown,near
 game.exe,0x004d2a10,,GDlgSupp.cpp,unknown,near
 game.exe,0x004d2a20,,GDlgSupp.cpp,unknown,near
@@ -5631,8 +5631,8 @@ game.exe,0x004f90c0,,House.CPP,unknown,near
 game.exe,0x004f90d0,,House.CPP,unknown,near
 game.exe,0x004f90f0,HouseTypeClass::HouseTypeClass,House.CPP,named,near yrpp
 game.exe,0x004f9350,,Hdata.cpp,unknown,calls
-game.exe,0x004f94d0,HouseTypeClass::FindIndexOfName,Hdata.cpp,named,order
-game.exe,0x004f9550,HouseTypeClass::vf19,Hdata.cpp,named,rtti:ra1
+game.exe,0x004f94d0,HouseTypeClass::Find_Index,Hdata.cpp,reconstructed,"YRpp FindIndexOfName; ""<random>"" -> -2; port RA2/Hdata.cpp"
+game.exe,0x004f9550,HouseTypeClass::Read_INI,Hdata.cpp,partial,"vtable +0x64; UIName (CSF), Multiplay, MultiplayPassive only; port RA2/Hdata.cpp"
 game.exe,0x004f9e40,HouseTypeClass::vfd,Hdata.cpp,named,rtti:ra1
 game.exe,0x004f9f50,HouseTypeClass::vf4,Hdata.cpp,named,rtti:ra1
 game.exe,0x004f9f60,HouseTypeClass::vf5,Hdata.cpp,named,rtti:ra1
@@ -7340,16 +7340,16 @@ game.exe,0x0053e370,LogicClass::RemoveObject,Logic.cpp,named,near
 game.exe,0x0053e3d0,,Logic.cpp,unknown,near
 game.exe,0x0053e420,,Logic.cpp,unknown,near
 game.exe,0x0053e490,,Logic.cpp,unknown,near
-game.exe,0x0053e970,,Logic.cpp,unknown,near
+game.exe,0x0053e970,LZO1X_Decompress,LZO.cpp,reconstructed,inferred name/file (LZO 1.x lzo1x_decompress); port WWLib/Lzo.cpp
 game.exe,0x0053eb40,,Logic.cpp,unknown,near
 game.exe,0x0053eba0,,Logic.cpp,unknown,near
 game.exe,0x0053ebe0,LZOPipe::vf4,Logic.cpp,named,near
 game.exe,0x0053ee70,LZOPipe::vf1,Logic.cpp,named,near
 game.exe,0x0053ef60,LZOPipe::vf0,Logic.cpp,named,near
-game.exe,0x0053efb0,,Logic.cpp,unknown,near
+game.exe,0x0053efb0,LZOStraw::LZOStraw,LZOStraw.cpp,reconstructed,port WWLib/Lzostraw.cpp
 game.exe,0x0053f010,,Logic.cpp,unknown,near
-game.exe,0x0053f050,LZOStraw::vf2,Logic.cpp,named,near
-game.exe,0x0053f220,LZOStraw::vf0,Logic.cpp,named,near
+game.exe,0x0053f050,LZOStraw::Get,LZOStraw.cpp,reconstructed,vtable +0x08; port WWLib/Lzostraw.cpp
+game.exe,0x0053f220,LZOStraw::~LZOStraw,LZOStraw.cpp,reconstructed,port WWLib/Lzostraw.cpp
 game.exe,0x0053f270,,Logic.cpp,unknown,near
 game.exe,0x0053f290,,Logic.cpp,unknown,near
 game.exe,0x0053f2c0,,Logic.cpp,unknown,near
@@ -8462,7 +8462,7 @@ game.exe,0x005a2250,PBD::__DynamicVectorClass::vf4,MPCoop.cpp,named,near
 game.exe,0x005a2280,PBD::__VectorClass::vf0,MPCoop.cpp,named,near
 game.exe,0x005a22d0,PBD::__DynamicVectorClass::vf0,MPCoop.cpp,named,near
 game.exe,0x005a2320,,MPCoop.cpp,unknown,near
-game.exe,0x005a2370,MultiplayerBattle::vfc,MPCoop.cpp,named,near
+game.exe,0x005a2370,MPBattleClass::Skirmish_Allowed,MPCoop.cpp,reconstructed,vtable +0x30; port RA2/Multiplayer.cpp
 game.exe,0x005a2380,MultiplayerGameMode::vf1,MPCoop.cpp,named,near
 game.exe,0x005a2390,MultiplayerGameMode::vf2,MPCoop.cpp,named,near
 game.exe,0x005a23a0,MultiplayerGameMode::vf3,MPCoop.cpp,named,near
@@ -8608,7 +8608,7 @@ game.exe,0x005a70b0,MPFreeForAllClass::vt_entry_10,MPLayer.CPP,named,near
 game.exe,0x005a70c0,MPFreeForAllClass::vt_entry_14,MPLayer.CPP,named,near
 game.exe,0x005a7110,MPFreeForAllClass::vt_entry_18,MPLayer.CPP,named,near
 game.exe,0x005a7150,MPFreeForAllClass::PopulateTeamDropdownForPlayer,MPLayer.CPP,named,near
-game.exe,0x005a71b0,FreeForAll::vfc,MPLayer.CPP,named,near
+game.exe,0x005a71b0,MPFreeForAllClass::Skirmish_Allowed,MPLayer.CPP,reconstructed,vtable +0x30; port RA2/Multiplayer.cpp
 game.exe,0x005a71c0,FreeForAll::vf0,MPLayer.CPP,named,near
 game.exe,0x005a71f0,,MPLayer.CPP,unknown,near
 game.exe,0x005a7210,,MPLayer.CPP,unknown,near
@@ -9080,14 +9080,14 @@ game.exe,0x005b6bf0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6c10,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6c30,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6c90,,Multiplayer.cpp,unknown,near
-game.exe,0x005b6cd0,,Multiplayer.cpp,unknown,near
+game.exe,0x005b6cd0,MPGameModeClass::MPGameModeClass,Multiplayer.cpp,reconstructed,base constructor; port RA2/Multiplayer.cpp
 game.exe,0x005b6e20,,Multiplayer.cpp,unknown,near
 game.exe,0x005b6eb0,MultiplayerGameMode::vfa,Multiplayer.cpp,named,near
-game.exe,0x005b6ec0,,Multiplayer.cpp,unknown,near
-game.exe,0x005b6f80,,Multiplayer.cpp,unknown,near
-game.exe,0x005b6fe0,MPGameModeClass::Get,Multiplayer.cpp,named,near
+game.exe,0x005b6ec0,MPGameModeClass::First,Multiplayer.cpp,reconstructed,inferred name; port RA2/Multiplayer.cpp
+game.exe,0x005b6f80,MPGameModeClass::Count,Multiplayer.cpp,reconstructed,port RA2/Multiplayer.cpp
+game.exe,0x005b6fe0,MPGameModeClass::Get,Multiplayer.cpp,reconstructed,port RA2/Multiplayer.cpp
 game.exe,0x005b71db,,Multiplayer.cpp,unknown,near
-game.exe,0x005b71e0,,Multiplayer.cpp,unknown,near
+game.exe,0x005b71e0,Fill_Game_Mode_List,Multiplayer.cpp,reconstructed,"inferred name; the modes a skirmish allows into a list box (0x4CD, LB_SETITEMDATA); port RA2/Multiplayer.cpp"
 game.exe,0x005b7350,MPGameModeClass::vt_entry_10,Multiplayer.cpp,named,near
 game.exe,0x005b73a0,MultiplayerGameMode::vf5,Multiplayer.cpp,named,near
 game.exe,0x005b73b0,MultiplayerGameMode::vf14,Multiplayer.cpp,named,near
@@ -9095,12 +9095,12 @@ game.exe,0x005b73c0,MultiplayerGameMode::vf15,Multiplayer.cpp,named,near
 game.exe,0x005b73d0,MultiplayerGameMode::vf6,Multiplayer.cpp,named,near
 game.exe,0x005b73e0,MultiplayerGameMode::vfb,Multiplayer.cpp,named,near
 game.exe,0x005b73f0,MultiplayerGameMode::vfc,Multiplayer.cpp,named,near
-game.exe,0x005b7400,MultiplayerGameMode::vfd,Multiplayer.cpp,named,near
-game.exe,0x005b7470,,Multiplayer.cpp,unknown,near
+game.exe,0x005b7400,MPGameModeClass::First_Valid_Map,Multiplayer.cpp,reconstructed,vtable +0x34; port RA2/Multiplayer.cpp
+game.exe,0x005b7470,MPGameModeClass::Allows,Multiplayer.cpp,reconstructed,inferred name; the map's GameMode list against the mode's filter; port RA2/Multiplayer.cpp
 game.exe,0x005b74c0,MultiplayerGameMode::vf17,Multiplayer.cpp,named,near
 game.exe,0x005b74d0,MultiplayerGameMode::vf18,Multiplayer.cpp,named,near
 game.exe,0x005b74e0,MPGameModeClass::PopulateTeamDropdown,Multiplayer.cpp,named,near
-game.exe,0x005b7550,MPGameModeClass::DrawTeamDropdown,Multiplayer.cpp,named,near
+game.exe,0x005b7550,MPGameModeClass::Fill_Map_List,Multiplayer.cpp,reconstructed,vtable +0x3C (YRpp DrawTeamDropdown); port RA2/Multiplayer.cpp
 game.exe,0x005b75d0,MultiplayerGameMode::vf10,Multiplayer.cpp,named,near
 game.exe,0x005b76b0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b7720,MPGameModeClass::CreateMPTeams,Multiplayer.cpp,named,near yrpp
@@ -9116,8 +9116,8 @@ game.exe,0x005b8060,MultiplayerGameMode::vf2c,Multiplayer.cpp,named,near
 game.exe,0x005b8420,MultiplayerGameMode::vf1c,Multiplayer.cpp,named,near
 game.exe,0x005b8470,MultiplayerGameMode::vf1d,Multiplayer.cpp,named,near
 game.exe,0x005b8484,,Multiplayer.cpp,unknown,near
-game.exe,0x005b8490,,Multiplayer.cpp,unknown,path
-game.exe,0x005b8bd0,,Multiplayer.cpp,unknown,order
+game.exe,0x005b8490,Read_Mode_Section,Multiplayer.cpp,reconstructed,"inferred name; one mpmodes.ini section (UIName, ToolTip, ID, RulesFile, Filter, RandomMapsAllowed, WOLTournament); port RA2/Multiplayer.cpp"
+game.exe,0x005b8bd0,Init_MP_Game_Modes,Multiplayer.cpp,reconstructed,"inferred name; mpmodes.ini Battle..Cooperative, sorted by ID; port RA2/Multiplayer.cpp"
 game.exe,0x005b8d40,,Multiplayer.cpp,unknown,order
 game.exe,0x005b8e10,MPGameModeClass::~MPGameModeClass,Multiplayer.cpp,named,order
 game.exe,0x005b8ec0,MultiplayerGameMode::InitializerBase::vf0,Multiplayer.cpp,named,order
@@ -9299,9 +9299,9 @@ game.exe,0x005c3040,,netdlg2.cpp,unknown,order
 game.exe,0x005c3150,,netdlg2.cpp,unknown,order
 game.exe,0x005c3230,,netdlg2.cpp,unknown,order
 game.exe,0x005c33a0,,netdlg2.cpp,unknown,order
-game.exe,0x005c3450,,netdlg2.cpp,unknown,order
-game.exe,0x005c34b0,,netdlg2.cpp,unknown,order
-game.exe,0x005c34d0,,netdlg2.cpp,unknown,order
+game.exe,0x005c3450,Set_Mode_Label,netshare.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
+game.exe,0x005c34b0,Set_Map_Label,netshare.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
+game.exe,0x005c34d0,MP_Game_Mode_Or_First,netdlg2.cpp,reconstructed,inferred name; port RA2/Multiplayer.cpp
 game.exe,0x005c34f0,,netdlg2.cpp,unknown,order
 game.exe,0x005c3550,,netdlg2.cpp,unknown,order
 game.exe,0x005c3810,,netdlg2.cpp,unknown,order
@@ -9314,19 +9314,19 @@ game.exe,0x005c3ff0,,netshare.cpp,unknown,path
 game.exe,0x005c5ff0,,netshare.cpp,unknown,order
 game.exe,0x005c6310,,netshare.cpp,unknown,order
 game.exe,0x005c65a0,,netshare.cpp,unknown,order
-game.exe,0x005c6600,,netshare.cpp,unknown,order
+game.exe,0x005c6600,Scenario_Max_Players,netshare.cpp,reconstructed,inferred name; __fastcall index; port RA2/Netshare.cpp
 game.exe,0x005c67a0,,netshare.cpp,unknown,order
-game.exe,0x005c67c0,,netshare.cpp,unknown,order
+game.exe,0x005c67c0,Map_Dialog_Poll,netshare.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
 game.exe,0x005c68a1,,netshare.cpp,unknown,order
-game.exe,0x005c6960,,netshare.cpp,unknown,order
-game.exe,0x005c69e0,,netshare.cpp,unknown,order
-game.exe,0x005c7160,,netshare.cpp,unknown,order
+game.exe,0x005c6960,Map_Dialog,netshare.cpp,reconstructed,"inferred name; dialog 0x6B over the WinModem dialog stack; 2 cancel, 1 use; port RA2/Netshare.cpp"
+game.exe,0x005c69e0,Map_Dialog_Procedure,netshare.cpp,partial,inferred name; 0x583 (create a map) logged; port RA2/Netshare.cpp
+game.exe,0x005c7160,Select_Map_Item,netshare.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
 game.exe,0x005c71eb,,netshare.cpp,unknown,order
-game.exe,0x005c71f0,,netshare.cpp,unknown,path
+game.exe,0x005c71f0,Map_Dialog_Use,netshare.cpp,reconstructed,inferred name; GUI:EjectAIPlayers question; port RA2/Netshare.cpp
 game.exe,0x005c74f0,,netshare.cpp,unknown,order
-game.exe,0x005c7570,,netshare.cpp,unknown,order
+game.exe,0x005c7570,Load_Preview,netshare.cpp,reconstructed,inferred name; __fastcall dialog; port RA2/Netshare.cpp
 game.exe,0x005c7970,,netshare.cpp,unknown,order
-game.exe,0x005c7c30,,netshare.cpp,unknown,path
+game.exe,0x005c7c30,Select_Scenario,netshare.cpp,reconstructed,inferred name; __fastcall index; port RA2/Netshare.cpp
 game.exe,0x005c7ef0,,netshare.cpp,unknown,order
 game.exe,0x005c8420,,netshare.cpp,unknown,order
 game.exe,0x005c84e0,,netshare.cpp,unknown,order
@@ -9849,7 +9849,7 @@ game.exe,0x005e170e,,ownrdraw.cpp,unknown,order
 game.exe,0x005e195d,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1a80,Static_Animation_Shape,ownrdraw.cpp,partial,order; inferred name; SDWRNANM.SHP of 0x71C and the faction emblems of 0x94; 0x72B not ported; port RA2/Ownrdraw.cpp
 game.exe,0x005e1df9,,ownrdraw.cpp,unknown,order
-game.exe,0x005e1f30,,ownrdraw.cpp,unknown,order
+game.exe,0x005e1f30,Set_Static_Image,ownrdraw.cpp,reconstructed,"inferred name; __fastcall window, surface; static effect 2; port RA2/Gdlgsupp.cpp (static)"
 game.exe,0x005e1fb0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e1fd0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e2040,,ownrdraw.cpp,unknown,order
@@ -9880,7 +9880,7 @@ game.exe,0x005e8101,,ownrdraw.cpp,unknown,order
 game.exe,0x005e8130,Set_Static_Effect,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8590,,ownrdraw.cpp,unknown,order
 game.exe,0x005e86d0,OwnerDraw::SendTransitionCompleteToCustomTextChildProc,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
-game.exe,0x005e8710,,ownrdraw.cpp,unknown,order
+game.exe,0x005e8710,OwnerDraw::Transition_Complete,ownrdraw.cpp,reconstructed,inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e8720,Set_Child_Margin,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback; margin, popup ArtStyle 2 and background dim +0xC8; port RA2/Ownrdraw.cpp"
 game.exe,0x005e8a35,,ownrdraw.cpp,unknown,order
 game.exe,0x005e8ba0,Move_To_Custom_Rect,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
@@ -9980,7 +9980,7 @@ game.exe,0x005fe9b0,,ownrdraw.cpp,unknown,order
 game.exe,0x005feb60,OwnerDraw::Shade_Rect,ownrdraw.cpp,reconstructed,order; inferred name; per-channel blend toward a pixel; port RA2/Ownrdraw.cpp
 game.exe,0x005fedb6,,ownrdraw.cpp,unknown,order
 game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,"order; yrpp name; shell art style 1 and the popup style 2 (Alternate under it + PUDLGBGN); in-game frame 0x006F4620, in-game PUDLGBGA/S and DBAK6440.PCX not ported; port RA2/Ownrdraw.cpp"
-game.exe,0x005ff380,,ownrdraw.cpp,unknown,order
+game.exe,0x005ff380,OwnerDraw::Free_Background,ownrdraw.cpp,reconstructed,inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005ff430,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff491,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff5d0,,ownrdraw.cpp,unknown,order
@@ -9988,7 +9988,7 @@ game.exe,0x005ff610,UI::BeginDialog,ownrdraw.cpp,reconstructed,order; yrpp name;
 game.exe,0x005ff6db,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
-game.exe,0x005ff7e0,UI::RegisterWindow,ownrdraw.cpp,named,order
+game.exe,0x005ff7e0,UI::RegisterWindow,ownrdraw.cpp,reconstructed,the controls' set-up StandardWndProc's WM_INITDIALOG and the WinModem dialogs share; port RA2/Ownrdraw.cpp
 game.exe,0x005ffb00,UI::StandardWndProc,ownrdraw.cpp,partial,"path; yrpp name; WM_NCHITTEST status-line tool tip, WM_PAINT close transition; port RA2/Ownrdraw.cpp"
 game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,partial,order; yrpp name; calls Call_Back (partial Game::CallBack 0x00481FB0); in-game loop missing; port RA2/Ownrdraw.cpp
 game.exe,0x00600120,,ownrdraw.cpp,unknown,order
@@ -10613,14 +10613,14 @@ game.exe,0x0061d3a0,,Power.CPP,unknown,near
 game.exe,0x0061d3d0,,Power.CPP,unknown,near
 game.exe,0x0061d400,,Power.CPP,unknown,near
 game.exe,0x0061d410,,Power.CPP,unknown,near
-game.exe,0x0061d430,PreviewClass::PreviewClass,Power.CPP,named,near yrpp
-game.exe,0x0061d440,PreviewClass::~PreviewClass,Power.CPP,named,near
-game.exe,0x0061d460,,Power.CPP,unknown,near
+game.exe,0x0061d430,PreviewClass::PreviewClass,Power.CPP,reconstructed,port RA2/Preview.cpp
+game.exe,0x0061d440,PreviewClass::~PreviewClass,Power.CPP,reconstructed,port RA2/Preview.cpp
+game.exe,0x0061d460,PreviewClass::Draw,Power.CPP,reconstructed,inferred name; scaled into static 0x468 after a black fill; port RA2/Preview.cpp
 game.exe,0x0061d660,PreviewClass::GeneratePreviewImage,Power.CPP,named,near yrpp
 game.exe,0x0061dc80,PreviewClass::WritePreviewPack,Power.CPP,named,near
-game.exe,0x0061ded0,,Power.CPP,unknown,near
+game.exe,0x0061ded0,PreviewClass::Read_INI,Power.CPP,reconstructed,"inferred name; [Preview] Size, [PreviewPack] Base64 + LZO -> RGB -> DSurface; port RA2/Preview.cpp"
 game.exe,0x0061e170,PreviewClass::ReadPCXPreview,Power.CPP,named,near yrpp
-game.exe,0x0061e2a0,PreviewClass::ReadPreview,Power.CPP,named,near yrpp
+game.exe,0x0061e2a0,PreviewClass::Read_Preview,Power.CPP,reconstructed,YRpp ReadPreview; the map's text up to [Map]; port RA2/Preview.cpp
 game.exe,0x0061e490,PreviewClass::CreatePalettedPreview,Power.CPP,named,near yrpp
 game.exe,0x0061e930,,Power.CPP,unknown,near
 game.exe,0x0061ea80,,Power.CPP,unknown,near
@@ -11298,7 +11298,7 @@ game.exe,0x00647f40,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0064b690,Rules_Read_Multiplayer_Dialog_Settings,Session.cpp,partial,"inferred name (RulesClass, [MultiplayerDialogSettings]); money, unit count, speed and the five skirmish flags; port RA2/Session.cpp"
 game.exe,0x0064ba16,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0064ba50,,RocketLocomotion.cpp,unknown,near
-game.exe,0x0064bac0,,RocketLocomotion.cpp,unknown,near
+game.exe,0x0064bac0,Rules_Read_Countries,Rules.cpp,partial,inferred name; RulesClass type lists: only [Countries] (house types); port RA2/Hdata.cpp
 game.exe,0x0064bba0,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0064bc10,RulesClass::Read_Sides,RocketLocomotion.cpp,named,near yrpp
 game.exe,0x0064be90,,RocketLocomotion.cpp,unknown,near
@@ -11799,21 +11799,21 @@ game.exe,0x0066e300,,SerialEd.cpp,unknown,near
 game.exe,0x0066e380,,SerialEd.cpp,unknown,near
 game.exe,0x0066eaa0,,Session.CPP,unknown,path
 game.exe,0x0066eb20,,Session.CPP,unknown,order
-game.exe,0x0066edb0,,Session.CPP,unknown,order
+game.exe,0x0066edb0,Session_One_Time_Init,Session.CPP,partial,inferred name; the map list and UniqueID; network managers logged; port RA2/Session.cpp
 game.exe,0x0066ee50,,Session.CPP,unknown,order
 game.exe,0x0066f150,SessionClass::Am_I_Master,Session.CPP,named,order
 game.exe,0x0066f1f0,Read_Game_Prefs,Session.cpp,reconstructed,"inferred name; __thiscall prefs (section, other, first); GameMode default 1 stands in for MPGameModeClass 0x005B6EC0; port RA2/Session.cpp"
-game.exe,0x0066f3a0,Session_Read_MultiPlayer_Settings,Session.cpp,partial,"inferred name; port RA2/Session.cpp; SendDelay, PortNumberOverride, Handle and [Skirmish] only"
+game.exe,0x0066f3a0,Session_Read_MultiPlayer_Settings,Session.cpp,partial,"inferred name; Color, ColorEx, Side, SideEx, GameMode read; [LAN], [WonlinePref], serial, phone book not; port RA2/Session.cpp"
 game.exe,0x00670061,,Session.CPP,unknown,order
 game.exe,0x00670270,Write_Game_Prefs,Skirmish.cpp,reconstructed,inferred name; __thiscall prefs; port RA2/Skirmish.cpp
-game.exe,0x00670380,Session_Write_MultiPlayer_Settings,Skirmish.cpp,partial,inferred name; Handle and [Skirmish] only; port RA2/Skirmish.cpp
+game.exe,0x00670380,Session_Write_MultiPlayer_Settings,Skirmish.cpp,partial,"inferred name; Handle, Color, ColorEx, Side, SideEx, GameMode and [Skirmish]; [LAN]/[WonlinePref] not written; port RA2/Skirmish.cpp"
 game.exe,0x00670730,,Session.CPP,unknown,order
 game.exe,0x006707d0,,Session.CPP,unknown,calls
-game.exe,0x00670c50,,Session.CPP,unknown,path
+game.exe,0x00670c50,Session_Read_Scenario_Descriptions,Session.CPP,reconstructed,"inferred name; MISSIONS.PKT, *.PKT, *.MMX (mounted, <name>.PKT, "" (n-m)""); port RA2/Session.cpp"
 game.exe,0x006714b0,,Session.CPP,unknown,order
 game.exe,0x006715c0,,Session.CPP,unknown,order
 game.exe,0x006715d0,,Session.CPP,unknown,order
-game.exe,0x00671670,,Session.CPP,unknown,calls
+game.exe,0x00671670,MultiMission::MultiMission,Session.CPP,reconstructed,"__thiscall map, ini, section; Description, Min/MaxPlayers, GameMode, the digest from the map's last 100 bytes; port RA2/Session.cpp"
 game.exe,0x00671c50,,Session.CPP,unknown,path
 game.exe,0x00671f00,,Session.CPP,unknown,order
 game.exe,0x00671f90,,Session.CPP,unknown,order
@@ -11821,12 +11821,12 @@ game.exe,0x00671fa0,,Session.CPP,unknown,path
 game.exe,0x00672050,,Session.CPP,unknown,order
 game.exe,0x006720af,,Session.CPP,unknown,order
 game.exe,0x006720b0,,Session.CPP,unknown,order
-game.exe,0x006720c0,,Session.CPP,unknown,order
-game.exe,0x006720e0,,Session.CPP,unknown,order
+game.exe,0x006720c0,MultiMission::Is_Random_Map,Session.CPP,reconstructed,port RA2/Session.cpp
+game.exe,0x006720e0,MultiMission::Allows_Mode,Session.CPP,reconstructed,port RA2/Session.cpp
 game.exe,0x00672140,,Session.CPP,unknown,order
 game.exe,0x00672160,,Session.CPP,unknown,order
 game.exe,0x00672440,,Session.CPP,unknown,order
-game.exe,0x00672810,,Session.CPP,unknown,order
+game.exe,0x00672810,Session_Reset_AI_Players,Session.CPP,reconstructed,inferred name; __fastcall 0x00A3D2B0; port RA2/Session.cpp
 game.exe,0x00672830,,Session.CPP,unknown,order
 game.exe,0x00672880,,Session.CPP,unknown,order
 game.exe,0x006728d0,,Session.CPP,unknown,order
@@ -11834,8 +11834,8 @@ game.exe,0x00672940,,Session.CPP,unknown,order
 game.exe,0x00672980,,Session.CPP,unknown,order
 game.exe,0x006729f0,,Session.CPP,unknown,order
 game.exe,0x00672a10,,Session.CPP,unknown,order
-game.exe,0x00672a30,,Session.CPP,unknown,order
-game.exe,0x00672ae0,,Session.CPP,unknown,order
+game.exe,0x00672a30,Session_Set_Side,Session.CPP,reconstructed,inferred name; random side through Audio_Random_Ranged; port RA2/Session.cpp
+game.exe,0x00672ae0,Session_Set_Color,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
 game.exe,0x00672bb0,,Session.CPP,unknown,order
 game.exe,0x00672de0,,Session.CPP,unknown,order
 game.exe,0x00672e70,,Session.CPP,unknown,order
@@ -12127,14 +12127,14 @@ game.exe,0x00682760,,Skirmish.cpp,unknown,near
 game.exe,0x00682790,,Skirmish.cpp,unknown,near
 game.exe,0x006827c0,,Skirmish.cpp,unknown,near
 game.exe,0x006827d0,,Skirmish.cpp,unknown,near
-game.exe,0x00682930,,Skirmish.cpp,unknown,near
-game.exe,0x006829f0,Skirmish_Command,Skirmish.cpp,partial,"inferred name; AI combos, start/back with the two-players check; map choice, countries, colours, mode check, session players not ported; port RA2/Skirmish.cpp"
+game.exe,0x00682930,AI_Beyond,Skirmish.cpp,reconstructed,inferred name; __fastcall players; port RA2/Skirmish.cpp (Skirmish_AI_Beyond)
+game.exe,0x006829f0,Skirmish_Command,Skirmish.cpp,partial,inferred name; port RA2/Skirmish.cpp; the game start (IPX entry) logged
 game.exe,0x006836b0,Is_AI_Player,Skirmish.cpp,reconstructed,inferred name; port RA2/Skirmish.cpp
-game.exe,0x006836f0,,Skirmish.cpp,unknown,calls
-game.exe,0x00683920,,Skirmish.cpp,unknown,calls
-game.exe,0x00683bf0,Skirmish_Dialog,Skirmish.cpp,partial,inferred name; dialog 0x102 loop; rules type lists/sides and the preview not ported; port RA2/Skirmish.cpp
-game.exe,0x00683d10,Skirmish_Procedure,Skirmish.cpp,partial,inferred name; 0x4E9 for the AI combos; country/colour texts and preview paint not ported; port RA2/Skirmish.cpp
-game.exe,0x00683fc0,Skirmish_Init,Skirmish.cpp,partial,"inferred name; handle edit, AI combos, sliders, check boxes; countries, colours, mode, map, rows, preview not ported; port RA2/Skirmish.cpp"
+game.exe,0x006836f0,Show_Rows,Skirmish.cpp,reconstructed,inferred name; port RA2/Skirmish.cpp
+game.exe,0x00683920,Hide_Rows,Skirmish.cpp,reconstructed,"inferred name; __fastcall dialog, first; port RA2/Skirmish.cpp"
+game.exe,0x00683bf0,Skirmish_Dialog,Skirmish.cpp,partial,inferred name; dialog 0x102 loop; rules type lists but [Countries] not read; port RA2/Skirmish.cpp
+game.exe,0x00683d10,Skirmish_Procedure,Skirmish.cpp,partial,"inferred name; port RA2/Skirmish.cpp; ""Spiel starten"" logs unported"
+game.exe,0x00683fc0,Skirmish_Init,Skirmish.cpp,reconstructed,inferred name; port RA2/Skirmish.cpp
 game.exe,0x006846c0,,Slider.cpp,unknown,near
 game.exe,0x006846e0,,Slider.cpp,unknown,near
 game.exe,0x006848c0,,Slider.cpp,unknown,near
@@ -12347,7 +12347,7 @@ game.exe,0x0068ca20,PCX::LoadFile,Startup.CPP,reconstructed,near; yrpp name; por
 game.exe,0x0068ca40,PCX::GetSurface,Startup.CPP,reconstructed,near; port RA2/Pcx.cpp
 game.exe,0x0068cb20,,Startup.CPP,unknown,near
 game.exe,0x0068cce0,PCX::Blit_Tiled,Startup.CPP,reconstructed,near; inferred name; port RA2/Pcx.cpp
-game.exe,0x0068ce80,PCX::BlitToSurface,Startup.CPP,named,near
+game.exe,0x0068ce80,PCX::BlitToSurface,Startup.CPP,reconstructed,magenta-keyed blit; port RA2/Pcx.cpp
 game.exe,0x0068cf90,,Startup.CPP,unknown,near
 game.exe,0x0068d149,,Startup.CPP,unknown,near
 game.exe,0x0068d540,,Startup.CPP,unknown,near
@@ -16031,11 +16031,11 @@ game.exe,0x007354d0,,WinModem.cpp,unknown,order
 game.exe,0x00735610,WinModemClass::vf0,WinModem.cpp,named,rtti:guess
 game.exe,0x00735670,,WinModem.cpp,unknown,near
 game.exe,0x00735690,OwnerDraw::GetRectangle,WinModem.cpp,reconstructed,near; yrpp name; port RA2/Ownrdraw.cpp
-game.exe,0x00735700,,WinModem.cpp,unknown,near
-game.exe,0x007357e0,,WinModem.cpp,unknown,near
-game.exe,0x00735940,,WinModem.cpp,unknown,near
+game.exe,0x00735700,Modem_Create_Dialog,WinModem.cpp,reconstructed,inferred name; WinModem dialog stack; port RA2/Netshare.cpp
+game.exe,0x007357e0,Modem_End_Dialog,WinModem.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
+game.exe,0x00735940,Modem_Find_Dialog,WinModem.cpp,reconstructed,inferred name; port RA2/Netshare.cpp
 game.exe,0x007359b0,,WinModem.cpp,unknown,near
-game.exe,0x007359e0,,WinModem.cpp,unknown,near
+game.exe,0x007359e0,Modem_Dialog_Loop,WinModem.cpp,partial,inferred name; port RA2/Netshare.cpp
 game.exe,0x00735b10,,WinModem.cpp,unknown,near
 game.exe,0x00735b20,,WinModem.cpp,unknown,near
 game.exe,0x00735b40,Reference_Dialog_Procedure,WinModem.cpp,reconstructed,near; inferred name; port RA2/Ownrdraw.cpp
