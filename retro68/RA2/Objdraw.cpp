@@ -24,6 +24,7 @@
 #include "Rules.h"
 #include "Shape.h"
 #include "Tactical.h"
+#include "Terrain.h"
 #include "Type.h"
 #include "Unit.h"
 #include "Voxel.h"
@@ -841,8 +842,21 @@ void Draw_Object_Layers(TacticalClass &tactical)
         LayerClass &list = Layers[layer];
         for (int i = 0; i < list.Count(); i++) {
             ObjectClass *object = list[i];
-            if (object == 0 || !object->Is_Techno())
-                continue;  // anims, terrain and the rest: other drawers
+            if (object == 0)
+                continue;
+            if (object->What_Am_I() == RTTI_TERRAIN) {
+                // Animated or falling terrain (the rest is drawn by the
+                // tile pass, 0x006A9E10) when its coordinate is in the box
+                // (the fog test 0x005683C0 is not ported: no fog).
+                TerrainClass *terrain = (TerrainClass *)object;
+                CoordStruct const &c = object->Coord;
+                if (terrain->Is_Drawn_In_Layers() && c.X >= x0 && c.X < x0 + wx && c.Y >= y0 &&
+                    c.Y < y0 + wy)
+                    terrain->Render(TacticalRect, true);
+                continue;
+            }
+            if (!object->Is_Techno())
+                continue;  // anims and the rest: other drawers
             RTTIType rtti = object->What_Am_I();
             bool foot = rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT;
             if (foot) {

@@ -576,7 +576,7 @@ void Session_Resolve_Random_Players(void)
     // Port (check mode): RA2_AI_COUNTRY=<[Countries] name> fixes the first
     // computer player's country, so a start can be compared with a
     // reference run whose random country is known.
-    char const *country = getenv("RA2_AI_COUNTRY");
+    char const *country = RA2GetEnv("RA2_AI_COUNTRY");
     if (country != 0 && *country != 0) {
         int index = HouseTypeClass::Find_Index(country);
         for (int i = 0; i < 8 && index >= 0; i++)

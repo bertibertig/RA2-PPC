@@ -1,0 +1,51 @@
+# Phase 4 exit: a skirmish map as in ra2ref, then scrolled. At 640x480
+# (RA2.INI): Einzelspieler, Gefecht, "Karte wählen", the second map of the
+# list (MP06T2, TEMPERATE: roads, cliffs and trees around both start
+# positions), "Karte verwenden", "Spiel starten" with a fixed seed and the
+# first computer player's country (env: the port's stand-ins for ra2ref's
+# GetTickCount seed 0x00A40D3C and its random country, so that the start
+# units stand where the reference put them for this seed). The view shows
+# the player's MCV, tanks and infantry, the trees (TerrainClass) with
+# their shadows, the shroud edge, the sidebar with 10000 credits and the
+# command bar. Then two arrow keys scroll it up-left (more trees and a
+# cliff come into view) and the pointer at the right edge scrolls it back
+# right; Escape (port-only) returns to the main menu. quit.
+# Compare with ra2ref (docs/findings.md "Phase 4 exit comparison"): the
+# reference's ra2.ini [Skirmish] ScenIndex=1, the seed read from the
+# reference with winedbg.
+# Logs: "Init_Random: seed 0x01D1B1A1", "[Terrain]: 267 placed",
+# "Game loop ended after N frames".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+shot m4x-s00-setup.bmp
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 12000
+shot m4x-s01-start.bmp
+key Left
+wait 1000
+key Up
+wait 2000
+shot m4x-s02-keys.bmp
+move 639 200
+wait 400
+move 600 470
+wait 2000
+shot m4x-s03-edge.bmp
+key Escape
+wait 6000
+shot m4x-s04-menu.bmp
+quit

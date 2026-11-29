@@ -18,7 +18,8 @@
  *                   down|up <x> <y> [right] (game picture coordinates),
  *                   key <Escape|Return|Space|letter|...>,
  *                   shot <file.bmp> [pointer] (with the Windows pointer
- *                   as the screen would show it, cursor.c);
+ *                   as the screen would show it, cursor.c),
+ *                   env <name> <value> (RA2GetEnv, ra2_platform.h);
  *                   the window closes at its end
  */
 
@@ -146,7 +147,7 @@ static unsigned int gScriptTick;
 
 static void ScriptStep(void)
 {
-    char line[512], command[16], argument[480];
+    char line[512], command[16], argument[480], name[32], value[64];
     int x, y;
 
     if (gKeyUp && GetTickCount() >= gKeyUpAt) {
@@ -215,6 +216,8 @@ static void ScriptStep(void)
             if (flag != NULL)
                 *flag++ = 0;
             WriteShot(argument, flag != NULL && strcmp(flag, "pointer") == 0);
+        } else if (strcmp(command, "env") == 0 && sscanf(argument, "%31s %63s", name, value) == 2) {
+            RA2SetEnv(name, value);
         } else if (strcmp(command, "expect_exit") == 0) {
             /* The game quits by itself: no more commands, no WM_CLOSE. */
             gScriptWait = 0xFFFFFFFFUL;

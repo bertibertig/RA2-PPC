@@ -223,7 +223,7 @@ void DisplayClass::Center_Map(void)
     // Port (check mode): RA2_VIEW_CENTER=<x>,<y> puts the view's centre on
     // that screen point instead (to compare a part of the map with a
     // reference whose view was moved there).
-    char const *view = getenv("RA2_VIEW_CENTER");
+    char const *view = RA2GetEnv("RA2_VIEW_CENTER");
     if (view != 0 && TacticalMap != 0) {
         Point2D at;
         if (sscanf(view, "%d,%d", &at.X, &at.Y) == 2) {

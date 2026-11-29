@@ -13193,8 +13193,8 @@ game.exe,0x006a8c70,,Tactical.CPP,unknown,order
 game.exe,0x006a8c80,TacticalClass::Clamp_Position,Tactical.CPP,reconstructed,order; inferred name; LocalSize clamp; port RA2/Tactical.cpp
 game.exe,0x006a8d40,TacticalClass::GetOcclusion,Tactical.CPP,reconstructed,port RA2/Tactical.cpp Get_Occlusion; table 0x007AC3BC rebuilt from the edge rule (0 mismatches)
 game.exe,0x006a9170,TacticalClass::Update_Position,Tactical.CPP,reconstructed,order; inferred name; port RA2/Tactical.cpp
-game.exe,0x006a93f0,TacticalClass::Draw_Layers,Tactical.CPP,partial,inferred name; port RA2/Objdraw.cpp Draw_Object_Layers (argument 1: techno objects of the five layers; anims/terrain/extras not ported)
-game.exe,0x006a9e10,TacticalClass::Draw_Terrain_Objects,Tactical.CPP,stub,calls; inferred name; logs unported
+game.exe,0x006a93f0,TacticalClass::Draw_Layers,Tactical.CPP,partial,inferred name; port RA2/Objdraw.cpp Draw_Object_Layers (argument 1: techno objects of the five layers and animated/falling terrain; anims/extras not ported)
+game.exe,0x006a9e10,TacticalClass::Draw_Terrain_Objects,Tactical.CPP,reconstructed,"calls; inferred name; port RA2/Tactical.cpp (ground layer backwards, terrain not animated)"
 game.exe,0x006a9f60,,Tactical.CPP,unknown,calls
 game.exe,0x006aa090,,Tactical.CPP,unknown,calls
 game.exe,0x006aa180,,Tactical.CPP,unknown,calls
@@ -14101,28 +14101,28 @@ game.exe,0x006e2fc0,,Terrain.cpp,unknown,near
 game.exe,0x006e2fe0,,Terrain.cpp,unknown,near
 game.exe,0x006e3000,,Terrain.cpp,unknown,calls
 game.exe,0x006e3170,TerrainClass::vf56,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e33d0,,Terrain.cpp,unknown,order
+game.exe,0x006e33d0,TerrainClass::TerrainClass,Terrain.cpp,reconstructed,order; port RA2/Terrain.cpp (UnInit on a failed Unlimbo: kept in limbo; the swizzle ID list not ported)
 game.exe,0x006e3620,,Terrain.cpp,unknown,order
 game.exe,0x006e37e0,TerrainClass::vf47,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e3850,TerrainClass::vf3b,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e38f0,TerrainClass::vf3a,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e3990,TerrainClass::vf43,Terrain.cpp,named,rtti:ra1
+game.exe,0x006e3850,TerrainClass::Clear_Occupation_Bits,Terrain.cpp,reconstructed,rtti:ra1 vf3b; port RA2/Terrain.cpp
+game.exe,0x006e38f0,TerrainClass::Mark_Occupation_Bits,Terrain.cpp,reconstructed,rtti:ra1 vf3a; port RA2/Terrain.cpp
+game.exe,0x006e3990,TerrainClass::Draw_It,Terrain.cpp,reconstructed,rtti:ra1 vf43; port RA2/Terrain.cpp
 game.exe,0x006e3b40,TerrainClass::vf44,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e3cb0,TerrainClass::vf65,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e3d90,TerrainClass::vf58,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e3e90,TerrainClass::vf59,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e3f10,TerrainClass::vf17,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4120,TerrainClass::vf34,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e4260,,Terrain.cpp,unknown,order
+game.exe,0x006e4260,TerrainClass::Read_INI,Terrain.cpp,reconstructed,order; inferred name; port RA2/Terrain.cpp
 game.exe,0x006e4380,,Terrain.cpp,unknown,order
-game.exe,0x006e4430,TerrainClass::vf3f,Terrain.cpp,named,rtti:ra1
+game.exe,0x006e4430,TerrainClass::Render,Terrain.cpp,partial,rtti:ra1 vf3f; port RA2/Terrain.cpp (no redraw flag +0x75: the callers force)
 game.exe,0x006e4570,TerrainClass::vf5,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4700,TerrainClass::vf6,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4720,TerrainClass::vfd,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e47a0,TerrainClass::vfa,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e47d0,TerrainClass::vf35,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e4900,TerrainClass::vf21,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e4910,TerrainClass::vf49,Terrain.cpp,named,rtti:ra1
+game.exe,0x006e47d0,TerrainClass::Unlimbo,Terrain.cpp,reconstructed,rtti:ra1 vf35; port RA2/Terrain.cpp
+game.exe,0x006e4900,TerrainClass::Class_Of,Terrain.cpp,reconstructed,rtti:ra1 vf21; port RA2/Terrain.cpp
+game.exe,0x006e4910,TerrainClass::Redraw_Rect,Terrain.cpp,reconstructed,rtti:ra1 vf49; inferred name; port RA2/Terrain.cpp
 game.exe,0x006e4af0,TerrainClass::vfc,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4b00,TerrainClass::vfb,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4b10,TerrainClass::vf3,Terrain.cpp,named,rtti:ra1
@@ -14150,7 +14150,7 @@ game.exe,0x006e55a0,TerrainTypeClass::vf23,Tdata.cpp,named,rtti:ra1
 game.exe,0x006e55d0,TerrainTypeClass::vf24,Tdata.cpp,named,rtti:ra1
 game.exe,0x006e5620,,Tdata.cpp,unknown,order
 game.exe,0x006e5630,TerrainTypeClass::Read_INI,Tdata.cpp,reconstructed,rtti:ra1; port RA2/Tdata.cpp; vtable +0x64
-game.exe,0x006e5850,TerrainTypeClass::vf1b,Tdata.cpp,named,rtti:ra1
+game.exe,0x006e5850,TerrainTypeClass::Fixup_Coord,Tdata.cpp,reconstructed,rtti:ra1 vf1b; inferred name; port RA2/Terrain.cpp TerrainClass::Fixup_Coord
 game.exe,0x006e58c0,TerrainTypeClass::vfd,Tdata.cpp,named,rtti:ra1
 game.exe,0x006e5950,TerrainTypeClass::vf5,Tdata.cpp,named,rtti:ra1
 game.exe,0x006e59c0,TerrainTypeClass::vf6,Tdata.cpp,named,rtti:ra1

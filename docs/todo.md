@@ -529,9 +529,36 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             start view (Center_Map 0x0049C670), the tile variant
             pattern from the non-critical RNG. 640x480 and 800x600 vs
             ra2ref: 100.00% with units masked.
-      - [ ] Terrain objects: [Terrain] (0x006E4260), TerrainClass draw
-            (0x006E4430, rect 0x006E4910), Draw_Terrain_Objects
-            0x006A9E10; needs the ObjectClass draw hierarchy.
+      - [x] Terrain objects (RA2/Terrain.cpp, host build; docs/findings.md
+            "Terrain objects (TerrainClass, Phase 4 exit)"): [Terrain]
+            0x006E4260, TerrainClass (Unlimbo, occupation bits, Render,
+            Draw_It with shadow, redraw rect), Draw_Terrain_Objects
+            0x006A9E10, animated/falling terrain in the layer pass. Trees
+            on MP06T2 match ra2ref pixel for pixel at 640x480 and 800x600,
+            also after scrolling. Open:
+        - [ ] TerrainClass AI 0x006E3F10 (ore mine animation and tiberium
+              spread, falling trees; draws Random() every frame: Phase 5),
+              the ore mines' light sources (LightIntensity/LightVisibility),
+              the redraw flag +0x75 and the dirty cells of 0x006A4350.
+        - [ ] Ore mines (TIBTRE*, UNITSNO convert) not seen in a ra2ref
+              comparison yet; snow maps (SnowOccupationBits) neither.
+- [x] Phase 4 exit comparison (docs/findings.md "Phase 4 exit comparison
+      (2026-11-29)", tests/autotest/phase4-exit.txt): whole screen vs
+      ra2ref on MP06T2 with the reference's seed, units unmasked:
+      640x480 99.34 %, 800x600 99.59 % at the start; after keyboard and
+      edge scrolling the tactical overlap 99.13-99.41 %, sidebar and
+      command bar 99.85-99.89 %. Remaining: infantry facing (Phase 5),
+      the in-game pointer (m4.6), the power bar animation (m4.3), one
+      tile pixel at 800x600. Autotest command `env NAME VALUE`
+      (RA2GetEnv) gives the Mac the seed and the computer's country.
+      Open:
+  - [ ] PowerBook and QEMU run of phase4-exit (the lead).
+  - [ ] The single tile pixel at 800x600 (264,433 on MP06T2, seed
+        0x01D494A0).
+  - [ ] The MP02T2 MCV 90 % / tank 93 % (seed 0x012CD17B) not reproduced
+        on MP06T2; re-check when a reference run lands on MP02T2.
+  - [ ] The in-game pointer (MouseClass::Set_Default_Mouse 0x0059F060,
+        MOUSE.SHP) so that the pointer appears as in ra2ref.
       - [ ] Z shapes of RLE blits (ramps), the backwards Bit_Blit Z
             stepping, the remaining blitter slots and the 8-bit ones.
       - [ ] Rubble overlays (CellClass +0x40), the bridge redraw cache

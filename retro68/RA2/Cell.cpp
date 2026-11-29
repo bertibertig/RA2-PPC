@@ -121,6 +121,7 @@ void CellClass::Clear(void)
     AltOccupierPtr = 0;
     ShroudMask = -2;
     FogMask = -2;
+    TerrainAround = 0;
     NeedsRedraw = false;
     OccupationFlags = 0;
     AltOccupationFlags = 0;

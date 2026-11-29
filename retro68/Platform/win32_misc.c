@@ -7,6 +7,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "win32.h"
@@ -88,4 +89,40 @@ int _snprintf(char *buffer, size_t count, const char *format, ...)
 DWORD GetCurrentThreadId(void)
 {
     return 0x160; /* one thread; the value Windows logged in the reference */
+}
+
+/* The test settings of the autotest command "env" (ra2_platform.h). */
+#define RA2_ENV_MAX 16
+static struct {
+    char name[32];
+    char value[64];
+} gEnv[RA2_ENV_MAX];
+static int gEnvCount;
+
+void RA2SetEnv(const char *name, const char *value)
+{
+    int i;
+
+    for (i = 0; i < gEnvCount; i++)
+        if (strcmp(gEnv[i].name, name) == 0)
+            break;
+    if (i == gEnvCount) {
+        if (gEnvCount == RA2_ENV_MAX)
+            return;
+        gEnvCount++;
+    }
+    strncpy(gEnv[i].name, name, sizeof(gEnv[i].name) - 1);
+    gEnv[i].name[sizeof(gEnv[i].name) - 1] = 0;
+    strncpy(gEnv[i].value, value, sizeof(gEnv[i].value) - 1);
+    gEnv[i].value[sizeof(gEnv[i].value) - 1] = 0;
+}
+
+const char *RA2GetEnv(const char *name)
+{
+    int i;
+
+    for (i = 0; i < gEnvCount; i++)
+        if (strcmp(gEnv[i].name, name) == 0)
+            return gEnv[i].value;
+    return getenv(name);
 }

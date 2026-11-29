@@ -74,6 +74,13 @@ long RA2FileSize(const char *windowsPath);
 void RA2DSoundShutdown(void);
 void RA2DSoundHeartbeat(void); /* debug builds: a log line every 2 s */
 
+/* Port test settings (RA2_SEED, RA2_AI_COUNTRY, RA2_START_CHECK, ...):
+   a value set by the autotest command "env NAME VALUE" (host and Mac),
+   else the process environment (host; Retro68 has none). NULL when unset
+   (win32_misc.c). */
+const char *RA2GetEnv(const char *name);
+void RA2SetEnv(const char *name, const char *value);
+
 /* The switches GetCommandLineA returns after "game.exe" (win32_file.c). */
 void RA2SetCommandLine(const char *arguments);
 /* WinMain's lpCmdLine (GetCommandLineA without the program name). */
