@@ -36,6 +36,7 @@
 #ifdef macintosh
 #include <CodeFragments.h>
 #include <Displays.h>
+#include <Events.h>
 #include <LowMem.h>
 #include <Menus.h>
 #include <Processes.h>
@@ -522,10 +523,41 @@ static void YieldHook(int after)
 
 static void RefreshPointer(void);
 
+#ifdef macintosh
+/* RA2LoadYield: the ticks between two yields outside the pump (options.cfg
+   load_yield_ticks) and the tick of the last pump or yield. */
+static unsigned long gLoadYieldTicks = 12;
+static unsigned long gLastPumpTicks;
+#endif
+
+/* Port only (ra2_platform.h). The start-up and the scenario load run for
+   tens of seconds on a G3 without calling the message pump; Mac OS 9's
+   cooperative multitasking then starves every other process (macdbg's
+   agent stops answering). WaitNextEvent with an empty event mask takes no
+   event (mouse and keys stay queued for SDL and the game) but hands the
+   CPU to the other processes. */
+void RA2LoadYield(void)
+{
+#ifdef macintosh
+    unsigned long now = TickCount();
+    EventRecord event;
+
+    if (now - gLastPumpTicks < gLoadYieldTicks)
+        return;
+    RA2_PROF_BEGIN(RA2_PROF_YIELD);
+    WaitNextEvent(0, &event, 0, NULL);
+    RA2_PROF_END(RA2_PROF_YIELD);
+    gLastPumpTicks = TickCount();
+#endif
+}
+
 static void PumpEvents(BOOL wait)
 {
     SDL_Event event;
 
+#ifdef macintosh
+    gLastPumpTicks = TickCount();
+#endif
     RA2_PROF_BEGIN(RA2_PROF_EVENTS);
     RA2AutotestStep();
     if (wait && SDL_WaitEventTimeout(&event, 10))
@@ -572,6 +604,8 @@ static void LoadOptions(void)
 #ifdef macintosh
         else if (strcmp(line, "yield_ticks") == 0)
             Mac_YieldTicks = strtoul(value, NULL, 10);
+        else if (strcmp(line, "load_yield_ticks") == 0)
+            gLoadYieldTicks = strtoul(value, NULL, 10);
 #endif
         else if (strcmp(line, "direct_present") == 0)
             gDirectAllowed = strcmp(value, "0") == 0 ? DIRECT_OFF

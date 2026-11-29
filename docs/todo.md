@@ -373,12 +373,22 @@ the start screen (terrain + sidebar) is 99.97 % equal to the host's shot.
 The first run "froze" for macdbg: Retro68's malloc is a NewPtr per block
 and Set_Map_Dimensions' 20,000 cells took ~580 s; Platform/mac_alloc.cpp
 (pooled operator new) fixed it. Still open for Phase 8 (not blocking):
-- [ ] Init_Rules takes ~25 s on the G3 (48 ms on the host: far beyond the
-      CPU ratio; profile), the map load ~67 s (IsoMapPack5 ~24 s, the used
-      tiles ~42 s), Render ~51-79 ms per frame (terrain + sidebar).
-- [ ] The start-up and the load never yield, so macdbg's agent reports a
-      freeze after 110 s although the test passes; yield (WaitNextEvent)
-      in long stretches.
+- [x] Load time (docs/findings.md "Load time on the G3 (Phase 4)",
+      not merged yet): the skirmish load took 110 s (the "Init_Rules
+      ~25 s" was Rule.Initialize in the load, 36 s; the tile set 22.5 s,
+      the used tiles 42.5 s), now 6.9 s. Causes: Retro68's NewPtr per C
+      malloc (mac_alloc.cpp now pools malloc too), ~6,000 File Manager
+      lookups for file probes (win32_file.c: folder listings, missing
+      paths, parked read-only files), a slow SHA-1 (Sha.cpp unrolled).
+      Open:
+  - [ ] What is left: Init_Theater 2.4 s (18 MB of digest archives,
+        disk and SHA), Rule.Initialize 1.8 s (1.1 s CPU), the used tiles
+        0.7 s (403 seeks into ISOTEM.MIX).
+  - [ ] Render 76-81 ms per full redraw at 640x480 (18 ms when nothing
+        changed); rendering work, not load time.
+- [x] The start-up and the load yield (RA2LoadYield from CreateFileA and
+      ReadFile, WaitNextEvent without events every load_yield_ticks,
+      default 200 ms): phase4-terrain passes without yield_ticks=120.
 - [ ] Keyboard scroll steps per key hold depend on the frame rate (G3 vs.
       host shots differ after a scroll).
 
