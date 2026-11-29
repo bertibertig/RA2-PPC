@@ -1,0 +1,20 @@
+# m3.6: the exit question (WWMessageBox 0x005B46B0, popup 0x120 with
+# PUDLGBGN and the MNBTTN buttons) at 640x480: "Spiel beenden", the box,
+# "Abbrechen" back to the main menu, "Spiel beenden" again and "OK": the
+# game quits by itself. OK at 468,341 and Abbrechen at 468,373 (template
+# 0x120 controls 0x5AE/2 in the centred 450x325 dialog, as in ra2ref).
+timeout 90
+wait 18000
+click 560 430
+wait 2500
+shot m36x-01-question.bmp
+move 468 373
+wait 800
+shot m36x-02-hover-cancel.bmp
+click 468 373
+wait 3000
+shot m36x-03-main-again.bmp
+click 560 430
+wait 2500
+click 468 341
+expect_exit

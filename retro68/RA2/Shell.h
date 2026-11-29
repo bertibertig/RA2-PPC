@@ -33,9 +33,13 @@ ConvertClass *Shell_Convert(void);             // 0x006F3480
 ConvertClass *Shell2_Convert(void);            // 0x006F34A0
 ConvertClass *Small_Button_Anim_Convert(void); // 0x006F34C0
 ConvertClass *Main_Button_Convert(void);       // 0x006F2250
+ConvertClass *Dialog_Convert(void);            // 0x006F2230
 
 extern SHPStruct *SideButtonAnim;   // 0x00AC10B8 SDBTNANM.SHP
 extern SHPStruct *MainButton;       // 0x00AC10C0 MNBTTN.SHP
+extern SHPStruct *DialogBackgroundN;  // 0x00AC1218 PUDLGBGN.SHP (front end)
+extern SHPStruct *DialogBackgroundA;  // 0x00AC121C PUDLGBGA.SHP (in game, Allied)
+extern SHPStruct *DialogBackgroundS;  // 0x00AC1220 PUDLGBGS.SHP (in game, Soviet)
 extern SHPStruct *MainScreenSmall;  // 0x00AC1128 MNSCRNS.SHP
 extern SHPStruct *MainScreenLarge;  // 0x00AC1010 MNSCRNL.SHP
 extern SHPStruct *SideMapButton;    // 0x00AC0FEC SDMPBTN.SHP

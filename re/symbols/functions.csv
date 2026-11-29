@@ -1447,7 +1447,7 @@ game.exe,0x004303c0,BinkMovie::Ms_Per_Frame,Binkmovie.cpp,reconstructed,inferred
 game.exe,0x004303e0,BinkMovie::Subtitle,Binkmovie.cpp,partial,inferred name; subtitles not ported (BinkMovieHandle::Subtitle is empty)
 game.exe,0x00430400,BinkMovie::Pause,Binkmovie.cpp,reconstructed,inferred name
 game.exe,0x00430420,BinkMovie::Is_Finished,Binkmovie.cpp,reconstructed,inferred name; Frames <= FrameNum
-game.exe,0x00430430,BinkMovie::Play,Binkmovie.cpp,reconstructed,inferred name; WWKeyboard (Escape) not ported yet
+game.exe,0x00430430,BinkMovie::Play,Binkmovie.cpp,reconstructed,inferred name; Escape release (0x081B) ends the movie through WWKeyboard
 game.exe,0x00430600,BinkMovie::Draw_Frame,Binkmovie.cpp,reconstructed,inferred name; Options.VoiceVolume stand-in 1.0
 game.exe,0x004307e0,BinkMovie::Pre_Wait,Binkmovie.cpp,reconstructed,inferred name
 game.exe,0x00430800,BinkMovie::Advance,Binkmovie.cpp,reconstructed,inferred name
@@ -3822,8 +3822,8 @@ game.exe,0x004b33b0,,Egos.CPP,unknown,near
 game.exe,0x004b3580,,Egos.CPP,unknown,near
 game.exe,0x004b35a0,,Egos.CPP,unknown,near
 game.exe,0x004b35e0,,Egos.CPP,unknown,near
-game.exe,0x004b3690,,Egos.CPP,unknown,calls
-game.exe,0x004b37c0,,Egos.CPP,unknown,path
+game.exe,0x004b3690,EgoClass::Render,Egos.CPP,reconstructed,calls; inferred name; port RA2/Egos.cpp (Render)
+game.exe,0x004b37c0,Show_Credits,Egos.CPP,partial,path; inferred name (RA1 Show_Who_Was_Responsible); colour scheme pointer 0x007D83B4 and the blank 0x00497B40 print left out; port RA2/Egos.cpp
 game.exe,0x004b4330,PAVEgoClass::__DynamicVectorClass::vf3,Egos.CPP,named,near
 game.exe,0x004b4360,PAVEgoClass::__DynamicVectorClass::vf5,Egos.CPP,named,near
 game.exe,0x004b4380,PAVEgoClass::__VectorClass::vf6,Egos.CPP,named,near
@@ -5274,7 +5274,7 @@ game.exe,0x004e0ac0,GScreenClass::vfc,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b00,GScreenClass::vfd,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b30,GScreenClass::Render,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0c50,GScreenClass::vf11,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,mouse draw (0x00839C68) unported
+game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,"mouse draw (0x00839C68) unported; DirectDraw blit while dialogs are open (0x00A40D34), the platform clipper leaves the dialogs out; port RA2/Gscreen.cpp"
 game.exe,0x004e10c0,GScreenClass::vfa,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1110,GScreenClass::vf4,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1130,,Gscreen.cpp,unknown,near
@@ -6037,9 +6037,10 @@ game.exe,0x005129c0,Init_Rules,Init.CPP,partial,calls
 game.exe,0x00513080,,Init.CPP,unknown,order
 game.exe,0x00513260,,Init.CPP,unknown,order
 game.exe,0x00513290,Single_Player_Procedure,Init.CPP,reconstructed,order; inferred name; dialog 0x100; port RA2/Init.cpp
-game.exe,0x005133e0,,Init.CPP,unknown,order
+game.exe,0x005133e0,Movies_Credits_Procedure,Init.CPP,reconstructed,order; inferred name; Videos & Team dialog 0x101; port RA2/Init.cpp
+game.exe,0x005134c0,Movie_List_Procedure,Init.CPP,reconstructed,inferred name; movie list dialog 0x129 (selection 0x007DB558); port RA2/Init.cpp
 game.exe,0x00513541,,Init.CPP,unknown,order
-game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu/single-player/exit loop, INTRO theme at the start and the quit-path theme stop; campaign (8: faction choice) and load (9: load dialog) up to the game start; choices 2,3,4,10,0xB log unported; port RA2/Init.cpp"
+game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu, single-player, options, exit question, Videos & Team (4, 0xD-0xF), INTRO theme and the quit-path theme stop; campaign (8: faction choice) and load (9: load dialog) up to the game start; choices 2,3,10,0xB log unported; port RA2/Init.cpp"
 game.exe,0x005147a0,Campaign_Procedure,Init.CPP,partial,order; inferred name; faction choice dialog 0x94; AudioController (stop of the earlier voice) not ported; port RA2/Init.cpp
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
@@ -6931,10 +6932,10 @@ game.exe,0x00532100,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532130,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x0053215a,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532160,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x005322d0,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x00532320,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x00532490,WWKeyboardClass::Put_Element,JumpjetLocomotion.cpp,named,near
-game.exe,0x005324d0,WWKeyboardClass::Put_Key_Message,JumpjetLocomotion.cpp,named,near
+game.exe,0x005322d0,WWKeyboardClass::Check,Keyboard.cpp,reconstructed,near; port RA2/Keyboard.cpp
+game.exe,0x00532320,WWKeyboardClass::Get,Keyboard.cpp,reconstructed,near; port RA2/Keyboard.cpp
+game.exe,0x00532490,WWKeyboardClass::Put_Element,Keyboard.cpp,reconstructed,near; port RA2/Keyboard.cpp
+game.exe,0x005324d0,WWKeyboardClass::Put_Key_Message,Keyboard.cpp,partial,"near; recorded-input key table 0x005233A0 left out, GetKeyState for the shift states; port RA2/Keyboard.cpp"
 game.exe,0x005325c0,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532720,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532800,,JumpjetLocomotion.cpp,unknown,near
@@ -6943,8 +6944,8 @@ game.exe,0x00532920,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532940,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00532980,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x005329a0,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x005329f0,WWKeyboardClass::Clear,JumpjetLocomotion.cpp,named,near
-game.exe,0x00532a60,,JumpjetLocomotion.cpp,unknown,near
+game.exe,0x005329f0,WWKeyboardClass::Clear,Keyboard.cpp,reconstructed,near; port RA2/Keyboard.cpp
+game.exe,0x00532a60,WWKeyboardClass::Message_Handler,Keyboard.cpp,partial,"near; keys only (no mouse buttons, no WM_CHAR chat input); port RA2/Keyboard.cpp"
 game.exe,0x00532e80,,Layer.cpp,unknown,near
 game.exe,0x00532eb0,,Layer.cpp,unknown,near
 game.exe,0x00532ed0,,Layer.cpp,unknown,near
@@ -8994,8 +8995,8 @@ game.exe,0x005b43d0,MSFont::vf4,MSChoice.cpp,named,near
 game.exe,0x005b44f0,MSFont::vf3,MSChoice.cpp,named,near
 game.exe,0x005b4670,MSFont::vf0,MSChoice.cpp,named,near
 game.exe,0x005b4690,,MSChoice.cpp,unknown,near
-game.exe,0x005b46b0,WWMessageBox::Process,MSChoice.cpp,stub,"near; westwood name; dialogs 0xCE/0x120/0x121 not built, logs text and answers 0 (first button); port RA2/Mschoice.cpp"
-game.exe,0x005b48c0,,MSChoice.cpp,unknown,near
+game.exe,0x005b46b0,WWMessageBox::Process,MSChoice.cpp,reconstructed,"near; westwood name; popup 0xCE/0x120/0x121 by button count, mouse shown while up; port-only exit when MainWindow is gone or the autotest quits; port RA2/Mschoice.cpp"
+game.exe,0x005b48c0,Message_Box_Procedure,MSChoice.cpp,reconstructed,"near; inferred name; OK 0x5AE=0, IDOK/IDCANCEL=1, 0x5AF=2; WM_MOVING (Game::OnWindowMoving) not needed; port RA2/Mschoice.cpp"
 game.exe,0x005b49e0,,MSChoice.cpp,unknown,near
 game.exe,0x005b4a00,,MSChoice.cpp,unknown,near
 game.exe,0x005b4a2d,,MSChoice.cpp,unknown,near
@@ -9700,7 +9701,7 @@ game.exe,0x005da15c,,Scroll.cpp,unknown,near
 game.exe,0x005da360,,Scroll.cpp,unknown,near
 game.exe,0x005da3e0,,Scroll.cpp,unknown,calls
 game.exe,0x005da3f0,,Scroll.cpp,unknown,near
-game.exe,0x005da470,,Options.CPP,unknown,path
+game.exe,0x005da470,OptionsClass::Fill_Movie_List,Options.CPP,reconstructed,path; inferred name; tables 0x007E8248/0x007E8258/0x007E82F8 by NetID progress +0x40/+0x44; port RA2/Options.cpp
 game.exe,0x005da590,,Options.CPP,unknown,near
 game.exe,0x005da5e0,,Options.CPP,unknown,near
 game.exe,0x005da610,,Options.CPP,unknown,near
@@ -9871,10 +9872,10 @@ game.exe,0x005e6450,Custom_Control_Rect,ownrdraw.cpp,partial,order; inferred nam
 game.exe,0x005e6860,Is_Column_Control,ownrdraw.cpp,reconstructed,order; inferred name; full per-dialog table; port RA2/Ownrdraw.cpp
 game.exe,0x005e72c0,Is_Bottom_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e77cd,,ownrdraw.cpp,unknown,order
-game.exe,0x005e79a0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e79a0,Is_Main_Button,ownrdraw.cpp,reconstructed,"order; inferred name; __fastcall parent, control: the MNBTTN buttons by dialog and control id; port RA2/Ownrdraw.cpp"
 game.exe,0x005e7d00,Count_Column_Button,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback, list 0xA737E4; port RA2/Ownrdraw.cpp"
 game.exe,0x005e7dd0,Count_Bottom_Button,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback, list 0xA763B4; port RA2/Ownrdraw.cpp"
-game.exe,0x005e7eb0,Set_Button_Art,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
+game.exe,0x005e7eb0,Set_Button_Art,ownrdraw.cpp,partial,"order; inferred name; EnumChildWindows callback; column/bottom SDBTNANM (1) and MNBTTN (3, 0x005E79A0); in-game art (2) not selected; port RA2/Ownrdraw.cpp"
 game.exe,0x005e8101,,ownrdraw.cpp,unknown,order
 game.exe,0x005e8130,Set_Static_Effect,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8590,,ownrdraw.cpp,unknown,order
@@ -9924,7 +9925,7 @@ game.exe,0x005ef3f1,CRT::_delete,ownrdraw.cpp,named,order
 game.exe,0x005f00c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f00e0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f0210,Dialog_Control_Proc,ownrdraw.cpp,reconstructed,order; inferred name; class procedure of dialogs; port RA2/Ownrdraw.cpp
-game.exe,0x005f0320,Owner_Draw_Button_Proc,ownrdraw.cpp,partial,order; inferred name; art styles 1 and 3 only; press sound Rules+0x180 (GUIMainButtonSound) plays; port RA2/Ownrdraw.cpp
+game.exe,0x005f0320,Owner_Draw_Button_Proc,ownrdraw.cpp,partial,"order; inferred name; art styles 1 and 3 only; press sound Rules+0x180 (GUIMainButtonSound) plays; disabled text 0x00AC109C (RGB 0x48,0,0) outside a session; port RA2/Ownrdraw.cpp"
 game.exe,0x005f0650,,ownrdraw.cpp,unknown,order
 game.exe,0x005f11ca,,ownrdraw.cpp,unknown,order
 game.exe,0x005f1900,,ownrdraw.cpp,unknown,order
@@ -9971,22 +9972,22 @@ game.exe,0x005fddb4,__break,ownrdraw.cpp,named,order
 game.exe,0x005fdf40,,ownrdraw.cpp,unknown,order
 game.exe,0x005fe020,OwnerDraw::DrawWideText,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe130,,ownrdraw.cpp,unknown,order
-game.exe,0x005fe1b0,OwnerDraw::PrintTextFixedLength,ownrdraw.cpp,named,order
+game.exe,0x005fe1b0,OwnerDraw::PrintTextFixedLength,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe380,OwnerDraw::DrawItem,ownrdraw.cpp,partial,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005fe490,OwnerDraw::CopyDimmedBackground,ownrdraw.cpp,reconstructed,order yrpp; port RA2/Ownrdraw.cpp
 game.exe,0x005fe7c0,OwnerDraw::BlendGradientRect,ownrdraw.cpp,named,order
 game.exe,0x005fe9b0,,ownrdraw.cpp,unknown,order
 game.exe,0x005feb60,OwnerDraw::Shade_Rect,ownrdraw.cpp,reconstructed,order; inferred name; per-channel blend toward a pixel; port RA2/Ownrdraw.cpp
 game.exe,0x005fedb6,,ownrdraw.cpp,unknown,order
-game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,order; yrpp name; shell art style; popup (style 2) missing; port RA2/Ownrdraw.cpp
+game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,"order; yrpp name; shell art style 1 and the popup style 2 (Alternate under it + PUDLGBGN); in-game frame 0x006F4620, in-game PUDLGBGA/S and DBAK6440.PCX not ported; port RA2/Ownrdraw.cpp"
 game.exe,0x005ff380,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff430,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff491,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff5d0,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff610,UI::BeginDialog,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ff6db,,ownrdraw.cpp,unknown,order
-game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,partial,order; yrpp name; keyboard queue not cleared; port RA2/Ownrdraw.cpp
-game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,partial,order; yrpp name; keyboard queue not cleared; port RA2/Ownrdraw.cpp
+game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
+game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,reconstructed,order; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005ff7e0,UI::RegisterWindow,ownrdraw.cpp,named,order
 game.exe,0x005ffb00,UI::StandardWndProc,ownrdraw.cpp,partial,"path; yrpp name; WM_NCHITTEST status-line tool tip, WM_PAINT close transition; port RA2/Ownrdraw.cpp"
 game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,partial,order; yrpp name; calls Call_Back (partial Game::CallBack 0x00481FB0); in-game loop missing; port RA2/Ownrdraw.cpp
@@ -14590,7 +14591,7 @@ game.exe,0x006f19a0,,TextLabel.cpp,unknown,near
 game.exe,0x006f19d0,,TextLabel.cpp,unknown,near
 game.exe,0x006f19e0,,TextLabel.cpp,unknown,near
 game.exe,0x006f1a00,,TextLabel.cpp,unknown,near
-game.exe,0x006f1a20,,TextLabel.cpp,unknown,near
+game.exe,0x006f1a20,,TextLabel.cpp,reconstructed,"inferred; static init of the disabled button text colour 0x00AC109C = RGB 0x48,0,0 (constant in RA2/Ownrdraw.cpp)"
 game.exe,0x006f1a40,,TextLabel.cpp,unknown,near
 game.exe,0x006f1a60,,TextLabel.cpp,unknown,near
 game.exe,0x006f1a80,,TextLabel.cpp,unknown,near
@@ -14605,7 +14606,7 @@ game.exe,0x006f1f30,,TextLabel.cpp,unknown,near
 game.exe,0x006f1f97,,TextLabel.cpp,unknown,near
 game.exe,0x006f1fa0,Create_Convert_From_File,Shell.cpp,reconstructed,inferred name; YRpp ConvertClass::CreateFromFile
 game.exe,0x006f21bb,,TextLabel.cpp,unknown,near
-game.exe,0x006f2230,,TextLabel.cpp,unknown,near
+game.exe,0x006f2230,Dialog_Convert,Shell.cpp,reconstructed,inferred name; returns the DIALOG.PAL convert 0x00AC1134; port RA2/Shell.cpp
 game.exe,0x006f2250,Main_Button_Convert,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
 game.exe,0x006f23df,,TextLabel.cpp,unknown,near
 game.exe,0x006f2400,,TextLabel.cpp,unknown,near

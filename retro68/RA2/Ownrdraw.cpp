@@ -21,6 +21,7 @@
 #include "Convert.h"
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Keyboard.h"
 #include "Movie.h"
 #include "Ownrctrl.h"
 #include "Pcx.h"
@@ -52,6 +53,8 @@ unsigned GreyDisabledText = 0;    // 0x00A7363C
 unsigned GreyDisabledFrame = 0;   // 0x00A76154
 
 } // namespace OwnerDraw
+
+int OpenDialogs = 0;  // 0x00A40D34 (the open dialogs; GScreenClass::DoBlit reads it)
 
 namespace {
 
@@ -144,7 +147,6 @@ ControlRecord *Records[kBuckets];  // 0x00A73640
 bool ColorsSet = false;
 
 HWND InitDialog = NULL;          // 0x00A763CC the dialog being set up
-int OpenDialogs = 0;             // 0x00A40D34
 int BackgroundCount = 0;         // 0x00A763D8 (surfaces made for controls)
 
 // WM_PAINT of the common subclass: nesting and the union of the painted
@@ -1363,18 +1365,48 @@ void UpdateControlPosition(HWND dialog, int const *design)
     EnumChildWindows(dialog, Layout_Child, (LPARAM)design);
 }
 
+// game.exe 0x005E79A0 (inferred name Is_Main_Button, __fastcall parent,
+// control): the buttons drawn with MNBTTN.SHP, the popups' OK/Cancel
+// and a few others, by dialog id and control id.
+static bool Is_Main_Button(HWND parent, HWND window)
+{
+    static int const table[][9] = {
+        {0x10D, 0x5C1, 0x5C0}, {0xD9, 0x5C1, 0x6CA}, {0xA3, 0x4CF, 0x4D0}, {0x105, 0x620, 0x621},
+        {0xF0, 0x5C0}, {0xCE, 0x5AE}, {0x120, 0x5AE, 2}, {0x121, 0x5AE, 0x5AF, 2},
+        {0xEA, 0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647}, {0xB8, 0x531, 0x535},
+        {0x11F, 0x5C0}, {0x115, 0x702, 0x686}, {0xD3, 2}, {0xCF, 0x5C2, 2}, {0xC3, 1, 2},
+        {0x11B, 0x5C2, 0x686}, {0xE1, 1, 2}, {0x11E, 0x5C2, 0x686}, {0xC4, 0x58D, 0x58E},
+        {0xD0, 1}, {0xFC, 1, 2}, {0x126, 6, 7}};
+    int id = Dialog_ID_Of(parent);
+    int ctrl = GetDlgCtrlID(window);
+    for (unsigned i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
+        if (table[i][0] != id)
+            continue;
+        for (int j = 1; j < 9 && table[i][j] != 0; j++)
+            if (table[i][j] == ctrl)
+                return true;
+        return false;
+    }
+    return false;
+}
+
 // game.exe 0x005E7EB0 (inferred name Set_Button_Art, an EnumChildWindows
-// callback): owner-drawn buttons in the shell column use SDBTNANM.SHP.
-// Partial: the in-game art (2) and MNBTTN (3, 0x005E79A0) are not
-// selected yet.
+// callback): owner-drawn buttons in the shell column use SDBTNANM.SHP
+// (1), the main buttons of Is_Main_Button MNBTTN.SHP (3; for any
+// control, as in the exe). Partial: the in-game art (2) is not selected.
 BOOL CALLBACK Set_Button_Art(HWND window, LPARAM param)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
-    if (data == 0 || data->Type != kTypeButton || (GetWindowLongA(window, GWL_STYLE) & 0xB) != 0xB)
+    if (data == 0)
         return TRUE;
     HWND parent = GetParent(window);
-    if (!In_Game() && (Is_Column_Control(parent, window) || Is_Bottom_Button(parent, window)))
+    if (data->Type == kTypeButton && (GetWindowLongA(window, GWL_STYLE) & 0xB) == 0xB && !In_Game() &&
+        (Is_Column_Control(parent, window) || Is_Bottom_Button(parent, window))) {
         data->ArtStyle = 1;
+        return TRUE;
+    }
+    if (Is_Main_Button(parent, window))
+        data->ArtStyle = 3;
     return TRUE;
 }
 
@@ -1530,8 +1562,8 @@ LRESULT CALLBACK Dialog_Control_Proc(HWND window, UINT message, WPARAM wparam, L
 // game.exe 0x005F0320 (inferred name Owner_Draw_Button_Proc): the class
 // procedure of owner-drawn buttons (the press sound Rules+0x180 through
 // Vocclass.h). Partial: the PCX art and its sound Rules+0x62C
-// (style 0), the in-game art (style 2) and the colour of disabled text
-// (0x00AC109C, from the colour scheme) are not ported.
+// (style 0), the in-game art (style 2) and the in-game colours of
+// disabled text are not ported.
 LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
@@ -1608,9 +1640,11 @@ LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam
             Log_Once(logged, "unported: in-game button art (0x005F0320 style 2)");
         }
         if ((style & WS_DISABLED) != 0) {
-            static bool logged = false;
-            Log_Once(logged, "unported: disabled button text colour (0x00AC109C)");
-            color = DisabledTextColor;
+            // 0x005F070F: outside a game session (Session+0x3080 clear,
+            // 0x00672F10; the in-game colours 0x00AC1008/0x00AC1100 are
+            // not ported) the text takes the colour 0x00AC109C, RGB
+            // 0x48,0,0 (set by 0x006F1A20), through the pixel format.
+            color = 0x000048;
         }
         if (convert != 0 && shape != 0) {
             Point2D point;
@@ -2598,8 +2632,23 @@ void OwnerDraw::Paint(HWND dialog)
                 Draw_Shell_Main_Screen_Anim(background, window);
         }
     } else if (data->ArtStyle == 2) {
-        static bool logged = false;
-        Log_Once(logged, "unported: popup dialog background PUDLGBG?.SHP (0x005FEE70)");
+        // The popup over what the Alternate surface shows under it, then
+        // PUDLGBGN (in game PUDLGBGA/PUDLGBGS by Scenario+0x2239, not
+        // ported) at the dialog's origin.
+        Rect whole = Make_Rect(0, 0, width, height);
+        background->Copy_From(whole, *AlternateSurface, Make_Rect(area.left, area.top, width, height), false, true);
+        SHPStruct *shape = DialogBackgroundN;
+        if (In_Game()) {
+            static bool logged = false;
+            Log_Once(logged, "unported: in-game popup background PUDLGBGA/PUDLGBGS (0x005FEE70)");
+        }
+        if (shape != 0) {
+            Point2D point;
+            point.X = 0;
+            point.Y = 0;
+            CC_Draw_Shape(background, Dialog_Convert(), shape, 0, point, whole, SHAPE_0x400, 0, 0, 0, 1000, 0, 0,
+                          0, 0);
+        }
     } else {
         static bool logged = false;
         Log_Once(logged, "unported: plain dialog background DBAK6440.PCX (0x005FEE70)");
@@ -2646,6 +2695,46 @@ int OwnerDraw::DrawWideText(Surface *surface, wchar_t const *text, RECT const *r
     font->Set_Color(Pixel_Of(color));
     BitText::Print_In_Rect(font, surface, text, x, y, width, height, flags, maxchars, fade);
     return 0;
+}
+
+// game.exe 0x005FE1B0
+int OwnerDraw::PrintTextFixedLength(unsigned color, BitFont *font, Rect const &rect, wchar_t const *text,
+                                    int length, int halign, int valign, Surface *surface, int fade)
+{
+    if (!GameInFocus)
+        return 0;
+    if (surface == 0)
+        surface = AlternateSurface;
+    unsigned short pixel = Pixel_Of(color);
+    if (font == 0)
+        font = BitFont::Instance;
+    int x = rect.X;
+    int y = rect.Y;
+    int textwidth = 0;
+    int textheight = 0;
+    font->GetTextDimension(text, &textwidth, &textheight, rect.Width);
+    switch (halign) {
+    case 1: x += (rect.Width - textwidth + 1) / 2; break;
+    case 2: x -= (textwidth + 1) / 2; break;
+    case 3: x += -1 - textwidth; break;
+    case 4: x += rect.Width - textwidth - 1; break;
+    default: break;
+    }
+    switch (valign) {
+    case 1: y += (rect.Height - textheight + 1) / 2; break;
+    case 2: y -= (textheight + 1) / 2; break;
+    case 3: y += -1 - textheight; break;
+    default: break;
+    }
+    LTRBRect bounds;
+    bounds.Left = rect.X;
+    bounds.Top = rect.Y;
+    bounds.Right = rect.X + rect.Width;
+    bounds.Bottom = rect.Y + rect.Height;
+    font->Set_Clip(true);
+    font->Set_Bounds(&bounds);
+    font->Set_Color(pixel);
+    return BitText::Print(font, surface, text, x, y, length, fade) - x;
 }
 
 // --- Shared with the control classes (Ownrctrl.cpp) -----------------------
@@ -2888,10 +2977,10 @@ HWND UI::BeginDialog(int id, DLGPROC proc, LPARAM param)
     return dialog;
 }
 
-// game.exe 0x005FF6E0. Partial: the keyboard queue is not cleared (no
-// WWKeyboardClass yet).
+// game.exe 0x005FF6E0
 void UI::EndDialog(HWND dialog)
 {
+    WWKeyboard->Clear();
     Close_Transition(dialog);
     DestroyWindow(dialog);
     for (int i = 0; i < DialogCount; i++) {
@@ -2911,11 +3000,12 @@ void UI::EndDialog(HWND dialog)
     }
 }
 
-// game.exe 0x005FF7C0. Partial: the keyboard queue is not cleared.
+// game.exe 0x005FF7C0
 void UI::FocusOnWindow(HWND window)
 {
     ShowWindow(window, SW_SHOWNORMAL);
     SetForegroundWindow(window);
+    WWKeyboard->Clear();
 }
 
 // game.exe 0x00737060

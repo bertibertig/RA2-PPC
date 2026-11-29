@@ -204,11 +204,12 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       single-player path with dialog 0x100, Back, exit; autotest
       `expect_exit`. PowerBook 640x480 = ra2ref (100% main menu, SP menu
       apart from "Einsatz laden", enabled there because of saves).
-- [ ] Open from m3.2: WWMessageBox 0x005B46B0 (dialog 0x120, popup art;
-      now answers OK), disabled text colour 0x00AC109C, Game::CallBack in
-      the submenu/close loops, the main-screen animation shapes from 800
-      wide, the pressed frame (SDBTNANM 4, mapping inferred) against
-      ra2ref, Select_Game choices 2-5 and 8-0xB (m3.4-m3.6).
+- [ ] Open from m3.2: the main-screen animation shapes from 800 wide,
+      the pressed frame (SDBTNANM 4, mapping inferred) against ra2ref,
+      Select_Game choices 2, 3 and 8-0xB (m3.5, WOL/LAN later).
+      Closed in m3.6: WWMessageBox 0x005B46B0 with the popup art, the
+      disabled text colour 0x00AC109C (RGB 0x48,0,0; = ra2ref), choice 4;
+      Game::CallBack already runs in Run_Shell_Menu and the close loop.
 - [x] m3.3 menu sound (2026-11-29, docs/milestones/m3.3): the audio
       library (RA2/Audio*.cpp), VocClass, ThemeClass (GRINDER), Options
       [Audio], Game::CallBack, Bink sound; dsound.cpp rings on the Sound
@@ -305,6 +306,26 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       the 1 px check box/grip offset against ra2ref.
 - [ ] m3.6 Movies & Credits, network/WOL screens as far as they open
       without a network; reconstruction-rate gate (docs/plan.md).
+      Done (2026-11-29, host and QEMU): WWMessageBox 0x005B46B0 /
+      0x005B48C0 with PUDLGBGN and MNBTTN (exit question, network
+      warnings; "Abbrechen" back to the main menu); DoBlit's blit flag
+      while dialogs are open and the clipper around child windows;
+      Videos & Team (0x101, 0x005133E0) with Kurzvorschau (EMPRTRLR),
+      the movie list (0x129, 0x005134C0, 0x005DA470) and the credits
+      (Egos.cpp 0x004B37C0, 0x004B3690, PrintTextFixedLength
+      0x005FE1B0); WWKeyboardClass (Keyboard.cpp: Escape ends movies and
+      credits); the disabled button text colour. Scripts phase3-
+      exit-cancel, phase3-videos, phase3-credits. See docs/findings.md
+      "Message box and Videos & Team (m3.6)" for the ra2ref numbers.
+      Open: the Westwood Online menu (0x0073A300, case 2) and the LAN
+      path (case 3: 0x00523950, 0x005BC460, 0x005BD070; returns to the
+      main menu without a network, as in ra2ref); the movie list shows
+      a selection bar on line 0 that ra2ref does not (list box paint
+      0x005F6690) and its frame is 1 px off; the CD check 0x0046E4F0
+      (assumed present); the colour scheme pointer 0x007D83B4 in the
+      credits; the in-game disabled colours 0x00AC1008/0x00AC1100; the
+      keyboard queue's mouse buttons and WM_CHAR; PowerBook run;
+      reconstruction-rate gate.
 
 ## Final polish (later)
 

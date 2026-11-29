@@ -19,9 +19,9 @@
 
 // Loaded by Init_Shell_Art (0x006F1B60); the flags say whether the data
 // was allocated (else it lives in a cached archive).
-static SHPStruct *DialogBackgroundN;  // 0x00AC1218 PUDLGBGN.SHP
-static SHPStruct *DialogBackgroundA;  // 0x00AC121C PUDLGBGA.SHP
-static SHPStruct *DialogBackgroundS;  // 0x00AC1220 PUDLGBGS.SHP
+SHPStruct *DialogBackgroundN;  // 0x00AC1218 PUDLGBGN.SHP
+SHPStruct *DialogBackgroundA;  // 0x00AC121C PUDLGBGA.SHP
+SHPStruct *DialogBackgroundS;  // 0x00AC1220 PUDLGBGS.SHP
 SHPStruct *MainButton;                // 0x00AC10C0 MNBTTN.SHP
 static bool DialogShapeAllocated[4];  // 0x00AC1224..0x00AC1227
 static unsigned char *DialogPalette;  // 0x00AC1130 DIALOG.PAL
@@ -283,6 +283,13 @@ SHPStruct *Faction_Shape(int control)
     case 0x6EC: return FactionSoviet;
     }
     return 0;
+}
+
+// game.exe 0x006F2230 (inferred name): the DIALOG.PAL convert of the
+// popup backgrounds.
+ConvertClass *Dialog_Convert(void)
+{
+    return DialogConvert;
 }
 
 // The area the frame pieces are clipped to: `window`, with a width/height

@@ -9,6 +9,16 @@
 #ifndef RA2_OPTIONS_H
 #define RA2_OPTIONS_H
 
+#include <windows.h>
+
+// One entry of the movie list (12 bytes in the exe, tables 0x007E8248,
+// 0x007E8258, 0x007E82F8): the item data of its list box line.
+struct MovieListEntry {
+    char const *Name;   // the movie (Play_Movie)
+    char const *Label;  // its CSF label
+    int CD;             // the CD it is on: -1 any, 0 Allied, 1 Soviet
+};
+
 class OptionsClass
 {
 public:
@@ -22,6 +32,7 @@ public:
     void Set_Voice_Volume(float volume, bool feedback);  // game.exe 0x005D8A70
     void Set_Score_Repeat(bool on);              // game.exe 0x005D8950
     void Set_Score_Shuffle(bool on);             // game.exe 0x005D8920
+    void Fill_Movie_List(HWND listbox) const;    // game.exe 0x005DA470 (inferred name)
 
     int GameSpeed;                // +0x00 default 3
     int Difficulty;               // +0x04 default 1 (0..2 in the dialog; Load clamps to 0..4)
@@ -47,6 +58,9 @@ public:
     bool IsScoreShuffle;          // +0x3A
     unsigned short SoundLatency;  // +0x3C default 9
     unsigned short Socket;        // +0x3E default 0xFFFF (none)
+    // [Network] NetID: really the campaign progress, the last Soviet
+    // (+0x40) and Allied (+0x44) mission whose movie the movie list
+    // (0x005DA470) offers, -1 none.
     int NetIDLow;                 // +0x40 NetID's first number - 1 (inferred name; -1..11)
     int NetIDHigh;                // +0x44 NetID's second number - 1 (inferred name)
     int NetCard;                  // +0x48

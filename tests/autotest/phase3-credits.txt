@@ -1,0 +1,22 @@
+# m3.6: "Team ansehen" in Videos & Team: the credits (Egos.CPP
+# 0x004B37C0, CREDITS.TXT scrolling up two pixels a frame with the
+# CREDITS theme) at 640x480, ended with Escape; back in the Videos & Team
+# menu, then the main menu and quitting.
+timeout 120
+wait 18000
+click 560 346
+wait 2500
+click 560 304
+wait 3000
+shot m36c-01-credits3s.bmp
+wait 5000
+shot m36c-02-credits8s.bmp
+key Escape
+wait 3000
+shot m36c-03-after.bmp
+click 560 430
+wait 2500
+click 560 430
+wait 2500
+click 468 341
+expect_exit

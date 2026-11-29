@@ -152,3 +152,30 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Spieler“; mit Gegner steht im Log „unported: start the skirmish“.
       Noch nicht da: Länder, Farben, Flaggen, Karte, Vorschau, „Karte
       wählen“.
+- [ ] Beenden-Frage m3.6 (9d1d033): Hauptmenü → „Spiel beenden“
+      zeigt die Frage „Soll Alarmstufe Rot 2 wirklich beendet werden?“
+      im Bild mit dem Soldaten (wie unter Windows) mit „OK“ und
+      „Abbrechen“; „Abbrechen“ führt zurück ins Hauptmenü, „OK“ beendet
+      das Spiel. Optionen → „Netzwerk“ → ungültigen Socket eintippen:
+      die Warnung erscheint im selben Bild, der Netzwerk-Dialog bleibt
+      dahinter sichtbar.
+- [ ] Videos & Team m3.6 (4fd3059): Hauptmenü → „Videos &
+      Team“ zeigt Kurzvorschau, Videos abspielen, Team ansehen,
+      Hauptmenü. „Kurzvorschau“ spielt den Vorschau-Film bildschirmfüllend,
+      Escape bricht ihn ab und es geht zurück in das Menü.
+      „Videos abspielen“ zeigt die Liste „Video auswählen“ (Intro-Video
+      und die Einsatz-Filme der schon gespielten Einsätze); „Video
+      abspielen“ spielt den markierten Film, danach kommt die Liste
+      wieder; „Zurück“ führt ins Menü.
+- [ ] Team ansehen m3.6 (4fd3059): Videos & Team → „Team
+      ansehen“: schwarzer Bildschirm, die Namen laufen gelb von unten
+      nach oben (oben und unten weich ausgeblendet), die Credits-Musik
+      läuft; Escape bricht ab, danach wieder das Menü mit der
+      Menümusik. Ohne Escape läuft der Abspann bis zum Ende durch.
+- [ ] Escape bei Filmen m3.6 (4fd3059): beim Start
+      überspringt Escape den Westwood-Film und das Intro; auch die Filme
+      aus „Videos & Team“ lassen sich mit Escape abbrechen.
+- [ ] Ausgegraute Knöpfe m3.6 (4fd3059): ohne Spielstand
+      steht im Einzelspieler-Menü „Einsatz laden“ in dunklem Rot und
+      reagiert nicht; „Netzwerk“ im Hauptmenü bleibt ohne Netzwerk wie
+      unter Windows im Hauptmenü.

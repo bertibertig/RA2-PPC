@@ -18,4 +18,7 @@ click 555 432
 wait 3000
 shot m34s-02-main.bmp
 click 560 430
+wait 2500
+# the exit question (WWMessageBox): OK
+click 468 341
 expect_exit
