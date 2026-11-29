@@ -1601,3 +1601,122 @@ A debug count in `Process_Windows_Messages` (0x005B5EE0) found the cause. One ca
 Port fix: `Process_Windows_Messages` ends after 100 ms even if messages remain. Every caller calls it in a loop: Close_Transition, Run_Shell_Menu, UI::Updated, the keyboard queue, Startup. Since then all of these pass on the PowerBook with tool tips on: 4 of 4 skirmish runs (map dialog 99.42 %), the menu and the credits.
 
 The lost credits click of m3.6 was probably the same hang, not only a slow slide-in.
+
+## Voxels (Phase 4)
+
+The voxel library of game.exe 1.006, reconstructed for m4.5
+(2026-11-29; port `retro68/RA2/Voxlib.cpp`, `Motlib.cpp`,
+`Matrix3d.cpp`, `Voxdraw.cpp`, interface `Voxel.h`; format
+`re/formats/vxl.md`). (V) = verified in the x86 oracle.
+
+**Where.** The library lies at 0x00716F40..0x0071BCE0 (the module map
+puts it "near" VeinholeMonster.cpp/WalkLocomotion.cpp; it has no assert
+strings, so the file names are inferred). The rasterizers are
+hand-written assembly at 0x00798A00..0x00799160 (the module map had them
+as CRT). Callers: ObjectTypeClass::LoadVoxel 0x005D6730 (loading), the
+Techno draw 0x006D24E0 (body; the cached wrapper 0x006D1D00), 0x006D2810
+(shadow), BulletClass 0x00463A31 and VoxelAnimClass 0x0070D14A..0x0070D234
+(the diffuse light 0x00717050 and the finish variant 0x007176C0).
+
+**Init** (Init_Game 0x005116A0, from 0x00511A18): voxels.vpl into the
+palette 0x00AE3008 and the shade table 0x00AF4608 (0x00716F40); the
+"view" 0x00839A70 = identity; the light 0x00717FB0 with the angle at
+0x0079ACF0 (0.785375, pi/4 as float): light 0x00839AB0 = RotateY(angle)
+applied to (-0.70710677, -0.70710677, 0); the shadow offset 0x00839A60 =
+(light.x x -6, 0, 0). 0x00AF6614 = 1 (rasterizer bit 2), 0x00AF6610 = 0
+(the Z-buffer modes; never set). Camera 0x00AF77A8 = identity,
+RotateX(-(float)(60 deg)), RotateZ(-(float)(45 deg)) (the angles come
+from the static initializers 0x00717D70/0x00717D50). A unit's matrix is
+camera x locomotor matrix (the callers' job).
+
+**Numerics.** The exe runs the x87 at 53-bit precision. The port uses
+doubles, SSE2 math on the host (`-msse2 -mfpmath=sse`) and
+`-ffp-contract=off` on both, which gives the same bits (V). __ftol
+truncates. Matrix3D (row-major 3x4): Multiply 0x00591180 computes each
+element as (a[i][2] b[2][j] + a[i][1] b[1][j]) + a[i][0] b[0][j]
+(+ a[i][3]); the rotations 0x00590760/0x00590880/0x005909A0 multiply on
+the right. Sine/cosine 0x004BA480/0x004BA4D0 come from an 8192-step
+table (0x00801DC4, 0x2800 floats): n = (int)(angle x 2607.594482421875),
+index = (n / 2) mod 8192, plus one when n is odd (cosine: +0x800). The
+table is sin(i x 2 pi / 8192) truncated (not rounded) to float, except
+entries 0x1000 and 0x2000, which hold the x87's tiny residues of sin(pi)
+and sin(2 pi) (bits 0x250D3000, 0xA58D3000). Fast_Sqrt 0x004BA410 uses a
+16384-entry mantissa table (0x00817DFC: the mantissa of sqrt over
+[1, 4), truncated) plus the halved exponent; |x| for x < 0. The port
+computes both tables; they match the exe's bytes exactly.
+
+**Lighting.** 0x007170D0 brings the light and the view direction
+(0, 0, 1) into the model's space (the inverses of the model matrix and
+the view, Inverse_Orthogonal 0x00591420) and builds the shade table
+0x00AF8E10 for the section's normals mode (0x0071BAA0): h =
+normalize(l + v) (Fast_Sqrt); per normal n: d = max(n.l, 0), s = n.h,
+spec = max(s / ((k - s k) + s), 0) with k = 3.0, shade = (int)((d +
+spec) x 16); entries 253..255 = 16. 0x0071BA20 is the diffuse-only
+variant (debris, bullets). The normal tables (modes 1..4: 16, 36, 64 and
+245 unit vectors) are data. The port reads them from RA2Voxel.dat, which
+`tools/make_voxeldata.py` copies from the user's game.exe at build time.
+
+**Records.** 0x007171D0 clears. The first call clears the whole 64 KB
+colour and depth buffers (0x00AE3408, 0x00AD0A70). Later calls clear only
+the last image's rectangle (rows y..y+h, w+1 bytes), or the whole buffer
+when the rectangle is not inside 0..255. 0x007174C0 adds a section record
+(0x88 bytes, 64 slots at 0x00AE0DE8): the 8 bounding-box corners through
+the full matrix (View x matrix x HVA), y negated; per-record and global
+min/max; the "near" corner is the one with the smallest z (strict
+compare). 0x00717360 adds a shadow record (0x48 bytes at 0x00AF3408):
+corners 0..3 through the section matrix, z set to 0, then through the
+second matrix (View, halved for types with byte +0xB46), plus the shadow
+offset, y negated; only x/y feed the bounds.
+
+**Finish** 0x007178E0: centre = (min + max) / 2. The shadows are drawn
+first (0x00719C10), then the sections in an exchange sort by far z
+(ascending; the Z modes would draw in reverse). w = (int)(max.x - min.x),
+h likewise; the rectangle is x = 128 - w/2 - 4, y = 128 - h/2 - 4, size
+(w + 8, h + 8). It is returned as {(int)centre.x - W/2, (int)centre.y -
+H/2, x, y, W, H}; the first pair is the image's offset from the object's
+screen point.
+
+**Rasterizer.** 0x00719940 builds the walk from the near corner (table
+0x007F9E60: origin corner, the corners along x, y and z, which end the
+walk starts at, column steps). Position and the per-x/y/z steps are
+8.8 fixed point, x in the low and y in the high 16 bits of one 32-bit
+word, so a step is one 32-bit add (carries from x into y included; the
+port keeps them). Mode = walk direction | Z bit | bit 2 | (normals mode
+0 ? 8), dispatched through 0x007F9DE0. Only 4 (columns bottom up from
+their start offset) and 5 (top down from their end offset) occur; 12/13
+serve normals mode 0, which no file uses. The Z modes 2/3/6/7 and 0/1 are
+never selected and not reconstructed. Per voxel: buffer[(y >> 8) x 256 +
+(x >> 8)] = table[shade[normal] x 256 + colour]; one pixel, no depth
+test, painter's order. Skips add a precomputed k x z-step (0x00AF8A10).
+The shadow plotter 0x00719C10 writes 1 into two adjacent pixels per
+non-empty column (0 where the optional mask surface is non-zero).
+
+**Shadow.** 0x006D2810 always uses HVA frame 0 (it divides 0 by the frame
+count), one section per call, then blits through the shadow convert
+0x008323C4.
+
+**Cache.** 0x006D1D00 keeps rendered images per type: a sorted index of
+(key, image) (binary search 0x006D9850), the images in an arena
+(0x0069A1D0, bump allocation, cleared when full) as a 12-byte header
+(x, y, w, h shorts, data pointer) plus RLE rows (0x0063D1B0: u16 length,
+zero runs as 00 n), drawn by 0x006D29D0 with the RLE blitter. Not
+ported yet.
+
+**Verification.** `tools/x86oracle/test_voxel.py` runs the exe's loaders
+and the whole draw path (light, clear, Multiply, section, finish, shadow)
+in Unicorn on the real files from local.mix. It compares the colour
+buffer, depth buffer and rectangle with the host build's dumps
+(`RA2_VOXEL_TEST`, `retro68/RA2/Voxtest.cpp`). Models: MCV, GTNK,
+GTNKTUR, HTNK, SHAD (3 sections, 2 frames, the only multi-section model),
+DRED, SREF, V3, HARV, ZEP and CARRIER, at 32 facings each (frame =
+facing), body and section-0 shadow: 704 dumps, 100 % identical (V). Not
+covered: the mask path of the shadow plotter, turrets on a body (the
+callers' matrices), and the PPC build (it builds but has not run; there
+is no caller in the game yet).
+
+**Performance (estimate, not measured).** Per voxel the inner loop does
+two table reads, one store and a 32-bit add; per column one span-table
+read. Only the last image's area of the 256x256 buffer is cleared.
+Floating point stays outside the pixel loops (8 corner transforms and a
+few divides per section). The exe caches the images per facing; the port
+will need that cache on the G3.

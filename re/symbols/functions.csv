@@ -4024,9 +4024,9 @@ game.exe,0x004ba2f0,PBVTechnoTypeClass::__DynamicVectorClass::vf4,Factory.cpp,na
 game.exe,0x004ba320,PBVTechnoTypeClass::__VectorClass::vf0,Factory.cpp,named,near
 game.exe,0x004ba370,PBVTechnoTypeClass::__DynamicVectorClass::vf0,Factory.cpp,named,near
 game.exe,0x004ba3c0,,Factory.cpp,unknown,near
-game.exe,0x004ba410,,Factory.cpp,unknown,near
-game.exe,0x004ba480,,Factory.cpp,unknown,near
-game.exe,0x004ba4d0,,Factory.cpp,unknown,near
+game.exe,0x004ba410,Fast_Sqrt,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp; table 0x00817DFC computed"
+game.exe,0x004ba480,Fast_Sin,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp; table 0x00801DC4 computed"
+game.exe,0x004ba4d0,Fast_Cos,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x004ba520,,Factory.cpp,unknown,near
 game.exe,0x004ba550,,Factory.cpp,unknown,near
 game.exe,0x004ba580,,Factory.cpp,unknown,near
@@ -8037,35 +8037,35 @@ game.exe,0x0058fcc0,MapSelect::vf2,MapSel.CPP,named,near
 game.exe,0x0058fd0c,,MapSel.CPP,unknown,near
 game.exe,0x0058fd90,MSEngine::vf1,MapSel.CPP,named,near
 game.exe,0x0058fda0,MapSelect::vf0,MapSel.CPP,named,near
-game.exe,0x0058fde0,,MapSel.CPP,unknown,near
+game.exe,0x0058fde0,Matrix3D::Matrix3D,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp (copy constructor = struct copy)"
 game.exe,0x0058fe10,,MapSel.CPP,unknown,near
 game.exe,0x0058fef0,Matrix3D::Matrix3D,MapSel.CPP,named,near
 game.exe,0x0058ff50,Matrix3D::Matrix3D,MapSel.CPP,named,near yrpp
-game.exe,0x00590060,Matrix3D::MakeIdentity,MapSel.CPP,named,near
+game.exe,0x00590060,Matrix3D::MakeIdentity,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x00590090,Matrix3D::Translate,MapSel.CPP,named,near
 game.exe,0x005900f0,Matrix3D::Translate,MapSel.CPP,named,near
 game.exe,0x00590180,Matrix3D::TranslateX,MapSel.CPP,named,near
 game.exe,0x005901b0,Matrix3D::TranslateY,MapSel.CPP,named,near
 game.exe,0x005901e0,Matrix3D::TranslateZ,MapSel.CPP,named,near
-game.exe,0x00590210,Matrix3D::Scale,MapSel.CPP,named,near
+game.exe,0x00590210,Matrix3D::Scale,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp; 3x3 part only"
 game.exe,0x005902d0,Matrix3D::ScaleX,MapSel.CPP,named,near
 game.exe,0x005902f0,Matrix3D::ScaleY,MapSel.CPP,named,near
 game.exe,0x00590320,Matrix3D::ScaleZ,MapSel.CPP,named,near
 game.exe,0x00590420,,MapSel.CPP,unknown,near
 game.exe,0x0059067c,,MapSel.CPP,unknown,near
-game.exe,0x00590760,Matrix3D::RotateX,MapSel.CPP,named,near
+game.exe,0x00590760,Matrix3D::RotateX,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x00590800,Matrix3D::RotateX,MapSel.CPP,named,near
-game.exe,0x00590880,Matrix3D::RotateY,MapSel.CPP,named,near
+game.exe,0x00590880,Matrix3D::RotateY,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x00590920,,MapSel.CPP,unknown,near
-game.exe,0x005909a0,Matrix3D::RotateZ,MapSel.CPP,named,near
+game.exe,0x005909a0,Matrix3D::RotateZ,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x00590b34,,MechLocomotion.cpp,unknown,near
 game.exe,0x00590c10,Matrix3D::GetYRotation,MechLocomotion.cpp,named,near
-game.exe,0x00590cd0,,MechLocomotion.cpp,unknown,near
+game.exe,0x00590cd0,Matrix3D::Rotate_Vector,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x00590d90,,MechLocomotion.cpp,unknown,near
 game.exe,0x00590f10,Matrix3D::LookAt2,MechLocomotion.cpp,named,near
-game.exe,0x00591180,Matrix3D::MatrixMultiply,MechLocomotion.cpp,named,near
-game.exe,0x00591380,,MechLocomotion.cpp,unknown,near
-game.exe,0x00591420,Matrix3D::TransposeMatrix,MechLocomotion.cpp,named,near
+game.exe,0x00591180,Matrix3D::MatrixMultiply,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp; fastcall result, a; b"
+game.exe,0x00591380,Matrix3D::Transform_Vector,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
+game.exe,0x00591420,Matrix3D::TransposeMatrix,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp; inverse of an orthonormal matrix"
 game.exe,0x005914e0,,MechLocomotion.cpp,unknown,near
 game.exe,0x00591510,,MechLocomotion.cpp,unknown,near
 game.exe,0x00591530,,MechLocomotion.cpp,unknown,near
@@ -8334,10 +8334,10 @@ game.exe,0x0059e882,,Mouse.cpp,unknown,near
 game.exe,0x0059e960,,Mouse.cpp,unknown,near
 game.exe,0x0059e9d0,,Mouse.cpp,unknown,near
 game.exe,0x0059ea90,,Mouse.cpp,unknown,near
-game.exe,0x0059eb70,,Mouse.cpp,unknown,near
-game.exe,0x0059eba0,,Mouse.cpp,unknown,near
-game.exe,0x0059ebc0,,Mouse.cpp,unknown,near
-game.exe,0x0059ed30,,Mouse.cpp,unknown,near
+game.exe,0x0059eb70,MotLib::MotLib,Motlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Motlib.cpp; name from the exe's MotLib error string"
+game.exe,0x0059eba0,MotLib::~MotLib,Motlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Motlib.cpp"
+game.exe,0x0059ebc0,MotLib::Read_File,Motlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Motlib.cpp"
+game.exe,0x0059ed30,MotLib::Scale,Motlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Motlib.cpp"
 game.exe,0x0059edc0,,Mouse.cpp,unknown,near
 game.exe,0x0059ede0,,Mouse.cpp,unknown,near
 game.exe,0x0059ee10,,Mouse.cpp,unknown,near
@@ -9643,7 +9643,7 @@ game.exe,0x005d5fc0,ObjectTypeClass::vf25,Object.cpp,named,rtti:ra1
 game.exe,0x005d6150,,Object.cpp,unknown,near
 game.exe,0x005d63f0,,Object.cpp,unknown,near
 game.exe,0x005d66a0,,Object.cpp,unknown,near
-game.exe,0x005d6730,ObjectTypeClass::LoadVoxel,Object.cpp,named,near yrpp
+game.exe,0x005d6730,ObjectTypeClass::LoadVoxel,Object.cpp,partial,near yrpp; port RA2/Voxel.cpp Load_Voxel (the body; turret/barrel loading stays with the type class)
 game.exe,0x005d72b0,,Techno.CPP,unknown,calls
 game.exe,0x005d7630,,Object.cpp,unknown,near
 game.exe,0x005d7810,ObjectTypeClass::vf19,Object.cpp,named,rtti:ra1
@@ -13803,8 +13803,8 @@ game.exe,0x006d150f,,Techno.CPP,unknown,order
 game.exe,0x006d1510,,Techno.CPP,unknown,order
 game.exe,0x006d1d00,TechnoClass::vff6,Techno.CPP,named,rtti:ra1
 game.exe,0x006d21e0,,Techno.CPP,unknown,order
-game.exe,0x006d24e0,,Techno.CPP,unknown,calls
-game.exe,0x006d2810,,Techno.CPP,unknown,order
+game.exe,0x006d24e0,TechnoClass::Draw_Voxel_Uncached,Techno.CPP,partial,calls; name inferred; port RA2/Voxel.cpp Voxel_Render (the draw; blit flags are the caller's)
+game.exe,0x006d2810,TechnoClass::Draw_Voxel_Shadow,Techno.CPP,partial,order; name inferred; port RA2/Voxel.cpp Voxel_Render_Shadow + Voxel_Blit; HVA frame 0 always
 game.exe,0x006d29d0,,Techno.CPP,unknown,order
 game.exe,0x006d2ccf,,Techno.CPP,unknown,order
 game.exe,0x006d2d10,TechnoClass::vfa,Techno.CPP,named,rtti:ra1
@@ -15228,23 +15228,23 @@ game.exe,0x00716eb0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00716ec0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00716ee0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00716f10,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716f40,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00716f40,Voxel_Load_Palette,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp Load_Voxel_Palette"
 game.exe,0x00716fc0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00717040,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00717040,Voxel_Surface,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxel.cpp"
 game.exe,0x00717050,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007170d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007171d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00717360,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007174c0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x007170d0,Voxel_Setup_Light,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
+game.exe,0x007171d0,Voxel_Clear,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
+game.exe,0x00717360,Voxel_Add_Shadow_Section,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
+game.exe,0x007174c0,Voxel_Add_Section,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
 game.exe,0x007176c0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007178e0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x007178e0,Voxel_Finish,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
 game.exe,0x00717caf,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717cd0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717ce0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717d10,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717d30,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00717d50,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00717d70,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00717d50,Voxel_Camera_Angle_Z_Init,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp Voxel_Init_Tables; static initializer, 45 deg"
+game.exe,0x00717d70,Voxel_Camera_Angle_X_Init,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp Voxel_Init_Tables; static initializer, 60 deg"
 game.exe,0x00717d90,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717db0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717df0,,VeinholeMonster.cpp,unknown,near
@@ -15263,21 +15263,22 @@ game.exe,0x00717f60,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717f70,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717f80,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00717f90,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00717fb0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00718060,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00717fb0,Voxel_Set_Light,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp Voxel_Init_Tables"
+game.exe,0x00718060,Voxel_Init_Tables,Voxdraw.cpp,partial,"voxel library, file name inferred; port RA2/Voxdraw.cpp; camera part"
 game.exe,0x00718d60,,WalkLocomotion.cpp,unknown,near
 game.exe,0x00718da5,,WalkLocomotion.cpp,unknown,near
 game.exe,0x00718df0,,WalkLocomotion.cpp,unknown,near
 game.exe,0x00718fc4,,WalkLocomotion.cpp,unknown,near
 game.exe,0x00719010,,WalkLocomotion.cpp,unknown,near
 game.exe,0x00719040,,WalkLocomotion.cpp,unknown,near
-game.exe,0x00719080,VoxLib::VoxLib,WalkLocomotion.cpp,named,near
-game.exe,0x007190c0,VoxLib::~VoxLib,WalkLocomotion.cpp,named,near yrpp
+game.exe,0x00719080,VoxLib::VoxLib,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
+game.exe,0x007190c0,VoxLib::~VoxLib,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp"
 game.exe,0x00719110,,WalkLocomotion.cpp,unknown,near
-game.exe,0x00719160,,WalkLocomotion.cpp,unknown,near
-game.exe,0x00719860,VoxLib::leaSectionTailer,WalkLocomotion.cpp,named,near
-game.exe,0x00719940,,WalkLocomotion.cpp,unknown,near
-game.exe,0x00719c10,,WalkLocomotion.cpp,unknown,near
+game.exe,0x00719160,VoxLib::Read_File,Voxlib.cpp,partial,"voxel library, file name inferred; port RA2/Voxlib.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %; use_palette shade table 0x0071BF20 not ported (no caller passes it)"
+game.exe,0x00719850,VoxLib::leaSectionHeader,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp Section_Header; YRpp name"
+game.exe,0x00719860,VoxLib::leaSectionTailer,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp Section_Tailer"
+game.exe,0x00719940,Voxel_Draw_Section,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
+game.exe,0x00719c10,Voxel_Draw_Shadow,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 % (without mask)"
 game.exe,0x0071a0b8,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071a180,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071a330,,WalkLocomotion.cpp,unknown,near
@@ -15291,12 +15292,12 @@ game.exe,0x0071b220,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071b3e0,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071b5a0,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071b7e0,,WalkLocomotion.cpp,unknown,near
-game.exe,0x0071ba20,,WalkLocomotion.cpp,unknown,near
-game.exe,0x0071baa0,,WalkLocomotion.cpp,unknown,near
+game.exe,0x0071ba20,Voxel_Make_Diffuse_Table,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp"
+game.exe,0x0071baa0,Voxel_Make_Shade_Table,Voxdraw.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxdraw.cpp; x86 oracle tools/x86oracle/test_voxel.py 100 %"
 game.exe,0x0071bc42,,WalkLocomotion.cpp,unknown,near
-game.exe,0x0071bd00,,WalkLocomotion.cpp,unknown,near
-game.exe,0x0071bd70,,WalkLocomotion.cpp,unknown,near
-game.exe,0x0071bde0,,WalkLocomotion.cpp,unknown,near
+game.exe,0x0071bd00,VoxelPaletteClass::VoxelPaletteClass,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp Load_Voxel_Palette"
+game.exe,0x0071bd70,VoxelPaletteClass::~VoxelPaletteClass,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp"
+game.exe,0x0071bde0,VoxelPaletteClass::Read,Voxlib.cpp,reconstructed,"voxel library, file name inferred; port RA2/Voxlib.cpp Load_Voxel_Palette; x86 oracle tools/x86oracle/test_voxel.py 100 %"
 game.exe,0x0071bf20,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071c250,,WalkLocomotion.cpp,unknown,near
 game.exe,0x0071c320,,WalkLocomotion.cpp,unknown,near
@@ -17696,12 +17697,12 @@ game.exe,0x007984c0,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00798602,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00798740,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00798880,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798a00,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798b00,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798c00,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798d20,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798e40,,CRT (MSVC 6 libcmt),library,crt
-game.exe,0x00798f40,,CRT (MSVC 6 libcmt),library,crt
+game.exe,0x00798a00,Voxel_Raster_Up_NoFlag4,Voxdraw.cpp,unknown,"voxel rasterizer mode 0 (hand-written asm, not CRT); never selected"
+game.exe,0x00798b00,Voxel_Raster_Down_NoFlag4,Voxdraw.cpp,unknown,"voxel rasterizer mode 1 (hand-written asm, not CRT); never selected"
+game.exe,0x00798c00,Voxel_Raster_Up,Voxdraw.cpp,reconstructed,"voxel rasterizer mode 4 (hand-written asm, not CRT); port RA2/Voxdraw.cpp Raster_Up; oracle 100 %"
+game.exe,0x00798d20,Voxel_Raster_Down,Voxdraw.cpp,reconstructed,"voxel rasterizer mode 5 (hand-written asm, not CRT); port RA2/Voxdraw.cpp Raster_Down; oracle 100 %"
+game.exe,0x00798e40,Voxel_Raster_Up_Flat,Voxdraw.cpp,reconstructed,voxel rasterizer mode 12 (normals mode 0; no file uses it); port RA2/Voxdraw.cpp Raster_Up
+game.exe,0x00798f40,Voxel_Raster_Down_Flat,Voxdraw.cpp,reconstructed,voxel rasterizer mode 13 (normals mode 0; no file uses it); port RA2/Voxdraw.cpp Raster_Down
 game.exe,0x0079914f,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00799241,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x007992e6,,CRT (MSVC 6 libcmt),library,crt

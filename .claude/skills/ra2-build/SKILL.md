@@ -57,7 +57,7 @@ far); the data decide the language.
 Host build (logic debugging, 32-bit like the original; headless, log on
 stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/`
 (`ra2host`, `bundle/` with symlinks to the install's data items, a copy of
-`ra2.ini`, `RA2Fonts.dat`, `RA2Cursors.dat` and `RA2Resources.dat`). Variables: `RA2_HOST_SECONDS`,
+`ra2.ini`, `RA2Fonts.dat`, `RA2Cursors.dat`, `RA2Resources.dat` and `RA2Voxel.dat`). Variables: `RA2_HOST_SECONDS`,
 `RA2_HOST_SHOT` (+ `RA2_HOST_SHOT_AT`), `RA2_HOST_ESCAPE_AT`,
 `RA2_HOST_SCRIPT` (Platform/host.c). Needs `gcc-multilib`/`lib32` and
 Pillow for `tools/make_fonts.py`.
@@ -71,13 +71,15 @@ Pillow for `tools/make_fonts.py`.
   the window cursors from the user's game.exe), `RA2Resources.dat`
   (tools/make_resources.py: the dialog templates from the user's game.exe;
   upload it to the Mac folder with `macdbg put` when it changes),
+  `RA2Voxel.dat` (tools/make_voxeldata.py: the voxel normal tables from
+  the user's game.exe),
   `RA2Fonts.dat` (tools/make_fonts.py,
   Liberation Sans) and symlinks to the install's top-level data items
   (`RA2_DATA_ITEMS`: ra2.mix language.mix multi.mix theme.mix maps01.mix
   maps02.mix movies01.mix movies02.mix ra2.ini), plus the stamp
   `.bundle-complete`. `tools/os9-emu.sh deploy` copies the data items again
   when the stamp is newer than its image's data stamp (about 1.1 GB, a few
-  minutes) and the port files (`RA2_PORT_FILES`, RA2Fonts.dat, RA2Cursors.dat, RA2Resources.dat) every time.
+  minutes) and the port files (`RA2_PORT_FILES`, RA2Fonts.dat, RA2Cursors.dat, RA2Resources.dat, RA2Voxel.dat) every time.
   Built from local data; never committed.
 
 ## Checks after a build
