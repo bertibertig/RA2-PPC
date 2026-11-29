@@ -750,9 +750,17 @@ int Init_Game(void)
     Map.One_Time();
     if (!Init_Sound_Lists())
         return -1;
+    // Init_Bulk_Data (0x00516900) starts by caching CONQUER.MIX and
+    // CAMEO.MIX (0x00595810; the game's shapes, SHROUD.SHP among them,
+    // come from there through MixFileClass::Retrieve) and fails without
+    // them.
+    if (ConquerMix == 0 || !ConquerMix->Cache() || CameoMix == 0 || !CameoMix->Cache()) {
+        RA2Log("Init_Bulk_Data: CONQUER.MIX or CAMEO.MIX could not be cached");
+        return -1;
+    }
     // 0x00516964: Init_Bulk_Data's session one-time set-up (the maps).
     Session_One_Time_Init();
-    RA2Log("unported: Init_Bulk_Data (0x00516900) but the session's one-time set-up");
+    RA2Log("unported: Init_Bulk_Data (0x00516900) but the caches, the session's one-time set-up");
     RA2Log("Init_Rules");
     if (!Init_Rules()) {
         RA2Log("Failed to initialize Rules!");

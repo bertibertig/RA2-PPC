@@ -270,14 +270,17 @@ void IsometricTileTypeClass::Free_Image(void)
     Image = 0;
 }
 
+// The cell lookup of 0x00529300, 0x0052B6F0 and 0x0052B690 (all through
+// vf27, so an on-demand tile is loaded).
 TMPCell const *IsometricTileTypeClass::Get_Cell(int subtile) const
 {
-    if (Image == 0)
+    TMPImage *image = Get_Image();
+    if (image == 0)
         return 0;
-    int count = Image->Width * Image->Height;
+    int count = image->Width * image->Height;
     if (count <= 0)
         return 0;
-    return Image->Cells[subtile % count];
+    return image->Cells[subtile % count];
 }
 
 // The rows of a 60 x 30 tile cell's diamond: 29 rows of 4, 8 .. 60 .. 8, 4
@@ -477,9 +480,11 @@ bool IsometricTileTypeClass::Has_Cell(int subtile, bool load)
 {
     if (load && Image == 0 && LoadOnDemand)
         Load_Image();
-    if (Image == 0 || subtile >= Image->Width * Image->Height)
+    // Through vf27 (Get_Image), which loads an on-demand tile anyway.
+    TMPImage *image = Get_Image();
+    if (image == 0 || subtile >= image->Width * image->Height)
         return false;
-    return Image->Cells[subtile] != 0;
+    return image->Cells[subtile] != 0;
 }
 
 // game.exe 0x00529300
@@ -501,13 +506,14 @@ int IsometricTileTypeClass::Ramp_Type(int subtile) const
 // game.exe 0x0052B690
 bool IsometricTileTypeClass::Cell_Size(int subtile, int *width, int *height) const
 {
-    if (Image == 0)
+    TMPImage *image = Get_Image();
+    if (image == 0)
         return false;
     TMPCell const *cell = Get_Cell(subtile);
-    *width = Image->BlockWidth;
-    *height = Image->BlockHeight;
+    *width = image->BlockWidth;
+    *height = image->BlockHeight;
     if (cell != 0 && (cell->Flags & 1) != 0)
-        *height = cell->Y - cell->ExtraY + Image->BlockHeight;
+        *height = cell->Y - cell->ExtraY + image->BlockHeight;
     return true;
 }
 

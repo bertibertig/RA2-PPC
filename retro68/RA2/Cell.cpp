@@ -6,12 +6,17 @@
 
 #include "Cell.h"
 
+
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Object.h"
+#include "Random.h"
 
 #include "IsometricTileType.h"
 #include "LightConvert.h"
+#include "Mixfile.h"
+#include "Shape.h"
+#include "Zbuffer.h"
 #include "Map.h"
 #include "Mouse.h"
 #include "Scenario.h"
@@ -43,10 +48,11 @@ void Make_Random_Pattern(void)
     for (int i = 0; i < 64; i++) {
         int value = 0;
         for (int tries = 0; tries < 64; tries++) {
-            // The exe draws from Randomizer::Random() (the scenario's
-            // generator, not ported yet); RA2Rand stands in. The pattern
-            // only picks tile variants for the display.
-            value = RA2Rand() & 7;
+            // The non-critical generator 0x00839218: the first skirmish
+            // of a process makes the pattern from the first 105 or so
+            // draws after Init_Random (checked against ra2ref's
+            // 0x00850AA8); later games keep it.
+            value = NonCriticalRandom.Random() & 7;
             bool clash = false;
             for (int n = 0; n < 8 && !clash; n++) {
                 int index = i + PatternNeighbours[n][1] * 8 + PatternNeighbours[n][0];
@@ -61,6 +67,13 @@ void Make_Random_Pattern(void)
         }
         RandomPattern[i] = value;
     }
+    char text[64 * 2 + 1];
+    for (int i = 0; i < 64; i++) {
+        text[i * 2] = (char)('0' + RandomPattern[i]);
+        text[i * 2 + 1] = ' ';
+    }
+    text[127] = 0;
+    RA2Log("Tile variant pattern (after %u non-critical draws): %s", NonCriticalRandom.Draws, text);
 }
 
 bool RecalcLogged = false;
@@ -105,7 +118,8 @@ void CellClass::Clear(void)
     Flags = 0;
     OccupierPtr = 0;
     AltOccupierPtr = 0;
-    ShroudMask = -1;
+    ShroudMask = -2;
+    FogMask = -2;
     NeedsRedraw = false;
     OccupationFlags = 0;
     AltOccupationFlags = 0;
@@ -451,5 +465,148 @@ void CellClass::Draw_Tile(Point2D const &point, Rect const &clip, bool dirty)
         at.Y = TacticalRect.Y + y - clip.Y;
         SmudgeTypeClass::Array[SmudgeTypeIndex]->Draw_It(at, clip, SmudgeData, Level * 104,
                                                          MapCoords);
+    }
+}
+
+namespace {
+
+// 0x00850C1C SHROUD.SHP and 0x00850C18 FOG.SHP (loaded on first use, flag
+// 0x00850C45; MixFileClass::Retrieve) and 0x00850BF0 FOG.SHP again for
+// the fog pass (flag 0x00850C46).
+SHPStruct const *ShroudShape = 0;
+SHPStruct const *FogShape = 0;
+bool ShroudShapesLoaded = false;
+
+// 0x0079DAD0: the alpha shapes' transparent value.
+unsigned char const ALPHA_TRANSPARENT = 0xFE;
+
+// Scen +0x000 bit 0x1000 (fog of war). The session's FogOfWar option is
+// not ported; a skirmish starts without fog.
+bool Fog_Of_War(void)
+{
+    return false;
+}
+
+void Load_Shroud_Shapes(void)
+{
+    if (!ShroudShapesLoaded) {
+        ShroudShapesLoaded = true;
+        ShroudShape = (SHPStruct const *)MixFileClass::Retrieve("SHROUD.SHP");
+        FogShape = (SHPStruct const *)MixFileClass::Retrieve("FOG.SHP");
+        if (ShroudShape == 0 || FogShape == 0)
+            RA2Log("SHROUD.SHP or FOG.SHP not found");
+    }
+}
+
+// The clipping both alpha shape writers share: the frame's rectangle at
+// `point` clipped to `clip`; false when nothing is left. Out: the logic
+// page rectangle, the first source pixel and the frame's row length. A
+// bad frame has an empty rectangle (0x00850BC0).
+bool Clip_Alpha_Frame(SHPStruct const *shape, int frame, Point2D const &point, Rect const &clip,
+                      Rect &dest, unsigned char const *&source, int &pitch)
+{
+    if (shape == 0)
+        return false;
+    Rect bounds = SHP_Get_Frame_Bounds(shape, frame);
+    int top = point.Y + bounds.Y;
+    int bottom = top + bounds.Height;
+    int left = point.X + bounds.X;
+    int right = left + bounds.Width;
+    if (bottom < clip.Y + 1 || clip.Y + clip.Height <= point.Y)
+        return false;
+    if (right < clip.X + 1 || clip.X + clip.Width <= point.X)
+        return false;
+    int y0 = top > clip.Y ? top : clip.Y;
+    int y1 = bottom < clip.Y + clip.Height ? bottom : clip.Y + clip.Height;
+    int x0 = left > clip.X ? left : clip.X;
+    int x1 = right < clip.X + clip.Width ? right : clip.X + clip.Width;
+    unsigned char const *data = SHP_Get_Frame_Data(shape, frame);
+    if (data == 0 || y0 >= y1 || x0 >= x1)
+        return false;
+    source = data + bounds.Width * (y0 - top) + (x0 - left);
+    pitch = bounds.Width;
+    dest = Make_Rect(x0, y0, x1 - x0, y1 - y0);
+    return true;
+}
+
+// game.exe 0x00474260 (inferred name Draw_Shroud_Shape): the frame's
+// pixels (an uncompressed frame of SHROUD.SHP, FOG.SHP with fog of war)
+// written into the alpha buffer, 0xFE transparent. The buffer's row is
+// the logic page's row minus TacticalRect.Y, its column the page's column
+// (the exe does not subtract TacticalRect.X, 0 with the sidebar on the
+// right). The exe has a second loop without the wrap test for a block
+// that ends before the buffer does; same values.
+void Draw_Shroud_Shape(Point2D const &point, Rect const &clip, int frame)
+{
+    Load_Shroud_Shapes();
+    SHPStruct const *shape = Fog_Of_War() ? FogShape : ShroudShape;
+    Rect dest;
+    unsigned char const *source;
+    int pitch;
+    if (ABuffer == 0 || !Clip_Alpha_Frame(shape, frame, point, clip, dest, source, pitch))
+        return;
+    for (int y = 0; y < dest.Height; y++) {
+        unsigned short *to = ABuffer->Get_Buffer(dest.X, dest.Y + y - TacticalRect.Y);
+        unsigned char const *from = source + y * pitch;
+        for (int x = 0; x < dest.Width; x++) {
+            unsigned char value = from[x];
+            if (value != ALPHA_TRANSPARENT)
+                *to = value;
+            to = ABuffer->Wrap(to + 1);
+        }
+    }
+}
+
+// game.exe 0x00474510 (inferred name Draw_Fog_Shape): FOG.SHP into the
+// alpha buffer: a value below 0x80 replaces a full (0x7F) entry, else the
+// entry becomes entry - 0x7F + value, at least 0.
+void Draw_Fog_Shape(Point2D const &point, Rect const &clip, int frame)
+{
+    Load_Shroud_Shapes();
+    Rect dest;
+    unsigned char const *source;
+    int pitch;
+    if (ABuffer == 0 || !Clip_Alpha_Frame(FogShape, frame, point, clip, dest, source, pitch))
+        return;
+    for (int y = 0; y < dest.Height; y++) {
+        unsigned short *to = ABuffer->Get_Buffer(dest.X, dest.Y + y - TacticalRect.Y);
+        unsigned char const *from = source + y * pitch;
+        for (int x = 0; x < dest.Width; x++) {
+            unsigned char value = from[x];
+            if (value < 0x80) {
+                if (*to == 0x7F) {
+                    *to = value;
+                } else {
+                    int sum = *to - 0x7F + value;
+                    *to = (unsigned short)(sum < 1 ? 0 : sum);
+                }
+            }
+            to = ABuffer->Wrap(to + 1);
+        }
+    }
+}
+
+} // namespace
+
+// game.exe 0x00475520. The fog half reads the cells' fog flags (+0x140
+// bits 0..1, not kept by the port) and runs only with fog of war (and
+// PlayerPtr +0x13D clear).
+void CellClass::Draw_Shroud(Point2D const &point, Rect const &clip)
+{
+    int frame = TacticalClass::Get_Occlusion(MapCoords, false);
+    ShroudMask = (signed char)frame;
+    if (frame == -2)
+        frame = 15;
+    else if (frame == -1)
+        frame = 0;
+    Draw_Shroud_Shape(point, clip, frame);
+    frame = TacticalClass::Get_Occlusion(MapCoords, true);
+    FogMask = (signed char)frame;
+    if (Fog_Of_War()) {
+        if (frame == -2)
+            frame = 15;
+        else if (frame == -1)
+            frame = 0;
+        Draw_Fog_Shape(point, clip, frame);
     }
 }

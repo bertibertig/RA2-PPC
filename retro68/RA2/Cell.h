@@ -151,7 +151,15 @@ public:
 
     ObjectClass *OccupierPtr;       // +0xE4 the first object in the cell (ObjectClass::Next links the rest)
     ObjectClass *AltOccupierPtr;    // +0xE8 on the bridge
-    signed char ShroudMask;         // +0x120 RevealArea3's shroud value (port: the neighbour mask, see Map.cpp)
+    // game.exe 0x00475520 (inferred name Draw_Shroud): the cell's shroud
+    // frame (TacticalClass::Get_Occlusion) into ShroudMask and its
+    // SHROUD.SHP frame into the alpha buffer at `point` (the cell's 60 x 30
+    // box at ground level, logic page coordinates) clipped to `clip`; the
+    // fog the same with FOG.SHP when the scenario has fog of war.
+    void Draw_Shroud(Point2D const &point, Rect const &clip);
+
+    signed char ShroudMask;         // +0x120 the shroud frame (Get_Occlusion: -2 dark, -1 clear, 1..46 an edge)
+    signed char FogMask;            // +0x121 the fog frame (the same for the fog flags +0x140)
     bool NeedsRedraw;               // +0x138 (TacticalClass::RegisterCellAsVisible)
     unsigned OccupationFlags;       // +0x124 OCCUPY_*
     unsigned AltOccupationFlags;    // +0x128 on the bridge

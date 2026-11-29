@@ -68,9 +68,19 @@ public:
     IsometricTileTypeClass(int index, char const *filename, bool variant);
     ~IsometricTileTypeClass(void);
 
-    // vtable +0x9C (game.exe 0x0052E0B0 family, inferred name): the TMP
-    // image or 0.
-    TMPImage *Get_Image(void) const { return Image; }
+    // vtable +0x9C (game.exe 0x005293D0, IsometricTileTypeClass's vf27):
+    // the TMP image, loaded first when it is an on-demand tile that is not
+    // in memory (so a tile Load_Used_Tiles freed comes back as soon as
+    // Has_Cell, Draw or the cell code ask for it); 0 without one.
+    TMPImage *Get_Image(void) const
+    {
+        if (Image == 0 && LoadOnDemand)
+            const_cast<IsometricTileTypeClass *>(this)->Load_Image();
+        return Image;
+    }
+    // game.exe 0x005293A0 (inferred name Ensure_Image): the same as a
+    // test (SetupLAT, 0x004712C0).
+    bool Ensure_Image(void) const { return Get_Image() != 0; }
     // game.exe 0x0052B560 (inferred name): reads FileName whole and parses
     // it; returns the file size.
     long Load_Image(void);

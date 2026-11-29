@@ -11,6 +11,9 @@
 
 #include "Ccini.h"
 #include "Externs.h"
+#include "House.h"
+#include "Layer.h"
+#include "Techno.h"
 #include "IsometricTileType.h"
 #include "Scenario.h"
 #include "Session.h"
@@ -178,4 +181,41 @@ void DisplayClass::Set_View_Dimensions(Rect const &rect)
         logged = true;
         RA2Log("unported: Set_View_Dimensions' sidebar part (0x006A0C50), tool tip and message list");
     }
+}
+
+// game.exe 0x0049C670. The exe walks its techno vector (0x00A40C24, the
+// constructor order) and takes those out of limbo (+0x76) that belong to
+// the player (+0x372, set by TechnoClass vf9 for Owner == PlayerPtr); the
+// port walks the logic list, which holds every object out of limbo (the
+// sum is the same in any order). C division, Z 0.
+void DisplayClass::Center_Map(void)
+{
+    int count = 0;
+    int x = 0;
+    int y = 0;
+    for (int i = 0; i < Logic.Count(); i++) {
+        ObjectClass *object = Logic[i];
+        if (!object->Is_Techno() || object->IsInLimbo || PlayerPtr == 0
+            || static_cast<TechnoClass *>(object)->House != PlayerPtr) {
+            continue;
+        }
+        x += object->Coord.X;
+        y += object->Coord.Y;
+        count++;
+    }
+    if (count == 0) {
+        x = PlayerPtr != 0 ? PlayerPtr->StartCoord.X : 0;
+        y = PlayerPtr != 0 ? PlayerPtr->StartCoord.Y : 0;
+    } else {
+        x /= count;
+        y /= count;
+    }
+    CoordStruct center = {x, y, 0};
+    Scen.ViewCell.X = (short)(x / 256);
+    Scen.ViewCell.Y = (short)(y / 256);
+    Scen.AltHomeCell = Scen.HomeCell;
+    RA2Log("Center_Map: %d technos, view on %d,%d (cell %d,%d)", count, x, y, Scen.ViewCell.X,
+           Scen.ViewCell.Y);
+    if (TacticalMap != 0)
+        TacticalMap->Set_Tactical_Position(center);
 }

@@ -26,6 +26,12 @@ public:
     // vtable +0xA8 (game.exe 0x00498C80, Set_View_Dimensions): the
     // tactical rect, the tactical view and new Z and alpha buffers.
     virtual void Set_View_Dimensions(Rect const &rect);
+    // game.exe 0x0049C670 (inferred name Center_Map, after Red Alert's
+    // DisplayClass::Center_Map): the view on the average position of the
+    // player's technos on the map (Z 0), or on the player's StartCoord
+    // without any; the scenario's view cells and AltHomeCell follow.
+    // Multiplayer_Start calls it after the start units.
+    void Center_Map(void);
 };
 
 // game.exe 0x006F1F30 (inferred name): the tactical rect for the screen.

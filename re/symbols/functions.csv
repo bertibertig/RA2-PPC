@@ -2476,8 +2476,8 @@ game.exe,0x00473e30,CellClass::GetUnit,Cdfile.cpp,named,near
 game.exe,0x00473e80,CellClass::GetAircraft,Cdfile.cpp,named,near
 game.exe,0x00473ed0,CellClass::GetInfantry,Cdfile.cpp,named,near
 game.exe,0x00473f20,,Cdfile.cpp,unknown,near
-game.exe,0x00474260,,Cdfile.cpp,unknown,near
-game.exe,0x00474510,,Cdfile.cpp,unknown,near
+game.exe,0x00474260,CellClass::Draw_Shroud_Shape,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp; SHROUD.SHP/FOG.SHP frame bytes into the ABuffer
+game.exe,0x00474510,CellClass::Draw_Fog_Shape,Cdfile.cpp,reconstructed,"inferred name; port RA2/Cell.cpp; only with the fog flag (Scen SpecialFlags 0x1000), never in skirmish"
 game.exe,0x00474830,CellClass::DrawOverlayShadow,Cell.cpp,named,near
 game.exe,0x004749c0,CellClass::DrawOverlay,Cell.cpp,named,near
 game.exe,0x00474eb0,CellClass::GetContainingRect,Cell.cpp,named,near
@@ -2485,7 +2485,7 @@ game.exe,0x00475100,CellClass::ShapeRect,Cell.cpp,named,near
 game.exe,0x004752b0,,Cell.cpp,unknown,near
 game.exe,0x00475440,,Cell.cpp,unknown,near
 game.exe,0x004754b0,,Cell.cpp,unknown,near
-game.exe,0x00475520,,Cell.cpp,unknown,near
+game.exe,0x00475520,CellClass::Draw_Shroud,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp; ShroudMask +0x120 / FogMask +0x121 from GetOcclusion
 game.exe,0x004755d0,,Cell.cpp,unknown,near
 game.exe,0x00475680,CellClass::Draw_Tile,Cell.cpp,partial,"near; inferred name; tile, extra image, Z; port RA2/Cell.cpp"
 game.exe,0x00475840,CellClass::ConnectsToOverlay,Cell.cpp,named,near
@@ -2497,7 +2497,7 @@ game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,named,near
 game.exe,0x004763d0,,Cell.cpp,unknown,near
 game.exe,0x00476460,,Cell.cpp,unknown,near
 game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
-game.exe,0x004767a0,CellClass::Tile_Variant,Cell.cpp,partial,"inferred name; port RA2/Cell.cpp; random pattern from RA2Rand, the exe draws it once per process from Randomizer::Random"
+game.exe,0x004767a0,CellClass::Tile_Variant,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp; pattern 0x00850AA8 from the non-critical random 0x00839218 (first draws after Init_Random)
 game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,named,near
 game.exe,0x00476ac0,CellClass::GetNeighbourCell,Cell.cpp,named,near
 game.exe,0x00476b20,,Cell.cpp,unknown,near
@@ -3446,7 +3446,7 @@ game.exe,0x0049bb20,DisplayClass::vf30,Display.CPP,named,rtti:ra1
 game.exe,0x0049c3f0,,Display.CPP,unknown,order
 game.exe,0x0049c490,DisplayClass::vf2d,Display.CPP,named,rtti:ra1
 game.exe,0x0049c500,DisplayClass::vf2f,Display.CPP,named,rtti:ra1
-game.exe,0x0049c670,,Display.CPP,unknown,order
+game.exe,0x0049c670,DisplayClass::Center_Map,Display.CPP,reconstructed,"inferred name; port RA2/Display.cpp; average of the player's technos (C division), StartCoord without; sets Scen view cells, SetTacticalPosition"
 game.exe,0x0049c7c0,MapClass::SetSellMode,Display.CPP,named,order
 game.exe,0x0049c860,MapClass::SetWaypointMode,Display.CPP,named,order
 game.exe,0x0049c980,MapClass::SetTogglePowerMode,Display.CPP,named,order
@@ -6051,7 +6051,7 @@ game.exe,0x00515af0,Init_Expansion_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00515c90,Init_Bootstrap_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00515e70,Init_Secondary_Mixfiles,Init.CPP,reconstructed,calls
 game.exe,0x00516560,Load_Title_Screen,Init.cpp,reconstructed,inferred name; 8-bit palette 0x00837E10 replaced by the title palette (16-bit only)
-game.exe,0x00516900,,Init.CPP,unknown,calls
+game.exe,0x00516900,Init_Bulk_Data,Init.CPP,partial,inferred name; port RA2/Init.cpp; CONQUER.MIX/CAMEO.MIX caching (0x00595810) and the session one-time set-up only
 game.exe,0x00516b11,,Init.CPP,unknown,order
 game.exe,0x00516ba0,,Init.CPP,unknown,order
 game.exe,0x00516d83,,Init.CPP,unknown,order
@@ -6770,8 +6770,8 @@ game.exe,0x00528ee0,IsometricTileTypeClass::IsometricTileTypeClass,IsometricTile
 game.exe,0x00529190,,IsometricTileType.cpp,unknown,calls
 game.exe,0x00529300,IsometricTileTypeClass::Land_Type,IsometricTileType.cpp,reconstructed,inferred name; port RA2/IsometricTileType.cpp
 game.exe,0x00529340,IsometricTileTypeClass::Has_Cell,IsometricTileType.cpp,reconstructed,inferred name; port RA2/IsometricTileType.cpp
-game.exe,0x005293a0,,IsometricTileType.cpp,unknown,order
-game.exe,0x005293d0,IsometricTileTypeClass::vf27,IsometricTileType.cpp,named,rtti:guess
+game.exe,0x005293a0,IsometricTileTypeClass::Ensure_Image,IsometricTileType.cpp,reconstructed,inferred name; port RA2/IsometricTileType.h; vf27 != 0
+game.exe,0x005293d0,IsometricTileTypeClass::Get_Image,IsometricTileType.cpp,reconstructed,"vf27, inferred name; port RA2/IsometricTileType.h; loads an on-demand tile (0x0052B560) when not in memory"
 game.exe,0x00529400,,IsometricTileType.cpp,unknown,order
 game.exe,0x00529450,IsometricTileTypeClass::vf24,IsometricTileType.cpp,named,rtti:guess
 game.exe,0x00529510,,IsometricTileType.cpp,unknown,order
@@ -11548,7 +11548,7 @@ game.exe,0x0065c3d0,,Scenario.CPP,unknown,order
 game.exe,0x0065c420,,Scenario.CPP,unknown,order
 game.exe,0x0065c520,,Scenario.CPP,unknown,calls
 game.exe,0x0065c7d0,Read_Scenario,Scenario.CPP,partial,"port RA2/Scenario.cpp; random map generator, MessageList, fill-in 0x0065CDD0/0x0065C520 unported"
-game.exe,0x0065cdd0,Start_Scenario_Rest,Scenario.CPP,partial,order; inferred name; start view = Waypoints[Scen+0x20C] with GetCellFloorHeight; port stand-in in RA2/Conquer.cpp Run_Game
+game.exe,0x0065cdd0,Start_Scenario_Rest,Scenario.CPP,partial,order; inferred name; the waypoint start view only outside skirmish (0x00A3D298 == 0); skirmish view from 0x0049C670
 game.exe,0x0065d2c0,,Scenario.CPP,unknown,order
 game.exe,0x0065d370,,Scenario.CPP,unknown,order
 game.exe,0x0065d7ea,,Scenario.CPP,unknown,order
@@ -11558,7 +11558,7 @@ game.exe,0x0065e440,,Scenario.CPP,unknown,order
 game.exe,0x0065e590,,Scenario.CPP,unknown,order
 game.exe,0x0065e730,,Scenario.CPP,unknown,order
 game.exe,0x0065e760,Read_Scenario_INI,Scenario.CPP,reconstructed,port RA2/Scenario.cpp
-game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; spare houses, crates, AI money/timer, 0x0049C670 unported"
+game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; spare houses, crates, AI money/timer unported; view by Center_Map 0x0049C670"
 game.exe,0x0065eb40,Read_Scenario_Data,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp (theater, [VariableNames], Scen.Read_INI, Map.Read_INI, overlays); houses, objects, triggers unported"
 game.exe,0x0065f980,,Scenario.CPP,unknown,order
 game.exe,0x0065fbb0,Create_Multiplayer_Houses,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; WOL names, observer node, radar colours unported"
@@ -13181,7 +13181,7 @@ game.exe,0x006a6bd0,TacticalClass::CoordsToCell,Tactical.CPP,named,order
 game.exe,0x006a7110,,Tactical.CPP,unknown,order
 game.exe,0x006a71ab,,Tactical.CPP,unknown,order
 game.exe,0x006a7350,TacticalClass::Draw_Overlays,Tactical.CPP,stub,calls; inferred name; logs unported
-game.exe,0x006a7820,,Tactical.CPP,unknown,calls
+game.exe,0x006a7820,TacticalClass::Draw_Shroud_Alpha,Tactical.CPP,reconstructed,"inferred name; port RA2/Tactical.cpp; mode 1 cell walk, CellClass 0x00475520 per cell"
 game.exe,0x006a7ba0,TacticalClass::Draw_Tiles,Tactical.CPP,reconstructed,calls; inferred name; port RA2/Tactical.cpp
 game.exe,0x006a7e80,,Tactical.CPP,unknown,calls
 game.exe,0x006a8240,,Tactical.CPP,unknown,calls
@@ -13191,7 +13191,7 @@ game.exe,0x006a89b0,,Tactical.CPP,unknown,order
 game.exe,0x006a8b70,TacticalClass::Scroll,Tactical.CPP,reconstructed,order; inferred name; port RA2/Tactical.cpp
 game.exe,0x006a8c70,,Tactical.CPP,unknown,order
 game.exe,0x006a8c80,TacticalClass::Clamp_Position,Tactical.CPP,reconstructed,order; inferred name; LocalSize clamp; port RA2/Tactical.cpp
-game.exe,0x006a8d40,TacticalClass::GetOcclusion,Tactical.CPP,named,order
+game.exe,0x006a8d40,TacticalClass::GetOcclusion,Tactical.CPP,reconstructed,port RA2/Tactical.cpp Get_Occlusion; table 0x007AC3BC rebuilt from the edge rule (0 mismatches)
 game.exe,0x006a9170,TacticalClass::Update_Position,Tactical.CPP,reconstructed,order; inferred name; port RA2/Tactical.cpp
 game.exe,0x006a93f0,,Tactical.CPP,unknown,calls
 game.exe,0x006a9e10,TacticalClass::Draw_Terrain_Objects,Tactical.CPP,stub,calls; inferred name; logs unported

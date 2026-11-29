@@ -549,7 +549,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
         for (IsometricTileTypeClass *tile = IsoTileTypes[i]; tile != 0; tile = tile->NextTile) {
             if (tile != IsoTileTypes[i])
                 variants++;
-            if (tile->Get_Image() != 0)
+            if (tile->Image != 0)  // not Get_Image: it would load the tile
                 loaded++;
         }
     int lands[16] = {0};
@@ -890,7 +890,7 @@ void Multiplayer_Start(void)
     if (SessionCrates)
         RA2Log("unported: the start crates (0x0054E410)");
     Call_Back();
-    RA2Log("unported: 0x0049C670 (after the crates)");
+    Map.Center_Map();
     HouseClass *special = 0;
     int index = HouseTypeClass::Find_Index("Special");
     for (int i = 0; i < Houses.Count(); i++)

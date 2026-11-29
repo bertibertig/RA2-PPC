@@ -80,10 +80,18 @@ public:
 
     // Hooks for the parts of Render that belong to the object and shroud
     // reconstruction (each logs "unported" once until it is filled in):
-    // game.exe 0x006A3EF0 -> 0x006A7820 -> CellClass 0x00475520: the
-    // shroud and fog of each cell written into the alpha buffer, before
-    // the tiles read it (mode 1).
+    // game.exe 0x006A3EF0 -> 0x006A7820 (inferred name Draw_Shroud_Alpha):
+    // the shroud (and fog) of every cell in `rect` written into the alpha
+    // buffer (CellClass::Draw_Shroud 0x00475520), before the tiles read it
+    // (mode 1). The shroud has no pass of its own in mode 2: the objects'
+    // ...Alpha blitters read the same buffer.
     void Draw_Shroud_Alpha(Rect const &rect);
+    // game.exe 0x006A8D40 (YRpp GetOcclusion): the shroud frame of a cell
+    // (`fog`: the fog flags +0x140 bit 1/0 instead of the sight flags
+    // SIGHT_REVEALED/SIGHT_MAPPED): -2 when the cell is dark, -1 when it is
+    // clear or only mapped, else the frame of SHROUD.SHP that matches the
+    // dark neighbours (1..46).
+    static int Get_Occlusion(CellStruct const &cell, bool fog);
     // game.exe 0x006A4100 -> 0x006A9F60: the buildings drawn into the tile
     // layer (mode 1, after the terrain objects).
     void Draw_Tile_Layer_Buildings(Rect const &rect);
