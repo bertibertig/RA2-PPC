@@ -41,6 +41,12 @@ public:
     // vtable +0x60 (game.exe 0x00548490, MapClass::vf18): every cell back
     // to its constructed state.
     void Init_Clear(void);
+    // vtable +0x5C (game.exe 0x005483D0, MapClass::vf17, inferred name
+    // Free_Cells): every cell deleted and its pointer cleared (the
+    // scenario clear 0x0065D370 calls it before a map is read), so the
+    // iterator, which stops at the first missing cell, never walks into
+    // the cells of a bigger map read before.
+    void Free_Cells(void);
     // vtable +0x70 (game.exe 0x005484E0 through RadarClass 0x00630300;
     // inferred name Set_Map_Dimensions): MapSize, the cell diamond (new
     // cells at level `level`). With `discard` false the exe saves the old

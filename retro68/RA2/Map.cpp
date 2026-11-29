@@ -84,6 +84,19 @@ void MapClass::Init_Clear(void)
             Cells[i]->Clear();
 }
 
+// game.exe 0x005483D0. The exe first clears two fields of every cell
+// (+0x2C, +0x30: object links, not kept by the port) and calls 0x00529710
+// (returns 0); the array is kept at 0x40000 pointers.
+void MapClass::Free_Cells(void)
+{
+    if (Cells == 0)
+        return;
+    for (int i = 0; i < CellArraySize; i++) {
+        delete Cells[i];
+        Cells[i] = 0;
+    }
+}
+
 // game.exe 0x005484E0 (vtable +0x70)
 void MapClass::Set_Map_Dimensions(Rect const &size, bool discard, int level)
 {

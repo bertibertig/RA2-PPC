@@ -418,7 +418,10 @@ void ScenarioClass::Read_INI(CCINIClass &ini)
 // game.exe 0x0065EB40 (inferred name Read_Scenario_Data; partial)
 static bool Read_Scenario_Data(CCINIClass &ini)
 {
-    RA2Log("unported: the clear of the old scenario's objects (0x0065D370)");
+    // 0x0065D370 (Clear_Scenario, partial): the map's cells freed; the
+    // objects, triggers, tags and the rest of the clear are not ported.
+    Map.Free_Cells();
+    RA2Log("unported: the rest of the scenario clear (0x0065D370: objects, triggers, tags, logic)");
     Scen.Init();
     RA2Log("unported: the session's difficulty (0x00A3D2D8); kept at 1/1");
     Scen.InitTime = ini.Get_Int("Basic", "InitTime", 10000);

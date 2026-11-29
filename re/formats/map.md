@@ -83,3 +83,49 @@ present in all 96 multiplayer maps and `amazon01.map` (+1 campaign map),
 `w·h·3` bytes in all 98; preview sizes 78×79 … 308×83. The 17 maps01 maps
 and `amazon01.map` all have `[Basic]`, `[Map]`, `[Digest]`, `[Houses]`, `[Lighting]`,
 `[SpecialFlags]`, `[Waypoints]`, `[Units]`, `[Structures]`, `[Terrain]`.
+
+## The load in game.exe (m4.1, verified in code)
+
+`Start_Scenario` (`0x0065BC70`) → `Read_Scenario` (`0x0065C7D0`, loading
+screen) → `Read_Scenario_INI` (`0x0065E760`, loads the INI) →
+`0x0065EB40` (inferred name `Read_Scenario_Data`), in this order:
+`ScenarioClass::Init` (`0x0065B830`), `[Basic] InitTime/Official`, the
+loading screen, `[Map] Theater` → `Init_Theater` (`0x00519E70`, theater.md),
+`[VariableNames]` (`N=name,value`), rules overrides, `Scen.Read_INI`
+(`0x00661980`: `[Basic]`, `[Lighting]`), houses/teams/triggers,
+`DisplayClass::Read_INI` (`0x0049CFD0`), `OverlayClass::Read_INI`
+(`0x005DB670`), then smudges, terrain and the objects. Loading progress
+steps (`0x00672160`): 3, 8, 6, 12, 0x19, 0x1E, 0x1F, 0x23, 0x2D, 0x32,
+0x37, 0x3A, 0x3C, 0x3F, 0x41, 0x43, 0x44, 0x45, 0x46 … 0x62, 100.
+
+- `[Basic]`: every key's default is the field's current value (the
+  `Init` defaults); `CarryOverMoney` capped at 1.0; `NewINIFormat` (global
+  `0x00A40D24`) gates the overlay packs (`> 1`).
+- `[Lighting]`: `Ambient`, `Red`, `Green`, `Blue` and the `Ion*` colours
+  are doubles kept ×100, `Ground`, `Level`, `IonGround`, `IonLevel` ×1000,
+  all truncated (x87 `ftol`); the defaults of `Ion*` are the normal values
+  just read (`Ground`/`Level` defaults are the integer quotient
+  `field / 1000`). `NukeAmbientChangeRate` as read. MP02T2.MAP
+  `Ambient=0.85 … Level=0.008` → 85, 100/100/110, ground 0, level 8.
+- `[Map] Size` through `INIClass::Get_Rect` (`0x0050DD50`, default
+  `1,1,50,50`; X and Y are forced to 0 by `Set_Map_Dimensions`
+  `0x005484E0`); `LocalSize` defaults to `Size`. The cell array is
+  512 × 512 pointers; cells exist only inside the diamond
+  `w < x+y`, `|x−y| < w`, `x+y ≤ w+2h` (`0x0054AAB0`).
+- `[Waypoints]`: keys `0`..`100`, value `y·1000 + x`, 0 = none; a set
+  waypoint marks its cell (flag bit 2). Waypoints 0–7 are the start
+  positions. `HomeCell` (default 98) / `AltHomeCell` pick the start view;
+  an unset home waypoint becomes `((w+h)/2, (w+h)/2)`.
+- IsoMapPack5 (`0x0054E1E0`): records read until one has x = y = 0 (that
+  is where the 4 trailing zero bytes end the list); the tile number goes
+  through the theater's remap (`0x00529550`, tile-set starts) before it is
+  stored; records outside the cell array go into a work cell.
+- OverlayPack/OverlayDataPack (`0x005DB670`): unpacked into a 0x7D000-byte
+  buffer, cell order y outer, x inner (index `y·512 + x`, confirming the
+  reference); 0xFF = no overlay; the walls (overlay 0x18, 0x19, 0xED,
+  0xEE) keep their OverlayData.
+
+Port check (host build, MP02T2.MAP "Insel des Krieges", TEMPERATE,
+Size 0,0,100,100, LocalSize 5,5,90,89): 19 900 cells in the diamond, all
+19 900 set by IsoMapPack5 (= (2w−1)·h), 18 322 with a tile, 407 overlays,
+start waypoints 0 (135,80) and 1 (71,118).

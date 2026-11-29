@@ -366,6 +366,40 @@ move to "Final polish":
 Game start, random maps, WOL and LAN belong to Phases 4/5 and 10.
 Gate: continue Variante D (docs/plan.md "Phase 3 gate").
 
+## Phase 4
+
+Skirmish start, map load and terrain. Facts: docs/findings.md "Map
+loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
+
+- [x] m4.1 skirmish start and map load (945202b, host build; PowerBook
+      and QEMU open): Select_Game 0xB → Start_Scenario → Read_Scenario
+      (loading screen LdPrgMgr.cpp + ProgressScreen.cpp) →
+      Read_Scenario_INI/0x0065EB40: ScenarioClass [Basic]/[Lighting]/
+      [Waypoints]/[VariableNames], Init_Theater, IsometricTileTypeClass
+      (TMP headers, on-demand images, variants), MapClass/CellClass
+      (Set_Map_Dimensions, IsoMapPack5, Recalc_Attributes tile path),
+      OverlayPack/OverlayDataPack as raw indices; "Map summary" in the
+      log, then back to the menu. tests/autotest/phase4-load.txt;
+      loading screen vs ra2ref 640x480 99.89 % (100 % without the bar
+      fill). Retro68 build-german-debug builds.
+      Open in m4.1:
+      - [ ] PowerBook and QEMU run of phase4-load (the lead), load time
+            and audio during the load on the G3.
+      - [ ] The bar's player-colour remap (colour scheme LightConvert,
+            rules [Colors] schemes 0x00663B40) and the scheme text print
+            0x00497B40 for the player's name.
+      - [ ] Snow and urban maps, an 800x600 loading screen and the
+            observer screen against ra2ref.
+      - [ ] Campaign loading screen (0x00535BF0 first half, SPLDBR.SHP).
+      - [ ] Waiting on the type classes (other agent): overlay types,
+            terrain, smudges, houses and objects of the map, the
+            [Basic] movies, AllowableUnits, the rules overrides.
+      - [ ] Random maps (.MPR generator 0x005791A0) and the progress
+            halving.
+- [ ] m4.2 terrain renderer: draw the cells from the TMP images
+      (IsometricTileTypeClass::Get_Image, CellClass::IsoTileTypeIndex/
+      SubTile/Level, Scen.ViewCell as the start view).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

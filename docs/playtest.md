@@ -209,3 +209,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       schließt sich jedes Mal und der nächste Bildschirm erscheint
       (früher blieb das Bild auf dem PowerBook manchmal im Übergang
       stehen, Klicks gingen verloren).
+- [ ] Gefecht starten m4.1 (945202b): Einzelspieler → Gefecht →
+      „Spiel starten“ mit „Insel des Krieges (2)“: der Ladebildschirm
+      erscheint (Fallschirmspringer-Bild bei Amerika, oben der
+      Einheitenname in Schwarz auf blauem Balken, Beschreibung, „Wird
+      geladen...“, Fortschrittsbalken mit Flagge und Spielername, rechts
+      Karte und Flagge mit Ländername); der Balken läuft bis zum Ende
+      (Farben des Balkens noch nicht in der Spielerfarbe); die Musik
+      läuft während des Ladens weiter; danach zurück im
+      Einzelspieler-Menü. RA2PPC-Debug.log mit „Map summary:“ (100×100,
+      TEMPERATE, 19900 Zellen, 407 Overlays, 2 Startpunkte). Ladezeit
+      auf dem PowerBook messen; anderes Land (z. B. Russland) zeigt den
+      sowjetischen Bildschirm.

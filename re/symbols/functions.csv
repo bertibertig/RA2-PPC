@@ -2536,7 +2536,7 @@ game.exe,0x0047a270,,Display.CPP,unknown,near
 game.exe,0x0047a290,,Display.CPP,unknown,near
 game.exe,0x0047a340,,Cell.cpp,unknown,near
 game.exe,0x0047a410,CellClass::vf3,Cell.cpp,named,rtti:ra1
-game.exe,0x0047a450,CellClass::Clear,Cell.cpp,partial,inferred name; port RA2/Cell.cpp (the fields m4.1 keeps)
+game.exe,0x0047a450,CellClass::Set_Map_Coords,Cell.cpp,reconstructed,inferred name; port RA2/Cell.h
 game.exe,0x0047a460,CellClass::ReplaceTag,Cell.cpp,named,order
 game.exe,0x0047a4e0,,Cell.cpp,unknown,order
 game.exe,0x0047a5a0,,Cell.cpp,unknown,order
@@ -7438,7 +7438,7 @@ game.exe,0x005480b0,,Map.cpp,unknown,order
 game.exe,0x005480d0,MapClass::vf5,Map.cpp,named,rtti:ra1
 game.exe,0x005482c0,MapClass::vf7,Map.cpp,named,rtti:ra1
 game.exe,0x00548370,MapClass::vf16,Map.cpp,named,rtti:ra1
-game.exe,0x005483d0,MapClass::vf17,Map.cpp,named,rtti:ra1
+game.exe,0x005483d0,MapClass::Free_Cells,Map.cpp,reconstructed,MapClass vf17; inferred name; port RA2/Map.cpp
 game.exe,0x00548490,MapClass::Init_Clear,Map.cpp,partial,MapClass vf18; port RA2/Map.cpp
 game.exe,0x005484e0,MapClass::Set_Map_Dimensions,Map.cpp,partial,MapClass vf1c; port RA2/Map.cpp; the layers' +0x11C unported
 game.exe,0x005499c0,,Map.cpp,unknown,calls
