@@ -41,6 +41,8 @@ struct SavegameInformation
 int const SAVEGAME_VERSION = 0x288CC;
 
 #include "Cell.h"
+#include "Random.h"
+#include "Typelist.h"
 
 class CCINIClass;
 
@@ -85,6 +87,7 @@ public:
     int HomeCell;                   // +0x20C [Basic] HomeCell (WAYPOINT_HOME)
     int AltHomeCell;                // +0x210 [Basic] AltHomeCell
     int UniqueID;                   // +0x214 (+10000 per map read)
+    RandomClass Random;             // +0x218 the game's generator (Init_Random seeds it)
     int Difficulty;                 // +0x60C the player's (from 0x00A3D2D8)
     int CDifficulty;                // +0x610 the computer's (2 - Difficulty)
     int ElapsedTimeStart;           // +0x614 (-1 until Start_Scenario sets it)
@@ -149,6 +152,35 @@ public:
 
 extern ScenarioClass Scen;          // *0x00A3D290
 extern int NewINIFormat;            // 0x00A40D24 [Basic] NewINIFormat (inferred name)
+// 0x00A40774 (ScenarioInit in YRpp; ScenarioLoading here, as the port's
+// ScenarioInit is 0x00A40D13): non-zero while a scenario is read
+// (Read_Scenario_Data counts it up); Unlimbo skips Can_Enter_Cell then.
+// The start set-up runs with it 0.
+extern int ScenarioLoading;
+
+class HouseClass;
+class TechnoClass;
+
+
+// m4.4: the houses and the start of a multiplayer game (Scenario.CPP).
+// game.exe 0x0065FBB0 (inferred name Create_Multiplayer_Houses): a house
+// per session player (in colour order; the first is the player), one per
+// computer player, then Neutral and Special.
+void Create_Multiplayer_Houses(void);
+// game.exe 0x0065FFF0 (inferred name Start_Waypoints): the start
+// waypoints 0.. (consecutive valid ones, at least as many as players).
+void Start_Waypoints(TypeList<CellStruct> &cells);
+// game.exe 0x00660B60 (inferred name Scatter_Unlimbo): the object onto
+// `cell` (when no techno is there, or infantry joins infantry), else onto
+// a cell at distance start..31 in one of eight directions (from a random
+// one; a second pass jitters each by one cell).
+bool Scatter_Unlimbo(TechnoClass *object, CellStruct const &cell, int start);
+// game.exe 0x0065E8C0 (inferred name Multiplayer_Start): the start
+// positions and units, crates, the alliances with Special.
+void Multiplayer_Start(void);
+// Port: RA2_START_CHECK=1 logs the houses, the objects and the revealed
+// cells after the load (compared with the reference's dump).
+void Start_Check_Log(void);
 
 // game.exe 0x0065BC70 (inferred name Start_Scenario, __thiscall name):
 // starts the scenario `name` (index for the campaigns, -1 else). Partial,

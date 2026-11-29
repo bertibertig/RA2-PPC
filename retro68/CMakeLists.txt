@@ -99,6 +99,15 @@ set(RA2_GAME_SOURCES
     RA2/AbsType.cpp
     RA2/Object.cpp
     RA2/Techno.cpp
+    RA2/Random.cpp
+    RA2/Layer.cpp
+    RA2/Mission.cpp
+    RA2/Foot.cpp
+    RA2/Unit.cpp
+    RA2/Infantry.cpp
+    RA2/Building.cpp
+    RA2/Aircraft.cpp
+    RA2/House.cpp
     RA2/Bdata.cpp
     RA2/Udata.cpp
     RA2/Idata.cpp

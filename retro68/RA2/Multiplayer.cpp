@@ -267,3 +267,216 @@ void Fill_Game_Mode_List(HWND list, int current)
         SendMessageA(list, LB_SETITEMDATA, (WPARAM)index, (LPARAM)mode);
     }
 }
+
+// ---------------------------------------------------------------------
+// m4.4: the start positions and the start units.
+
+#include "Hdata.h"
+#include "House.h"
+#include "Infantry.h"
+#include "Map.h"
+#include "Matrix3d.h"
+#include "Mouse.h"
+#include "Rules.h"
+#include "Scenario.h"
+#include "Type.h"
+#include "Unit.h"
+
+// game.exe 0x005B7C00
+void MPGameModeClass::Assign_Start_Positions(void)
+{
+    TypeList<CellStruct> cells;
+    Start_Waypoints(cells);
+    bool taken[WAYPOINT_COUNT];
+    for (int i = 0; i < WAYPOINT_COUNT; i++)
+        taken[i] = false;
+    for (int i = 0; i < Houses.Count(); i++) {
+        HouseClass *house = Houses[i];
+        if (house->Type->MultiplayPassive)
+            continue;
+        RA2Log("Assigning Starting Points for house %d (%s)", i, house->Type->ID);
+        CellStruct cell = Pick_Start_Cell(i, cells, taken);
+        house->StartCoord = Make_Coord(cell.X * LEPTONS_PER_CELL + 128, cell.Y * LEPTONS_PER_CELL + 128, 0);
+    }
+}
+
+// game.exe 0x005B7920 (the observer branches are not ported: a skirmish
+// has no observer)
+CellStruct MPGameModeClass::Pick_Start_Cell(int house, TypeList<CellStruct> const &cells, bool *taken)
+{
+    int count = cells.Count();
+    bool any = false;
+    for (int i = 0; i < count; i++)
+        if (taken[i])
+            any = true;
+    if (count == 0)
+        return Make_Cell(0, 0);
+    if (!any) {
+        int first = Scen.Random.Random_Ranged(0, count - 1);
+        RA2Log("First cell taken: %d (%d,%d)", first, cells[first].X, cells[first].Y);
+        taken[first] = true;
+        return cells[first];
+    }
+    Init_Fast_Math();
+    int best = -1;
+    int best_index = -1;
+    for (int i = 0; i < count; i++) {
+        if (taken[i])
+            continue;
+        int sum = 0;
+        for (int j = 0; j < count; j++) {
+            if (!taken[j])
+                continue;
+            double dx = (double)(short)(cells[i].X - cells[j].X);
+            double dy = (double)(short)(cells[i].Y - cells[j].Y);
+            sum += (short)(int)Fast_Sqrt(dx * dx + dy * dy);
+        }
+        if (best < sum) {
+            best = sum;
+            best_index = i;
+        }
+    }
+    if (best_index < 0)
+        best_index = 0;
+    taken[best_index] = true;
+    RA2Log("Starting cell taken: %d (%d,%d)", best_index, cells[best_index].X, cells[best_index].Y);
+    return cells[best_index];
+}
+
+namespace {
+
+bool Is_Base_Unit(TechnoTypeClass const *type)
+{
+    for (int i = 0; i < Rule.BaseUnit.Count(); i++)
+        if (Rule.BaseUnit[i] == type)
+            return true;
+    return false;
+}
+
+}  // namespace
+
+// game.exe 0x005B7CE0
+bool MPGameModeClass::Create_Start_Units(void)
+{
+    int budget = 0;
+    if (SessionUnitCount > 0) {
+        unsigned owners = 0;
+        for (int i = 0; i < Houses.Count(); i++)
+            if (!Houses[i]->Type->MultiplayPassive)
+                owners |= 1u << (Houses[i]->Type->ArrayIndex & 0x1F);
+        int total = 0;
+        int types = 0;
+        for (int i = 0; i < UnitTypeClass::Array.Count(); i++) {
+            UnitTypeClass *type = UnitTypeClass::Array[i];
+            if (!type->AllowedToStartInMultiplayer || (type->Owner & owners) == 0 ||
+                type->TechLevel > SessionTechLevel || Is_Base_Unit(type))
+                continue;
+            types++;
+            total += type->Cost;  // vtable +0xAC (0x006DACE0): Cost
+        }
+        for (int i = 0; i < InfantryTypeClass::Array.Count(); i++) {
+            InfantryTypeClass *type = InfantryTypeClass::Array[i];
+            if (!type->AllowedToStartInMultiplayer || (type->Owner & owners) == 0 ||
+                type->TechLevel > SessionTechLevel)
+                continue;
+            types++;
+            total += type->Cost;
+        }
+        if (types == 0)
+            types = 1;
+        budget = ((types / 2 + total) / types) * SessionUnitCount;
+        RA2Log("Start units: %d types, average cost %d, budget %d per house", types,
+               (types / 2 + total) / types, budget);
+    }
+    for (int i = 0; i < Houses.Count(); i++) {
+        HouseClass *house = Houses[i];
+        if (house->Type->MultiplayPassive)
+            continue;
+        if (house->IsObserver)
+            continue;
+        int left = budget;
+        if (!Create_Base_Unit(house) || !Create_Units(house, left))
+            return false;
+        // The leftover money (the exe passes a register that holds the
+        // budget's rest; a spent budget is not positive).
+        if (left > 0)
+            house->Give_Money(left);
+        // 0x005B7F0B..: four AI lists' vtable +0xC (resets; not ported).
+    }
+    int check = Scen.Random.Random_Ranged(0, 0xFFFF);
+    RA2Log("Finished unit generation. Random number is %d", check);
+    return true;
+}
+
+// game.exe 0x005B7F90
+bool MPGameModeClass::Create_Base_Unit(HouseClass *house)
+{
+    if (!SessionBases)
+        return true;
+    // 0x004EF6F0: the first BaseUnit with the country's bit in Owner.
+    int country = HouseTypeClass::Find_Index(house->Type->ParentCountry);
+    UnitTypeClass *type = 0;
+    for (int i = 0; i < Rule.BaseUnit.Count() && type == 0; i++)
+        if ((Rule.BaseUnit[i]->Owner & (1u << (country & 0x1F))) != 0)
+            type = Rule.BaseUnit[i];
+    if (type == 0)
+        return false;
+    UnitClass *unit = new UnitClass(type, house);
+    if (unit->Unlimbo(house->StartCoord, 0))
+        return true;
+    if (Scatter_Unlimbo(unit, Coord_Cell(house->StartCoord), 1))
+        return true;
+    delete unit;
+    return false;
+}
+
+// game.exe 0x005B8060
+bool MPGameModeClass::Create_Units(HouseClass *house, int &budget)
+{
+    int initial = budget;
+    if (initial <= 0)
+        return true;
+    unsigned bit = 1u << (house->Type->ArrayIndex & 0x1F);
+    TypeList<TechnoTypeClass *> units;
+    TypeList<TechnoTypeClass *> infantry;
+    for (int i = 0; i < UnitTypeClass::Array.Count(); i++) {
+        UnitTypeClass *type = UnitTypeClass::Array[i];
+        if (type->AllowedToStartInMultiplayer && (type->Owner & bit) != 0 && type->TechLevel <= house->TechLevel &&
+            !Is_Base_Unit(type))
+            units.Add(type);
+    }
+    for (int i = 0; i < InfantryTypeClass::Array.Count(); i++) {
+        InfantryTypeClass *type = InfantryTypeClass::Array[i];
+        if (type->AllowedToStartInMultiplayer && (type->Owner & bit) != 0 && type->TechLevel <= house->TechLevel)
+            infantry.Add(type);
+    }
+    if (units.Count() == 0 && infantry.Count() == 0)
+        return false;
+    int tries = 20;
+    CellStruct start = Coord_Cell(house->StartCoord);
+    while (budget > 0 && tries > 0) {
+        TechnoTypeClass *type;
+        bool vehicle = initial / 3 < budget && units.Count() != 0;
+        if (!vehicle && infantry.Count() == 0)
+            break;  // the exe would index an empty list
+        if (vehicle)
+            type = units[Scen.Random.Random_Ranged(0, units.Count() - 1)];
+        else
+            type = infantry[Scen.Random.Random_Ranged(0, infantry.Count() - 1)];
+        // The type's vtable +0x8C (Create_One_Of).
+        TechnoClass *techno;
+        if (vehicle)
+            techno = new UnitClass((UnitTypeClass *)type, house);
+        else
+            techno = new InfantryClass((InfantryTypeClass *)type, house);
+        if (!Scatter_Unlimbo(techno, start, 4)) {
+            delete techno;
+            tries--;
+        } else {
+            budget -= type->Cost;
+            // Scen flag 0x200: veterans (0x00713550; not ported).
+            techno->Assign_Mission(house->Is_Human() ? MISSION_GUARD : MISSION_AREA_GUARD);
+        }
+    }
+    return true;
+}
