@@ -438,9 +438,19 @@ int BinkDoFrame(HBINK bink)
     return 0;
 }
 
+// After the last frame Bink starts again with frame 1, and so does its
+// clock. Without the restart a movie that fell behind at its end (the
+// 632x570 menu TV at 800x600 on a G3) found every frame of the next round
+// overdue, and Draw_Frame's catch-up loop never returned: the PowerBook
+// hung at the TV's loop (m3.3).
 void BinkNextFrame(HBINK bink)
 {
-    bink->FrameNum = bink->FrameNum >= bink->Frames ? 1 : bink->FrameNum + 1;
+    if (bink->FrameNum >= bink->Frames) {
+        bink->FrameNum = 1;
+        ((Movie *)bink)->timing = false;
+    } else {
+        bink->FrameNum++;
+    }
 }
 
 int BinkWait(HBINK bink)
@@ -452,6 +462,13 @@ int BinkWait(HBINK bink)
         return 0;
     if (bink->FrameNum == 1 && movie->decoded == (int)bink->Frames)
         return 0; // looped: the clock starts again with frame 1
+    // At the last frame the caller decides (RA2's loops test
+    // Is_Finished after Draw_Frame and end or Goto(1) the movie): a movie
+    // that fell behind must not catch up through the end into the next
+    // round, where its catch-up loop would never return (the menu TV at
+    // 800x600 on the PowerBook, m3.3).
+    if (bink->FrameNum >= bink->Frames)
+        return 1;
     return (long)(Now() - (movie->startTick + FrameTime(movie, bink->FrameNum))) < 0 ? 1 : 0;
 }
 

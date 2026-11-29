@@ -1178,10 +1178,22 @@ V = verified (disassembly, data, host dump), I = inferred.
   globals (`_text`..`_etext`, `_data`..`_end` of Retro68's linker script:
   1.6 MB and 290 KB), every SoundBuffer object, SampleData and sample
   buffer, and the SndChannel records, which it now allocates itself.
-- An intermittent hard freeze at 800x600 remains (see docs/todo.md
-  m3.3); QEMU (also VM on) never shows it, and its Sound Manager plays
-  the ring at about a quarter of the real rate, so it is no reference for
-  audio timing.
+- The "freezes" at 800x600 (also with `-noaudio`) were an endless loop
+  in the Bink layer: Draw_Frame (0x0042FF50 path, `do … while
+  (BinkWait() == 0)`) catches up while behind; at the last frame
+  BinkNextFrame wrapped to 1 without restarting the clock, every frame
+  of the next round was overdue, and the loop never returned (no
+  WaitNextEvent, so MacDbgAgent looked dead). The 632x570 menu TV at
+  800x600 falls behind at its end on the G3 now and then; 472x450 at
+  640 and QEMU never do. binkw32.cpp: BinkWait answers "wait" at the
+  last frame (RA2's loops test Is_Finished after Draw_Frame and Goto(1)
+  or end the movie), and a wrap restarts the clock.
+- QEMU (also VM on) plays the Sound Manager ring at about a quarter of
+  the real rate; it is no reference for audio timing.
+- Long PowerBook autotests: the shell yields the CPU every 600 ticks
+  (`yield_ticks`), and with the G3 busy at 800x600 macdbg's freeze
+  detection (10 failed polls in a row) can fire in a run that passes;
+  use `--set yield_ticks=120` for long scripts.
 
 ### Owner-drawn controls (m3.4, 2026-11-28)
 - RegisterChildControlProc 0x005ED180 picks the control proc by class

@@ -1,0 +1,10 @@
+# The main menu for 200 s (about seven loops of the TV movie) with the
+# music on, at any resolution. Before the Bink fix (BinkWait/BinkNextFrame
+# at the last frame) the PowerBook hung at a loop now and then at 800x600,
+# when the 632x570 TV had fallen behind at its end.
+timeout 300
+wait 18000
+shot tvloop-01-main.bmp
+wait 200000
+shot tvloop-02-after-200s.bmp
+quit

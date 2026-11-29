@@ -88,4 +88,6 @@ void Draw_Shell_Background(Surface *surface, bool blit);    // game.exe 0x005159
 long long Audio_Get_Time(void);                              // game.exe 0x004092D0 (inferred name; Audio.cpp)
 extern long long TitleScreenEndTime;                         // 0x00A41668
 
+extern bool AudioAllowed; // 0x007F4CC8
+
 #endif

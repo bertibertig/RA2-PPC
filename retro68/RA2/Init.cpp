@@ -89,12 +89,21 @@ MixFileClass *Mount(char const *name, bool raw)
 
 } // namespace
 
-// game.exe 0x00515110. Stand-in: the command line switches (-CD, -SPEEDCONTROL,
-// -LOG, ...) are logged, not interpreted yet.
+// 0x007F4CC8: the audio may start (Audio_Init's argument).
+bool AudioAllowed = true;
+
+// game.exe 0x00515110. Partial: "-noaudio" (0x005151BA, strcmpi) clears
+// AudioAllowed; the other switches (-CD, -SPEEDCONTROL, -LOG, ...) are
+// logged, not interpreted yet.
 bool Parse_Command_Line(int argc, char *argv[])
 {
-    for (int index = 1; index < argc; ++index)
+    for (int index = 1; index < argc; ++index) {
+        if (_stricmp(argv[index], "-noaudio") == 0) {
+            AudioAllowed = false;
+            continue;
+        }
         RA2Log("unported: Parse_Command_Line \"%s\"", argv[index]);
+    }
     return true;
 }
 
@@ -662,9 +671,8 @@ int Init_Game(void)
     BitText::Instance = new BitText;
     RA2Log("unported: palettes (0x005EAC10)");
     Init_Shell_Art();
-    // 0x00511803: the audio, enabled unless "-noaudio" (0x007F4CC8; the
-    // command line is not parsed yet).
-    Audio_Init(true);
+    // 0x00511803: the audio, enabled unless "-noaudio" (0x007F4CC8).
+    Audio_Init(AudioAllowed);
     Load_Title_Screen();
     RA2Log("unported: the game palettes and converts (0x00511822..0x00511D5C)");
     Init_Mouse_Palette();

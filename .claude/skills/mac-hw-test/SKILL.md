@@ -69,7 +69,11 @@ python3 tools/machw.py autotest tests/autotest/phase2-title.txt \
   `RA2TRACE.txt`, one PNG per `shot` (the game's own surface, including the
   game cursor), `capture.mp4`. A run record goes to `.macdbg/runs/<id>/`.
 - No time limit and no port lock: runs can be as long as needed
-  (`--max-wait` is only a safety net).
+  (`--max-wait` is only a safety net). For scripts longer than about a
+  minute add `--set yield_ticks=120`: by default the game yields the CPU
+  only every 10 s, and on a busy G3 the freeze detection (10 failed agent
+  polls in a row) can then fire in a run that actually passes (check
+  the Mac's RA2AUTOTEST.log before believing a "freeze").
 - Exit code 0 only on `result=pass`. Afterwards the bundle's normal
   `options.cfg` is restored on the Mac, so a manual start is not scripted.
 - Keep reusable scripts in `tests/autotest/`; write a new one per feature
