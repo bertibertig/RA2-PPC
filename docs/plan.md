@@ -179,11 +179,10 @@ uses the unscaled back buffer.
 
 ## Phases
 
-Status: **Phase 0 done 2026-11-27, Phase 1 and Phase 2 done 2026-11-28**
-(details docs/findings.md, docs/todo.md and docs/milestones/); Phase 3 in
-progress: m3.1/m3.2 done; m3.3 (sound) and m3.4 (options) done
-(2026-11-29;
-milestones m3.1-m3.6 in docs/todo.md).
+Status: **Phase 0 done 2026-11-27, Phase 1 and Phase 2 done 2026-11-28,
+Phase 3 done 2026-11-29** (m3.1-m3.6, gate below; small deviations in
+docs/todo.md "Final polish"). Next: Phase 4 (details docs/findings.md,
+docs/todo.md and docs/milestones/).
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.
@@ -206,7 +205,7 @@ milestone) as in Siedler 4 PPC.
 
 The question of the gate (above, "Options for the game code"): does the reconstruction rate put the full game beyond plan, so that a hybrid for leaf code must be re-evaluated? Measured with `tools/recon_rate.py`. A function's size is the distance to the next known function start; the CRT ("library") is excluded.
 
-**Where it stands.** 682 game.exe functions are reconstructed, partial or stub: 269 KB of 3,587 KB of game code (7.5 %). This took about 39 hours of work since the first commit (2026-11-27 21:37 → 11-29 12:46).
+**Where it stands.** At the end of Phase 3, 758 game.exe functions are reconstructed, partial or stub: 298 KB of 3,587 KB of game code (8.3 %). This took about 40 hours since the first commit (2026-11-27 21:37 → 11-29 13:53).
 
 | When | Functions | KB | Share |
 |---|---|---|---|
@@ -215,8 +214,9 @@ The question of the gate (above, "Options for the game code"): does the reconstr
 | 11-28 20:26 | 364 | 107 | 3.0 % |
 | 11-29 01:00 | 590 | 205 | 5.7 % |
 | 11-29 12:46 | 682 | 269 | 7.5 % |
+| 11-29 13:29 | 758 | 298 | 8.3 % |
 
-That is about 7 KB of original code per hour, and the rate has not dropped from phase to phase. At that rate the remaining 3.3 MB need roughly 480 more hours. The front end has been the expensive part per byte: most of its work went into the platform layer (dialogs, DirectDraw, DirectSound, Bink), which the game code reuses from now on.
+That is about 7 KB of original code per hour, and the rate has not dropped from phase to phase. At that rate the remaining 3.3 MB need roughly 440 more hours. The front end has been the expensive part per byte: most of its work went into the platform layer (dialogs, DirectDraw, DirectSound, Bink), which the game code reuses from now on.
 
 **What a hybrid would buy.** Static recompilation of leaf code (x86 → C):
 - Lifted code runs 2–5 times slower. The hot leaves are exactly the blitters, voxels and audio, and they must be native on a G3.

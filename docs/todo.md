@@ -351,6 +351,21 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       scroll position (62.5 px/s), network warning 99.45 %
       (docs/milestones/m3.6). Gate: docs/plan.md "Phase 3 gate".
 
+Phase 3 closed 2026-11-29 (docs/milestones/m3.1-m3.6). All twelve
+phase3 scripts pass on the PowerBook G3 at 640x480. The m3.5 skirmish and
+map choice were verified there after the pump fix 14a10b4: setup 96.48 %,
+map choice 99.42 %, the same as host and QEMU; the map scan takes 3.2 s.
+The exit criterion "identical to ra2ref" holds except for these, which
+move to "Final polish":
+- the dimmer edit/combo/list backgrounds of the skirmish and network
+  dialogs;
+- the 1 px offsets (check boxes, slider grips, name edit, movie list
+  frame) and the movie list's selection bar;
+- the resting-cursor tool tip after a dialog opens;
+- 800x600 shots of the m3.4-m3.6 dialogs.
+Game start, random maps, WOL and LAN belong to Phases 4/5 and 10.
+Gate: continue Variante D (docs/plan.md "Phase 3 gate").
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
