@@ -151,13 +151,19 @@ guest_shots() {
     hfs hls -1 "$1" 2>/dev/null | grep -i '\.bmp$' || true
 }
 
+# The multiplayer map packs (*.mmx) of a folder, copied with the data.
+map_packs() {
+    [[ -d "$1" ]] || return 0
+    (cd "$1" && ls -1 | grep -i '\.mmx$') || true
+}
+
 # Copies the game data (RA2_DATA_ITEMS) from a folder into the Startup
 # Items folder of the mounted working copy, hidden so the Finder does not open
 # them at boot, and stamps the copy.
 copy_data() {
     local source=$1 folder=$2 file
     printf 'copying the game data into the image (once per data change)\n'
-    for file in $RA2_DATA_ITEMS; do
+    for file in $RA2_DATA_ITEMS $(map_packs "$source"); do
         # Playtests keep the player's saves across new data.
         if [[ "$file" == Save && "${EMU_KEEP_SAVES:-0}" == 1 &&
               -n "$(hfs hls -d "$folder:Save" 2>/dev/null)" ]]; then
@@ -239,7 +245,7 @@ deploy() {
     fi
     # The Finder opens every visible item in Startup Items at boot (text
     # files in SimpleText, folders as windows); only the app may stay visible.
-    for file in options.cfg $RA2_DATA_ITEMS $RA2_PORT_FILES ${script:+"$script"}; do
+    for file in options.cfg $RA2_DATA_ITEMS $(map_packs "$bundle") $RA2_PORT_FILES ${script:+"$script"}; do
         hfs hattrib +i "$folder:$file" 2>/dev/null || true
     done
     unmount_work

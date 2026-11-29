@@ -138,6 +138,18 @@ void DrawCampaignMenuTransition(HWND dialog, bool opening);
 char const *GetTooltipStringLabel(HWND dialog, HWND control);
 // game.exe 0x005FE380
 void DrawItem(DRAWITEMSTRUCT const *item);
+// game.exe 0x005E5FC0 (inferred name Close_Transition): the shell
+// dialog's close transition, the messages pumped until it ran.
+bool Close_Transition(HWND dialog);
+// game.exe 0x005E5F20 (inferred name Run_Close_Transition): a pending
+// close transition now (in WM_PAINT).
+void Run_Close_Transition(HWND dialog);
+// game.exe 0x005FF380 (inferred name, WM_NCDESTROY of a dialog): the
+// saved background (+0x10) freed.
+void Free_Background(HWND window);
+// game.exe 0x005E8710 (inferred name, 0x4EC): the typed texts told that
+// the transition is over.
+void Transition_Complete(HWND dialog);
 // game.exe 0x005FE020 (__fastcall surface, text; LTRB rect, font, colour
 // R | G << 8 | B << 16, flags (1 centre, 2 right, 4 centre vertically),
 // two unused values, maxchars, fade).
@@ -217,6 +229,10 @@ void CenterWindow(HWND window);
 // game.exe 0x005FFB00 (__fastcall window, message; stack wparam, lparam):
 // what every dialog procedure calls first; non-zero = handled.
 LRESULT StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+// game.exe 0x005FF7E0 (UI::RegisterWindow, __fastcall window, id): the
+// owner-draw set-up of a dialog and its controls (StandardWndProc's
+// WM_INITDIALOG).
+void RegisterWindow(HWND window, int id);
 // game.exe 0x005EAB60 (__fastcall id, procedure; stack tv): run a shell
 // submenu until its procedure sets a result (DWL_USER); returns it.
 int Run_Shell_Menu(int id, DLGPROC proc, bool tv);
@@ -225,6 +241,9 @@ int Run_Shell_Menu(int id, DLGPROC proc, bool tv);
 int Updated(void);
 
 } // namespace UI
+
+// The number of open dialogs (0x00A40D34).
+extern int OpenDialogs;
 
 // game.exe 0x00737080 (YRpp Game::CenterWindowIn)
 void Center_Window_In(HWND window, HWND parent);

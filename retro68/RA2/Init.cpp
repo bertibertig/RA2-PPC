@@ -26,9 +26,11 @@
 #include "Dialog.h"
 #include "Dsurface.h"
 #include "Gscreen.h"
+#include "Hdata.h"
 #include "Loaddlg.h"
 #include "Movie.h"
 #include "Mschoice.h"
+#include "Multiplayer.h"
 #include "Options.h"
 #include "Video.h"
 #include "Mixfile.h"
@@ -263,9 +265,11 @@ bool Init_Rules(void)
         RA2Log("Failed to load ART.INI!");
         return false;
     }
-    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds)");
+    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds, "
+           "[Countries])");
     Rules_Read_Audio_Visual(*RuleINI);
     Rules_Read_Multiplayer_Dialog_Settings(*RuleINI);
+    Rules_Read_Countries(*RuleINI);
 
     CCFileClass langrule("LANGRULE.INI");
     if (langrule.Is_Available()) {
@@ -696,12 +700,16 @@ int Init_Game(void)
     RA2Log("unported: anim system, color remap tables, TacticalMap");
     if (!Init_Sound_Lists())
         return -1;
-    RA2Log("unported: Init_Bulk_Data (0x00516900)");
+    // 0x00516964: Init_Bulk_Data's session one-time set-up (the maps).
+    Session_One_Time_Init();
+    RA2Log("unported: Init_Bulk_Data (0x00516900) but the session's one-time set-up");
     RA2Log("Init_Rules");
     if (!Init_Rules()) {
         RA2Log("Failed to initialize Rules!");
         return -1;
     }
+    // 0x0051278D
+    Init_MP_Game_Modes();
     Wait_For_Title();
     Play_Startup_Movies();
     Draw_Shell_Background(0, true);

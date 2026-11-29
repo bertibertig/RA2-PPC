@@ -23,6 +23,8 @@ set(RA2_WWLIB_SOURCES
     WWLib/Lcwcomp.cpp
     WWLib/Lcwstraw.cpp
     WWLib/Lcwuncmp.cpp
+    WWLib/Lzo.cpp
+    WWLib/Lzostraw.cpp
     WWLib/Mixfile.cpp
     WWLib/Pipe.cpp
     WWLib/Pk.cpp

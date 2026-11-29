@@ -1058,7 +1058,8 @@ static void ExposeParent(RA2Window *window);
 
 #define RA2_LIST_ITEM_HEIGHT 13  /* MS Sans Serif 8 at 96 dpi */
 #define RA2_COMBO_FIELD_HEIGHT 15
-#define RA2_COMBO_BORDER 6       /* the field's frame, top and bottom */
+#define RA2_COMBO_BORDER 5       /* the field's frame, top and bottom (measured: 24 + 2 frame
+                                    lines in the reference) */
 
 static RA2ListStore *ListOf(RA2Window *window)
 {

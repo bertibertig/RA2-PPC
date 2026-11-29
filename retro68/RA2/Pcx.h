@@ -48,6 +48,11 @@ public:
     // centred on it.
     static bool Blit_Tiled(Rect const &dest, Surface &surface, Surface &source, int x, int y);
 
+    // game.exe 0x0068CE80 (YRpp PCX::BlitToSurface, stdcall): every
+    // pixel of `source` (16-bit) that is not `key` to `dest`'s origin on
+    // `surface`; no clipping (the callers keep it inside).
+    static bool BlitToSurface(Rect const &dest, Surface &surface, Surface &source, unsigned short key);
+
     // The one cache (0x00A76378; YRpp PCX::Instance).
     static PCX Instance;
 

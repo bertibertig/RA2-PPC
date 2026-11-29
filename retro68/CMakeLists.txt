@@ -53,16 +53,21 @@ set(RA2_GAME_SOURCES
     RA2/Ccini.cpp
     RA2/Conquer.cpp
     RA2/Dialog.cpp
+    RA2/Gdlgsupp.cpp
     RA2/Gscreen.cpp
+    RA2/Hdata.cpp
     RA2/Init.cpp
     RA2/Loaddlg.cpp
     RA2/Mainopt.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
+    RA2/Multiplayer.cpp
+    RA2/Netshare.cpp
     RA2/Options.cpp
     RA2/Ownrctrl.cpp
     RA2/Ownrdraw.cpp
     RA2/Pcx.cpp
+    RA2/Preview.cpp
     RA2/Scenario.cpp
     RA2/Session.cpp
     RA2/Skirmish.cpp
@@ -146,7 +151,10 @@ if(RA2_INSTALL_DIR)
     set(RA2_BUNDLE_STAMP "${RA2_BUNDLE_DIR}/.bundle-complete")
     set(RA2_BUNDLE_COMMANDS)
     set(RA2_BUNDLE_DEPENDS)
-    foreach(item IN LISTS RA2_DATA_ITEMS)
+    # The multiplayer map packs (*.mmx; the game finds them with
+    # FindFirstFile in its folder, Session.cpp).
+    file(GLOB RA2_MAP_PACKS RELATIVE "${RA2_INSTALL_DIR}" "${RA2_INSTALL_DIR}/*.mmx" "${RA2_INSTALL_DIR}/*.MMX")
+    foreach(item IN LISTS RA2_DATA_ITEMS RA2_MAP_PACKS)
         if(NOT EXISTS "${RA2_INSTALL_DIR}/${item}")
             message(WARNING "RA2_INSTALL_DIR has no ${item}; the bundle leaves it out")
             continue()

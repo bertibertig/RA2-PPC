@@ -144,7 +144,6 @@ ControlRecord *Records[kBuckets];  // 0x00A73640
 bool ColorsSet = false;
 
 HWND InitDialog = NULL;          // 0x00A763CC the dialog being set up
-int OpenDialogs = 0;             // 0x00A40D34
 int BackgroundCount = 0;         // 0x00A763D8 (surfaces made for controls)
 
 // WM_PAINT of the common subclass: nesting and the union of the painted
@@ -704,6 +703,8 @@ int Piece_Frame(int delay, int before, int base, int direction, int after)
 }
 
 } // namespace
+
+int OpenDialogs = 0;             // 0x00A40D34
 
 // game.exe 0x005E5150 (OwnerDraw::DrawCampaignMenuTransition, __fastcall
 // dialog, opening): the shell column opens (true) or closes, piece by
@@ -1883,8 +1884,23 @@ LRESULT CALLBACK Static_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         GetClientRect(window, &client);
         AlternateSurface->Copy_From(to, *data->Background, Rect_Of(client), false, true);
         if (effect == 2) {
-            static bool logged = false;
-            Log_Once(logged, "unported: static images (0x005F2B50 effect 2)");
+            // 0x005F2C9B: the picture (0x005E1F30) centred where it is
+            // smaller than the control, magenta transparent.
+            Surface *image = (Surface *)data->Image;
+            if (image != 0) {
+                Rect at = to;
+                int width = image->Get_Width();
+                int height = image->Get_Height();
+                if (width < at.Width) {
+                    at.X += (at.Width - width) / 2;
+                    at.Width = width;
+                }
+                if (height < at.Height) {
+                    at.Y += (at.Height - height) / 2;
+                    at.Height = height;
+                }
+                PCX::BlitToSurface(at, *AlternateSurface, *image, Pixel_Of(0xFF00FF));
+            }
         } else if (data->Shape != 0) {
             Point2D point;
             point.X = to.X;
@@ -3020,6 +3036,17 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         RA2Log("unported: dialog set-up without an id (PrepareDialogChildControls 0x005ECC90)");
         return 0;
     }
+    UI::RegisterWindow(window, ((Dialog_Init const *)lparam)->ID);
+    SetFocus(window);
+    return 0;
+}
+
+// game.exe 0x005FF7E0 (__fastcall window, id): the set-up of a dialog's
+// controls, what StandardWndProc's WM_INITDIALOG does inline; the map
+// choice (dialog 0x6B, netshare.cpp) calls it after creating its dialog
+// without StandardWndProc.
+void UI::RegisterWindow(HWND window, int id)
+{
     RegisterComboDropAndNewEditClasses();
     InitDialog = window;
     EnumChildWindows(window, OwnerDraw::SetNeedsControlImage, 1);
@@ -3030,7 +3057,7 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     EnumChildWindows(window, OwnerDraw::SetNeedsControlImage, 0);
     OwnerDraw::SetNeedsControlImage(window, 0);
     OwnerDraw::ScaleControls(window);
-    SetDialogID(window, ((Dialog_Init const *)lparam)->ID);
+    SetDialogID(window, id);
     if (!In_Game())
         Set_Dialog_Art(window);
     Update_Dialog_Flags(window);
@@ -3044,8 +3071,33 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     EnumChildWindows(window, Set_Button_Art, 0);
     EnumChildWindows(window, Set_Static_Effect, 0);
     UI::CenterWindow(window);
-    SetFocus(window);
-    return 0;
+}
+
+bool OwnerDraw::Close_Transition(HWND dialog)
+{
+    return ::Close_Transition(dialog);
+}
+
+void OwnerDraw::Run_Close_Transition(HWND dialog)
+{
+    ::Run_Close_Transition(dialog);
+}
+
+// game.exe 0x005FF380
+void OwnerDraw::Free_Background(HWND window)
+{
+    OwnerDrawData *data = Find_Data(window);
+    if (data != 0 && data->Background != 0) {
+        delete data->Background;
+        data->Background = 0;
+        BackgroundCount--;
+    }
+}
+
+// game.exe 0x005E8710
+void OwnerDraw::Transition_Complete(HWND dialog)
+{
+    EnumChildWindows(dialog, SendTransitionCompleteToCustomTextChildProc, 0);
 }
 
 // game.exe 0x005EAB60 (inferred name Run_Shell_Menu, __fastcall id,

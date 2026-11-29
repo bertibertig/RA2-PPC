@@ -889,9 +889,12 @@ LRESULT CALLBACK OwnerDraw::Combo_Box_Proc(HWND window, UINT message, WPARAM wpa
         unsigned color = grey ? (disabled ? GreyDisabledText : LightTextColor) : (disabled ? DisabledTextColor : TextColor);
         if (Byte_At(data, kComboSwatch) != 0 && sel >= 0 && sel < kComboColorCount
             && Int_At(data, kComboColors + sel * 4) >= 0) {
-            Rect swatch = Make_Rect(r.X + 3, r.Y + 3, r.Width - kComboArrow - 6, r.Height - 6);
+            // 0x005F53DB: the field less 2 pixels; the text then takes the
+            // swatch's colour (it vanishes in it).
+            Rect swatch = Make_Rect(r.X + 2, r.Y + 2, r.Width - kComboArrow - 4, r.Height - 4);
+            color = (unsigned)Int_At(data, kComboColors + sel * 4);
             if (swatch.Width > 0 && swatch.Height > 0)
-                AlternateSurface->Fill_Rect(swatch, Pixel_Of((unsigned)Int_At(data, kComboColors + sel * 4)));
+                AlternateSurface->Fill_Rect(swatch, Pixel_Of(color));
         }
         if (record != 0 && record->Text != 0) {
             wchar_t text[0x100];
@@ -1126,16 +1129,21 @@ LRESULT CALLBACK OwnerDraw::Combo_Drop_Proc(HWND window, UINT message, WPARAM wp
             if (i == hover)
                 AlternateSurface->Fill_Rect(Make_Rect(r.X + 1, y, r.Width - 2, itemheight),
                                             Pixel_Of(grey ? GreySelectColor : SelectColor));
-            if (combodata != 0 && Byte_At(combodata, kComboSwatch) != 0 && i < kComboColorCount
-                && Int_At(combodata, kComboColors + i * 4) >= 0)
-                AlternateSurface->Fill_Rect(Make_Rect(r.X + 3, y + 2, r.Width - 6, itemheight - 4),
-                                            Pixel_Of((unsigned)Int_At(combodata, kComboColors + i * 4)));
+            // 0x005EB640: an item with a colour has its text in that colour
+            // (on its swatch, in colour mode: the text vanishes).
+            unsigned textcolor = grey ? LightTextColor : TextColor;
+            if (combodata != 0 && i < kComboColorCount && Int_At(combodata, kComboColors + i * 4) >= 0) {
+                textcolor = (unsigned)Int_At(combodata, kComboColors + i * 4);
+                if (Byte_At(combodata, kComboSwatch) != 0)
+                    AlternateSurface->Fill_Rect(Make_Rect(r.X + 3, y + 2, r.Width - 6, itemheight - 4),
+                                                Pixel_Of(textcolor));
+            }
             Item_Record *record = combodata != 0 ? Record_At(combo, combodata, i, CB_GETITEMDATA) : 0;
             if (record != 0 && record->Text != 0) {
                 wchar_t text[0x100];
                 Fit_Text(font, record->Text, r.Width - 6, text, 0x100);
                 RECT rect = Make_RECT(r.X + 3, y, r.X + r.Width, y + itemheight);
-                Draw_Text(text, rect, font, grey ? LightTextColor : TextColor, 4);
+                Draw_Text(text, rect, font, textcolor, 4);
             }
         }
         // The list is not subclassed: it copies itself (with its frame,
