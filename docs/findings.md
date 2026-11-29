@@ -1903,3 +1903,71 @@ every bar draw, so the loading screen shows, the music keeps playing and
 input stays queued as on Windows. Long stretches without a progress step
 (Init_Theater's MIX mounting, the tile list) still starve the audio; to
 be measured on the PowerBook.
+
+## Sidebar, tab, power and radar (m4.3)
+
+The sidebar and command bar of the skirmish start screen, read from
+game.exe 1.006 (decompiled and checked against the disassembly). (V) =
+verified on the host build against ra2ref (RA2_SIDEBAR_TEST).
+
+- The display chain's vtable (MouseClass 0x0079A954): slot 5 One_Time,
+  6 Init (Init_Clear, Init_IO), 7 Init_Clear, 8 Init_IO, 10 AI, 11
+  Is_Button_In_List, 12 Add_A_Button, 13 Remove_A_Button, 14
+  Flag_To_Redraw, 15 Render, 16 Draw_It, 34 (0x88) Reposition_Buttons
+  (DisplayClass 0x0049E7D0 only closes a debug window; Radar, Power and
+  Sidebar move their buttons), 50 Free_Side_Art, 53 Init_For_House, 54
+  Activate (SidebarClass). MapClass vf18 (0x00548490, the cells) is not
+  slot 7; the port renamed it Init_Cells.
+- **ScenarioClass +0x2239 is non-zero for an Allied player** (the port's
+  Scen.IsAllied). Every side-dependent layout in Radar/Power/Sidebar
+  tests `== 0` for the Soviet values; with the sides swapped the
+  buttons sit 2-7 pixels off (V: 93.7 % vs 99.98 %).
+- Init_Side_Art (0x0051A330, from Read_Scenario_Data with side 0 Allied
+  / 1 Soviet): SIDEC%02d.MIX (cached) and SIDENC%02d.MIX (side + 1), the
+  UI art (0x006F44D0: 16 shapes, SIDEBAR.PAL and UIBKGD.PAL, layout for
+  ScreenRect), the text colour (Allied 164,210,255, Soviet 255,255,0),
+  UI.INI [AdvancedCommandBar] (Multiplayer... outside sessions 0/5),
+  then Map's Init_For_House chain: Radar DIPLOBTN/OPTBTN and positions
+  from TopY (so One_Time must have run), Power POWERP.SHP, Sidebar the
+  SidebarDrawer convert (SIDEBAR.PAL on the primary, 0x008323CC),
+  GCLOCK2, SELL, REPAIR, TAB00..03, R-DN, R-UP, SIDE1..3, ADDON, Tab
+  Button00..24.SHP.
+- Order in the exe: Map.One_Time at program start (Buttons = 0, radar
+  geometry, DARKEN.SHP); Init_Clear with the scenario clear; Init_Side_Art
+  during the load; Set_Display_Mode (0x005434E0): Allocate_Surfaces
+  (composite = tactical width x screen height, sidebar 168 x height),
+  Set_View_Dimensions (tactical {0, 0, W-168, H-32}, calls slot 34), Tab
+  Init_IO, Activate(1), slot 34, Flag_To_Redraw(2).
+- Surfaces: the credits tab, radar, power bar and sidebar draw into
+  SidebarSurface (0x00839948, own coordinates; the buttons keep screen
+  positions and DrawX = -SidebarRect.X) through SidebarDrawer; the
+  command bar draws into TempSurface (Render sets it to the composite).
+  Blit_Sidebar copies the sidebar surface to the primary at x = tactical
+  width when 0x00ABCD84 (anything drawn) or the full flag is set.
+- Layout (800x600, Allied): SidebarRect {632, 0x9E, 168, 442}; credits
+  tab 0..16, TOP.SHP at y 0x10, RADAR.SHP at 0x30 (frame 0 the logo,
+  1..31 the switch animation, 4 ticks of 16 ms per frame), SIDE1 at
+  0x9E, repair (0x21, 0xA6), sell +0x40, tabs from (0x1A, 0xC5) step
+  0x1D, cameo rows from 0xE3 step 0x32 ((height - 0x1A - 0xE3 - 7 + 0x9E)
+  / 0x32 = 6 at 600, 4 at 480; Soviet 0x12), strip height rows*0x32,
+  power bar at x 5 (Soviet 0), y 0x9E + 0x45, segments of 3 lines
+  (POWERP.SHP 12x2, frames 0 empty, 1..3 coloured, 4 blink), scroll
+  buttons at (0x27, height + 0xEA), step 0x2E.
+- The full sidebar art (SIDE1/2/3/ADDON) is drawn only with +0x4EE3
+  (0x008373C3), which Activate(1) sets; the strip of an empty factory
+  draws nothing (V).
+- The credits: TabDataClass at Map+0x4EEC; AI (0x00494650, from Tab's
+  AI every frame) counts the shown value towards the house's money by
+  |diff| >> 3 clamped to 1..0x8F (0 → 10000 in 110 frames); the draw
+  (0x00494530, forced by every Tab::Draw_It) prints "%ld" centred at
+  (84, 2) with flags 0x4108 in the side's text colour (V).
+- Command bar: LSPACER over the bar's width, the left end cap (the open
+  or closed thumb), UIButtonSlotCount BTTNBKGD slots right-aligned
+  against RENDCAP, the buttons in UI.INI order (type → slot, ID 0xD6 +
+  type; PlanningMode reflects its state, Team01..03 take right clicks).
+  The bar is redrawn when forced, a button drew itself, or the target
+  surface is not among the last four it was drawn into (the mouse-over
+  redraw is not ported) (V).
+- Not ported: the mini map, the power values (PowerClass::AI 0x0061CC30
+  and the float segment split 0x0061C700 need the house's power), the
+  cameos and factories, tool tips, the layers' input (AI), sounds.

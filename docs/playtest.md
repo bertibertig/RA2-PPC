@@ -225,3 +225,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Laden erneut Gefecht, eine kleinere Karte wählen (z. B. „Sturm in
       der Vorstadt“), „Spiel starten“: lädt ohne Absturz, „Map
       summary:“ nennt die Zellen der neuen Karte ((2·Breite−1)·Höhe).
+- [ ] Seitenleiste beim Spielstart m4.3 (8478f4d): Gefecht als Alliierter
+      starten: oben „10000“ (zählt von 0 hoch), darunter Rahmen mit
+      Alliierten-Logo (kein Radar), Diplomatie- und Optionsknopf,
+      Reparieren/Verkaufen, vier Bau-Reiter, leere Bauleiste,
+      Energieleiste links (leer), unten die Befehlsleiste mit ihren
+      Knöpfen; bei 640x480 und 800x600 wie im Original.

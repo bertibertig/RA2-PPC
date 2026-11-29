@@ -459,6 +459,27 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             [Basic] movies, AllowableUnits, the rules overrides.
       - [ ] Random maps (.MPR generator 0x005791A0) and the progress
             halving.
+- [x] m4.3 sidebar, credits tab, power bar, radar frame and command bar
+      of the game start (host build; docs/findings.md "Sidebar, tab,
+      power and radar (m4.3)"): RadarClass/PowerClass/SidebarClass/
+      TabClass One_Time, Init_Clear, Init_IO, Init_For_House,
+      Reposition_Buttons, Activate, Draw_It; gadget classes; UI art
+      (UICmnds.cpp); Init_Side_Art. RA2_SIDEBAR_TEST vs ra2ref (tactical
+      view masked): 800x600 99.98 %, 640x480 see findings.
+      Open in m4.3:
+      - [ ] The lead: call Map.One_Time at start-up and the
+            Set_Display_Mode sequence (surfaces, TacticalRect,
+            Init_IO, Activate(1), Reposition_Buttons, Flag_To_Redraw)
+            once the display mode switch exists; Render (slot 15) with
+            the sidebar blit.
+      - [ ] Houses: Tab_Player_Credits from PlayerPtr's money,
+            PowerClass::AI (0x0061CC30, 0x0061C700) with the house's
+            power output/drain, the cameos (StripClass draw 0x0067F800,
+            factory links 0x0067C530).
+      - [ ] Mini map (0x0063B910, 0x00633210, 0x00630350, 0x00633D30),
+            radar switch-on sound, tool tips, the layers' AI/input,
+            the command bar's actions (0x006F5940..), credit sounds.
+      - [ ] Soviet sidebar against ra2ref; PowerBook run.
 - [ ] m4.2 terrain renderer: draw the cells from the TMP images
       (IsometricTileTypeClass::Get_Image, CellClass::IsoTileTypeIndex/
       SubTile/Level, Scen.ViewCell as the start view).
