@@ -1,7 +1,8 @@
 # m3.4: the network options 0xD7 from the options dialog (640x480): the
 # card list ("IPX nicht verfuegbar/installiert."), socket and port typed
-# in, "Verzoegert senden" on, OK (two warnings from WWMessageBox, which
-# the port's stub answers), back in 0xD5, then the main menu and quit.
+# in, "Verzoegert senden" on, OK: two warnings (WWMessageBox, popup 0xCE,
+# OK at 468,373), back in 0xD5, then the main menu and quit (the exit
+# question's OK at 468,341).
 # RA2.INI afterwards: [MultiPlayer] SendDelay=yes, PortNumberOverride=1234,
 # [Network] Socket=12.
 timeout 60
@@ -31,9 +32,17 @@ click 125 352
 wait 300
 shot m34n-02-typed.bmp
 click 555 220
+wait 2000
+shot m34n-03-warning1.bmp
+click 468 373
+wait 2000
+shot m34n-04-warning2.bmp
+click 468 373
 wait 3000
-shot m34n-03-options.bmp
+shot m34n-05-options.bmp
 click 555 432
 wait 3000
 click 560 430
+wait 2500
+click 468 341
 expect_exit

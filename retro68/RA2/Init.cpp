@@ -956,6 +956,7 @@ int Select_Game(void)
     RA2Log("unported: Select_Game set-up (0x00513614: game resets, recording)");
     int choice = 0x12;
     for (;;) {
+        FrontEndMenus = true;  // 0x00513616
         if (choice == 0x12)
             choice = Main_Menu();
         switch (choice) {

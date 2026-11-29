@@ -52,6 +52,8 @@ unsigned GreyDisabledFrame = 0;   // 0x00A76154
 
 } // namespace OwnerDraw
 
+int OpenDialogs = 0;  // 0x00A40D34 (the open dialogs; GScreenClass::DoBlit reads it)
+
 namespace {
 
 using OwnerDraw::TextColor;
@@ -143,7 +145,6 @@ ControlRecord *Records[kBuckets];  // 0x00A73640
 bool ColorsSet = false;
 
 HWND InitDialog = NULL;          // 0x00A763CC the dialog being set up
-int OpenDialogs = 0;             // 0x00A40D34
 int BackgroundCount = 0;         // 0x00A763D8 (surfaces made for controls)
 
 // WM_PAINT of the common subclass: nesting and the union of the painted
@@ -1302,18 +1303,48 @@ void UpdateControlPosition(HWND dialog, int const *design)
     EnumChildWindows(dialog, Layout_Child, (LPARAM)design);
 }
 
+// game.exe 0x005E79A0 (inferred name Is_Main_Button, __fastcall parent,
+// control): the buttons drawn with MNBTTN.SHP, the popups' OK/Cancel
+// and a few others, by dialog id and control id.
+static bool Is_Main_Button(HWND parent, HWND window)
+{
+    static int const table[][9] = {
+        {0x10D, 0x5C1, 0x5C0}, {0xD9, 0x5C1, 0x6CA}, {0xA3, 0x4CF, 0x4D0}, {0x105, 0x620, 0x621},
+        {0xF0, 0x5C0}, {0xCE, 0x5AE}, {0x120, 0x5AE, 2}, {0x121, 0x5AE, 0x5AF, 2},
+        {0xEA, 0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647}, {0xB8, 0x531, 0x535},
+        {0x11F, 0x5C0}, {0x115, 0x702, 0x686}, {0xD3, 2}, {0xCF, 0x5C2, 2}, {0xC3, 1, 2},
+        {0x11B, 0x5C2, 0x686}, {0xE1, 1, 2}, {0x11E, 0x5C2, 0x686}, {0xC4, 0x58D, 0x58E},
+        {0xD0, 1}, {0xFC, 1, 2}, {0x126, 6, 7}};
+    int id = Dialog_ID_Of(parent);
+    int ctrl = GetDlgCtrlID(window);
+    for (unsigned i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
+        if (table[i][0] != id)
+            continue;
+        for (int j = 1; j < 9 && table[i][j] != 0; j++)
+            if (table[i][j] == ctrl)
+                return true;
+        return false;
+    }
+    return false;
+}
+
 // game.exe 0x005E7EB0 (inferred name Set_Button_Art, an EnumChildWindows
-// callback): owner-drawn buttons in the shell column use SDBTNANM.SHP.
-// Partial: the in-game art (2) and MNBTTN (3, 0x005E79A0) are not
-// selected yet.
+// callback): owner-drawn buttons in the shell column use SDBTNANM.SHP
+// (1), the main buttons of Is_Main_Button MNBTTN.SHP (3; for any
+// control, as in the exe). Partial: the in-game art (2) is not selected.
 BOOL CALLBACK Set_Button_Art(HWND window, LPARAM param)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
-    if (data == 0 || data->Type != kTypeButton || (GetWindowLongA(window, GWL_STYLE) & 0xB) != 0xB)
+    if (data == 0)
         return TRUE;
     HWND parent = GetParent(window);
-    if (!In_Game() && (Is_Column_Control(parent, window) || Is_Bottom_Button(parent, window)))
+    if (data->Type == kTypeButton && (GetWindowLongA(window, GWL_STYLE) & 0xB) == 0xB && !In_Game() &&
+        (Is_Column_Control(parent, window) || Is_Bottom_Button(parent, window))) {
         data->ArtStyle = 1;
+        return TRUE;
+    }
+    if (Is_Main_Button(parent, window))
+        data->ArtStyle = 3;
     return TRUE;
 }
 
@@ -2460,8 +2491,23 @@ void OwnerDraw::Paint(HWND dialog)
                 Draw_Shell_Main_Screen_Anim(background, window);
         }
     } else if (data->ArtStyle == 2) {
-        static bool logged = false;
-        Log_Once(logged, "unported: popup dialog background PUDLGBG?.SHP (0x005FEE70)");
+        // The popup over what the Alternate surface shows under it, then
+        // PUDLGBGN (in game PUDLGBGA/PUDLGBGS by Scenario+0x2239, not
+        // ported) at the dialog's origin.
+        Rect whole = Make_Rect(0, 0, width, height);
+        background->Copy_From(whole, *AlternateSurface, Make_Rect(area.left, area.top, width, height), false, true);
+        SHPStruct *shape = DialogBackgroundN;
+        if (In_Game()) {
+            static bool logged = false;
+            Log_Once(logged, "unported: in-game popup background PUDLGBGA/PUDLGBGS (0x005FEE70)");
+        }
+        if (shape != 0) {
+            Point2D point;
+            point.X = 0;
+            point.Y = 0;
+            CC_Draw_Shape(background, Dialog_Convert(), shape, 0, point, whole, SHAPE_0x400, 0, 0, 0, 1000, 0, 0,
+                          0, 0);
+        }
     } else {
         static bool logged = false;
         Log_Once(logged, "unported: plain dialog background DBAK6440.PCX (0x005FEE70)");

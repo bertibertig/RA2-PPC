@@ -500,6 +500,66 @@ static void Copy(DDrawSurfaceImpl *dest, const RECT &d, DDrawSurfaceImpl *source
     }
 }
 
+/* A window clipper's clip list leaves out the visible child windows of its
+   window (the dialogs of RA2's front end). Seen in the reference under
+   Wine: game.exe's GScreenClass::DoBlit (0x004E0C90) blits the hidden
+   surface through DirectDraw while dialogs are open (0x00A40D34), and the
+   open dialogs stay on the screen. Only plain unscaled blits use it; the
+   game's other copies to the primary are software copies. Returns the
+   number of child rectangles in the dest's coordinates (the main window
+   sits at the screen's origin). */
+#define RA2_CLIP_CHILDREN 32
+static int ChildRects(IDirectDrawClipper *clipper, RECT *rects)
+{
+    HWND window = NULL, child;
+    RECT outer;
+    int count = 0;
+
+    if (clipper == NULL || clipper->GetHWnd(&window) != DD_OK || window == NULL)
+        return 0;
+    if (!GetWindowRect(window, &outer))
+        return 0;
+    for (child = GetWindow(window, GW_CHILD); child != NULL && count < RA2_CLIP_CHILDREN;
+         child = GetWindow(child, GW_HWNDNEXT)) {
+        RECT r;
+        if (!IsWindowVisible(child) || !GetWindowRect(child, &r))
+            continue;
+        OffsetRect(&r, -outer.left, -outer.top);
+        if (r.left < r.right && r.top < r.bottom)
+            rects[count++] = r;
+    }
+    return count;
+}
+
+/* Copy() row by row, leaving out the parts of each row the rectangles
+   cover. */
+static void CopyAround(DDrawSurfaceImpl *dest, const RECT &d, DDrawSurfaceImpl *source, const RECT &s, bool key,
+                       const RECT *rects, int count)
+{
+    for (LONG y = d.top; y < d.bottom; y++) {
+        LONG x = d.left;
+        while (x < d.right) {
+            /* The next covered pixel at or after x, and where its cover ends. */
+            LONG covered = d.right, until = d.right;
+            for (int i = 0; i < count; i++) {
+                if (y < rects[i].top || y >= rects[i].bottom || rects[i].right <= x || rects[i].left >= d.right)
+                    continue;
+                LONG left = rects[i].left > x ? rects[i].left : x;
+                if (left < covered || (left == covered && rects[i].right > until)) {
+                    covered = left;
+                    until = rects[i].right;
+                }
+            }
+            if (covered > x) {
+                RECT dd = {x, y, covered, y + 1};
+                RECT ss = {s.left + (x - d.left), s.top + (y - d.top), s.left + (covered - d.left), s.top + (y - d.top) + 1};
+                Copy(dest, dd, source, ss, key);
+            }
+            x = until > covered ? until : covered + 1;
+        }
+    }
+}
+
 HRESULT DDrawSurfaceImpl::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRECT sourceRect, DWORD flags, LPDDBLTFX fx)
 {
     RA2ProfScope zone(RA2_PROF_BLIT);
@@ -542,7 +602,12 @@ HRESULT DDrawSurfaceImpl::Blt(LPRECT destRect, IDirectDrawSurface2 *source, LPRE
         bool scaled = d.right - d.left != s.right - s.left || d.bottom - d.top != s.bottom - s.top;
         if (!ClipCopy(this, d, s, scaled))
             return DD_OK;
-        Copy(this, d, from, s, (flags & DDBLT_KEYSRC) && from->m_bHasKey);
+        RECT children[RA2_CLIP_CHILDREN];
+        int count = scaled ? 0 : ChildRects(m_pClipper, children);
+        if (count > 0)
+            CopyAround(this, d, from, s, (flags & DDBLT_KEYSRC) && from->m_bHasKey, children, count);
+        else
+            Copy(this, d, from, s, (flags & DDBLT_KEYSRC) && from->m_bHasKey);
     }
     if (IsPrimary())
         AddDirty(d);

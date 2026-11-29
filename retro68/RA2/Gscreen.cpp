@@ -13,6 +13,8 @@
 #include "Wwmous.h"
 #include "ra2_platform.h"
 
+extern int OpenDialogs;  // 0x00A40D34 (Ownrdraw.cpp)
+
 // Screen shake offsets (0x008324E4, 0x008324E8), set by explosions.
 int ScreenShakeX = 0;
 int ScreenShakeY = 0;
@@ -80,9 +82,9 @@ void GScreenClass::DoBlit(bool mouse, Surface *surface, Rect const *rect)
     // wipe it off the screen (only while the mouse is captured).
     if (mouse && WWMouse != 0)
         WWMouse->Draw_Mouse(surface, false);
-    // The exe blits through DirectDraw unless 0x00A40D34 is set (not
-    // ported: always 0).
-    PrimarySurface->Copy_From(dest, *surface, source, false, true);
+    // A DirectDraw blit (the primary's window clipper leaves the open
+    // dialogs out) while dialogs are open (0x00A40D34), else the copy.
+    PrimarySurface->Copy_From(dest, *surface, source, false, OpenDialogs == 0);
     if (mouse && WWMouse != 0) {
         // The exe waits 50 ms here, every time.
         Sleep(50);

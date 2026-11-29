@@ -85,6 +85,7 @@ void Shell_Focus_Redraw(bool force);               // game.exe 0x00517370 (infer
 void Options_Dialog(void);                         // game.exe 0x00542460 (inferred name, MainOpt.cpp)
 int Select_Game(void);                             // game.exe 0x005135F0 (inferred name), 0 = quit
 void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (inferred name)
+extern bool FrontEndMenus;                         // 0x00A40958 (inferred name; Mschoice.cpp)
 
 // The title screen Init_Game shows while it loads (Init.cpp).
 void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)

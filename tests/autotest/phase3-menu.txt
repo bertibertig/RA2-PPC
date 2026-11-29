@@ -3,7 +3,7 @@
 # opening transition, the tool tip of "Einzelspieler", the pressed
 # button, the single-player menu (its transitions), Escape there (the exe
 # does nothing), "Hauptmenü" back, "Spiel beenden" and the exit question
-# (WWMessageBox, a stub answering OK in m3.2: the game quits by itself).
+# (WWMessageBox, m3.6: OK at 468,341; the game quits by itself).
 timeout 90
 wait 15500
 shot m32-01-opening.bmp
@@ -32,4 +32,7 @@ click 560 430
 wait 3000
 shot m32-10-main-again.bmp
 click 560 430
+wait 2500
+shot m32-11-exit-question.bmp
+click 468 341
 expect_exit

@@ -5274,7 +5274,7 @@ game.exe,0x004e0ac0,GScreenClass::vfc,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b00,GScreenClass::vfd,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0b30,GScreenClass::Render,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e0c50,GScreenClass::vf11,Gscreen.cpp,named,rtti:ra1
-game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,mouse draw (0x00839C68) unported
+game.exe,0x004e0c90,GScreenClass::DoBlit,Gscreen.cpp,partial,"mouse draw (0x00839C68) unported; DirectDraw blit while dialogs are open (0x00A40D34), the platform clipper leaves the dialogs out; port RA2/Gscreen.cpp"
 game.exe,0x004e10c0,GScreenClass::vfa,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1110,GScreenClass::vf4,Gscreen.cpp,named,rtti:ra1
 game.exe,0x004e1130,,Gscreen.cpp,unknown,near
@@ -8993,8 +8993,8 @@ game.exe,0x005b43d0,MSFont::vf4,MSChoice.cpp,named,near
 game.exe,0x005b44f0,MSFont::vf3,MSChoice.cpp,named,near
 game.exe,0x005b4670,MSFont::vf0,MSChoice.cpp,named,near
 game.exe,0x005b4690,,MSChoice.cpp,unknown,near
-game.exe,0x005b46b0,WWMessageBox::Process,MSChoice.cpp,stub,"near; westwood name; dialogs 0xCE/0x120/0x121 not built, logs text and answers 0 (first button); port RA2/Mschoice.cpp"
-game.exe,0x005b48c0,,MSChoice.cpp,unknown,near
+game.exe,0x005b46b0,WWMessageBox::Process,MSChoice.cpp,reconstructed,"near; westwood name; popup 0xCE/0x120/0x121 by button count, mouse shown while up; port-only exit when MainWindow is gone or the autotest quits; port RA2/Mschoice.cpp"
+game.exe,0x005b48c0,Message_Box_Procedure,MSChoice.cpp,reconstructed,"near; inferred name; OK 0x5AE=0, IDOK/IDCANCEL=1, 0x5AF=2; WM_MOVING (Game::OnWindowMoving) not needed; port RA2/Mschoice.cpp"
 game.exe,0x005b49e0,,MSChoice.cpp,unknown,near
 game.exe,0x005b4a00,,MSChoice.cpp,unknown,near
 game.exe,0x005b4a2d,,MSChoice.cpp,unknown,near
@@ -9870,10 +9870,10 @@ game.exe,0x005e6450,Custom_Control_Rect,ownrdraw.cpp,stub,order; inferred name; 
 game.exe,0x005e6860,Is_Column_Control,ownrdraw.cpp,reconstructed,order; inferred name; full per-dialog table; port RA2/Ownrdraw.cpp
 game.exe,0x005e72c0,Is_Bottom_Button,ownrdraw.cpp,reconstructed,order; inferred name; port RA2/Ownrdraw.cpp
 game.exe,0x005e77cd,,ownrdraw.cpp,unknown,order
-game.exe,0x005e79a0,,ownrdraw.cpp,unknown,order
+game.exe,0x005e79a0,Is_Main_Button,ownrdraw.cpp,reconstructed,"order; inferred name; __fastcall parent, control: the MNBTTN buttons by dialog and control id; port RA2/Ownrdraw.cpp"
 game.exe,0x005e7d00,Count_Column_Button,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback, list 0xA737E4; port RA2/Ownrdraw.cpp"
 game.exe,0x005e7dd0,Count_Bottom_Button,ownrdraw.cpp,reconstructed,"order; inferred name; EnumChildWindows callback, list 0xA763B4; port RA2/Ownrdraw.cpp"
-game.exe,0x005e7eb0,Set_Button_Art,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
+game.exe,0x005e7eb0,Set_Button_Art,ownrdraw.cpp,partial,"order; inferred name; EnumChildWindows callback; column/bottom SDBTNANM (1) and MNBTTN (3, 0x005E79A0); in-game art (2) not selected; port RA2/Ownrdraw.cpp"
 game.exe,0x005e8101,,ownrdraw.cpp,unknown,order
 game.exe,0x005e8130,Set_Static_Effect,ownrdraw.cpp,reconstructed,order; inferred name; EnumChildWindows callback; port RA2/Ownrdraw.cpp
 game.exe,0x005e8590,,ownrdraw.cpp,unknown,order
@@ -9977,7 +9977,7 @@ game.exe,0x005fe7c0,OwnerDraw::BlendGradientRect,ownrdraw.cpp,named,order
 game.exe,0x005fe9b0,,ownrdraw.cpp,unknown,order
 game.exe,0x005feb60,OwnerDraw::Shade_Rect,ownrdraw.cpp,reconstructed,order; inferred name; per-channel blend toward a pixel; port RA2/Ownrdraw.cpp
 game.exe,0x005fedb6,,ownrdraw.cpp,unknown,order
-game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,order; yrpp name; shell art style; popup (style 2) missing; port RA2/Ownrdraw.cpp
+game.exe,0x005fee70,OwnerDraw::Paint,ownrdraw.cpp,partial,"order; yrpp name; shell art style 1 and the popup style 2 (Alternate under it + PUDLGBGN); in-game frame 0x006F4620, in-game PUDLGBGA/S and DBAK6440.PCX not ported; port RA2/Ownrdraw.cpp"
 game.exe,0x005ff380,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff430,,ownrdraw.cpp,unknown,order
 game.exe,0x005ff491,,ownrdraw.cpp,unknown,order
@@ -14604,7 +14604,7 @@ game.exe,0x006f1f30,,TextLabel.cpp,unknown,near
 game.exe,0x006f1f97,,TextLabel.cpp,unknown,near
 game.exe,0x006f1fa0,Create_Convert_From_File,Shell.cpp,reconstructed,inferred name; YRpp ConvertClass::CreateFromFile
 game.exe,0x006f21bb,,TextLabel.cpp,unknown,near
-game.exe,0x006f2230,,TextLabel.cpp,unknown,near
+game.exe,0x006f2230,Dialog_Convert,Shell.cpp,reconstructed,inferred name; returns the DIALOG.PAL convert 0x00AC1134; port RA2/Shell.cpp
 game.exe,0x006f2250,Main_Button_Convert,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
 game.exe,0x006f23df,,TextLabel.cpp,unknown,near
 game.exe,0x006f2400,,TextLabel.cpp,unknown,near
