@@ -10,7 +10,7 @@
 // WWMouseClass (0x00B2AF5C); every member function takes the same mutex.
 // Mac OS 9 gives the port no preemptive threads, and drawing from the Time
 // Manager (timeSetEvent) would race the game's own drawing. So the thread
-// body runs from the message pump instead (RA2SetBackgroundTask, every
+// body runs from the message pump instead (RA2AddBackgroundTask, every
 // >= 16 ms whenever the game calls PeekMessage/GetMessage), and the mutex
 // is left out: nothing else can run in between. What the player sees is
 // the same as long as the game pumps messages often, which its frame loop
@@ -77,7 +77,7 @@ void Start_Mouse_Thread(void)
 {
     if (MouseThreadRunning)
         return;
-    RA2SetBackgroundTask(Mouse_Thread_Pass, MouseThreadInterval);
+    RA2AddBackgroundTask(Mouse_Thread_Pass, MouseThreadInterval);
     MouseThreadRunning = true;
 }
 
@@ -86,7 +86,7 @@ void Stop_Mouse_Thread(void)
 {
     if (!MouseThreadRunning)
         return;
-    RA2SetBackgroundTask(0, 0);
+    RA2RemoveBackgroundTask(Mouse_Thread_Pass);
     MouseThreadRunning = false;
 }
 

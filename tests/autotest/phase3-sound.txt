@@ -1,0 +1,11 @@
+# m3.3: menu music at any resolution (no clicks, so the same script runs
+# at 640x480 and 800x600). The main menu is up about 16 s after the start;
+# GRINDER then plays from the stream ring for 40 s; RA2PPC-Debug.log
+# records how many ring segments the Sound Manager played ("dsound: ring
+# ... stopped after N segments") when the game stops it at quit.
+timeout 120
+wait 18000
+shot m33-01-main-music.bmp
+wait 40000
+shot m33-02-main-music-40s.bmp
+quit

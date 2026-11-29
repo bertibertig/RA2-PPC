@@ -1,313 +1,313 @@
 module,address,name,source_file,status,notes
-game.exe,0x00401000,,Rawfile.cpp,unknown,near
-game.exe,0x00401080,,Rawfile.cpp,unknown,near
-game.exe,0x004010a0,,Rawfile.cpp,unknown,near
-game.exe,0x004010c0,,Rawfile.cpp,unknown,near
-game.exe,0x00401170,,Rawfile.cpp,unknown,near
-game.exe,0x00401190,,Rawfile.cpp,unknown,near
-game.exe,0x004011c0,,Rawfile.cpp,unknown,near
-game.exe,0x00401580,AudioIDXData::~AudioIDXData,Rawfile.cpp,named,near
-game.exe,0x004015c0,AudioIDXData::FindSampleIndex,Rawfile.cpp,named,near
-game.exe,0x00401600,,Rawfile.cpp,unknown,near
-game.exe,0x00401640,AudioIDXData::GetSampleInformation,Rawfile.cpp,named,near
-game.exe,0x004016f0,,Rawfile.cpp,unknown,near
-game.exe,0x004018c0,,Rawfile.cpp,unknown,near
-game.exe,0x00401910,AudioIDXData::ClearCurrentSample,Rawfile.cpp,named,near
+game.exe,0x00401000,AudioAttribsClass::Init,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00401080,AudioAttribsClass::Update,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004010a0,AudioAttribsClass::Changed,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004010c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401170,AudioAttribsClass::Clear_Changed,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00401190,AudioAttribsClass::Frequency,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; pitch * rate / 100"
+game.exe,0x004011c0,AudioIDXData::Create,Audioidx.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioidx.cpp; idx v1/v2 read field by field"
+game.exe,0x00401580,AudioIDXData::~AudioIDXData,Audioidx.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioidx.cpp"
+game.exe,0x004015c0,AudioIDXData::FindSampleIndex,Audioidx.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioidx.cpp; bsearch"
+game.exe,0x00401600,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401640,AudioIDXData::GetSampleInformation,Audioidx.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioidx.cpp"
+game.exe,0x004016f0,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004018c0,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401910,AudioIDXData::ClearCurrentSample,Audioidx.cpp,named,"audio library, file name inferred"
 game.exe,0x00401940,RawFileClass::GetFileName,Rawfile.cpp,named,rtti:ra1
 game.exe,0x00401950,CDFileClass::vf0,Cdfile.cpp,named,rtti:ra1
 game.exe,0x00401980,CCFileClass::OpenEx,Ccfile.cpp,reconstructed,rtti:ra1; WWLib/Ccfile.cpp
 game.exe,0x004019a0,CCFileClass::vf0,Ccfile.cpp,named,rtti:ra1
-game.exe,0x004019e0,,Ccfile.cpp,unknown,near
-game.exe,0x00401b00,,Ccfile.cpp,unknown,near
-game.exe,0x00401c00,,Ccfile.cpp,unknown,near
-game.exe,0x00401f80,,Ccfile.cpp,unknown,near
-game.exe,0x00401f90,,Ccfile.cpp,unknown,near
-game.exe,0x00401fc0,,Ccfile.cpp,unknown,near
-game.exe,0x00402030,,Ccfile.cpp,unknown,near
-game.exe,0x00402040,,Ccfile.cpp,unknown,near
-game.exe,0x00402170,,Ccfile.cpp,unknown,near
-game.exe,0x00402190,,Ccfile.cpp,unknown,near
-game.exe,0x00402220,,Ccfile.cpp,unknown,near
-game.exe,0x004022c0,,Ccfile.cpp,unknown,near
-game.exe,0x00402330,,Ccfile.cpp,unknown,near
-game.exe,0x004023f0,,Ccfile.cpp,unknown,near
-game.exe,0x00402440,,Ccfile.cpp,unknown,near
-game.exe,0x004024a0,,Ccfile.cpp,unknown,near
-game.exe,0x00402550,,Ccfile.cpp,unknown,near
-game.exe,0x004025b0,,Ccfile.cpp,unknown,near
-game.exe,0x00402600,,Ccfile.cpp,unknown,near
-game.exe,0x00402650,,Ccfile.cpp,unknown,near
-game.exe,0x004026a0,,Ccfile.cpp,unknown,near
-game.exe,0x004026b0,,Ccfile.cpp,unknown,near
-game.exe,0x004026c0,,Ccfile.cpp,unknown,near
-game.exe,0x004026f0,,Ccfile.cpp,unknown,near
-game.exe,0x00402720,,Ccfile.cpp,unknown,near
-game.exe,0x00402790,,Ccfile.cpp,unknown,near
-game.exe,0x004027fb,,Ccfile.cpp,unknown,near
-game.exe,0x00402800,,Ccfile.cpp,unknown,near
-game.exe,0x00402860,,Ccfile.cpp,unknown,near
-game.exe,0x004028b0,,Ccfile.cpp,unknown,near
-game.exe,0x00402940,,Ccfile.cpp,unknown,near
-game.exe,0x00402990,,Ccfile.cpp,unknown,near
-game.exe,0x00402af0,,Ccfile.cpp,unknown,near
-game.exe,0x00402b80,,Ccfile.cpp,unknown,near
-game.exe,0x00402c00,,Ccfile.cpp,unknown,near
-game.exe,0x00402c20,,Ccfile.cpp,unknown,near
-game.exe,0x00402c70,,Ccfile.cpp,unknown,near
-game.exe,0x00402ef0,,Ccfile.cpp,unknown,near
-game.exe,0x00402f60,,Ccfile.cpp,unknown,near
-game.exe,0x00402ffa,,Ccfile.cpp,unknown,near
-game.exe,0x004031f0,,Ccfile.cpp,unknown,near
-game.exe,0x004033c0,,Ccfile.cpp,unknown,near
-game.exe,0x00403490,,Ccfile.cpp,unknown,near
-game.exe,0x004034b0,,Ccfile.cpp,unknown,near
-game.exe,0x00403530,,Ccfile.cpp,unknown,near
-game.exe,0x004035b0,,Ccfile.cpp,unknown,near
-game.exe,0x004035d0,,Ccfile.cpp,unknown,near
-game.exe,0x004035f0,,Ccfile.cpp,unknown,near
-game.exe,0x004036c0,,Ccfile.cpp,unknown,near
-game.exe,0x004036f0,,Ccfile.cpp,unknown,near
-game.exe,0x00403730,,Ccfile.cpp,unknown,near
-game.exe,0x00403770,,Ccfile.cpp,unknown,near
-game.exe,0x004037c0,,Ccfile.cpp,unknown,near
-game.exe,0x00403810,,Ccfile.cpp,unknown,near
-game.exe,0x00403820,,Ccfile.cpp,unknown,near
-game.exe,0x00403870,,Ccfile.cpp,unknown,near
-game.exe,0x004038a0,,Ccfile.cpp,unknown,near
-game.exe,0x004038c0,,Ccfile.cpp,unknown,near
-game.exe,0x00403920,,Ccfile.cpp,unknown,near
-game.exe,0x004039c0,,Ccfile.cpp,unknown,near
-game.exe,0x00403aa1,,Ccfile.cpp,unknown,near
-game.exe,0x00403ce0,,Ccfile.cpp,unknown,near
-game.exe,0x00403d10,,Ccfile.cpp,unknown,near
-game.exe,0x00403d30,,Ccfile.cpp,unknown,near
-game.exe,0x00403d4b,,Ccfile.cpp,unknown,near
-game.exe,0x00403d50,,Ccfile.cpp,unknown,near
-game.exe,0x00403d70,,Ccfile.cpp,unknown,near
-game.exe,0x00403d90,,Ccfile.cpp,unknown,near
-game.exe,0x00403db0,,Ccfile.cpp,unknown,near
-game.exe,0x00403df0,,Ccfile.cpp,unknown,near
-game.exe,0x00403e20,,Ccfile.cpp,unknown,near
-game.exe,0x00403e50,,Ccfile.cpp,unknown,near
-game.exe,0x00403e80,,Ccfile.cpp,unknown,near
-game.exe,0x00403e90,,Ccfile.cpp,unknown,near
-game.exe,0x00403eb0,,Ccfile.cpp,unknown,near
-game.exe,0x00403f80,,Ccfile.cpp,unknown,near
-game.exe,0x00404120,,Ccfile.cpp,unknown,near
-game.exe,0x004041b0,,Ccfile.cpp,unknown,near
-game.exe,0x004046e0,,Ccfile.cpp,unknown,near
-game.exe,0x00404790,,Ccfile.cpp,unknown,near
-game.exe,0x00404890,,Ccfile.cpp,unknown,near
-game.exe,0x00404b90,,Ccfile.cpp,unknown,near
-game.exe,0x00404d60,,Ccfile.cpp,unknown,near
-game.exe,0x00404db0,,Ccfile.cpp,unknown,near
-game.exe,0x00404e00,,Ccfile.cpp,unknown,near
-game.exe,0x00404e50,,Ccfile.cpp,unknown,near
-game.exe,0x00404fb0,,Ccfile.cpp,unknown,near
-game.exe,0x00405020,,Ccfile.cpp,unknown,near
-game.exe,0x00405110,,Ccfile.cpp,unknown,near
-game.exe,0x00405120,,Ccfile.cpp,unknown,near
-game.exe,0x00405140,,Ccfile.cpp,unknown,near
-game.exe,0x00405150,,Ccfile.cpp,unknown,near
-game.exe,0x00405170,,Ccfile.cpp,unknown,near
-game.exe,0x004052f0,,Ccfile.cpp,unknown,near
-game.exe,0x00405300,,Ccfile.cpp,unknown,near
-game.exe,0x004053f0,,Ccfile.cpp,unknown,near
-game.exe,0x00405440,,Ccfile.cpp,unknown,near
-game.exe,0x004054b0,,Ccfile.cpp,unknown,near
-game.exe,0x00405590,,Ccfile.cpp,unknown,near
-game.exe,0x004055d0,,Ccfile.cpp,unknown,near
-game.exe,0x00405a10,,Ccfile.cpp,unknown,near
-game.exe,0x00405ad0,,Ccfile.cpp,unknown,near
-game.exe,0x00405b60,,Ccfile.cpp,unknown,near
-game.exe,0x00405bf0,,Ccfile.cpp,unknown,near
-game.exe,0x00405c10,AudioController::~AudioController,Ccfile.cpp,named,near
-game.exe,0x00405d50,AudioController::Stop,Ccfile.cpp,named,near
-game.exe,0x00405fe0,AudioController::End,Ccfile.cpp,named,near
-game.exe,0x00406070,AudioController::EndLooping,Ccfile.cpp,named,near
-game.exe,0x00406100,AudioController::SetEvent,Ccfile.cpp,named,near
-game.exe,0x00406140,AudioController::GetEvent,Ccfile.cpp,named,near
-game.exe,0x00406180,AudioController::GetEventType,Ccfile.cpp,named,near
-game.exe,0x004061e0,AudioController::AdjustAudioEventVolume,Ccfile.cpp,named,near
-game.exe,0x00406280,AudioController::AdjustAudioEventPanning,Ccfile.cpp,named,near
-game.exe,0x00406320,AudioController::GetEventType,Ccfile.cpp,named,near
-game.exe,0x004063c0,,Ccfile.cpp,unknown,near
-game.exe,0x004064b0,,Ccfile.cpp,unknown,near
-game.exe,0x00406530,,Ccfile.cpp,unknown,near
-game.exe,0x0040653a,,Ccfile.cpp,unknown,near
-game.exe,0x00406540,,Ccfile.cpp,unknown,near
-game.exe,0x00406550,,Ccfile.cpp,unknown,near
-game.exe,0x00406560,,Ccfile.cpp,unknown,near
-game.exe,0x00406580,,Ccfile.cpp,unknown,near
-game.exe,0x004065d0,,Ccfile.cpp,unknown,near
-game.exe,0x004065e0,,Ccfile.cpp,unknown,near
-game.exe,0x004065f0,,Ccfile.cpp,unknown,near
-game.exe,0x00406600,,Ccfile.cpp,unknown,near
-game.exe,0x00406610,,Ccfile.cpp,unknown,near
-game.exe,0x00406620,,Ccfile.cpp,unknown,near
-game.exe,0x00406630,,Ccfile.cpp,unknown,near
-game.exe,0x00406650,,Ccfile.cpp,unknown,near
-game.exe,0x00406660,,Ccfile.cpp,unknown,near
-game.exe,0x00406680,,Ccfile.cpp,unknown,near
-game.exe,0x00406770,,Ccfile.cpp,unknown,near
-game.exe,0x004067e0,,Ccfile.cpp,unknown,near
-game.exe,0x00406830,,Ccfile.cpp,unknown,near
-game.exe,0x00406880,,Ccfile.cpp,unknown,near
-game.exe,0x004068f0,,Ccfile.cpp,unknown,near
-game.exe,0x00406900,,Ccfile.cpp,unknown,near
-game.exe,0x00406930,,Ccfile.cpp,unknown,near
-game.exe,0x00406950,,Ccfile.cpp,unknown,near
-game.exe,0x00406970,,Ccfile.cpp,unknown,near
-game.exe,0x00406990,,Ccfile.cpp,unknown,near
-game.exe,0x004069b0,,Ccfile.cpp,unknown,near
-game.exe,0x004069d0,,Ccfile.cpp,unknown,near
-game.exe,0x00406a10,,Ccfile.cpp,unknown,near
-game.exe,0x00406a40,,Ccfile.cpp,unknown,near
-game.exe,0x00406a70,,Ccfile.cpp,unknown,near
-game.exe,0x00406aa0,,Ccfile.cpp,unknown,near
-game.exe,0x00406ab0,,Ccfile.cpp,unknown,near
-game.exe,0x00406ad0,,Ccfile.cpp,unknown,near
-game.exe,0x00406c80,,Ccfile.cpp,unknown,near
-game.exe,0x00406d36,,Ccfile.cpp,unknown,near
-game.exe,0x00406dc0,,Ccfile.cpp,unknown,near
-game.exe,0x00406de0,,Ccfile.cpp,unknown,near
-game.exe,0x00406e00,,Ccfile.cpp,unknown,near
-game.exe,0x00406e20,,Ccfile.cpp,unknown,near
-game.exe,0x00406e40,,Ccfile.cpp,unknown,near
-game.exe,0x00406e70,,Ccfile.cpp,unknown,near
-game.exe,0x00406ea0,Audio_Service,Ccfile.cpp,stub,"near; inferred name; called once per transition step, logs once (m3.3); port RA2/Vocclass.cpp"
-game.exe,0x00406f30,,Ccfile.cpp,unknown,near
-game.exe,0x00406f40,,Ccfile.cpp,unknown,near
-game.exe,0x00406f50,,Ccfile.cpp,unknown,near
-game.exe,0x00406f70,,Ccfile.cpp,unknown,near
-game.exe,0x00406fa0,,Ccfile.cpp,unknown,near
-game.exe,0x00406fdf,,Ccfile.cpp,unknown,near
-game.exe,0x00406fe0,,Ccfile.cpp,unknown,near
-game.exe,0x00407030,,Ccfile.cpp,unknown,near
-game.exe,0x00407080,,Ccfile.cpp,unknown,near
-game.exe,0x004070a0,,Ccfile.cpp,unknown,near
-game.exe,0x004070d0,,Ccfile.cpp,unknown,near
-game.exe,0x004070f0,,Ccfile.cpp,unknown,near
-game.exe,0x004071e0,,Ccfile.cpp,unknown,near
-game.exe,0x004071f0,,Ccfile.cpp,unknown,near
-game.exe,0x00407200,,Ccfile.cpp,unknown,near
-game.exe,0x00407210,,Ccfile.cpp,unknown,near
-game.exe,0x00407288,,Layer.cpp,unknown,near
-game.exe,0x004072e0,,Layer.cpp,unknown,near
-game.exe,0x004072f0,,Layer.cpp,unknown,near
-game.exe,0x00407310,,Layer.cpp,unknown,near
-game.exe,0x00407350,,Layer.cpp,unknown,near
-game.exe,0x00407370,,Layer.cpp,unknown,near
-game.exe,0x00407380,,Layer.cpp,unknown,near
-game.exe,0x004073a0,,Layer.cpp,unknown,near
-game.exe,0x004073b0,,Layer.cpp,unknown,near
-game.exe,0x00407400,,Layer.cpp,unknown,near
-game.exe,0x00407440,,Layer.cpp,unknown,near
-game.exe,0x00407450,,Layer.cpp,unknown,near
-game.exe,0x00407460,,Layer.cpp,unknown,near
-game.exe,0x00407480,,Layer.cpp,unknown,near
-game.exe,0x004075b0,,Layer.cpp,unknown,near
-game.exe,0x004076b0,,Layer.cpp,unknown,near
-game.exe,0x00407790,,Layer.cpp,unknown,near
-game.exe,0x004078f0,,Layer.cpp,unknown,near
-game.exe,0x00407960,,Layer.cpp,unknown,near
-game.exe,0x00407990,,Layer.cpp,unknown,near
-game.exe,0x004079c0,,Layer.cpp,unknown,near
-game.exe,0x00407a70,,Layer.cpp,unknown,near
-game.exe,0x00407a80,,Layer.cpp,unknown,near
-game.exe,0x00407a90,AudioStream::PlayWAV,Layer.cpp,named,near
-game.exe,0x00407e60,,Layer.cpp,unknown,near
-game.exe,0x00407ed0,,Layer.cpp,unknown,near
-game.exe,0x00407f20,,Layer.cpp,unknown,near
-game.exe,0x00407f90,,Layer.cpp,unknown,near
-game.exe,0x00407fa0,,Layer.cpp,unknown,near
-game.exe,0x00407fd5,,Layer.cpp,unknown,near
-game.exe,0x00407fe0,,Layer.cpp,unknown,near
-game.exe,0x00407ff0,,Layer.cpp,unknown,near
-game.exe,0x00408010,,Layer.cpp,unknown,near
-game.exe,0x00408060,,Layer.cpp,unknown,near
-game.exe,0x004080c0,,Layer.cpp,unknown,near
-game.exe,0x00408120,,Layer.cpp,unknown,near
-game.exe,0x00408150,,Layer.cpp,unknown,near
-game.exe,0x00408190,,Layer.cpp,unknown,near
-game.exe,0x00408210,,Layer.cpp,unknown,near
-game.exe,0x004082b0,,Layer.cpp,unknown,near
-game.exe,0x004082f0,,Layer.cpp,unknown,near
-game.exe,0x00408330,,Layer.cpp,unknown,near
-game.exe,0x00408380,,Layer.cpp,unknown,near
-game.exe,0x004083e0,,Layer.cpp,unknown,near
-game.exe,0x00408400,,Layer.cpp,unknown,near
-game.exe,0x00408420,,Layer.cpp,unknown,near
-game.exe,0x00408440,,Layer.cpp,unknown,near
-game.exe,0x00408450,,Layer.cpp,unknown,near
-game.exe,0x00408460,,Layer.cpp,unknown,near
-game.exe,0x00408480,,Layer.cpp,unknown,near
-game.exe,0x004084c0,,Layer.cpp,unknown,near
-game.exe,0x004084d0,,Layer.cpp,unknown,near
-game.exe,0x00408500,,Layer.cpp,unknown,near
-game.exe,0x00408520,,Layer.cpp,unknown,near
-game.exe,0x00408530,Audio::ReadWAVFile,Layer.cpp,named,near yrpp
-game.exe,0x00408710,,Layer.cpp,unknown,near
-game.exe,0x00408760,,Layer.cpp,unknown,near
-game.exe,0x00408850,,Layer.cpp,unknown,near
-game.exe,0x00408890,,Layer.cpp,unknown,near
-game.exe,0x00408990,,Layer.cpp,unknown,near
-game.exe,0x00408a30,,Layer.cpp,unknown,near
-game.exe,0x00408a60,,Layer.cpp,unknown,near
-game.exe,0x00408b50,,Layer.cpp,unknown,near
-game.exe,0x00408c50,,Layer.cpp,unknown,near
-game.exe,0x00408c60,,Layer.cpp,unknown,near
-game.exe,0x00408c70,,Layer.cpp,unknown,near
-game.exe,0x00408ca0,,Layer.cpp,unknown,near
-game.exe,0x00408d20,,Layer.cpp,unknown,near
-game.exe,0x00408d40,,Layer.cpp,unknown,near
-game.exe,0x00408d90,,Layer.cpp,unknown,near
-game.exe,0x00408e00,,Layer.cpp,unknown,near
-game.exe,0x00408ea0,,Layer.cpp,unknown,near
-game.exe,0x00408f50,,Layer.cpp,unknown,near
-game.exe,0x00409020,,Layer.cpp,unknown,near
-game.exe,0x004090e0,,Layer.cpp,unknown,near
-game.exe,0x00409210,,Layer.cpp,unknown,near
-game.exe,0x00409230,,Layer.cpp,unknown,near
-game.exe,0x00409240,,Layer.cpp,unknown,near
-game.exe,0x00409272,,Layer.cpp,unknown,near
-game.exe,0x00409280,,Layer.cpp,unknown,near
-game.exe,0x004092d0,Audio_Get_Time,Init.cpp,partial,inferred name; WinMM clock stands in for the audio clock 0x00831558
-game.exe,0x004092e0,,Layer.cpp,unknown,near
-game.exe,0x00409310,,Layer.cpp,unknown,near
-game.exe,0x00409390,,Layer.cpp,unknown,near
-game.exe,0x004094d0,,Layer.cpp,unknown,near
-game.exe,0x004097a0,,Layer.cpp,unknown,near
-game.exe,0x00409b60,,Layer.cpp,unknown,near
-game.exe,0x00409cb0,,Layer.cpp,unknown,near
-game.exe,0x00409d00,,Layer.cpp,unknown,near
-game.exe,0x00409f10,,Layer.cpp,unknown,near
-game.exe,0x00409fb0,,Layer.cpp,unknown,near
-game.exe,0x0040a130,,Layer.cpp,unknown,near
-game.exe,0x0040a180,,Layer.cpp,unknown,near
-game.exe,0x0040a1f0,,Layer.cpp,unknown,near
-game.exe,0x0040a260,,Layer.cpp,unknown,near
-game.exe,0x0040a530,,Layer.cpp,unknown,near
-game.exe,0x0040a570,,Layer.cpp,unknown,near
-game.exe,0x0040a590,,Layer.cpp,unknown,near
-game.exe,0x0040a5c0,,Layer.cpp,unknown,near
-game.exe,0x0040a5f0,,Layer.cpp,unknown,near
-game.exe,0x0040a690,,Layer.cpp,unknown,near
-game.exe,0x0040a6a0,,Layer.cpp,unknown,near
-game.exe,0x0040a6b0,,Layer.cpp,unknown,near
-game.exe,0x0040a6c0,,Layer.cpp,unknown,near
-game.exe,0x0040a6e0,,Layer.cpp,unknown,near
-game.exe,0x0040a770,,Layer.cpp,unknown,near
-game.exe,0x0040a820,,Layer.cpp,unknown,near
-game.exe,0x0040a860,,Layer.cpp,unknown,near
-game.exe,0x0040a870,,Layer.cpp,unknown,near
-game.exe,0x0040a8c0,,Layer.cpp,unknown,near
-game.exe,0x0040a990,,Layer.cpp,unknown,near
-game.exe,0x0040abf0,,Layer.cpp,unknown,near
-game.exe,0x0040ac80,,Layer.cpp,unknown,near
-game.exe,0x0040aca0,,Layer.cpp,unknown,near
-game.exe,0x0040acb0,,Layer.cpp,unknown,near
-game.exe,0x0040ace0,,Layer.cpp,unknown,near
+game.exe,0x004019e0,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401b00,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401c00,AudioIDXData::Load_Sample,Audioidx.cpp,partial,"audio library, file name inferred; port RA2/Audioidx.cpp; cache per index instead of the 0x004019E0 pool"
+game.exe,0x00401f80,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401f90,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00401fc0,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402030,,Audioidx.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402040,AudioChannelClass::AudioChannelClass,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00402170,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402190,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402220,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004022c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402330,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004023f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402440,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004024a0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402550,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004025b0,AudioChannelClass::Stop,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00402600,AudioChannelClass::Pause,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00402650,AudioChannelClass::Resume,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004026a0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004026b0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004026c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004026f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402720,AudioChannelClass::Start,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00402790,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004027fb,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402800,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402860,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004028b0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402940,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402990,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402af0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402b80,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402c00,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402c20,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402c70,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402ef0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402f60,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00402ffa,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004031f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004033c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403490,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004034b0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403530,AudioDeviceClass::Allocate_Channels,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004035b0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004035d0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004035f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004036c0,AudioDeviceClass::Reserve_Channel,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; streams"
+game.exe,0x004036f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403730,AudioDeviceClass::Stop_All,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00403770,AudioDeviceClass::Pause_All,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004037c0,AudioDeviceClass::Resume_All,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00403810,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403820,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403870,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004038a0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004038c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403920,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004039c0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403aa1,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403ce0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d10,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d30,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d4b,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d50,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d70,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403d90,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403db0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403df0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403e20,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403e50,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403e80,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403e90,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00403eb0,Audio_Events_Init,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; pool of 64 events instead of the 200x0x2000 mem pool"
+game.exe,0x00403f80,Audio_Events_Shutdown,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00404120,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004041b0,Audio_Events_AI,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; global events only: start/steal/limit; positional, delay, loop, attack/decay not ported"
+game.exe,0x004046e0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404790,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404890,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404b90,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404d60,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404db0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404e00,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00404e50,Audio_Events_Stop_All,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00404fb0,Audio_Events_Pause,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00405020,Audio_Events_Resume,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00405110,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405120,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405140,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405150,AudioEventTypeClass::Name,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00405170,Audio_Event_Create,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004052f0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405300,Audio_Event_Stop,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004053f0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405440,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004054b0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405590,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004055d0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405a10,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405ad0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405b60,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405bf0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00405c10,AudioController::~AudioController,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00405d50,AudioController::Stop,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00405fe0,AudioController::End,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00406070,AudioController::EndLooping,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00406100,AudioController::SetEvent,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00406140,AudioController::GetEvent,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00406180,AudioController::GetEventType,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x004061e0,AudioController::AdjustAudioEventVolume,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; the store into the event only"
+game.exe,0x00406280,AudioController::AdjustAudioEventPanning,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; the store into the event only"
+game.exe,0x00406320,AudioController::GetEventType,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x004063c0,Audio_Event_Type,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004064b0,AudioEventTypeClass::Add_Sample,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00406530,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040653a,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406540,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406550,AudioEventTypeClass::Set_Priority,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00406560,AudioEventTypeClass::Set_Volume,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00406580,AudioEventTypeClass::Set_Control,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004065d0,AudioEventTypeClass::Set_Type,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004065e0,AudioEventTypeClass::Set_Limit,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x004065f0,AudioEventTypeClass::Set_Range,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00406600,AudioEventTypeClass::Set_Min_Volume,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
+game.exe,0x00406610,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406620,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406630,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406650,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406660,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406680,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406770,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004067e0,Audio_Parse_Priority,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp; token table from .data"
+game.exe,0x00406830,Audio_Parse_Control,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp; token table from .data"
+game.exe,0x00406880,Audio_Parse_Type,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp; token table from .data"
+game.exe,0x004068f0,Debug_Printf,Audioevt.cpp,named,"audio library, file name inferred; inferred name: the debug printf the game logs through, a bare ret in the retail build"
+game.exe,0x00406900,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406930,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406950,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406970,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406990,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004069b0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004069d0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406a10,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406a40,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406a70,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406aa0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406ab0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406ad0,Audio_Init,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; was logged as color schemes in Init.cpp (wrong)"
+game.exe,0x00406c80,Audio_Shutdown,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00406d36,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406dc0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406de0,Audio_Pause,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00406e00,Audio_Resume,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00406e20,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406e40,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406e70,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406ea0,Audio_Service,Audio.cpp,partial,"audio library, file name inferred; port RA2/Audio.cpp; speech AI 0x00715BA0 and 0x007717C0 not ported"
+game.exe,0x00406f30,Audio_Is_Available,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00406f40,Audio_Is_Enabled,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name"
+game.exe,0x00406f50,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406f70,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406fa0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406fdf,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406fe0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407030,AudioLevelClass::Init,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x00407080,AudioLevelClass::Set,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004070a0,AudioLevelClass::Adjust,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004070d0,AudioLevelClass::Set_Rate,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004070f0,AudioLevelClass::Update,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
+game.exe,0x004071e0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004071f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407200,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407210,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407288,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004072e0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004072f0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407310,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407350,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407370,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407380,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004073a0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004073b0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407400,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407440,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407450,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407460,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407480,Audio_Streams_Init,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; thread -> background task (port)"
+game.exe,0x004075b0,Stream_Thread_Pass,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; one pass of the 1000 ms stream thread"
+game.exe,0x004076b0,Audio_Streams_Shutdown,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407790,Audio_Stream_Create,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x004078f0,Stream_Data_Done,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00407960,Stream_Get_More_Data,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00407990,Stream_Stopped,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x004079c0,Audio_Stream_Destroy,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407a70,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407a80,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407a90,AudioStream::PlayWAV,Audiostr.cpp,partial,"audio library, file name inferred; port RA2/Audiostr.cpp; plain byte ring instead of the stream buffer 0x00408710..0x00409240"
+game.exe,0x00407e60,Audio_Stream_Stop,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407ed0,Audio_Stream_Pause,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407f20,Audio_Stream_Resume,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407f90,Audio_Stream_Is_Playing,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407fa0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407fd5,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407fe0,Audio_Stream_Fade_Out,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00407ff0,Audio_Stream_Is_Fading,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
+game.exe,0x00408010,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408060,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004080c0,Audio_Streams_Stop_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00408120,Audio_Streams_Hold_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00408150,Audio_Streams_Unhold_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00408190,Audio_Streams_Pause_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00408210,Audio_Streams_Resume_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x004082b0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004082f0,Audio_Streams_Adjust_Volume,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name; 0x004082B0 is the same to 0"
+game.exe,0x00408330,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408380,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004083e0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408400,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408420,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408440,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408450,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408460,Audio_Format_Ms_To_Bytes,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x00408480,Audio_Format_Bytes_To_Ms,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
+game.exe,0x004084c0,Audio_Format_Clear,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name"
+game.exe,0x004084d0,Audio_Format_Update,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name"
+game.exe,0x00408500,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408520,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408530,Read_WAV_File,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; RIFF read field by field"
+game.exe,0x00408710,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408760,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408850,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408890,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408990,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408a30,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408a60,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408b50,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408c50,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408c60,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408c70,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408ca0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408d20,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408d40,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408d90,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408e00,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408ea0,Stream_Fill,Audiostr.cpp,partial,"audio library, file name inferred; port RA2/Audiostr.cpp; fills the port ring"
+game.exe,0x00408f50,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409020,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004090e0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409210,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409230,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409240,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409272,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409280,Audio_Clock_Init,Audio.cpp,partial,"audio library, file name inferred; port RA2/Audio.cpp; port takes the timeGetTime clock (0x00409310), not QPC (0x004092E0)"
+game.exe,0x004092d0,Audio_Get_Time,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name; through 0x00831558"
+game.exe,0x004092e0,,Audio.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00409310,Clock_WinMM,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name"
+game.exe,0x00409390,DS_Driver_Open,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; mixer thread -> background task (port)"
+game.exe,0x004094d0,Mixer_Thread_Pass,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; one pass of the 33 ms mixer thread"
+game.exe,0x004097a0,DS_Refill,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x00409b60,Select_Decoder,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x00409cb0,Decode_PCM,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x00409d00,Decode_IMA,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x00409f10,DS_Driver_Close,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x00409fb0,DS_Device_Open,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a130,DS_Device_Close,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a180,DS_Channel_Create,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a1f0,DS_Channel_Destroy,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a260,DS_Channel_Start,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a530,DS_Channel_Stop,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a570,DS_Channel_Pause,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a590,DS_Channel_Resume,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a5c0,DS_Channel_Is_Playing,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp"
+game.exe,0x0040a5f0,DS_Channel_Update,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; dB table 0x007CCE48 computed, checked against all 101 entries"
+game.exe,0x0040a690,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a6a0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a6b0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a6c0,Audio_Direct_Sound,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x0040a6e0,Audio_Set_Primary_Format,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x0040a770,Audio_Restore_Primary_Format,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x0040a820,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a860,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a870,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a8c0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040a990,Ima_Decode_Block,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name; standard IMA tables"
+game.exe,0x0040abf0,Ima_Nibble,Audiodrv.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiodrv.cpp; inferred name"
+game.exe,0x0040ac80,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040aca0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040acb0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
+game.exe,0x0040ace0,,Audiodrv.cpp,unknown,"audio library, file name inferred"
 game.exe,0x0040ad00,,Layer.cpp,unknown,near
 game.exe,0x0040ad20,,Layer.cpp,unknown,near
 game.exe,0x0040ad40,,Layer.cpp,unknown,near
@@ -1439,7 +1439,7 @@ game.exe,0x0042fe50,,Bfiofile.cpp,unknown,near
 game.exe,0x0042fe70,BinkMovie::BinkMovie,Binkmovie.cpp,reconstructed,"inferred name; ctor(name), target chosen by Open"
 game.exe,0x0042fea0,BinkMovie::BinkMovie,Binkmovie.cpp,reconstructed,"inferred name; ctor(name, surface)"
 game.exe,0x0042fee0,BinkMovie::~BinkMovie,Binkmovie.cpp,reconstructed,inferred name; = Close
-game.exe,0x0042ff30,BinkMovie::Open,Binkmovie.cpp,reconstructed,inferred name; loose file or MIX member via CreateFileA + BINKFILEHANDLE; subtitles (0x0069B190) not ported
+game.exe,0x0042ff30,BinkMovie::Open,Binkmovie.cpp,reconstructed,inferred name; BinkSetSoundSystem with the game's IDirectSound (0x0040A6C0); loose file or MIX member via CreateFileA + BINKFILEHANDLE; subtitles (0x0069B190) not ported
 game.exe,0x00430230,BinkMovie::Close,Binkmovie.cpp,reconstructed,inferred name
 game.exe,0x00430280,BinkMovie::Set_Position,Binkmovie.cpp,reconstructed,inferred name; clip against target rect
 game.exe,0x004303a0,BinkMovie::Goto,Binkmovie.cpp,reconstructed,"inferred name; BinkGoto(frame, 1)"
@@ -2729,7 +2729,7 @@ game.exe,0x00481820,,Conquer.CPP,unknown,near
 game.exe,0x00481850,,Conquer.CPP,unknown,path
 game.exe,0x00481bf0,Main_Game,Conquer.CPP,partial,path; shell background then Select_Game; port RA2/Conquer.cpp
 game.exe,0x00481f00,,Conquer.CPP,unknown,near
-game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,named,near
+game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,partial,audio service only; port Call_Back in RA2/Conquer.cpp
 game.exe,0x00482100,,Conquer.CPP,unknown,near
 game.exe,0x00482110,,Conquer.CPP,unknown,near
 game.exe,0x00482ab0,,Techno.CPP,unknown,near
@@ -6039,7 +6039,7 @@ game.exe,0x00513260,,Init.CPP,unknown,order
 game.exe,0x00513290,Single_Player_Procedure,Init.CPP,reconstructed,order; inferred name; dialog 0x100; port RA2/Init.cpp
 game.exe,0x005133e0,,Init.CPP,unknown,order
 game.exe,0x00513541,,Init.CPP,unknown,order
-game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu/single-player/exit loop only; choices 2,3,4,5,8,9,10,0xB log unported; port RA2/Init.cpp"
+game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu/single-player/exit loop only, INTRO theme at the start and the quit-path theme stop; choices 2,3,4,5,8,9,10,0xB log unported; port RA2/Init.cpp"
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
 game.exe,0x00515710,Game::InitRandom,Init.CPP,named,calls
@@ -8386,7 +8386,7 @@ game.exe,0x005a0220,,Mouse.cpp,unknown,near
 game.exe,0x005a0230,,Mouse.cpp,unknown,near
 game.exe,0x005a0259,,Mouse.cpp,unknown,near
 game.exe,0x005a02b0,Play_Movie_No_Escape,Movie.cpp,reconstructed,inferred name
-game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path; VQA player 0x005A1010 and the sound pause/resume not ported
+game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path with the sound pause/resume (EVA suspend 0x00716980/0x007169F0 not ported); VQA player 0x005A1010 not ported
 game.exe,0x005a070b,,Mouse.cpp,unknown,near
 game.exe,0x005a0710,,Mouse.cpp,unknown,near
 game.exe,0x005a07f0,,Mouse.cpp,unknown,near
@@ -9681,17 +9681,17 @@ game.exe,0x005d8780,,Object.cpp,unknown,near
 game.exe,0x005d8790,,Object.cpp,unknown,near
 game.exe,0x005d87b0,,Object.cpp,unknown,near
 game.exe,0x005d87f1,__break,Object.cpp,named,near
-game.exe,0x005d8840,,Object.cpp,unknown,near
+game.exe,0x005d8840,OptionsClass::OptionsClass,Options.cpp,partial,port RA2/Options.cpp; audio fields only
 game.exe,0x005d8910,,Object.cpp,unknown,near
 game.exe,0x005d8920,,Object.cpp,unknown,near
 game.exe,0x005d8950,,Object.cpp,unknown,near
-game.exe,0x005d8980,,Object.cpp,unknown,near
-game.exe,0x005d89f0,,Object.cpp,unknown,near
-game.exe,0x005d8a70,,Object.cpp,unknown,near
-game.exe,0x005d8b00,,Object.cpp,unknown,near
+game.exe,0x005d8980,OptionsClass::Set_Score_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
+game.exe,0x005d89f0,OptionsClass::Set_Sound_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
+game.exe,0x005d8a70,OptionsClass::Set_Voice_Volume,Options.cpp,partial,port RA2/Options.cpp; speech volume 0x00715EF0 and feedback not ported
+game.exe,0x005d8b00,OptionsClass::Load_Settings,Options.cpp,partial,port RA2/Options.cpp; [Audio] only; reads RA2.INI itself instead of the INI 0x00839740
 game.exe,0x005d91b0,,Options.CPP,unknown,near
 game.exe,0x005d94d0,,Options.CPP,unknown,near
-game.exe,0x005d95e0,,Options.CPP,unknown,near
+game.exe,0x005d95e0,OptionsClass::Apply_Audio,Options.cpp,partial,port RA2/Options.cpp; audio part only
 game.exe,0x005d9760,GameOptionsClass::GetAnimSpeed,Scroll.cpp,named,near
 game.exe,0x005d97a0,,Options.CPP,unknown,path
 game.exe,0x005d9f0d,,Scroll.cpp,unknown,near
@@ -9861,8 +9861,8 @@ game.exe,0x005e4780,Suppress_Transition_Paint,ownrdraw.cpp,partial,order; inferr
 game.exe,0x005e4c0e,,ownrdraw.cpp,unknown,order
 game.exe,0x005e5150,OwnerDraw::DrawCampaignMenuTransition,ownrdraw.cpp,partial,"order yrpp; column/top panel/map button/bottom button pieces, Sleep(30) steps, end sound and 0x4EC/0x4ED; main-screen animation shapes (VideoWidth>=800, convert 0xAC1164) missing; port RA2/Ownrdraw.cpp"
 game.exe,0x005e5f20,Run_Close_Transition,ownrdraw.cpp,reconstructed,order; inferred name; called from WM_PAINT when ClosePending; port RA2/Ownrdraw.cpp
-game.exe,0x005e5fc0,Close_Transition,ownrdraw.cpp,partial,"order; inferred name; pumps messages until ClosePending clears or 5000 ms; CallBack missing, sound Rules+0x194 logged no-op; port-only break when MainWindow is gone; port RA2/Ownrdraw.cpp"
-game.exe,0x005e61b0,Open_Transition,ownrdraw.cpp,reconstructed,order; inferred name; sound Rules+0x198 is a logged no-op (m3.3); port RA2/Ownrdraw.cpp
+game.exe,0x005e5fc0,Close_Transition,ownrdraw.cpp,partial,"order; inferred name; pumps messages until ClosePending clears or 5000 ms; calls Call_Back (partial Game::CallBack), plays Rules+0x194 (GUIMoveOutSound); port-only break when MainWindow is gone; port RA2/Ownrdraw.cpp"
+game.exe,0x005e61b0,Open_Transition,ownrdraw.cpp,reconstructed,order; inferred name; plays Rules+0x198 (GUIMoveInSound); port RA2/Ownrdraw.cpp
 game.exe,0x005e62d0,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6330,,ownrdraw.cpp,unknown,order
 game.exe,0x005e6390,,ownrdraw.cpp,unknown,order
@@ -9902,7 +9902,7 @@ game.exe,0x005ea810,OwnerDraw::UpdateFlagD8FromDialogID,ownrdraw.cpp,reconstruct
 game.exe,0x005ea960,Set_Dialog_Art,ownrdraw.cpp,reconstructed,order; inferred name; main-screen shapes; port RA2/Ownrdraw.cpp
 game.exe,0x005eaaa0,OwnerDraw::SetDialogID,ownrdraw.cpp,reconstructed,calls; yrpp name; port RA2/Ownrdraw.cpp
 game.exe,0x005eab00,,ownrdraw.cpp,unknown,order
-game.exe,0x005eab60,UI::Run_Shell_Menu,ownrdraw.cpp,partial,order; inferred name; runs a shell submenu dialog until its result is set; CallBack missing; port-only result 7 when MainWindow is gone or the autotest quits; port RA2/Ownrdraw.cpp
+game.exe,0x005eab60,UI::Run_Shell_Menu,ownrdraw.cpp,partial,order; inferred name; runs a shell submenu dialog until its result is set; calls Call_Back (partial Game::CallBack); port-only result 7 when MainWindow is gone or the autotest quits; port RA2/Ownrdraw.cpp
 game.exe,0x005eac10,,ownrdraw.cpp,unknown,order
 game.exe,0x005eac20,,ownrdraw.cpp,unknown,order
 game.exe,0x005eac30,UI::RegisterComboDropAndNewEditClasses,ownrdraw.cpp,stub,order; yrpp name; logs only; port RA2/Ownrdraw.cpp
@@ -9923,7 +9923,7 @@ game.exe,0x005ef3f1,CRT::_delete,ownrdraw.cpp,named,order
 game.exe,0x005f00c0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f00e0,,ownrdraw.cpp,unknown,order
 game.exe,0x005f0210,Dialog_Control_Proc,ownrdraw.cpp,reconstructed,order; inferred name; class procedure of dialogs; port RA2/Ownrdraw.cpp
-game.exe,0x005f0320,Owner_Draw_Button_Proc,ownrdraw.cpp,partial,order; inferred name; art styles 1 and 3 only; press sound Rules+0x180 logged no-op; port RA2/Ownrdraw.cpp
+game.exe,0x005f0320,Owner_Draw_Button_Proc,ownrdraw.cpp,partial,order; inferred name; art styles 1 and 3 only; press sound Rules+0x180 (GUIMainButtonSound) plays; port RA2/Ownrdraw.cpp
 game.exe,0x005f0650,,ownrdraw.cpp,unknown,order
 game.exe,0x005f11ca,,ownrdraw.cpp,unknown,order
 game.exe,0x005f1900,,ownrdraw.cpp,unknown,order
@@ -9985,7 +9985,7 @@ game.exe,0x005ff6e0,UI::EndDialog,ownrdraw.cpp,partial,order; yrpp name; keyboar
 game.exe,0x005ff7c0,UI::FocusOnWindow,ownrdraw.cpp,partial,order; yrpp name; keyboard queue not cleared; port RA2/Ownrdraw.cpp
 game.exe,0x005ff7e0,UI::RegisterWindow,ownrdraw.cpp,named,order
 game.exe,0x005ffb00,UI::StandardWndProc,ownrdraw.cpp,partial,"path; yrpp name; WM_NCHITTEST status-line tool tip, WM_PAINT close transition; port RA2/Ownrdraw.cpp"
-game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,partial,order; yrpp name; Game::CallBack (0x00481FB0) missing; port RA2/Ownrdraw.cpp
+game.exe,0x006000d0,UI::Updated,ownrdraw.cpp,partial,order; yrpp name; calls Call_Back (partial Game::CallBack 0x00481FB0); in-game loop missing; port RA2/Ownrdraw.cpp
 game.exe,0x00600120,,ownrdraw.cpp,unknown,order
 game.exe,0x006001e0,,ownrdraw.cpp,unknown,order
 game.exe,0x00600260,,ownrdraw.cpp,unknown,order
@@ -14224,28 +14224,28 @@ game.exe,0x006e76f0,,Textbtn.cpp,unknown,near
 game.exe,0x006e7700,,Textbtn.cpp,unknown,near
 game.exe,0x006e7720,,Textbtn.cpp,unknown,near
 game.exe,0x006e776f,,Textbtn.cpp,unknown,near
-game.exe,0x006e7780,,Textbtn.cpp,unknown,near
-game.exe,0x006e7890,,Textbtn.cpp,unknown,near
-game.exe,0x006e7a70,,Textbtn.cpp,unknown,near
-game.exe,0x006e7af0,,Textbtn.cpp,unknown,near
-game.exe,0x006e7c40,ThemeClass::GetName,Textbtn.cpp,named,near
+game.exe,0x006e7780,ThemeClass::Fill,Theme.cpp,partial,port RA2/Theme.cpp; Side= not read
+game.exe,0x006e7890,ThemeClass::Init,Theme.cpp,partial,port RA2/Theme.cpp; stream name/settings 0x00407FA0/0x00407A70/0x00407A80 not ported
+game.exe,0x006e7a70,ThemeClass::Clear,Theme.cpp,reconstructed,port RA2/Theme.cpp
+game.exe,0x006e7af0,ThemeClass::Scan,Theme.cpp,reconstructed,port RA2/Theme.cpp
+game.exe,0x006e7c40,ThemeClass::Get_Name,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7c60,,Textbtn.cpp,unknown,near
 game.exe,0x006e7ca5,,Textbtn.cpp,unknown,near
 game.exe,0x006e7cb0,ThemeClass::GetUIName,Textbtn.cpp,named,near
-game.exe,0x006e7cd0,ThemeClass::AI,Textbtn.cpp,named,near
-game.exe,0x006e7d80,ThemeClass::GetRandomIndex,Textbtn.cpp,named,near
-game.exe,0x006e7e20,ThemeClass::Queue,Textbtn.cpp,named,near
-game.exe,0x006e7eb0,ThemeClass::Play,Textbtn.cpp,named,near
+game.exe,0x006e7cd0,ThemeClass::AI,Theme.cpp,reconstructed,port RA2/Theme.cpp
+game.exe,0x006e7d80,ThemeClass::Get_Random_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp; Randomizer 0x00839218 stand-in
+game.exe,0x006e7e20,ThemeClass::Queue,Theme.cpp,reconstructed,port RA2/Theme.cpp
+game.exe,0x006e7eb0,ThemeClass::Play,Theme.cpp,reconstructed,port RA2/Theme.cpp; PlaySong
 game.exe,0x006e8150,ThemeClass::GetLength,Tiberium.cpp,named,near
 game.exe,0x006e8180,,Tiberium.cpp,unknown,near
-game.exe,0x006e81a0,ThemeClass::Stop,Tiberium.cpp,named,near
-game.exe,0x006e82d0,,Tiberium.cpp,unknown,near
+game.exe,0x006e81a0,ThemeClass::Stop,Theme.cpp,reconstructed,port RA2/Theme.cpp
+game.exe,0x006e82d0,ThemeClass::Still_Playing,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8310,,Tiberium.cpp,unknown,near
 game.exe,0x006e8340,,Tiberium.cpp,unknown,near
-game.exe,0x006e8440,ThemeClass::IsAvailable,Tiberium.cpp,named,near
-game.exe,0x006e8510,ThemeClass::FindIndex,Tiberium.cpp,named,near
+game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,partial,port RA2/Theme.cpp; side and scenario checks not ported
+game.exe,0x006e8510,ThemeClass::Find_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8570,ThemeClass::GetID,Tiberium.cpp,named,near
-game.exe,0x006e8590,,Tiberium.cpp,unknown,near
+game.exe,0x006e8590,ThemeClass::Set_Volume,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e85b0,PAUThemeControl::__DynamicVectorClass::vf3,Tiberium.cpp,named,near
 game.exe,0x006e85e0,PAUThemeControl::__DynamicVectorClass::vf5,Tiberium.cpp,named,near
 game.exe,0x006e8600,PAUThemeControl::__DynamicVectorClass::vf2,Tiberium.cpp,named,near
@@ -15115,22 +15115,22 @@ game.exe,0x00713760,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713770,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713790,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007137d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00713810,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00713810,VocClass::VocClass,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp; file name inferred
 game.exe,0x007138cd,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007138d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00713db0,VocClass::PlayGlobal,VeinholeMonster.cpp,stub,near; stand-in Play_Rules_Sound (Rules offset) logs each sound once (m3.3); port RA2/Vocclass.cpp
+game.exe,0x007138d0,VocClass::Read_INI,Vocclass.cpp,partial,port RA2/Vocclass.cpp; VShift/Attack/Decay/Loop/Delay/FShift not read
+game.exe,0x00713db0,VocClass::PlayGlobal,Vocclass.cpp,partial,port RA2/Vocclass.cpp; without the AudioController argument
 game.exe,0x00713e60,VocClass::PlayAt,VeinholeMonster.cpp,named,near
 game.exe,0x00713f30,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007141b0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714290,VocClass::PlayIndexAtPos,VeinholeMonster.cpp,named,near
-game.exe,0x00714330,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00714330,VocClass::Service,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported (empty in the front end)
 game.exe,0x007143b0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714410,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007144b0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007144f0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714540,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714860,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714940,VocClass::FindIndex,VeinholeMonster.cpp,named,near
+game.exe,0x007144b0,VocClass::Pause_All,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported
+game.exe,0x007144f0,VocClass::Resume_All,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported
+game.exe,0x00714540,VocClass::Init,Vocclass.cpp,partial,port RA2/Vocclass.cpp; controller list/pool 0x00AD07D0/0x00AD0844 not ported
+game.exe,0x00714860,VocClass::Clear,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp
+game.exe,0x00714940,VocClass::FindIndex,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp
 game.exe,0x00714990,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a00,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a30,,VeinholeMonster.cpp,unknown,near

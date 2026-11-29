@@ -19,6 +19,7 @@
 
 #include "Ccfile.h"
 #include "Ccini.h"
+#include "Audio.h"
 #include "Bitfont.h"
 #include "Convert.h"
 #include "Dialog.h"
@@ -26,6 +27,7 @@
 #include "Gscreen.h"
 #include "Movie.h"
 #include "Mschoice.h"
+#include "Options.h"
 #include "Video.h"
 #include "Mixfile.h"
 #include "Ownrdraw.h"
@@ -34,6 +36,8 @@
 #include "Shape.h"
 #include "Shell.h"
 #include "Stringtable.h"
+#include "Theme.h"
+#include "Vocclass.h"
 #include "Wwmous.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
@@ -183,7 +187,10 @@ bool Init_Secondary_Mixfiles(void)
     // THEME.MIX is optional (no music without it).
     ThemeMix = Mount("THEME.MIX", false);
     RA2Log(" THEME.MIX");
-    RA2Log("unported: Theme init (0x006E7AF0)");
+    // 0x005162B0: music is allowed whether THEME.MIX was found or not;
+    // the scan finds no WAVs without it.
+    MusicAllowed = true;
+    Theme.Scan();
 
     sprintf(name, "MOVIES%02d.MIX", cd + 1);
     MoviesMix = Mount(name, false);
@@ -243,7 +250,8 @@ bool Init_Rules(void)
         RA2Log("Failed to load ART.INI!");
         return false;
     }
-    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers");
+    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds)");
+    Rules_Read_Audio_Visual(*RuleINI);
 
     CCFileClass langrule("LANGRULE.INI");
     if (langrule.Is_Available()) {
@@ -400,14 +408,6 @@ void Draw_Shell_Background(Surface *surface, bool blit)
 // Time (AudioGetTime, ms) until which the title screen stays up.
 long long TitleScreenEndTime = 0;  // 0x00A41668 (inferred name)
 
-// game.exe 0x004092D0 (inferred name): the audio clock in milliseconds,
-// through the function pointer 0x00831558. The audio layer is not ported;
-// the port reads the WinMM clock instead.
-long long Audio_Get_Time(void)
-{
-    return (long long)timeGetTime();
-}
-
 // game.exe 0x00516560 (inferred name): the "loading" title screen. GLSS.SHP
 // (640x480) or GLSL.SHP centred in the window with GLS.PAL, the copyright
 // and Westwood lines bottom right, "Loading" top left, then shown.
@@ -527,7 +527,8 @@ static void Init_Mouse(void)
         hotspot.Y = 0;
         WWMouse->Set_Cursor(hotspot, MouseShape, 0);
     }
-    RA2Log("unported: MouseClass::Set_Default_Mouse (0x0059F060), Game::CallBack (0x00481FB0)");
+    RA2Log("unported: MouseClass::Set_Default_Mouse (0x0059F060)");
+    Call_Back();
 }
 
 // game.exe 0x005116A0. Returns 0 when the game is ready, -1 on failure.
@@ -596,6 +597,51 @@ static void Play_Startup_Movies(void)
     }
 }
 
+// Part of Init_Game (game.exe 0x005123C1..0x005125B1): SOUND.INI into
+// the VocClass list, EVA.INI (VoxClass 0x00716590/0x007163F0, not ported:
+// only checked) and THEME.INI into the theme list, then the theme scan.
+// A missing or unloadable file ends Init_Game, as in the exe.
+static bool Init_Sound_Lists(void)
+{
+    RA2Log("Reading SOUND.INI");
+    CCFileClass sound("SOUND.INI");
+    if (!sound.Is_Available()) {
+        RA2Log("Failed to find SOUND.INI!");
+        return false;
+    }
+    CCINIClass sound_ini;
+    if (sound_ini.Load(sound, false) == 0) {
+        RA2Log("Failed to load SOUND.INI!");
+        return false;
+    }
+    VocClass::Clear();
+    VocClass::Init(sound_ini);
+
+    RA2Log("Reading EVA.INI");
+    CCFileClass eva("EVA.INI");
+    if (!eva.Is_Available()) {
+        RA2Log("Failed to find EVA.INI!");
+        return false;
+    }
+    RA2Log("unported: VoxClass EVA.INI (0x00716590, 0x007163F0)");
+
+    RA2Log("Reading THEME.INI");
+    CCFileClass theme("THEME.INI");
+    if (!theme.Is_Available()) {
+        RA2Log("Failed to find THEME.INI!");
+        return false;
+    }
+    CCINIClass theme_ini;
+    if (theme_ini.Load(theme, false) == 0) {
+        RA2Log("Failed to load THEME.INI!");
+        return false;
+    }
+    Theme.Clear();
+    Theme.Init(theme_ini);
+    Theme.Scan();
+    return true;
+}
+
 int Init_Game(void)
 {
     RA2Log("Init_Game");
@@ -616,7 +662,9 @@ int Init_Game(void)
     BitText::Instance = new BitText;
     RA2Log("unported: palettes (0x005EAC10)");
     Init_Shell_Art();
-    RA2Log("unported: color schemes (0x00406AD0)");
+    // 0x00511803: the audio, enabled unless "-noaudio" (0x007F4CC8; the
+    // command line is not parsed yet).
+    Audio_Init(true);
     Load_Title_Screen();
     RA2Log("unported: the game palettes and converts (0x00511822..0x00511D5C)");
     Init_Mouse_Palette();
@@ -632,9 +680,13 @@ int Init_Game(void)
         return -1;
     }
     RA2Log(" ...OK");
-    RA2Log("unported: Init_Campaigns (0x005127F0), heaps, threads, game settings");
+    RA2Log("unported: Init_Campaigns (0x005127F0)");
+    // 0x00512325: the options of RA2.INI (only the [Audio] part so far)
+    Options.Load_Settings();
+    RA2Log("unported: heaps, threads, game settings");
     RA2Log("unported: anim system, color remap tables, TacticalMap");
-    RA2Log("unported: SOUND.INI, EVA.INI, THEME.INI");
+    if (!Init_Sound_Lists())
+        return -1;
     RA2Log("unported: Init_Bulk_Data (0x00516900)");
     RA2Log("Init_Rules");
     if (!Init_Rules()) {
@@ -856,15 +908,35 @@ static INT_PTR CALLBACK Single_Player_Procedure(HWND dialog, UINT message, WPARA
 // game.exe 0x005135F0 (inferred name Select_Game): the front end's loop
 // over the menus until the player starts a game or quits; 0 = quit.
 // Partial: what the front end has so far: the main menu, the
-// single-player menu and the exit question. Not ported: the per-game
-// resets before the loop, the INTRO theme, the recording, the attract
-// mode, Game::CallBack; WOL (2), network (3), Movies & Credits (4,
+// single-player menu, the exit question and the music (the INTRO theme,
+// stopped on quitting). Not ported: the per-game resets before the loop,
+// the recording, the attract mode; WOL (2), network (3), Movies & Credits (4,
 // dialog 0x101 with 0x005133E0), options (5, 0x00542460), new campaign
 // (8), load (9) and skirmish (0xB) are logged and lead back to the menu
 // they came from, as when their dialogs are cancelled.
+// Part of Select_Game (game.exe 0x0051431F..0x005143AA, the quit path):
+// the theme fades; while it and an EVA line still play, at most 3000
+// timer units (0x00839980: timeGetTime >> 4) pass with Game::CallBack;
+// then the theme stops. The EVA test (0x00715E20) is the speech stream's
+// here (the speech AI is not ported), so the theme stops at once, as in
+// the exe without speech.
+static void Quit_Music(void)
+{
+    Theme.Stop(true);
+    DWORD end = (timeGetTime() >> 4) + 3000;
+    while (Theme.Still_Playing() && SpeechStream != 0 && Audio_Stream_Is_Playing(SpeechStream) &&
+           (timeGetTime() >> 4) < end) {
+        Call_Back();
+        Sleep(1);  // port only: the exe's audio threads run by themselves
+    }
+    Theme.Stop(false);
+}
+
 int Select_Game(void)
 {
-    RA2Log("unported: Select_Game set-up (0x005135F0: game resets, INTRO theme, recording)");
+    // 0x005135FF: the menu music.
+    Theme.Play(Theme.Find_Index("INTRO"));
+    RA2Log("unported: Select_Game set-up (0x00513614: game resets, recording)");
     int choice = 0x12;
     for (;;) {
         if (choice == 0x12)
@@ -906,7 +978,7 @@ int Select_Game(void)
             break;
         }
         case 7:
-            RA2Log("unported: Select_Game quit path (theme stop, play time 0x006E82D0)");
+            Quit_Music();
             return 0;
         case 8:
             RA2Log("unported: new campaign (Select_Game case 8)");

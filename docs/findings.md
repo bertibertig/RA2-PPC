@@ -386,7 +386,7 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
 - Init_Game 0x005116A0 returns 0 when ready, -1 on failure. Order:
   Scenario and Rules objects, Init_Bootstrap_Mixfiles 0x00515C90
   (EXPAND99..00 via RawFileClass, RA2.MIX, CACHE.MIX cached, LOCAL.MIX),
-  palettes and color schemes, Init_Expansion_Mixfiles 0x00515AF0
+  palettes, shell art, the audio (Audio_Init 0x00406AD0), Init_Expansion_Mixfiles 0x00515AF0
   (ECACHE*.MIX cached, ELOCAL*.MIX; attribute mask 0x116 skips hidden,
   system, directories and temporary files), mouse, CD-ROM, Init_Secondary_Mixfiles
   0x00515E70 (CONQUER, CAMEO, MAPS%02d and MOVIES%02d with the CD index
@@ -423,7 +423,8 @@ qsort, strtrim and Read_Line equal the original x86 code in the oracle.
   0x00839948.
 - Title 0x00516560 (called by Init_Game right after the bootstrap archives
   and `BitText::Instance = new BitText` (GAME.FNT), after palettes
-  0x005EAC10, shell art 0x006F1B60 and color schemes 0x00406AD0): GLS.PAL
+  0x005EAC10, shell art 0x006F1B60 and Audio_Init 0x00406AD0 (earlier
+  taken for the colour schemes; it is the audio start-up)): GLS.PAL
   (6-bit, <<2) into `new ConvertClass(pal, 0x00837E10, Primary, 1, 0)`;
   GLSS.SHP at 640 wide, else GLSL.SHP (800x600), centred in the client
   rect, drawn into Hidden with flags 0, brightness 1000; then TXT_COPYRIGHT
@@ -666,12 +667,13 @@ target, +0x20 subtitle object, +0x24 subtitle ticks per frame
   Nothing in a multiplayer session (0x00A3D298 != 0). Bink path: keyboard
   Clear; WWMouse Hide; clear_before → Hidden Fill(0) + DoBlit; BinkMovie
   on the stack (0x0042FE70: target chosen and centred by Open); +0 =
-  no_escape; first time (0x00A7101C): suspend the score 0x00716980,
-  pause all sound channels 0x00408120/0x00408190, fade the faders
+  no_escape; first time (0x00A7101C): suspend the EVA speech stream
+  0x00716980 (VoxClass; not the score), hold and pause all streams
+  0x00408120/0x00408190, fade the faders
   0x00831468/0x00831460 to 0x2000; 0x00406DE0; DirectSound primary
   buffer to 44100 Hz 16-bit stereo 0x0040A6E0; Play; format back
-  0x0040A770; 0x00406E00; resume (0x00408150, 0x00408210, 0x004082F0,
-  faders 0x4000, 0x007169F0); clear_after → Hidden Fill(0) + DoBlit;
+  0x0040A770; 0x00406E00; resume (unhold 0x00408150, resume 0x00408210,
+  stream volumes to 0x4000 0x004082F0, faders 0x4000, speech 0x007169F0); clear_after → Hidden Fill(0) + DoBlit;
   keyboard Clear; WWMouse Show; Map RedrawSidebar(2); close. No scaling
   for Bink. 0x005A02B0 = Play_Movie with no_escape = 1; 0x005A07F0 plays
   entry N of the movie list 0x00A71054 (count 0x00A71060).
@@ -1075,3 +1077,108 @@ picture) and in the warning screen top right (SDWRNANM).
 - Port result (host build, compare_screens.py): 800x600 and 1024x768 match
   the Windows references (m2.4, m2.5) 100% outside the TV picture and the
   warning-box animation; 640x480 has no reference (visual check only). (V)
+
+## Sound in the front end (m3.3, 2026-11-28)
+
+V = verified (disassembly, data, host dump), I = inferred.
+
+- 0x00401000..0x0040AD00 is Westwood's audio library (driver table
+  "Direct Sound Driver V2.0"), no assert path: levels/attributes,
+  audio.idx/bag (AudioIDXData), device and channels, events, streams,
+  WAV reader, clock, the DirectSound driver. The port's file names
+  (RA2/Audio*.cpp) are inferred; functions.csv carries them. (V/I)
+- Start-up (Init_Game 0x005116A0): Audio_Init 0x00406AD0 at 0x00511803
+  (ECX = 0x007F4CC8, cleared by "-noaudio"; formerly mislabelled "colour
+  schemes"); Init_Secondary_Mixfiles sets 0x00A40C18 = 1 (music allowed)
+  unconditionally after the THEME.MIX mount and scans the themes; Options
+  load 0x005D8B00 at 0x00512325 (RA2.INI through the INI 0x00839740);
+  SOUND.INI 0x00714860/0x00714540; EVA.INI 0x00716590/0x007163F0;
+  THEME.INI 0x006E7A70/0x006E7890/0x006E7AF0. Rules::Process looks the
+  [AudioVisual] sound names up with VocClass::FindIndex 0x00714940 (V).
+- Audio_Init: 22050 Hz 16-bit stereo device, exactly 16 channels or no
+  audio, AUDIO.MIX (inside LANGUAGE.MIX) and audio.idx/bag, then the
+  streams (thread 1000 ms), the events and the speech and taunt streams
+  (3000 ms). The mixer thread (0x004094D0) runs every 0x21 ms. (V)
+- DirectSound use: one looping secondary buffer per channel, 4 frames;
+  frame = ((bytes/s × 3/100) × 8 + 0x3FF) & ~0x3FF (22050 mono 11264,
+  stereo 21504 bytes; 44100 stereo movies use Bink's own buffer). The
+  mixer refills the frames the play cursor passed and stops the buffer
+  once nothing decoded is left; the next pass calls the channel's stop
+  callback. Volume: table 0x007CCE48 = round(1000 · log2(i/100)), i =
+  0..100 (−10000 at 0), index = volume × 25 >> 12; pan index =
+  (pan × 25 >> 11) − 100; frequency = pitch × rate / 100. The port
+  computes the table and checked all 101 entries. IMA ADPCM is the
+  standard MS IMA (tables 0x007CCFE0/0x007CD020). (V)
+- Volumes: Options [Audio] SoundVolume/VoiceVolume/ScoreVolume (defaults
+  0.7/1.0/0.5, clamped to 1.0) set the faders 0x00831458/0x00831450/
+  0x00831454 to ftol(v × 16384); the score also sets Theme.Volume =
+  ftol(v × 255). Event volume = type volume (SOUND.INI Volume × 0.01,
+  clamped, × 16384) × PlayGlobal's volume >> 14. With the bundle's
+  ra2.ini (ScoreVolume 0.3) GRINDER plays at index 29 = −1786 (×0.128):
+  host dump gain 0.1275, the original under Proton 0.123. (V)
+- SOUND.INI [Defaults] (exe defaults: Volume 80, MinVolume 20, Priority
+  NORMAL, Type SCREEN 0x20, Limit 5, Range 10) apply to each section's
+  missing keys; Control/Type tokens reset the default (Type to 0x20)
+  before or-ing. Token values from .data. (V)
+- Front-end sounds (all VocClass::PlayGlobal, pan 0x2000, volume 1.0):
+  owner-drawn button press Rules+0x180 GUIMainButtonSound = MenuClick
+  (umenucl1), opening transition +0x198 GUIMoveInSound = MenuSlideIn
+  (uslide1), closing +0x194 GUIMoveOutSound = MenuSlideOut (uslide2),
+  transition end +0x670 ShellButtonSlideSound (empty in the German
+  rules.ini: no sound). PlayGlobal only creates the event; it starts on
+  the next service pass (Game::CallBack 0x00481FB0 → 0x00406EA0). (V)
+- Music: Select_Game 0x005135F0 starts with Theme.Play(FindIndex("INTRO"))
+  (THEME.INI [INTRO] Sound=Grinder, Repeat=yes → GRINDER.WAV from
+  theme.mix, IMA stereo). Play needs music allowed, audio, not quiet,
+  Volume > 0 and the CD index (0x0046E4C0) ≥ 0 (port: 0). Quit path
+  0x0051431F: Theme.Stop(fade), wait while the theme and an EVA line
+  play (0x00715E20), Theme.Stop. (V)
+- Randomizer: the RANDOM sample choice and the theme shuffle draw from
+  0x00839218 (Westwood R250, seeded by 0x00638790), not the scenario's
+  RNG; the port uses a stand-in (Audio_Random_Ranged) until the
+  Randomizer is reconstructed (I: non-sync, to be confirmed in-game).
+- Play_Movie: 0x00716980/0x007169F0 suspend/resume the EVA speech stream
+  (0x00AD095C, counter 0x00AD08C8 read by the speech AI 0x00715BA0), not
+  the score. 0x00408120/0x00408150 hold/unhold the streams (held streams
+  survive 0x004080C0 stop-all), 0x00408190/0x00408210 pause/resume them,
+  0x004082F0 ramps their volumes to 0x4000. (V)
+- Port deviations (documented in the code): the mixer and stream threads
+  are cooperative background tasks (win32.h RA2AddBackgroundTask, up to
+  8, run from GetMessage/PeekMessage and from Sleep, never re-entered,
+  never at interrupt time); the stream ring is a plain byte ring handing
+  whole IMA blocks to the channel; Platform/dsound.cpp plays a looping
+  buffer as 4 segments (bufferCmd + callBackCmd each, re-queued from the
+  callback), so GetCurrentPosition follows real playback without a gap
+  at the wrap; on the host a software mixer writes the mix to
+  RA2_HOST_AUDIO_DUMP (WAV) and nothing is played. Channel limit 24
+  (16 game channels + streams + Bink). (V for the host; Mac untested)
+- Host test (phase3-menu.txt, 640x480): the dump holds the Westwood logo
+  movie audio (5.1..13.5 s), GRINDER from 13.53 s sample-exact (corr 1.0
+  against the decoded WAV, residual < 20 RMS between the effects, so no
+  gaps at the ring wraps), and the effects at the script's clicks:
+  MenuClick 19.5 s, MenuSlideOut 19.85 s, MenuSlideIn 20.3 s, click +
+  slide out 26.35 s and 29.4 s, slide in 26.9 s. The original under
+  Proton starts GRINDER 0.3 s after the logo movie ends, as the port. (V)
+
+### Mac OS findings from the PowerBook (2026-11-29)
+
+- **Retro68's `open()` ignores the access mode** and always asks the File
+  Manager for `fsRdWrPerm` (libretro/syscalls.c computes `permission` and
+  never uses it). The File Manager grants write permission to one path of
+  a file only, so the second simultaneous open of the same file fails
+  with `opWrErr`. RA2 reads audio.idx and audio.bag at the same time,
+  both from AUDIO.MIX inside LANGUAGE.MIX; the failed open sent
+  RawFileClass::Size into Open → Size recursion that never returned (no
+  WaitNextEvent, so MacDbgAgent looked frozen too). `win32_file.c` now
+  opens every read-only file itself with `HOpenDF(..., fsRdPerm)` and
+  wraps the refNum with `fdopen(refNum + 10)` (Retro68's fd mapping).
+- **Virtual memory is on on the PowerBook** (`vm=on`, 384 MB real, 393 MB
+  logical). Code that runs at interrupt time (the Sound Manager callback)
+  must not page-fault, so dsound.cpp holds the application's code and
+  globals (`_text`..`_etext`, `_data`..`_end` of Retro68's linker script:
+  1.6 MB and 290 KB), every SoundBuffer object, SampleData and sample
+  buffer, and the SndChannel records, which it now allocates itself.
+- An intermittent hard freeze at 800x600 remains (see docs/todo.md
+  m3.3); QEMU (also VM on) never shows it, and its Sound Manager plays
+  the ring at about a quarter of the real rate, so it is no reference for
+  audio timing.

@@ -42,6 +42,11 @@ set(RA2_WWLIB_SOURCES)
 include(WWLib/WWLib.cmake OPTIONAL)
 # The reconstructed game (C++), one file per original source file.
 set(RA2_GAME_SOURCES
+    RA2/Audio.cpp
+    RA2/Audiodrv.cpp
+    RA2/Audioevt.cpp
+    RA2/Audioidx.cpp
+    RA2/Audiostr.cpp
     RA2/Binkmovie.cpp
     RA2/Ccini.cpp
     RA2/Conquer.cpp
@@ -50,10 +55,12 @@ set(RA2_GAME_SOURCES
     RA2/Init.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
+    RA2/Options.cpp
     RA2/Ownrdraw.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
+    RA2/Theme.cpp
     RA2/Vocclass.cpp
     RA2/Winstub.cpp
     RA2/Wwmous.cpp

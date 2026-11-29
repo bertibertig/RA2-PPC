@@ -6,6 +6,7 @@
 
 #include <string.h>
 
+#include "Audio.h"
 #include "Binkmovie.h"
 #include "Ccfile.h"
 #include "Dsurface.h"
@@ -130,17 +131,33 @@ void Play_Movie(char const *name, int theme, bool clear_after, bool stretch, boo
     BinkMovie movie(found);
     movie.NoEscape = no_escape;
     if (!MovieSoundSuspended) {
-        // The score (0x00716980) and the sound channels (0x00408120,
-        // 0x00408190) pause, the faders (0x004070A0) go down: no sound
-        // system in the port yet.
+        // The EVA speech stream is suspended (0x00716980, VoxClass, not
+        // ported), the streams are held and paused, and two of the
+        // category faders ramp to half.
+        Audio_Streams_Hold_All();
+        Audio_Streams_Pause_All();
+        if (Attribs8 != 0)
+            Attribs8->Volume.Adjust(0x2000);
+        if (Attribs6 != 0)
+            Attribs6->Volume.Adjust(0x2000);
         MovieSoundSuspended = true;
     }
-    // 0x00406DE0, and the DirectSound primary buffer to 44.1 kHz 16-bit
-    // stereo (0x0040A6E0): no sound system yet.
+    // The device pauses, and the primary buffer plays 44.1 kHz 16-bit
+    // stereo for the movie's sound.
+    Audio_Pause();
+    Audio_Set_Primary_Format(44100, 16, 2);
     movie.Play();
-    // back: 0x0040A770, 0x00406E00
+    Audio_Restore_Primary_Format();
+    Audio_Resume();
     if (MovieSoundSuspended) {
-        // resume: 0x00408150, 0x00408210, 0x004082F0, faders, 0x007169F0
+        Audio_Streams_Unhold_All();
+        Audio_Streams_Resume_All();
+        Audio_Streams_Adjust_Volume(0x4000);
+        if (Attribs8 != 0)
+            Attribs8->Volume.Adjust(0x4000);
+        if (Attribs6 != 0)
+            Attribs6->Volume.Adjust(0x4000);
+        // 0x007169F0: the EVA speech stream resumes (not ported).
         MovieSoundSuspended = false;
     }
     if (clear_after) {

@@ -116,30 +116,71 @@ RA2PumpProc gpRA2PumpEvents;
 static void ServiceHostTimers(void);
 #endif
 
-static RA2BackgroundProc gBackgroundProc;
-static DWORD gBackgroundInterval;
-static DWORD gBackgroundLast;
-static int gBackgroundRunning;
+typedef struct {
+    RA2BackgroundProc proc;
+    DWORD interval;
+    DWORD last;
+    int running;
+} RA2BackgroundTask;
 
-void RA2SetBackgroundTask(RA2BackgroundProc proc, DWORD interval)
+static RA2BackgroundTask gBackgroundTasks[RA2_BACKGROUND_TASKS];
+
+BOOL RA2AddBackgroundTask(RA2BackgroundProc proc, DWORD interval)
 {
-    gBackgroundProc = proc;
-    gBackgroundInterval = interval;
-    gBackgroundLast = GetTickCount();
+    int index, free = -1;
+
+    if (proc == NULL)
+        return FALSE;
+    for (index = 0; index < RA2_BACKGROUND_TASKS; ++index) {
+        if (gBackgroundTasks[index].proc == proc) {
+            gBackgroundTasks[index].interval = interval;
+            return TRUE;
+        }
+        if (gBackgroundTasks[index].proc == NULL && free < 0)
+            free = index;
+    }
+    if (free < 0) {
+        RA2Log("win32: no free background task slot");
+        return FALSE;
+    }
+    gBackgroundTasks[free].interval = interval;
+    gBackgroundTasks[free].last = GetTickCount();
+    gBackgroundTasks[free].running = 0;
+    gBackgroundTasks[free].proc = proc;
+    return TRUE;
 }
 
-/* Not re-entered: the task may draw and so present. */
-static void RunBackgroundTask(void)
+void RA2RemoveBackgroundTask(RA2BackgroundProc proc)
 {
-    DWORD now = GetTickCount();
+    int index;
 
-    if (gBackgroundProc == NULL || gBackgroundRunning || now - gBackgroundLast < gBackgroundInterval)
-        return;
-    gBackgroundLast = now;
-    gBackgroundRunning = 1;
-    gBackgroundProc();
-    gBackgroundRunning = 0;
+    for (index = 0; index < RA2_BACKGROUND_TASKS; ++index)
+        if (gBackgroundTasks[index].proc == proc)
+            gBackgroundTasks[index].proc = NULL;
 }
+
+/* Each task is not re-entered (the mouse task may draw and so present,
+   which pumps again); other tasks may run inside it. */
+void RA2RunBackgroundTasks(void)
+{
+    int index;
+
+#if defined(RA2_DEBUG_BUILD)
+    RA2DSoundHeartbeat();
+#endif
+    for (index = 0; index < RA2_BACKGROUND_TASKS; ++index) {
+        RA2BackgroundTask *task = &gBackgroundTasks[index];
+        DWORD now = GetTickCount();
+        RA2BackgroundProc proc = task->proc;
+        if (proc == NULL || task->running || now - task->last < task->interval)
+            continue;
+        task->last = now;
+        task->running = 1;
+        proc();
+        task->running = 0;
+    }
+}
+
 
 static void Pump(BOOL wait)
 {
@@ -149,7 +190,7 @@ static void Pump(BOOL wait)
     RA2DDrawPresent();
     if (gpRA2PumpEvents)
         gpRA2PumpEvents(wait);
-    RunBackgroundTask();
+    RA2RunBackgroundTasks();
 }
 
 static int Matches(const MSG *message, HWND window, UINT first, UINT last)

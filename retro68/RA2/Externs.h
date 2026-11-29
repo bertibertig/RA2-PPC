@@ -76,6 +76,7 @@ bool Init_Expansion_Mixfiles(void);                // game.exe 0x00515AF0
 bool Init_Secondary_Mixfiles(void);                // game.exe 0x00515E70
 bool Init_Rules(void);                             // game.exe 0x005129C0
 void Main_Game(void);                              // game.exe 0x00481BF0
+void Call_Back(void);                              // game.exe 0x00481FB0 (Game::CallBack, partial)
 int Main_Menu(void);                               // game.exe 0x00516F00 (inferred name)
 int Select_Game(void);                             // game.exe 0x005135F0 (inferred name), 0 = quit
 void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (inferred name)
@@ -84,7 +85,7 @@ void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (infer
 void Load_Title_Screen(void);                      // game.exe 0x00516560 (inferred name)
 void *Load_Whole_File_Ex(char const *name, bool *allocated);  // game.exe 0x00495270
 void Draw_Shell_Background(Surface *surface, bool blit);    // game.exe 0x005159B0 (inferred name)
-long long Audio_Get_Time(void);                              // game.exe 0x004092D0 (inferred name)
+long long Audio_Get_Time(void);                              // game.exe 0x004092D0 (inferred name; Audio.cpp)
 extern long long TitleScreenEndTime;                         // 0x00A41668
 
 #endif

@@ -6,6 +6,7 @@
 
 #include <windows.h>
 
+#include "Audio.h"
 #include "ra2_platform.h"
 
 // game.exe 0x00481BF0. After Init_Game the exe runs the menu (Select_Game,
@@ -28,4 +29,14 @@ void Main_Game(void)
     RA2Log("Select_Game returned %d", play);
     if (play != 0)
         RA2Log("unported: the game loop (Main_Game 0x00481BF0)");
+}
+
+// game.exe 0x00481FB0 (Game::CallBack): what runs while the game waits
+// (menus, message boxes, transitions). Partial: the audio service
+// (0x00406EA0) only; the queued-object call (0x00AF8FDC), the network
+// (session types 1..4, 0x00482110, 0x005D0660) and the rest are not
+// ported, the front end has none of them.
+void Call_Back(void)
+{
+    Audio_Service();
 }

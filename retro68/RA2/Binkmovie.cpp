@@ -4,6 +4,9 @@
 
 #include "Binkmovie.h"
 
+#include "Audio.h"
+#include "Options.h"
+
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Mixfile.h"
@@ -17,19 +20,20 @@ float MovieVolume = 0.0f;  // 0x0084E9A8
 
 namespace {
 
-// Options.VoiceVolume (0x00A40B48) of the options class, not ported yet:
-// full volume until OptionsClass is (Phase 3).
+// Options.VoiceVolume (0x00A40B48)
 float Voice_Volume(void)
 {
-    return 1.0f;
+    return Options.VoiceVolume;
 }
 
-// game.exe 0x00406F30 returns the game's sound object (0x00831438) and
-// 0x0040A6C0 its IDirectSound (0x008315AC); the sound system is not ported
-// yet (Phase 3), so movies play silently, as the exe does without sound.
+// Open (0x0042FF30) hands Bink the game's IDirectSound (0x0040A6C0) when
+// the audio device exists (0x00406F30); without it movies play silently,
+// as in the exe.
 IDirectSound *Sound_Direct_Sound(void)
 {
-    return 0;
+    if (!Audio_Is_Available())
+        return 0;
+    return Audio_Direct_Sound();
 }
 
 // WWKeyboardClass (Clear 0x005329F0, Check 0x005322D0, Get 0x00532320) is

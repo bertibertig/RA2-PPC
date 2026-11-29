@@ -10,6 +10,9 @@
  *                   is closed after RA2_HOST_SECONDS, or at
  * RA2_HOST_SHOT_AT  this many seconds
  * RA2_HOST_ESCAPE_AT  Escape is pressed (and released 0.2 s later)
+ * RA2_HOST_AUDIO_DUMP  WAV file (22050 Hz 16-bit stereo) of what the game
+ *                   plays through DirectSound (dsound.cpp); the host
+ *                   build is otherwise silent
  * RA2_HOST_SCRIPT   input script, one command per line ('#' comments):
  *                   wait <ms>, tick <n>, trace, move <x> <y>, click <x> <y>,
  *                   down|up <x> <y> [right] (game picture coordinates),
@@ -283,6 +286,7 @@ int RA2PlatformInitialize(void)
 
 void RA2PlatformShutdown(void)
 {
+    RA2DSoundShutdown(); /* closes RA2_HOST_AUDIO_DUMP */
 }
 
 int main(void)

@@ -986,13 +986,18 @@ extern RA2CursorPosProc gpRA2GetCursorPos;
 /* SetCursorPos moves the shell's pointer (game coordinates). */
 typedef void (*RA2SetCursorPosProc)(int x, int y);
 extern RA2SetCursorPosProc gpRA2SetCursorPos;
-/* A periodic task the message pump runs (GetMessage/PeekMessage, so also
-   while the game waits): the port's stand-in for a game thread, as Mac OS 9
-   gives the port no preemptive threads (WWMouseClass, RA2/Wwmous.cpp).
-   `proc` runs when at least `interval` ms passed since its last run; NULL
-   removes it. */
+/* Periodic tasks: the port's stand-in for the game's threads, as Mac OS 9
+   gives the port no preemptive threads (the mouse thread, RA2/Wwmous.cpp;
+   the audio mixer and stream threads, RA2/Audiodrv.cpp, RA2/Audiostr.cpp).
+   The message pump (GetMessage/PeekMessage) and Sleep run every task whose
+   `interval` (ms) has passed since its last run; a task is never re-entered
+   and never runs at interrupt time. Adding a task again changes its
+   interval. At most RA2_BACKGROUND_TASKS. */
 typedef void (*RA2BackgroundProc)(void);
-void RA2SetBackgroundTask(RA2BackgroundProc proc, DWORD interval);
+#define RA2_BACKGROUND_TASKS 8
+BOOL RA2AddBackgroundTask(RA2BackgroundProc proc, DWORD interval);
+void RA2RemoveBackgroundTask(RA2BackgroundProc proc);
+void RA2RunBackgroundTasks(void);
 /* Current key state for GetAsyncKeyState/GetKeyState (bit 0x8000 down). */
 void RA2SetKeyState(int virtualKey, int down);
 /* Main window and its procedure (NULL before CreateWindowExA). */

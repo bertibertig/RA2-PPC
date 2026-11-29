@@ -449,6 +449,42 @@ long RA2FileSize(const char *windowsPath)
     return size;
 }
 
+/* Opens a file for reading. Retro68's open() asks the File Manager for
+   read/write permission whatever the mode says, and the File Manager
+   grants that to one path of a file only: a second open of the same MIX
+   archive (audio.idx and audio.bag are both read from LANGUAGE.MIX) then
+   fails with opWrErr. The read-only path here has fsRdPerm, which any
+   number of paths may share; the stdio stream sits on its refNum (fd =
+   refNum + 10, Retro68's libretro/syscalls.c). */
+static FILE *OpenRead(const char *hostPath)
+{
+#if defined(macintosh)
+    Str255 name;
+    short refNum;
+    size_t length = strlen(hostPath);
+    FILE *file;
+
+    if (length > 255)
+        return NULL;
+    name[0] = (unsigned char)length;
+    memcpy(name + 1, hostPath, length);
+    if (HOpenDF(0, 0, name, fsRdPerm, &refNum) != noErr &&
+        HOpen(0, 0, name, fsRdPerm, &refNum) != noErr)
+        return NULL;
+    file = fdopen(refNum + 10, "rb");
+    if (file == NULL)
+        FSClose(refNum);
+    return file;
+#else
+    return fopen(hostPath, "rb");
+#endif
+}
+
+static int IsReadMode(const char *mode)
+{
+    return mode[0] == 'r' && strchr(mode, '+') == NULL;
+}
+
 FILE *RA2FOpen(const char *windowsPath, const char *mode)
 {
     char hostPath[RA2_HOST_PATH];
@@ -459,6 +495,8 @@ FILE *RA2FOpen(const char *windowsPath, const char *mode)
     if (strpbrk(mode, "wa+")) {
         RA2IniInvalidate();
     }
+    if (IsReadMode(mode))
+        return OpenRead(hostPath);
     return fopen(hostPath, mode);
 }
 
@@ -467,7 +505,7 @@ FILE *RA2FOpen(const char *windowsPath, const char *mode)
 
 static int Exists(const char *hostPath)
 {
-    FILE *file = fopen(hostPath, "rb");
+    FILE *file = OpenRead(hostPath);
 
     if (file != NULL) {
         fclose(file);
@@ -527,7 +565,7 @@ HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD share, void *security,
         mode = (access & GENERIC_WRITE) ? "r+b" : "rb";
         break;
     }
-    file = fopen(hostPath, mode);
+    file = IsReadMode(mode) ? OpenRead(hostPath) : fopen(hostPath, mode);
     if (file == NULL) {
         gLastError = ERROR_ACCESS_DENIED;
         return INVALID_HANDLE_VALUE;
@@ -1188,18 +1226,24 @@ DWORD GetTickCount(void)
     return (DWORD)((((unsigned long long)now.hi << 32) | now.lo) / 1000ULL);
 }
 
-/* Waits in place: whole ticks with Delay (which does not hand the CPU to
+/* Waits in place: single ticks with Delay (which does not hand the CPU to
    other processes; they get it only from the event pump), the rest on
-   the millisecond clock. CStateGame::Update sleeps away the time it is
-   ahead of the next logic tick. */
+   the millisecond clock. The port's background tasks (the stand-ins for
+   the game's threads, RA2RunBackgroundTasks) run in between, as the
+   threads would while the game sleeps. */
 void Sleep(DWORD milliseconds)
 {
     DWORD end = GetTickCount() + milliseconds;
     unsigned long unused;
 
-    if (milliseconds >= 17)
-        Delay(milliseconds * 60 / 1000, &unused);
-    while ((long)(end - GetTickCount()) > 0) {
+    RA2RunBackgroundTasks();
+    for (;;) {
+        long left = (long)(end - GetTickCount());
+        if (left <= 0)
+            break;
+        if (left >= 17)
+            Delay(1, &unused);
+        RA2RunBackgroundTasks();
     }
 }
 
@@ -1451,9 +1495,19 @@ DWORD GetTickCount(void)
     return (DWORD)(now.tv_sec * 1000UL + now.tv_nsec / 1000000UL);
 }
 
+/* As on the Mac: the background tasks run while the game sleeps. */
 void Sleep(DWORD milliseconds)
 {
-    usleep((useconds_t)milliseconds * 1000);
+    DWORD end = GetTickCount() + milliseconds;
+
+    RA2RunBackgroundTasks();
+    for (;;) {
+        long left = (long)(end - GetTickCount());
+        if (left <= 0)
+            break;
+        usleep((useconds_t)(left > 2 ? 2 : left) * 1000);
+        RA2RunBackgroundTasks();
+    }
 }
 
 void GlobalMemoryStatus(MEMORYSTATUS *status)

@@ -211,6 +211,34 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       ra2ref, Select_Game choices 2-5 and 8-0xB (m3.4-m3.6).
 - [ ] m3.3 menu sound: VocClass, audio.idx/audio.bag, the button and
       transition sounds, menu music (theme.ini), movie audio.
+      Progress (2026-11-29, committed as a stage): the audio library
+      (RA2/Audio*.cpp: device, channels, DirectSound driver, IMA/PCM
+      decoders, audio.idx/bag, events, WAV streams), VocClass (SOUND.INI,
+      PlayGlobal), ThemeClass (THEME.INI, INTRO = GRINDER at the start of
+      Select_Game, stop on quit), Options [Audio] volumes, Game::CallBack
+      (audio service only), Bink through the game's IDirectSound, the
+      Play_Movie pause/resume; Platform: multi-slot background tasks (also
+      run from Sleep), dsound.cpp segment ring with a real play cursor on
+      the Mac and a host software mixer with RA2_HOST_AUDIO_DUMP.
+      Verified on the host (dump: GRINDER sample-exact, clicks and slides
+      at the script times; level vs. the Proton reference within 0.3 dB);
+      PowerBook: 640x480 menu script and 40 s of menu music pass (ring
+      at the real rate, 4.1 segments/s; 72-75 MB free); QEMU 640/800
+      pass. Fixed on the way: read-only files opened with fsRdPerm
+      (Retro68's open() always asks for fsRdWrPerm, so a second open of
+      LANGUAGE.MIX for audio.bag failed and the game looped without
+      yielding: "freeze"); channels handed back only at task level;
+      empty segments skipped; with virtual memory on (the PowerBook) the
+      code, globals, buffer objects, sample buffers and channel records
+      are held. **Open: the PowerBook still freezes now and then at
+      800x600** (2 of 7 runs after the VM holds; once right at the main
+      menu TV movie's loop, 44-46 s): RA2PPC-Debug.log heartbeat
+      (dsound, every 2 s) shows the last state. Test with VM off next
+      (owner), and the latency, CPU of the mixer and IMA decode on the
+      G3, the ring gaps by ear. Also open: DingusPPC/8.6, the
+      Randomizer 0x00839218 (stand-in), the event manager's positional/
+      loop/delay parts, EVA speech (VoxClass), GenericClick of PCX
+      buttons (style 0), "-noaudio".
 - [ ] m3.4 options dialog: trackbars, check boxes, combo boxes, saving
       ra2.ini.
 - [ ] m3.5 skirmish setup and campaign choice: list boxes, combo boxes,

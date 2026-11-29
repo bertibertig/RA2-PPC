@@ -7,7 +7,7 @@
 // dialog-id tables are complete where the exe's function is small; the
 // long per-control tables of other dialogs (0x005E0760, 0x005E6450,
 // 0x005E22B0) hold the ported menus' entries only and say so. Unported
-// here: the sounds (logged stand-ins, Vocclass.h), the IME, the PCX
+// here: the IME, the PCX
 // button art (style 0), the in-game art (style 2), the popup background,
 // images (effect 2), and the classes other than buttons, statics and the
 // dialog.
@@ -25,6 +25,7 @@
 #include "Shell.h"
 #include "Stringtable.h"
 #include "Surface.h"
+#include "Audio.h"
 #include "Vocclass.h"
 #include "Wwmous.h"
 #include "ra2_autotest.h"
@@ -821,8 +822,7 @@ bool Open_Transition(HWND dialog)
 // game.exe 0x005E5FC0 (inferred name Close_Transition): sets the close
 // transition pending (+0xBE), so that the dialog's next WM_PAINT runs it
 // (UI::StandardWndProc), and pumps messages until it ran, at most 5 s.
-// Partial: Game::CallBack (0x00481FB0) and the in-game branch
-// (0x0053F460/0x0053FBD0) of the pump. Port only: also leaves when the
+// Partial: the in-game branch (0x0053F460/0x0053FBD0) of the pump. Port only: also leaves when the
 // main window is gone.
 bool Close_Transition(HWND dialog)
 {
@@ -841,6 +841,7 @@ bool Close_Transition(HWND dialog)
     bool done;
     do {
         Process_Windows_Messages();
+        Call_Back();
         done = !data->ClosePending;
         if (MainWindow == NULL)
             break;
@@ -2566,8 +2567,7 @@ LRESULT UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
 // procedure; stack tv): a shell submenu: dialog `id` with its result
 // (DWL_USER, 0 while open), shown, the TV started when `tv`, the messages
 // pumped until the procedure sets a result; returns it. Partial: the
-// keyboard queue is not cleared, Game::CallBack (0x00481FB0) and the
-// in-game branch (0x0053F460, Game::MainLoop 0x0053FBD0) are not ported.
+// keyboard queue is not cleared, the in-game branch (0x0053F460, Game::MainLoop 0x0053FBD0) are not ported.
 // Port only: 7 (quit) when the main window is gone or the autotest ends.
 int UI::Run_Shell_Menu(int id, DLGPROC proc, bool tv)
 {
@@ -2588,8 +2588,7 @@ int UI::Run_Shell_Menu(int id, DLGPROC proc, bool tv)
         Start_Menu_TV(dialog);
     while (result == 0) {
         Process_Windows_Messages();
-        static bool logged = false;
-        Log_Once(logged, "unported: Game::CallBack in the submenu loop (0x005EAB60)");
+        Call_Back();
         if (MainWindow == NULL || RA2AutotestShouldQuit())
             result = 7;
         Sleep(1);
@@ -2600,12 +2599,11 @@ int UI::Run_Shell_Menu(int id, DLGPROC proc, bool tv)
     return result;
 }
 
-// game.exe 0x006000D0. Partial: Game::CallBack (0x00481FB0: sound,
-// network) and the in-game main loop are not ported.
+// game.exe 0x006000D0. Partial: the in-game main loop is not ported;
+// Game::CallBack is the port's partial one (Conquer.cpp).
 int UI::Updated(void)
 {
     Process_Windows_Messages();
-    static bool logged = false;
-    Log_Once(logged, "unported: Game::CallBack in UI::Updated (0x006000D0)");
+    Call_Back();
     return 0;
 }

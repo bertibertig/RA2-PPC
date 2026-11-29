@@ -86,3 +86,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       „Hauptmenü“ führt zurück; „Spiel beenden“ beendet das Spiel sofort
       (Rückfrage noch ohne Fenster, Log „unported: WWMessageBox 0x005B46B0 …“).
       Kein 12-s-Abbruch mehr; Töne noch stumm (m3.3).
+- [ ] Menü-Sound m3.3 (noch nicht committet): beim Westwood-Logo ist
+      der Film-Ton zu hören; sobald das Hauptmenü auffährt, setzt die
+      Menümusik („Grinder“) ein, leise (ScoreVolume 0.3), ohne Knacken
+      oder Aussetzer, und wiederholt sich am Ende. Beim Auffahren eines
+      Menüs ein „Schieben“-Geräusch, beim Klick auf einen Knopf ein
+      kurzer Klick, beim Zufahren ein zweites Schieben; am Ende der
+      Auffahrt kein Ton (wie Windows). Musik und Effekte laufen weiter,
+      während die Maus bewegt wird; „Spiel beenden“ beendet die Musik.
+      Mit anderen Werten für SoundVolume/ScoreVolume in ra2.ini werden
+      Effekte bzw. Musik lauter oder leiser.

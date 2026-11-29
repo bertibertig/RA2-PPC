@@ -72,6 +72,7 @@ long RA2FileSize(const char *windowsPath);
 /* Audio teardown for the shell's shutdown (dsound.cpp): Sound Manager
    channels must not outlive the application. */
 void RA2DSoundShutdown(void);
+void RA2DSoundHeartbeat(void); /* debug builds: a log line every 2 s */
 
 /* The switches GetCommandLineA returns after "game.exe" (win32_file.c). */
 void RA2SetCommandLine(const char *arguments);
