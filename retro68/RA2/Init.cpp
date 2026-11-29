@@ -21,10 +21,12 @@
 #include "Ccini.h"
 #include "Audio.h"
 #include "Bitfont.h"
+#include "Campaign.h"
 #include "Convert.h"
 #include "Dialog.h"
 #include "Dsurface.h"
 #include "Gscreen.h"
+#include "Loaddlg.h"
 #include "Movie.h"
 #include "Mschoice.h"
 #include "Options.h"
@@ -34,7 +36,9 @@
 #include "Pk.h"
 #include "Rawfile.h"
 #include "Shape.h"
+#include "Session.h"
 #include "Shell.h"
+#include "Skirmish.h"
 #include "Stringtable.h"
 #include "Theme.h"
 #include "Vocclass.h"
@@ -261,6 +265,7 @@ bool Init_Rules(void)
     }
     RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds)");
     Rules_Read_Audio_Visual(*RuleINI);
+    Rules_Read_Multiplayer_Dialog_Settings(*RuleINI);
 
     CCFileClass langrule("LANGRULE.INI");
     if (langrule.Is_Available()) {
@@ -684,7 +689,7 @@ int Init_Game(void)
         return -1;
     }
     RA2Log(" ...OK");
-    RA2Log("unported: Init_Campaigns (0x005127F0)");
+    Init_Campaigns();
     // 0x00512325: the options of RA2.INI (only the [Audio] part so far)
     Options.Load_Settings();
     RA2Log("unported: heaps, threads, game settings");
@@ -848,19 +853,293 @@ int Main_Menu(void)
     return result;
 }
 
-// game.exe 0x0053C5C0 (inferred name, LoadDlg.CPP; a LoadOptionsClass
-// method between its constructor and destructor 0x0053B130): whether
-// there are saved games to load. Stub: the port has no saved games yet,
-// as a fresh install.
+// The single-player menu's 0x497 (0x00513290): a LoadOptionsClass asked
+// whether there are saved games (0x0053C5C0).
 static bool Has_Saved_Games(void)
 {
-    static bool logged = false;
-    if (!logged) {
-        RA2Log("unported: LoadOptionsClass save-game scan (0x0053C5C0): none");
-        logged = true;
-    }
-    return false;
+    LoadOptionsClass options;
+    return options.Has_Saved_Games();
 }
+
+// game.exe 0x005127F0 (inferred name Init_Campaigns): the campaigns of
+// every BATTLE*.INI next to the game (mods), then BATTLE.INI from the
+// MIX files unless one of them was BATTLE.INI itself.
+void Init_Campaigns(void)
+{
+    bool found_battle = false;
+    WIN32_FIND_DATAA found;
+    HANDLE search = FindFirstFileA("BATTLE*.INI", &found);
+    if (search != INVALID_HANDLE_VALUE) {
+        do {
+            if ((found.dwFileAttributes & 0x116) != 0)
+                continue;
+            char const *name = found.cAlternateFileName[0] != 0 ? found.cAlternateFileName : found.cFileName;
+            CCFileClass file(name);
+            CCINIClass ini;
+            ini.Load(file, false, false);
+            if (_stricmp(name, "BATTLE.INI") == 0)
+                found_battle = true;
+            CampaignClass::Read_Campaigns(ini);
+        } while (FindNextFileA(search, &found));
+        FindClose(search);
+        if (found_battle)
+            return;
+    }
+    CCFileClass file("BATTLE.INI");
+    CCINIClass ini;
+    ini.Load(file, false, false);
+    CampaignClass::Read_Campaigns(ini);
+}
+
+namespace {
+
+// The faction choice's state (Init.CPP globals).
+long long FactionVoiceTime = 0;  // 0x00A41680 when the hovered emblem's voice plays
+int FactionHovered = 0;          // 0x00A41688 the emblem under the pointer (control ID)
+HWND FactionPressed = NULL;      // 0x00A41690 the emblem the button went down on
+int FactionVoice = -1;           // 0x007DB4F8 the voice to play, -1 none
+int SovietVoice = -1;            // 0x007DB54C SovietCampaignSelect
+int AlliedVoice = -1;            // 0x007DB550 AlliedCampaignSelect
+int BootCampVoice = -1;          // 0x007DB554 BootCampSelect
+bool CampaignDebug = false;      // 0x00A4168D the debug campaign list (never set in the front end)
+
+// The answer of the faction choice (the stack pair of Select_Game).
+struct Campaign_Choice
+{
+    int Result;  // the campaign's index, -1 back
+    bool Done;
+};
+
+bool Is_Emblem(int id)
+{
+    return id == 0x6EA || id == 0x6EC || id == 0x6EB;
+}
+
+// The emblem's animation stopped at its first frame.
+void Reset_Emblem(HWND dialog, int id)
+{
+    SendDlgItemMessageA(dialog, id, 0x4D5, 0, 0);
+    SendDlgItemMessageA(dialog, id, 0x4D4, 0, 0);
+}
+
+HWND Child_At(HWND dialog, LPARAM lparam)
+{
+    RECT rect;
+    GetWindowRect(dialog, &rect);
+    POINT point;
+    point.x = (int)(lparam & 0xFFFF) - rect.left;
+    point.y = (int)((unsigned)lparam >> 16) - rect.top;
+    return ChildWindowFromPointEx(dialog, point, CWP_SKIPINVISIBLE);
+}
+
+// The pending voice played now (AudioController::Stop, VocClass::
+// PlayGlobal into the controller 0x00A411E8). Partial: the controller
+// is not ported; the earlier voice is not stopped.
+void Play_Faction_Voice(void)
+{
+    VocClass::Play_Global(FactionVoice, 0x2000, 1.0f);
+    FactionVoice = -1;
+}
+
+// game.exe 0x005147A0 (inferred name Campaign_Procedure): the faction
+// choice (dialog 0x94). The pointer over an emblem runs its animation
+// (0x4D3) and, after 500 ms, its voice; a click on an emblem chooses its
+// first mission's campaign (all1, sov1, tut1), with the difficulty of
+// the slider (0x50F, its text 0x670 Leicht/Normal/Schwer). The debug
+// list (0x455) and its button (0x40E) are hidden unless 0x00A4168D.
+INT_PTR CALLBACK Campaign_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    switch (message) {
+    case WM_LBUTTONDOWN: {
+        HWND child = Child_At(dialog, lparam);
+        if (child != NULL && Is_Emblem(GetDlgCtrlID(child))) {
+            FactionPressed = child;
+            SetCapture(dialog);
+            return 0;
+        }
+        break;
+    }
+    case WM_NCHITTEST: {
+        if (FactionPressed != NULL)
+            break;
+        HWND child = Child_At(dialog, lparam);
+        if (child == NULL) {
+            if (FactionHovered != 0) {
+                Reset_Emblem(dialog, FactionHovered);
+                return 0;
+            }
+            break;
+        }
+        int id = GetDlgCtrlID(child);
+        if (FactionHovered != id) {
+            Reset_Emblem(dialog, FactionHovered);
+            FactionVoiceTime = Audio_Get_Time() + 500;
+            FactionVoice = -1;
+            FactionHovered = 0;
+        }
+        if (Is_Emblem(id)) {
+            if (FactionHovered != id)
+                FactionVoice = id == 0x6EA ? AlliedVoice : id == 0x6EC ? SovietVoice : BootCampVoice;
+            SendDlgItemMessageA(dialog, id, 0x4D3, 0, 0);
+            FactionHovered = id;
+            return 0;
+        }
+        break;
+    }
+    case WM_COMMAND: {
+        Campaign_Choice *choice = (Campaign_Choice *)GetWindowLongA(dialog, DWL_USER);
+        if (LOWORD(wparam) == 0x40E) {
+            if (HIWORD(wparam) == BN_CLICKED) {
+                HWND list = GetDlgItem(dialog, 0x455);
+                if (choice != 0 && list != NULL) {
+                    choice->Result = (int)SendMessageA(list, LB_GETCURSEL, 0, 0);
+                    choice->Done = true;
+                }
+                HWND slider = GetDlgItem(dialog, 0x50F);
+                if (slider != NULL)
+                    Options.Difficulty = (int)SendMessageA(slider, TBM_GETPOS, 0, 0);
+                return 0;
+            }
+        } else if (LOWORD(wparam) == 0x686 && choice != 0) {
+            choice->Result = -1;
+            choice->Done = true;
+            return 0;
+        }
+        break;
+    }
+    case WM_HSCROLL:
+        if ((HWND)lparam == GetDlgItem(dialog, 0x50F)) {
+            static char const *const labels[3] = {"TXT_EASY", "TXT_NORMAL", "TXT_HARD"};  // 0x007D8404
+            int position = HIWORD(wparam);
+            if (position < 0 || position > 2)
+                position = 0;
+            SendMessageA(GetDlgItem(dialog, 0x670), 0x4B2, 0,
+                         (LPARAM)StringTable::LoadString(labels[position], 0, "D:\\Ra2\\Init.CPP", 0x4A9));
+            return 0;
+        }
+        break;
+    case WM_LBUTTONUP: {
+        HWND child = Child_At(dialog, lparam);
+        if (child == NULL) {
+            if (FactionHovered != 0) {
+                Reset_Emblem(dialog, FactionHovered);
+                FactionHovered = 0;
+            }
+        } else {
+            int id = GetDlgCtrlID(child);
+            if (child == FactionPressed) {
+                Campaign_Choice *choice = (Campaign_Choice *)GetWindowLongA(dialog, DWL_USER);
+                if (choice != 0) {
+                    if (Is_Emblem(id)) {
+                        // 0x007DB540: the first missions' campaigns.
+                        choice->Result = CampaignClass::Find_Index(id == 0x6EA ? "all1" : id == 0x6EC ? "sov1" : "tut1");
+                        choice->Done = true;
+                    }
+                    if (choice->Done) {
+                        RA2Log("unported: 0x00A6EBD0 = 0 (faction choice)");
+                        Reset_Emblem(dialog, FactionHovered);
+                        HWND slider = GetDlgItem(dialog, 0x50F);
+                        if (slider != NULL)
+                            Options.Difficulty = (int)SendMessageA(slider, TBM_GETPOS, 0, 0);
+                        if (FactionVoice != -1)
+                            Play_Faction_Voice();
+                    }
+                }
+            } else if (Is_Emblem(id)) {
+                if (FactionHovered != 0)
+                    Reset_Emblem(dialog, FactionHovered);
+                Reset_Emblem(dialog, id);
+                FactionHovered = id;
+            } else if (FactionHovered != 0) {
+                Reset_Emblem(dialog, FactionHovered);
+                FactionHovered = 0;
+            }
+        }
+        if (GetCapture() == dialog)
+            ReleaseCapture();
+        FactionPressed = NULL;
+        break;
+    }
+    case 0x497: {
+        SovietVoice = VocClass::Find_Index("SovietCampaignSelect");
+        AlliedVoice = VocClass::Find_Index("AlliedCampaignSelect");
+        BootCampVoice = VocClass::Find_Index("BootCampSelect");
+        HWND list = GetDlgItem(dialog, 0x455);
+        if (!CampaignDebug) {
+            ShowWindow(list, SW_HIDE);
+            HWND load = GetDlgItem(dialog, 0x40E);
+            ShowWindow(load, SW_HIDE);
+            EnableWindow(load, FALSE);
+        } else if (list != NULL) {
+            for (int i = 0; i < CampaignClass::Count(); i++)
+                SendMessageA(list, 0x4CD, 0, (LPARAM)CampaignClass::Get(i)->Description);
+            SendMessageA(list, LB_SETCURSEL, 0, 0);
+        }
+        HWND slider = GetDlgItem(dialog, 0x50F);
+        if (slider != NULL) {
+            PostMessageA(slider, 0x4AC, 0, 0);
+            PostMessageA(slider, TBM_SETRANGE, 1, MAKELONG(0, 2));
+            PostMessageA(slider, TBM_SETPOS, 1, Options.Difficulty);
+        }
+        Reset_Emblem(dialog, 0x6EA);
+        Reset_Emblem(dialog, 0x6EC);
+        Reset_Emblem(dialog, 0x6EB);
+        return 0;
+    }
+    default:
+        break;
+    }
+    return 0;
+}
+
+// Select_Game case 8 (game.exe 0x00513B0E..0x00513CC5): the faction
+// choice; the campaign's index, -1 back. Partial: 0x004B5A70 (on
+// 0x00855A90) before it, and the wait for the voice after it (the
+// AudioController is not ported).
+int Choose_Campaign(void)
+{
+    RA2Log("unported: 0x004B5A70 before the faction choice");
+    Campaign_Choice choice;
+    choice.Result = -1;
+    choice.Done = false;
+    if (CampaignClass::Count() == 0) {
+        Init_Campaigns();
+        if (CampaignClass::Count() == 0)
+            return -1;
+    }
+    Load_Faction_Art();
+    RA2Log("unported: AudioController init (0x00405BF0)");
+    FactionVoiceTime = 0;
+    FactionHovered = 0;
+    HWND dialog = UI::BeginDialog(0x94, Campaign_Procedure, 0);
+    if (dialog != NULL) {
+        SetWindowLongA(dialog, DWL_USER, (LONG)&choice);
+        Center_Window_In(dialog, MainWindow);
+        UI::FocusOnWindow(dialog);
+        while (!choice.Done && UI::Updated() != 1) {
+            if (FactionVoice != -1 && Audio_Get_Time() > FactionVoiceTime)
+                Play_Faction_Voice();
+            if (FocusChanged) {
+                FocusChanged = false;
+                Draw_Shell_Background(0, true);
+                GScreenClass::DoBlit(false, HiddenSurface, 0);
+            }
+            // Port only: the window is gone or the autotest ends.
+            if (MainWindow == NULL || RA2AutotestShouldQuit())
+                break;
+            Sleep(1);
+        }
+        if (MainWindow != NULL)
+            UI::EndDialog(dialog);
+    }
+    Free_Faction_Art();
+    return choice.Result;
+}
+
+} // namespace
 
 // game.exe 0x00513290 (inferred name Single_Player_Procedure): the
 // single-player menu's dialog procedure (dialog 0x100). The buttons set
@@ -998,19 +1277,48 @@ int Select_Game(void)
         case 7:
             Quit_Music();
             return 0;
-        case 8:
-            RA2Log("unported: new campaign (Select_Game case 8)");
+        case 8: {
+            // 0x00513B0E: the faction choice; with a campaign the
+            // scenario's difficulties follow Options.Difficulty
+            // (0x00513C0A..) and the campaign starts (case 1 of the
+            // game start switch).
+            int campaign = Choose_Campaign();
+            if (campaign != -1) {
+                static int const player[5] = {2, 2, 1, 0, 0};    // Scenario +0x610
+                static int const computer[5] = {0, 1, 1, 1, 2};  // Scenario +0x60C
+                int difficulty = Options.Difficulty;
+                RA2Log("unported: start the campaign %s (difficulty %d: %d/%d, Session.Type 0, 0x00513C0A)",
+                       CampaignClass::Get(campaign)->ID, difficulty,
+                       difficulty >= 0 && difficulty < 5 ? player[difficulty] : -1,
+                       difficulty >= 0 && difficulty < 5 ? computer[difficulty] : -1);
+            }
+            Draw_Shell_Background(0, true);
             choice = 1;
             break;
-        case 9:
-            RA2Log("unported: load a saved game (Select_Game case 9, LoadOptionsClass)");
+        }
+        case 9: {
+            // 0x00513D06
+            Init_Campaigns();
+            LoadOptionsClass options;
+            if (options.LoadDialog())
+                RA2Log("unported: start the loaded game (Select_Game case 9)");
             choice = 1;
             break;
+        }
         case 10:
             choice = 1;
             break;
         case 0xB:
-            RA2Log("unported: skirmish (Select_Game case 0xB, 0x00683BF0)");
+            // 0x00513F7A..: Session.Type 5, the session's settings, the
+            // houses' vtable +0x64 on the rules (not ported), then the
+            // setup; "Zurück" goes back to the single-player menu.
+            SessionType = 5;
+            Session_Read_MultiPlayer_Settings();
+            if (Skirmish_Dialog()) {
+                RA2Log("unported: start the skirmish (Select_Game, Session.Type 5)");
+                Draw_Shell_Background(0, true);
+            }
+            SessionType = 0;
             choice = 1;
             break;
         default:

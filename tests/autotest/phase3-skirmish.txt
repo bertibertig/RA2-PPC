@@ -1,0 +1,38 @@
+# m3.5: the skirmish setup (dialog 0x102, Skirmish_Procedure 0x00683D10)
+# at 640x480: Einzelspieler, Gefecht; the setup with the player's name,
+# the computer players' AI combos (slot 1 "Leichter Gegner" from RA2.INI
+# [Skirmish] or the default), the speed/credits/units sliders and the
+# check boxes; the first AI combo's list open, "Leer" chosen (its row's
+# country and colour turn grey), "Zurück"; Gefecht again (slot 1 still
+# "Leer", kept in RA2.INI [Skirmish]), "Mittlerer Gegner" chosen,
+# "Spiel starten" (the port logs "unported: start the skirmish" and
+# returns to the single-player menu), quit. Countries, colours,
+# flags, the map, its preview and the rows a map has room for are not
+# ported yet (logged).
+timeout 120
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+shot m35-s01-skirmish.bmp
+click 190 56
+wait 1000
+shot m35-s02-ai-list.bmp
+click 120 76
+wait 1000
+shot m35-s03-ai-none.bmp
+click 560 430
+wait 3000
+shot m35-s04-back.bmp
+click 560 305
+wait 4000
+shot m35-s05-again.bmp
+click 190 56
+wait 1000
+click 120 127
+wait 1000
+click 560 262
+wait 4000
+shot m35-s06-started.bmp
+quit

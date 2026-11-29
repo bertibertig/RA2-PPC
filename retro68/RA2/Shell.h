@@ -22,6 +22,12 @@ void Draw_Shell_Top_Panel(Surface *surface, Rect const &clip);              // 0
 void Draw_Shell_Map_Button(Surface *surface, Rect const &clip);             // 0x006F3A60
 void Draw_Shell_Main_Screen_Anim(Surface *surface, Rect const &clip);       // 0x006F3B20
 
+void Load_Faction_Art(void);                   // 0x006F2C40
+void Free_Faction_Art(void);                   // 0x006F2D00
+ConvertClass *Faction_Convert(void);           // 0x006F2DE0
+SHPStruct *Faction_Shape(int control);         // part of 0x005E1A80
+extern SHPStruct *FactionBackground;           // 0x00AC1074 FSBKGDSM/LG.SHP
+
 bool Shell_Loaded(void);                       // 0x006F3460
 ConvertClass *Shell_Convert(void);             // 0x006F3480
 ConvertClass *Shell2_Convert(void);            // 0x006F34A0

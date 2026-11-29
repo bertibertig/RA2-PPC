@@ -499,6 +499,34 @@ BOOL FindNextFileA(HANDLE find, WIN32_FIND_DATAA *data);
 BOOL FindClose(HANDLE find);
 BOOL FileTimeToLocalFileTime(const FILETIME *fileTime, FILETIME *localTime);
 LONG CompareFileTime(const FILETIME *first, const FILETIME *second);
+
+typedef struct {
+    WORD wYear;
+    WORD wMonth;
+    WORD wDayOfWeek;
+    WORD wDay;
+    WORD wHour;
+    WORD wMinute;
+    WORD wSecond;
+    WORD wMilliseconds;
+} SYSTEMTIME, *LPSYSTEMTIME;
+
+#define DATE_SHORTDATE 0x00000001
+#define LOCALE_USER_DEFAULT 0x0400
+void GetSystemTime(SYSTEMTIME *time);
+BOOL FileTimeToSystemTime(const FILETIME *fileTime, SYSTEMTIME *systemTime);
+BOOL SystemTimeToFileTime(const SYSTEMTIME *systemTime, FILETIME *fileTime);
+/* The German short date "dd.MM.yyyy" and time "HH:mm:ss" (the reference's
+   locale); `format` must be NULL. */
+int GetDateFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR format, LPSTR buffer, int size);
+int GetTimeFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR format, LPSTR buffer, int size);
+
+/* Structured storage, port only (win32_storage.c): the stream `name`
+   (UTF-16 in the file, compared as ASCII here) of the compound file
+   `path` read whole into malloc'd memory; the stand-in for StgOpenStorage
+   + IStorage::OpenStream + ISequentialStream::Read. FALSE when the file is
+   not a compound file or has no such stream. */
+BOOL RA2StgReadStream(LPCSTR path, const char *name, unsigned char **data, DWORD *size);
 BOOL GetDiskFreeSpaceA(LPCSTR root, LPDWORD sectorsPerCluster, LPDWORD bytesPerSector,
                        LPDWORD freeClusters, LPDWORD totalClusters);
 UINT GetDriveTypeA(LPCSTR root);

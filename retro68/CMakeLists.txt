@@ -30,6 +30,7 @@ set(RA2_PLATFORM_SOURCES
     Platform/win32_ini.c
     Platform/win32_misc.c
     Platform/win32_mapping.c
+    Platform/win32_storage.c
     Platform/win32_registry.c
     Platform/gdi_text.c
     Platform/ddraw.cpp
@@ -48,11 +49,13 @@ set(RA2_GAME_SOURCES
     RA2/Audioidx.cpp
     RA2/Audiostr.cpp
     RA2/Binkmovie.cpp
+    RA2/Campaign.cpp
     RA2/Ccini.cpp
     RA2/Conquer.cpp
     RA2/Dialog.cpp
     RA2/Gscreen.cpp
     RA2/Init.cpp
+    RA2/Loaddlg.cpp
     RA2/Mainopt.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
@@ -60,7 +63,9 @@ set(RA2_GAME_SOURCES
     RA2/Ownrctrl.cpp
     RA2/Ownrdraw.cpp
     RA2/Pcx.cpp
+    RA2/Scenario.cpp
     RA2/Session.cpp
+    RA2/Skirmish.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp
@@ -134,7 +139,7 @@ endif()
 # files; never committed. The large archives are symbolic links into the
 # install (ra2.mix alone is 282 MB); hcopy and the FTP upload follow them.
 # The stamp .bundle-complete tells os9-emu.sh deploy that the data changed.
-set(RA2_DATA_ITEMS ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini
+set(RA2_DATA_ITEMS ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav
     CACHE STRING "Top-level items of the install copied into the bundle")
 if(RA2_INSTALL_DIR)
     set(RA2_BUNDLE_DIR "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC Bundle")

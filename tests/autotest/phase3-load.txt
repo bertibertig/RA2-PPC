@@ -1,0 +1,21 @@
+# m3.5: the load dialog (dialog 0xB7, LoadOptionsClass 0x0053B770) at
+# 640x480. Needs a save game in the game folder (ALL01T.sav of the
+# install, in the default data items of host_run.sh and os9-emu.sh):
+# Einzelspieler, Einsatz laden; the list with the save's description,
+# date and time; "Laden" (the port logs "unported: load the saved game"
+# and stays in the dialog, as after a failed load), Zurück, quit.
+timeout 120
+wait 18000
+click 560 220
+wait 3000
+shot m35-l01-sp.bmp
+click 560 263
+wait 4000
+shot m35-l02-load.bmp
+click 560 220
+wait 1000
+shot m35-l03-load-pressed.bmp
+click 560 430
+wait 3000
+shot m35-l04-back.bmp
+quit

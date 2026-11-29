@@ -28,6 +28,7 @@
 #include "Shell.h"
 #include "Stringtable.h"
 #include "Surface.h"
+#include "Video.h"
 #include "Audio.h"
 #include "Vocclass.h"
 #include "Wwmous.h"
@@ -461,24 +462,62 @@ int Typewriter_Step(HWND dialog, HWND control) { return 1; }
 int Typewriter_Fade(HWND dialog, HWND control) { return 8; }
 
 // game.exe 0x005E1A80 (inferred name): the animation shape of a static:
-// SDWRNANM.SHP for the warning box 0x71C of the shell dialogs. Partial:
-// the shapes of dialogs 0x94 and 0x103/0xBC7 are not loaded yet.
+// SDWRNANM.SHP for the warning box 0x71C of the shell dialogs, the
+// faction emblems of dialog 0x94 (Load_Faction_Art). Partial: the shape
+// of dialogs 0x103/0xBC7 (0x72B, 0x00AC1108) is not loaded yet.
 SHPStruct *Static_Animation_Shape(HWND dialog, HWND control, bool *allocated)
 {
     *allocated = false;
-    if (Is_Warning_Box_Dialog(Dialog_ID_Of(dialog)) && GetDlgCtrlID(control) == 0x71C)
+    int id = Dialog_ID_Of(dialog);
+    int ctrl = GetDlgCtrlID(control);
+    if (Is_Warning_Box_Dialog(id) && ctrl == 0x71C)
         return (SHPStruct *)Load_Whole_File_Ex("SDWRNANM.SHP", allocated);
+    if (id == 0x94)
+        return Faction_Shape(ctrl);
     return 0;
 }
 
-// game.exe 0x005E6450 (inferred name): the fixed rectangles of some
-// controls of dialogs 0x94, 0xC2 and 0xC9. Not ported (none in 0xE2).
+// The statics of effect 4 besides the warning box (0x005E8130, the 0x4D3
+// case of 0x005F2B50): the faction emblems of dialog 0x94 and 0x72B of
+// dialogs 0x103/0xBC7.
+bool Is_Emblem_Static(int id, int ctrl)
+{
+    if (id == 0x94)
+        return ctrl == 0x6EA || ctrl == 0x6EB || ctrl == 0x6EC;
+    return (id == 0x103 || id == 0xBC7) && ctrl == 0x72B;
+}
+
+// game.exe 0x005E6450 (inferred name): the fixed rectangles (x, y,
+// width, height in the 800x600 design) of some controls: those of the
+// faction choice 0x94 from 800x600 on (the emblems, the difficulty slider
+// and its labels). Partial: those of dialogs 0x103/0xBC7 (0x72B) and
+// 0xBC/0xBD/0xC2/0xC9 (0x72F) are not ported.
 bool Custom_Control_Rect(HWND dialog, HWND control, RECT *rect)
 {
     int id = Dialog_ID_Of(dialog);
-    if (id == 0x94 || id == 0xC2 || id == 0xC9) {
+    int ctrl = GetDlgCtrlID(control);
+    if (id == 0x94) {
+        if (VideoWidth < 800)
+            return false;
+        int x, y, w, h;
+        switch (ctrl) {
+        case 0x6EA: x = 0x1E; y = 0x1A; w = 0x23A; h = 0x87; break;
+        case 0x6EB: x = 0x52; y = 0xBB; w = 0x1D4; h = 0x6C; break;
+        case 0x6EC: x = 0x62; y = 0x12A; w = 0x1BC; h = 0x95; break;
+        case 0x50F: x = 0xB1; y = 0x1FD; w = 0x110; h = 0x15; break;
+        case 0x71E: x = 0xB1; y = 0x1DC; w = 0x8D; h = 0x14; break;
+        case 0x670: x = 0x135; y = 0x1DC; w = 0x8D; h = 0x14; break;
+        default: return false;
+        }
+        rect->left = x;
+        rect->top = y;
+        rect->right = w;
+        rect->bottom = h;
+        return true;
+    }
+    if (id == 0x103 || id == 0xBC7 || id == 0xBC || id == 0xBD || id == 0xC2 || id == 0xC9) {
         static bool logged = false;
-        Log_Once(logged, "unported: fixed control rectangles (0x005E6450)");
+        Log_Once(logged, "unported: fixed control rectangles of dialogs 0x103/0xBC7/0xBC/0xBD/0xC2/0xC9 (0x005E6450)");
     }
     return false;
 }
@@ -979,15 +1018,23 @@ void SetDialogID(HWND dialog, int id)
 }
 
 // game.exe 0x005EA960 (inferred name Set_Dialog_Art): the main-screen
-// shapes of a shell dialog. Partial: the other screens (dialogs 0x94,
-// 0x103/0xBC7, 0x108, 0xBC6) are not loaded yet; they get the default.
+// shapes of a shell dialog: for the faction choice 0x94 its background
+// FSBKGD (in both sizes) with FSSCRN.PAL, else MNSCRN with SHELL.PAL.
+// Partial: the screens of dialogs 0x103/0xBC7, 0x108 and 0xBC6 are not
+// loaded yet; they get the default.
 void Set_Dialog_Art(HWND dialog)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(dialog);
     if (data == 0)
         return;
     int id = data->DialogID;
-    if (id == 0x94 || id == 0x103 || id == 0xBC7 || id == 0x108 || id == 0xBC6) {
+    if (id == 0x94) {
+        data->Convert = Faction_Convert();
+        data->ScreenSmall = FactionBackground;
+        data->ScreenLarge = FactionBackground;
+        return;
+    }
+    if (id == 0x103 || id == 0xBC7 || id == 0x108 || id == 0xBC6) {
         RA2Log("unported: main-screen art of dialog 0x%X (0x005EA960)", id);
     }
     data->Convert = Shell_Convert();
@@ -1093,11 +1140,25 @@ int Column_Margin(HWND window, int width)
     return (SidebarWidth - width) / 2;
 }
 
-// game.exe 0x005E8BA0 (inferred name): move a control to its fixed
-// rectangle. Not reached (0x005E6450 is not ported).
+// game.exe 0x005E8BA0 (inferred name, __fastcall window, rect): move a
+// control to its fixed rectangle (x, y, width, height in the 800x600
+// design; the RECT's fields hold them in that order), outside the game
+// shifted by the centred 800x600 frame's offset in the parent.
 void Move_To_Custom_Rect(HWND window, RECT const &rect)
 {
-    MoveWindow(window, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, FALSE);
+    RECT parent;
+    GetWindowRect(GetParent(window), &parent);
+    int offx = 0;
+    int offy = 0;
+    if (!In_Game()) {
+        offx = (parent.right - parent.left - 800) / 2;
+        if (offx < 0)
+            offx = 0;
+        offy = (parent.bottom - parent.top - 600) / 2;
+        if (offy < 0)
+            offy = 0;
+    }
+    MoveWindow(window, rect.left + offx, rect.top + offy, rect.right, rect.bottom, FALSE);
 }
 
 // game.exe 0x005E8C50 (inferred name Place_Column_Button): a column button
@@ -1345,6 +1406,17 @@ BOOL CALLBACK Set_Static_Effect(HWND window, LPARAM param)
         data->Delay = 1;
         SetTimer(window, 0, data->Delay, 0);
         data->Running = true;
+    } else if (id == 0x94 && Is_Emblem_Static(id, ctrl)) {
+        // The faction emblems: an SHP animation that waits for 0x4D3
+        // (the pointer over it) to run.
+        data->Effect = 4;
+        data->Shape = Static_Animation_Shape(parent, window, &data->ShapeAllocated);
+        data->Convert = Faction_Convert();
+        data->Frame = 0;
+        data->StartTick = GetTickCount();
+        data->Delay = 0;
+        data->FrameCount = data->Shape != 0 ? SHP_Get_Frame_Count(data->Shape) : 0;
+        data->Running = false;
     }
     return TRUE;
 }
@@ -1608,8 +1680,11 @@ LRESULT CALLBACK Static_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         if (data->Shape == 0 || data->Effect != 4 || data->Running)
             return 0;
         data->Running = true;
-        SetTimer(window, 0, Is_Warning_Box_Dialog(Dialog_ID_Of(GetParent(window))) && GetDlgCtrlID(window) == 0x71C
-                                ? 100 : 0, 0);
+        {
+            int id = Dialog_ID_Of(GetParent(window));
+            int ctrl = GetDlgCtrlID(window);
+            SetTimer(window, 0, (Is_Warning_Box_Dialog(id) && ctrl == 0x71C) || Is_Emblem_Static(id, ctrl) ? 100 : 0, 0);
+        }
         return 0;
     case 0x4D4:
         if (data->Effect == 4 && data->Running) {
@@ -1899,19 +1974,82 @@ Tool_Tip const ToolTips[] = {
     {0x100, 0x688, "STT:SingleButtonNewCampaign"},
     {0x100, 0x689, "STT:SingleButtonLoadSavedGame"},
     {0x100, 0x579, "STT:SingleButtonSkirmish"},
-    {0x100, 0x686, "STT:SingleButtonBack"}};
+    {0x100, 0x686, "STT:SingleButtonBack"},
+    {0x94, 0x6EA, "STT:CampaignAnimAllied"},
+    {0x94, 0x6EB, "STT:CampaignAnimTutorial"},
+    {0x94, 0x6EC, "STT:CampaignAnimSoviet"},
+    {0x94, 0x50F, "STT:CampaignSliderDifficulty"},
+    {0x94, 0x40E, "STT:CampaignButtonLoad"},
+    {0x94, 0x455, "STT:CampaignList"},
+    {0x94, 0x686, "STT:CampaignButtonBack"},
+    {0xB7, 0x525, "STT:LoadList"},
+    {0xB7, 0x40F, "STT:LoadButtonLoad"},
+    {0xB7, 0x686, "STT:LoadButtonBack"},
+    {0x102, 0x6A0, "STT:SkirmishEditPlayer"},
+    {0x102, 0x50B, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x50E, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x516, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x51A, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x51B, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x51C, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x51D, "STT:SkirmishComboAIPlayer"},
+    {0x102, 0x6DA, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6DB, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6DC, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6DD, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6DE, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6DF, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6E0, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6E1, "STT:SkirmishPictureFlag"},
+    {0x102, 0x6A1, "STT:SkirmishComboCountry"},
+    {0x102, 0x510, "STT:SkirmishComboCountry"},
+    {0x102, 0x513, "STT:SkirmishComboCountry"},
+    {0x102, 0x51E, "STT:SkirmishComboCountry"},
+    {0x102, 0x514, "STT:SkirmishComboCountry"},
+    {0x102, 0x51F, "STT:SkirmishComboCountry"},
+    {0x102, 0x520, "STT:SkirmishComboCountry"},
+    {0x102, 0x521, "STT:SkirmishComboCountry"},
+    {0x102, 0x6A2, "STT:SkirmishComboColor"},
+    {0x102, 0x522, "STT:SkirmishComboColor"},
+    {0x102, 0x523, "STT:SkirmishComboColor"},
+    {0x102, 0x524, "STT:SkirmishComboColor"},
+    {0x102, 0x525, "STT:SkirmishComboColor"},
+    {0x102, 0x526, "STT:SkirmishComboColor"},
+    {0x102, 0x527, "STT:SkirmishComboColor"},
+    {0x102, 0x528, "STT:SkirmishComboColor"},
+    {0x102, 0x529, "STT:SkirmishSliderSpeed"},
+    {0x102, 0x511, "STT:SkirmishSliderCredits"},
+    {0x102, 0x50C, "STT:SkirmishSliderUnit"},
+    {0x102, 0x5AA, "STT:SkirmishButtonChooseMap"},
+    {0x102, 0x693, "STT:SkirmishCBoxRedeploys"},
+    {0x102, 0x54E, "STT:SkirmishCBoxShortGame"},
+    {0x102, 0x69A, "STT:SkirmishCBoxSWAllowed"},
+    {0x102, 0x69D, "STT:SkirmishCBoxBuildOffAlly"},
+    {0x102, 0x696, "STT:SkirmishCBoxCrates"},
+    {0x102, 0x468, "STT:SkirmishMapThumbnail"},
+    {0x102, 0x6EC, "STT:SkirmishLabelGameType"},
+    {0x102, 0x5A8, "STT:SkirmishLabelScenario"},
+    {0x102, 0x617, "STT:SkirmishButtonStartGame"},
+    {0x102, 0x5C0, "STT:SkirmishButtonBack"},
+    {0x6B, 0x6EB, "STT:ScenarioListGameType"},
+    {0x6B, 0x553, "STT:ScenarioListMaps"},
+    {0x6B, 0x468, "STT:ScenarioMapThumbnail"},
+    {0x6B, 0x6C5, "STT:ScenarioButtonUseMap"},
+    {0x6B, 0x583, "STT:ScenarioButtonRandom"},
+    {0x6B, 0x5C0, "STT:ScenarioButtonCancel"}};
 
 } // namespace
 
 // game.exe 0x005E22B0 (OwnerDraw::GetTooltipStringLabel, __fastcall
 // dialog, control): the CSF label of a control's tool tip, NULL if it has
-// none. Partial: the main menu (0xE2) and the single-player menu (0x100);
-// the tables of the other dialogs (0x005E23CB..0x005E467F) are not ported.
+// none. Partial: the main menu (0xE2), the single-player menu (0x100),
+// the faction choice (0x94), the load dialog (0xB7), the skirmish setup
+// (0x102) and its map choice (0x6B); the tables of the other dialogs (0x005E23CB..0x005E467F) are not ported.
 char const *OwnerDraw::GetTooltipStringLabel(HWND dialog, HWND control)
 {
     int id = Dialog_ID_Of(dialog);
     int ctrl = GetDlgCtrlID(control);
-    if (id != 0xE2 && id != 0x100) {
+    if (id != 0xE2 && id != 0x100 && id != 0x94 && id != 0xB7 && id != 0x102 && id != 0x6B) {
         static int logged = 0;
         if (logged != id) {
             RA2Log("unported: tool tips of dialog 0x%X (0x005E22B0)", id);

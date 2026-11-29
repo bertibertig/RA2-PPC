@@ -121,3 +121,34 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       der TV-Film links beginnt etwa alle 29 s von vorn, ohne dass das
       Spiel hängen bleibt (früher fror der PowerBook dabei gelegentlich
       ein); Musik und Mauszeiger laufen über mehrere Durchläufe weiter.
+- [ ] Kampagnenwahl m3.5 (0934d63): Einzelspieler, „Neue
+      Kampagne“ zeigt den Fraktionsbildschirm (Adler, Ausbildungslager,
+      Hammer und Sichel auf rotem Hintergrund, „Schwierigkeit“ mit
+      Regler, „Zurück“); die Maus über einem Wappen lässt es animieren
+      (blaue Pfeile beim Adler), die Statuszeile nennt die Kampagne und
+      nach einer halben Sekunde spricht die Stimme („Alliierte“ usw.);
+      der Regler zeigt Leicht/Normal/Schwer; „Zurück“ führt ins
+      Einzelspieler-Menü. Ein Klick auf ein Wappen spielt die Stimme,
+      im Log „unported: start the campaign ALL1“ (bzw. SOV1/TUT1), dann
+      wieder das Einzelspieler-Menü. Auch bei 800x600: Wappen und Regler
+      an ihren festen Plätzen in der Mitte.
+- [ ] Einsatz laden m3.5 (0934d63): mit ALL01T.sav im
+      Spielordner ist „Einsatz laden“ im Einzelspieler-Menü aktiv; der
+      Dialog listet „[Operation: Einsamer Wächter]“ mit Datum und
+      Uhrzeit der Datei (rot hinterlegt); „Laden“ schreibt „unported:
+      load the saved game ALL01T.sav“ ins Log und der Dialog bleibt
+      offen; „Zurück“ führt ins Einzelspieler-Menü. Ohne .sav-Datei ist
+      der Knopf grau.
+- [ ] Gefecht m3.5 (9f00d61, teilweise): Einzelspieler,
+      „Gefecht“ zeigt den Gefechtsbildschirm mit dem Spielernamen
+      („[Neuer Spieler]“ oder dem Namen aus RA2.INI), sieben Zeilen für
+      Computergegner (Zeile 1 „Leichter Gegner“, die anderen „Leer“),
+      den Reglern Spielgeschw./Startkapital/Anzahl Einheiten und den
+      Kästchen Kurzes Spiel, MBF erneut bereit, Kisten, Superwaffen. Die
+      Liste eines Gegners öffnet sich (Leer, Leichter, Mittlerer,
+      Schwerer Gegner); die Statuszeile nennt die Wahl. „Zurück“ führt
+      ins Einzelspieler-Menü und die Wahl bleibt beim nächsten Öffnen
+      erhalten. „Spiel starten“ ohne Gegner meldet „mindestens zwei
+      Spieler“; mit Gegner steht im Log „unported: start the skirmish“.
+      Noch nicht da: Länder, Farben, Flaggen, Karte, Vorschau, „Karte
+      wählen“.

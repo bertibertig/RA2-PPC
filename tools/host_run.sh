@@ -76,7 +76,7 @@ g++ -m32 -g -o "$OUT/ra2host" "${OBJS[@]}" -lm
 # The game root as on the Mac: the data items os9-emu.sh deploys
 # (symlinks into the install; ra2.ini, which the game writes, as a copy).
 BUNDLE="$OUT/bundle"
-ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini}"
+ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav}"
 if [ ! -e "$BUNDLE/.complete" ]; then
     mkdir -p "$BUNDLE"
     for item in $ITEMS; do

@@ -1291,3 +1291,142 @@ V = verified (disassembly, data, host dump), I = inferred.
   640x480, TV masked): options 98.61 %, network 97.96 %; the rest are
   owner-drawn control details (combo shading, edit frame brightness,
   slider grips). (V)
+
+### Single-player choices (m3.5, 2026-11-29)
+- Campaigns: CampaignClass (Campaign.cpp, 0x3A0 bytes, vtable
+  0x0079D6A0) in the vector 0x00A35D60 (items +4, count 0x00A35D70).
+  Init_Campaigns 0x005127F0 reads every BATTLE*.INI of the game folder
+  (FindFirstFile, short name if any) and then BATTLE.INI from the MIX
+  files unless one of the files was BATTLE.INI; Read_Campaigns 0x004656F0
+  makes one campaign per [Battles] entry (Find_Index 0x00465580,
+  case-insensitive on the ID) and reads its section (0x004655C0: Name,
+  UIName, CD, FinalMovie as a movie index 0x0046AC10, Scenario upper
+  case, Description a CSF label loaded from Ini.CPP line 0x723;
+  DebugOnly=yes keeps the label with " - for debug/testing"). Called from
+  Init_Game and before the load dialog (with 0x00A40774 counted up). (V)
+- Faction choice: Select_Game case 8 (0x00513B0E): Init_Campaigns if the
+  list is empty (none: back), Load_Faction_Art 0x006F2C40 (FSASM,
+  FSBCSM, FSSSM, FSBKGDSM at 640 wide, else the LG shapes; FSSCRN.PAL
+  convert 0x00AC117C), AudioController 0x00A411E8 init, dialog 0x94
+  with Campaign_Procedure 0x005147A0 and DWL_USER = {int result, bool
+  done}, centred in the main window; the loop plays a pending voice when
+  Audio_Get_Time passes 0x00A41680 and redraws the shell after a focus
+  change. Afterwards up to 3000 ticks for the voice, Free_Faction_Art
+  0x006F2D00, Scenario+0x224C = result; with a campaign the difficulty
+  pair Scenario+0x610/+0x60C = {2,0} {2,1} {1,1} {0,1} {0,2} for
+  Options.Difficulty 0..4, Session.Type 0x00A3D298 = 0, then the game
+  starts. (V)
+- Campaign_Procedure: WM_NCHITTEST (nothing pressed): over an emblem
+  (0x6EA Allied, 0x6EC Soviet, 0x6EB boot camp) start its animation
+  (0x4D3) and queue its voice (AlliedCampaignSelect 0x007DB550,
+  SovietCampaignSelect 0x007DB54C, BootCampSelect 0x007DB554) for
+  Audio_Get_Time + 500; leaving resets it (0x4D5 frame 0, 0x4D4 stop).
+  Button down on an emblem captures; button up on the same emblem picks
+  the campaign of "all1"/"sov1"/"tut1" (table 0x007DB540), stores the
+  slider's position in Options.Difficulty and plays the voice at once.
+  WM_HSCROLL of the slider 0x50F writes TXT_EASY/NORMAL/HARD (table
+  0x007D8404) into 0x670. 0x497: the slider gets 0x4AC, range 0..2 and
+  the position Options.Difficulty; the list 0x455 and its button 0x40E
+  are hidden unless the debug flag 0x00A4168D. (V)
+- Owner-draw parts of 0x94: Set_Dialog_Art 0x005EA960 gives it
+  FSBKGD (both sizes) with the FSSCRN convert; Static_Animation_Shape
+  0x005E1A80 returns the emblem shapes; Set_Static_Effect makes them
+  effect-4 animations that wait for 0x4D3 (timer 100 ms, 0x005E8130);
+  from 800x600 on Custom_Control_Rect 0x005E6450 places 0x6EA
+  (30,26 570x135), 0x6EB (82,187 468x108), 0x6EC (98,298 444x149), 0x50F
+  (177,509 272x21), 0x71E (177,476 141x20), 0x670 (309,476 141x20) in
+  the 800x600 design, and Move_To_Custom_Rect 0x005E8BA0 adds half the
+  extra size of a larger screen (x, y, width, height; not in a game). (V)
+- Save games are OLE compound files. The load list reads only the
+  "\005SummaryInformation" property set (FMTID_SummaryInformation,
+  0x007AFD60): PID 2 description (VT_LPWSTR), 3 player house, 9 version,
+  0x10 internal version (0x288CC = 0x007F1B18; others are hidden),
+  0xC/0xD/0xA start, last save and play time, 0x12 executable
+  ("SUN.EXE"), 4 player name, 0x64 scenario number, 0x65 campaign, 0x66
+  game type. SavegameInformation 0x00659240 (0x3F4 bytes), ReadFromFile
+  0x00657FA0 (StgOpenStorage, Read 0x00659A90: one IPropertySetStorage::
+  Open + ReadMultiple per property). The port reads the stream itself
+  (Platform/win32_storage.c). (V)
+- LoadOptionsClass (ctor 0x0053B0E0: mode +4, extension "SAV" +8,
+  callback +0x14, state +0x18, file vector +0x20; dtor 0x0053B130):
+  LoadDialog 0x0053B190 sets mode 1 and runs 0x0053B770: dialog 0xB7
+  (procedure 0x0053B3D0), title GUI:LoadMissionMenu (0x0053C970,
+  LoadDlg.CPP 0x4C0) into 0x694, 0x40C hidden outside a game, the list
+  0x525 filled by 0x0053C040, then a loop until the state leaves -1 (2
+  back, 0x40F load). Load: the selected entry, CD check, ShowWindow off,
+  vtable +4 loads; failure shows a message box and the dialog stays. (V)
+- 0x0053C040: FindFirstFile "*.SAV", GetFileEntry 0x0053C7F0 per file
+  (not SAVEGAME.NET; description, file name, write time), qsort newest
+  first (0x0053C650), each entry of the right version added with 0x4CD,
+  a "*" cell at 200 for GameType != 0, the date (GetDateFormat short) at
+  0xFF and the time (GetTimeFormat) at 0x13B; mode 1 selects the first
+  valid entry. The procedure's 0x497 makes the columns (width, X):
+  (0xF9, 2), (0x38, 0xFF), (0, 0x13B). Has_Saved_Games 0x0053C5C0 is the
+  same scan without reading the files; the single-player menu enables
+  "Einsatz laden" with it. (V)
+- List box 0x005F6690 paint: the client rect shrunk by the border
+  0x00A73928 (1) on each side gets the dimmed background and Draw_Frame
+  around it (so the frame lies on the window's edge); item rects are
+  offset from that rect's corner; the selection fills the item rect;
+  texts go through PrintTextFixedLength 0x005FE1B0 without alignment
+  (top left; 1 = centre, 2 = left of x, 3 = right-aligned to x, 4 =
+  right edge; the same codes vertically). Columns (0x4A6 width, X; a
+  vector of 0x14-byte entries at the data +0xF8, kept in X order) hold
+  0x18-byte cells per row (0x4A8 wparam row << 16 | X, lparam {type,
+  string}: 1 text, 4 the item's own text (the first column's default),
+  2 an image, 3 a gradient); a cell is drawn at X + item.left, clipped
+  to its width (0: 0xFFFF, clipped to the list). (V)
+- Port result (host, compare_screens.py against ra2ref 640x480, warning
+  box 496,36,616,106 masked): faction choice 100.00 %, with the
+  difficulty on "Schwer" 100.00 % (arrows and status line masked:
+  30,30,450,100 and 0,452,470,480); load dialog with ALL01T.sav 100.00 %
+  (the reference's copy of the file, same write time). QEMU 9.2.2, same
+  masks: faction choice 100.00 %, "Schwer" 100.00 %, load dialog
+  99.96 % (only the date/time cell: the deploy gives the file a new
+  write time). (V)
+- Skirmish setup 0x102 (Skirmish.cpp): Select_Game case 0xB sets
+  Session.Type 5, reads the session settings 0x0066F3A0, then
+  Skirmish_Dialog 0x00683BF0 (BeginDialog 0x102 with 0x00683D10, the
+  result word at DWL_USER, loop until 0x617 "Spiel starten" or 0x5C0
+  "Zurück"); afterwards 0x00670380 writes the session to RA2.INI and
+  "Zurück" redraws the shell background. (V)
+- Rows: player 0 is the human (name edit 0x6A0, EM_LIMITTEXT 0x13,
+  0x4D1 ANSI only), players 1..7 the computer slots; AI combos 0x50B,
+  0x50E, 0x516, 0x51A, 0x51B, 0x51C, 0x51D; country combos (0x004D1350)
+  0x6A1, 0x510, 0x513, 0x51E, 0x514, 0x51F, 0x520, 0x521; colour combos
+  (0x004D1CB0) 0x6A2, 0x522..0x528; flags (0x004D0EE0) 0x6DA..0x6E1. The
+  AI combo items: GUI:None -1, GUI:AIEasy 2, GUI:AINormal 1, GUI:AIHard 0
+  (Skirmish.cpp lines 0x9C..0xA5); RA2.INI slot types 1 none, 4 hard,
+  5 normal, 6 easy. A slot without AI gets random country/colour (-2)
+  and both combos disabled. 0x4E9 names the AI choice: STT:PlayerNone,
+  PlayerDumbAI, PlayerSmartAI, PlayerGeniusAI (lines 0x85..0x8B). (V)
+- Sliders: speed 0x529 range 0..6, position 6 - GameSpeed; credits
+  0x511 Rules MinMoney..MaxMoney (+0x10E8/+0x10F0), step 0x4AB
+  MoneyIncrement (+0x10F4); units 0x50C MinUnitCount..MaxUnitCount
+  (+0x10F8/+0x1100). Check boxes 0x54E ShortGame, 0x69A SuperWeapons,
+  0x69D BuildOffAlly, 0x693 MCVRepacks, 0x696 Crates. "Spiel starten"
+  with fewer than two players: TXT_NEED_AT_LEAST_TWO_PLAYERS (line
+  0x33C); more players than the map has: TXT_SCENARIO_TOO_SMALL (0x334).
+  Both buttons take the settings into the session and [Skirmish]. (V)
+- RA2.INI [Skirmish] (Read_Game_Prefs 0x0066F1F0, Write_Game_Prefs
+  0x00670270; 0x00A3D3D4 = Session +0x13C): GameMode, ScenIndex,
+  GameSpeed, Credits, UnitCount, ShortGame, SuperWeaponsAllowed,
+  BuildOffAlly, MCVRepacks, CratesAppear, Slot01..07 "type,country,colour"
+  (0x0046C880/0x0046C950); defaults from Rules [MultiplayerDialogSettings]
+  (0x0064B690: GameSpeed +0x1108, Money +0x10EC, UnitCount +0x10FC,
+  ShortGame +0x111E, SuperWeaponsAllowed +0x1121, BuildOffAlly +0x1122,
+  MCVRedeploys +0x1120, Crates +0x1119), slot 1 type 6, the others 1
+  ([LAN] and [WonlinePref] 2/2). [MultiPlayer] Handle is a unicode INI
+  value, default TXT_NONAME (Session.CPP 0x4B2), kept as ANSI at
+  0x00A3D3A0. (V)
+- Port result (host and QEMU 9.2.2 identical; phase3-skirmish passes):
+  96.64 % against ra2ref 640x480 with the unported parts masked (warning
+  box 496,36,616,106; countries/colours/flags 210,14,452,70; rows 2..7,
+  which the reference hides for its 2-player map, 40,70,452,226;
+  preview and mode/map labels 480,36,632,215; status line
+  0,452,470,480). The rest: the edit and combo backgrounds are 1-2
+  colour steps darker in the reference (the open 0xD7 dimming above),
+  the combo fields are 1 px taller in the port (Platform
+  RA2_COMBO_BORDER 6: 26 px against the reference's 25), and the
+  check box art and slider grips sit 1 px further right than in the
+  reference while their texts and frames match (cause open). (V)
