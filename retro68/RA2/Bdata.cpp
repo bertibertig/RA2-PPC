@@ -9,6 +9,7 @@
 
 #include <windows.h>
 
+#include "Ccfile.h"
 #include "Ccini.h"
 #include "Externs.h"
 #include "Mixfile.h"
@@ -335,6 +336,30 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
         art.Get_Point3D(ImageFile, entry, DockingOffsets[i], DockingOffsets[i]);
     }
     return true;
+}
+
+void *Load_Alloc_Data(FileClass &file);  // Init.cpp, game.exe 0x00495230
+
+// game.exe 0x00458CE0
+SHPStruct const *BuildingTypeClass::Get_Image(void) const
+{
+    if (Image != 0 || !DemandLoad || ImageName[0] == 0)
+        return Image;
+    // The exe changes the type through its const-less vtable slot.
+    BuildingTypeClass *self = const_cast<BuildingTypeClass *>(this);
+    CCFileClass file(ImageName);
+    self->Image = (SHPStruct const *)Load_Alloc_Data(file);
+    if (Image == 0) {
+        char name[0x14];
+        strncpy(name, ImageName, 0x13);
+        name[0x13] = 0;
+        Generic_Name(name);
+        CCFileClass generic(name);
+        self->Image = (SHPStruct const *)Load_Alloc_Data(generic);
+    }
+    if (Image != 0)
+        self->ImageAllocated = true;
+    return Image;
 }
 
 // game.exe 0x00458EA0

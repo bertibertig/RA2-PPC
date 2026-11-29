@@ -1962,7 +1962,7 @@ game.exe,0x00458980,BuildingTypeClass::vf1d,Bdata.cpp,named,rtti:ra1
 game.exe,0x004589f0,BuildingTypeClass::vf2b,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458a70,BuildingTypeClass::vf21,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458b10,,Bdata.cpp,unknown,order
-game.exe,0x00458ce0,BuildingTypeClass::vf27,Bdata.cpp,named,rtti:ra1
+game.exe,0x00458ce0,BuildingTypeClass::Get_Image,Bdata.cpp,reconstructed,"rtti:ra1; vf27; inferred name; port RA2/Bdata.cpp (DemandLoad: ImageName read on the first call, else the G name)"
 game.exe,0x00458e00,,Bdata.cpp,unknown,order
 game.exe,0x00458e50,,Bdata.cpp,unknown,order
 game.exe,0x00458ea0,BuildingTypeClass::Load_Building_Images,Bdata.cpp,reconstructed,order; port RA2/Bdata.cpp; inferred name

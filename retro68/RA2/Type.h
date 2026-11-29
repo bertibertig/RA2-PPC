@@ -360,6 +360,9 @@ public:
     explicit BuildingTypeClass(char const *name);
     virtual ~BuildingTypeClass(void);
     virtual RTTIType What_Am_I(void) const { return RTTI_BUILDINGTYPE; }  // 0x0045ED00
+    // game.exe 0x00458CE0: the shape, read from ImageName (else its 'G'
+    // name) on the first call for DemandLoad=yes types.
+    virtual SHPStruct const *Get_Image(void) const;
     virtual int Size_Of(void) const { return 0x1418; }                     // 0x0045ED10
     // game.exe 0x00459A00
     virtual bool Read_INI(CCINIClass &ini);
