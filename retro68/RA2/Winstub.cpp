@@ -170,12 +170,21 @@ void Remove_Modeless_Dialog(HWND dialog)
 // modeless dialog takes (IsDialogMessageA) is not dispatched again.
 // Unported: launcher messages, tool tips, the accelerator tables and the
 // message hook 0x00A719A4.
+// Port only: the call ends after 100 ms even if messages remain. The exe
+// loops until the queue is empty, but on a G3 the typed-text statics
+// (three 30 ms timers that invalidate on each tick) refill it faster than
+// one round of WM_TIMER and WM_PAINT is handled, so the queue never
+// empties and the caller's own time limit (the 5 s of Close_Transition)
+// is never reached. Every caller calls this in a loop.
 void Process_Windows_Messages(void)
 {
     if (MainWindow == NULL)
         return;
+    DWORD begin = GetTickCount();
     MSG message;
     while (PeekMessageA(&message, NULL, 0, 0, PM_NOREMOVE)) {
+        if ((DWORD)(GetTickCount() - begin) > 100)
+            break;
         if (!GetMessageA(&message, NULL, 0, 0))
             break;
         bool taken = false;

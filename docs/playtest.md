@@ -203,3 +203,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Combo-Felder m3.5 (428f348): Auswahlfelder (Gefecht, Optionen:
       Auflösung) sind 1 px niedriger als vorher, gleich hoch wie unter
       Windows; aufgeklappte Listen sitzen weiter direkt unter dem Feld.
+- [ ] Kein Hängen bei Übergängen (noch nicht committet): mit
+      eingeschalteten Tooltips Gefecht → „Karte wählen“ mehrmals
+      hintereinander, auch Videos & Team → „Team ansehen“; die Spalte
+      schließt sich jedes Mal und der nächste Bildschirm erscheint
+      (früher blieb das Bild auf dem PowerBook manchmal im Übergang
+      stehen, Klicks gingen verloren).

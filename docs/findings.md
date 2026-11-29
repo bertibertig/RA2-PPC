@@ -1591,3 +1591,13 @@ V = verified (disassembly, data, host dump), I = inferred.
   frame in the map list. The combo fields now match (RA2_COMBO_BORDER
   5: 26 px outer frame as in the reference; options 0xD5 98.54 % ->
   98.63 %). (V)
+
+### Message pump on the G3: a queue that never empties (2026-11-29)
+
+On the PowerBook, "Karte wählen" sometimes left the skirmish screen stuck in its closing transition. Three of five runs with tool tips on hung there. The game kept running but drew nothing new, and later clicks were lost; it only went on when the test quit. QEMU and the host never showed this.
+
+A debug count in `Process_Windows_Messages` (0x005B5EE0) found the cause. One call dispatched hundreds of `WM_TIMER`/`WM_PAINT` pairs for the statics 0x6EC, 0x5A8 and the status line 0x695 of dialog 0x102. These typed-text statics have 30 ms timers and invalidate themselves on every tick. On the G3, one round of timer and paint messages takes longer than 30 ms, so a timer is due again before the queue is empty. The exe's pump loops until the queue is empty, so it never returned. `Close_Transition` (0x005E5FC0) checks its 5 s limit only between pump calls, so the limit never took effect either. With tool tips off the status line does not type, and the load was just low enough.
+
+Port fix: `Process_Windows_Messages` ends after 100 ms even if messages remain. Every caller calls it in a loop: Close_Transition, Run_Shell_Menu, UI::Updated, the keyboard queue, Startup. Since then all of these pass on the PowerBook with tool tips on: 4 of 4 skirmish runs (map dialog 99.42 %), the menu and the credits.
+
+The lost credits click of m3.6 was probably the same hang, not only a slow slide-in.
