@@ -1601,3 +1601,103 @@ A debug count in `Process_Windows_Messages` (0x005B5EE0) found the cause. One ca
 Port fix: `Process_Windows_Messages` ends after 100 ms even if messages remain. Every caller calls it in a loop: Close_Transition, Run_Shell_Menu, UI::Updated, the keyboard queue, Startup. Since then all of these pass on the PowerBook with tool tips on: 4 of 4 skirmish runs (map dialog 99.42 %), the menu and the credits.
 
 The lost credits click of m3.6 was probably the same hang, not only a slow slide-in.
+
+## Rules and type classes (Phase 4)
+
+Analysis 2026-11-29, game.exe 1.006 (decompiler and the exe's own tables;
+port `RA2/Rules.cpp`, `Type.h` and one file per type class).
+
+- **Who reads the rules when.** Init_Rules 0x005129C0 loads RULES.INI
+  and ART.INI and reads only [Colors] (0x00647E60), the movies,
+  [AudioVisual] (0x00643E10) and [MultiplayerDialogSettings]
+  (0x0064B690). It then copies 18 session defaults from the rules object
+  (+0x10EC..+0x1122). It runs Process (0x006437F0) only on LANGRULE.INI.
+  The full read is RulesClass::Initialize 0x006433A0, called from
+  Read_Scenario (0x0065EB40) and 0x0057AE00. Initialize deletes the
+  colour schemes and every type heap, reads [Maximums] Players
+  (+0x1138), then runs Process(RULES), Process(LANGRULE) when the file
+  exists (a digest error ends it), and for a multiplayer session
+  (0x00A3D298 and 0x00A3D29C set) the mode's rules (0x005B7840). (V)
+- **Process order (0x006437F0):**
+  1. Read_Colors.
+  2. [Countries] (HouseTypeClass Find_Or_Make 0x004FA350).
+  3. Read_Sides 0x0064BC10.
+  4. The type lists [OverlayTypes], [SuperWeaponTypes], [Warheads],
+     [SmudgeTypes], [TerrainTypes], [BuildingTypes], [VehicleTypes],
+     [AircraftTypes], [InfantryTypes], [Animations], [VoxelAnims],
+     [Particles], [ParticleSystems]. Each value goes through the class's
+     Find_Or_Make with a 32-character buffer.
+  5. [JumpjetControls], [MultiplayerDialogSettings], [AI], [Powerups],
+     [LandCharacteristics], [IQ], [General].
+  6. LoadTypesFromINI 0x00652270.
+  7. [Easy]/[Normal]/[Difficult], [CrateRules], [CombatDamage],
+     [Radiation], [ElevationModel], [WallModel], [AudioVisual],
+     [SpecialWeapons], [Tiberiums], AdvancedCommandBar. (V)
+- **LoadTypesFromINI order.** Each heap's Read_INI (vtable +0x64), in
+  this order: houses, superweapons, anims (with ART.INI, 0x008397F0),
+  buildings, aircraft, units, infantry, weapons, bullets, warheads.
+  Then WeaponTypeClass::CalculateSpeed for each weapon and 0x0045EAA0
+  for each building (values from the first weapon's electric bolt flags
+  +0x274/+0x275). Then terrain, smudges, overlays, particles, particle
+  systems, voxel anims, and the missions' MissionControlClass::
+  LoadFromINI. Each loop reads the heap's count again on every pass, so
+  types made by an earlier Read_INI are read in the same pass. (V)
+- **Heap order.** Every reference to another type goes through that
+  class's Find_Or_Make, which makes an unknown name. So a heap's order is
+  its [*Types] list, followed by the names the readers meet, in reading
+  order. Weapons and bullets have no list; their indices come only from
+  the lookup order. The port keeps every lookup of the readers above in
+  the exe's order: [General], the [AI] building lists, [CrateRules],
+  [CombatDamage] (scorch smudge lists, SplashList, the warheads,
+  DeathWeapon, the ten Default*System particle systems), [Radiation]
+  RadSiteWarhead, all anims, unit and lists of [AudioVisual], and
+  [SpecialWeapons] (HSBuilding, the nuke and EMP warheads and bullets).
+  Types made after LoadTypesFromINI are never read in the exe either
+  (example: an anim named only in [AudioVisual]). [Powerups] only looks
+  anims up (0x00420CD0, no make). (V)
+- **Find_Or_Make per class:**
+  - Building 0x0045E0E0, Unit 0x0070B540, Infantry 0x0050AED0,
+    Aircraft 0x0041C250.
+  - Anim 0x004264A0, Overlay 0x005DCF70, Terrain 0x006E5A20, Smudge
+    0x006883D0.
+  - Weapon 0x00733EA0, Warhead 0x00720F30, Bullet 0x004650A0.
+  - Particle 0x00621D50, ParticleSystem 0x00620DF0, VoxelAnim
+    0x0070ED80, SuperWeapon 0x0069F820, HouseType 0x004FA350.
+
+  "<none>" and "none" give 0. (V)
+- **RTTI names.** 0x007CD978 lists name/RTTI pairs from "<none>" to
+  "RadSite"; 64 is "NavyType", and Temporal (70) comes before RadSite
+  (69). Factory= is read through 0x0046A4B0/0x0040DB90; an unknown name
+  gives 0. (V)
+- **Colours.** 0x00647E60 reads each [Colors] entry as H,S,V and makes
+  two colour schemes per name (shades 1 and 0x35). 0x00469F50 reads a
+  colour name, with the default scheme's name as its default, and
+  returns the first scheme with that name whose shade count is not 1.
+  The port keeps the [Colors] index (19 entries in RULES.INI) until the
+  colour schemes are ported. (V)
+- **[AudioVisual] anims** (0x00643E10). The first unnamed key strings
+  are "Wake" (0x007EF900) and "Dig" (0x007EF52C). Smoke= is read twice
+  into two fields. FirestormActiveAnim..DropZoneAnim go through
+  0x00653DF0, and EMPulseSparkles/OreTwinkle through 0x00653E40, both
+  ReadString + anim Find_Or_Make. (V)
+- **Port check** (`RA2_RULES_CHECK=exit`, host, temperate theater,
+  CONQUER.MIX and CAMEO.MIX cached, German 1.006 data). Initialize takes
+  46-49 ms. Counts:
+  - colours 19, houses 13, sides 4, superweapons 7;
+  - overlays 243, smudges 46, terrain 72;
+  - buildings 310 (300 unique names in the list), units 59 (55),
+    aircraft 9, infantry 45;
+  - anims 511 (496), voxel anims 10, particles 16, particle systems 13
+    (12);
+  - weapons 137, warheads 83 (72), bullets 40.
+
+  Fields spot-checked against RULES.INI all match: GAPOWR, NAWEAP,
+  GTGCAN, MTNK, E2, ORCA (Strength, Armor, Cost, TechLevel, Sight,
+  Power/Drain, the Owner bits, the prerequisite count, Factory=, Speed in
+  leptons, Primary). The houses' Side and Color match [Sides] and the
+  houses' Color=. Of the images, 44 of 45 infantry and every cameo
+  checked are found. The building, terrain, smudge and theater-specific
+  images stay missing until the theater mixes are loaded (another
+  agent's part), and the voxel units until the voxel library is linked.
+  Not checked against the exe's own heap counts, because the reference
+  was not run for this.
