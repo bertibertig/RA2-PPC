@@ -1,0 +1,139 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// AbstractClass and AbstractTypeClass of game.exe 1.006 (Abstract.cpp,
+// AbsType.cpp; RTTI AbstractClass vtable 0x0079ADD8, AbstractTypeClass
+// 0x0079AE88) and the RTTI kinds.
+//
+// In the exe AbstractClass is a COM object (IPersistStream, IRTTITypeInfo,
+// INoticeSink, INoticeSource; 0x24 bytes). The port keeps what the game
+// logic uses: the kind (What_Am_I, vtable +0x2C), the size (Size_Of,
+// +0x30) and the unique ID. Saving through IPersistStream follows with the
+// save games (Phase 7).
+
+#ifndef RA2_ABSTRACT_H
+#define RA2_ABSTRACT_H
+
+class CCINIClass;
+
+// What_Am_I (vtable +0x2C) of every class with a vtable in game.exe
+// (verified: each class's +0x2C function returns its value). 31 (Special),
+// 52 (Abstract), 58 (AITrigger) and 64 (NavyType) have no class with that value in
+// RA2 1.006; the names are YRpp's (Yuri's Revenge), the same numbering.
+enum RTTIType {
+    RTTI_NONE = 0,
+    RTTI_UNIT = 1,
+    RTTI_AIRCRAFT = 2,
+    RTTI_AIRCRAFTTYPE = 3,
+    RTTI_ANIM = 4,
+    RTTI_ANIMTYPE = 5,
+    RTTI_BUILDING = 6,
+    RTTI_BUILDINGTYPE = 7,
+    RTTI_BULLET = 8,
+    RTTI_BULLETTYPE = 9,
+    RTTI_CAMPAIGN = 10,
+    RTTI_CELL = 11,
+    RTTI_FACTORY = 12,
+    RTTI_HOUSE = 13,
+    RTTI_HOUSETYPE = 14,
+    RTTI_INFANTRY = 15,
+    RTTI_INFANTRYTYPE = 16,
+    RTTI_ISOTILE = 17,
+    RTTI_ISOTILETYPE = 18,
+    RTTI_BUILDINGLIGHT = 19,
+    RTTI_OVERLAY = 20,
+    RTTI_OVERLAYTYPE = 21,
+    RTTI_PARTICLE = 22,
+    RTTI_PARTICLETYPE = 23,
+    RTTI_PARTICLESYSTEM = 24,
+    RTTI_PARTICLESYSTEMTYPE = 25,
+    RTTI_SCRIPT = 26,
+    RTTI_SCRIPTTYPE = 27,
+    RTTI_SIDE = 28,
+    RTTI_SMUDGE = 29,
+    RTTI_SMUDGETYPE = 30,
+    RTTI_SPECIAL = 31,
+    RTTI_SUPERWEAPONTYPE = 32,
+    RTTI_TASKFORCE = 33,
+    RTTI_TEAM = 34,
+    RTTI_TEAMTYPE = 35,
+    RTTI_TERRAIN = 36,
+    RTTI_TERRAINTYPE = 37,
+    RTTI_TRIGGER = 38,
+    RTTI_TRIGGERTYPE = 39,
+    RTTI_UNITTYPE = 40,
+    RTTI_VOXELANIM = 41,
+    RTTI_VOXELANIMTYPE = 42,
+    RTTI_WAVE = 43,
+    RTTI_TAG = 44,
+    RTTI_TAGTYPE = 45,
+    RTTI_TIBERIUM = 46,
+    RTTI_ACTION = 47,
+    RTTI_EVENT = 48,
+    RTTI_WEAPONTYPE = 49,
+    RTTI_WARHEADTYPE = 50,
+    RTTI_WAYPOINT = 51,
+    RTTI_ABSTRACT = 52,
+    RTTI_TUBE = 53,
+    RTTI_LIGHTSOURCE = 54,
+    RTTI_EMPULSE = 55,
+    RTTI_TACTICALMAP = 56,
+    RTTI_SUPER = 57,
+    RTTI_AITRIGGER = 58,
+    RTTI_AITRIGGERTYPE = 59,
+    RTTI_NEURON = 60,
+    RTTI_FOGGEDOBJECT = 61,
+    RTTI_ALPHASHAPE = 62,
+    RTTI_VEINHOLEMONSTER = 63,
+    RTTI_NAVYTYPE = 64,
+    RTTI_SPAWNMANAGER = 65,
+    RTTI_CAPTUREMANAGER = 66,
+    RTTI_PARASITE = 67,
+    RTTI_BOMB = 68,
+    RTTI_RADSITE = 69,
+    RTTI_TEMPORAL = 70
+};
+
+class AbstractClass
+{
+public:
+    // game.exe 0x0040FFD0 (the ID from Scenario's unique ID counter,
+    // 0x00663170; 0 while there is no Scenario object, as at rules time).
+    AbstractClass(void);
+    virtual ~AbstractClass(void);
+
+    virtual RTTIType What_Am_I(void) const = 0;  // vtable +0x2C
+    virtual int Size_Of(void) const = 0;         // vtable +0x30 (the exe's object size)
+
+    long UniqueID;  // +0x10 (AbstractClass at +0 of the object; YRpp UniqueID)
+};
+
+class AbstractTypeClass : public AbstractClass
+{
+public:
+    // game.exe 0x00410580: ID from `name` (at most 24 characters; the
+    // exe formats the object's address when `name` is 0), Name = ID,
+    // UIName empty.
+    explicit AbstractTypeClass(char const *name);
+    virtual ~AbstractTypeClass(void);
+
+    // game.exe 0x004107E0 (vtable +0x64): false when the INI has no
+    // section ID; Name (default the current Name, 48 characters) and
+    // UIName (31) with its CSF string (AbsType.cpp line 0xCD).
+    virtual bool Read_INI(CCINIClass &ini);
+
+    // game.exe 0x004107C0 (inferred name): ID equals `name`, ignoring case.
+    bool Is_Named(char const *name) const;
+
+    char ID[0x19];                // +0x24
+    char UIName[0x20];            // +0x3D the CSF label
+    wchar_t const *UINameText;    // +0x60 its string (an empty string without a label)
+    char Name[0x31];              // +0x64
+};
+
+// game.exe 0x0040DB90 (inferred name): the RTTI kind of a name of the
+// exe's RTTI name table (0x007CD978: "<none>", "Unit", "Aircraft",
+// "AircraftType", ..., the enum's names without RTTI_), ignoring case;
+// RTTI_NONE for an unknown name.
+RTTIType RTTI_From_Name(char const *name);
+
+#endif

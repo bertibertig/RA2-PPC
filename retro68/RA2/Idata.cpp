@@ -1,0 +1,134 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// InfantryTypeClass of game.exe 1.006 (Idata.cpp; see Type.h).
+
+#include "Type.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include <windows.h>
+
+#include "Ccini.h"
+#include "Externs.h"
+
+TypeList<InfantryTypeClass *> InfantryTypeClass::Array;  // 0x00A40354
+
+namespace {
+
+// 0x007DAF60: the sequence names, in DoType order.
+char const *const SequenceNames[DO_COUNT] = {
+    "Ready", "Guard", "Prone", "Walk", "FireUp", "Down", "Crawl", "Up", "FireProne", "Idle1",
+    "Idle2", "Die1", "Die2", "Die3", "Die4", "Die5", "Tread", "Swim", "WetIdle1", "WetIdle2",
+    "WetDie1", "WetDie2", "WetAttack", "Hover", "Fly", "Tumble", "FireFly", "Deploy", "Deployed",
+    "DeployedFire", "DeployedIdle", "Undeploy", "Cheer", "Paradrop", "AirDeathStart",
+    "AirDeathFalling", "AirDeathFinish", "Panic",
+};
+
+// The facing names of 0x0050A0E0 (N=0 .. NW=7).
+char const *const FacingNames[8] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+
+} // namespace
+
+// game.exe 0x00509B20
+InfantryTypeClass::InfantryTypeClass(char const *name) :
+    TechnoTypeClass(name),
+    Pip(1),
+    Cyborg(false),
+    NotHuman(false),
+    Fearless(false),
+    Fraidycat(false),
+    Infiltrate(false),
+    Ivan(false),
+    Occupier(false),
+    Assaulter(false),
+    C4(false),
+    Civilian(false),
+    Engineer(false),
+    Agent(false),
+    Thief(false),
+    VehicleThief(false),
+    Doggie(false),
+    Deployer(false),
+    DetectionDistance(0),
+    Crawls(true),
+    FireUp(0),
+    FireProne(0)
+{
+    memset(Sequence, 0, sizeof(Sequence));
+    RotCount = 8;
+    Crushable = true;
+    Parasiteable = true;
+    Organic = true;
+    ArrayIndex = Array.Count();
+    Array.Add(this);
+}
+
+// game.exe 0x0050AF90
+InfantryTypeClass::~InfantryTypeClass(void)
+{
+    Array.Remove(this);
+}
+
+// game.exe 0x0050A3C0. Skipped: Pip= (the pip colour), VoiceComment and
+// the water sounds.
+bool InfantryTypeClass::Read_INI(CCINIClass &ini)
+{
+    if (!TechnoTypeClass::Read_INI(ini))
+        return false;
+
+    // 0x0050B480..: DeadBodies/DeathAnims through AnimTypeClass::
+    // Find_Or_Make (0x004264A0).
+    Read_Type_List(ini, ID, "DeadBodies", DeadBodies);
+    Read_Type_List(ini, ID, "DeathAnims", DeathAnims);
+    Cyborg = ini.Get_Bool(ID, "Cyborg", Cyborg);
+    NotHuman = ini.Get_Bool(ID, "NotHuman", NotHuman);
+    Fearless = ini.Get_Bool(ID, "Fearless", Fearless);
+    Fraidycat = ini.Get_Bool(ID, "Fraidycat", Fraidycat);
+    Infiltrate = ini.Get_Bool(ID, "Infiltrate", Infiltrate);
+    Ivan = ini.Get_Bool(ID, "Ivan", Ivan);
+    Occupier = ini.Get_Bool(ID, "Occupier", Occupier);
+    Assaulter = ini.Get_Bool(ID, "Assaulter", Assaulter);
+    DetectionDistance = ini.Get_Int(ID, "DetectionDistance", DetectionDistance);
+    C4 = ini.Get_Bool(ID, "C4", C4);
+    Civilian = ini.Get_Bool(ID, "Civilian", Civilian);
+    Engineer = ini.Get_Bool(ID, "Engineer", Engineer);
+    Agent = ini.Get_Bool(ID, "Agent", Agent);
+    Thief = ini.Get_Bool(ID, "Thief", Thief);
+    VehicleThief = ini.Get_Bool(ID, "VehicleThief", VehicleThief);
+    Doggie = ini.Get_Bool(ID, "Doggie", Doggie);
+    Deployer = ini.Get_Bool(ID, "Deployer", Deployer);
+    // C4, Engineer and Agent infantry infiltrate.
+    if (C4 || Engineer || Agent)
+        Infiltrate = true;
+
+    CCINIClass &art = *ArtINI;
+    Crawls = art.Get_Bool(ImageFile, "Crawls", Crawls);
+    FireUp = art.Get_Int(ImageFile, "FireUp", FireUp);
+    FireProne = art.Get_Int(ImageFile, "FireProne", FireProne);
+    Read_Sequence(art);
+    return true;
+}
+
+// game.exe 0x0050A0E0: "start,count,facing multiplier,direction" per
+// sequence; a sequence that is not given keeps its values, an unknown
+// direction keeps the old one.
+void InfantryTypeClass::Read_Sequence(CCINIClass &art)
+{
+    char section[0x20];
+    if (art.Get_String(ImageFile, "Sequence", "", section, sizeof(section)) <= 0)
+        return;
+    for (int i = 0; i < DO_COUNT; i++) {
+        char value[0x20];
+        if (art.Get_String(section, SequenceNames[i], "", value, sizeof(value)) <= 0)
+            continue;
+        char facing[0x20];
+        facing[0] = 0;
+        DoInfoStruct &sequence = Sequence[i];
+        sscanf(value, "%d,%d,%d,%s", &sequence.StartFrame, &sequence.CountFrames,
+               &sequence.FacingMultiplier, facing);
+        for (int k = 0; k < 8; k++)
+            if (strcmp(facing, FacingNames[k]) == 0)
+                sequence.Facing = k;
+    }
+}

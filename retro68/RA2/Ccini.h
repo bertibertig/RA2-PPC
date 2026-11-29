@@ -37,6 +37,21 @@ public:
     // [Digest] (the SHA-1 of the rest) goes in first.
     int Save(FileClass &file, bool withdigest);
 
+    // The typed getters of the rules readers (game.exe Ccini.cpp,
+    // 0x00469..-0x0046C..; inferred names). Each returns `defvalue` when
+    // the entry is missing or empty; see Ccini.cpp for the name tables.
+    int Get_Armor(char const *section, char const *entry, int defvalue);         // 0x0046A8B0
+    int Get_SpeedType(char const *section, char const *entry, int defvalue);     // 0x0046C400
+    int Get_LandType(char const *section, char const *entry, int defvalue);      // 0x0046A970
+    int Get_Layer(char const *section, char const *entry, int defvalue);         // 0x0046C490
+    int Get_Foundation(char const *section, char const *entry, int defvalue);    // 0x0046A260
+    int Get_MovementZone(char const *section, char const *entry, int defvalue);  // 0x0046A300
+    int Get_Lepton(char const *section, char const *entry, int defvalue);        // 0x00469AE0
+    unsigned Get_Owners(char const *section, char const *entry, unsigned defvalue);  // 0x0046A590
+    // game.exe 0x0046A010: "r,g,b" into three bytes.
+    void Get_RGB(char const *section, char const *entry, unsigned char rgb[3],
+                 unsigned char const defvalue[3]);
+
 protected:
     bool Digested;              // +0x38
     unsigned char Digest[20];   // +0x39

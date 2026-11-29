@@ -708,6 +708,29 @@ bool INIClass::Put_Bool(char const *section, char const *entry, bool value)
 }
 
 // game.exe 0x0050F410
+// game.exe 0x0050F670
+void INIClass::Get_Point2D(char const *section, char const *entry, int value[2], int const defvalue[2])
+{
+    int result[2] = {defvalue[0], defvalue[1]};
+    char buffer[0x40];
+    if (Get_String(section, entry, "", buffer, sizeof(buffer)) > 0)
+        sscanf(buffer, "%d,%d", &result[0], &result[1]);
+    value[0] = result[0];
+    value[1] = result[1];
+}
+
+// game.exe 0x0050FA40
+void INIClass::Get_Point3D(char const *section, char const *entry, int value[3], int const defvalue[3])
+{
+    int result[3] = {defvalue[0], defvalue[1], defvalue[2]};
+    char buffer[0x40];
+    if (Get_String(section, entry, "", buffer, sizeof(buffer)) > 0)
+        sscanf(buffer, "%d,%d,%d", &result[0], &result[1], &result[2]);
+    value[0] = result[0];
+    value[1] = result[1];
+    value[2] = result[2];
+}
+
 bool INIClass::Get_Bool(char const *section, char const *entry, bool defvalue)
 {
     if (section == 0 || entry == 0) {
