@@ -25,3 +25,4 @@ removed before the repository is ever made public.
 | [m3.3](m3.3/) | 2026-11-29 | Menu sound and music: Westwood logo sound, GRINDER, slide and click sounds on the PowerBook at 640x480 and 800x600; the 800x600 hang was a Bink catch-up loop at the TV's loop (fixed) |
 | [m3.4](m3.4/) | 2026-11-29 | Options and network dialogs reconstructed (0x00542590, 0x00542D60), values saved to ra2.ini; PowerBook 98.6 % / 98.0 % against Windows |
 | [m3.5](m3.5/) | 2026-11-29 | (in progress) Faction choice, load dialog and the first part of the skirmish setup on the PowerBook; faction choice 100 %, load dialog 99.94 % against Windows |
+| [m3.6](m3.6/) | 2026-11-29 | Message box (exit question), Videos & Team, movie list, sneak preview and credits on the PowerBook; all ten phase3 scripts pass; exit question and credits 100 % against Windows |

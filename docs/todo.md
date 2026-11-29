@@ -304,7 +304,7 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       [WonlinePref], serial and phone book); starting the game; the
       darker edit/combo backgrounds, the 1 px taller combo fields and
       the 1 px check box/grip offset against ra2ref.
-- [ ] m3.6 Movies & Credits, network/WOL screens as far as they open
+- [x] m3.6 Movies & Credits, network/WOL screens as far as they open
       without a network; reconstruction-rate gate (docs/plan.md).
       Done (2026-11-29, host and QEMU): WWMessageBox 0x005B46B0 /
       0x005B48C0 with PUDLGBGN and MNBTTN (exit question, network
@@ -324,8 +324,15 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       0x005F6690) and its frame is 1 px off; the CD check 0x0046E4F0
       (assumed present); the colour scheme pointer 0x007D83B4 in the
       credits; the in-game disabled colours 0x00AC1008/0x00AC1100; the
-      keyboard queue's mouse buttons and WM_CHAR; PowerBook run;
-      reconstruction-rate gate.
+      keyboard queue's mouse buttons and WM_CHAR. The WOL menu and the
+      LAN dialogs move to Phase 10 (multiplayer; WOL is out of scope
+      there, its menu only leads to "WOL library missing" boxes in
+      ra2ref).
+      PowerBook (2026-11-29, 640x480): all ten phase3 scripts pass;
+      exit question 100 %, Videos & Team 99.69 % (TV masked), movie
+      list 100 % (selected line masked), credits 100 % at the matching
+      scroll position (62.5 px/s), network warning 99.45 %
+      (docs/milestones/m3.6). Gate: docs/plan.md "Phase 3 gate".
 
 ## Final polish (later)
 

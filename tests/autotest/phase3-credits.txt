@@ -5,7 +5,7 @@
 timeout 120
 wait 18000
 click 560 346
-wait 2500
+wait 4000
 click 560 304
 wait 3000
 shot m36c-01-credits3s.bmp
