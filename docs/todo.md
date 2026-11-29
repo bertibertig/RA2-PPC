@@ -231,7 +231,8 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       empty segments skipped; with virtual memory on (the PowerBook) the
       code, globals, buffer objects, sample buffers and channel records
       are held. **Open: the PowerBook still freezes now and then at
-      800x600** (2 of 7 runs after the VM holds; once right at the main
+      800x600** (3 of 7 runs; 1 of 2 after the first VM holds; the SampleData
+      and channel-record holds added since are untested on the Mac; once right at the main
       menu TV movie's loop, 44-46 s): RA2PPC-Debug.log heartbeat
       (dsound, every 2 s) shows the last state. Test with VM off next
       (owner), and the latency, CPU of the mixer and IMA decode on the
@@ -249,7 +250,10 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       Options 0xD5 97.96 %, network 0xD7 97.38 % against ra2ref.
       Open: the real options procedure (0xD5: labels, ra2.ini, the
       resolution list, sound volumes) and network 0xD7 instead of the
-      PORT-ONLY stand-ins in Init.cpp (remove them then); the keyboard
+      PORT-ONLY stand-ins in Init.cpp (remove them then; work in
+      progress, not building yet: local branch
+      worktree-agent-a3f275652d150e8c9, commit ed71cbc: Mainopt.cpp,
+      Session.cpp, OptionsClass load/save, INI changes); the keyboard
       dialog; radio buttons, progress bars, tab and hotkey controls;
       the darker combo/edit backgrounds in the 0xD7 reference; the 1 px
       trackbar thumb offset; NewEdit selection/clipboard and the
