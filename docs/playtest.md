@@ -277,7 +277,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       außerhalb der Sicht. Bei 640x480 und 800x600 wie unter Windows.
       Beim Scrollen über Erzfelder auf dem PowerBook die Bildrate
       messen.
-- [ ] Bäume und Geländeobjekte (noch nicht committet): Gefecht, „Karte
+- [ ] Bäume und Geländeobjekte (85a0f71): Gefecht, „Karte
       wählen“, die zweite Karte der Liste (MP06T2) nehmen und starten.
       Bäume, Laternen und andere Geländeobjekte stehen mit Schatten auf
       der Karte, auch nach dem Scrollen (Pfeiltasten, Bildschirmrand)
