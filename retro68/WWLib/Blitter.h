@@ -12,8 +12,10 @@
 // ones the shell screens need are reconstructed; ConvertClass leaves the
 // other slots empty (Convert.cpp lists them).
 //
-// The Z-buffer, alpha-buffer and warp arguments are passed on unchanged;
-// none of the reconstructed blitters reads them.
+// The Z-buffer and alpha-buffer arguments are the rows' elements of the
+// tactical view's ring buffers (Zbuffer.h), 0 without them; the plain
+// blitters ignore them, the ...Alpha and ...ZReadWrite ones below read
+// them. Warp is never read.
 //
 // Class names are the exe's RTTI names; argument names follow YRpp's
 // layout facts (inferred).
@@ -271,12 +273,142 @@ private:
     T Mask;  // +0x04
 };
 
+// The lit blitters (the ...Alpha set, 16-bit only): the alpha buffer's
+// value (0..0x7F) and the blit's alpha level pick a shade through the
+// alpha lighting remap (Alpha_Lighting_Remap, game.exe 0x0041E3E0, the
+// convert's shade count), the source index is or-ed in and the convert's
+// full colour table (+0x170) gives the pixel. The level (0..2000, 1000
+// normal) chooses the remap's row: max(level, 0) * 0x105 >> 11, at most
+// 0xFE. Every Z and alpha pointer wraps at the end of its ring buffer
+// (Zbuffer.h).
+
+// The row of the alpha lighting remap for `level`.
+inline unsigned short const *Alpha_Remap_Row(unsigned short const *remap, int level)
+{
+    int row = (level < 1 ? 0 : level) * 0x105 >> 11;
+    if (row > 0xFE)
+        row = 0xFE;
+    return remap + row * 256;
+}
+
+// BlitTransXlatAlpha<unsigned short> (0x0079E2AC): index 0 transparent,
+// the rest lit by the alpha buffer. Blit_Copy 0x00487EC0, Blit_Move
+// 0x00487F70 (the same loop).
+class BlitTransXlatAlpha : public Blitter
+{
+public:
+    BlitTransXlatAlpha(unsigned short const *colors, unsigned short const *remap)
+        : Colors(colors), Remap(remap) {}
+    virtual void Blit_Copy(void *dest, void const *source, int length, int,
+                           unsigned short *, unsigned short *abuffer, int alpha_level, int);
+    virtual void Blit_Move(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level)
+    {
+        Blit_Copy(dest, source, length, zval, zbuffer, abuffer, alpha_level, 0);
+    }
+
+private:
+    unsigned short const *Colors;  // +0x04 the convert's FullColorData
+    unsigned short const *Remap;   // +0x08 Alpha_Lighting_Remap(ShadeCount)
+};
+
+// BlitTransXlatAlphaZReadWrite<unsigned short> (0x0079E18C): as
+// BlitTransXlatAlpha where the row's Z value `zval` is nearer than the Z
+// buffer (zval < *zbuffer), which then takes it. Blit_Copy 0x00489220,
+// Blit_Move 0x00489310.
+class BlitTransXlatAlphaZReadWrite : public Blitter
+{
+public:
+    BlitTransXlatAlphaZReadWrite(unsigned short const *colors, unsigned short const *remap)
+        : Colors(colors), Remap(remap) {}
+    virtual void Blit_Copy(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level, int);
+    virtual void Blit_Move(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level)
+    {
+        Blit_Copy(dest, source, length, zval, zbuffer, abuffer, alpha_level, 0);
+    }
+
+private:
+    unsigned short const *Colors;  // +0x04
+    unsigned short const *Remap;   // +0x08
+};
+
+// RLEBlitTransXlatAlpha<unsigned short> (0x0079E044). Blit_Copy
+// 0x0048AAF0.
+class RLEBlitTransXlatAlpha : public RLEBlitter
+{
+public:
+    RLEBlitTransXlatAlpha(unsigned short const *colors, unsigned short const *remap)
+        : Colors(colors), Remap(remap) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip, int,
+                           unsigned short *, unsigned short *abuffer, int alpha_level, int,
+                           unsigned char const *);
+
+private:
+    unsigned short const *Colors;  // +0x04
+    unsigned short const *Remap;   // +0x08
+};
+
+// RLEBlitTransXlatAlphaZReadWrite<unsigned short> (0x0079DFA8): the
+// pixel's Z value is `zbase` less the Z adjust byte of its column (signed;
+// the zero table 0x0084EA78 without a Z shape); nearer than the buffer
+// (strictly less) draws it and stores the value. Blit_Copy 0x0048BE80.
+class RLEBlitTransXlatAlphaZReadWrite : public RLEBlitter
+{
+public:
+    RLEBlitTransXlatAlphaZReadWrite(unsigned short const *colors, unsigned short const *remap)
+        : Colors(colors), Remap(remap) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip,
+                           int zbase, unsigned short *zbuffer, unsigned short *abuffer,
+                           int alpha_level, int, unsigned char const *zadjust);
+
+private:
+    unsigned short const *Colors;  // +0x04
+    unsigned short const *Remap;   // +0x08
+};
+
+// BlitTransDarkenZReadWrite<unsigned short> (0x0079E2FC): the shadow
+// (BlitTransDarken) where the row's Z value is nearer than the buffer,
+// which then takes it. Blit_Copy 0x00487AE0, Blit_Move 0x00487B50.
+class BlitTransDarkenZReadWrite : public Blitter
+{
+public:
+    explicit BlitTransDarkenZReadWrite(unsigned short mask) : Mask(mask) {}
+    virtual void Blit_Copy(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level, int);
+    virtual void Blit_Move(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level)
+    {
+        Blit_Copy(dest, source, length, zval, zbuffer, abuffer, alpha_level, 0);
+    }
+
+private:
+    unsigned short Mask;  // +0x04 ConvertClass::HalfMask
+};
+
+// RLEBlitTransDarkenZReadWrite<unsigned short> (0x0079E074): the RLE
+// shadow with the Z test and write of RLEBlitTransXlatAlphaZReadWrite.
+// Blit_Copy 0x0048A6C0.
+class RLEBlitTransDarkenZReadWrite : public RLEBlitter
+{
+public:
+    explicit RLEBlitTransDarkenZReadWrite(unsigned short mask) : Mask(mask) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip,
+                           int zbase, unsigned short *zbuffer, unsigned short *abuffer,
+                           int alpha_level, int, unsigned char const *zadjust);
+
+private:
+    unsigned short Mask;  // +0x04
+};
+
 // game.exe 0x004350C0 (name inferred): draw the format 3 rows of `source`
 // (a surface over the raw SHP frame data; Lock(0, 0) gives the first row)
 // clipped like Bit_Blit (without the overlap check): `sourcerect` selects
-// the part of the frame, relative to `swindow`; `warp` is not read. The
-// Z-shape arguments are only used with the Z-buffer, which the port does
-// not have yet.
+// the part of the frame, relative to `swindow`; `warp` is not read. With
+// the Z buffer the rows get a Z base from `zval` and the gradient
+// `zgradient` (as Bit_Blit) and the zero Z adjust table; the Z shape
+// (`zshape`, the per-pixel Z adjust of ramps) is not ported.
 bool RLE_Blit(Surface &dest, Rect const &dwindow, Rect const &destrect, Surface &source,
               Rect const &swindow, Rect const &sourcerect, RLEBlitter &blitter, int zval,
               int zgradient, int alpha_level, int warp, Surface *zshape, int zshape_x,

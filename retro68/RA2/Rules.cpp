@@ -22,6 +22,7 @@
 #include "Mixfile.h"
 #include "Session.h"
 #include "Side.h"
+#include "Tiberium.h"
 #include "Type.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
@@ -210,7 +211,7 @@ void RulesClass::Process(CCINIClass &ini)
         logged = true;
         RA2Log("unported: RulesClass::Process [JumpjetControls], [MultiplayerDialogSettings] (Init_Rules "
                "reads it), [Powerups], [IQ], [Difficulty], [ElevationModel], "
-               "[WallModel], [Tiberiums], AdvancedCommandBar, the numbers of [General], [AI], "
+               "[WallModel], [Tiberiums] but Image=, AdvancedCommandBar, the numbers of [General], [AI], "
                "[CrateRules], [CombatDamage], [Radiation], [SpecialWeapons], [AudioVisual] but its "
                "sounds; WeaponTypeClass::CalculateSpeed, 0x0045EAA0, MissionControl");
     }
@@ -246,8 +247,10 @@ void RulesClass::Process(CCINIClass &ini)
     Audio_Visual(ini);
     Rules_Read_Audio_Visual(ini);
     Special_Weapons(ini);
-    // 0x006E8FF0 [Tiberiums] (TiberiumClass): not ported. 0x0064DD90:
-    // RULES.INI has no command bar section (UI.INI has, Init_Side_Art).
+    // 0x006E8FF0 [Tiberiums] (TiberiumClass, the images only).
+    TiberiumClass::Read_All(ini);
+    // 0x0064DD90: RULES.INI has no command bar section (UI.INI has,
+    // Init_Side_Art).
     Read_AdvancedCommandBar(ini, false);
 }
 

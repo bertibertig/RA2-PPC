@@ -152,7 +152,8 @@ protected:
 // them against the windows' sizes only, the windows' origins move the
 // locked addresses. `zval`, `zgradient` (0..3, an index into the exe's Z
 // gradient table 0x007CE168), `alpha_level` (1000 = normal) and `warp` go
-// to the blitter; the Z/alpha buffers are not ported (null in the shell).
+// to the blitter, with the rows' elements of the Z and alpha buffers when
+// they exist (the tactical view; null in the shell).
 // Defined with the blitters (Blitters.cpp).
 bool Bit_Blit(Surface &dest, Rect const &destrect, Surface &source, Rect const &sourcerect,
               Blitter &blitter, int zval, int zgradient, int alpha_level, int warp);

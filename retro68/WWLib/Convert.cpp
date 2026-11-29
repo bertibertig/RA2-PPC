@@ -5,17 +5,20 @@
 // (0x00483650..0x004862A0); the file name is the Westwood one.
 //
 // Reconstructed blitter slots (Convert.h): plain 0 BlitPlainXlat, 1
-// BlitTransXlat, 2 BlitTransDarken (16-bit only); RLE 0 RLEBlitTransXlat,
-// 1 RLEBlitTransDarken (16-bit only). The other slots stay NULL until
-// their blitters are reconstructed:
+// BlitTransXlat, 2 BlitTransDarken, 19 BlitTransDarkenZReadWrite, 25
+// BlitTransXlatAlpha, 45 BlitTransXlatAlphaZReadWrite (16-bit only but 0
+// and 1); RLE 0 RLEBlitTransXlat, 1 RLEBlitTransDarken, 17
+// RLEBlitTransDarkenZReadWrite, 21 RLEBlitTransXlatAlpha, 34
+// RLEBlitTransXlatAlphaZReadWrite (16-bit only but 0). The other slots
+// stay NULL until their blitters are reconstructed:
 //   16-bit plain 3 TransZRemapXlat, 4/5/6 TransLucent75/50/25, 7..10
 //   PlainXlat/TransXlat/TransDarken/TransZRemapXlat ZRead, 11..16 Lucent
-//   ZRead and ZReadWarp, 17..23 the ZReadWrite set, 24..29 the Alpha set,
-//   30 TransXlatWriteAlpha, 31 TransXlatMultWriteAlpha, 32
+//   ZRead and ZReadWarp, 17..23 the ZReadWrite set (but 19), 24..29 the
+//   Alpha set (but 25), 30 TransXlatWriteAlpha, 31 TransXlatMultWriteAlpha, 32
 //   TranslucentWriteAlpha, 33/34 Translucent50Nonzero/ZeroAlpha, 35..43
-//   Alpha ZRead/ZReadWarp, 44..49 Alpha ZReadWrite;
+//   Alpha ZRead/ZReadWarp, 44..49 Alpha ZReadWrite (but 45);
 //   16-bit RLE 2 TransZRemapXlat, 3..5 Lucent, 6..14 ZRead/ZReadWarp,
-//   15..20 ZReadWrite, 21..38 the Alpha sets;
+//   15..20 ZReadWrite (but 17), 21..38 the Alpha sets (but 21 and 34);
 //   8-bit plain 2 TransRemapDest, 3 TransZRemapXlat, 4..6 TransRemapXlat;
 //   8-bit RLE 1 TransRemapDest, 2 TransZRemapXlat, 3..5 TransRemapXlat,
 //   6..11 ZRead, 15..20 ZReadWrite.
@@ -28,6 +31,10 @@
 #include "ra2_platform.h"
 
 #include <stdlib.h>
+
+// game.exe 0x0041E3E0 (RA2/LightConvert.cpp, linked into the same exe):
+// the alpha lighting remap the lit blitters share.
+unsigned short const *Alpha_Lighting_Remap(int shadecount);
 #include <string.h>
 
 // The exe's DynamicVectorClass<ConvertClass *> (0x00851150) of every live
@@ -165,6 +172,16 @@ void ConvertClass::Create_Blitters(void)
     BlitterTable[2] = new BlitTransDarken<unsigned short>((unsigned short)HalfMask);
     RLEBlitterTable[0] = new RLEBlitTransXlat<unsigned short>(table);
     RLEBlitterTable[1] = new RLEBlitTransDarken<unsigned short>((unsigned short)HalfMask);
+    // The lit set: the full colour table and the alpha lighting remap of
+    // the shade count (the exe takes a reference on the shared remap).
+    unsigned short const *colors = (unsigned short const *)FullColorData;
+    unsigned short const *remap = Alpha_Lighting_Remap(ShadeCount);
+    BlitterTable[19] = new BlitTransDarkenZReadWrite((unsigned short)HalfMask);
+    RLEBlitterTable[17] = new RLEBlitTransDarkenZReadWrite((unsigned short)HalfMask);
+    BlitterTable[25] = new BlitTransXlatAlpha(colors, remap);
+    BlitterTable[45] = new BlitTransXlatAlphaZReadWrite(colors, remap);
+    RLEBlitterTable[21] = new RLEBlitTransXlatAlpha(colors, remap);
+    RLEBlitterTable[34] = new RLEBlitTransXlatAlphaZReadWrite(colors, remap);
 }
 
 // game.exe 0x004853A0

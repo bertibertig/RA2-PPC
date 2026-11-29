@@ -6,16 +6,22 @@
 
 #include "Cell.h"
 
+
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Object.h"
+#include "Random.h"
 
 #include "IsometricTileType.h"
 #include "LightConvert.h"
+#include "Mixfile.h"
+#include "Shape.h"
+#include "Zbuffer.h"
 #include "Map.h"
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Tactical.h"
+#include "Tiberium.h"
 #include "Type.h"
 #include "ra2_platform.h"
 
@@ -43,10 +49,11 @@ void Make_Random_Pattern(void)
     for (int i = 0; i < 64; i++) {
         int value = 0;
         for (int tries = 0; tries < 64; tries++) {
-            // The exe draws from Randomizer::Random() (the scenario's
-            // generator, not ported yet); RA2Rand stands in. The pattern
-            // only picks tile variants for the display.
-            value = RA2Rand() & 7;
+            // The non-critical generator 0x00839218: the first skirmish
+            // of a process makes the pattern from the first 105 or so
+            // draws after Init_Random (checked against ra2ref's
+            // 0x00850AA8); later games keep it.
+            value = NonCriticalRandom.Random() & 7;
             bool clash = false;
             for (int n = 0; n < 8 && !clash; n++) {
                 int index = i + PatternNeighbours[n][1] * 8 + PatternNeighbours[n][0];
@@ -61,6 +68,13 @@ void Make_Random_Pattern(void)
         }
         RandomPattern[i] = value;
     }
+    char text[64 * 2 + 1];
+    for (int i = 0; i < 64; i++) {
+        text[i * 2] = (char)('0' + RandomPattern[i]);
+        text[i * 2 + 1] = ' ';
+    }
+    text[127] = 0;
+    RA2Log("Tile variant pattern (after %u non-critical draws): %s", NonCriticalRandom.Draws, text);
 }
 
 bool RecalcLogged = false;
@@ -105,7 +119,8 @@ void CellClass::Clear(void)
     Flags = 0;
     OccupierPtr = 0;
     AltOccupierPtr = 0;
-    ShroudMask = -1;
+    ShroudMask = -2;
+    FogMask = -2;
     NeedsRedraw = false;
     OccupationFlags = 0;
     AltOccupationFlags = 0;
@@ -452,4 +467,363 @@ void CellClass::Draw_Tile(Point2D const &point, Rect const &clip, bool dirty)
         SmudgeTypeClass::Array[SmudgeTypeIndex]->Draw_It(at, clip, SmudgeData, Level * 104,
                                                          MapCoords);
     }
+}
+
+namespace {
+
+// 0x00850C1C SHROUD.SHP and 0x00850C18 FOG.SHP (loaded on first use, flag
+// 0x00850C45; MixFileClass::Retrieve) and 0x00850BF0 FOG.SHP again for
+// the fog pass (flag 0x00850C46).
+SHPStruct const *ShroudShape = 0;
+SHPStruct const *FogShape = 0;
+bool ShroudShapesLoaded = false;
+
+// 0x0079DAD0: the alpha shapes' transparent value.
+unsigned char const ALPHA_TRANSPARENT = 0xFE;
+
+// Scen +0x000 bit 0x1000 (fog of war). The session's FogOfWar option is
+// not ported; a skirmish starts without fog.
+bool Fog_Of_War(void)
+{
+    return false;
+}
+
+void Load_Shroud_Shapes(void)
+{
+    if (!ShroudShapesLoaded) {
+        ShroudShapesLoaded = true;
+        ShroudShape = (SHPStruct const *)MixFileClass::Retrieve("SHROUD.SHP");
+        FogShape = (SHPStruct const *)MixFileClass::Retrieve("FOG.SHP");
+        if (ShroudShape == 0 || FogShape == 0)
+            RA2Log("SHROUD.SHP or FOG.SHP not found");
+    }
+}
+
+// The clipping both alpha shape writers share: the frame's rectangle at
+// `point` clipped to `clip`; false when nothing is left. Out: the logic
+// page rectangle, the first source pixel and the frame's row length. A
+// bad frame has an empty rectangle (0x00850BC0).
+bool Clip_Alpha_Frame(SHPStruct const *shape, int frame, Point2D const &point, Rect const &clip,
+                      Rect &dest, unsigned char const *&source, int &pitch)
+{
+    if (shape == 0)
+        return false;
+    Rect bounds = SHP_Get_Frame_Bounds(shape, frame);
+    int top = point.Y + bounds.Y;
+    int bottom = top + bounds.Height;
+    int left = point.X + bounds.X;
+    int right = left + bounds.Width;
+    if (bottom < clip.Y + 1 || clip.Y + clip.Height <= point.Y)
+        return false;
+    if (right < clip.X + 1 || clip.X + clip.Width <= point.X)
+        return false;
+    int y0 = top > clip.Y ? top : clip.Y;
+    int y1 = bottom < clip.Y + clip.Height ? bottom : clip.Y + clip.Height;
+    int x0 = left > clip.X ? left : clip.X;
+    int x1 = right < clip.X + clip.Width ? right : clip.X + clip.Width;
+    unsigned char const *data = SHP_Get_Frame_Data(shape, frame);
+    if (data == 0 || y0 >= y1 || x0 >= x1)
+        return false;
+    source = data + bounds.Width * (y0 - top) + (x0 - left);
+    pitch = bounds.Width;
+    dest = Make_Rect(x0, y0, x1 - x0, y1 - y0);
+    return true;
+}
+
+// game.exe 0x00474260 (inferred name Draw_Shroud_Shape): the frame's
+// pixels (an uncompressed frame of SHROUD.SHP, FOG.SHP with fog of war)
+// written into the alpha buffer, 0xFE transparent. The buffer's row is
+// the logic page's row minus TacticalRect.Y, its column the page's column
+// (the exe does not subtract TacticalRect.X, 0 with the sidebar on the
+// right). The exe has a second loop without the wrap test for a block
+// that ends before the buffer does; same values.
+void Draw_Shroud_Shape(Point2D const &point, Rect const &clip, int frame)
+{
+    Load_Shroud_Shapes();
+    SHPStruct const *shape = Fog_Of_War() ? FogShape : ShroudShape;
+    Rect dest;
+    unsigned char const *source;
+    int pitch;
+    if (ABuffer == 0 || !Clip_Alpha_Frame(shape, frame, point, clip, dest, source, pitch))
+        return;
+    for (int y = 0; y < dest.Height; y++) {
+        unsigned short *to = ABuffer->Get_Buffer(dest.X, dest.Y + y - TacticalRect.Y);
+        unsigned char const *from = source + y * pitch;
+        for (int x = 0; x < dest.Width; x++) {
+            unsigned char value = from[x];
+            if (value != ALPHA_TRANSPARENT)
+                *to = value;
+            to = ABuffer->Wrap(to + 1);
+        }
+    }
+}
+
+// game.exe 0x00474510 (inferred name Draw_Fog_Shape): FOG.SHP into the
+// alpha buffer: a value below 0x80 replaces a full (0x7F) entry, else the
+// entry becomes entry - 0x7F + value, at least 0.
+void Draw_Fog_Shape(Point2D const &point, Rect const &clip, int frame)
+{
+    Load_Shroud_Shapes();
+    Rect dest;
+    unsigned char const *source;
+    int pitch;
+    if (ABuffer == 0 || !Clip_Alpha_Frame(FogShape, frame, point, clip, dest, source, pitch))
+        return;
+    for (int y = 0; y < dest.Height; y++) {
+        unsigned short *to = ABuffer->Get_Buffer(dest.X, dest.Y + y - TacticalRect.Y);
+        unsigned char const *from = source + y * pitch;
+        for (int x = 0; x < dest.Width; x++) {
+            unsigned char value = from[x];
+            if (value < 0x80) {
+                if (*to == 0x7F) {
+                    *to = value;
+                } else {
+                    int sum = *to - 0x7F + value;
+                    *to = (unsigned short)(sum < 1 ? 0 : sum);
+                }
+            }
+            to = ABuffer->Wrap(to + 1);
+        }
+    }
+}
+
+} // namespace
+
+// game.exe 0x00475520. The fog half reads the cells' fog flags (+0x140
+// bits 0..1, not kept by the port) and runs only with fog of war (and
+// PlayerPtr +0x13D clear).
+void CellClass::Draw_Shroud(Point2D const &point, Rect const &clip)
+{
+    int frame = TacticalClass::Get_Occlusion(MapCoords, false);
+    ShroudMask = (signed char)frame;
+    if (frame == -2)
+        frame = 15;
+    else if (frame == -1)
+        frame = 0;
+    Draw_Shroud_Shape(point, clip, frame);
+    frame = TacticalClass::Get_Occlusion(MapCoords, true);
+    FogMask = (signed char)frame;
+    if (Fog_Of_War()) {
+        if (frame == -2)
+            frame = 15;
+        else if (frame == -1)
+            frame = 0;
+        Draw_Fog_Shape(point, clip, frame);
+    }
+}
+
+namespace {
+
+// 0x007D2B18: the bridge frame step for a bridge start (OverlayData 0 or
+// 9) by the cell's position (y & 3) << 2 | (x & 3).
+int const BridgeFrameStep[16] = {0, 1, 2, 3, 3, 2, 1, 0, 2, 3, 0, 1, 1, 0, 3, 2};
+
+enum {
+    OVERLAY_BRIDGE_CELL = 0x80,  // Flags bit 7: a bridge over the cell
+    OVERLAY_TRACK_RAMP = 0x7E,   // the overlay drawn with the ramps' Z shapes
+    OVERLAY_HIGH_BRIDGE = 0xEF,  // one more level up
+    OVERLAY_SKIP_A7 = 0xA7,      // never drawn by DrawOverlay
+    OVERLAY_SKIP_B2 = 0xB2
+};
+
+OverlayTypeClass *Overlay_Type(int index)
+{
+    if (index < 0 || index >= OverlayTypeClass::Array.Count())
+        return 0;
+    return OverlayTypeClass::Array[index];
+}
+
+// The frame rectangle of `frame` (the empty 0x00850BC0 for a bad frame).
+Rect Frame_Rect(SHPStruct const *shape, int frame)
+{
+    if (frame < 0 || frame >= SHP_Get_Frame_Count(shape))
+        return Make_Rect(0, 0, 0, 0);
+    return SHP_Get_Frame_Bounds(shape, frame);
+}
+
+} // namespace
+
+// game.exe 0x00475440 (with 0x005DC050, OverlayTypeClass's offset).
+Point2D CellClass::Overlay_Offset(void) const
+{
+    int y = 0;
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type != 0) {
+        if (type->Tiberium || type->Wall || type->ArrayIndex == OVERLAY_TRACK_RAMP || type->Crate)
+            y = -12;
+        if (type->Land == LAND_RAILROAD)
+            y--;
+    }
+    if (OverlayTypeIndex == OVERLAY_TRACK_RAMP)
+        y--;
+    if (Flags & OVERLAY_BRIDGE_CELL) {
+        y -= 16;
+        if (OverlayData >= 9 && OverlayData <= 17)
+            y -= 15;
+    } else if (OverlayTypeIndex == OVERLAY_HIGH_BRIDGE) {
+        y -= 15;
+    }
+    Point2D offset;
+    offset.X = 30;
+    offset.Y = y + TacticalRect.Y - Level * 15 + 15;
+    return offset;
+}
+
+// The image DrawOverlay and GetContainingRect draw: a tiberium overlay's
+// image by the cell's position (and ramp); 0 for rubble (the building's
+// rubble, +0x40, is not ported) and a tiberium of no TiberiumClass.
+SHPStruct const *CellClass::Overlay_Image(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return 0;
+    if (!type->Tiberium)
+        return type->IsRubble ? 0 : type->Get_Image();
+    int index = TiberiumClass::From_Overlay(OverlayTypeIndex);
+    if (index < 0 || index >= TiberiumClass::Array.Count())
+        return 0;
+    TiberiumClass const *tiberium = TiberiumClass::Array[index];
+    if (tiberium->Image == 0 || tiberium->FlatCount <= 0)
+        return 0;
+    int spot = MapCoords.Y * MapCoords.X;
+    int image;
+    if (SlopeIndex == 0) {
+        image = spot % tiberium->FlatCount + tiberium->Image->ArrayIndex;
+    } else {
+        int per = tiberium->SlopeCount / 4;
+        if (per <= 0)
+            return 0;
+        image = spot % per + (SlopeIndex - 1) * per + tiberium->Image->ArrayIndex
+                + tiberium->FlatCount;
+    }
+    OverlayTypeClass const *shape = Overlay_Type(image);
+    return shape != 0 ? shape->Get_Image() : 0;
+}
+
+// game.exe 0x00474EB0 (CellClass::GetContainingRect)
+Rect CellClass::Overlay_Rect(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    SHPStruct const *image = type != 0 ? Overlay_Image() : 0;
+    if (image == 0)
+        return Make_Rect(0, 0, 0, 0);
+    CoordStruct corner = {MapCoords.X * 256, MapCoords.Y * 256, 0};
+    Point2D client;
+    TacticalMap->Coords_To_Client(corner, client);
+    Point2D offset = Overlay_Offset();
+    int frame = type->Crate ? 0 : OverlayData;
+    Rect bounds = Frame_Rect(image, frame);
+    return Make_Rect(client.X + offset.X - 30 - SHP_Get_Width(image) / 2 + bounds.X,
+                     client.Y + offset.Y - SHP_Get_Height(image) / 2 + bounds.Y, bounds.Width,
+                     bounds.Height);
+}
+
+// game.exe 0x00475100 (the overlay's shadow frame: the second half of the
+// overlay type's own image)
+Rect CellClass::Overlay_Shadow_Rect(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    SHPStruct const *image = type != 0 ? type->Get_Image() : 0;
+    if (image == 0)
+        return Make_Rect(0, 0, 0, 0);
+    int data = type->Crate ? 0 : OverlayData;
+    int frame = SHP_Get_Frame_Count(image) / 2 + data;
+    CoordStruct corner = {MapCoords.X * 256, MapCoords.Y * 256, 0};
+    Point2D client;
+    TacticalMap->Coords_To_Client(corner, client);
+    Point2D offset = Overlay_Offset();
+    int x = client.X + offset.X - 30;
+    int y = client.Y + offset.Y;
+    if ((Flags & OVERLAY_BRIDGE_CELL) && OverlayData > 8 && OverlayData < 18) {
+        x -= 15;
+        y += 7;
+    }
+    Rect bounds = Frame_Rect(image, frame);
+    return Make_Rect(x - SHP_Get_Width(image) / 2 + bounds.X,
+                     y - SHP_Get_Height(image) / 2 + bounds.Y, bounds.Width, bounds.Height);
+}
+
+// game.exe 0x004749C0. The exe skips a bridge already drawn in this frame
+// for the same clip (+0x64..+0x74, +0x118); the port draws it again (the
+// Z test keeps the first). The Z shapes of ramps (0x00A52EAC) are not
+// passed: CC_Draw_Shape's Z shape is not ported.
+void CellClass::Draw_Overlay(Point2D const &point, Rect const &clip)
+{
+    if (OverlayTypeIndex == OVERLAY_SKIP_A7 || OverlayTypeIndex == OVERLAY_SKIP_B2)
+        return;
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return;
+    Point2D offset = Overlay_Offset();
+    int levels = Level + ((Flags & OVERLAY_BRIDGE_CELL) ? 4 : 0);
+    Point2D at;
+    at.X = point.X + offset.X - clip.X;
+    at.Y = point.Y + offset.Y - clip.Y;
+    if (LightConvert == 0)
+        Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    unsigned const flags = SHAPE_ZREADWRITE | SHAPE_ALPHA | SHAPE_0x400 | SHAPE_CENTER;
+    int zadjust = -levels * 15 - 2;
+    SHPStruct const *image = type->Get_Image();
+    if (Flags & OVERLAY_BRIDGE_CELL) {
+        int frame = OverlayData;
+        if (frame == 0 || frame == 9)
+            frame += BridgeFrameStep[(MapCoords.Y & 3) << 2 | (MapCoords.X & 3)];
+        CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip, flags, 0, zadjust, 0,
+                      IntensityObject, 0, 0, 0, 0);
+        return;
+    }
+    int frame = OverlayData;
+    int zgradient = 0;
+    int brightness = IntensityTerrain;
+    if (type->Tiberium) {
+        image = Overlay_Image();
+        if (image == 0)
+            return;
+        brightness = 1000;
+    } else if (type->Wall) {
+        zgradient = 2;
+        brightness = IntensityNormal;
+    } else if (type->ArrayIndex != OVERLAY_TRACK_RAMP) {
+        int flat = type->DrawFlat ? 0 : -15;
+        if (type->IsARock)
+            flat = 0;
+        zadjust += flat;
+        zgradient = type->DrawFlat ? 0 : 2;
+        if (type->Crate)
+            frame = 0;
+        else if (type->IsRubble)
+            return;  // the building's rubble (+0x40) is not ported
+    }
+    CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip, flags, 0, zadjust, zgradient,
+                  brightness, 0, 0, 0, 0);
+}
+
+// game.exe 0x00474830
+void CellClass::Draw_Overlay_Shadow(Point2D const &point, Rect const &clip)
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return;
+    SHPStruct const *image = type->Get_Image();
+    Point2D offset = Overlay_Offset();
+    Point2D at;
+    at.X = point.X + offset.X - clip.X;
+    at.Y = point.Y + offset.Y - clip.Y;
+    if ((Flags & OVERLAY_BRIDGE_CELL) && OverlayData > 8 && OverlayData < 18) {
+        at.X -= 15;
+        at.Y += 7;
+    }
+    if (LightConvert == 0)
+        Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    int data = OverlayData;
+    if (type->Crate)
+        data = 0;
+    else if (type->IsRubble)
+        return;  // the building's rubble (+0x40) is not ported
+    if (image == 0)
+        return;
+    int frame = SHP_Get_Frame_Count(image) / 2 + data;
+    CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip,
+                  SHAPE_ZREADWRITE | SHAPE_0x400 | SHAPE_CENTER | SHAPE_DARKEN, 0,
+                  -Level * 15 - 2, 0, 1000, 0, 0, 0, 0);
 }

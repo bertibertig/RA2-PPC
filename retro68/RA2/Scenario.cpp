@@ -7,6 +7,7 @@
 // set (MS-OLEPS) field by field.
 
 #include "Scenario.h"
+#include "Smudge.h"
 
 #include "LightConvert.h"
 #include "Tactical.h"
@@ -531,7 +532,11 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     AircraftClass::Read_INI(ini);
     InfantryClass::Read_INI(ini);
     BuildingClass::Read_INI(ini);
-    RA2Log("unported: smudges, terrain, the base nodes, the cell tags (0x0065EB40)");
+    RA2Log("unported: terrain (0x006E4260, before the units), the base nodes, the cell tags "
+           "(0x0065EB40)");
+    // 0x006877F0 [Smudge].
+    int smudges = SmudgeClass::Read_INI(ini);
+    RA2Log("[Smudge]: %d placed", smudges);
     if (SessionType != 0)
         Multiplayer_Start();
     Session_Loading_Progress(0x60);
@@ -549,7 +554,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
         for (IsometricTileTypeClass *tile = IsoTileTypes[i]; tile != 0; tile = tile->NextTile) {
             if (tile != IsoTileTypes[i])
                 variants++;
-            if (tile->Get_Image() != 0)
+            if (tile->Image != 0)  // not Get_Image: it would load the tile
                 loaded++;
         }
     int lands[16] = {0};
@@ -890,7 +895,7 @@ void Multiplayer_Start(void)
     if (SessionCrates)
         RA2Log("unported: the start crates (0x0054E410)");
     Call_Back();
-    RA2Log("unported: 0x0049C670 (after the crates)");
+    Map.Center_Map();
     HouseClass *special = 0;
     int index = HouseTypeClass::Find_Index("Special");
     for (int i = 0; i < Houses.Count(); i++)

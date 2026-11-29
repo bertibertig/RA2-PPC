@@ -139,29 +139,8 @@ void Run_Game(void)
 {
     QuitRequested = false;
     KeyScrollFlags = 0;
-    // Port stand-in for the skirmish house set-up (0x0065FBB0, unported),
-    // which centres the view on the player's start waypoint through
-    // SetTacticalPosition once LocalSize is known. The exe picks the
-    // player's (or a random) start; the port takes waypoint 0, or the one
-    // in RA2_START_WP (host debugging).
-    if (SessionType == 5 && TacticalMap != 0) {
-        char const *env = getenv("RA2_START_WP");
-        int start = env != 0 ? atoi(env) : 0;
-        if (Scen.Is_Waypoint_Valid(start)) {
-            CellStruct cell = Scen.Get_Waypoint(start);
-            CoordStruct coord = {cell.X * 256 + 128, cell.Y * 256 + 128, 0};
-            // 0x0065CDD0 takes Z from MapClass::GetCellFloorHeight
-            // (0x0055A280); the port uses the flat-cell value (the ramp
-            // planes of CellClass::GetFloorHeight 0x004706C0 follow with
-            // the objects).
-            CellClass *ptr = Map.Cell_Ptr(cell.X, cell.Y);
-            if (ptr != 0)
-                coord.Z = ptr->Level * 104;
-            TacticalMap->Set_Tactical_Position(coord);
-            RA2Log("port: view on start waypoint %d (%d,%d) (stands in for 0x0065FBB0)", start,
-                   cell.X, cell.Y);
-        }
-    }
+    // The view: Multiplayer_Start centred it on the player's start units
+    // (DisplayClass::Center_Map 0x0049C670) during the load.
     // The display chain's screen set-up as Set_Display_Mode (0x005434E0)
     // ends it (the surfaces and Set_View_Dimensions ran in One_Time):
     // the gadgets, the sidebar on, the buttons placed (m4.3).

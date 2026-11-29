@@ -50,7 +50,6 @@ void Log_Once(bool &logged, char const *text)
 }
 
 bool DirtyLogged = false;
-bool ShroudLogged = false;
 bool BuildingLogged = false;
 bool ObjectsLogged = false;
 bool ShadowLogged = false;
@@ -262,15 +261,56 @@ void TacticalClass::Draw_Tiles(Rect const &rect)
     }
 }
 
-// game.exe 0x006A7350 (CellClass::DrawOverlay 0x004749C0, the shadow
-// 0x00474830). Not reconstructed yet: the overlay objects and their Z/alpha
-// blitters (TransXlatAlphaZReadWrite) follow.
+// game.exe 0x006A7350. The walk starts 4 cells left and 2 up of the
+// cell under the rect's corner (leptons clamped to 0) and runs the rows
+// bottom up (h / 15 + 22 of them, w / 60 + 4 cells each); a cell with an
+// overlay whose rectangle meets `rect` draws it at its corner (Z 0) less
+// 30. Then the same walk for the shadows.
 void TacticalClass::Draw_Overlays(Rect const &rect)
 {
-    (void)rect;
-    static bool logged = false;
-    Log_Once(logged, "unported: TacticalClass overlays (0x006A7350, CellClass::DrawOverlay "
-                     "0x004749C0)");
+    Vector3 screen;
+    screen.X = (float)(rect.X + TacPos.X - TacticalRect.X);
+    screen.Y = (float)(rect.Y + TacPos.Y - TacticalRect.Y);
+    screen.Z = 0.0f;
+    Vector3 leptons = Matrix3D::Transform(IsoMatrix, screen);
+    int lx = (int)leptons.X;
+    int ly = (int)leptons.Y;
+    if (lx < 0)
+        lx = 0;
+    if (ly < 0)
+        ly = 0;
+    int startx = (short)(lx / 256) - 4;
+    int starty = (short)(ly / 256) - 2;
+    int columns = rect.Width / 60 + 4;
+    int last = rect.Height / 15 + 21;
+    for (int pass = 0; pass < 2; pass++) {
+        for (int row = last; row >= 0; row--) {
+            CellStruct cell;
+            cell.X = (short)(startx + row / 2);
+            cell.Y = (short)(starty + (row + 1) / 2);
+            for (int column = 0; column < columns; column++) {
+                if (Map.Coordinates_Legal(cell)) {
+                    CellClass *ptr = Map[cell];
+                    if (ptr->OverlayTypeIndex != -1) {
+                        Rect box = pass == 0 ? ptr->Overlay_Rect() : ptr->Overlay_Shadow_Rect();
+                        box = Intersect(rect, box);
+                        if (box.Width > 0 && box.Height > 0) {
+                            CoordStruct corner = {cell.X * 256, cell.Y * 256, 0};
+                            Point2D point;
+                            Coords_To_Client(corner, point);
+                            point.X -= 30;
+                            if (pass == 0)
+                                ptr->Draw_Overlay(point, rect);
+                            else
+                                ptr->Draw_Overlay_Shadow(point, rect);
+                        }
+                    }
+                }
+                cell.X++;
+                cell.Y--;
+            }
+        }
+    }
 }
 
 // game.exe 0x006A9E10. Not reconstructed yet (TerrainClass).
@@ -281,11 +321,129 @@ void TacticalClass::Draw_Terrain_Objects(Rect const &rect)
     Log_Once(logged, "unported: TacticalClass terrain objects (0x006A9E10, TerrainClass)");
 }
 
+// game.exe 0x006A7820 (called from 0x006A3EF0 with the whole view for a
+// complete redraw, else with the strips that came into view; its dirty
+// cell and redraw rect parts are not ported). The same walk as the tile
+// pass; each cell's 60 x 30 box at ground level (Z 0, whatever the cell's
+// height), clipped to `rect` and the tactical rect.
 void TacticalClass::Draw_Shroud_Alpha(Rect const &rect)
 {
-    (void)rect;
-    Log_Once(ShroudLogged, "unported: TacticalClass shroud/fog into the alpha buffer (0x006A3EF0, "
-                           "0x006A7820, CellClass 0x00475520); the view is fully lit");
+    Vector3 screen;
+    screen.X = (float)(rect.X + TacPos.X - TacticalRect.X);
+    screen.Y = (float)(rect.Y + TacPos.Y - TacticalRect.Y);
+    screen.Z = 0.0f;
+    Vector3 leptons = Matrix3D::Transform(IsoMatrix, screen);
+    int lx = (int)leptons.X;
+    int ly = (int)leptons.Y;
+    if (lx < 0)
+        lx = 0;
+    if (ly < 0)
+        ly = 0;
+    int startx = (short)(lx / 256) - 2;
+    int starty = (short)(ly / 256);
+    int rows = rect.Height / 15 + 17;
+    int columns = rect.Width / 60 + 4;
+    for (int row = 0; row < rows; row++) {
+        CellStruct cell;
+        cell.X = (short)(startx + row / 2);
+        cell.Y = (short)(starty + (row + 1) / 2);
+        for (int column = 0; column < columns; column++) {
+            if (Map.Coordinates_Legal(cell)) {
+                CellClass *ptr = Map[cell];
+                CoordStruct corner = {cell.X * 256, cell.Y * 256, 0};
+                Point2D point = Coords_To_Screen(corner);
+                point.X -= TacPos.X + 30;
+                point.Y -= TacPos.Y;
+                Rect box = Make_Rect(point.X, point.Y + TacticalRect.Y, 60, 30);
+                box = Intersect(TacticalRect, Intersect(rect, box));
+                if (box.Width > 0 && box.Height > 0) {
+                    Point2D at;
+                    at.X = TacticalRect.X + point.X;
+                    at.Y = TacticalRect.Y + point.Y;
+                    ptr->Draw_Shroud(at, box);
+                }
+            }
+            cell.X++;
+            cell.Y--;
+        }
+    }
+}
+
+namespace {
+
+// The edges of SHROUD.SHP (and FOG.SHP) by frame, the exe's table
+// 0x007AC3BC in the form of its rule: frames 1..14 show the dark sides of
+// the diamond (high nibble: NE 1 = cell y-1, SE 2 = x+1, SW 4 = y+1, NW 8
+// = x-1), 15 is all dark; frames 16..46 add the dark corners whose two
+// sides are clear (low nibble: N 1 = x-1,y-1, E 2 = x+1,y-1, S 4 =
+// x+1,y+1, W 8 = x-1,y+1).
+unsigned char const ShroudFrameEdges[47] = {
+    0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0xA0, 0xB0, 0xC0, 0xD0, 0xE0, 0xF0,
+    0x14, 0x28, 0x38, 0x41, 0x61, 0x82, 0x94, 0xC2, 0x18, 0x21, 0x42, 0x84, 0x1C, 0x29, 0x43, 0x86,
+    0x01, 0x02, 0x04, 0x08, 0x03, 0x06, 0x0C, 0x09, 0x07, 0x0E, 0x0D, 0x0B, 0x05, 0x0A, 0x0F};
+
+// 0x007AC3BC: the frame by the mask of dark neighbours (GetOcclusion's
+// bits: 0x40 x-1,y-1; 0x80 y-1; 0x01 x+1,y-1; 0x20 x-1; 0x02 x+1; 0x10
+// x-1,y+1; 0x08 y+1; 0x04 x+1,y+1); built from ShroudFrameEdges.
+signed char OcclusionFrame[256];
+bool OcclusionFrameMade = false;
+
+void Make_Occlusion_Frames(void)
+{
+    OcclusionFrameMade = true;
+    for (int mask = 0; mask < 256; mask++) {
+        int sides = ((mask & 0x80) ? 1 : 0) | ((mask & 0x02) ? 2 : 0) | ((mask & 0x08) ? 4 : 0)
+                    | ((mask & 0x20) ? 8 : 0);
+        int corners = 0;
+        if ((mask & 0x40) && !(sides & (8 | 1)))
+            corners |= 1;
+        if ((mask & 0x01) && !(sides & (1 | 2)))
+            corners |= 2;
+        if ((mask & 0x04) && !(sides & (2 | 4)))
+            corners |= 4;
+        if ((mask & 0x10) && !(sides & (4 | 8)))
+            corners |= 8;
+        int edges = sides << 4 | corners;
+        int frame = -1;
+        if (sides == 15)
+            frame = -2;
+        else if (edges != 0)
+            for (int i = 1; i < 47; i++)
+                if (ShroudFrameEdges[i] == edges)
+                    frame = i;
+        OcclusionFrame[mask] = (signed char)frame;
+    }
+}
+
+} // namespace
+
+// game.exe 0x006A8D40
+int TacticalClass::Get_Occlusion(CellStruct const &cell, bool fog)
+{
+    if (!OcclusionFrameMade)
+        Make_Occlusion_Frames();
+    // The fog flags (+0x140): bit 1 like SIGHT_REVEALED, bit 0 like
+    // SIGHT_MAPPED.
+    unsigned any = fog ? 3 : (SIGHT_REVEALED | SIGHT_MAPPED);
+    unsigned seen = fog ? 2 : SIGHT_REVEALED;
+    CellClass *centre = Map[cell];
+    unsigned flags = fog ? centre->Flags : centre->SightFlags;
+    int result = (flags & any) == 0 ? -2 : -1;
+    if ((flags & seen) == 0)
+        return result;
+    static int const dx[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
+    static int const dy[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
+    static int const bit[8] = {0x40, 0x80, 0x01, 0x20, 0x02, 0x10, 0x08, 0x04};
+    int mask = 0;
+    for (int i = 0; i < 8; i++) {
+        CellStruct next;
+        next.X = (short)(cell.X + dx[i]);
+        next.Y = (short)(cell.Y + dy[i]);
+        CellClass *ptr = Map[next];
+        if (((fog ? ptr->Flags : ptr->SightFlags) & seen) == 0)
+            mask |= bit[i];
+    }
+    return OcclusionFrame[mask];
 }
 
 void TacticalClass::Draw_Tile_Layer_Buildings(Rect const &rect)

@@ -15,6 +15,7 @@
 #include "Matrix3d.h"
 #include "Lzostraw.h"
 #include "Straw.h"
+#include "Tactical.h"
 #include "ra2_platform.h"
 
 CellClass WorkCell;
@@ -357,35 +358,6 @@ CoordStruct Sight_Centre(CoordStruct const &coord)
     return Make_Coord(coord.X + cells * LEPTONS_PER_CELL, coord.Y + cells * LEPTONS_PER_CELL, coord.Z);
 }
 
-CellClass *Cell_Or_Work(MapClass &map, int x, int y)
-{
-    CellClass *cell = map.Cell_Ptr(x, y);
-    return cell != 0 ? cell : &WorkCell;
-}
-
-// TacticalClass::GetOcclusion 0x006A8D40 (the seen-cell case): -2 for a
-// cell not seen at all, -1 for a cell seen but not revealed; else the
-// mask of the unrevealed neighbours (0x40 x-1,y-1; 0x80 y-1; 0x01
-// x+1,y-1; 0x20 x-1; 0x02 x+1; 0x10 x-1,y+1; 0x08 y+1; 0x04 x+1,y+1).
-// The exe stores its shroud frame table's entry for the mask (0x007AC3BC,
-// 256 bytes); the port keeps the mask for the renderer.
-int Shroud_Mask(MapClass &map, CellStruct const &cell)
-{
-    CellClass *centre = Cell_Or_Work(map, cell.X, cell.Y);
-    if ((centre->SightFlags & (SIGHT_REVEALED | SIGHT_MAPPED)) == 0)
-        return -2;
-    if ((centre->SightFlags & SIGHT_REVEALED) == 0)
-        return -1;
-    static int const dx[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
-    static int const dy[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
-    static int const bit[8] = {0x40, 0x80, 0x01, 0x20, 0x02, 0x10, 0x08, 0x04};
-    int mask = 0;
-    for (int i = 0; i < 8; i++)
-        if ((Cell_Or_Work(map, cell.X + dx[i], cell.Y + dy[i])->SightFlags & SIGHT_REVEALED) == 0)
-            mask |= bit[i];
-    return mask;
-}
-
 }  // namespace
 
 // game.exe 0x00549C50
@@ -455,7 +427,7 @@ void MapClass::Reveal_Area3(CoordStruct const &coord, int inner, int radius)
         CellClass *cell = Cell_Ptr(c.X, c.Y);
         if (cell == 0)
             continue;
-        signed char mask = (signed char)Shroud_Mask(*this, c);
+        signed char mask = (signed char)TacticalClass::Get_Occlusion(c, false);
         if (mask != cell->ShroudMask) {
             cell->ShroudMask = mask;
             cell->NeedsRedraw = true;

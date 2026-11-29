@@ -268,3 +268,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       (CAMIAM*, CATEXS*, CANEWY* …) erscheinen, teils mit Schadensbild,
       nicht unsichtbar. Erstes Erscheinen lädt die Grafik nach (kurzes
       Stocken möglich, auf dem PowerBook messen).
+- [ ] Kartenbild m4.2 Teil 2 (88aeaf8, b1a3e8e, ba485a5): Gefecht mit
+      der Standardkarte starten. Die Ansicht steht mittig über den
+      eigenen Starteinheiten. Erz- und Edelsteinfelder sind beleuchtet
+      und mit Schatten zu sehen, ebenso Mauern, Brücken und
+      Schmauchspuren (Smudges). Noch fehlen Bäume und andere
+      Geländeobjekte. Schwarzer Nebel mit weichen Kanten verdeckt alles
+      außerhalb der Sicht. Bei 640x480 und 800x600 wie unter Windows.
+      Beim Scrollen über Erzfelder auf dem PowerBook die Bildrate
+      messen.
