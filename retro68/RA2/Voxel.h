@@ -84,6 +84,26 @@ Surface &Voxel_Surface(void);
 void Voxel_Blit(Surface *surface, ConvertClass *convert, VoxelImageRect const &rect, int x, int y,
                 Rect const &window, unsigned flags);
 
+// The type classes' view (Object.cpp, ObjectTypeClass::Load_Voxel
+// 0x005D6730): the 8-byte VoxelStruct of the exe is a VoxelObject.
+typedef VoxelObject VoxelStruct;
+
+enum VoxelLoadResult {
+    VOXEL_MISSING,  // NAME.VXL is not available (nothing loaded)
+    VOXEL_LOADED,   // both files loaded
+    VOXEL_FAILED    // a file exists but failed to load (what loaded stays in `voxel`)
+};
+
+// Frees what `voxel` holds, then Load_Voxel(name) into it.
+VoxelLoadResult Voxel_Load(VoxelStruct &voxel, char const *name);
+// Free_Voxel.
+void Voxel_Free(VoxelStruct &voxel);
+// The number of sections of the VXL (0 without one).
+int Voxel_Section_Count(VoxelStruct const &voxel);
+// The x, y, z sizes of a section's tailer (bytes +0xA0..+0xA2); false when
+// there is no such section.
+bool Voxel_Section_Size(VoxelStruct const &voxel, int section, int size[3]);
+
 // Port only (Voxtest.cpp): the host test, RA2_VOXEL_TEST / RA2_VOXEL_OUT.
 void Voxel_Host_Test(void);
 

@@ -67,6 +67,38 @@ void Free_Voxel(VoxelObject &object)
     object.HVA = 0;
 }
 
+VoxelLoadResult Voxel_Load(VoxelStruct &voxel, char const *name)
+{
+    Free_Voxel(voxel);
+    voxel = Load_Voxel(name);
+    if (voxel.VXL == 0)
+        return VOXEL_MISSING;
+    return voxel.Is_Valid() ? VOXEL_LOADED : VOXEL_FAILED;
+}
+
+void Voxel_Free(VoxelStruct &voxel)
+{
+    Free_Voxel(voxel);
+}
+
+int Voxel_Section_Count(VoxelStruct const &voxel)
+{
+    return voxel.VXL != 0 && !voxel.VXL->LoadFailed ? (int)voxel.VXL->CountHeaders : 0;
+}
+
+bool Voxel_Section_Size(VoxelStruct const &voxel, int section, int size[3])
+{
+    if (section < 0 || section >= Voxel_Section_Count(voxel)) {
+        size[0] = size[1] = size[2] = 0;
+        return false;
+    }
+    VoxelSectionTailer const *tailer = voxel.VXL->Section_Tailer(section, 0);
+    size[0] = tailer->SizeX;
+    size[1] = tailer->SizeY;
+    size[2] = tailer->SizeZ;
+    return true;
+}
+
 Matrix3D Voxel_Facing_Matrix(int facing, int facings)
 {
     Matrix3D m = VoxelCamera;

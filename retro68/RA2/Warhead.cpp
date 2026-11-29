@@ -1,0 +1,100 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// WarheadTypeClass of game.exe 1.006 (Warhead.cpp; see Type.h). Partial:
+// the references, the spread and the Verses table; delay kill, lighting,
+// deform, shake and prone damage follow with combat.
+
+#include "Type.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "Ccini.h"
+
+TypeList<WarheadTypeClass *> WarheadTypeClass::Array;  // 0x00839B04
+
+// game.exe 0x00720100
+WarheadTypeClass::WarheadTypeClass(char const *name) :
+    AbstractTypeClass(name),
+    CellSpread(0.0),
+    PercentAtMax(1.0),
+    InfDeath(0),
+    Wall(false),
+    WallAbsoluteDestroyer(false),
+    Wood(false),
+    Tiberium(false),
+    Sparky(false),
+    Rocker(false),
+    Fire(false),
+    Conventional(false),
+    Bright(false),
+    Radiation(false),
+    PsychicDamage(false),
+    Bullets(false),
+    MindControl(false),
+    Temporal(false),
+    Parasite(false),
+    IvanBomb(false),
+    EMEffect(false),
+    InfantryOnly(false),
+    Particle(0)
+{
+    for (int i = 0; i < ARMOR_COUNT; i++)
+        Verses[i] = 1.0;
+    ArrayIndex = Array.Count();
+    Array.Add(this);
+}
+
+// game.exe 0x00721090
+WarheadTypeClass::~WarheadTypeClass(void)
+{
+    Array.Remove(this);
+}
+
+// game.exe 0x007204E0 (partial; see the file comment)
+bool WarheadTypeClass::Read_INI(CCINIClass &ini)
+{
+    if (!AbstractTypeClass::Read_INI(ini))
+        return false;
+
+    char buffer[0x80];
+    CellSpread = ini.Get_Double(ID, "CellSpread", CellSpread);
+    PercentAtMax = ini.Get_Double(ID, "PercentAtMax", PercentAtMax);
+    if (ini.Get_String(ID, "Particle", "", buffer, sizeof(buffer)) != 0)
+        Particle = ParticleSystemTypeClass::Find_Or_Make(buffer);
+    Conventional = ini.Get_Bool(ID, "Conventional", Conventional);
+    Wall = ini.Get_Bool(ID, "Wall", Wall);
+    WallAbsoluteDestroyer = ini.Get_Bool(ID, "WallAbsoluteDestroyer", WallAbsoluteDestroyer);
+    Wood = ini.Get_Bool(ID, "Wood", Wood);
+    Tiberium = ini.Get_Bool(ID, "Tiberium", Tiberium);
+    Sparky = ini.Get_Bool(ID, "Sparky", Sparky);
+    Rocker = ini.Get_Bool(ID, "Rocker", Rocker);
+    Fire = ini.Get_Bool(ID, "Fire", Fire);
+    Bright = ini.Get_Bool(ID, "Bright", Bright);
+    Read_Type_List(ini, ID, "AnimList", AnimList);
+    InfDeath = ini.Get_Int(ID, "InfDeath", InfDeath);
+    EMEffect = ini.Get_Bool(ID, "EMEffect", EMEffect);
+    MindControl = ini.Get_Bool(ID, "MindControl", MindControl);
+    IvanBomb = ini.Get_Bool(ID, "IvanBomb", IvanBomb);
+    Parasite = ini.Get_Bool(ID, "Parasite", Parasite);
+    Temporal = ini.Get_Bool(ID, "Temporal", Temporal);
+    Radiation = ini.Get_Bool(ID, "Radiation", Radiation);
+    PsychicDamage = ini.Get_Bool(ID, "PsychicDamage", PsychicDamage);
+    Bullets = ini.Get_Bool(ID, "Bullets", Bullets);
+    // Verses= eleven values, "50%" (times 0.01) or a plain number.
+    if (ini.Get_String(ID, "Verses", "100%,100%,100%,100%,100%,100%,100%,100%,100%,100%,100%", buffer,
+                       sizeof(buffer)) != 0) {
+        char *value = strtok(buffer, ",");
+        for (int i = 0; i < ARMOR_COUNT && value != 0; i++) {
+            if (strchr(value, '%') == 0)
+                Verses[i] = atof(value);
+            else
+                Verses[i] = atoi(value) * 0.01;
+            value = strtok(0, ",");
+        }
+    }
+    // +0x148: no damage to medium and wood armour (inferred meaning: an
+    // anti-infantry warhead).
+    InfantryOnly = Verses[4] == 0.0 && Verses[6] == 0.0;
+    return true;
+}

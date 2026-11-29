@@ -393,6 +393,44 @@ Gate: continue Variante D (docs/plan.md "Phase 3 gate").
   - [ ] Turret/barrel matrices (Techno, locomotors) and the blit flags
         belong to the unit drawing.
 
+- [ ] m4.1 rules and type classes (part; docs/findings.md "Rules and
+      type classes (Phase 4)"). **Done** (not committed to main yet; host
+      check `RA2_RULES_CHECK=exit`, Retro68 build without warnings):
+      - AbstractClass/AbstractTypeClass and RTTI_From_Name.
+      - The type classes Object, Techno, Building, Unit, Infantry,
+        Aircraft, Anim, Overlay, Terrain, Smudge, HouseType and Side.
+        Read_INI covers the rules part and the art part that drawing an
+        object at rest needs.
+      - Weapon, Warhead, Bullet, Particle, ParticleSystem, VoxelAnim and
+        SuperWeapon, as far as their references and heaps go.
+      - RulesClass Initialize and Process in the exe's order, with every
+        reader that makes a type (General, AI, CrateRules, CombatDamage,
+        Radiation, AudioVisual, SpecialWeapons) and LoadTypesFromINI.
+      - [Colors] and Get_Color; theater image loading (each class's
+        Init(theater), the NewTheater letter rule, the generic 'G'
+        fallback).
+      - The Voxel.h interface. The library itself is the voxel agent's;
+        weak stand-ins are linked until then.
+
+      **Open:**
+      - Read_Scenario must call Rule.Initialize (Scenario agent), and a
+        multiplayer session must process its mode's rules.
+      - The numbers of [General], [AI], [CombatDamage] and the rest, plus
+        [JumpjetControls], [Powerups], [LandCharacteristics], [IQ],
+        [Difficulty], [ElevationModel], [WallModel], [Tiberiums] and the
+        AdvancedCommandBar.
+      - WeaponTypeClass::CalculateSpeed, 0x0045EAA0 and MissionControl.
+      - The colour schemes (Get_Color returns the [Colors] index).
+      - The skipped Techno/Building keys (voices, veteran abilities,
+        lights, smoke).
+      - Charge turrets in Load_Voxel.
+      - The 18 session defaults Init_Rules copies, and Read_Movies.
+      - Verify the heap counts against the exe (ra2ref or the recomp
+        reference).
+      - Measure Initialize on the PowerBook. It takes 46 ms on the host;
+        Find_Or_Make is a linear search, so if the G3 needs more than
+        about 1 s, add a name index.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

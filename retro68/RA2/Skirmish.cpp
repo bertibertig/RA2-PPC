@@ -604,7 +604,7 @@ void Put_House_Type(CCINIClass &ini, char const *section, char const *entry, int
     }
     char const *name = "<none>";
     if (index != -1 && index >= 0 && index < HouseTypeClass::Count())
-        name = HouseTypeClass::Get(index)->Name;
+        name = HouseTypeClass::Get(index)->ID;
     ini.Put_String(section, entry, name);
 }
 

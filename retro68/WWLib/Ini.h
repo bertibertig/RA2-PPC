@@ -110,6 +110,12 @@ public:
     bool Get_Bool(char const *section, char const *entry, bool defvalue = false);
     bool Put_Double(char const *section, char const *entry, double number);
     double Get_Double(char const *section, char const *entry, double defvalue = 0.0);
+    // game.exe 0x0050F670 / 0x0050FA40 (inferred names): "x,y" and
+    // "x,y,z" (sscanf "%d,%d" / "%d,%d,%d") into `value`, which keeps
+    // `defvalue` when the entry is missing or empty. Values sscanf does
+    // not reach keep the default (in the exe: stale stack words).
+    void Get_Point2D(char const *section, char const *entry, int value[2], int const defvalue[2]);
+    void Get_Point3D(char const *section, char const *entry, int value[3], int const defvalue[3]);
     // RA2: a wide string as its characters in hex, each followed by ','.
     bool Put_UnicodeString(char const *section, char const *entry, wchar_t const *string);
     int Get_UnicodeString(char const *section, char const *entry, wchar_t const *defvalue,

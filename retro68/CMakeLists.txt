@@ -86,6 +86,28 @@ set(RA2_GAME_SOURCES
     RA2/Voxtest.cpp
     RA2/Winstub.cpp
     RA2/Wwmous.cpp
+    RA2/Abstract.cpp
+    RA2/AbsType.cpp
+    RA2/Theater.cpp
+    RA2/Object.cpp
+    RA2/Techno.cpp
+    RA2/Bdata.cpp
+    RA2/Udata.cpp
+    RA2/Idata.cpp
+    RA2/Aadata.cpp
+    RA2/Adata.cpp
+    RA2/Odata.cpp
+    RA2/Tdata.cpp
+    RA2/Sdata.cpp
+    RA2/Weapon.cpp
+    RA2/Warhead.cpp
+    RA2/Bbdata.cpp
+    RA2/ParticleType.cpp
+    RA2/ParticleSystemType.cpp
+    RA2/VoxelAnimType.cpp
+    RA2/SuperWeaponType.cpp
+    RA2/Side.cpp
+    RA2/Rules.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never

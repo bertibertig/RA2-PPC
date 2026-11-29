@@ -30,6 +30,7 @@
 #include "Gscreen.h"
 #include "Hdata.h"
 #include "Loaddlg.h"
+#include "Rules.h"
 #include "Movie.h"
 #include "Mschoice.h"
 #include "Multiplayer.h"
@@ -268,10 +269,18 @@ bool Init_Rules(void)
         RA2Log("Failed to load ART.INI!");
         return false;
     }
-    RA2Log("unported: Rules->Process (0x00647E60) and the rules readers (but [AudioVisual]'s sounds, "
-           "[Countries])");
+    // 0x00512D2F: the colours, the movies (unported), [AudioVisual] and
+    // [MultiplayerDialogSettings]; the full Process runs per scenario
+    // (RulesClass::Initialize from Read_Scenario).
+    Rule.Read_Colors(*RuleINI);
+    RA2Log("unported: RulesClass::Read_Movies (0x00647E60 is Read_Colors) and the 18 session "
+           "defaults Init_Rules copies from the rules");
+    Rule.Audio_Visual(*RuleINI);
     Rules_Read_Audio_Visual(*RuleINI);
     Rules_Read_Multiplayer_Dialog_Settings(*RuleINI);
+    // The port's own: the skirmish dialog lists the countries before any
+    // scenario is read (where the exe has them from at that point is not
+    // traced yet).
     Rules_Read_Countries(*RuleINI);
 
     CCFileClass langrule("LANGRULE.INI");
@@ -279,8 +288,17 @@ bool Init_Rules(void)
         CCINIClass *ini = Load_INI("LANGRULE.INI");
         if (ini == 0)
             return false;
-        RA2Log("unported: LANGRULE.INI processing (0x006437F0)");
+        Rule.Process(*ini);
         delete ini;
+    }
+
+    // The port's own check (Rules.h); RA2_RULES_CHECK=exit ends the
+    // program after it.
+    char const *check = getenv("RA2_RULES_CHECK");
+    if (check != 0) {
+        Rules_Check();
+        if (strcmp(check, "exit") == 0)
+            exit(0);
     }
 
     AIINI = Load_INI("AI.INI");
