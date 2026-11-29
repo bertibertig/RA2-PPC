@@ -12,6 +12,7 @@
 struct Rect;
 struct Point2D;
 class LightConvertClass;
+struct SHPStruct;
 
 // The cell coordinate of the exe (two shorts; packed into one dword as
 // x | y << 16 where the exe compares them).
@@ -157,6 +158,24 @@ public:
     // box at ground level, logic page coordinates) clipped to `clip`; the
     // fog the same with FOG.SHP when the scenario has fog of war.
     void Draw_Shroud(Point2D const &point, Rect const &clip);
+    // The overlay (OverlayTypeIndex, frame OverlayData) of the tile pass
+    // (TacticalClass::Draw_Overlays): `point` is the cell's corner at
+    // ground level in view coordinates less 30, `clip` the logic page
+    // rectangle being drawn. game.exe 0x004749C0 (DrawOverlay): the image
+    // through the lit Z read/write blitters; 0x00474830 (inferred name
+    // Draw_Overlay_Shadow): the second half's frame darkens.
+    void Draw_Overlay(Point2D const &point, Rect const &clip);
+    void Draw_Overlay_Shadow(Point2D const &point, Rect const &clip);
+    // game.exe 0x00474EB0 (GetContainingRect) and 0x00475100 (inferred
+    // name Overlay_Shadow_Rect): the logic page rectangles of the two
+    // frames (empty without an image).
+    Rect Overlay_Rect(void) const;
+    Rect Overlay_Shadow_Rect(void) const;
+    // game.exe 0x00475440 (inferred name Overlay_Offset): the overlay's
+    // centre from the cell's point, with the tactical rect's Y.
+    Point2D Overlay_Offset(void) const;
+    // The image DrawOverlay picks (a tiberium's by position; port helper).
+    SHPStruct const *Overlay_Image(void) const;
 
     signed char ShroudMask;         // +0x120 the shroud frame (Get_Occlusion: -2 dark, -1 clear, 1..46 an edge)
     signed char FogMask;            // +0x121 the fog frame (the same for the fog flags +0x140)

@@ -259,15 +259,56 @@ void TacticalClass::Draw_Tiles(Rect const &rect)
     }
 }
 
-// game.exe 0x006A7350 (CellClass::DrawOverlay 0x004749C0, the shadow
-// 0x00474830). Not reconstructed yet: the overlay objects and their Z/alpha
-// blitters (TransXlatAlphaZReadWrite) follow.
+// game.exe 0x006A7350. The walk starts 4 cells left and 2 up of the
+// cell under the rect's corner (leptons clamped to 0) and runs the rows
+// bottom up (h / 15 + 22 of them, w / 60 + 4 cells each); a cell with an
+// overlay whose rectangle meets `rect` draws it at its corner (Z 0) less
+// 30. Then the same walk for the shadows.
 void TacticalClass::Draw_Overlays(Rect const &rect)
 {
-    (void)rect;
-    static bool logged = false;
-    Log_Once(logged, "unported: TacticalClass overlays (0x006A7350, CellClass::DrawOverlay "
-                     "0x004749C0)");
+    Vector3 screen;
+    screen.X = (float)(rect.X + TacPos.X - TacticalRect.X);
+    screen.Y = (float)(rect.Y + TacPos.Y - TacticalRect.Y);
+    screen.Z = 0.0f;
+    Vector3 leptons = Matrix3D::Transform(IsoMatrix, screen);
+    int lx = (int)leptons.X;
+    int ly = (int)leptons.Y;
+    if (lx < 0)
+        lx = 0;
+    if (ly < 0)
+        ly = 0;
+    int startx = (short)(lx / 256) - 4;
+    int starty = (short)(ly / 256) - 2;
+    int columns = rect.Width / 60 + 4;
+    int last = rect.Height / 15 + 21;
+    for (int pass = 0; pass < 2; pass++) {
+        for (int row = last; row >= 0; row--) {
+            CellStruct cell;
+            cell.X = (short)(startx + row / 2);
+            cell.Y = (short)(starty + (row + 1) / 2);
+            for (int column = 0; column < columns; column++) {
+                if (Map.Coordinates_Legal(cell)) {
+                    CellClass *ptr = Map[cell];
+                    if (ptr->OverlayTypeIndex != -1) {
+                        Rect box = pass == 0 ? ptr->Overlay_Rect() : ptr->Overlay_Shadow_Rect();
+                        box = Intersect(rect, box);
+                        if (box.Width > 0 && box.Height > 0) {
+                            CoordStruct corner = {cell.X * 256, cell.Y * 256, 0};
+                            Point2D point;
+                            Coords_To_Client(corner, point);
+                            point.X -= 30;
+                            if (pass == 0)
+                                ptr->Draw_Overlay(point, rect);
+                            else
+                                ptr->Draw_Overlay_Shadow(point, rect);
+                        }
+                    }
+                }
+                cell.X++;
+                cell.Y--;
+            }
+        }
+    }
 }
 
 // game.exe 0x006A9E10. Not reconstructed yet (TerrainClass).

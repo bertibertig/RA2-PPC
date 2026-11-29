@@ -7,6 +7,8 @@
 #include "Map.h"
 #include "Mouse.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "Ccini.h"
@@ -218,4 +220,15 @@ void DisplayClass::Center_Map(void)
            Scen.ViewCell.Y);
     if (TacticalMap != 0)
         TacticalMap->Set_Tactical_Position(center);
+    // Port (check mode): RA2_VIEW_CENTER=<x>,<y> puts the view's centre on
+    // that screen point instead (to compare a part of the map with a
+    // reference whose view was moved there).
+    char const *view = getenv("RA2_VIEW_CENTER");
+    if (view != 0 && TacticalMap != 0) {
+        Point2D at;
+        if (sscanf(view, "%d,%d", &at.X, &at.Y) == 2) {
+            TacticalMap->Set_View_Center(at);
+            RA2Log("RA2_VIEW_CENTER: view centre on %d,%d", at.X, at.Y);
+        }
+    }
 }

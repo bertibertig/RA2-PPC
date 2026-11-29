@@ -21,6 +21,7 @@
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Tactical.h"
+#include "Tiberium.h"
 #include "Type.h"
 #include "ra2_platform.h"
 
@@ -609,4 +610,220 @@ void CellClass::Draw_Shroud(Point2D const &point, Rect const &clip)
             frame = 0;
         Draw_Fog_Shape(point, clip, frame);
     }
+}
+
+namespace {
+
+// 0x007D2B18: the bridge frame step for a bridge start (OverlayData 0 or
+// 9) by the cell's position (y & 3) << 2 | (x & 3).
+int const BridgeFrameStep[16] = {0, 1, 2, 3, 3, 2, 1, 0, 2, 3, 0, 1, 1, 0, 3, 2};
+
+enum {
+    OVERLAY_BRIDGE_CELL = 0x80,  // Flags bit 7: a bridge over the cell
+    OVERLAY_TRACK_RAMP = 0x7E,   // the overlay drawn with the ramps' Z shapes
+    OVERLAY_HIGH_BRIDGE = 0xEF,  // one more level up
+    OVERLAY_SKIP_A7 = 0xA7,      // never drawn by DrawOverlay
+    OVERLAY_SKIP_B2 = 0xB2
+};
+
+OverlayTypeClass *Overlay_Type(int index)
+{
+    if (index < 0 || index >= OverlayTypeClass::Array.Count())
+        return 0;
+    return OverlayTypeClass::Array[index];
+}
+
+// The frame rectangle of `frame` (the empty 0x00850BC0 for a bad frame).
+Rect Frame_Rect(SHPStruct const *shape, int frame)
+{
+    if (frame < 0 || frame >= SHP_Get_Frame_Count(shape))
+        return Make_Rect(0, 0, 0, 0);
+    return SHP_Get_Frame_Bounds(shape, frame);
+}
+
+} // namespace
+
+// game.exe 0x00475440 (with 0x005DC050, OverlayTypeClass's offset).
+Point2D CellClass::Overlay_Offset(void) const
+{
+    int y = 0;
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type != 0) {
+        if (type->Tiberium || type->Wall || type->ArrayIndex == OVERLAY_TRACK_RAMP || type->Crate)
+            y = -12;
+        if (type->Land == LAND_RAILROAD)
+            y--;
+    }
+    if (OverlayTypeIndex == OVERLAY_TRACK_RAMP)
+        y--;
+    if (Flags & OVERLAY_BRIDGE_CELL) {
+        y -= 16;
+        if (OverlayData >= 9 && OverlayData <= 17)
+            y -= 15;
+    } else if (OverlayTypeIndex == OVERLAY_HIGH_BRIDGE) {
+        y -= 15;
+    }
+    Point2D offset;
+    offset.X = 30;
+    offset.Y = y + TacticalRect.Y - Level * 15 + 15;
+    return offset;
+}
+
+// The image DrawOverlay and GetContainingRect draw: a tiberium overlay's
+// image by the cell's position (and ramp); 0 for rubble (the building's
+// rubble, +0x40, is not ported) and a tiberium of no TiberiumClass.
+SHPStruct const *CellClass::Overlay_Image(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return 0;
+    if (!type->Tiberium)
+        return type->IsRubble ? 0 : type->Get_Image();
+    int index = TiberiumClass::From_Overlay(OverlayTypeIndex);
+    if (index < 0 || index >= TiberiumClass::Array.Count())
+        return 0;
+    TiberiumClass const *tiberium = TiberiumClass::Array[index];
+    if (tiberium->Image == 0 || tiberium->FlatCount <= 0)
+        return 0;
+    int spot = MapCoords.Y * MapCoords.X;
+    int image;
+    if (SlopeIndex == 0) {
+        image = spot % tiberium->FlatCount + tiberium->Image->ArrayIndex;
+    } else {
+        int per = tiberium->SlopeCount / 4;
+        if (per <= 0)
+            return 0;
+        image = spot % per + (SlopeIndex - 1) * per + tiberium->Image->ArrayIndex
+                + tiberium->FlatCount;
+    }
+    OverlayTypeClass const *shape = Overlay_Type(image);
+    return shape != 0 ? shape->Get_Image() : 0;
+}
+
+// game.exe 0x00474EB0 (CellClass::GetContainingRect)
+Rect CellClass::Overlay_Rect(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    SHPStruct const *image = type != 0 ? Overlay_Image() : 0;
+    if (image == 0)
+        return Make_Rect(0, 0, 0, 0);
+    CoordStruct corner = {MapCoords.X * 256, MapCoords.Y * 256, 0};
+    Point2D client;
+    TacticalMap->Coords_To_Client(corner, client);
+    Point2D offset = Overlay_Offset();
+    int frame = type->Crate ? 0 : OverlayData;
+    Rect bounds = Frame_Rect(image, frame);
+    return Make_Rect(client.X + offset.X - 30 - SHP_Get_Width(image) / 2 + bounds.X,
+                     client.Y + offset.Y - SHP_Get_Height(image) / 2 + bounds.Y, bounds.Width,
+                     bounds.Height);
+}
+
+// game.exe 0x00475100 (the overlay's shadow frame: the second half of the
+// overlay type's own image)
+Rect CellClass::Overlay_Shadow_Rect(void) const
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    SHPStruct const *image = type != 0 ? type->Get_Image() : 0;
+    if (image == 0)
+        return Make_Rect(0, 0, 0, 0);
+    int data = type->Crate ? 0 : OverlayData;
+    int frame = SHP_Get_Frame_Count(image) / 2 + data;
+    CoordStruct corner = {MapCoords.X * 256, MapCoords.Y * 256, 0};
+    Point2D client;
+    TacticalMap->Coords_To_Client(corner, client);
+    Point2D offset = Overlay_Offset();
+    int x = client.X + offset.X - 30;
+    int y = client.Y + offset.Y;
+    if ((Flags & OVERLAY_BRIDGE_CELL) && OverlayData > 8 && OverlayData < 18) {
+        x -= 15;
+        y += 7;
+    }
+    Rect bounds = Frame_Rect(image, frame);
+    return Make_Rect(x - SHP_Get_Width(image) / 2 + bounds.X,
+                     y - SHP_Get_Height(image) / 2 + bounds.Y, bounds.Width, bounds.Height);
+}
+
+// game.exe 0x004749C0. The exe skips a bridge already drawn in this frame
+// for the same clip (+0x64..+0x74, +0x118); the port draws it again (the
+// Z test keeps the first). The Z shapes of ramps (0x00A52EAC) are not
+// passed: CC_Draw_Shape's Z shape is not ported.
+void CellClass::Draw_Overlay(Point2D const &point, Rect const &clip)
+{
+    if (OverlayTypeIndex == OVERLAY_SKIP_A7 || OverlayTypeIndex == OVERLAY_SKIP_B2)
+        return;
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return;
+    Point2D offset = Overlay_Offset();
+    int levels = Level + ((Flags & OVERLAY_BRIDGE_CELL) ? 4 : 0);
+    Point2D at;
+    at.X = point.X + offset.X - clip.X;
+    at.Y = point.Y + offset.Y - clip.Y;
+    if (LightConvert == 0)
+        Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    unsigned const flags = SHAPE_ZREADWRITE | SHAPE_ALPHA | SHAPE_0x400 | SHAPE_CENTER;
+    int zadjust = -levels * 15 - 2;
+    SHPStruct const *image = type->Get_Image();
+    if (Flags & OVERLAY_BRIDGE_CELL) {
+        int frame = OverlayData;
+        if (frame == 0 || frame == 9)
+            frame += BridgeFrameStep[(MapCoords.Y & 3) << 2 | (MapCoords.X & 3)];
+        CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip, flags, 0, zadjust, 0,
+                      IntensityObject, 0, 0, 0, 0);
+        return;
+    }
+    int frame = OverlayData;
+    int zgradient = 0;
+    int brightness = IntensityTerrain;
+    if (type->Tiberium) {
+        image = Overlay_Image();
+        if (image == 0)
+            return;
+        brightness = 1000;
+    } else if (type->Wall) {
+        zgradient = 2;
+        brightness = IntensityNormal;
+    } else if (type->ArrayIndex != OVERLAY_TRACK_RAMP) {
+        int flat = type->DrawFlat ? 0 : -15;
+        if (type->IsARock)
+            flat = 0;
+        zadjust += flat;
+        zgradient = type->DrawFlat ? 0 : 2;
+        if (type->Crate)
+            frame = 0;
+        else if (type->IsRubble)
+            return;  // the building's rubble (+0x40) is not ported
+    }
+    CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip, flags, 0, zadjust, zgradient,
+                  brightness, 0, 0, 0, 0);
+}
+
+// game.exe 0x00474830
+void CellClass::Draw_Overlay_Shadow(Point2D const &point, Rect const &clip)
+{
+    OverlayTypeClass const *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0)
+        return;
+    SHPStruct const *image = type->Get_Image();
+    Point2D offset = Overlay_Offset();
+    Point2D at;
+    at.X = point.X + offset.X - clip.X;
+    at.Y = point.Y + offset.Y - clip.Y;
+    if ((Flags & OVERLAY_BRIDGE_CELL) && OverlayData > 8 && OverlayData < 18) {
+        at.X -= 15;
+        at.Y += 7;
+    }
+    if (LightConvert == 0)
+        Init_Light_Convert(0, 0x10000, 0, 1000, 1000, 1000);
+    int data = OverlayData;
+    if (type->Crate)
+        data = 0;
+    else if (type->IsRubble)
+        return;  // the building's rubble (+0x40) is not ported
+    if (image == 0)
+        return;
+    int frame = SHP_Get_Frame_Count(image) / 2 + data;
+    CC_Draw_Shape(TempSurface, LightConvert, image, frame, at, clip,
+                  SHAPE_ZREADWRITE | SHAPE_0x400 | SHAPE_CENTER | SHAPE_DARKEN, 0,
+                  -Level * 15 - 2, 0, 1000, 0, 0, 0, 0);
 }

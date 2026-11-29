@@ -1532,9 +1532,9 @@ game.exe,0x00434920,,BuildingLight.cpp,unknown,near
 game.exe,0x00434960,,BuildingLight.cpp,unknown,near
 game.exe,0x00434a20,,BuildingLight.cpp,unknown,near
 game.exe,0x00434ae0,Bit_Blit,Blitters.cpp,reconstructed,file inferred
-game.exe,0x00434b40,Bit_Blit,Blitters.cpp,partial,Z-buffer/A-buffer paths omitted (null on shell screens)
+game.exe,0x00434b40,Bit_Blit,Blitters.cpp,partial,"Z and alpha buffers, Z gradients; backwards copies drop the buffers"
 game.exe,0x004350ac,,BuildingLight.cpp,unknown,near
-game.exe,0x004350c0,RLE_Blit,Blitters.cpp,partial,name inferred; Z/Z-shape paths omitted
+game.exe,0x004350c0,RLE_Blit,Blitters.cpp,partial,name inferred; Z/alpha with the zero Z adjust table; Z shapes (ramps) open
 game.exe,0x00435540,,Techno.CPP,unknown,near
 game.exe,0x00435560,,Techno.CPP,unknown,near
 game.exe,0x00435580,,Techno.CPP,unknown,near
@@ -2478,12 +2478,12 @@ game.exe,0x00473ed0,CellClass::GetInfantry,Cdfile.cpp,named,near
 game.exe,0x00473f20,,Cdfile.cpp,unknown,near
 game.exe,0x00474260,CellClass::Draw_Shroud_Shape,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp; SHROUD.SHP/FOG.SHP frame bytes into the ABuffer
 game.exe,0x00474510,CellClass::Draw_Fog_Shape,Cdfile.cpp,reconstructed,"inferred name; port RA2/Cell.cpp; only with the fog flag (Scen SpecialFlags 0x1000), never in skirmish"
-game.exe,0x00474830,CellClass::DrawOverlayShadow,Cell.cpp,named,near
-game.exe,0x004749c0,CellClass::DrawOverlay,Cell.cpp,named,near
-game.exe,0x00474eb0,CellClass::GetContainingRect,Cell.cpp,named,near
-game.exe,0x00475100,CellClass::ShapeRect,Cell.cpp,named,near
+game.exe,0x00474830,CellClass::DrawOverlayShadow,Cell.cpp,reconstructed,port RA2/Cell.cpp Draw_Overlay_Shadow
+game.exe,0x004749c0,CellClass::DrawOverlay,Cell.cpp,reconstructed,port RA2/Cell.cpp Draw_Overlay; rubble overlays (+0x40) and the bridge redraw cache not ported
+game.exe,0x00474eb0,CellClass::GetContainingRect,Cell.cpp,reconstructed,port RA2/Cell.cpp Overlay_Rect
+game.exe,0x00475100,CellClass::ShapeRect,Cell.cpp,reconstructed,port RA2/Cell.cpp Overlay_Shadow_Rect
 game.exe,0x004752b0,,Cell.cpp,unknown,near
-game.exe,0x00475440,,Cell.cpp,unknown,near
+game.exe,0x00475440,CellClass::Overlay_Offset,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp (with 0x005DC050)
 game.exe,0x004754b0,,Cell.cpp,unknown,near
 game.exe,0x00475520,CellClass::Draw_Shroud,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp; ShroudMask +0x120 / FogMask +0x121 from GetOcclusion
 game.exe,0x004755d0,,Cell.cpp,unknown,near
@@ -2778,7 +2778,7 @@ game.exe,0x00483590,,Control.cpp,unknown,near
 game.exe,0x004835b0,,Control.cpp,unknown,near
 game.exe,0x004835f0,,Control.cpp,unknown,near
 game.exe,0x00483650,ConvertClass::ConvertClass,Convert.cpp,partial,16-bit shade tables + blitters; 8-bit closest-colour tables are an identity stand-in
-game.exe,0x00483b00,ConvertClass::Create_Blitters,Convert.cpp,partial,name inferred; G plain 0-2 RLE 0-1 / E plain 0-1 RLE 0; other slots NULL
+game.exe,0x00483b00,ConvertClass::Create_Blitters,Convert.cpp,partial,"name inferred; G plain 0-2 19 25 45, RLE 0-1 17 21 34 / E plain 0-1 RLE 0; other slots NULL"
 game.exe,0x00485310,ConvertClass::~ConvertClass,Convert.cpp,reconstructed,
 game.exe,0x004853a0,ConvertClass::Delete_Blitters,Convert.cpp,reconstructed,name inferred
 game.exe,0x00485aa0,ConvertClass::SelectPlainBlitter,Convert.cpp,reconstructed,Select_Plain_Blitter; logs missing slots
@@ -2852,7 +2852,7 @@ game.exe,0x00487970,G::__BlitTransXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x004879f0,G::__BlitTransXlatZReadWrite::vf2,Convert.cpp,named,near
 game.exe,0x00487a20,G::__BlitTransZRemapXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00487ab0,G::__BlitTransZRemapXlatZReadWrite::vf2,Convert.cpp,named,near
-game.exe,0x00487ae0,G::__BlitTransDarkenZReadWrite::vf1,Convert.cpp,named,near
+game.exe,0x00487ae0,G::__BlitTransDarkenZReadWrite::vf1,Convert.cpp,reconstructed,port WWLib/Blitters.cpp BlitTransDarkenZReadWrite (slot 19)
 game.exe,0x00487b50,G::__BlitTransDarkenZReadWrite::vf2,Convert.cpp,named,near
 game.exe,0x00487b80,G::__BlitTransLucent75ZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00487c20,G::__BlitTransLucent75ZReadWrite::vf2,Convert.cpp,named,near
@@ -2862,7 +2862,7 @@ game.exe,0x00487d20,G::__BlitTransLucent25ZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00487dc0,G::__BlitTransLucent25ZReadWrite::vf2,Convert.cpp,named,near
 game.exe,0x00487df0,G::__BlitPlainXlatAlpha::vf1,Convert.cpp,named,near
 game.exe,0x00487e90,G::__BlitPlainXlatAlpha::vf2,Convert.cpp,named,near
-game.exe,0x00487ec0,G::__BlitTransXlatAlpha::vf1,Convert.cpp,named,near
+game.exe,0x00487ec0,G::__BlitTransXlatAlpha::vf1,Convert.cpp,reconstructed,port WWLib/Blitters.cpp BlitTransXlatAlpha (slot 25)
 game.exe,0x00487f70,G::__BlitTransXlatAlpha::vf2,Convert.cpp,named,near
 game.exe,0x00487fa0,G::__BlitTransZRemapXlatAlpha::vf1,Convert.cpp,named,near
 game.exe,0x00488060,G::__BlitTransZRemapXlatAlpha::vf2,Convert.cpp,named,near
@@ -2898,7 +2898,7 @@ game.exe,0x00488fa0,G::__BlitTransLucent50AlphaZReadWarp::vf1,Convert.cpp,named,
 game.exe,0x004890b0,G::__BlitTransLucent50AlphaZReadWarp::vf2,Convert.cpp,named,near
 game.exe,0x004890e0,G::__BlitTransLucent25AlphaZReadWarp::vf1,Convert.cpp,named,near
 game.exe,0x004891f0,G::__BlitTransLucent25AlphaZReadWarp::vf2,Convert.cpp,named,near
-game.exe,0x00489220,G::__BlitTransXlatAlphaZReadWrite::vf1,Convert.cpp,named,near
+game.exe,0x00489220,G::__BlitTransXlatAlphaZReadWrite::vf1,Convert.cpp,reconstructed,port WWLib/Blitters.cpp BlitTransXlatAlphaZReadWrite (slot 45)
 game.exe,0x00489310,G::__BlitTransXlatAlphaZReadWrite::vf2,Convert.cpp,named,near
 game.exe,0x00489340,G::__BlitTransZRemapXlatAlphaZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x00489420,G::__BlitTransZRemapXlatAlphaZReadWrite::vf2,Convert.cpp,named,near
@@ -2929,11 +2929,11 @@ game.exe,0x0048a3a0,G::__RLEBlitTransLucent25ZReadWarp::vf1,Convert.cpp,named,ne
 game.exe,0x0048a4b0,G::__RLEBlitTransXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x0048a5a0,G::__RLEBlitTransZRemapXlatZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x0048a621,,Convert.cpp,unknown,near
-game.exe,0x0048a6c0,G::__RLEBlitTransDarkenZReadWrite::vf1,Convert.cpp,named,near
+game.exe,0x0048a6c0,G::__RLEBlitTransDarkenZReadWrite::vf1,Convert.cpp,reconstructed,port WWLib/Blitters.cpp RLEBlitTransDarkenZReadWrite (RLE 17)
 game.exe,0x0048a7a0,G::__RLEBlitTransLucent75ZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x0048a8c0,G::__RLEBlitTransLucent50ZReadWrite::vf1,Convert.cpp,named,near
 game.exe,0x0048a9d0,G::__RLEBlitTransLucent25ZReadWrite::vf1,Convert.cpp,named,near
-game.exe,0x0048aaf0,G::__RLEBlitTransXlatAlpha::vf1,Convert.cpp,named,near
+game.exe,0x0048aaf0,G::__RLEBlitTransXlatAlpha::vf1,Convert.cpp,reconstructed,port WWLib/Blitters.cpp RLEBlitTransXlatAlpha (RLE 21)
 game.exe,0x0048ac00,G::__RLEBlitTransZRemapXlatAlpha::vf1,Convert.cpp,named,near
 game.exe,0x0048ad30,G::__RLEBlitTransLucent75Alpha::vf1,Convert.cpp,named,near
 game.exe,0x0048adc8,,Convert.cpp,unknown,near
@@ -2952,7 +2952,7 @@ game.exe,0x0048ba8a,,coopcamp.cpp,unknown,near
 game.exe,0x0048baf0,G::__RLEBlitTransLucent50AlphaZReadWarp::vf1,coopcamp.cpp,named,near
 game.exe,0x0048bcb0,G::__RLEBlitTransLucent25AlphaZReadWarp::vf1,coopcamp.cpp,named,near
 game.exe,0x0048bd17,,coopcamp.cpp,unknown,near
-game.exe,0x0048be80,G::__RLEBlitTransXlatAlphaZReadWrite::vf1,coopcamp.cpp,named,near
+game.exe,0x0048be80,G::__RLEBlitTransXlatAlphaZReadWrite::vf1,coopcamp.cpp,reconstructed,port WWLib/Blitters.cpp RLEBlitTransXlatAlphaZReadWrite (RLE 34)
 game.exe,0x0048bfa4,,coopcamp.cpp,unknown,near
 game.exe,0x0048c020,G::__RLEBlitTransZRemapXlatAlphaZReadWrite::vf1,coopcamp.cpp,named,near
 game.exe,0x0048c200,G::__RLEBlitTransLucent75AlphaZReadWrite::vf1,coopcamp.cpp,named,near
@@ -9728,8 +9728,8 @@ game.exe,0x005dba30,,Overlay.cpp,unknown,order
 game.exe,0x005dbc80,OverlayClass::vf5,Overlay.cpp,named,rtti:ra1
 game.exe,0x005dbce0,OverlayClass::vf6,Overlay.cpp,named,rtti:ra1
 game.exe,0x005dbd00,OverlayClass::vf44,Overlay.cpp,named,rtti:ra1
-game.exe,0x005dc050,,Overlay.cpp,unknown,order
-game.exe,0x005dc0b0,OverlayClass::GetTiberiumType,Overlay.cpp,named,order
+game.exe,0x005dc050,OverlayClass::Image_Offset,Overlay.cpp,reconstructed,inferred name; port RA2/Cell.cpp Overlay_Offset
+game.exe,0x005dc0b0,OverlayClass::GetTiberiumType,Overlay.cpp,reconstructed,port RA2/Tiberium.cpp TiberiumClass::From_Overlay
 game.exe,0x005dc170,OverlayClass::vf21,Overlay.cpp,named,rtti:ra1
 game.exe,0x005dc180,,Overlay.cpp,unknown,order
 game.exe,0x005dc290,OverlayClass::vfc,Overlay.cpp,named,rtti:ra1
@@ -12207,7 +12207,7 @@ game.exe,0x006875a0,,Smudge.cpp,unknown,near
 game.exe,0x006875c0,SmudgeClass::SmudgeClass,Smudge.cpp,named,near yrpp
 game.exe,0x0068770d,,Smudge.cpp,unknown,near
 game.exe,0x00687750,SmudgeClass::vf47,Smudge.cpp,named,rtti:ra1
-game.exe,0x006877f0,,Smudge.cpp,unknown,order
+game.exe,0x006877f0,SmudgeClass::Read_INI,Smudge.cpp,reconstructed,inferred name; port RA2/Smudge.cpp; places the type directly
 game.exe,0x00687930,,Smudge.cpp,unknown,order
 game.exe,0x00687a00,SmudgeClass::vf5,Smudge.cpp,named,rtti:ra1
 game.exe,0x00687a60,SmudgeClass::vf6,Smudge.cpp,named,rtti:ra1
@@ -12245,7 +12245,7 @@ game.exe,0x006883d0,SmudgeTypeClass::Find_Or_Make,Sdata.cpp,reconstructed,near; 
 game.exe,0x00688460,,Sdata.cpp,unknown,near
 game.exe,0x00688750,,Sdata.cpp,unknown,near
 game.exe,0x00688a40,,Smudge.cpp,unknown,near
-game.exe,0x00688b40,,Smudge.cpp,unknown,calls
+game.exe,0x00688b40,SmudgeTypeClass::Place,Smudge.cpp,reconstructed,inferred name; port RA2/Smudge.cpp SmudgeClass::Place
 game.exe,0x00688bf0,SmudgeTypeClass::vfb,Sdata.cpp,named,rtti:ra1
 game.exe,0x00688c00,SmudgeTypeClass::vfc,Sdata.cpp,named,rtti:ra1
 game.exe,0x00688c10,SmudgeTypeClass::vf10,Sdata.cpp,named,rtti:ra1
@@ -13180,7 +13180,7 @@ game.exe,0x006a6a50,,Tactical.CPP,unknown,order
 game.exe,0x006a6bd0,TacticalClass::CoordsToCell,Tactical.CPP,named,order
 game.exe,0x006a7110,,Tactical.CPP,unknown,order
 game.exe,0x006a71ab,,Tactical.CPP,unknown,order
-game.exe,0x006a7350,TacticalClass::Draw_Overlays,Tactical.CPP,stub,calls; inferred name; logs unported
+game.exe,0x006a7350,TacticalClass::Draw_Overlays,Tactical.CPP,reconstructed,"inferred name; port RA2/Tactical.cpp; overlays then shadows, bottom-up rows"
 game.exe,0x006a7820,TacticalClass::Draw_Shroud_Alpha,Tactical.CPP,reconstructed,"inferred name; port RA2/Tactical.cpp; mode 1 cell walk, CellClass 0x00475520 per cell"
 game.exe,0x006a7ba0,TacticalClass::Draw_Tiles,Tactical.CPP,reconstructed,calls; inferred name; port RA2/Tactical.cpp
 game.exe,0x006a7e80,,Tactical.CPP,unknown,calls
@@ -14271,10 +14271,10 @@ game.exe,0x006e88e0,,Tiberium.cpp,unknown,near
 game.exe,0x006e8900,,Tiberium.cpp,unknown,near
 game.exe,0x006e8920,,Tiberium.cpp,unknown,near
 game.exe,0x006e8960,,Tiberium.cpp,unknown,near
-game.exe,0x006e89a0,TiberiumClass::TiberiumClass,Tiberium.cpp,named,near yrpp
+game.exe,0x006e89a0,TiberiumClass::TiberiumClass,Tiberium.cpp,partial,port RA2/Tiberium.cpp; image fields only
 game.exe,0x006e8b60,,Tiberium.cpp,unknown,calls
-game.exe,0x006e8d30,TiberiumClass::vf19,Tiberium.cpp,named,rtti:guess
-game.exe,0x006e8ff0,,Tiberium.cpp,unknown,order
+game.exe,0x006e8d30,TiberiumClass::Read_INI,Tiberium.cpp,partial,inferred name; port RA2/Tiberium.cpp; Image= and the slot counts only
+game.exe,0x006e8ff0,TiberiumClass::Read_All,Tiberium.cpp,reconstructed,inferred name; port RA2/Tiberium.cpp
 game.exe,0x006e90a0,TiberiumClass::vfd,Tiberium.cpp,named,rtti:guess
 game.exe,0x006e9120,TiberiumClass::vf3,Tiberium.cpp,named,rtti:guess
 game.exe,0x006e9160,TiberiumClass::vf5,Tiberium.cpp,named,rtti:guess

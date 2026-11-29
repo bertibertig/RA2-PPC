@@ -100,6 +100,16 @@ public:
     // indicators, the selection boxes and the shroud edges onto the logic
     // page (the composite surface), clipped to TacticalRect.
     void Draw_Objects_And_Shroud(void);
+    // Port (check mode): the view centre set directly to the screen point
+    // `center`, unclamped (a comparison with a reference whose view was
+    // moved the same way).
+    void Set_View_Center(Point2D const &center)
+    {
+        Center = center;
+        Target = center;
+        Update_Position();
+        PositionChanged = true;
+    }
 
     Point2D TacPos;          // +0xB0 the screen point at the view's top left
     Point2D LastTacPos;      // +0xB8 TacPos at the last render
