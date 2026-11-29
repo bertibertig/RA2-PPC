@@ -495,16 +495,25 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       Open in m4.2:
       - [ ] PowerBook run of phase4-terrain, frame time on the G3
             (host -O0: 0.53 ms average, 7 ms complete redraw).
-      - [ ] Overlays (0x006A7350, CellClass::DrawOverlay 0x004749C0),
-            smudges (SmudgeTypeClass::Draw_It needs the alpha/Z shape
-            blitters), terrain objects (TerrainClass, 0x006A9E10,
-            [Terrain]/[Smudge] reading): need the Z/alpha blitter slots
-            (RLE 34, plain 45, alpha 25) wired to ZBuffer/ABuffer.
-      - [ ] Tile_Variant's 8x8 pattern from the scenario RNG (Phase 5;
-            the exe makes it once per process).
-      - [ ] The exe's start view is off the start waypoint by (13, 88)
-            and (23, -10) px; find the cause (house set-up 0x0065FBB0,
-            GetCellFloorHeight ramps 0x004706C0).
+      - [x] Part 2 (88aeaf8, b1a3e8e, ba485a5; host build, worktree
+            branch; docs/findings.md "Overlay, terrain objects, shroud
+            and the start view (m4.2)"): Z-buffered and lit SHP
+            blitters (plain 19/25/45, RLE 17/21/34), overlays with
+            shadows (ore/gems, walls, bridges), TiberiumClass images,
+            [Smudge], shroud (Draw_Shroud_Alpha, GetOcclusion), the
+            start view (Center_Map 0x0049C670), the tile variant
+            pattern from the non-critical RNG. 640x480 and 800x600 vs
+            ra2ref: 100.00% with units masked.
+      - [ ] Terrain objects: [Terrain] (0x006E4260), TerrainClass draw
+            (0x006E4430, rect 0x006E4910), Draw_Terrain_Objects
+            0x006A9E10; needs the ObjectClass draw hierarchy.
+      - [ ] Z shapes of RLE blits (ramps), the backwards Bit_Blit Z
+            stepping, the remaining blitter slots and the 8-bit ones.
+      - [ ] Rubble overlays (CellClass +0x40), the bridge redraw cache
+            in DrawOverlay, SetupLAT; overlays on bridges and walls
+            not yet seen in a ra2ref comparison (only ore/gems).
+      - [ ] Frame time of the alpha/Z blitters on the G3 (per-pixel
+            ring buffer wrap checks).
       - [ ] Dirty cells and redraw rects (0x006A33F0), fogged objects,
             tile shadow casters, ion storm colours, 800x600 vs ra2ref.
 - [ ] m4.6 scrolling (90e58bf, host build): arrow keys 21 px per frame,

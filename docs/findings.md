@@ -2061,8 +2061,9 @@ Tile variants: CellClass::Tile_Variant 0x004767A0 picks small tiles
 (< 5 variants) from the 4×4 table 0x007D2B90 and the rest from an 8×8
 pattern 0x00850AA8 that is made once per process (flag 0x00850C47) from
 Randomizer::Random(). In ra2ref the pattern therefore depends on the RNG
-state of the first game in that process; the port draws it from RA2Rand.
-These cells differ from ra2ref until the scenario RNG is ported (Phase 5).
+state of the first game in that process. Resolved in m4.2 part 2: the
+pattern comes from the non-critical generator (see "Overlay, terrain
+objects, shroud and the start view (m4.2)").
 
 Start view: Start_Scenario's rest 0x0065CDD0 centres the view on
 Waypoints[Scen+0x20C] (Scen+0x632 + 4·i) with Z = GetCellFloorHeight
@@ -2073,7 +2074,9 @@ house set-up 0x0065FBB0 (unported, random start "???"); the port stands
 in with waypoint 0 (RA2_START_WP on the host). Measured against ra2ref
 the exe's view is not exactly on the waypoint: offsets (ref TacPos − port TacPos) (13, 88) px at
 waypoint 1 (with the floor Z) and (23, −10) px at waypoint 0 (measured
-with Z = 0); the cause is open.
+with Z = 0). Resolved in m4.2 part 2: in a skirmish the exe centres the
+view on the player's start units (DisplayClass::Center_Map 0x0049C670),
+not on the waypoint.
 
 Scrolling:
 - Keyboard 0x005406E0: the arrow keys set/clear 0x00A6EBDC (0x100 left
@@ -2095,6 +2098,120 @@ opens the options menu 0x00623550, not ported yet).
 Performance (host build, -O0, 640×480): 580 frames, 309 ms in Render in
 total (0.53 ms per frame, mostly shift frames), slowest frame (a complete
 redraw of the view) 7 ms. G3 numbers follow with the PowerBook run.
+
+## Overlay, terrain objects, shroud and the start view (m4.2)
+
+Commits 88aeaf8, b1a3e8e and ba485a5 on the m4.2 part 2 branch. Verified
+on the host build against ra2ref only (no PowerBook or QEMU run yet).
+
+Start view: in a skirmish, Multiplayer_Start ends with
+DisplayClass::Center_Map 0x0049C670. It averages the coordinates of the
+player's technos that are not in limbo (or uses the house's start
+coordinate when there are none), sets Scen.ViewCell and
+AltHomeCell, and calls Set_Tactical_Position. This explains the old
+"offset from the waypoint". The waypoint start view in Run_Game is gone.
+Port check mode: RA2_VIEW_CENTER=<x>,<y> puts the view centre on a
+screen point instead.
+
+Tile variants: the 8×8 pattern 0x00850AA8 is drawn from the
+non-critical generator 0x00839218 (about 105 draws after Init_Random,
+rejecting a value equal to one of the 8 neighbours). It is made once per
+process, so a second game in the same process keeps the pattern. Checked
+against ra2ref's table.
+
+Shroud (mode 1): TacticalClass::Draw_Shroud_Alpha 0x006A7820 walks the
+visible cells. CellClass::Draw_Shroud (0x00475520, with 0x00474260 and
+0x00474510) blits SHROUD.SHP frames into the alpha buffer. The frame
+comes from GetOcclusion 0x006A8D40 (dark sides and corners). The tile pass then darkens through the alpha lighting remap.
+Mode 2 has no separate pass: 0x006A7E80 is the sparkle pass,
+not a shroud edge, so nothing is missing there.
+
+Blitters (b1a3e8e): Bit_Blit/RLE_Blit pass each row's Z and alpha buffer
+elements and a Z value to the blitter:
+- The Z gradient table 0x007CE168 has 4 entries: {Unused, Round, Step,
+  Period, Delta, Fixed}.
+- Fixed gradients: Z = ((u16)(Max + BY − y) + zval) / Round · Round.
+- The other gradients start from the bottom (q = Period / Step) and step
+  Count by Step per row, adding Delta at Period.
+- The Z test is strict (z < *zbuf).
+- RLE rows use the zero Z adjust table 0x0084EA78. Z shapes (ramps) are
+  not ported.
+- The exe's RLE_Blit advances the alpha buffer only when a Z buffer is
+  present.
+- A pixel is lit as Colors[remap[row·256 + abuf] | index], where
+  row = clamp(level · 0x105 >> 11) (Alpha_Lighting_Remap 0x0041E3E0).
+- New slots: plain 19, 25 and 45; RLE 17, 21 and 34.
+
+Overlays (ba485a5): Draw_Overlays 0x006A7350 starts 4 cells left of and
+2 cells above the cell under the rect's corner (leptons clamped to 0).
+It walks rows h/15+21 down to 0, w/60+4 cells each, at the corner point
+minus 30. The first walk draws the overlays (rect 0x00474EB0); a second
+walk draws the shadows (rect 0x00475100).
+
+DrawOverlay 0x004749C0 draws CC_Draw_Shape onto TempSurface with the
+cell's LightConvert and flags 0x4E00:
+
+| Overlay kind | Z adjust | Z gradient | Brightness |
+|---|---|---|---|
+| Wall | −(Level + bridge·4)·15 − 2 | 2 | IntensityNormal |
+| Tiberium | −(Level + bridge·4)·15 − 2 | 0 | 1000 |
+| Bridge | −(Level + bridge·4)·15 − 2, −15 unless DrawFlat | 0 if DrawFlat, else 2 | IntensityObject |
+| Others | −(Level + bridge·4)·15 − 2, −15 unless DrawFlat | 0 if DrawFlat, else 2 | IntensityTerrain |
+
+- Bridge cells step the frame by the table at
+  [(y & 3) << 2 | (x & 3)] when the data is 0 or 9.
+- Overlays 0xA7 and 0xB2 are not drawn.
+- The shadow 0x00474830 uses frame count / 2 + data, flags 0x4601 and
+  brightness 1000.
+- Image offset (0x00475440 with 0x005DC050):
+  - Base Y: −12 for tiberium, walls, 0x7E and crates; then −1 on rails
+    and −1 for overlay 0x7E.
+  - Bridges: −16, and a further −15 for data 9..17.
+  - Overlay 0xEF (not a bridge): −15.
+  - Then x = 30, and y += TacticalRect.Y − Level·15 + 15.
+
+Tiberium images (TiberiumClass Read_INI 0x006E8D30, Read_All 0x006E8FF0,
+GetTiberiumType 0x005DC0B0):
+
+| Image= | First overlay slot | Images |
+|---|---|---|
+| default, 0, 1 | 102 | 12 flat, 8 slope |
+| 2 | 27 | 12 flat, no slopes |
+| 3 | 127 | 12 flat, 8 slope |
+| 4 | 147 | 12 flat, 8 slope |
+| −1 | none | none |
+
+The frame is OverlayTypes[(y·x) % 12 + base]. On a slope it is
+OverlayTypes[(y·x) % 2 + (slope − 1)·2 + base + 12].
+
+Smudges: [Smudge] is read by 0x006877F0, after the object readers in
+0x0065EB40. Each entry is "TYPE,x,y[,flag]", and a non-zero flag skips
+the entry. The exe makes a SmudgeClass object whose Mark (0x00687750)
+places the type through 0x00688B40: SmudgeTypeIndex goes to cell +0x48,
+and SmudgeData = row·Width + column. The port stamps the cells
+directly. MP02T2: 55 placed.
+
+Terrain objects: not done. [Terrain] (0x006E4260, read before the units)
+makes TerrainClass objects. Draw_Terrain_Objects 0x006A9E10 walks the
+visible object list 0x008525AC (count 0x008525B8, RTTI 0x24). It skips
+objects in limbo, animated objects (+0x283) and +0xB5. It draws through
+vf +0xFC (0x006E4430) with the rect vf +0x124 (0x006E4910). This needs
+the ObjectClass draw hierarchy from the objects pass.
+
+Comparison with ra2ref (host build, same RA2_SEED and RA2_AI_COUNTRY,
+tactical area only, units masked):
+
+| Size | Seed | AI | Masks | Picture compared | Match | Notes |
+|---|---|---|---|---|---|---|
+| 640×480 | 0x01656888 | Confederation | 13 | 79.6% | 100.00% | |
+| 800×600 | 0x019FED45 | Arabs | | 86.2% | 100.00% | |
+| 800×600 | 0x01A40EF8 | French | | 87.1% | 100.00% | |
+| 800×600 | 0x01B20756 | French | 11 | 86.9% | 100.00% | the ore field around the start units in view |
+
+The reference shot taken about 15 s later differs only where its units
+have moved (97.6%). Moving ra2ref's view by poking Center/Target/TacPos
+(+0xD64/+0xD74/+0xB0) does not redraw it, so the port's start view is
+the comparison point.
 ## Houses and start units (m4.4)
 
 The houses, the start set-up and the map's objects of a skirmish, read
