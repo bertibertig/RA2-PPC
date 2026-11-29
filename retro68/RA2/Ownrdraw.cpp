@@ -707,7 +707,6 @@ int Piece_Frame(int delay, int before, int base, int direction, int after)
 
 } // namespace
 
-int OpenDialogs = 0;             // 0x00A40D34
 
 // game.exe 0x005E5150 (OwnerDraw::DrawCampaignMenuTransition, __fastcall
 // dialog, opening): the shell column opens (true) or closes, piece by
