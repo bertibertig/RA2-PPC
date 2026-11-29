@@ -74,7 +74,7 @@ int MapClass::Cell_Count(void) const
 }
 
 // game.exe 0x00548490 (MapClass vtable +0x60)
-void MapClass::Init_Clear(void)
+void MapClass::Init_Cells(void)
 {
     // +0x130 = 0 (not ported).
     if (Cells == 0)
