@@ -38,11 +38,17 @@ static DWORD gStartTick;
 static DWORD gRunMilliseconds;
 static int gCloseSent;
 
+/* The script's wait_log text: the script pauses until a log line has it. */
+static char gWaitLog[96];
+
 static void WriteLog(const char *format, va_list arguments)
 {
-    fprintf(stderr, "%7lu ", (unsigned long)(GetTickCount() - gStartTick));
-    vfprintf(stderr, format, arguments);
-    fputc('\n', stderr);
+    char line[1024];
+
+    vsnprintf(line, sizeof(line), format, arguments);
+    if (gWaitLog[0] != 0 && strstr(line, gWaitLog) != NULL)
+        gWaitLog[0] = 0;
+    fprintf(stderr, "%7lu %s\n", (unsigned long)(GetTickCount() - gStartTick), line);
 }
 
 void RA2Log(const char *format, ...)
@@ -148,7 +154,8 @@ static void ScriptStep(void)
         RA2PostInput(WM_KEYUP, gKeyUp, 0xC0000001);
         gKeyUp = 0;
     }
-    while (gScript != NULL && GetTickCount() >= gScriptWait && g_nRA2LogicTick >= gScriptTick && RA2MainWindow()) {
+    while (gScript != NULL && GetTickCount() >= gScriptWait && g_nRA2LogicTick >= gScriptTick && gWaitLog[0] == 0 &&
+           RA2MainWindow()) {
         gScriptTick = 0;               /* reached; the next game counts from 0 again */
         if (!fgets(line, sizeof(line), gScript)) {
             fclose(gScript);
@@ -164,6 +171,9 @@ static void ScriptStep(void)
             RA2TraceOpen();
         } else if (strcmp(command, "tick") == 0) {
             gScriptTick = (unsigned int)atoi(argument);
+        } else if (strcmp(command, "wait_log") == 0) {
+            strncpy(gWaitLog, argument, sizeof(gWaitLog) - 1);
+            gWaitLog[sizeof(gWaitLog) - 1] = 0;
         } else if (strcmp(command, "wait") == 0) {
             gScriptWait = GetTickCount() + (DWORD)atoi(argument);
         } else if (strcmp(command, "move") == 0 && sscanf(argument, "%d %d", &x, &y) == 2) {

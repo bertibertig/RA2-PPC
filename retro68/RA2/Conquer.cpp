@@ -173,6 +173,8 @@ void Run_Game(void)
     Map.Flag_To_Redraw(true);
     DWORD start = GetTickCount();
     int frames = 0;
+    // Port only: the autotests' wait_log waits for this line.
+    RA2LogAlways("Game loop started");
     while (!Main_Loop()) {
         frames++;
     }

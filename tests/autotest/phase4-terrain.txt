@@ -10,14 +10,15 @@
 # the game and the main menu returns. quit.
 # Logs: "Set_View_Dimensions", "Allocating ZBuffer", "Game loop ended after
 # N frames (.. ms in Render)".
-timeout 240
+timeout 600
 wait 18000
 click 560 220
 wait 3000
 click 560 305
 wait 4000
 click 560 262
-wait 15000
+wait_log Game loop started
+wait 2000
 shot m42-s01-start.bmp
 key Left
 wait 1000

@@ -7,7 +7,7 @@
 # types, cells set by IsoMapPack5, overlays, start waypoints) and
 # "unported: the skirmish after the load", then the game returns to the
 # single-player menu. quit.
-timeout 180
+timeout 600
 wait 18000
 click 560 220
 wait 3000
@@ -21,6 +21,8 @@ wait 100
 shot m41-l02-loading.bmp
 wait 100
 shot m41-l03-loading.bmp
-wait 8000
+wait_log Game loop started
+key Escape
+wait 6000
 shot m41-s02-back.bmp
 quit

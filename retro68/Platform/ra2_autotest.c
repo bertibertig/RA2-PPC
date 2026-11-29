@@ -11,6 +11,9 @@
  *
  *   wait <ms>            pause the script (game keeps running)
  *   frames <n>           pause for n pictures shown
+ *   wait_log <text>      pause until the game logs a line containing
+ *                        <text> (e.g. the game loop's start: the map load
+ *                        takes ~1 s on the host, over a minute on a G3)
  *   move <x> <y>         move the mouse to game picture coordinates
  *   click <x> <y> [right]
  *   down|up <x> <y> [right]  press or release a button there (drags)
@@ -80,6 +83,7 @@ static int gNextLine;
 #define AUTOTEST_SHOT_IDLE_MS 500
 static Uint32 gStartTicks;
 static Uint32 gWaitUntilTicks;
+static char gWaitLog[96];
 static Uint32 gShotRequested; /* SDL_GetTicks() of the pending "shot" */
 static unsigned long gWaitFrames;
 static unsigned int gWaitLogicTick;
@@ -327,6 +331,11 @@ static int RunCommand(char *line)
         gWaitUntilTicks = SDL_GetTicks() + (Uint32)strtoul(argument, NULL, 10);
         return 1;
     }
+    if (strcmp(command, "wait_log") == 0) {
+        strncpy(gWaitLog, argument, sizeof(gWaitLog) - 1);
+        gWaitLog[sizeof(gWaitLog) - 1] = 0;
+        return gWaitLog[0] != 0;
+    }
     if (strcmp(command, "trace") == 0) {
         RA2TraceOpen();
         return 0;
@@ -468,6 +477,8 @@ void RA2AutotestStep(void)
             return;
         gWaitUntilTicks = 0;
     }
+    if (gWaitLog[0] != 0)
+        return;
     while (gNextLine < gLineCount) {
         char line[AUTOTEST_LINE_LENGTH];
 
@@ -546,4 +557,12 @@ void RA2AutotestShutdown(void)
         Finish(gExpectExit ? "done" : "interrupted");
     free(gLines);
     gLines = NULL;
+}
+
+/* Every log line (RA2Log/RA2LogAlways, also in release builds): ends a
+   wait_log. */
+void RA2AutotestLogLine(const char *line)
+{
+    if (gWaitLog[0] != 0 && strstr(line, gWaitLog) != NULL)
+        gWaitLog[0] = 0;
 }

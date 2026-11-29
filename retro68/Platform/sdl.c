@@ -99,6 +99,7 @@ static void WriteLog(const char *format, va_list arguments)
     FILE *file;
 
     vsnprintf(line, sizeof(line), format, arguments);
+    RA2AutotestLogLine(line);
     /* Opened per line so the log survives a crash. */
     file = fopen("RA2PPC-Debug.log", "a");
     if (file != NULL) {
@@ -118,7 +119,15 @@ void RA2Log(const char *format, ...)
     WriteLog(format, arguments);
     va_end(arguments);
 #else
-    (void)format;
+    if (RA2AutotestActive()) {
+        char line[512];
+        va_list arguments;
+
+        va_start(arguments, format);
+        vsnprintf(line, sizeof(line), format, arguments);
+        va_end(arguments);
+        RA2AutotestLogLine(line);
+    }
 #endif
 }
 

@@ -180,6 +180,7 @@ add_application(RA2PPC
     Platform/ra2_autotest.c
     Platform/ra2_prof.c
     Platform/sdl2_gl_stub.c
+    Platform/mac_alloc.cpp
     ${RA2_BINK_SOURCES}
     ${RA2_WWLIB_SOURCES}
     ${RA2_GAME_SOURCES}

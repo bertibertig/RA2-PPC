@@ -20,6 +20,8 @@ void RA2AutotestStep(void);
 /* After every picture shown (counts frames, takes pending shots). */
 void RA2AutotestPresented(void);
 void RA2AutotestShutdown(void);
+/* Every log line, for the script's wait_log. */
+void RA2AutotestLogLine(const char *line);
 int RA2AutotestActive(void);
 int RA2AutotestShouldQuit(void);
 /* Playtests (options.cfg record_input=1): the player's input to
