@@ -70,6 +70,17 @@ public:
         return true;
     }
 
+    // The item at `index`; the later ones move up by one (LayerClass's
+    // sorted insert 0x00534980).
+    bool Insert(int index, T const &item)
+    {
+        if (Add(item) < 0)
+            return false;
+        memmove(Vector + index + 1, Vector + index, sizeof(T) * (size_t)(Active - 1 - index));
+        Vector[index] = item;
+        return true;
+    }
+
     void Clear(void) { Active = 0; }
 
 private:

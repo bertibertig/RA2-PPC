@@ -75,6 +75,21 @@ public:
     // [Maximums]
     int MaxPlayers;                         // +0x1138 Players=
 
+    // [AI]
+    double AttackDelay;                     // +0xD80 (scales the houses' first AI timer)
+
+    // game.exe 0x0064D610 (Read_LandCharacteristics, inferred name):
+    // [Clear] .. [Weeds] (the LandType names), per SpeedType the speed
+    // fraction (percent, at most 1.0; default 1.0, Winged always 1.0) and
+    // Buildable. In the exe a float table at 0x00850EA0 (land * 9 +
+    // speed type; the ninth float of a land is unused here).
+    void Land_Characteristics(CCINIClass &ini);
+    enum { LAND_TYPES = 12, SPEED_TYPES = 8 };
+    float LandSpeed[LAND_TYPES][SPEED_TYPES];
+    bool LandBuildable[LAND_TYPES];
+    // The speed fraction of a land and speed type (0 for an unknown one).
+    float Land_Speed(int land, int speed) const;
+
     // [General]
     double BuildupTime;                     // +0x1178 minutes
     int TreeStrength;                       // +0xE1C

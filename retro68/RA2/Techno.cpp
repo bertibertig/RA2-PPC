@@ -108,7 +108,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     Owner(0),
     AIBasePlanningSide(-1),
     StupidHunt(false),
-    AllowedToStartInMultiplayer(false),
+    AllowedToStartInMultiplayer(true),  // 0x006D9B40 sets +0x5F1 = 1
     Points(0),
     ROT(0),
     DeathWeaponIndex(-1),
@@ -397,4 +397,85 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
         VoxelScaleY = size[0];
     }
     return true;
+}
+
+// ---------------------------------------------------------------------
+// TechnoClass (m4.4: see Techno.h).
+
+#include "Hdata.h"
+#include "House.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Scenario.h"
+#include "Techno.h"
+
+int Random_Draws(void)
+{
+    return (int)Scen.Random.Draws;
+}
+
+// game.exe 0x006C0CD0
+TechnoClass::TechnoClass(HouseClass *house) :
+    House(house),
+    Group(-1),
+    LastSightRange(0),
+    RandomValue(0),
+    IsWithinUsableArea(false),
+    Veterancy(0)
+{
+    // 0x006C12AA: the last thing the constructor does.
+    RandomValue = (unsigned short)Scen.Random.Random();
+    RandomDraw = Random_Draws() - 1;
+}
+
+TechnoClass::~TechnoClass(void)
+{
+}
+
+ObjectTypeClass const *TechnoClass::Class_Of(void) const
+{
+    return Techno_Type_Class();
+}
+
+// game.exe 0x006C4610
+bool TechnoClass::Unlimbo(CoordStruct const &coord, int dir)
+{
+    IsWithinUsableArea = Map.Is_Within_Usable_Area(Coord_Cell(coord), false);
+    if (!ObjectClass::Unlimbo(coord, dir))
+        return false;
+    if (!IsActive)
+        return true;
+    Look();
+    Map.Reveal_Area3(Coord, 0, LastSightRange + 3);
+    // The sensors (BombListClass::AddDetector) and 0x004ED610 follow with
+    // the game loop.
+    short facing = (short)((dir & 0xFF) << 8);
+    PrimaryFacing.Set(facing);
+    TurretFacing.Set(facing);
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0)
+        TurretFacing.Set_ROT(type->ROT);
+    Enter_Idle_Mode(true);
+    return true;
+}
+
+// vtable +0x418 (the sight part; the exe's function is not analysed
+// yet). The reference keeps +0x1F4 = 0 for the objects of the passive
+// map houses (Neutral, Special) and the type's Sight for the players'
+// ones; the port does the same.
+void TechnoClass::Look(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    int sight = type != 0 ? type->Sight : 0;
+    if (House != 0 && House->Type != 0 && House->Type->MultiplayPassive)
+        return;
+    LastSightRange = sight;
+    if (sight > 0)
+        Map.Sight_From(Coord, sight, House);
+}
+
+// vtable +0x414
+void TechnoClass::Enter_Idle_Mode(bool initial)
+{
+    Assign_Mission(MISSION_GUARD);
 }

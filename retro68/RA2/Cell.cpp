@@ -6,6 +6,8 @@
 
 #include "Cell.h"
 
+#include "Object.h"
+
 #include "IsometricTileType.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -85,6 +87,71 @@ void CellClass::Clear(void)
     OverlayData = 0;
     // +0x140 &= 0xFF800000 in the exe; the port's flags have no upper bits.
     Flags = 0;
+    OccupierPtr = 0;
+    AltOccupierPtr = 0;
+    ShroudMask = -1;
+    NeedsRedraw = false;
+    OccupationFlags = 0;
+    AltOccupationFlags = 0;
+    SightFlags = 0;
+}
+
+// game.exe 0x00473B30
+void CellClass::Occupy_Down(ObjectClass *object)
+{
+    if (object == 0)
+        return;
+    ObjectClass **list = object->OnBridge ? &AltOccupierPtr : &OccupierPtr;
+    if (object->What_Am_I() == RTTI_BUILDING && *list != 0) {
+        ObjectClass *last = *list;
+        while (last->Next != 0)
+            last = last->Next;
+        last->Next = object;
+        object->Next = 0;
+    } else {
+        object->Next = *list;
+        *list = object;
+    }
+}
+
+void CellClass::Occupy_Up(ObjectClass *object)
+{
+    if (object == 0)
+        return;
+    ObjectClass **list = object->OnBridge ? &AltOccupierPtr : &OccupierPtr;
+    for (ObjectClass **link = list; *link != 0; link = &(*link)->Next)
+        if (*link == object) {
+            *link = object->Next;
+            object->Next = 0;
+            return;
+        }
+}
+
+TechnoClass *CellClass::Techno(void) const
+{
+    for (ObjectClass *object = OccupierPtr; object != 0; object = object->Next)
+        if (object->Is_Techno())
+            return (TechnoClass *)object;
+    return 0;
+}
+
+ObjectClass *CellClass::Find_Object(int rtti) const
+{
+    for (ObjectClass *object = OccupierPtr; object != 0; object = object->Next)
+        if (object->What_Am_I() == rtti)
+            return object;
+    return 0;
+}
+
+// game.exe 0x004706C0
+int CellClass::Floor_Height(int x, int y) const
+{
+    static bool logged = false;
+    if (SlopeIndex != 0 && !logged) {
+        logged = true;
+        RA2Log("unported: the ramp planes of CellClass::GetFloorHeight 0x004706C0 (ramps give their base level)");
+    }
+    return Level * CELL_HEIGHT;
 }
 
 // game.exe 0x004767A0
