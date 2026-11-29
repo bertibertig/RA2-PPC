@@ -137,6 +137,11 @@ game_running() { [[ -n "$(ref_pids)" ]]; }
 
 cmd_start() {
     mkdir -p "$WORK" "$OUT_DIR"
+    # Two starts at once (parallel agents) both waited forever for the
+    # window: the second one now gives up at once. Callers that share the
+    # reference wrap their whole session in flock on a lock file.
+    exec 9>"$WORK/.start.lock"
+    if ! flock -n 9; then echo "ra2ref: another start is in progress" >&2; return 1; fi
     start_x
     setup_game
     setup_prefix
