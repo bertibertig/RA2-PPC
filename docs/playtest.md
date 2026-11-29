@@ -86,7 +86,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       „Hauptmenü“ führt zurück; „Spiel beenden“ beendet das Spiel sofort
       (Rückfrage noch ohne Fenster, Log „unported: WWMessageBox 0x005B46B0 …“).
       Kein 12-s-Abbruch mehr; Töne noch stumm (m3.3).
-- [ ] Menü-Sound m3.3 (noch nicht committet): beim Westwood-Logo ist
+- [ ] Menü-Sound m3.3 (98368a0; bei 800x600 auf dem PowerBook noch gelegentlich Freeze): beim Westwood-Logo ist
       der Film-Ton zu hören; sobald das Hauptmenü auffährt, setzt die
       Menümusik („Grinder“) ein, leise (ScoreVolume 0.3), ohne Knacken
       oder Aussetzer, und wiederholt sich am Ende. Beim Auffahren eines
