@@ -205,9 +205,21 @@ bool XSurface::Put_Pixel(Point2D const &point, unsigned color)
 // game.exe 0x007741D0
 unsigned XSurface::Get_Pixel(Point2D const &point)
 {
-    (void)point;
-    RA2Log("unported: XSurface::Get_Pixel (0x007741D0)");
-    return 0;
+    unsigned short pixel = 0;
+    // The exe reads wherever the point lies; the port returns 0 outside
+    // the surface (the voxel shadow's mask test asks for points off the
+    // staging surface).
+    if (point.X < 0 || point.Y < 0 || point.X >= Get_Width() || point.Y >= Get_Height())
+        return 0;
+    unsigned char const *ptr = (unsigned char const *)Lock(point.X, point.Y);
+    if (ptr != 0) {
+        if (Get_Bytes_Per_Pixel() == 2)
+            pixel = *(unsigned short const *)ptr;
+        else
+            pixel = *ptr;
+        Unlock();
+    }
+    return pixel;
 }
 
 // game.exe 0x00773980 (partial: the exe clips the line to `area` and

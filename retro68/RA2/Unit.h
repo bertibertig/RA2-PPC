@@ -35,6 +35,8 @@ public:
     // vtable +0xE8 (game.exe 0x00707980): cell occupation bit 0x20.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
+    // game.exe 0x00700E70 (Objdraw.cpp)
+    virtual void Draw_It(Point2D const &point, Rect const &clip);
 
     // game.exe 0x00706AE0 (UnitClass::Read_INI, inferred name): [Units]
     // "house,type,strength,x,y,facing,mission,tag,veterancy,group,

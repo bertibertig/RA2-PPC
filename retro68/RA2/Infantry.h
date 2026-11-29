@@ -38,6 +38,8 @@ public:
     // vtable +0xE8 (game.exe 0x00508410): the spot's bit.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
+    // game.exe 0x00500550 (Objdraw.cpp)
+    virtual void Draw_It(Point2D const &point, Rect const &clip);
 
     // game.exe 0x00506960 (InfantryClass::Read_INI, inferred name):
     // [Infantry] "house,type,strength,x,y,spot,mission,facing,tag,

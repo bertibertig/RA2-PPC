@@ -1,0 +1,41 @@
+# m4.4 part 2 + m4.5: the objects on the game screen after the skirmish
+# load (TacticalClass layer pass 0x006A93F0, Draw_It of units, infantry
+# and buildings, the house colour schemes) at the RA2.INI resolution:
+# Einzelspieler, Gefecht, "Spiel starten" with the default map ("Insel des
+# Krieges (2)", TEMPERATE). The view shows the player's MCV, five tanks
+# and the infantry in the house colour, with their shadows, standing on
+# the terrain (vehicles as voxels with turret and barrel; no health bars,
+# no selection). Then the arrow keys scroll the view: the units move with
+# the terrain, other houses' units and the neutral buildings come into
+# view where the map has them. quit.
+# Logs: "ColorSchemes: N schemes", "Objdraw: ExtraUnitLight ...",
+# "Game loop ended after N frames (.. ms in Render)".
+timeout 240
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 262
+wait 15000
+shot m45-s01-start.bmp
+key Right
+wait 1000
+key Right
+wait 1000
+shot m45-s02-right.bmp
+key Down
+wait 1000
+key Down
+wait 1000
+shot m45-s03-down.bmp
+key Left
+key Left
+key Left
+key Left
+wait 1500
+shot m45-s04-left.bmp
+key Escape
+wait 6000
+shot m45-s05-menu.bmp
+quit

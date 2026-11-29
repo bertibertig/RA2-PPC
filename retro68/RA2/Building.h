@@ -38,6 +38,11 @@ public:
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
     virtual bool Mark(MarkType mark);
+    // game.exe 0x00453C70 (vtable +0xA8): the top left corner of the
+    // foundation, Coord - (128, 128).
+    virtual CoordStruct Render_Coord(void) const;
+    // game.exe 0x0043A5E0 (Objdraw.cpp)
+    virtual void Draw_It(Point2D const &point, Rect const &clip);
 
     // game.exe 0x0044AB80 (BuildingClass::Read_INI, inferred name):
     // [Structures] "house,type,strength,x,y,facing,tag,sellable,rebuild,
