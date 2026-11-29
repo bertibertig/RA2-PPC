@@ -20,6 +20,7 @@
 #include "Ccini.h"
 #include "Ini.h"
 #include "Mixfile.h"
+#include "Options.h"
 #include "Pk.h"
 #include "Dsurface.h"
 #include "Gscreen.h"
@@ -30,9 +31,9 @@
 #include "Wwmous.h"
 #include "ra2_platform.h"
 
-// RA2.INI [Video] (0x00A40B38, 0x00A40B3C; defaults 800x600).
-int ScreenWidth = 800;
-int ScreenHeight = 600;
+// The RA2.INI database (WinMain loads it; OptionsClass saves it).
+CCINIClass RA2INI;              // 0x00839740 (inferred name)
+// RA2.INI [Video]; the resolution is OptionsClass's (Options.h).
 bool VideoBackBuffer = true;    // 0x007F4CC4
 bool AllowModeToggle = false;   // 0x00A40D0B
 bool HighColor = true;          // 0x007CE008 (16 bits per pixel; inferred name)
@@ -98,14 +99,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
         return 0;
 
     {
+        // 0x0068E984: RA2.INI into the database that stays loaded
+        // (OptionsClass reads and writes it); the exe keeps the
+        // RawFileClass it news here.
         RawFileClass file("RA2.INI");
-        CCINIClass ini;
-        ini.Load(file, false, false);
-        VideoBackBuffer = ini.Get_Bool("Video", "VideoBackBuffer", true);
-        AllowModeToggle = ini.Get_Bool("Video", "AllowModeToggle", false);
-        ScreenWidth = ini.Get_Int("Video", "ScreenWidth", ScreenWidth);
-        ScreenHeight = ini.Get_Int("Video", "ScreenHeight", ScreenHeight);
-        RA2Log("RA2.INI: %dx%d", ScreenWidth, ScreenHeight);
+        RA2INI.Load(file, false, false);
+        VideoBackBuffer = RA2INI.Get_Bool("Video", "VideoBackBuffer", true);
+        AllowModeToggle = RA2INI.Get_Bool("Video", "AllowModeToggle", false);
+        Options.ScreenWidth = RA2INI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
+        Options.ScreenHeight = RA2INI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+        RA2Log("RA2.INI: %dx%d", Options.ScreenWidth, Options.ScreenHeight);
     }
 
     Init_Encryption_Keys();
@@ -119,28 +122,28 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     // Unported between the string table and the video mode: the mouse
     // and system metrics checks, the global heaps and objects created
     // here, the comctl32 version check and the WOL/IME set-up.
-    if (ScreenWidth == -1 || ScreenHeight == -1) {
-        ScreenWidth = 640;
-        ScreenHeight = 480;
+    if (Options.ScreenWidth == -1 || Options.ScreenHeight == -1) {
+        Options.ScreenWidth = 640;
+        Options.ScreenHeight = 480;
     }
     if (AllowModeToggle)
         RA2Log("unported: AllowModeToggle (640x400 start mode)");
-    Create_Main_Window(instance, show, ScreenWidth, ScreenHeight);
+    Create_Main_Window(instance, show, Options.ScreenWidth, Options.ScreenHeight);
     Prep_Direct_Draw();
     int bits = HighColor ? 16 : 8;
-    ScreenRect = Make_Rect(0, 0, ScreenWidth, ScreenHeight);
+    ScreenRect = Make_Rect(0, 0, Options.ScreenWidth, Options.ScreenHeight);
     if (Windowed) {
-        VideoWidth = ScreenWidth;
-        VideoHeight = ScreenHeight;
+        VideoWidth = Options.ScreenWidth;
+        VideoHeight = Options.ScreenHeight;
         VideoBitsPerPixel = bits;
-    } else if (!Set_Video_Mode(MainWindow, ScreenWidth, ScreenHeight, bits)) {
+    } else if (!Set_Video_Mode(MainWindow, Options.ScreenWidth, Options.ScreenHeight, bits)) {
         bool ok = false;
-        if (ScreenWidth != 640 || ScreenHeight != 480) {
-            ScreenWidth = 640;
-            ScreenHeight = 480;
-            ok = Set_Video_Mode(MainWindow, ScreenWidth, ScreenHeight, bits);
+        if (Options.ScreenWidth != 640 || Options.ScreenHeight != 480) {
+            Options.ScreenWidth = 640;
+            Options.ScreenHeight = 480;
+            ok = Set_Video_Mode(MainWindow, Options.ScreenWidth, Options.ScreenHeight, bits);
         }
-        ScreenRect = Make_Rect(0, 0, ScreenWidth, ScreenHeight);
+        ScreenRect = Make_Rect(0, 0, Options.ScreenWidth, Options.ScreenHeight);
         if (!ok) {
             Reset_Video_Mode();
             MessageBoxA(NULL, "Unable to set the video mode.", "Red Alert 2", MB_ICONWARNING);

@@ -1244,3 +1244,50 @@ V = verified (disassembly, data, host dump), I = inferred.
   0xD5 97.96 %, network 0xD7 97.38 %; the rest is the labels the stand-in
   procedure does not fill, the TV, the 0xD7 background dimming and the
   1 px trackbar thumb. (V)
+
+### Options and network procedures (m3.4, 2026-11-29)
+- OptionsClass 0x00A40B18, 0xAC bytes: +0x00 GameSpeed, +0x04
+  Difficulty, +0x08 ScrollMethod, +0x0C ScrollRate, +0x10 AutoScroll,
+  +0x14 DetailLevel, +0x18..+0x1B SidebarOnRight, SidebarCameoText,
+  UnitActionLines, ShowHidden (bytes), +0x1C ToolTips, +0x20/+0x24
+  ScreenWidth/Height, +0x28..+0x2A StretchMovies, AllowHiResModes,
+  AllowVRAMSidebar, +0x2C/+0x30/+0x34 Sound/Voice/ScoreVolume (float),
+  +0x38..+0x3A IsScoreRepeat, InGameMusic, IsScoreShuffle, +0x3C
+  SoundLatency (short), +0x3E Socket, +0x40/+0x44 NetID numbers, +0x48
+  NetCard, +0x4C DestNet[0x40], +0x8C..+0xA8 key pairs. Constructor
+  0x005D8840: GameSpeed 3, Difficulty 1, ScrollRate 3, Detail 2, screen
+  -1 x -1 (Load_Settings turns that into 640x480), volumes 0.7/1.0/0.5,
+  latency 9, Socket 0xFFFF. (V)
+- RA2.INI is one CCINIClass at 0x00839740: WinMain loads it,
+  Load_Settings 0x005D8B00 reads it (with log lines and clamps),
+  Save_Settings 0x005D91B0 writes every field back and saves through
+  CCINIClass::Save 0x004698F0 (no digest). The intro flag and the
+  multiplayer settings use the same database. (V)
+- Unicode INI values (0x0050ECF0 write, 0x0050EDF0 read): each wide char
+  as lowercase hex followed by ",". The NetID is "%d %d" of the two
+  numbers plus one, each char stored inverted (~c, so 0 becomes 0xFFFF). (V)
+- Mode list 0x004962A0: EnumDisplayModes with callback 0x004961F0
+  (filter by size and depth), qsort 0x00496260 by width then height, a
+  (0,0) pair ends it. The 0xD5 combo shows "%d x %d x 16"; without
+  AllowHiResModes only widths 640, 800 and 1024. A new selection runs
+  0x00543A70: 0x005434E0 switches the mode, then the question 0xD9
+  (procedure 0x00542160, 600-tick timeout posts 0x6CA) keeps it or
+  switches back. (V)
+- Procedure 0x00542590: slider labels detail TXT_LOW/TXT_HIGH (pos ? 2 :
+  0) into 0x673, difficulty TXT_EASY/NORMAL/HARD into 0x670, scroll
+  TXT_SLOWEST..TXT_FASTEST (pos = 6 - ScrollRate) into 0x672; volume
+  sliders 0x52F score, 0x532 sound, 0x536 voice with pos = ftol(vol * 10
+  + 0.5) and vol = pos * 0.1 (float). Apply 0x00542280 copies the dialog
+  state into Options; a muted score stops the theme. The runner 0x00542460
+  keeps a copy of Options (0x00A6EC38), 0x5CD opens network 0xD7 after
+  reading [MultiPlayer] (0x0066F3A0), 0x5CE the keyboard dialog 0xA3,
+  and saves at the end. (V)
+- Network 0x00542D60: socket and destination net edits, port override
+  and send delay; private message 0x4DB tabs to the next control
+  (GetNextDlgTabItem + SetFocus, inline 0x005DEF80, lparam = the edit).
+  Errors go through a WWMessageBox. Without IPX the card list shows
+  TXT_NO_BOUND_NET_CARD. (V)
+- Port result (host and QEMU, compare_screens.py against ra2ref
+  640x480, TV masked): options 98.61 %, network 97.96 %; the rest are
+  owner-drawn control details (combo shading, edit frame brightness,
+  slider grips). (V)

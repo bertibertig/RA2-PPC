@@ -2270,7 +2270,7 @@ game.exe,0x00469670,,Ccfile.cpp,unknown,near
 game.exe,0x00469690,,Ccfile.cpp,unknown,near
 game.exe,0x004696b0,CCINIClass::Load,Ccfile.cpp,reconstructed,near
 game.exe,0x004697e0,CCINIClass::Load(Straw),Ccfile.cpp,reconstructed,near
-game.exe,0x004698f0,CCINIClass::WriteCCFile,Ccfile.cpp,named,near
+game.exe,0x004698f0,CCINIClass::Save,Ccini.cpp,reconstructed,"port RA2/Ccini.cpp; Save(file, withdigest)"
 game.exe,0x00469ae0,,Techno.CPP,unknown,near
 game.exe,0x00469cd0,,Techno.CPP,unknown,near
 game.exe,0x00469d60,,Techno.CPP,unknown,near
@@ -3327,10 +3327,10 @@ game.exe,0x00495e90,DirectDrawWrap::Restore,Techno.CPP,named,near
 game.exe,0x00495fc0,Get_Video_Hardware_Capabilities,Dsurface.cpp,reconstructed,inferred name
 game.exe,0x00496120,,Techno.CPP,unknown,near
 game.exe,0x004961d0,,Techno.CPP,unknown,near
-game.exe,0x004961f0,,Techno.CPP,unknown,near
-game.exe,0x00496260,,Techno.CPP,unknown,near
+game.exe,0x004961f0,Video_Mode_Callback,Video.cpp,reconstructed,inferred name; EnumDisplayModes callback; port WWLib/Video.cpp
+game.exe,0x00496260,Video_Mode_Compare,Video.cpp,reconstructed,inferred name; qsort by width then height; port WWLib/Video.cpp
 game.exe,0x0049629c,,Techno.CPP,unknown,near
-game.exe,0x004962a0,,Techno.CPP,unknown,near
+game.exe,0x004962a0,Get_Video_Modes,Video.cpp,reconstructed,"inferred name; mode list ended by (0,0); port WWLib/Video.cpp"
 game.exe,0x00496460,,Techno.CPP,unknown,near
 game.exe,0x00496470,PAU_DDSURFACEDESC::__DynamicVectorClass::vf3,Techno.CPP,named,near
 game.exe,0x004964a0,PAU_DDSURFACEDESC::__DynamicVectorClass::vf5,Techno.CPP,named,near
@@ -5966,9 +5966,9 @@ game.exe,0x0050e5f0,INISection::WriteString,Ini.CPP,reconstructed,near yrpp; WWL
 game.exe,0x0050e970,,Ini.CPP,unknown,near
 game.exe,0x0050e9a0,INISection::ReadString,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x0050eb40,,Ini.CPP,unknown,near
-game.exe,0x0050ecf0,INISection::WriteUnicodeString,Ini.CPP,named,near yrpp
+game.exe,0x0050ecf0,INIClass::Put_UnicodeString,Ini.cpp,reconstructed,port WWLib/Ini.cpp; hex chars each followed by a comma
 game.exe,0x0050edc0,,Ini.CPP,unknown,near
-game.exe,0x0050edf0,INISection::ReadUnicodeString,Ini.CPP,named,near
+game.exe,0x0050edf0,INIClass::Get_UnicodeString,Ini.cpp,reconstructed,port WWLib/Ini.cpp
 game.exe,0x0050f010,,Ini.CPP,unknown,path
 game.exe,0x0050f323,,Ini.CPP,unknown,path
 game.exe,0x0050f380,INISection::WriteBool,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
@@ -6055,7 +6055,7 @@ game.exe,0x00516ba0,,Init.CPP,unknown,order
 game.exe,0x00516d83,,Init.CPP,unknown,order
 game.exe,0x00516f00,Main_Menu,Init.CPP,partial,"calls; inferred name; CD check, cheat strings, GetSystemTime unported; ECX from Select_Game unused; port-only exit when MainWindow is gone or the autotest quits; port RA2/Init.cpp"
 game.exe,0x005171d0,Main_Menu_Procedure,Init.CPP,reconstructed,path; inferred name; port RA2/Init.cpp
-game.exe,0x00517370,,Init.CPP,unknown,order
+game.exe,0x00517370,Shell_Focus_Redraw,Init.cpp,reconstructed,inferred name; port RA2/Init.cpp
 game.exe,0x005173a0,,Init.CPP,unknown,order
 game.exe,0x005173c0,,Init.CPP,unknown,calls
 game.exe,0x00519240,,Init.CPP,unknown,order
@@ -7389,16 +7389,16 @@ game.exe,0x005420f0,,MainOpt.cpp,unknown,near
 game.exe,0x00542120,,MainOpt.cpp,unknown,near
 game.exe,0x00542130,,MainOpt.cpp,unknown,near
 game.exe,0x00542150,,MainOpt.cpp,unknown,near
-game.exe,0x00542160,,MainOpt.cpp,unknown,path
-game.exe,0x00542280,,MainOpt.cpp,unknown,order
-game.exe,0x00542460,,MainOpt.cpp,unknown,order
-game.exe,0x00542590,,MainOpt.cpp,unknown,path
+game.exe,0x00542160,Try_Mode_Procedure,MainOpt.cpp,reconstructed,inferred name; dialog 0xD9; port RA2/Mainopt.cpp; WWMessageBox/popup art stubs
+game.exe,0x00542280,Options_Apply,MainOpt.cpp,partial,inferred name; port RA2/Mainopt.cpp; detail 0x0049E570 and action lines 0x006D79C0 unported
+game.exe,0x00542460,Options_Dialog,MainOpt.cpp,partial,inferred name; port RA2/Mainopt.cpp; keyboard dialog 0xA3 (0x005DA360) unported
+game.exe,0x00542590,Options_Procedure,MainOpt.cpp,partial,inferred name; dialog 0xD5; port RA2/Mainopt.cpp; tool tips and shell art reload 0x006F33B0 unported
 game.exe,0x0054290a,,MainOpt.cpp,unknown,order
-game.exe,0x00542d60,,MainOpt.cpp,unknown,path
+game.exe,0x00542d60,Network_Options_Procedure,MainOpt.cpp,partial,"inferred name; dialog 0xD7; port RA2/Mainopt.cpp; no IPX cards, 0x005B9E70 unported"
 game.exe,0x00542dde,,MainOpt.cpp,unknown,path
-game.exe,0x005434e0,,MainOpt.cpp,unknown,order
-game.exe,0x00543a70,,MainOpt.cpp,unknown,order
-game.exe,0x00543c40,,MainOpt.cpp,unknown,path
+game.exe,0x005434e0,Set_Display_Mode,MainOpt.cpp,stub,"inferred name; port RA2/Mainopt.cpp; no run-time mode change, restores the shell and returns false"
+game.exe,0x00543a70,Change_Mode,MainOpt.cpp,reconstructed,inferred name; port RA2/Mainopt.cpp
+game.exe,0x00543c40,Keep_Mode_Procedure,MainOpt.cpp,reconstructed,inferred name; port RA2/Mainopt.cpp
 game.exe,0x00543ec1,,MainOpt.cpp,unknown,near
 game.exe,0x00543fe0,,MainOpt.cpp,unknown,near
 game.exe,0x00544000,,MainOpt.cpp,unknown,near
@@ -9681,17 +9681,17 @@ game.exe,0x005d8780,,Object.cpp,unknown,near
 game.exe,0x005d8790,,Object.cpp,unknown,near
 game.exe,0x005d87b0,,Object.cpp,unknown,near
 game.exe,0x005d87f1,__break,Object.cpp,named,near
-game.exe,0x005d8840,OptionsClass::OptionsClass,Options.cpp,partial,port RA2/Options.cpp; audio fields only
+game.exe,0x005d8840,OptionsClass::OptionsClass,Options.cpp,reconstructed,port RA2/Options.cpp; all fields
 game.exe,0x005d8910,,Object.cpp,unknown,near
-game.exe,0x005d8920,,Object.cpp,unknown,near
-game.exe,0x005d8950,,Object.cpp,unknown,near
+game.exe,0x005d8920,OptionsClass::Set_Score_Shuffle,Options.cpp,reconstructed,port RA2/Options.cpp
+game.exe,0x005d8950,OptionsClass::Set_Score_Repeat,Options.cpp,reconstructed,port RA2/Options.cpp
 game.exe,0x005d8980,OptionsClass::Set_Score_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
 game.exe,0x005d89f0,OptionsClass::Set_Sound_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
-game.exe,0x005d8a70,OptionsClass::Set_Voice_Volume,Options.cpp,partial,port RA2/Options.cpp; speech volume 0x00715EF0 and feedback not ported
-game.exe,0x005d8b00,OptionsClass::Load_Settings,Options.cpp,partial,port RA2/Options.cpp; [Audio] only; reads RA2.INI itself instead of the INI 0x00839740
-game.exe,0x005d91b0,,Options.CPP,unknown,near
-game.exe,0x005d94d0,,Options.CPP,unknown,near
-game.exe,0x005d95e0,OptionsClass::Apply_Audio,Options.cpp,partial,port RA2/Options.cpp; audio part only
+game.exe,0x005d8a70,OptionsClass::Set_Voice_Volume,Options.cpp,partial,port RA2/Options.cpp; speech volume 0x00715EF0 not ported
+game.exe,0x005d8b00,OptionsClass::Load_Settings,Options.cpp,partial,port RA2/Options.cpp; all keys through RA2INI 0x00839740; 0x0067B880/0x006D79C0 at the end unported
+game.exe,0x005d91b0,OptionsClass::Save_Settings,Options.cpp,reconstructed,port RA2/Options.cpp; writes RA2.INI through RA2INI
+game.exe,0x005d94d0,OptionsClass::Set_Network,Options.cpp,stub,"inferred name; port RA2/Options.cpp; IPX not ported, logs only"
+game.exe,0x005d95e0,OptionsClass::Set,Options.cpp,partial,inferred name; port RA2/Options.cpp; speech volume and 0x0067B880/0x006D79C0 unported
 game.exe,0x005d9760,GameOptionsClass::GetAnimSpeed,Scroll.cpp,named,near
 game.exe,0x005d97a0,,Options.CPP,unknown,path
 game.exe,0x005d9f0d,,Scroll.cpp,unknown,near
@@ -9831,7 +9831,7 @@ game.exe,0x005deb90,,ownrdraw.cpp,unknown,order
 game.exe,0x005dec30,,ownrdraw.cpp,unknown,order
 game.exe,0x005ded60,,ownrdraw.cpp,unknown,order
 game.exe,0x005dee00,,ownrdraw.cpp,unknown,order
-game.exe,0x005def80,,ownrdraw.cpp,unknown,order
+game.exe,0x005def80,Tab_To_Next,ownrdraw.cpp,reconstructed,inferred name; inline in the 0x4DB handler of RA2/Mainopt.cpp
 game.exe,0x005defb0,Typewriter_Interval,ownrdraw.cpp,partial,order; inferred name; 30 ms for the shell titles only; port RA2/Ownrdraw.cpp
 game.exe,0x005df660,Has_Status_Line,ownrdraw.cpp,partial,order; inferred name; dialog-id table of the status line 0x695; port RA2/Ownrdraw.cpp
 game.exe,0x005df8e0,Typewriter_Step,ownrdraw.cpp,partial,order; inferred name; 1 for the shell titles only; port RA2/Ownrdraw.cpp
@@ -11801,7 +11801,7 @@ game.exe,0x0066edb0,,Session.CPP,unknown,order
 game.exe,0x0066ee50,,Session.CPP,unknown,order
 game.exe,0x0066f150,SessionClass::Am_I_Master,Session.CPP,named,order
 game.exe,0x0066f1f0,,Session.CPP,unknown,calls
-game.exe,0x0066f3a0,,Session.CPP,unknown,path
+game.exe,0x0066f3a0,Session_Read_MultiPlayer_Settings,Session.cpp,partial,inferred name; port RA2/Session.cpp; SendDelay and PortNumberOverride only
 game.exe,0x00670061,,Session.CPP,unknown,order
 game.exe,0x00670270,,Session.CPP,unknown,order
 game.exe,0x00670380,,Session.CPP,unknown,order

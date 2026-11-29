@@ -105,6 +105,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Netzwerk-Optionen öffnet 0xD7: Gruppenrahmen, Eingabefeld nimmt
       Ziffern an, Backspace löscht; „OK“ führt zurück zu den Optionen,
       „Zurück“ ins Hauptmenü.
+- [ ] Optionen-Dialog m3.4 (noch nicht committet): Hauptmenü →
+      „Optionen“ zeigt die Beschriftungen wie unter Windows
+      (Grafikdetails „Hoch/Niedrig“, Schwierigkeit „Leicht/Normal/
+      Schwer“, Scrollgeschwindigkeit „Sehr langsam“ … „Sehr schnell“
+      ändern sich beim Ziehen); die Lautstärke-Regler zeigen 0–10 und
+      ändern Musik, Effekte (Piepton) und Sprache sofort. Eine andere
+      Auflösung wählen: im Log „Testing display mode“, die Liste springt
+      auf 640 x 480 zurück (Moduswechsel noch nicht portiert), das Bild
+      bleibt sichtbar. „Hauptmenü“, Spiel beenden, neu starten: die
+      geänderten Werte stehen in RA2.INI und wieder im Dialog.
+      „Netzwerk“: Socket und Port eintippen, Tab springt ins nächste
+      Feld, „OK“ zurück; ungültiger Socket gibt eine Warnung.
 - [ ] Hauptmenü bei 800x600 länger stehen lassen (abde063):
       der TV-Film links beginnt etwa alle 29 s von vorn, ohne dass das
       Spiel hängen bleibt (früher fror der PowerBook dabei gelegentlich

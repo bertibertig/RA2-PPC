@@ -35,6 +35,9 @@ extern MixFileClass *MoviesMix;    // 0x008374D4 MOVIES%02d.MIX (inferred name)
 extern CCINIClass *RuleINI;
 extern CCINIClass *ArtINI;  // ART.INI (inferred name)
 extern CCINIClass *AIINI;   // AI.INI (inferred name)
+// RA2.INI, loaded by WinMain and kept (Startup.cpp).
+extern CCINIClass RA2INI;   // 0x00839740 (inferred name)
+extern bool AllowModeToggle;  // 0x00A40D0B (RA2.INI [Video])
 
 // The display (Winstub.cpp, Init.cpp). The surfaces are DSurfaces; the
 // exe keeps them as Surface pointers.
@@ -78,6 +81,8 @@ bool Init_Rules(void);                             // game.exe 0x005129C0
 void Main_Game(void);                              // game.exe 0x00481BF0
 void Call_Back(void);                              // game.exe 0x00481FB0 (Game::CallBack, partial)
 int Main_Menu(void);                               // game.exe 0x00516F00 (inferred name)
+void Shell_Focus_Redraw(bool force);               // game.exe 0x00517370 (inferred name)
+void Options_Dialog(void);                         // game.exe 0x00542460 (inferred name, MainOpt.cpp)
 int Select_Game(void);                             // game.exe 0x005135F0 (inferred name), 0 = quit
 void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (inferred name)
 

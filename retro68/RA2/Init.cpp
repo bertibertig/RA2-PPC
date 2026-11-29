@@ -566,14 +566,13 @@ static void Wait_For_Title(void)
 // and movies. Bit 2 of 0x00A40920 (the first-time intro) comes from an
 // obfuscated command-line switch (not ported) or, when the CD is known,
 // from RA2.INI [Intro] Play (default yes), which is then set to no; bit 3
-// from the WOLAPI registry options (bits 0, 1 and 2 all set).
+// from the WOLAPI registry options (bits 0, 1 and 2 all set). The exe
+// does the [Intro] part at 0x00512138..0x00512222 through the RA2.INI
+// database (RA2INI) and writes it with CCINIClass::Save.
 static void Play_Startup_Movies(void)
 {
     if (Get_CD_Index() > -1) {
-        RawFileClass file("RA2.INI");
-        CCINIClass ini;
-        ini.Load(file, false);
-        if (ini.Get_Bool("Intro", "Play", true))
+        if (RA2INI.Get_Bool("Intro", "Play", true))
             StartupFlags |= 4;
     }
     HKEY key;
@@ -585,13 +584,10 @@ static void Play_Startup_Movies(void)
         RegCloseKey(key);
     }
     if (StartupFlags & 4) {
-        if (Get_CD_Index() > -1) {
-            RawFileClass file("RA2.INI");
-            CCINIClass ini;
-            ini.Load(file, false, true);
-            ini.Put_Bool("Intro", "Play", false);
-            ini.Save(file);
-        }
+        CCFileClass file("RA2.INI");
+        if (Get_CD_Index() > -1)
+            RA2INI.Put_Bool("Intro", "Play", false);
+        RA2INI.Save(file, false);
         if (StartupFlags & 8) {
             RA2Log("Playing first time intro sequence.");
             Play_Movie("WESTLOGO", -1, true, true, true, false);
@@ -913,141 +909,28 @@ static INT_PTR CALLBACK Single_Player_Procedure(HWND dialog, UINT message, WPARA
     return 0;
 }
 
-// ======================================================================
-// PORT-ONLY TEST CODE (not in game.exe): a stand-in for the options
-// dialog procedure 0x00542590 until it is reconstructed (m3.4 step 2),
-// so that dialog 0xD5 opens and its owner-drawn controls (Ownrctrl.cpp)
-// can be tried: the controls get the ranges and positions the real
-// procedure gives them (fixed values instead of OptionsClass), the
-// resolution list comes from IDirectDraw::EnumDisplayModes, and every
-// change is only logged. "Hauptmenü" (0x686) closes it. Remove it with
-// the real procedure.
-namespace {
-
-HRESULT Options_Stand_In_Mode(LPDDSURFACEDESC desc, LPVOID context)
+// game.exe 0x00517370 (inferred name, __fastcall force): after a focus
+// change (or when forced) the shell background drawn and shown again;
+// the dialog loops of the front end call it every pass.
+void Shell_Focus_Redraw(bool force)
 {
-    HWND combo = (HWND)context;
-    if (desc->ddpfPixelFormat.dwRGBBitCount != 16)
-        return DDENUMRET_OK;
-    char text[32];
-    sprintf(text, "%d x %d x 16", (int)desc->dwWidth, (int)desc->dwHeight);
-    int index = (int)SendMessageA(combo, 0x4BC, 0, (LPARAM)text);
-    SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, (LPARAM)index);
-    return DDENUMRET_OK;
+    if (FocusChanged || force) {
+        FocusChanged = false;
+        Draw_Shell_Background(0, true);
+        GScreenClass::DoBlit(false, HiddenSurface, 0);
+    }
 }
-
-// The network options dialog 0xD7 (procedure 0x00542D60): group boxes,
-// three NewEdits, a combo box and a check box. The stand-in fills the
-// card list with a placeholder (the exe enumerates the IPX cards) and
-// limits the edits as the real procedure does; OK and Cancel close it.
-INT_PTR CALLBACK Network_Stand_In_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
-{
-    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
-    if (handled != 0)
-        return (INT_PTR)handled;
-    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
-    switch (message) {
-    case 0x497: {
-        HWND combo = GetDlgItem(dialog, 0x5D4);
-        SendMessageA(combo, 0x4BC, 0, (LPARAM) "IPX (port test)");
-        SendMessageA(combo, CB_SETCURSEL, 0, 0);
-        SendDlgItemMessageA(dialog, 0x5D1, EM_LIMITTEXT, 5, 0);
-        SendDlgItemMessageA(dialog, 0x5D3, EM_LIMITTEXT, 0xB, 0);
-        SendDlgItemMessageA(dialog, 0x5D7, EM_LIMITTEXT, 5, 0);
-        return 0;
-    }
-    case WM_COMMAND:
-        if (LOWORD(wparam) == 1 || LOWORD(wparam) == 2) {
-            char text[16];
-            SendDlgItemMessageA(dialog, 0x5D7, 0x4B5, sizeof(text), (LPARAM)text);
-            RA2Log("network stand-in: closed with %d, port field \"%s\", send delay %d", LOWORD(wparam), text,
-                   (int)SendDlgItemMessageA(dialog, 0x762, BM_GETCHECK, 0, 0));
-            *result = 2;
-            return 0;
-        }
-        RA2Log("network stand-in: WM_COMMAND 0x%X code 0x%X", LOWORD(wparam), HIWORD(wparam));
-        return 0;
-    default:
-        break;
-    }
-    return 0;
-}
-
-INT_PTR CALLBACK Options_Stand_In_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
-{
-    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
-    if (handled != 0)
-        return (INT_PTR)handled;
-    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
-    switch (message) {
-    case 0x497: {
-        // Detail 0..1, difficulty 0..2, scroll rate 0..6 without value
-        // boxes; the volumes 0..10 with (as 0x00542590 sets them up).
-        static int const plain[][3] = {{0x52B, 1, 1}, {0x50F, 2, 0}, {0x52A, 6, 3}};
-        for (int i = 0; i < 3; i++) {
-            HWND bar = GetDlgItem(dialog, plain[i][0]);
-            SendMessageA(bar, 0x4AC, 0, 0);
-            SendMessageA(bar, TBM_SETRANGE, 1, MAKELPARAM(0, plain[i][1]));
-            SendMessageA(bar, TBM_SETPOS, 1, plain[i][2]);
-        }
-        static int const volumes[][2] = {{0x52F, 3}, {0x532, 7}, {0x536, 7}};
-        for (int i = 0; i < 3; i++) {
-            HWND bar = GetDlgItem(dialog, volumes[i][0]);
-            SendMessageA(bar, 0x4AE, 0, 0);
-            SendMessageA(bar, TBM_SETRANGE, 1, MAKELPARAM(0, 10));
-            SendMessageA(bar, TBM_SETPOS, 1, volumes[i][1]);
-            SendMessageA(bar, 0x4AE, 1, 0);
-        }
-        SendDlgItemMessageA(dialog, 0x601, BM_SETCHECK, 1, 0);
-        SendDlgItemMessageA(dialog, 0x602, BM_SETCHECK, 1, 0);
-        SendDlgItemMessageA(dialog, 0x604, BM_SETCHECK, 0, 0);
-        HWND combo = GetDlgItem(dialog, 0x6ED);
-        if (combo != NULL && DirectDrawObject != 0) {
-            DirectDrawObject->EnumDisplayModes(0, 0, (LPVOID)combo, (void *)Options_Stand_In_Mode);
-            SendMessageA(combo, CB_SETCURSEL, 0, 0);
-        }
-        return 0;
-    }
-    case WM_HSCROLL:
-        if (LOWORD(wparam) == TB_THUMBTRACK)
-            RA2Log("options stand-in: trackbar 0x%X at %d", GetDlgCtrlID((HWND)lparam), (int)(short)HIWORD(wparam));
-        break;
-    case WM_COMMAND:
-        switch (LOWORD(wparam)) {
-        case 0x686:
-            *result = 0x5CB;
-            return 0;
-        case 0x5CD:
-        case 0x5CE:
-            *result = LOWORD(wparam);
-            return 0;
-        case 0x6ED:
-            if (HIWORD(wparam) == CBN_SELCHANGE)
-                RA2Log("options stand-in: resolution item %d",
-                       (int)SendDlgItemMessageA(dialog, 0x6ED, CB_GETCURSEL, 0, 0));
-            return 0;
-        default:
-            RA2Log("options stand-in: WM_COMMAND 0x%X code %d", LOWORD(wparam), HIWORD(wparam));
-            return 0;
-        }
-    default:
-        break;
-    }
-    return 0;
-}
-
-} // namespace
-// ======================================================================
 
 // game.exe 0x005135F0 (inferred name Select_Game): the front end's loop
 // over the menus until the player starts a game or quits; 0 = quit.
 // Partial: what the front end has so far: the main menu, the
-// single-player menu, the exit question and the music (the INTRO theme,
-// stopped on quitting). Not ported: the per-game resets before the loop,
-// the recording, the attract mode; WOL (2), network (3), Movies & Credits (4,
-// dialog 0x101 with 0x005133E0), options (5, 0x00542460), new campaign
-// (8), load (9) and skirmish (0xB) are logged and lead back to the menu
-// they came from, as when their dialogs are cancelled.
+// single-player menu, the options (5), the exit question and the music
+// (the INTRO theme, stopped on quitting). Not ported: the per-game
+// resets before the loop, the recording, the attract mode; WOL (2),
+// network (3), Movies & Credits (4, dialog 0x101 with 0x005133E0), new
+// campaign (8), load (9) and skirmish (0xB) are logged and lead back to
+// the menu they came from, as when their dialogs are cancelled.
+
 // Part of Select_Game (game.exe 0x0051431F..0x005143AA, the quit path):
 // the theme fades; while it and an EVA line still play, at most 3000
 // timer units (0x00839980: timeGetTime >> 4) pass with Game::CallBack;
@@ -1093,17 +976,8 @@ int Select_Game(void)
             choice = 0x12;
             break;
         case 5:
-            // PORT-ONLY TEST CODE: dialog 0xD5 with the stand-in above.
-            RA2Log("unported: options runner (Select_Game case 5, 0x00542460); port-only stand-in procedure");
-            for (;;) {
-                int button = UI::Run_Shell_Menu(0xD5, Options_Stand_In_Procedure, false);
-                if (button == 0x5CD)
-                    UI::Run_Shell_Menu(0xD7, Network_Stand_In_Procedure, false);
-                else if (button == 0x5CE)
-                    RA2Log("unported: keyboard dialog 0xA3 (0x005DA360)");
-                else
-                    break;
-            }
+            // 0x005139F4
+            Options_Dialog();
             choice = 0x12;
             break;
         case 6: {
@@ -1114,7 +988,7 @@ int Select_Game(void)
             WWMessageBox box(" ");
             if (box.Process(question, ok, cancel, 0, 0) == 0) {
                 choice = 7;
-                RA2Log("unported: options save on exit (0x005D91B0)");
+                Options.Save_Settings();
             } else {
                 Draw_Shell_Background(0, true);
                 choice = 0x12;

@@ -53,12 +53,14 @@ set(RA2_GAME_SOURCES
     RA2/Dialog.cpp
     RA2/Gscreen.cpp
     RA2/Init.cpp
+    RA2/Mainopt.cpp
     RA2/Movie.cpp
     RA2/Mschoice.cpp
     RA2/Options.cpp
     RA2/Ownrctrl.cpp
     RA2/Ownrdraw.cpp
     RA2/Pcx.cpp
+    RA2/Session.cpp
     RA2/Shell.cpp
     RA2/Startup.cpp
     RA2/Stringtable.cpp

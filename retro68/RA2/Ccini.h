@@ -33,6 +33,9 @@ public:
     // 0 failed, 1 loaded, 2 loaded but the [Digest] is missing or wrong.
     int Load(FileClass &file, bool withdigest, bool keep_comments = false);
     int Load(Straw &file, bool withdigest, bool keep_comments = false);
+    // game.exe 0x004698F0 (YRpp WriteCCFile): with `withdigest` a fresh
+    // [Digest] (the SHA-1 of the rest) goes in first.
+    int Save(FileClass &file, bool withdigest);
 
 protected:
     bool Digested;              // +0x38

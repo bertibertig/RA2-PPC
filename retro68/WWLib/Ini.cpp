@@ -597,6 +597,70 @@ int INIClass::Get_String(char const *section, char const *entry, char const *def
     return (int)strlen(buffer);
 }
 
+// game.exe 0x0050ECF0 (RA2): every character of `string` as lower-case
+// hex (_itoa base 16) followed by ',' ("ffcf,ffdf," for two characters),
+// stored with Put_String; an empty string removes the entry.
+bool INIClass::Put_UnicodeString(char const *section, char const *entry, wchar_t const *string)
+{
+    if (string == 0) {
+        return false;
+    }
+    int length = 0;
+    while (string[length] != 0) {
+        length++;
+    }
+    char *buffer = (char *)malloc((size_t)length * 8 + 1);
+    if (buffer == 0) {
+        return false;
+    }
+    buffer[0] = '\0';
+    char *end = buffer;
+    for (int i = 0; i < length; i++) {
+        sprintf(end, "%x,", (unsigned)(unsigned short)string[i]);
+        end += strlen(end);
+    }
+    bool result = Put_String(section, entry, buffer);
+    free(buffer);
+    return result;
+}
+
+// game.exe 0x0050EDF0 (RA2): the reverse of Put_UnicodeString: the value
+// (trimmed) split at ',', each piece read with "%x" into one character,
+// at most `length` of them; `defvalue` when the entry is missing or
+// empty. Returns the string's length. Port: one character less, so the
+// terminator stays inside `buffer` (the exe writes it after `length`).
+int INIClass::Get_UnicodeString(char const *section, char const *entry, wchar_t const *defvalue,
+                                wchar_t *buffer, int length)
+{
+    if (buffer == 0 || length < 1 || section == 0 || entry == 0) {
+        return 0;
+    }
+    static char value[0x5000];
+    value[0] = '\0';
+    INIEntry *entryptr = Find_Entry(section, entry);
+    if (entryptr != 0 && entryptr->Value != 0) {
+        strncpy(value, entryptr->Value, sizeof(value));
+        value[sizeof(value) - 1] = '\0';
+        strtrim(value);
+    }
+    int count = 0;
+    if (value[0] == '\0') {
+        while (defvalue != 0 && count < length - 1 && defvalue[count] != 0) {
+            buffer[count] = defvalue[count];
+            count++;
+        }
+        buffer[count] = 0;
+        return count;
+    }
+    for (char *token = strtok(value, ","); token != 0 && count < length - 1; token = strtok(0, ",")) {
+        unsigned character = 0;
+        sscanf(token, "%x", &character);
+        buffer[count++] = (wchar_t)(unsigned short)character;
+    }
+    buffer[count] = 0;
+    return count;
+}
+
 // game.exe 0x0050D6E0
 bool INIClass::Put_Int(char const *section, char const *entry, int number, int format)
 {

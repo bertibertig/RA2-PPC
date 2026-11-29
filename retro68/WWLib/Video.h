@@ -18,5 +18,8 @@ void Prep_Direct_Draw(void);                                            // game.
 bool Set_Video_Mode(HWND window, int width, int height, int bitsperpixel);  // game.exe 0x00495C90
 void Reset_Video_Mode(void);                                            // game.exe 0x00495A60
 void Check_Overlapped_Blit_Capability(void);                            // game.exe 0x004957E0
+// game.exe 0x004962A0 (inferred name): the modes in the range with `bits`
+// per pixel, (width, height) pairs sorted, ended by (0, 0); new[] or NULL.
+int *Get_Video_Modes(int minwidth, int minheight, int maxwidth, int maxheight, int bits);
 
 #endif

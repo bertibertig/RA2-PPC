@@ -1,7 +1,9 @@
 # m3.4: the owner-drawn controls in the options dialog 0xD5 (640x480):
 # check boxes, trackbars (click and drag), the resolution combo box
 # (open, hover, choose, close by a click outside), back to the main
-# menu, quit. The procedure is still the port's stand-in (Init.cpp).
+# menu, quit. With the reconstructed procedure (MainOpt.cpp): choosing
+# 800x600 asks first (dialog 0xD9); OK tries the mode, which the port
+# cannot switch at run time, so the combo goes back to 640x480.
 timeout 150
 wait 18000
 shot m34-00-main.bmp
@@ -37,6 +39,9 @@ shot m34-03-dropped.bmp
 click 330 128
 wait 500
 shot m34-04-selected.bmp
+click 467 341
+wait 800
+shot m34-04b-mode-back.bmp
 # open and close by clicking outside
 click 345 85
 wait 400

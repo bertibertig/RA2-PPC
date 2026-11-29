@@ -110,6 +110,10 @@ public:
     bool Get_Bool(char const *section, char const *entry, bool defvalue = false);
     bool Put_Double(char const *section, char const *entry, double number);
     double Get_Double(char const *section, char const *entry, double defvalue = 0.0);
+    // RA2: a wide string as its characters in hex, each followed by ','.
+    bool Put_UnicodeString(char const *section, char const *entry, wchar_t const *string);
+    int Get_UnicodeString(char const *section, char const *entry, wchar_t const *defvalue,
+                          wchar_t *buffer, int length);
     bool Put_UUBlock(char const *section, void const *block, int len);
     int Get_UUBlock(char const *section, void *buffer, int length);
     PKey Get_PKey(bool fast);

@@ -1,0 +1,21 @@
+# m3.4: options are applied and saved. Options dialog 0xD5 (640x480):
+# difficulty to "Schwer", "Verborgene Objekte" on, music volume to 0,
+# back to the main menu (0x005D91B0 writes RA2.INI), quit. Check RA2.INI
+# afterwards: [Options] Difficulty=2, ShowHidden=yes, [Audio]
+# ScoreVolume=0.000000.
+timeout 60
+wait 18000
+click 555 388
+wait 4000
+click 210 189
+wait 300
+click 45 318
+wait 300
+click 45 416
+wait 500
+shot m34s-01-changed.bmp
+click 555 432
+wait 3000
+shot m34s-02-main.bmp
+click 560 430
+expect_exit

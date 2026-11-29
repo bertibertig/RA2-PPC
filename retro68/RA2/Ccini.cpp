@@ -54,3 +54,21 @@ int CCINIClass::Load(Straw &file, bool withdigest, bool keep_comments)
     }
     return result;
 }
+
+// game.exe 0x004698F0: as Red Alert's CCINIClass::Save. Without the
+// digest the INI goes to the file through a FilePipe as it is; with it,
+// the old [Digest] goes, the SHA-1 of the INI's text is taken through a
+// SHAPipe and stored as a new [Digest] block before the INI is written.
+int CCINIClass::Save(FileClass &file, bool withdigest)
+{
+    if (!withdigest) {
+        return INIClass::Save(file);
+    }
+    Clear("Digest");
+    SHAPipe sha;
+    INIClass::Save(sha);
+    unsigned char digest[20];
+    sha.Result(digest);
+    Put_UUBlock("Digest", digest, sizeof(digest));
+    return INIClass::Save(file);
+}

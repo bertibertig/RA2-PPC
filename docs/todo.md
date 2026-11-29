@@ -232,13 +232,24 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       Set_Child_Margin's popup dim, the PCX loader and the dialog-art
       preload, platform list/combo/trackbar stores and EnumDisplayModes.
       Options 0xD5 97.96 %, network 0xD7 97.38 % against ra2ref.
-      Open: the real options procedure (0xD5: labels, ra2.ini, the
-      resolution list, sound volumes) and network 0xD7 instead of the
-      PORT-ONLY stand-ins in Init.cpp (remove them then; work in
-      progress, not building yet: local branch
-      worktree-agent-a3f275652d150e8c9, commit ed71cbc: Mainopt.cpp,
-      Session.cpp, OptionsClass load/save, INI changes); the keyboard
-      dialog; radio buttons, progress bars, tab and hotkey controls;
+      Done (2026-11-29, host and QEMU): the reconstructed MainOpt.cpp
+      replaces the PORT-ONLY stand-ins in Init.cpp: runner 0x00542460,
+      procedure 0x00542590 (labels, resolution list 0x004962A0, volume
+      sliders), apply 0x00542280, mode question 0xD9 0x00542160 /
+      0x00543C40, network 0xD7 0x00542D60 (socket, destination net,
+      port override, send delay; no IPX cards). OptionsClass is a real
+      class: Load_Settings 0x005D8B00 / Save_Settings 0x005D91B0 through
+      the RA2.INI database 0x00839740 (CCINIClass::Save 0x004698F0,
+      unicode INI values). Host and QEMU: options 98.61 % against
+      ra2ref; network 97.96 %; RA2.INI gets the changed values.
+      Open: the run-time mode change 0x005434E0 (stub: the mode stays,
+      the shell is redrawn); the keyboard dialog 0xA3 (0x005DA360);
+      the 0xD5 tool tips; IPX (0x005D94D0, 0x005B9E70); the rest of
+      the Session settings 0x0066F3A0; detail level 0x0049E570, action
+      lines 0x006D79C0, 0x0067B880, speech volume 0x00715EF0, shell art
+      reload 0x006F33B0; WWMessageBox and popup art (0xD9 without art);
+      PowerBook run of the new scripts phase3-options-save.txt and
+      phase3-network.txt; radio buttons, progress bars, tab and hotkey controls;
       the darker combo/edit backgrounds in the 0xD7 reference; the 1 px
       trackbar thumb offset; NewEdit selection/clipboard and the
       list/combo keyboard. QEMU and PowerBook 640x480 pass

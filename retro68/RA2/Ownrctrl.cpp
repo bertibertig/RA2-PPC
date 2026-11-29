@@ -1750,7 +1750,7 @@ LRESULT CALLBACK OwnerDraw::New_Edit_Proc(HWND window, UINT message, WPARAM wpar
     case WM_KEYDOWN:
         switch (wparam) {
         case VK_TAB:
-            SendMessageA(GetParent(window), 0x4DB, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0, 0);
+            SendMessageA(GetParent(window), 0x4DB, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0, (LPARAM)window);
             break;
         case VK_RETURN:
             SendMessageA(GetParent(window), 0x4DA, 0, (LPARAM)window);
