@@ -240,6 +240,7 @@ public:
     int ParadropRadius;         // +0x468 [General] leptons (1024)
     int PoseDir;                // +0x50 [General] aircraft landing facing (0..7)
     int ChuteSound;             // +0x63C [AudioVisual] the VocClass index (-1)
+    bool CurleyShuffle;         // +0x1425 [General] (no): an aircraft repositions between shots
     // --- m5.7 end ---
 
     // ---- m5.7-hover/teleport ----

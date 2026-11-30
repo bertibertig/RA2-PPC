@@ -26,6 +26,7 @@
 #include "Matrix3d.h"
 #include "Random.h"
 #include "Rules.h"
+#include "Target.h"  // m5.7 (Is_Object_RTTI)
 #include "Team.h"
 #include "Vocclass.h"
 #include "WalkLocomotion.h"
@@ -155,6 +156,22 @@ namespace {
 inline int Ftol(double value)
 {
     return (int)(long long)value;
+}
+
+// The exe's inline direction from `from` to `to` (0x00423EF0 and its
+// copies; as FlyLocomotion.cpp's): Fast_ArcTan2(from.Y - to.Y, to.X -
+// from.X) as a DirStruct.
+short Dir_From(CoordStruct const &from, CoordStruct const &to)
+{
+    double y = (double)from.Y - (double)to.Y;
+    double x = (double)to.X - (double)from.X;
+    double r = Fast_ArcTan2(y, x);
+    return (short)Ftol((r - 1.5707963267948966) * -10430.060040584269);
+}
+
+inline CoordStruct Empty_Coord(void)
+{
+    return Make_Coord(0, 0, 0);
 }
 
 // game.exe 0x005D4CE0 (ObjectClass::Distance_To, inferred name): the 2D
@@ -504,13 +521,6 @@ int AircraftClass::Fly_Landing_Direction(void)
     return ((((unsigned short)PrimaryFacing.Current() >> 12) + 1) >> 1) & 7;
 }
 
-// game.exe 0x0041AF40: the primary weapon's projectile flies a run
-// (projectile +0x2AC < 2 and not +0x26E); not ported: no run.
-bool AircraftClass::Fly_Weapon_Run(void) const
-{
-    return false;
-}
-
 bool AircraftClass::Fly_Is_Fighter(void) const
 {
     return Type->Fighter;
@@ -581,4 +591,391 @@ bool Paradrop_Reinforcements(FootClass *members, CellStruct const &cell, bool tr
     if (Loco_Trace_Once(LocoTraceOnce2)) RA2Log("Paradrop: PDPLANE from (%d,%d) to (%d,%d), %d passengers f=%d", edge.X, edge.Y,
            cell.X, cell.Y, plane->Passengers.NumPassengers, Frame);
     return true;
+}
+
+// ---------------------------------------------------------------------
+// m5.7: the attack run.
+
+namespace {
+
+bool LoggedScatterContent = false;
+bool LoggedAirShot = false;
+
+// Port: one line per shot with RA2_LOCO_TRACE (else the first only).
+void Log_Air_Shot(AircraftClass const *air, int state)
+{
+    if (!Loco_Trace_Once(LoggedAirShot))
+        return;
+    CellStruct at = air->Get_Cell();
+    RA2Log("Air attack: %s %ld fires at %s state %d from (%d,%d) height %d ammo %d frame %d",
+           air->Name(), air->UniqueID,
+           air->TarCom != 0 && Is_Object_RTTI(air->TarCom->What_Am_I())
+               ? static_cast<ObjectClass *>(air->TarCom)->Name()
+               : "cell",
+           state, at.X, at.Y,
+           air->Height(), air->Ammo, Frame);
+}
+
+// CellClass::ScatterContent at the target (the units there make way for
+// the strike): not ported.
+void Scatter_At_Target(void)
+{
+    if (!LoggedScatterContent) {
+        LoggedScatterContent = true;
+        RA2Log("unported: CellClass::ScatterContent at an aircraft's target");
+    }
+}
+
+bool Is_Foot_Object(AbstractClass const *target)
+{
+    RTTIType r = target->What_Am_I();
+    return r == RTTI_UNIT || r == RTTI_INFANTRY || r == RTTI_AIRCRAFT;
+}
+
+int Weapon_ROF_0(TechnoClass const *t)
+{
+    WeaponStruct const *w = t->Get_Weapon(0);
+    return w != 0 && w->WeaponType != 0 ? w->WeaponType->ROF : 0;
+}
+
+int Weapon_Range_Field_0(TechnoClass const *t)
+{
+    WeaponStruct const *w = t->Get_Weapon(0);
+    return w != 0 && w->WeaponType != 0 ? w->WeaponType->Range : 0;
+}
+
+}  // namespace
+
+// game.exe 0x0041AF40: the primary weapon's projectile flies a run: its
+// ROT= below 2 (bombs) and not Inviso= (BulletTypeClass +0x2AC, +0x26E).
+bool AircraftClass::Fly_Weapon_Run(void) const
+{
+    WeaponStruct const *w = Get_Weapon(0);
+    if (w == 0 || w->WeaponType == 0 || w->WeaponType->Projectile == 0)
+        return false;
+    BulletTypeClass const *p = w->WeaponType->Projectile;
+    return p->ROT < 2 && !p->Inviso;
+}
+
+// game.exe 0x00419250 (inferred name Cell_Is_Free_For): no other active
+// aircraft is in `cell` or heading for it (`self` counts only with
+// `include_self`); outside the usable area always free. The type +0xB04
+// (Spawned=) test of a techno in the cell and the type +0xBA3 flag are not
+// ported (no RA2 1.006 attack aircraft is spawned).
+bool AircraftClass::Cell_Is_Free_For(CellStruct const &cell, bool include_self)
+{
+    if (!Map.Is_Within_Usable_Area(cell, true))
+        return true;
+    bool carrying = Type->Carryall && NavCom != 0 && NavCom->What_Am_I() == RTTI_UNIT;
+    CellClass *target = Map[cell];
+    for (int i = 0; i < ::Aircraft.Count(); i++) {
+        AircraftClass *a = ::Aircraft[i];
+        if (a == 0 || (carrying && NavCom == a) || (!include_self && a == this))
+            continue;
+        if (a->IsInLimbo || !a->IsActive)
+            continue;
+        CellStruct at = a->Get_Cell();
+        if ((at.X == cell.X && at.Y == cell.Y) || a->NavCom == target)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x00418F10 (inferred name Good_Fire_Location): where to fly to
+// attack `target`. A weapon run flies at the target itself; else rings of
+// radius weapon range - 0x100 (shrinking by 0x100 while none is found),
+// 16 directions each, of free cells in the usable area that the aircraft
+// may see (SightFlags 0x10 unless SpawnedInAir); the nearest to the
+// target's destination (a foot's NavCom) or to the aircraft wins, and one
+// Scen.Random draw picks it or the one before it.
+AbstractClass *AircraftClass::Good_Fire_Location(AbstractClass *target)
+{
+    if (target == 0)
+        return 0;
+    if (Fly_Weapon_Run())
+        return target;
+    int range = Weapon_Range(0);
+    CoordStruct tc = target->Center_Coord();
+    CoordStruct aim = Empty_Coord();
+    if (Is_Foot_Object(target)) {
+        FootClass *foot = static_cast<FootClass *>(target);
+        if (foot->NavCom != 0)
+            aim = foot->NavCom->Center_Coord();
+    }
+    bool aimed = !(aim.X == 0 && aim.Y == 0 && aim.Z == 0);
+    CellStruct best = Make_Cell(0, 0);
+    CellStruct second = Make_Cell(0, 0);
+    int bestd = -1;
+    int prevd = -1;
+    int r = range - 0x100;
+    if (r > 0x100) {
+        double ty = (double)tc.Y;
+        double tx = (double)tc.X;
+        do {
+            double dr = (double)r;
+            for (int d = 0; d < 0xFF; d += 0x10) {
+                double angle = (double)((int)(short)(d << 8) - 0x3FFF) * -9.587672516830327e-05;
+                int y = Ftol(ty - (double)Fast_Sin(angle) * dr);
+                int x = Ftol((double)Fast_Cos(angle) * dr + tx);
+                CellStruct cell = Make_Cell(x / 256, y / 256);
+                if (!Map.Is_Within_Usable_Area(cell, true))
+                    continue;
+                if (!SpawnedInAir && (Map[cell]->SightFlags & 0x10) == 0)
+                    continue;
+                if (!Cell_Is_Free_For(cell, true))
+                    continue;
+                double dx;
+                double dy;
+                if (aimed) {
+                    dx = (double)(x - aim.X);
+                    dy = (double)(y - aim.Y);
+                } else {
+                    CoordStruct me = Center_Coord();
+                    dx = (double)(me.X - x);
+                    dy = (double)(me.Y - y);
+                }
+                int dist = Ftol(Fast_Sqrt(dx * dx + dy * dy));
+                if (bestd == -1 || dist < bestd) {
+                    prevd = bestd;
+                    second = best;
+                    bestd = dist;
+                    best = cell;
+                }
+            }
+            if (bestd != -1)
+                break;
+            r -= 0x100;
+        } while (r > 0x100);
+        if (prevd == -1)
+            second = best;
+    }
+    if (bestd == -1)
+        return 0;
+    if (Scen.Random.Random_Ranged(0, 99) < 50)
+        return Map[best];
+    return Map[second];
+}
+
+// game.exe 0x004178A0 (Mission_Attack). Status: 0 start, 1 fly to a fire
+// location, 3 approach, 4 aim and fire, 5 fire again (the Curley
+// shuffle), 6..9 the four shots of a weapon run, 10 done. Not ported:
+// CellClass::ScatterContent at the target, vtable +0x3F0 on FIRE_CLOAKED
+// and the +0x5BD flag around Enter_Idle_Mode.
+int AircraftClass::Mission_Attack(void)
+{
+    int next = 10;
+    switch (Status) {
+    case 0:
+        IsLocked = false;
+        Status = TarCom != 0 ? 1 : 10;
+        return 1;
+    case 1:
+        IsLocked = false;
+        if (Unknown5B0) {
+            Unknown5B0 = false;
+            Ammo--;
+        }
+        if (TarCom != 0 && Ammo != 0) {
+            Assign_Destination(Good_Fire_Location(TarCom), true);
+            Status = NavCom != 0 ? 3 : 10;
+            break;
+        }
+        Status = next;
+        break;
+    case 3:
+        if (Unknown5B0) {
+            Unknown5B0 = false;
+            Ammo--;
+        }
+        IsLocked = false;
+        if (TarCom == 0 || Ammo == 0) {
+            Status = 10;
+            return 1;
+        }
+        {
+            bool approach = false;
+            if (Fly_Weapon_Run()) {
+                if (Weapon_Range_Field_0(this) <= Distance_To(this, TarCom)) {
+                    Assign_Destination(TarCom, true);
+                    approach = true;
+                }
+            } else if (!Fly_Is_Fighter()) {
+                if (Locomotor != 0 && Locomotor->Is_Moving_Now())
+                    approach = true;
+            }
+            if (!approach) {
+                Status = 4;
+                return 1;
+            }
+        }
+        if (NavCom == 0) {
+            Status = 1;
+            return 1;
+        }
+        {
+            int d = Distance_To(this, NavCom);
+            if (d > 0x1FF) {
+                CoordStruct to = NavCom->Center_Coord();
+                CoordStruct me = Center_Coord();
+                TurretFacing.Set_Desired(Dir_From(me, to));
+                return 1;
+            }
+            TurretFacing.Set_Desired(Direction_To(TarCom));
+            if (d < 0x10) {
+                Status = 4;
+                Assign_Destination(0, true);
+            }
+        }
+        return 1;
+    case 4: {
+        if (TarCom == 0 || Ammo == 0) {
+            Status = 10;
+            return 1;
+        }
+        if (!Fly_Weapon_Run()) {
+            PrimaryFacing.Set_Desired(Direction_To(TarCom));
+            TurretFacing.Set_Desired(Direction_To(TarCom));
+        }
+        int err = Can_Fire(TarCom, Select_Weapon(TarCom), true);
+        switch (err) {
+        case FIRE_OK:
+            Unknown5B0 = true;
+            Log_Air_Shot(this, Status);
+            Fire_At(TarCom, Select_Weapon(TarCom));
+            Scatter_At_Target();
+            if (Fly_Weapon_Run()) {
+                Status = 6;
+                IsLocked = true;
+                return Weapon_ROF_0(this);
+            }
+            if (Fly_Is_Fighter()) {
+                IsLocked = true;
+                Status = Ammo > 0 ? 1 : 10;
+                return Weapon_ROF_0(this);
+            }
+            break;
+        case FIRE_FACING:
+            if (Ammo == 0) {
+                Status = 10;
+                return 1;
+            }
+            if (!In_Range(TarCom, 0) || Fly_Weapon_Run())
+                Status = 1;
+            else if (!Fly_Is_Fighter())
+                Status = Rule.CurleyShuffle ? 1 : 4;
+            else
+                Status = 4;
+            return Fly_Weapon_Run() ? 0x2D : 1;
+        case FIRE_REARM:
+            return 1;
+        case FIRE_CLOAKED:
+            return 1;
+        default:
+            if (Ammo == 0) {
+                Status = 10;
+                return 1;
+            }
+            if (Fly_Weapon_Run())
+                return 1;
+            break;
+        }
+        Status = 5;
+        return 1;
+    }
+    case 5: {
+        if (TarCom == 0) {
+            Status = 10;
+            return 1;
+        }
+        PrimaryFacing.Set_Desired(Direction_To(TarCom));
+        TurretFacing.Set_Desired(Direction_To(TarCom));
+        int err = Can_Fire(TarCom, Select_Weapon(TarCom), true);
+        switch (err) {
+        case FIRE_OK:
+            Log_Air_Shot(this, Status);
+            Fire_At(TarCom, Select_Weapon(TarCom));
+            Scatter_At_Target();
+            if (Ammo != 0)
+                Status = Rule.CurleyShuffle ? 1 : 4;
+            else
+                Status = 10;
+            break;
+        case FIRE_FACING:
+            if (Ammo == 0) {
+                Status = 10;
+                break;
+            }
+            if (!In_Range(TarCom, 0) || Fly_Weapon_Run())
+                Status = 1;
+            else
+                Status = Rule.CurleyShuffle ? 1 : 4;
+            if (Fly_Weapon_Run())
+                return 0x2D;
+            break;
+        case FIRE_REARM:
+        case FIRE_CLOAKED:
+            break;
+        default:
+            if (Ammo == 0)
+                Status = 10;
+            else if (In_Range(TarCom, 0))
+                Status = Rule.CurleyShuffle ? 1 : 4;
+            else
+                Status = 1;
+            break;
+        }
+        break;
+    }
+    case 6:
+    case 7:
+    case 8:
+    case 9: {
+        if (TarCom == 0) {
+            Status = 10;
+            return 1;
+        }
+        int err = Can_Fire(TarCom, Select_Weapon(TarCom), true);
+        if (err == FIRE_RANGE && Status != 9)
+            Assign_Destination(TarCom, true);
+        if (err == FIRE_OK || err == FIRE_FACING || err == FIRE_RANGE || err == FIRE_CLOAKED) {
+            Log_Air_Shot(this, Status);
+            Fire_At(TarCom, Select_Weapon(TarCom));
+            Scatter_At_Target();
+            if (Status == 9) {
+                Status = 3;
+                int speed = Type->Speed;
+                return speed != 0 ? (Weapon_Range_Field_0(this) + 0x400) / speed : 1;
+            }
+            Assign_Destination(TarCom, true);
+            Status++;
+            return Weapon_ROF_0(this);
+        }
+        if (Ammo == 0) {
+            Status = 10;
+            IsLocked = false;
+        }
+        return 1;
+    }
+    case 10:
+        IsLocked = false;
+        if (Unknown5B0) {
+            Unknown5B0 = false;
+            if (Ammo > 0)
+                Ammo--;
+        }
+        if (Ammo == 0) {
+            if (SpawnedInAir || (House != 0 && House->Is_Human()))
+                Assign_Target(0);
+        } else if (TarCom != 0) {
+            Status = 1;
+            return 1;
+        }
+        IsLocked = false;
+        Assign_Destination(0, true);
+        Enter_Idle_Mode(false);
+        return 1;
+    default:
+        break;
+    }
+    return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
 }

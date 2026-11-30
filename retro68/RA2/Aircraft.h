@@ -46,6 +46,13 @@ public:
     virtual int Mission_Paradrop_Approach(void);             // +0x248 0x00415190
     virtual int Mission_Paradrop_Overfly(void);              // +0x24C 0x00415210
     virtual int Mission_Unload(void);                        // +0x224 (not ported: 450)
+    virtual int Mission_Attack(void);                        // +0x1F8 0x004178A0
+    // game.exe 0x00418F10 (inferred name Good_Fire_Location): the cell to
+    // attack `target` from (the target itself for a weapon run), 0 none.
+    AbstractClass *Good_Fire_Location(AbstractClass *target);
+    // game.exe 0x00419250 (inferred name): no other aircraft at or heading
+    // for `cell`.
+    bool Cell_Is_Free_For(CellStruct const &cell, bool include_self);
 
     // IFlyControl (+0x5A8):
     int Fly_Landing_Altitude(void);     // +0x0C 0x0041ADF0

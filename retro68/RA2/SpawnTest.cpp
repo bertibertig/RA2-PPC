@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Aircraft.h"  // m5.7
 #include "Cell.h"
 #include "Combat.h"
 #include "Event.h"  // m5.7-transport
@@ -70,7 +71,7 @@ bool Active = false;
 
 // ---- m5.7-transport ----
 enum { MAX_ACTIONS = 16 };
-enum SpawnActionKind { ACTION_ENTER_INTO, ACTION_UNLOAD, ACTION_SCATTER };
+enum SpawnActionKind { ACTION_ENTER_INTO, ACTION_UNLOAD, ACTION_SCATTER, ACTION_ATTACK };
 struct SpawnAction {
     int Frame;
     int Index;
@@ -107,6 +108,8 @@ void Parse_Actions(void)
             a.Kind = ACTION_UNLOAD;
         else if (kind[0] == 's')
             a.Kind = ACTION_SCATTER;
+        else if (kind[0] == 'a' && n == 4)  // m5.7: a(ttack) spawned object j
+            a.Kind = ACTION_ATTACK;
         else {
             RA2Log("Spawn test: bad action '%s'", item);
             continue;
@@ -142,6 +145,15 @@ void Run_Actions(void)
                    foot->Passengers.NumPassengers, Frame);
             foot->Queue_Event(EVENT_DEPLOY);
             break;
+        case ACTION_ATTACK: {  // m5.7
+            if (a.Other < 0 || a.Other >= SpawnCount || Spawned[a.Other] == 0)
+                break;
+            FootClass *target = Spawned[a.Other];
+            RA2Log("Spawn test: %s %ld attacks %s %ld at frame %d", foot->Name(), foot->UniqueID,
+                   target->Name(), target->UniqueID, Frame);
+            foot->Player_Assign_Mission(MISSION_ATTACK, target, 0, 0);
+            break;
+        }
         case ACTION_SCATTER:
             RA2Log("Spawn test: %s %ld scatters at frame %d", foot->Name(), foot->UniqueID, Frame);
             foot->Queue_Event(EVENT_SCATTER);
@@ -161,6 +173,14 @@ FootClass *Make_Foot(char const *name)
     InfantryTypeClass *it = InfantryTypeClass::Find(name);
     if (it != 0)
         return new InfantryClass(it, PlayerPtr);
+    // m5.7: an aircraft starts in the air (SpawnedInAir: Unlimbo puts it
+    // at its flight level).
+    AircraftTypeClass *at = AircraftTypeClass::Find(name);
+    if (at != 0) {
+        AircraftClass *air = new AircraftClass(at, PlayerPtr);
+        air->SpawnedInAir = true;
+        return air;
+    }
     return 0;
 }
 

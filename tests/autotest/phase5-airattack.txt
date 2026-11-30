@@ -1,0 +1,35 @@
+# m5.7: an aircraft attack run on a skirmish map (same start as
+# phase5-transport.txt). The spawn harness (RA2/SpawnTest.cpp) puts a
+# Harrier (ORCA: Fighter=yes, Maverick, Ammo=1) in the air at its flight
+# level (SpawnedInAir) and a Rhino tank (HTNK) as its target; at frame 40
+# the player orders the attack (MEGAMISSION Attack). AircraftClass::
+# Mission_Attack (0x004178A0): Good_Fire_Location (0x00418F10, rings of
+# weapon range - 0x100 around the target, one Scen.Random draw), the
+# approach, aim and fire at state 4; then, out of ammo, Enter_Idle_Mode
+# sends the SpawnedInAir aircraft home (Retreat to the house's edge) and
+# it leaves the map. Airfield docking and rearming are not ported.
+# Logs: "Air attack: ... fires at", "Fly: ORCA left the map".
+timeout 900
+env RA2_LOCO_TRACE 1
+env RA2_SPAWN_TEST ORCA@50,30;HTNK@62,44
+env RA2_SPAWN_ACTION 40:0:a:1
+env RA2_SEED 0x00347ACE
+env RA2_AI_COUNTRY Libyans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+wait_log Spawn test: ORCA 1017780 attacks HTNK 1017781 at frame 40
+wait_log Air attack: ORCA 1017780 fires at HTNK state 4 from (57,42) height 1500 ammo 1 frame 158
+wait_log Fly: ORCA left the map
+wait 2000
+quit

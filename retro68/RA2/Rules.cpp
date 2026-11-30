@@ -173,6 +173,7 @@ RulesClass::RulesClass(void) :
     ParadropRadius(1024),
     PoseDir(0),
     ChuteSound(-1),
+    CurleyShuffle(false),
     // ---- m5.7-hover/teleport ----
     HoverHeight(120),
     HoverBob(30.0),
@@ -714,6 +715,7 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
     NoParachuteMaxFallRate = ini.Get_Int("General", "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
     ParadropRadius = ini.Get_Int("General", "ParadropRadius", ParadropRadius);
     PoseDir = ini.Get_Int("General", "PoseDir", PoseDir);
+    CurleyShuffle = ini.Get_Bool("General", "CurleyShuffle", CurleyShuffle);
     {
         char name[64];
         if (ini.Get_String("AudioVisual", "ChuteSound", "", name, sizeof(name)) > 0)
