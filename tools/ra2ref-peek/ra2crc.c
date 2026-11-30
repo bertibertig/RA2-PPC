@@ -35,6 +35,7 @@
 #define BUILDINGS 0x00A40AFC
 #define LAYERS 0x0085257C /* 5 vectors of 0x18 bytes: items, count +0xC */
 #define LOGIC 0x00832474
+#define PLAYER_PTR 0x00A35DB4 /* m5.4 */
 
 static HANDLE proc;
 static FILE *out;
@@ -191,6 +192,18 @@ static void frame_line(int detail_frame)
         fprintf(out, "CRC frame %d hash %08X rnd %d %d %08lX objs %d counts %d %d %d %d %d\n", frame, crc,
                 next1, next2, entry, counts[0] + counts[1] + counts[2] + counts[3] + counts[4], counts[0],
                 counts[1], counts[2], counts[3], counts[4]);
+    }
+    /* m5.4: the player's money (HouseClass +0x24C) and the stage
+     * (FactoryClass +0x24, -1 without one) of its building (+0x52E8),
+     * infantry (+0x52DC) and unit (+0x52E0) factories. */
+    {
+        DWORD player = rd(PLAYER_PTR);
+        if (player != 0) {
+            DWORD bf = rd(player + 0x52E8), inf = rd(player + 0x52DC), unit = rd(player + 0x52E0);
+            fprintf(out, "PROD frame %d money %d build %d inf %d unit %d\n", frame,
+                    (int)rd(player + 0x24C), bf ? (int)rd(bf + 0x24) : -1,
+                    inf ? (int)rd(inf + 0x24) : -1, unit ? (int)rd(unit + 0x24) : -1);
+        }
     }
     if (show) {
         items = rd(INFANTRY);

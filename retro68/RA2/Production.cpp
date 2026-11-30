@@ -583,4 +583,13 @@ void Logic_Factories_AI(void)
         Factories[i]->AI();
     for (int i = 0; i < Houses.Count(); i++)
         Houses[i]->Production_AI();
+    // The per-frame production line tools/ra2ref-peek/ra2crc.c writes for
+    // the reference (money, building/infantry/unit factory stage).
+    if (Test_Active() && PlayerPtr != 0) {
+        HouseClass::ProductionStruct const &p = PlayerPtr->Production;
+        RA2LogAlways("PROD frame %d money %d build %d inf %d unit %d", Frame, PlayerPtr->Balance,
+                     p.BuildingFactory != 0 ? p.BuildingFactory->Stage : -1,
+                     p.InfantryFactory != 0 ? p.InfantryFactory->Stage : -1,
+                     p.UnitFactory != 0 ? p.UnitFactory->Stage : -1);
+    }
 }
