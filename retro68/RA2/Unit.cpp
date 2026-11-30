@@ -165,9 +165,11 @@ void UnitClass::Read_INI(CCINIClass &ini)
         }
         int strength = Scaled_Strength(health, unit->Type->Strength);
         unit->Strength = strength == 0 ? 1 : strength;
-        if (SessionType == 0 || unit->House->Is_Human())
-            unit->Assign_Mission(mission);  // and Commence (not ported)
-        else
+        if (SessionType == 0 || unit->House->Is_Human()) {
+            unit->Queue_Mission(mission, false);  // m5.1: and Commence, as the exe
+            if (unit->Ready_To_Commence())
+                unit->Commence();
+        } else
             unit->Enter_Idle_Mode(false);
         made++;
     }
@@ -180,6 +182,79 @@ void UnitClass::Read_INI(CCINIClass &ini)
 }
 
 // ---------------------------------------------------------------------
+// Phase 5 m5.1: the unit's logic.
+
+namespace {
+
+// The unit's type deploys into a building that is one of the rules'
+// BaseUnit= (the MCV; Rules +0x7CC).
+bool Is_Base_Unit(UnitTypeClass const *type)
+{
+    if (type == 0 || type->DeploysInto == 0)
+        return false;
+    for (int i = 0; i < Rule.BaseUnit.Count(); i++)
+        if (Rule.BaseUnit[i] == type)
+            return true;
+    return false;
+}
+
+// The house test of the AI MCV (HouseClass +0x13B, and for the Hunt in AI
+// also +0x60 == 0: nothing built yet). Neither field is read by the port
+// yet (m5.5): false, logged once, so the AI's MCV stays where it is.
+bool AI_House_Deploys_Base(HouseClass const *house, bool hunt)
+{
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported (m5.5): the AI MCV's deploy decision (HouseClass +0x13B, +0x60)");
+    }
+    (void)house;
+    (void)hunt;
+    return false;
+}
+
+}  // namespace
+
+// game.exe 0x006FB100 (partial, see Unit.h)
+void UnitClass::AI(void)
+{
+    if (Is_Base_Unit(Type) && House != 0 && !House->Is_Human() && SessionType != 0
+        && Mission != MISSION_HUNT && Mission != MISSION_UNLOAD
+        && AI_House_Deploys_Base(House, true))
+        Queue_Mission(MISSION_HUNT, false);
+    if (Ready_To_Commence())
+        Commence();
+    FootClass::AI();
+    if (!IsActive)
+        return;
+    if (Ready_To_Commence())
+        Commence();
+}
+
+// game.exe 0x00707A40 (partial, see Unit.h)
+bool UnitClass::Ready_To_Commence(void) const
+{
+    if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
+        return false;
+    if (MissionQueue != MISSION_ENTER) {
+        if (Is_Locomotor_Moving() && Height() >= 0 && Mission != MISSION_GUARD
+            && (Mission != MISSION_ATTACK || TarCom != 0) && !IsMissionChanged)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x00704440 (partial, see Unit.h)
+int UnitClass::Mission_Guard(void)
+{
+    if (Is_Base_Unit(Type) && House != 0 && !House->Is_Human()
+        && AI_House_Deploys_Base(House, false)) {
+        Queue_Mission(MISSION_UNLOAD, false);
+        int delay = Control().Normal_Delay();
+        return Scen.Random.Random_Ranged(0, 2) + delay;
+    }
+    return FootClass::Mission_Guard();
+}
 // m5.3 combat (Unit.h "m5.3 combat"; docs/findings.md "Combat ... (m5.3)").
 
 #include "Combat.h"

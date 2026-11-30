@@ -5,15 +5,22 @@
 
 #include "Abstract.h"
 
+#include <stdlib.h>
 #include <windows.h>
 
+#include "Scenario.h"
+#include "Typelist.h"
+
 // game.exe 0x0040FFD0 (vtable +0x14 of the COM side in the exe: the
-// unique ID is Scenario's next one, 0x00663170, when a Scenario exists).
-// There is no ScenarioClass in the port yet: types made while reading the
-// rules have ID 0 in the exe as well when no scenario object exists.
+// unique ID is Scenario's next one, 0x00663170 (++Scen +0x214), when a
+// Scenario exists). Init_Game makes the exe's Scenario object first
+// (0x005116A0), so every object made after that takes an ID; the port's
+// Scen is a static object that always exists (m5.1: the IDs name the
+// objects in events).
 AbstractClass::AbstractClass(void) :
     UniqueID(0)
 {
+    UniqueID = ++Scen.UniqueID;
 }
 
 AbstractClass::~AbstractClass(void)
@@ -71,4 +78,75 @@ RTTIType RTTI_From_Name(char const *name)
         if (_stricmp(RTTINames[i].Name, name) == 0)
             return RTTINames[i].Type;
     return RTTI_NONE;
+}
+
+/*
+ * Phase 5 m5.1: the unique ID table (0x00ABFF58).
+ */
+
+namespace {
+
+struct IDEntry {
+    long ID;
+    AbstractClass *Object;
+};
+
+TypeList<IDEntry> IDTable;
+bool IDTableSorted = true;  // 0x00ABFF64
+
+int Compare_ID(void const *a, void const *b)
+{
+    long x = ((IDEntry const *)a)->ID;
+    long y = ((IDEntry const *)b)->ID;
+    return x < y ? -1 : x > y ? 1 : 0;
+}
+
+}  // namespace
+
+void Unique_ID_Register(AbstractClass *object)
+{
+    if (object == 0)
+        return;
+    IDEntry entry;
+    entry.ID = object->UniqueID;
+    entry.Object = object;
+    IDTable.Add(entry);
+    IDTableSorted = false;
+}
+
+void Unique_ID_Unregister(AbstractClass *object)
+{
+    for (int i = 0; i < IDTable.Count(); i++) {
+        if (IDTable[i].Object == object) {
+            // The later entries move down: the order stays sorted.
+            IDTable.Delete(i);
+            return;
+        }
+    }
+}
+
+// The binary search of TargetClass::As_Abstract (0x006B5810): qsort when
+// an entry was added since the last search.
+AbstractClass *Unique_ID_Find(long id)
+{
+    int count = IDTable.Count();
+    if (count == 0)
+        return 0;
+    if (!IDTableSorted) {
+        qsort(&IDTable[0], (size_t)count, sizeof(IDEntry), Compare_ID);
+        IDTableSorted = true;
+    }
+    int low = 0;
+    int high = count - 1;
+    while (low <= high) {
+        int mid = (low + high) / 2;
+        long value = IDTable[mid].ID;
+        if (value == id)
+            return IDTable[mid].Object;
+        if (value < id)
+            low = mid + 1;
+        else
+            high = mid - 1;
+    }
+    return 0;
 }

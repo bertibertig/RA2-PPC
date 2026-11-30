@@ -1,13 +1,15 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
 // CellClass of game.exe 1.006 (Cell.cpp; vtable 0x0079DB04, 0x148 bytes):
-// one cell of the isometric map. Standalone for now; in the exe it derives
+// one cell of the isometric map. Derives (since m5.1) as in the exe
 // from AbstractClass (the first 0x24 bytes) with the COM interfaces of
 // IPersistStream. Only the fields the map load fills are here; the
 // original offsets are in the comments, names after YRpp where they match.
 
 #ifndef RA2_CELL_H
 #define RA2_CELL_H
+
+#include "Abstract.h"
 
 struct Rect;
 struct Point2D;
@@ -59,12 +61,20 @@ enum {
     SIGHT_MAPPED = 0x10
 };
 
-class CellClass
+// Phase 5 m5.1: an AbstractClass as in the exe (a cell can be a target
+// or a destination: Assign_Target, Assign_Destination, the events'
+// TargetClass with RTTI_CELL). The constructor takes a unique ID as the
+// exe's does (0x00470F10 calls 0x0040FFD0).
+class CellClass : public AbstractClass
 {
 public:
     // game.exe 0x00470F10; the exe also runs it again on an existing cell
     // to clear it (Init_Clear, the IsoMapPack readers' work cell).
     CellClass(void);
+    // ---- Phase 5 m5.1 ----
+    virtual RTTIType What_Am_I(void) const { return RTTI_CELL; }  // vtable +0x2C
+    virtual int Size_Of(void) const { return 0x148; }
+    // ---- end m5.1 ----
     void Clear(void);
 
     // game.exe 0x0047A450

@@ -26,8 +26,8 @@ public:
     virtual CoordStruct Fixup_Coord(CoordStruct const &coord) const;
 
     // vtable +0xB4 (BuildingClass): ObjectClass's
-    // Sort_Y, +0x20 for a type with +0x135F set, -0x10 with +0x1351
-    // (not read by the port's type yet: 0).
+    // Sort_Y (game.exe 0x00445380), +0x20 for a type with +0x135F set
+    // (not read by the port's type yet), -0x10 with +0x1351 (Gate).
     virtual int Sort_Y(void) const;
     // vtable +0x100: the foundation's cells.
     virtual CellStruct const *Occupy_List(void) const;
@@ -50,6 +50,25 @@ public:
     // airepairable,nominal" (the player's house's entries are skipped in
     // multiplayer games).
     static void Read_INI(CCINIClass &ini);
+
+    // ---- Phase 5 m5.1 ----
+    // vtable +0x5C (game.exe 0x0043C930, partial): Commence when ready,
+    // TechnoClass::AI, Commence again. The power, the animations, the
+    // upgrades, the repair and the factory parts are not ported.
+    virtual void AI(void);
+    // vtable +0x1E8 (game.exe 0x0044F3B0): +0x5AD.
+    virtual bool Ready_To_Commence(void) const { return IsReadyToCommence; }
+    // vtable +0x204 (game.exe 0x00445620, partial): an unarmed building
+    // (vtable +0x28C) answers Normal_Delay * 3 + Random_Ranged(0, 2)
+    // (Normal_Delay + Random_Ranged(0, 2) with +0x1349); an armed one sets
+    // +0x5AD and attacks its target (m5.3). The refinery and helipad
+    // radio cases are not ported.
+    virtual int Mission_Guard(void);
+    // vtable +0x208 (game.exe 0x00445940): Mission_Guard.
+    virtual int Mission_Area_Guard(void) { return Mission_Guard(); }
+
+    bool IsReadyToCommence;     // +0x5AD (inferred name)
+    // ---- end m5.1 ----
 
     BuildingTypeClass *Type;    // +0x418
     bool IsAllowedToSell;       // [Structures] sellable

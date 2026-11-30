@@ -32,6 +32,8 @@
 #include "Infantry.h"
 #include "IsometricTileType.h"
 #include "Layer.h"
+#include "Logic.h"  // m5.1
+#include "Queue.h"  // m5.1
 #include "LdPrgMgr.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -594,6 +596,12 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     for (int i = 0; i < LAYER_COUNT; i++)
         Layers[i].Clear();
     Logic.Clear();
+    // m5.1: the event queues, the frame counter and the exit flag start
+    // anew (Clear_Scenario 0x0065D370 resets Frame).
+    Unselect_All();
+    Queue_Clear();
+    Frame = 0;
+    ExitEventProcessed = false;
     // m5.6: the triggers, tags, teams, scripts and AI triggers (before the
     // houses: the teams count on theirs).
     Clear_Scenario_Triggers();

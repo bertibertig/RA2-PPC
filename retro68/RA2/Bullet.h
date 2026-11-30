@@ -42,7 +42,7 @@ public:
     // 0x004610D0
     virtual void Draw_It(Point2D const &point, Rect const &clip);
     // The pointer part of PointerExpired: the owner or the target goes.
-    virtual void Detach(AbstractClass *target);
+    virtual void Detach(AbstractClass *target, bool all);
 
     // vtable +0x130 (game.exe 0x004616B0, MoveTo): onto the map at
     // `coord` with `velocity`; false when it cannot be placed.

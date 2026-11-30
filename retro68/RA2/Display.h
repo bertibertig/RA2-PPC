@@ -37,4 +37,29 @@ public:
 // game.exe 0x006F1F30 (inferred name): the tactical rect for the screen.
 Rect Tactical_Rect_For_Screen(void);
 
+// ---- Phase 5 m5.1: the player's mouse in the tactical view ----
+class ObjectClass;
+// game.exe 0x006AA990 (TacticalClass, inferred name Object_At): the
+// selectable object nearest to the tactical client point (squared
+// distance below 200 pixels to the point it was drawn at), else the
+// occupier of the cell there.
+ObjectClass *Object_At(Point2D const &client);
+// game.exe 0x006A6BD0 (TacticalClass::CoordsToCell, simplified): the cell
+// under a tactical client point (the highest level whose cell lies under
+// the point).
+CellStruct Click_Cell(Point2D const &client);
+// game.exe 0x00669960 (DisplayClass DecideAction, partial): the action of
+// a click on `object` or `cell` for the current selection.
+int Decide_Action(CellStruct const &cell, ObjectClass *object, bool shift);
+// The mouse keys of MainLoop's input (0x0066A400 with Left_Press /
+// Left_Release 0x0049BB20 and the right button): select, the band box,
+// orders to the selection, the right click's unselect. `key` is the
+// keyboard queue element (VK_LBUTTON/VK_RBUTTON with WWKEY_RLS_BIT),
+// `x`/`y` its screen point.
+void Display_Mouse_Key(unsigned key, int x, int y);
+// Port test aid (RA2_LIST_SELECTABLE=1): the player's selectable objects'
+// screen points in the log.
+void Log_Selectable_Points(void);
+// ---- end m5.1 ----
+
 #endif
