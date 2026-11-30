@@ -208,6 +208,20 @@ public:
     int RatioTeamInfantry;      // +0x5554 (75)
     int RatioTeamUnits;         // +0x5558 (75)
     int BaseDefenseTeams;       // +0x555C the base defense teams (TeamClass)
+    // --- m5.8 economy (UnitHarvest.cpp; docs/findings.md "Economy ...
+    // (m5.8)") ---
+    // game.exe 0x004E5100 (Receive_Tiberium, inferred name): `amount`
+    // bales of tiberium `index` into the balance (Value x IncomeMult x
+    // amount, the x87 order of the exe) and the harvested count.
+    void Receive_Tiberium(float amount, int index);
+    struct EconomyStruct {
+        EconomyStruct(void) : Harvested(0), NoOreLeft(false), Unloads(0), FundsSpeakFrame(0) {}
+        int Harvested;          // +0x5418 the bales x 5 (the score)
+        bool NoOreLeft;         // +0x189 a harvester found no ore (the AI)
+        int Unloads;            // port: the unload count (the economy test's log)
+        int FundsSpeakFrame;    // +0x56C0 the speech timer (as its end frame)
+    } Economy;
+    // --- end m5.8 ---
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.

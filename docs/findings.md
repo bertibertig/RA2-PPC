@@ -3353,3 +3353,107 @@ YRpp for layout facts only. (V) = checked against ra2ref.
   657 µs, a placement frame with the tech recheck); render 0.76 ms a
   frame. ASan clean apart from the older LdPrgMgr.cpp new/delete[]
   mismatch.
+
+## Economy: harvesting, factories, placement (m5.8)
+
+Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
+code in RA2/UnitHarvest.cpp, RA2/BuildingDock.cpp, RA2/Economy.h).
+(V) = checked against ra2ref.
+
+- Rules: [AI] TiberiumNearScan/TiberiumFarScan are read as leptons
+  (cells × 256, truncated; 6 and 48 cells); [General]
+  HarvesterTooFarDistance 5, ChronoHarvTooFarDistance 50, PurifierBonus,
+  Allied/SovietSurvivorDivisor, SpeakDelay. HarvesterLoadRate (2,
+  +0x1180) and HarvesterDumpRate (.016, +0x1188) are not in rules.ini.
+- ScenarioLoading (0x00A40774) doubles as "skip the cell test": Unlimbo
+  skips Can_Enter_Cell and the refinery's CAN_LOAD skips the free-slot
+  test while it is set. Mission_Harvest's queueing-cell search, the
+  factories' exits and the sale's survivors raise it around their call.
+- Radio messages of the dock: 0x10 ARE_REFINERY, 0x11 TRYING_TO_LOAD,
+  0x12 MOVE_HERE, 0x13 NEED_TO_MOVE, 0x14 YEA_NOW_WHAT, 0x15 IM_IN,
+  0x16 BACKUP_NOW, 0x17 RUN_AWAY, 0x18 TETHER, 0x19 UNTETHER,
+  0x1C REPAIR, 0x23 ON_BUILDING.
+- Refineries (GAREFN/NAREFN) are 4x3 with NumberImpassableRows=3: the
+  dock cell (3,1) lies inside the foundation and is passable to a unit in
+  radio contact. QueueingCell=4,1 (art.ini) is where a harvester waits
+  when the dock is busy; NearByLocation finds the free cell next to it.
+- Mission_Harvest (0x007025A0) states: 0 find ore (far scan), 1 harvest
+  (one bale per HarvesterLoadRate stage cycle; near scan for the next
+  cell), 2 find a refinery (HELLO within HarvesterTooFarDistance, else
+  drive to the queueing cell), 3 Enter, 4 no ore: Repair or Hunt, then
+  Guard. (V) One bale every 19 frames on a cell (port 1997, 2016, 2035;
+  reference 9796, 9815, 9834); the first bale 19 frames after the
+  harvester reaches the ore in both.
+- Unloading (0x00701BB0): the bales go in one Receive_Tiberium call
+  (Value × amount, the exe's x87 order, PurifierBonus per purifier).
+  (V) 40 bales of ore = 1000 credits per unload (port 6800 → 7800,
+  reference 7400 → 8400).
+- Ore cells are LAND_TIBERIUM: the overlay part of RecalcAttributes
+  (0x00472596/0x00472AA8): a tiberium overlay gives its OverlayType
+  Land= or LAND_TIBERIUM when that is clear; walls (4), 9 and
+  NoUseTileLandType overlays give their Land=. Without it no ore was
+  found at all. The exe drops a tiberium overlay on a slope above 4; the
+  port keeps it with the tile's land type.
+- Grand_Opening's free unit (0x00443155): placed at the building
+  centre's cell + S facing 0xC0, else NearByLocation facing 0xA0, else
+  the unit's cost is refunded; then Harvest is queued and started.
+  Skipped while ScenarioLoading.
+- Exit_Object (0x00440520): the refinery takes its own harvester; the
+  barracks (GDIBarracks/NODBarracks, ExitCoord from art.ini) unlimbo the
+  infantry at the exit coordinate and give it Move to the exit cell
+  (Find_Exit_Cell 0x0044A400 over the FoundationOutside lists of
+  0x00456030); the weapons factory unlimbos at its door, links by radio
+  and Mission_Unload (0x00449290) drives the unit out, then UNTETHER and
+  OVER_OUT once it is off the foundation.
+- Repair (0x0044BB93): every ftol(RepairRate × 900) frames (Frame %
+  delay); step RepairStep, cost max(1, ftol(raw / (Strength / RepairStep)
+  × RepairPercent)) in integer divisions; without the money the repair
+  stops ("insufficient funds").
+- Survivors of a sale (0x0044622F): count clamp(Refund / divisor, 1, 5),
+  divisor by house +0x114 (taken as the side); type: Random_Ranged(0,99)
+  < 25 on a construction yard gives an engineer (only one), else the
+  side's crew, an armed building a technician on < 15; the cell
+  Random_Ranged(0, cells − 1) over Occupy_List.
+- Placement grid (0x006A5670, called before the object layers): PLACE.SHP
+  (loaded at 0x00498B70) through 0x008323C4 (PALETTE.PAL over the
+  theater palette, 53 shades, made in Init_Game 0x00511B53; the port
+  makes it on first use) per foundation cell, frame 0 for a blocked
+  cell, 2 + the slope for a free one, lifted 15 pixels a level. The
+  reference shows units under a cell as red. Port: a cell is free when
+  it is on the map, empty and its land buildable; the proximity test is
+  m5.4's Building_Can_Place. Not ported: the ghost image of the building
+  and the second cell list (flag 4, frame 1).
+- EVA voices are VoxClass::Speak (0x00715B40) with eva.ini keys:
+  EVA_ConstructionComplete (0x0067F2FC), EVA_UnitReady (0x004E6E94),
+  EVA_InsufficientFunds (0x004E4782: money < 100, a factory, SpeakDelay
+  × 900 frames apart; also 0x00447A65 in the repair), EVA_LowPower
+  (0x004E48D6). The port logs them (speech is Phase 6).
+- Path finding: the subzones are not updated when a building is placed
+  (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340, the retry's
+  flood 0x00565EB0 are m5.2 gaps). A corridor through a new building
+  made every retry fail, the harvester's way back to its refinery among
+  them; the port then searches once without the hierarchy
+  (AStarClass::Find_Path_Unconfined, port only).
+- Reference comparison (ra2ref, MP06T2 640x480, player Russians,
+  2026-11-30; tools/ra2ref-peek/ra2crc.c now also writes "HARV frame N
+  at X,Y mission M status S load L" for the player's harvesters):
+  - (V) Tesla reactor 324 frames (port 325), refinery 1242 frames (port
+    1243), stage by stage with the money as in m5.4.
+  - The reference's start position differs from the port's (the seed
+    picks it), so the trips differ in length: reference ore reached 238
+    frames after the free harvester appeared, full after 967 more
+    frames, docked 332 frames later, credits 125 frames after the dock;
+    port 329, 1168, 709 and 151 frames. Moving to the next ore cell:
+    reference 73–82 frames, port 94–95 (another field and slope).
+  - Not compared: barracks and infantry (ra2crc attaches once per
+    session).
+- Host numbers (phase5-economy, -O0): free harvester at frame 1649,
+  harvests from 1978, full at 3146, docks 3855, unload at 4006 (money
+  6800 → 7800), second unload at 6742; E2 out of the Hand of Nod 56
+  frames after the order. Logic 26 µs a frame on average, slowest 653 µs.
+- Not ported (open): the Chrono Miner's teleport (m5.7's locomotor; it
+  drives instead), the refinery's smoke particle systems (their
+  Random_Ranged draw is taken), the AI's income bonus (Rules +0xFE0),
+  the building dock anims (not drawn), Mission_Enter's NavQueue part,
+  RUN_AWAY's scatter, the survivors' free spot and scatter, the
+  barracks' radio link, the credits tab counting animation.

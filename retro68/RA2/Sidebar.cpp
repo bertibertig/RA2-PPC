@@ -621,6 +621,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 #include <wchar.h>
 
 #include "Building.h"
+#include "Economy.h"  // m5.8: EVA_Speak
 #include "Dialog.h"
 #include "Factory.h"
 #include "House.h"
@@ -874,12 +875,13 @@ void SidebarClass::StripClass::AI(void)
             // A finished unit leaves its factory: PLACE at cell -1.
             TechnoTypeClass const *type = b.Factory->Object->Techno_Type_Class();
             Event_Place(PlayerPtr, b.Factory->Object->What_Am_I(), Make_Cell(-1, -1), type->Naval);
+            EVA_Speak("EVA_UnitReady");  // m5.8 (the exe speaks in 0x004E6E94)
             b.Factory = 0;
             break;
         }
         case RTTI_BUILDING:
-            // "Construction complete" (EVA_ConstructionComplete) is not
-            // ported; the cameo flashes until it is placed.
+            // m5.8: game.exe 0x0067F2FC; the cameo flashes until it is placed.
+            EVA_Speak("EVA_ConstructionComplete");
             RA2Log("m5.4: %s ready to place at frame %d", b.Factory->Object->Name(),
                    Production_Frame());
             break;

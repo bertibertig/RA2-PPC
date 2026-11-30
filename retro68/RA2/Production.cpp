@@ -31,6 +31,14 @@
 #include "Type.h"
 #include "Unit.h"
 #include "Wwmous.h"
+// m5.8: the placement grid
+#include "Display.h"
+#include "Mixfile.h"
+#include "Convert.h"
+#include "Dsurface.h"
+#include "Shape.h"
+#include "Theater.h"
+#include "Tactical.h"
 #include "ra2_platform.h"
 
 ProductionRulesStruct ProductionRules = {
@@ -419,6 +427,102 @@ bool Production_Place_Click(CellStruct const &cell)
     return true;
 }
 
+// ---- m5.8: the placement grid ----
+
+namespace {
+
+SHPStruct const *PlaceShape = 0;  // 0x00852614 PLACE.SHP (loaded at 0x00498B70)
+bool PlaceShapeLoaded = false;
+// 0x008323C4: Init_Game (0x00511B53..0x00511BF8) makes it from
+// PALETTE.PAL (6-bit components << 2) over the theater palette with 53
+// shades; that part is not ported (Shapebtn's NormalDrawer stays 0), so
+// the grid makes the same convert on first use.
+ConvertClass *PlaceDrawer = 0;
+
+// The per-cell part of game.exe 0x00473F20 (CellClass, inferred name
+// Draw_Place). Port (inferred): a foundation cell is free when it is on
+// the map, holds no object and its land is buildable; the exe's tests of
+// the cell's objects (0x00471660, 0x004718B0) are not ported one to one.
+bool Place_Cell_Free(CellStruct const &cell)
+{
+    if (!Map.Coordinates_Legal(cell))
+        return false;
+    CellClass *ptr = Map[cell];
+    if (ptr == 0 || ptr->OccupierPtr != 0)
+        return false;
+    switch (ptr->LandType) {
+    case LAND_WATER:
+    case LAND_ROCK:
+    case LAND_WALL:
+    case LAND_TIBERIUM:
+    case LAND_BEACH:
+    case LAND_TUNNEL:
+        return false;
+    default:
+        return true;
+    }
+}
+
+}  // namespace
+
+// game.exe 0x006A5670 (inferred name Draw_Placement_Grid; called from
+// 0x006A45A0 before the object layers with 0). PLACE.SHP over every cell
+// of the pending building's foundation at the cursor cell: frame 0 (red)
+// for a blocked cell, frame 2 + the cell's slope for a free one, the cell
+// centre lifted 15 pixels a level. Not ported: the ghost image of the
+// building (0x00833680, Rules +0x13 0x00A40D13), the second cell list
+// (cell flag 4, frame 1) and the Z-buffer flags.
+void Draw_Placement_Grid(void)
+{
+    if (PlayerPtr == 0 || PlayerPtr->Production.PendingType == -1 || TacticalMap == 0 || WWMouse == 0)
+        return;
+    BuildingClass *building = Pending_Building(PlayerPtr);
+    if (building == 0 || building->Type == 0)
+        return;
+    if (!PlaceShapeLoaded) {
+        PlaceShapeLoaded = true;
+        PlaceShape = (SHPStruct const *)MixFileClass::Retrieve("PLACE.SHP");
+        unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("PALETTE.PAL");
+        if (PlaceShape == 0 || data == 0) {
+            RA2Log("m5.8: PLACE.SHP or PALETTE.PAL not found");
+        } else {
+            unsigned char palette[768];
+            for (int i = 0; i < 768; i++)
+                palette[i] = (unsigned char)(data[i] << 2);
+            PlaceDrawer = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
+        }
+    }
+    if (PlaceShape == 0 || PlaceDrawer == 0)
+        return;
+    Point2D mouse = WWMouse->Get_Mouse_XY();
+    Point2D client = {mouse.X - TacticalRect.X, mouse.Y - TacticalRect.Y};
+    if (client.X < 0 || client.Y < 0 || client.X >= TacticalRect.Width || client.Y >= TacticalRect.Height)
+        return;
+    CellStruct origin = Click_Cell(client);
+    bool proximity = Building_Can_Place(building, origin);
+    int width;
+    int height;
+    Foundation_Size(building->Type->Foundation, width, height);
+    int frames = SHP_Get_Frame_Count(PlaceShape);
+    for (int x = 0; x < width; x++) {
+        for (int y = 0; y < height; y++) {
+            CellStruct cell = Make_Cell(origin.X + x, origin.Y + y);
+            if (!Map.Coordinates_Legal(cell))
+                continue;
+            CellClass *ptr = Map[cell];
+            CoordStruct center = {cell.X * 256 + 0x80, cell.Y * 256 + 0x80, 0};
+            Point2D point = TacticalClass::Coords_To_Screen(center);
+            point.X -= TacticalMap->TacPos.X;
+            point.Y -= TacticalMap->TacPos.Y + 1 + 15 * ptr->Level;
+            int frame = proximity && Place_Cell_Free(cell) ? ptr->SlopeIndex + 2 : 0;
+            if (frame >= frames)
+                frame = 0;
+            CC_Draw_Shape(TempSurface, PlaceDrawer, PlaceShape, frame, point, TacticalRect,
+                          SHAPE_CENTER | SHAPE_0x400);
+        }
+    }
+}
+
 /*
  * LogicClass::AI's factories and the houses' production.
  */
@@ -430,12 +534,14 @@ namespace {
 int TestMode = -1;
 int TestStep = 0;
 int TestWait = 0;
+bool TestEconomy = false;  // m5.8: RA2_PROD_TEST=economy
 
 bool Test_Active(void)
 {
     if (TestMode < 0) {
         char const *value = RA2GetEnv("RA2_PROD_TEST");
         TestMode = value != 0 && value[0] != 0 && strcmp(value, "0") != 0 ? 1 : 0;
+        TestEconomy = TestMode == 1 && strcmp(value, "economy") == 0;  // m5.8
     }
     return TestMode == 1;
 }
@@ -459,6 +565,7 @@ TechnoTypeClass *Test_Pick(int rtti, bool (*want)(TechnoTypeClass const *))
 bool Is_Power(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->Power > 0 && ((BuildingTypeClass const *)t)->BuildCat != 5; }
 bool Is_Barracks(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->FactoryType == RTTI_INFANTRYTYPE; }
 bool Is_Any(TechnoTypeClass const *t) { return !t->Naval; }
+bool Is_Refinery(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->Refinery; }  // m5.8
 
 int TestStartMoney = 0;
 int TestStartFrame = 0;
@@ -519,6 +626,82 @@ void Test_AI(void)
         return;
     }
     HouseClass *h = PlayerPtr;
+    // m5.8: the economy test: after the deploy a power plant, a
+    // refinery (its free harvester's trips), a barracks and an infantry
+    // unit; done after the second unload.
+    if (TestEconomy && TestStep >= 1) {
+        UnitClass *harvester = 0;
+        switch (TestStep) {
+        case 1:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Power))
+                TestStep = 2;
+            return;
+        case 3:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Refinery))
+                TestStep = 4;
+            return;
+        case 5:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Barracks))
+                TestStep = 6;
+            return;
+        case 2:
+        case 4:
+        case 6:
+            if (Pending_Building(h) != 0) {
+                RA2LogAlways("m5.4 test: %s done at frame %d (%d frames), money %d -> %d",
+                             Pending_Building(h)->Name(), Frame, Frame - TestStartFrame,
+                             TestStartMoney, h->Available_Money());
+                if (Test_Place())
+                    TestStep++;
+            }
+            return;
+        case 7:
+            if (Test_Produce(RTTI_INFANTRYTYPE, Is_Any))
+                TestStep = 8;
+            return;
+        case 8:
+            if (!Factory_Busy(h->Production.InfantryFactory)) {
+                RA2LogAlways("m5.4 test: infantry out at frame %d (%d frames), money %d", Frame,
+                             Frame - TestStartFrame, h->Available_Money());
+                TestStep = 9;
+            }
+            return;
+        case 9:
+            if ((Frame & 63) == 0) {
+                for (int i = 0; i < Units.Count(); i++)
+                    if (Units[i]->House == h && Units[i]->Type != 0 && Units[i]->Type->Harvester)
+                        harvester = Units[i];
+            }
+            if ((Frame & 63) == 0 && harvester != 0 && harvester->IsActive) {
+                RA2LogAlways("m5.8 test: frame %d harvester at %d,%d mission %d status %d load %d "
+                             "money %d",
+                             Frame, harvester->Get_Cell().X, harvester->Get_Cell().Y,
+                             (int)harvester->Mission, harvester->Status, harvester->Storage_Total(),
+                             h->Balance);
+            }
+            if (h->Economy.Unloads >= 2) {
+                RA2LogAlways("m5.8 test: done at frame %d, money %d, %d unloads, harvested %d",
+                             Frame, h->Balance, h->Economy.Unloads, h->Economy.Harvested);
+                TestStep = 10;
+            }
+            return;
+        case 10:
+            // One more power plant, left ready for the script's cameo
+            // click (the placement grid's screenshot).
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Power))
+                TestStep = 11;
+            return;
+        case 11:
+            if (Pending_Building(h) != 0) {
+                RA2LogAlways("m5.8 test: %s ready for the grid at frame %d", Pending_Building(h)->Name(),
+                             Frame);
+                TestStep = 99;
+            }
+            return;
+        default:
+            return;
+        }
+    }
     switch (TestStep) {
     case 0: {
         // The MCV deploys (DEPLOY event, as the player's click).

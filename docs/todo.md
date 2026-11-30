@@ -897,16 +897,46 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       reference (V); tests/autotest/phase5-build.txt.
 - [ ] Barracks and infantry timing against the reference (ra2crc cannot
       re-attach; needs a fresh reference session per measurement).
-- [ ] Placement foundation cursor (green/red cells).
-- [ ] Units leaving a factory drive to the exit cell with m5.2
+- [x] Placement foundation cursor (green/red cells): m5.8.
+- [x] Units leaving a factory drive to the exit cell with m5.2
       Assign_Destination; harvester Mission_Harvest movement, refinery
-      dock and unloading, ore value.
-- [ ] Survivors on sell; repair (Event_Repair inferred, not checked);
-      EVA voices ("Gebäude fertig", "Einheit bereit").
+      dock and unloading, ore value: m5.8.
+- [x] Survivors on sell; repair; EVA voices (logged, speech Phase 6):
+      m5.8.
 - [ ] Place_Tiberium overlay object; Tiberium frame-0 draws (pre-game
       draws differ); AI production draws (m5.5).
 - [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
 - [ ] PowerBook: production frame time and clock redraw cost.
+
+### m5.8 Economy completion
+
+- [x] Harvester: Mission_Harvest, ore search (near/far scan), bales per
+      stage, refinery dock by radio, unload with the exe's credits; free
+      harvester of a refinery (Grand_Opening FreeUnit).
+- [x] Ore cells LAND_TIBERIUM (RecalcAttributes' overlay part).
+- [x] Exit_Object: barracks exit coordinate and exit cell, weapons
+      factory door and drive out (Mission_Unload), refinery.
+- [x] Repair step/delay/cost; sale survivors; PLACE.SHP placement grid;
+      EVA stubs (construction complete, unit ready, insufficient funds,
+      low power).
+- [x] ra2crc HARV line; reference: reactor and refinery timing, 19 frames
+      a bale, 1000 credits per unload (V); tests/autotest/phase5-economy.txt.
+- [ ] Chrono Miner teleport (needs m5.7's Teleport locomotor; it drives).
+- [ ] Subzone updaters (ResetZones, RecalculateSubZones, the retry flood
+      0x00565EB0, m5.2): remove AStarClass::Find_Path_Unconfined then.
+- [ ] Same-start reference run (the reference's start position follows
+      its seed): harvester trip and dock timing side by side; barracks and
+      infantry timing.
+- [ ] Placement grid: ghost building image, the exe's per-cell tests
+      (0x00471660, 0x004718B0), the flag-4 cell list; the port shows a
+      cell under infantry green, the reference red (host shot
+      m58-s04-grid-near).
+- [ ] Credits tab counting animation; low-power effects on defenses;
+      EVA_LowPower repeat timer (MessageDelay); AI income bonus
+      (Rules +0xFE0); refinery smoke; dock anims; survivors' scatter.
+- [ ] Weapons factory exit only checked by reading (no unit built in the
+      economy test).
+- [ ] PowerBook: harvester frames (ore search cost) and the grid draw.
 
 ## Final polish (later)
 

@@ -1287,10 +1287,23 @@ PathType *AStarClass::Find_Path(CellStruct const *start, CellStruct const *end, 
         Clear_Data();
         usehier = IsSearching;
         if (tries >= maxtries)
-            return 0;
+            return Find_Path_Unconfined(start, end, foot, dirs, maxsteps);  // m5.8
         if (usehier && !Find_Hierarchical(&zcs, &zce, m, foot))
-            return 0;
+            return Find_Path_Unconfined(start, end, foot, dirs, maxsteps);  // m5.8
     }
+}
+
+// m5.8 (port only): the subzones are not updated when a building is
+// placed (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340 and the
+// retry's subzone flood 0x00565EB0 are not ported), so a corridor of the
+// hierarchy can run through a new building and every retry fails where
+// the exe finds the way (a harvester's way back to its refinery). The
+// last answer is then one search without the hierarchy.
+PathType *AStarClass::Find_Path_Unconfined(CellStruct const *start, CellStruct const *end, FootClass *foot,
+                                           int *dirs, int maxsteps)
+{
+    Clear_Data();
+    return Find_Path_Regular(start, end, foot, dirs, maxsteps, false);
 }
 
 // game.exe 0x0042AA30

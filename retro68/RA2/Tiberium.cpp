@@ -188,7 +188,8 @@ TiberiumClass::TiberiumClass(char const *name) :
     GrowthFlags(0),
     GrowthPool(0),
     GrowthAllocated(0),
-    SpreadAllocated(0)
+    SpreadAllocated(0),
+    Value(0)  // m5.8
 {
     Copy_Type_Name(ID, name, sizeof(ID));
     // Both timers run from now with 0 left: the first logic frame grows
@@ -209,6 +210,7 @@ bool TiberiumClass::Read_INI(CCINIClass &ini)
     SpreadPercentage = ini.Get_Double(ID, "SpreadPercentage", SpreadPercentage);
     Growth = ini.Get_Int(ID, "Growth", Growth);
     GrowthPercentage = ini.Get_Double(ID, "GrowthPercentage", GrowthPercentage);
+    Value = ini.Get_Int(ID, "Value", Value);  // m5.8 (+0xB8)
     int image = ini.Get_Int(ID, "Image", -1);
     if (image == -1)
         return true;
@@ -502,3 +504,23 @@ void Terrain_Spread_Tiberium(TerrainClass *terrain)
     Map[cell]->Spread_Tiberium(true);
 }
 // ---- end m5.4 ----
+
+// --- m5.8 economy ---
+
+// game.exe 0x006E9D90
+void TiberiumClass::Clear_Spread_Flags(CellStruct const &cell)
+{
+    for (int i = 0; i < Array.Count(); i++) {
+        TiberiumClass *t = Array[i];
+        if (t->SpreadHeap != 0 && t->SpreadFlags != 0)
+            Set_Flag(t->SpreadFlags, t->SpreadHeap->Size, cell, 0);
+    }
+}
+
+bool TiberiumClass::Spread_Flag(CellStruct const &cell) const
+{
+    if (SpreadHeap == 0 || SpreadFlags == 0)
+        return false;
+    return Get_Flag(SpreadFlags, SpreadHeap->Size, cell);
+}
+// --- end m5.8 ---

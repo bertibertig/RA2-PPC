@@ -34,7 +34,22 @@ enum RadioMessageType {
     RADIO_CAN_LOAD = 15,
     RADIO_ARRIVING = 16,
     RADIO_IM_IN = 0x13,
-    RADIO_BACKUP_NOW = 0x1D
+    RADIO_BACKUP_NOW = 0x1D,
+    // --- m5.8: the dock messages (the exe's numbers; RADIO_IM_IN and
+    // RADIO_BACKUP_NOW above are not the exe's and are unused) ---
+    RADIO_ARE_REFINERY = 0x10,
+    RADIO_TRYING_TO_LOAD = 0x11,
+    RADIO_MOVE_HERE = 0x12,
+    RADIO_NEED_TO_MOVE = 0x13,
+    RADIO_YEA_NOW_WHAT = 0x14,
+    RADIO_IM_IN_M58 = 0x15,
+    RADIO_BACKUP_NOW_M58 = 0x16,
+    RADIO_RUN_AWAY = 0x17,
+    RADIO_TETHER = 0x18,
+    RADIO_UNTETHER = 0x19,
+    RADIO_REPAIR = 0x1C,
+    RADIO_ON_BUILDING = 0x23
+    // --- end m5.8 ---
 };
 
 class RadioClass : public MissionClass
