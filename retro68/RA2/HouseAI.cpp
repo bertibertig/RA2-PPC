@@ -909,6 +909,15 @@ void AI_Log_Frame(void)
                      h->AIData.BuildInfantry, h->AIData.BuildAircraft, h->AIData.Nodes.Count(),
                      h->AIData.EnemyHouse, Teams_Of(h));
     }
+    // The computer houses' harvesters (m5.8's Mission_Harvest status).
+    for (int i = 0; i < Units.Count(); i++) {
+        UnitClass const *u = Units[i];
+        if (u->Type == 0 || !u->Type->Harvester || u->House == 0 || Is_Human_Inline(u->House) || u->IsInLimbo)
+            continue;
+        RA2LogAlways("AIHARV frame %d %ld cell %d,%d mission %d queue %d status %d nav %d team %d",
+                     Frame, (long)u->UniqueID, u->Get_Cell().X, u->Get_Cell().Y, u->Mission,
+                     u->MissionQueue, u->Status, u->NavCom != 0 ? 1 : 0, Team_Of(u) != 0 ? 1 : 0);
+    }
     // The running teams: the line, how many members are farther than the
     // stray distance from the target, the farthest's distance and mission.
     for (int i = 0; i < Teams.Count(); i++) {

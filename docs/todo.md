@@ -943,6 +943,16 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Build order against the reference beyond the refinery (needs a
       longer ra2ref run with the same seed).
 - [ ] PowerBook: AI frame time.
+- [ ] AI income (after the m5.8 merge, host, seed 0x017E9022): the AI's
+      factory-built harvester fills at 45,89 (frame 5319) and stays in
+      Mission_Harvest status 2 without a dock: Find_Docking_Bay_Of fails
+      on Map_Zone_Reachable(45,89 -> refinery 42,68) although it drove
+      there (refinery: powered, BState 1, no radio contact, owned 1). The
+      free harvester (42,67, zone reachable) finds no ore (far scan; ore
+      ~18 cells away) and idles in guard. Money stays at 14, the build
+      order stops after radar (NAYARD next). Zone map update after AI
+      placement or the zone test itself (m5.8) to check; RA2_AI_LOG=1
+      prints AIHARV lines per AI harvester.
 
 ### m5.8 Economy completion
 
