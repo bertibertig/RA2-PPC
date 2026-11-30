@@ -1,0 +1,355 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// BulletClass of game.exe 1.006 (Bullet.cpp; see Bullet.h). m5.3.
+//
+// Ported: creation, MoveTo, the ballistic flight (Gravity; Floater half
+// of it), the Inviso shots, the target-cell, techno, ground and off-map
+// tests of the AI, the detonation (Explosion_Damage, Combat_Anim, the
+// Bright flash as a plain anim), Cluster=, the trailer anim, drawing
+// (Rotates frames, shadow).
+// Partial: ROT> 0 (missiles) fly straight at the target's current
+// position at Speed instead of the exe's turn-rate steering
+// (0x0045F8FF.., CourseLockDuration); the proximity test is the
+// distance to the aim point only.
+// Not ported: the cliff, wall, bridge and building-height tests
+// (Impact_Check 0x00461C10, SubjectToCliffs/Elevation/Walls), the water
+// impact of falling shells, AirburstWeapon/ShrapnelWeapon, Degenerates,
+// Bouncy, Vertical, Dropping, the particle systems, the Inviso line
+// obstacle test (0x00569FB0).
+
+#include "Bullet.h"
+
+#include <math.h>
+
+#include "Anim.h"
+#include "Combat.h"
+#include "Dsurface.h"
+#include "Externs.h"
+#include "House.h"
+#include "Layer.h"
+#include "Map.h"
+#include "Matrix3d.h"
+#include "Mouse.h"
+#include "Objdraw.h"
+#include "Rules.h"
+#include "Scenario.h"
+#include "Shape.h"
+#include "Tactical.h"
+#include "Techno.h"
+#include "Type.h"
+#include "ra2_platform.h"
+
+TypeList<BulletClass *> BulletClass::Array;
+
+namespace {
+
+struct FreeBlock {
+    FreeBlock *Next;
+};
+FreeBlock *BulletFree = 0;
+
+enum {
+    LEVEL_HEIGHT = 104,
+    MAP_LEPTONS = 512 * 256
+};
+
+bool Is_Enemy_Techno(ObjectClass *object, TechnoClass *owner)
+{
+    if (object == 0 || !object->Is_Techno() || object->Strength <= 0)
+        return false;
+    if (owner == 0)
+        return true;
+    if (object == owner)
+        return false;
+    HouseClass *a = owner->House;
+    HouseClass *b = ((TechnoClass *)object)->House;
+    if (a == 0 || b == 0)
+        return true;
+    return a != b && !a->Is_Ally(b);
+}
+
+}  // namespace
+
+void *BulletClass::operator new(size_t size)
+{
+    if (BulletFree != 0 && size <= sizeof(BulletClass)) {
+        FreeBlock *block = BulletFree;
+        BulletFree = block->Next;
+        return block;
+    }
+    return ::operator new(sizeof(BulletClass) > size ? sizeof(BulletClass) : size);
+}
+
+void BulletClass::operator delete(void *pointer)
+{
+    if (pointer == 0)
+        return;
+    FreeBlock *block = (FreeBlock *)pointer;
+    block->Next = BulletFree;
+    BulletFree = block;
+}
+
+// game.exe 0x0045F3B0 + 0x0045F4F0 (Init)
+BulletClass::BulletClass(BulletTypeClass *type, AbstractClass *target, TechnoClass *owner,
+                         int damage, WarheadTypeClass *warhead, int speed, bool bright) :
+    Type(type),
+    Owner(owner),
+    IsInaccurate(false),
+    Target(target),
+    Speed(speed),
+    Warhead(warhead),
+    Weapon(0),
+    IsBright(bright),
+    ArmTimerStart(-1),
+    ArmTimerLeft(0),
+    DataDistance(0),
+    DamageMultiplier(0x100),
+    ShouldExplode(false)
+{
+    Velocity[0] = Velocity[1] = Velocity[2] = 0.0;
+    SourceCoords = Make_Coord(0, 0, 0);
+    TargetCoords = Make_Coord(0, 0, 0);
+    DataLocation = Make_Coord(0, 0, 0);
+    Strength = damage;
+    IsInaccurate = type != 0 && type->Inaccurate;
+    Array.Add(this);
+}
+
+BulletClass::~BulletClass(void)
+{
+    Array.Remove(this);
+}
+
+BulletClass *Create_Bullet(BulletTypeClass *type, AbstractClass *target, TechnoClass *owner,
+                           int damage, WarheadTypeClass *warhead, int speed, bool bright)
+{
+    if (type == 0)
+        return 0;
+    return new BulletClass(type, target, owner, damage, warhead, speed, bright);
+}
+
+ObjectTypeClass const *BulletClass::Class_Of(void) const
+{
+    return Type;
+}
+
+bool BulletClass::Mark(MarkType mark)
+{
+    if (mark == MARK_DOWN) {
+        if (IsDown)
+            return false;
+        IsDown = true;
+        return true;
+    }
+    if (mark == MARK_UP) {
+        if (!IsDown)
+            return false;
+        IsDown = false;
+        return true;
+    }
+    return IsDown;
+}
+
+LayerType BulletClass::In_Which_Layer(void) const
+{
+    return Type != 0 && Type->Flat ? LAYER_SURFACE : LAYER_AIR;
+}
+
+void BulletClass::Detach(AbstractClass *target)
+{
+    if (target == 0)
+        return;
+    if (Owner == target)
+        Owner = 0;
+    if (Target == target) {
+        // The exe keeps flying at the last TargetCoords.
+        Target = 0;
+    }
+}
+
+// game.exe 0x004616B0
+bool BulletClass::Move_To(CoordStruct const &coord, double const velocity[3])
+{
+    SourceCoords = coord;
+    if (!Unlimbo(coord, 0))
+        return false;
+    Velocity[0] = velocity[0];
+    Velocity[1] = velocity[1];
+    Velocity[2] = velocity[2];
+    if (Target != 0) {
+        ObjectClass *o = (ObjectClass *)Target;
+        TargetCoords = o->Target_Coord();
+    }
+    if (Type->Inviso) {
+        Set_Coord(TargetCoords);
+        Speed = 0;
+        Velocity[0] = Velocity[1] = Velocity[2] = 0.0;
+    }
+    ArmTimerStart = Combat_Frame();
+    ArmTimerLeft = Type->Arm;
+    DataLocation = TargetCoords;
+    DataDistance = Distance_3D(Coord, TargetCoords);
+    if (Type->ROT > 0) {
+        double len = sqrt(Velocity[0] * Velocity[0] + Velocity[1] * Velocity[1] +
+                          Velocity[2] * Velocity[2]);
+        if (len != 0.0) {
+            Velocity[0] /= len;
+            Velocity[1] /= len;
+            Velocity[2] /= len;
+        }
+    }
+    return true;
+}
+
+// game.exe 0x0045F710
+void BulletClass::AI(void)
+{
+    if (!IsActive || Type == 0)
+        return;
+    if (ShouldExplode) {
+        ShouldExplode = false;
+        Explode(false);
+        return;
+    }
+    // The trailer (art Trailer=, SpawnDelay=).
+    if (Type->Trailer != 0) {
+        int delay = Type->SpawnDelay;
+        if (delay != 0 && Combat_Frame() % delay == 0)
+            new AnimClass(Type->Trailer, Coord, 1, 1, 0x600, 0);
+    }
+
+    CoordStruct next = Coord;
+    bool detonate = false;
+    if (Type->ROT > 0) {
+        // Partial (see the file comment): straight at the aim point.
+        if (Target != 0)
+            TargetCoords = ((ObjectClass *)Target)->Target_Coord();
+        int dx = TargetCoords.X - Coord.X;
+        int dy = TargetCoords.Y - Coord.Y;
+        int dz = TargetCoords.Z - Coord.Z;
+        int d = Coord_Length(dx, dy, dz);
+        int speed = Speed > 0 ? Speed : 1;
+        if (d <= speed) {
+            next = TargetCoords;
+            detonate = true;
+        } else {
+            Velocity[0] = (double)dx / d;
+            Velocity[1] = (double)dy / d;
+            Velocity[2] = (double)dz / d;
+            next.X += Ftol_Int(Velocity[0] * speed);
+            next.Y += Ftol_Int(Velocity[1] * speed);
+            next.Z += Ftol_Int(Velocity[2] * speed);
+        }
+        DataDistance = d;
+    } else {
+        double g = (double)CombatRules.Gravity;
+        if (Type->Floater)
+            g *= 0.5;
+        Velocity[2] -= g;
+        next.X += Ftol_Int(Velocity[0]);
+        next.Y += Ftol_Int(Velocity[1]);
+        next.Z += Ftol_Int(Velocity[2]);
+    }
+
+    if (next.X < 0 || next.Y < 0 || next.X >= MAP_LEPTONS || next.Y >= MAP_LEPTONS) {
+        // Off the map: gone without a detonation.
+        Combat_Remove(this);
+        return;
+    }
+    int floor = Map.Get_Cell_Floor_Height(next);
+    CellStruct cell = Coord_Cell(next);
+    if (!detonate && next.Z <= floor) {
+        next.Z = floor;
+        detonate = true;
+    }
+    if (!detonate && cell.X == Coord_Cell(TargetCoords).X && cell.Y == Coord_Cell(TargetCoords).Y &&
+        next.Z - floor < 2 * LEVEL_HEIGHT && Type->ROT <= 0 && Velocity[2] < 0.0)
+        detonate = true;
+    if (!detonate && Type->ROT <= 0) {
+        CellClass *c = Map[cell];
+        for (ObjectClass *o = c != 0 ? c->OccupierPtr : 0; o != 0; o = o->Next) {
+            if (o == (ObjectClass *)Target || Is_Enemy_Techno(o, Owner)) {
+                if (Distance_3D(o->Center_Coord(), next) < 128 && Velocity[2] < 0.0) {
+                    detonate = true;
+                    break;
+                }
+            }
+        }
+    }
+    if (!detonate && Speed < 10 && next.Z - floor < 10)
+        detonate = true;
+    Set_Coord(next);
+    if (detonate)
+        Explode(true);
+}
+
+// game.exe 0x00461DE0
+void BulletClass::Explode(bool forced)
+{
+    (void)forced;
+    CoordStruct at = Coord;
+    // An accurate shot that reached its target's cell hits the aim point.
+    if (!IsInaccurate && Target != 0) {
+        CoordStruct tc = ((ObjectClass *)Target)->Target_Coord();
+        if (Distance_3D(tc, at) < 128)
+            at = tc;
+    }
+    int cluster = Type->Cluster;
+    Detonate(at);
+    for (int i = 1; i < cluster; i++) {
+        int d = Scen.Random.Random_Ranged(256, 512);
+        Detonate(Coord_Scatter(at, d, false));
+    }
+    Combat_Remove(this);
+}
+
+// game.exe 0x00462110
+void BulletClass::Detonate(CoordStruct const &coord)
+{
+    int damage = (DamageMultiplier * Strength) >> 8;
+    Explosion_Damage(coord, damage, Owner, Warhead, true);
+    CoordStruct apos = Type->Inviso ? Coord_Scatter(coord, 32, false) : coord;
+    int land = LAND_CLEAR;
+    CellClass *cell = Map[Coord_Cell(coord)];
+    if (cell != 0 && coord.Z - Map.Get_Cell_Floor_Height(coord) < 2 * LEVEL_HEIGHT)
+        land = cell->LandType;
+    AnimTypeClass *anim = Combat_Anim(Strength, Warhead, land, coord);
+    // Bright=: the flash (0x0048A620 the lighting flash is not ported).
+    if (anim != 0)
+        new AnimClass(anim, apos, 0, 1, 0x2600, -15);
+}
+
+// game.exe 0x004610D0
+void BulletClass::Draw_It(Point2D const &point, Rect const &clip)
+{
+    if (Type == 0 || Type->Inviso || TempSurface == 0)
+        return;
+    SHPStruct const *shape = Type->Get_Image();
+    if (shape == 0)
+        return;
+    int frames = SHP_Get_Frame_Count(shape);
+    int frame = 0;
+    if (Type->Rotates) {
+        short dir = Dir_From_Rad(Fast_Atan2(-Velocity[1], Velocity[0]));
+        int d32 = ((((unsigned short)dir >> 10) + 1) >> 1) & 31;
+        frame = (28 - d32) & 31;
+    } else if (Type->AnimHigh > Type->AnimLow && Type->AnimRate > 0) {
+        frame = Type->AnimLow + (Combat_Frame() / Type->AnimRate) % (Type->AnimHigh - Type->AnimLow + 1);
+    }
+    int shadow_frames = Type->Shadow ? frames / 2 : frames;
+    if (shadow_frames <= 0)
+        return;
+    if (frame >= shadow_frames)
+        frame %= shadow_frames;
+    ConvertClass *convert = Anim_Convert();
+    int floor = Map.Get_Cell_Floor_Height(Coord);
+    int h = Coord.Z - floor;
+    if (h > 0 && Type->Shadow) {
+        Point2D sp = {point.X, point.Y + TacticalClass::Adjust_For_Z(Coord.Z) -
+                                   TacticalClass::Adjust_For_Z(floor)};
+        Object_Draw_Shape(*TempSurface, convert, shape, frame + frames / 2, sp, clip, 0x2601,
+                          -10 - TacticalClass::Adjust_For_Z(floor), 0, 1000);
+    }
+    Object_Draw_Shape(*TempSurface, convert, shape, frame, point, clip, 0x2E00,
+                      -30 - TacticalClass::Adjust_For_Z(Coord.Z), 0, 1000);
+}

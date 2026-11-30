@@ -2703,3 +2703,113 @@ present 0.25. Scroll frame: scroll 8.4, tcopy 1.3, doblit 6.6, drawit
 3.7, present 4.9. Next levers toward 60 fps: restore only the rectangles
 objects were drawn into (tcopy), and avoid comparing the unchanged
 sidebar every frame (doblit).
+
+## Combat: weapons, damage, bullets, anims (m5.3)
+
+Reconstructed from game.exe 1.006 (disassembly and decompiler, facts
+only); port files `RA2/Combat.cpp` (Modify_Damage, Explosion_Damage,
+Combat_Anim, the ballistic helpers, Fast_Atan2/Fast_Acos, removal,
+the temporary harness), `RA2/Bullet.cpp`, `RA2/Anim.cpp`, the m5.3
+blocks of `Object.cpp`, `Techno.cpp`, `Unit.cpp`, `Infantry.cpp`,
+`Building.cpp`, `Objdraw.cpp` and `Facing.h`. (V) = checked as noted.
+
+- **The game's x87 rounds toward zero.** The exe's `_ftol` (0x0077F110)
+  compares the control word with 0x007D8964 (0x0E7F) and, if different,
+  loads it and does not restore it. After the first float-to-int
+  conversion of the run every x87 operation of the game is 53-bit
+  precision, round toward zero. Port: `Combat_Chop` (Combat.h) sets
+  `FE_TOWARDZERO` for the combat frame (Combat_Logic_AI); the combat
+  files are compiled with `-ffp-contract=off -frounding-math` (SSE2
+  doubles on the host). (V: x86 oracle, Modify_Damage 20000 random and
+  rules.ini cases equal with chop, ~2 % differ with round-to-nearest,
+  e.g. 90 x 1.2 = 107 in the game; `tools/x86oracle/test_modify_damage.py`.)
+  Other phases' float code (Matrix3d tables, Adjust_For_Z) already
+  assumed truncation; any further game logic with floats (movement,
+  AI) needs the same rounding.
+- Modify_Damage 0x0047E1C0 (__fastcall damage, warhead; armor,
+  distance): CellSpread (+0x124) and PercentAtMax (+0x12C) are floats;
+  damage <0 heals only within 8 leptons; atMax = float(damage x PAM);
+  spread = ftol(CellSpread x 256); if atMax != damage and spread != 0:
+  ftol((damage - atMax) x (spread - distance) / spread + atMax); then
+  max(0); ftol(x Verses[armor]) (doubles at +0xA0); clamp MaxDamage
+  (Rules +0x1330). MinDamage is read but unused. A set bit 0x20 of the
+  byte at [0x00A3D290] returns 0 (not ported). (V oracle)
+- Explosion_Damage 0x0047E2C0: the cells of the sight rings up to
+  ftol(CellSpread + 0.99) (0x007A5908), every object in each cell (the
+  bridge list over a bridge), no de-duplication; distance to a building
+  0 in its own cell (or height - 2 levels), else to the cell centre;
+  to others the 3D distance to Target_Coord; then ReceiveDamage on each
+  live object within spread. Ported for ground objects; aircraft, iron
+  curtain, walls, tiberium, Rocker, bridges, barrels and the warhead's
+  particles are not. The ring order within a ring may differ from the
+  exe's (Ring_Offsets, Map.cpp).
+- ReceiveDamage chain (vtable +0x158): Object 0x005D3D20 (Immune,
+  Modify_Damage unless forced, heal, results 1 hit / 2 half / 3 red /
+  4 destroyed, Record_The_Kill, detach), Techno 0x006CDC40 (damage /
+  (house Armor x ArmorBias), veteran / VeteranArmor, at least 1; death:
+  sounds, debris, explosion; damage particle systems at ConditionYellow
+  draw Scen.Random_Ranged: not ported), Unit 0x006FCA30 / Explode
+  0x006FD3A0 (Explosion[Random() % n], DestroyAnim[Random() % n], crew
+  escape Random_Ranged(0, 0x7FFFFFFE) x 4.6566e-10 < CrewEscape),
+  Infantry 0x004FFB70 (ProneDamage, InfDeath 1 DIE1, 2 DIE2, 3
+  InfantryExplode, 4 FlamingInfantry, 6 HeadPop, 7 Nuked; DeathAnims
+  first), Building 0x0043EE70 (Sparky fire anims, destruction 0x0043E270
+  with many draws: partial).
+- Fire 0x006CA890: target coordinate, FireCoord 0x006C1830 (the FLH
+  turned by dir32 of the weapon facing: Translate(TurretOffset),
+  RotateZ((d32 - 8) x -pi/16), Translate(F, ±L by burst, H)), damage x
+  house firepower x FirepowerBias (veteran: x VeteranCombat; weapon flags
+  +0x10C/+0x105 force 0), speed 0x00733F70 (ROT: Speed=, else
+  ftol(Fast_Sqrt(dist x Gravity x 1.2))), Create_Bullet 0x00463990, the
+  launch vector (direction from Fast_Atan2 for ROT 0, Ballistic_Pitch
+  0x0047F8B0 for Arcing, the pitch of steep shots), MoveTo, BurstIndex,
+  GetROF 0x006C9C00 (burst: Random_Ranged(3,5); else ROF +
+  Random_Ranged(0,2), veteran x VeteranROF), the muzzle anim (eight
+  facings or the first), Report by the techno's +0x320 value.
+- GetFireError: Techno 0x006C9260 (REARM, AMMO, ILLEGAL by Verses,
+  RANGE via IsCloseEnough 0x006C4BB0), Unit 0x00704C00 adds the facing
+  check (|turret or body - DirTo| > (ROT ? 16 : 8) << 8 → FACING),
+  Infantry 0x00503A60 none, Building 0x004443B0 the turret.
+- BulletClass (0x148 bytes, heap 0x00A40CE8): MoveTo 0x004616B0 (Inviso
+  shots are placed on the target at once and detonate on the next AI),
+  AI 0x0045F710 (gravity per frame, Floater half; detonation in the
+  target's cell below 2 levels, near an enemy techno, on the ground;
+  off the map removed), Explode 0x00461DE0 / Detonate 0x00462110
+  (Explosion_Damage, Inviso anim scattered 32 leptons, Combat_Anim
+  0x0047F4D0 by damage / 25 or the SplashList on water, flags 0x2600,
+  Z -15), Draw 0x004610D0 (Rotates: frame (28 - dir32) & 31; shadow).
+- AnimClass (0x1A8 bytes): ctor 0x00420110 (rate: RandomRate draws one
+  Random_Ranged; Normalized by the game speed table), AI 0x00421710
+  (frame step, Damage= with FlameDamage2 or C4Warhead for INVISO,
+  Biggest → Middle, loops, Next=), Draw 0x00420E50 (ANIM.PAL convert
+  0x008323C0 with the cell's IntensityNormal unless UseNormalLight; an
+  anim's own convert +0xBC with Brightness +0xE4; Translucent by stage
+  60/40/20 %, Translucency 25/50/75; flat Z -3, normal -2, shadow half).
+- FacingClass 0x004B8A30/0x004B8B10/0x004B8BE0: DirStruct is 4 bytes
+  (Start at +0x04); the turn time is |diff| / ROT frames; Current
+  interpolates Desired - (diff / steps) x left.
+- Reference (ra2ref, 640x480, MP06T2, GameSpeed 1): a Grizzly (MTNK)
+  force-firing at another Grizzly 4 cells away hits every 0.98 s (~59-61
+  frames: ROF 60 + Random_Ranged(0, 2)) and destroys it with the fifth
+  hit (300 strength, 65 per hit: AP 100 % against heavy); explosion
+  anims at each hit, the tank's Explosion= anims and flying voxel debris
+  at its death. The port (RA2_COMBAT_TEST=1, RA2_COMBAT_FROM=67,33,
+  RA2_COMBAT_TARGET=71,33, seed 0x01D1B1A1): turret turned and first
+  shot at frame 10, shell flight 11 frames, 65 per hit, 300 → 235 → 170
+  → 105 → 40 → 0, shots 61/62/61/62 frames apart. The reference's seed
+  could not be read (winedbg hung on attach), so the two runs are not
+  the same game: per-hit damage, hits to kill and cadence agree, exact
+  frames are not compared. Other pairs (port): HTNK 120mm 90 per hit, E2
+  M1Carbine 3 (SA 25 %), 105mm on E2 16. The voxel debris (DebrisTypes)
+  is not ported.
+- Time (host, phase5-combat "fight", 16 computer units against the
+  player's start units): combat logic at most 7 ms per 300 frames
+  (GetTickCount resolution: below 0.03 ms per frame on average, worst
+  frame 1 ms); bullets and anims come from free lists (no allocation
+  once warm). PowerBook numbers are open.
+
+Not ported yet (docs/todo.md "m5.3 Combat"): particle systems (sync),
+EBolt/LaserDraw/Wave beams, the infantry fire and death sequences,
+building destruction details, walls, bridges, cliffs (Impact_Check),
+homing missiles (ROT steering), positional sounds, the house
+multipliers, the per-type VeteranAbilities, translucent anim blits.

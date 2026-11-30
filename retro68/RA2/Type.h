@@ -876,6 +876,9 @@ public:
     bool EMEffect;
     bool InfantryOnly;        // +0x148 (inferred name: Verses gives medium and wood 0%)
     ParticleSystemTypeClass *Particle;
+    // --- m5.3 combat ---
+    double ProneDamage;       // ProneDamage= (the damage factor on prone infantry, 1.0)
+    // --- end m5.3 ---
 };
 
 /*
