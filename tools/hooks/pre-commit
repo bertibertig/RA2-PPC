@@ -14,7 +14,7 @@ while IFS= read -r -d '' path; do
     case "${path,,}" in
         *.exe|*.dll|*.sys|*.tlb|*.img|*.iso|*.ccd|*.cue|*.sub|*.avi|*.aiff|*.aifc|*.wav|*.aud|*.bag|*.idx|\
         *.mix|*.mmx|*.yro|*.mpr|*.map|*.sav|*.bik|*.vqa|*.shp|*.vxl|*.hva|*.tmp|*.pal|*.csf|*.fnt|*.pkt|\
-        *.mp3|*.pdf|*.doc|*.dat|*.lcf|*.dsk)
+        *.mp3|*.pdf|*.doc|*.dat|*.lcf|*.dsk|*.bmp)
             echo "pre-commit: game file type staged: $path" >&2; bad=1; continue ;;
     esac
     size=$(git cat-file -s ":$path" 2>/dev/null || echo 0)

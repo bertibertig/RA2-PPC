@@ -136,6 +136,12 @@ public:
     int GrowthAllocated;       // port: the size the growth arrays were made with
     int SpreadAllocated;       // port: the size the spread arrays were made with
     // ---- end m5.4 ----
+    int Value;                 // +0xB8 Value= (credits per bale; m5.8)
+    // m5.8: game.exe 0x006E9D90 (inferred name): the cell out of every
+    // tiberium's spread flags (ReduceTiberium's emptied cell).
+    static void Clear_Spread_Flags(CellStruct const &cell);
+    // m5.8: the cell's spread flag (+0xF8) of this tiberium.
+    bool Spread_Flag(CellStruct const &cell) const;
 
     static TypeList<TiberiumClass *> Array;  // 0x00AC0B30
 };

@@ -3353,3 +3353,255 @@ YRpp for layout facts only. (V) = checked against ra2ref.
   657 µs, a placement frame with the tech recheck); render 0.76 ms a
   frame. ASan clean apart from the older LdPrgMgr.cpp new/delete[]
   mismatch.
+
+## Economy: harvesting, factories, placement (m5.8)
+
+Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
+code in RA2/UnitHarvest.cpp, RA2/BuildingDock.cpp, RA2/Economy.h).
+(V) = checked against ra2ref.
+
+- Rules: [AI] TiberiumNearScan/TiberiumFarScan are read as leptons
+  (cells × 256, truncated; 6 and 48 cells); [General]
+  HarvesterTooFarDistance 5, ChronoHarvTooFarDistance 50, PurifierBonus,
+  Allied/SovietSurvivorDivisor, SpeakDelay. HarvesterLoadRate (2,
+  +0x1180) and HarvesterDumpRate (.016, +0x1188) are not in rules.ini.
+- ScenarioLoading (0x00A40774) doubles as "skip the cell test": Unlimbo
+  skips Can_Enter_Cell and the refinery's CAN_LOAD skips the free-slot
+  test while it is set. Mission_Harvest's queueing-cell search, the
+  factories' exits and the sale's survivors raise it around their call.
+- Radio messages of the dock: 0x10 ARE_REFINERY, 0x11 TRYING_TO_LOAD,
+  0x12 MOVE_HERE, 0x13 NEED_TO_MOVE, 0x14 YEA_NOW_WHAT, 0x15 IM_IN,
+  0x16 BACKUP_NOW, 0x17 RUN_AWAY, 0x18 TETHER, 0x19 UNTETHER,
+  0x1C REPAIR, 0x23 ON_BUILDING.
+- Refineries (GAREFN/NAREFN) are 4x3 with NumberImpassableRows=3: the
+  dock cell (3,1) lies inside the foundation and is passable to a unit in
+  radio contact. QueueingCell=4,1 (art.ini) is where a harvester waits
+  when the dock is busy; NearByLocation finds the free cell next to it.
+- Mission_Harvest (0x007025A0) states: 0 find ore (far scan), 1 harvest
+  (one bale per HarvesterLoadRate stage cycle; near scan for the next
+  cell), 2 find a refinery (HELLO within HarvesterTooFarDistance, else
+  drive to the queueing cell), 3 Enter, 4 no ore: Repair or Hunt, then
+  Guard. (V) One bale every 19 frames on a cell (port 1997, 2016, 2035;
+  reference 9796, 9815, 9834); the first bale 19 frames after the
+  harvester reaches the ore in both.
+- Unloading (0x00701BB0): the bales go in one Receive_Tiberium call
+  (Value × amount, the exe's x87 order, PurifierBonus per purifier).
+  (V) 40 bales of ore = 1000 credits per unload (port 6800 → 7800,
+  reference 7400 → 8400).
+- Ore cells are LAND_TIBERIUM: the overlay part of RecalcAttributes
+  (0x00472596/0x00472AA8): a tiberium overlay gives its OverlayType
+  Land= or LAND_TIBERIUM when that is clear; walls (4), 9 and
+  NoUseTileLandType overlays give their Land=. Without it no ore was
+  found at all. The exe drops a tiberium overlay on a slope above 4; the
+  port keeps it with the tile's land type.
+- Grand_Opening's free unit (0x00443155): placed at the building
+  centre's cell + S facing 0xC0, else NearByLocation facing 0xA0, else
+  the unit's cost is refunded; then Harvest is queued and started.
+  Skipped while ScenarioLoading.
+- Exit_Object (0x00440520): the refinery takes its own harvester; the
+  barracks (GDIBarracks/NODBarracks, ExitCoord from art.ini) unlimbo the
+  infantry at the exit coordinate and give it Move to the exit cell
+  (Find_Exit_Cell 0x0044A400 over the FoundationOutside lists of
+  0x00456030); the weapons factory unlimbos at its door, links by radio
+  and Mission_Unload (0x00449290) drives the unit out, then UNTETHER and
+  OVER_OUT once it is off the foundation.
+- Repair (0x0044BB93): every ftol(RepairRate × 900) frames (Frame %
+  delay); step RepairStep, cost max(1, ftol(raw / (Strength / RepairStep)
+  × RepairPercent)) in integer divisions; without the money the repair
+  stops ("insufficient funds").
+- Survivors of a sale (0x0044622F): count clamp(Refund / divisor, 1, 5),
+  divisor by house +0x114 (taken as the side); type: Random_Ranged(0,99)
+  < 25 on a construction yard gives an engineer (only one), else the
+  side's crew, an armed building a technician on < 15; the cell
+  Random_Ranged(0, cells − 1) over Occupy_List.
+- Placement grid (0x006A5670, called before the object layers): PLACE.SHP
+  (loaded at 0x00498B70) through 0x008323C4 (PALETTE.PAL over the
+  theater palette, 53 shades, made in Init_Game 0x00511B53; the port
+  makes it on first use) per foundation cell, frame 0 for a blocked
+  cell, 2 + the slope for a free one, lifted 15 pixels a level. The
+  reference shows units under a cell as red. Port: a cell is free when
+  it is on the map, empty and its land buildable; the proximity test is
+  m5.4's Building_Can_Place. Not ported: the ghost image of the building
+  and the second cell list (flag 4, frame 1).
+- EVA voices are VoxClass::Speak (0x00715B40) with eva.ini keys:
+  EVA_ConstructionComplete (0x0067F2FC), EVA_UnitReady (0x004E6E94),
+  EVA_InsufficientFunds (0x004E4782: money < 100, a factory, SpeakDelay
+  × 900 frames apart; also 0x00447A65 in the repair), EVA_LowPower
+  (0x004E48D6). The port logs them (speech is Phase 6).
+- Path finding: the subzones are not updated when a building is placed
+  (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340, the retry's
+  flood 0x00565EB0 are m5.2 gaps). A corridor through a new building
+  made every retry fail, the harvester's way back to its refinery among
+  them; the port then searches once without the hierarchy
+  (AStarClass::Find_Path_Unconfined, port only).
+- Reference comparison (ra2ref, MP06T2 640x480, player Russians,
+  2026-11-30; tools/ra2ref-peek/ra2crc.c now also writes "HARV frame N
+  at X,Y mission M status S load L" for the player's harvesters):
+  - (V) Tesla reactor 324 frames (port 325), refinery 1242 frames (port
+    1243), stage by stage with the money as in m5.4.
+  - The reference's start position differs from the port's (the seed
+    picks it), so the trips differ in length: reference ore reached 238
+    frames after the free harvester appeared, full after 967 more
+    frames, docked 332 frames later, credits 125 frames after the dock;
+    port 329, 1168, 709 and 151 frames. Moving to the next ore cell:
+    reference 73–82 frames, port 94–95 (another field and slope).
+  - Not compared: barracks and infantry (ra2crc attaches once per
+    session).
+- Host numbers (phase5-economy, -O0): free harvester at frame 1649,
+  harvests from 1978, full at 3146, docks 3855, unload at 4006 (money
+  6800 → 7800), second unload at 6742; E2 out of the Hand of Nod 56
+  frames after the order. Logic 26 µs a frame on average, slowest 653 µs.
+- Not ported (open): the Chrono Miner's teleport (m5.7's locomotor; it
+  drives instead), the refinery's smoke particle systems (their
+  Random_Ranged draw is taken), the AI's income bonus (Rules +0xFE0),
+  the building dock anims (not drawn), Mission_Enter's NavQueue part,
+  RUN_AWAY's scatter, the survivors' free spot and scatter, the
+  barracks' radio link, the credits tab counting animation.
+
+## Locomotors, aircraft and transports (m5.7)
+
+Sources: game.exe disassembly and decompiles (FlyLocomotionClass
+0x004BBxxx..0x004BF8F0, AircraftClass 0x00413A40..0x0041B000,
+JumpjetLocomotionClass 0x0052ECA0..0x005329A0, HoverLocomotionClass
+0x004FB8D0..0x004FEE20, TeleportLocomotionClass 0x006DFCA0..0x006E1B50,
+ShipLocomotionClass 0x00675460..0x0067AE00, RocketLocomotionClass
+0x0063DAC0..0x0063EC00, SpawnManagerClass 0x00689710..0x0068A680,
+transport radio and Scatter in Foot/Unit/Infantry), YRpp for layout facts
+only. (V) = checked against ra2ref; (H) = host run only.
+
+### Aircraft and FlyLocomotion
+
+- AircraftClass layout used: Status +0xA8, TarCom +0x228, Ammo +0x254,
+  NavCom +0x494, IFlyControl +0x5A8, Type +0x5AC, +0x5B0, IsKamikaze
+  +0x5B2, IsLocked +0x5BA, PassesLeft +0x5BB; SpawnedInAir +0x32C. The
+  constructor 0x00413A40 makes the type's locomotor (Fly for planes,
+  Rocket for V3/DMISL) and sets Ammo from the type. The aircraft vector is
+  the DynamicVectorClass at 0x00A40398 (items +4, count +0x10); 0x00865F38
+  is the vector of every foot, not of the aircraft (ra2trace used it first
+  by mistake).
+- Pick_Cell_On_Edge 0x0049A700: the map edge as local (x, y) through
+  0x00547D70 / 0x00547DF0. With a reference cell it takes the nearest edge
+  cell without a random draw; without one Scen.Random draws per edge
+  (0: (1, W); 1: (1, 2H); 2: (1, W), then a scan of the candidates and
+  (0, n − 1); 3: (0, 2H)). The edge cell test 0x0049AD90 always passes for
+  speed type 4 (Winged). The zone lookup is not ported.
+- Paradrop (TeamClass Droppod= teams through 0x00639970, AircraftClass
+  Paradrop_Reinforcements): one PDPLANE per seven passengers from the
+  house's edge (TransportWaypoint when UseTransportOrigin), mission
+  PARADROP_APPROACH towards the target cell, then PARADROP_OVERFLY drops
+  one passenger per pass within ParadropRadius; the passenger falls under
+  the parachute anim (ParachuteMaxFallRate) and lands; the empty plane
+  retreats to the edge and leaves (Combat_Remove).
+- A cell as TarCom: TechnoClass::Can_Fire and Select_Weapon must not cast
+  it to ObjectClass (the port did, and dropped the target every 16 frames
+  through the FIRE_ILLEGAL/FIRE_CANT test in TechnoClass::AI); the exe
+  tests the RTTI first.
+- (V) SOV01T paradrop, seed 0x02947860 in both (ra2ref trace frames 0..999
+  with the aircraft vector, port with RA2_MOVE_TRACE=1; the ref's frame
+  counter reads one higher than the port's f=, ref = port + 1):
+  - 4 PDPLANE in both: three at port frame 150 with 7 passengers, one at
+    165 with 1; start coordinates and facings identical (e.g.
+    (20612, 30082, 1866), facing 20701).
+  - Per-frame positions: identical for the first 19 frames of planes 1
+    and 4, 110 of plane 2 and 133 of plane 3. Plane 4 then stands still
+    for one frame in the ref (ref 168→169) and plane 1 one frame later
+    (ref 169→170) while the others move; the port does not hold them.
+    Afterwards those two run one frame behind with 1–30 leptons of drift.
+    Plane 2 and 3 split at their first big turn after the drops begin
+    (desired facing 51165 in the ref against 59524 in the port at ref
+    frame 260; 24705 against 42724 for plane 3 at ref 283). Cause not
+    found; a candidate is the logic loop (an object removed during
+    another object's AI makes the exe skip the next one for a frame).
+  - Drops: 22 in both. The first twelve drops are in the same cells at
+    the same frames (one exception: the third drop is 1 frame later in the
+    port); from the thirteenth on the cells and frames differ, and the ref
+    makes the last two drops on a second pass (ref frames 377 and 387)
+    where the port drops all 22 by port frame 277.
+  - Fall: 302 frames from drop to landing in both (ref 302–303, port
+    302–303); first landing ref frame 519 at (90,115), port f=517 (=518).
+- (H) Attack run (phase5-airattack: an ORCA spawned in the air and an HTNK
+  on MP06T2): Mission_Attack 0x004178A0 (states 0..10), Good_Fire_Location
+  0x00418F10 (rings of weapon range − 0x100 around the target, one
+  Scen.Random draw) and Cell_Is_Free_For 0x00419250. The ORCA fires once
+  at frame 158 from (57,42) at height 1500, then, out of ammo, retreats
+  and leaves the map (SpawnedInAir). Fly_Weapon_Run (projectile ROT < 2
+  and not Inviso) decides the run. [General] CurleyShuffle (+0x1425) is
+  read; the +0x3F0 call and the +0x5BD flag in Mission_Attack are not
+  ported. Not compared with the reference (no aircraft of the player's
+  in SOV01; a skirmish airfield needs a long reference session).
+
+### Other locomotors (sub-slices, merged)
+
+- Jumpjet (H): seven states (grounded, ascending, hovering, cruising,
+  descending, crashing, crashed); height max(JumpjetHeight, 208);
+  climb JumpjetClimb per frame; accel JumpjetAccel, decel 1.5×; wobble
+  phase step 2π/(15/JumpjetWobbles); only SHAD and HIND land, JUMPJET and
+  ZEP hover at the destination with IsMoving set and hold the cell
+  (CellClass +0xE0; a held cell sends the next jumpjet to a Scen.Random
+  neighbour). JumpjetHeight defaults to 500. FootClass::Mark 0x004C2E60
+  puts the object into its cells only in the ground layer.
+  MapClass::NearByLocation 0x005502E0: rings up to min(W+H, 32), at most
+  24 candidates, the centre tested twice; visible cells (0x006A6A50)
+  preferred; pick Frame % count or the nearest by Fast_Sqrt.
+- Ship (V for the stationary case): ShipLocomotionClass is a second
+  compilation of DriveLocomotionClass (same 0x6C layout, byte-identical
+  copies of the track tables, Drive's code in every slot but Process).
+  Process 0x006765B0 lacks Drive's infantry-NavCom chase and makes the
+  wake every 8th frame (Drive: 10th), not for Underwater types. No rocking.
+  ra2ref ALL01T frames 1..701: the four DRED never move (script "1,0"
+  attacks from where they are), so no moving ship was compared.
+- Hover (H): Velocity_AI/Path_AI as the disassembly (turn when powered and
+  |diff| ≤ 0x2000 or pushed; TargetSpeed 0.5 within 256 leptons, else
+  1.0); over water the bob stays at about 78..105 leptons, below the 104
+  sink threshold (the exe's +0xE4 sink call is not ported). Rules:
+  HoverBob 0.04, HoverBoost 1.5, HoverAcceleration 0.02, HoverBrake 0.03,
+  HoverDampen 0.4.
+- Teleport (H): freeze = distance / ChronoDistanceFactor (48), at least
+  ChronoMinimumDelay (16), 0 for a harvester; orders during the freeze are
+  dropped; targets outside the usable area answer MOVE_NO. States 2..5
+  (IPiggyback, chrono reinforcements) are not ported.
+- Rocket (H): V3 (Tilt 60, Pitch 0.21→0.5, Accel 0.4, Altitude 768,
+  LazyCurve) and DMisl (Pause 20, Tilt 60, TurnRate 0.08, Accel 0.8, no
+  LazyCurve) from [General] and [CombatDamage]; ALL01T overrides both
+  altitudes to 1550. A Spawner weapon fires no bullet, it hands the target
+  to the SpawnManager; with no living spawn GetFireError is FIRE_REARM.
+  The spawn managers make their missiles at map load (each a Scen.Random
+  draw and a UniqueID). V3 regen 400 frames, DRED 80.
+
+### Transports and Scatter (H)
+
+- Capacity: (double)Passengers= against the passengers' summed Size=
+  (truncated after each, 0x00468A20) plus the newcomer's; Size= must not
+  exceed SizeLimit= (1.006: FV 1, HTK 2).
+- Mission_Enter: any DOCKING answer but ROGER ends the contact (OVER_OUT)
+  and idles, including "the transport drives to you" (another zone or a
+  transport on water).
+- Transport_Unload (Mission_Unload 0x00701580 for Passengers= > 0): one
+  passenger per round, from the rear, preferring a free cell with a free
+  cell behind it; a TurretCount= type (IFV) keeps one of several.
+  Desired_Unload_Facing 0x00704730 uses −1 as "no best yet".
+- The SCATTER key always takes the empty-threat branch (Map_Nearby_
+  Location; infantry draws Random_Ranged(0, 4) first);
+  Scatter_To_Neighbour only runs with a real threat.
+- The transport radio numbers 0x11..0x14 are the dock numbers of m5.8
+  (TRYING_TO_LOAD/ENTERING, MOVE_HERE/COME_HERE, NEED_TO_MOVE/ARE_YOU_FREE,
+  YEA_NOW_WHAT/IN_PLACE). FootClass::Receive_Message 0x004C7B30 and
+  UnitClass::Receive_Message 0x006FC1F0 are one function each in the port
+  (UnitHarvest.cpp; the transport cases in Unit.cpp
+  Transport_Receive_Message); Mission_Enter 0x004C7E10 is FootCargo.cpp's.
+
+### Logging and frame cost
+
+- Event lines (paradrop, drops, landings, left the map, air shots, warp,
+  jumpjet states, enter/unload) are written once per kind; with
+  RA2_LOCO_TRACE=1 every event is logged (the autotests set it). Per-frame
+  lines only with RA2_MOVE_TRACE=1 (a real environment variable; the host
+  script's `env` does not reach Foot.cpp's getenv).
+- Host logic after the merge with m5.8 (debug -O0, average / slowest
+  frame): phase5-air (SOV01 paradrop) 145 / 595 µs, phase5-sov01
+  134 / 1252 µs, phase5-airattack 25 / 491 µs, phase5-hover 90 / 540 µs,
+  phase5-ship 91 / 427 µs, phase5-rocket 34 / 472 µs, phase5-jumpjet
+  27 / 395 µs, phase5-teleport 20 / 123 µs, phase5-transport 24 / 579 µs. The locomotors and the
+  aircraft missions allocate nothing per frame; objects and anims are
+  made per event (a plane, a dropped passenger) and the trail, wake and
+  warp anims at the exe's intervals (the pooled allocator, Phase 4).

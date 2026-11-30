@@ -258,6 +258,36 @@ public:
     int ChronoLockRemaining;    // +0x218
     CoordStruct ChronoDestCoords;  // +0x21C the chronosphere's target
     // ---- end ----
+    // --- m5.8 economy (UnitHarvest.cpp; docs/findings.md "Economy ...
+    // (m5.8)") ---
+    // StorageClass at +0x294: the bales per tiberium (4 floats).
+    float Storage[4];
+    // game.exe 0x0069AE10 (GetTotalAmount): the sum, truncated after
+    // every addition.
+    int Storage_Total(void) const;
+    // game.exe 0x0069AE50 (AddAmount) / 0x0069AE70 (RemoveAmount: at most
+    // what is there; the amount removed) / 0x0069AFE0 (the first
+    // non-empty index, -1).
+    void Storage_Add(float amount, int index);
+    float Storage_Remove(float amount, int index);
+    int Storage_First(void) const;
+    // vtable +0x294 (Unit 0x00705030, Tiberium_Load): the fill ratio;
+    // 0 for the rest.
+    virtual double Tiberium_Load(void) const { return 0.0; }
+    // The exe's ObjectClass StageClass (+0xE0 stage, +0xE4 timer start,
+    // +0xEC timer length, +0xF0 rate, +0xF4 step) as the harvester and
+    // the refinery dock use it; TechnoClass::AI steps it for non-buildings
+    // after the mission (0x006C7E40).
+    int HarvStage;
+    int HarvStageStart;
+    int HarvStageLength;
+    int HarvStageRate;
+    void Set_Harv_Stage_Rate(int rate);
+    void Harv_Stage_AI(void);
+    // vtable +0x17C: TechnoClass::Receive_Message (game.exe 0x006C2590,
+    // the tether, OVER_OUT and unload cases).
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // --- end m5.8 ---
 };
 
 

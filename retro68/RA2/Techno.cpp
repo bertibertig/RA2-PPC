@@ -184,7 +184,9 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     AltCameo(0),
     TurretNotExportedOnGround(false),
     VoxelScaleX(0.0),
-    VoxelScaleY(0.0)
+    VoxelScaleY(0.0),
+    Storage(0),        // m5.8
+    Teleporter(false)
 {
     RequiredHouses = 0xFFFFFFFFu;   // m5.4: -1 (0x006DA4FD), "every house"
     ForbiddenHouses = 0xFFFFFFFFu;  // m5.4: -1, "none"
@@ -193,7 +195,6 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     // ---- m5.7-transport ----
     Size = 1.0;
     SizeLimit = 0.0;
-    Teleporter = false;
     // ---- end ----
     CameoFile[0] = 0;
     AltCameoFile[0] = 0;
@@ -278,6 +279,9 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     }
     BuildLimit = ini.Get_Int(ID, "BuildLimit", BuildLimit);
     Read_Type_List(ini, ID, "Dock", Dock);
+    // m5.8 (0x006DAF60: +0x6FC, +0xAE0)
+    Storage = ini.Get_Int(ID, "Storage", Storage);
+    Teleporter = ini.Get_Bool(ID, "Teleporter", Teleporter);
     if (ini.Get_String(ID, "DeploysInto", "", buffer, sizeof(buffer)) != 0)
         DeploysInto = BuildingTypeClass::Find_Or_Make(buffer);
     if (ini.Get_String(ID, "UndeploysInto", "", buffer, sizeof(buffer)) != 0)
@@ -375,11 +379,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     JumpjetDeviation = ini.Get_Int(ID, "JumpjetDeviation", JumpjetDeviation);
     // ---- end ----
     // ---- m5.7-transport ----
-    // 0x006DAF60 reads Size and SizeLimit after PhysicalSize, Teleporter
-    // after SuperGapRadiusInCells (Get_Double, Get_Bool).
+    // 0x006DAF60 reads Size and SizeLimit after PhysicalSize (Get_Double);
+    // Teleporter is read with m5.8's keys above.
     Size = ini.Get_Double(ID, "Size", Size);
     SizeLimit = ini.Get_Double(ID, "SizeLimit", SizeLimit);
-    Teleporter = ini.Get_Bool(ID, "Teleporter", Teleporter);
     // ---- end ----
     ZFudgeCliff = ini.Get_Int(ID, "ZFudgeCliff", ZFudgeCliff);
     ZFudgeColumn = ini.Get_Int(ID, "ZFudgeColumn", ZFudgeColumn);
@@ -517,14 +520,20 @@ TechnoClass::TechnoClass(HouseClass *house) :
     IsImmobilized(false),
     ChronoState(0),
     ChronoLockRemaining(0),
-    ChronoDestCoords(Make_Coord(0, 0, 0))
+    ChronoDestCoords(Make_Coord(0, 0, 0)),
     // ---- end ----
+    HarvStage(0),        // m5.8
+    HarvStageStart(-1),
+    HarvStageLength(0),
+    HarvStageRate(0)
 {
     // m5.7
     Passengers.NumPassengers = 0;
     Passengers.First = 0;
     AngleRotatedForwards = 0.0f;
     SpawnedInAir = false;
+    for (int i = 0; i < 4; i++)  // m5.8
+        Storage[i] = 0.0f;
     // m5.1: into the unique ID table (the derived constructors do it in
     // the exe, 0x004FF640 and the others).
     Unique_ID_Register(this);
@@ -616,6 +625,10 @@ void TechnoClass::AI(void)
             Assign_Target(0);
     }
     MissionClass::AI();
+    // m5.8: the stage clock of non-buildings (0x006C7E40, after the
+    // missions; the exe steps it later in the same function).
+    if (IsActive && What_Am_I() != RTTI_BUILDING)
+        Harv_Stage_AI();
     // The targeting timer (+0x148; 0x006C7AC0): m5.3.
     AI_Targeting();
     if (!IsActive)

@@ -139,6 +139,15 @@ if [ ! -f "$BUNDLE/RA2Voxel.dat" ] || [ "$ROOT/tools/make_voxeldata.py" -nt "$BU
     python3 -I "$ROOT/tools/make_voxeldata.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Voxel.dat" >/dev/null
 fi
 
+# Autotest shots (relative paths in the scripts) land in .host-out/, never
+# in the checkout: they are pictures of the game.
+for var in RA2_HOST_SCRIPT RA2_HOST_SHOT; do
+    val="${!var:-}"
+    if [ -n "$val" ] && [ "${val#/}" = "$val" ]; then
+        export "$var=$PWD/$val"
+    fi
+done
+cd "$OUT"
 if [ "$GDB" = 1 ]; then
     exec env RA2_ROOT="$BUNDLE" gdb -batch -ex run -ex bt --args "$OUT/ra2host"
 fi

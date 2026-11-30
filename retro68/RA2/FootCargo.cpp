@@ -287,60 +287,6 @@ int FootClass::Mission_Enter(void)
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
 
-// game.exe 0x004C7B30
-RadioMessageType FootClass::Receive_Message(RadioClass *from, RadioMessageType message, long &param)
-{
-    switch ((int)message) {
-    case RADIO_ENTERING:
-        if (Get_Mission() == MISSION_ENTER || MissionQueue == MISSION_ENTER) {
-            RadioClass::Receive_Message(from, message, param);
-            return RADIO_ROGER;
-        }
-        break;
-    case RADIO_COME_HERE: {
-        // param: the transport (the exe passes the pointer in the long).
-        TechnoClass *transport = (TechnoClass *)param;
-        if (transport != 0) {
-            CellStruct at = Coord_Cell(transport->Center_Coord());
-            CellStruct own = Get_Cell();
-            if (at.X == own.X && at.Y == own.Y)
-                return RADIO_IN_PLACE;
-        }
-        if (Get_Mission() == MISSION_GUARD && MissionQueue == MISSION_NONE)
-            Queue_Mission(MISSION_MOVE, false);
-        if (MissionQueue == MISSION_ENTER && Ready_To_Commence())
-            Commence();
-        Assign_Destination(transport, true);
-        Timer.Set(0);
-        return RADIO_ROGER;
-    }
-    case RADIO_ARE_YOU_FREE:
-        param = (long)NavCom;
-        if (NavCom != 0 && Locomotor != 0 && Locomotor->Is_Moving())
-            return RADIO_NEGATIVE;
-        return RADIO_ROGER;
-    case RADIO_RUN_AWAY:
-        if (Has_Any_Link() && NavCom == Contact(0))
-            Assign_Destination(0, true);
-        if (Get_Mission() == MISSION_SLEEP) {
-            Queue_Mission(MISSION_GUARD, false);
-            if (Ready_To_Commence())
-                Commence();
-        }
-        if (Get_Mission() == MISSION_ENTER)
-            Queue_Mission(MISSION_GUARD, false);
-        if (!TurretRotating && NavCom == 0)
-            Scatter(Make_Coord(0, 0, 0), true, true);
-        break;
-    case RADIO_REPAIR:
-        if (NavCom != 0)
-            return RADIO_NEGATIVE;
-        break;
-    default:
-        // not ported: 0x23 (the building in the own cell is `from`).
-        break;
-    }
-    // not ported: TechnoClass::Receive_Message (0x006C2590: the tether,
-    // repair and reload replies); RadioClass's.
-    return RadioClass::Receive_Message(from, message, param);
-}
+// game.exe 0x004C7B30 (FootClass::Receive_Message): UnitHarvest.cpp (m5.8,
+// with the transport cases ENTERING/COME_HERE/ARE_YOU_FREE, which are the
+// same numbers as its TRYING_TO_LOAD/MOVE_HERE/NEED_TO_MOVE).

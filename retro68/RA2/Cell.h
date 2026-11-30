@@ -198,6 +198,9 @@ public:
     // game.exe 0x0047A220 (inferred name Tiberium_Type): the tiberium of
     // the overlay (TiberiumClass::From_Overlay), -1 for none.
     int Tiberium_Type(void) const;
+    // m5.8: the overlay part of RecalcAttributes (the land type of an ore
+    // or wall overlay; Cell.cpp).
+    void Overlay_Land_Type(void);
     // game.exe 0x004788E0 (inferred name Can_Tiberium_Grow): growth on
     // (Scen +0x222A), a tiberium overlay below its last stage on a flat
     // cell, GrowthPercentage not below 1e-5.
@@ -246,6 +249,13 @@ public:
     // never free.
     bool Is_Spot_Free(int spot, bool alt) const;
     // ---- end ----
+    // m5.8: game.exe 0x00475DB0 (CellClass::ReduceTiberium): `amount`
+    // stages off the overlay (the stage-11 cell back into the growth);
+    // a cell with no more than `amount` loses its ore (the neighbours
+    // offered to the spread) and answers its last stage number.
+    int Reduce_Tiberium(int amount);
+    // game.exe 0x0047A230 (GetContainedTiberiumValue): Value x (stage + 1).
+    int Tiberium_Value(void) const;
 };
 
 #endif

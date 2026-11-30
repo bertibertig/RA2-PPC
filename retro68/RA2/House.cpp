@@ -398,6 +398,8 @@ void HouseClass::Remove_Tracking(TechnoClass const *techno)
 
 #include "Aircraft.h"
 #include "Building.h"
+#include "Combat.h"   // m5.8: Ftol_Int
+#include "Economy.h"  // m5.8: EVA_Speak
 #include "Combat.h"
 #include "Factory.h"
 #include "Infantry.h"
@@ -879,6 +881,10 @@ void HouseClass::Recalc_Power(void)
     if (low != Production.WasLowPower) {
         // 0x004F4B20: the "low power" voice and the sidebar's state.
         Production.WasLowPower = low;
+        // m5.8: the voice (the exe's 0x004E48D6 repeats it on a timer
+        // in HouseClass::AI; the port speaks once per drop).
+        if (low && this == PlayerPtr)
+            EVA_Speak("EVA_LowPower");
         if (this == PlayerPtr)
             RA2Log("m5.4: %s power %s (output %d, drain %d)", IniName, low ? "low" : "ok", output,
                    drain);
@@ -917,6 +923,21 @@ void HouseClass::Update_Factories_Queues(void)
 // House AI 0x004E4110's production part
 void HouseClass::Production_AI(void)
 {
+    // m5.8: game.exe 0x004E4729 (HouseClass::AI): "insufficient funds"
+    // when the speech timer ran out, the money is below 100 and the house
+    // has a factory; then the timer gets SpeakDelay minutes.
+    if (this == PlayerPtr && Frame >= Economy.FundsSpeakFrame && Available_Money() < 100) {
+        bool factory = false;
+        for (int i = 0; i < Buildings.Count() && !factory; i++) {
+            BuildingClass const *b = Buildings[i];
+            factory = b->House == this && !b->IsInLimbo && b->Type != 0 && b->Type->FactoryType != 0;
+        }
+        if (factory) {
+            Read_Economy_Rules();
+            EVA_Speak("EVA_InsufficientFunds");
+            Economy.FundsSpeakFrame = Frame + Ftol_Int(EconomyRules.SpeakDelay * 900.0);
+        }
+    }
     if (Production.IsRecalcNeeded) {
         Production.IsRecalcNeeded = false;
         Recalc_Power();

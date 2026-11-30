@@ -1666,7 +1666,7 @@ game.exe,0x00438c20,,Building.cpp,unknown,calls
 game.exe,0x00438ce0,BuildingClass::BuildingClass,Building.cpp,partial,port RA2/Building.cpp; foundation from the size table
 game.exe,0x00439240,,Building.cpp,unknown,calls
 game.exe,0x004395f0,,Building.cpp,unknown,calls
-game.exe,0x004397f0,BuildingClass::vf5f,Building.cpp,named,rtti:ra1
+game.exe,0x004397f0,BuildingClass::Receive_Message,Building.cpp,partial,m5.8: repair bay not ported; port RA2/BuildingDock.cpp
 game.exe,0x0043a200,BuildingClass::vf3f,Building.cpp,named,rtti:ra1
 game.exe,0x0043a380,BuildingClass::vf44,Building.cpp,named,rtti:ra1
 game.exe,0x0043a5e0,BuildingClass::Draw_It,Building.cpp,partial,"vtable +0x10C; port RA2/Objdraw.cpp (body, damaged frame, bib, TerrainPalette; walls/gates/buildup/Z shape not ported)"
@@ -1689,12 +1689,12 @@ game.exe,0x0043ffe0,BuildingClass::vf4d,Building.cpp,named,rtti:ra1
 game.exe,0x00440140,,Building.cpp,unknown,calls
 game.exe,0x0044029c,,Building.cpp,unknown,order
 game.exe,0x00440450,BuildingClass::vfdc,Building.cpp,named,rtti:ra1
-game.exe,0x00440520,BuildingClass::vf3e,Building.cpp,named,rtti:ra1
+game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp"
 game.exe,0x00441eb0,SidebarClass::Add_Buildables,Building.cpp,reconstructed,m5.4; port RA2/Sidebar.cpp
 game.exe,0x00442060,BuildingClass::vf34,Building.cpp,named,rtti:ra1
 game.exe,0x004425a0,BuildingClass::vfa2,Building.cpp,named,rtti:ra1
 game.exe,0x00442650,BuildingClass::vfdb,Building.cpp,named,rtti:ra1
-game.exe,0x004426d0,BuildingClass::vf11a,Building.cpp,named,rtti:ra1
+game.exe,0x004426d0,BuildingClass::Grand_Opening,Building.cpp,partial,m5.8: FreeUnit part; port RA2/BuildingDock.cpp
 game.exe,0x00443437,,Building.cpp,unknown,order
 game.exe,0x00443680,BuildingClass::vf61,Building.cpp,named,rtti:ra1
 game.exe,0x004437a0,BuildingClass::vf62,Building.cpp,named,rtti:ra1
@@ -1729,15 +1729,15 @@ game.exe,0x004490b0,BuildingClass::Enter_Idle_Mode,Building.cpp,reconstructed,m5
 game.exe,0x00449110,BuildingClass::vfa6,Building.cpp,named,rtti:ra1
 game.exe,0x00449170,BuildingClass::vfd8,Building.cpp,named,rtti:ra1
 game.exe,0x004491e0,BuildingClass::vfb7,Building.cpp,named,rtti:ra1
-game.exe,0x00449290,BuildingClass::vf89,Building.cpp,named,rtti:ra1
+game.exe,0x00449290,BuildingClass::Mission_Unload,Building.cpp,partial,m5.8: door anims not drawn; port RA2/BuildingDock.cpp
 game.exe,0x00449930,,Building.cpp,unknown,calls
 game.exe,0x004499d0,BuildingClass::vf8f,Building.cpp,named,rtti:ra1
 game.exe,0x00449d40,BuildingClass::Power_Output,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00449dd0,BuildingClass::Power_Drain,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00449e40,BuildingClass::vfa,Building.cpp,named,rtti:ra1
-game.exe,0x00449fb0,BuildingClass::vfb8,Building.cpp,named,rtti:ra1
+game.exe,0x00449fb0,BuildingClass::Crew_Type,Building.cpp,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x0044a080,BuildingClass::vf36,Building.cpp,named,rtti:ra1
-game.exe,0x0044a400,BuildingClass::vf118,Building.cpp,named,rtti:ra1
+game.exe,0x0044a400,BuildingClass::Find_Exit_Cell,Building.cpp,partial,m5.8: naval factory not ported; port RA2/BuildingDock.cpp
 game.exe,0x0044a930,BuildingClass::vf27,Building.cpp,named,rtti:ra1
 game.exe,0x0044a9a0,BuildingClass::vf2c,Building.cpp,named,rtti:ra1
 game.exe,0x0044ab80,BuildingClass::Read_INI,Building.cpp,partial,"inferred name; port RA2/Building.cpp; tags, upgrades unported"
@@ -1750,7 +1750,7 @@ game.exe,0x0044b870,,Building.cpp,unknown,order
 game.exe,0x0044b910,,Building.cpp,unknown,order
 game.exe,0x0044b9b0,,Building.cpp,unknown,calls
 game.exe,0x0044bd40,BuildingClass::UpdateAnimations,Building.cpp,partial,m5.4; port RA2/Building.cpp
-game.exe,0x0044c520,BuildingClass::vfac,Building.cpp,named,rtti:ra1
+game.exe,0x0044c520,BuildingClass::Survivor_Count,Building.cpp,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp
 game.exe,0x0044c5a0,BuildingClass::vf1a,Building.cpp,named,rtti:ra1
 game.exe,0x0044c5d0,,Building.cpp,unknown,calls
 game.exe,0x0044c860,,Building.cpp,unknown,order
@@ -2475,7 +2475,7 @@ game.exe,0x00473d20,,Cdfile.cpp,unknown,near
 game.exe,0x00473e30,CellClass::GetUnit,Cdfile.cpp,named,near
 game.exe,0x00473e80,CellClass::GetAircraft,Cdfile.cpp,named,near
 game.exe,0x00473ed0,CellClass::GetInfantry,Cdfile.cpp,named,near
-game.exe,0x00473f20,,Cdfile.cpp,unknown,near
+game.exe,0x00473f20,CellClass::Draw_Place,Cdfile.cpp,partial,"m5.8 (name inferred): per-cell test simplified, Production.cpp Place_Cell_Free"
 game.exe,0x00474260,CellClass::Draw_Shroud_Shape,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp; SHROUD.SHP/FOG.SHP frame bytes into the ABuffer
 game.exe,0x00474510,CellClass::Draw_Fog_Shape,Cdfile.cpp,reconstructed,"inferred name; port RA2/Cell.cpp; only with the fog flag (Scen SpecialFlags 0x1000), never in skirmish"
 game.exe,0x00474830,CellClass::DrawOverlayShadow,Cell.cpp,reconstructed,port RA2/Cell.cpp Draw_Overlay_Shadow
@@ -4246,8 +4246,8 @@ game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,m5.2; port RA2/Foot.cpp
 game.exe,0x004c7ac0,FootClass::vf77,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b00,FootClass::vf78,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,partial,m5.7; port RA2/FootCargo.cpp; 0x23 not ported; falls to RadioClass (TechnoClass::Receive_Message 0x006C2590 not ported)
-game.exe,0x004c7e10,FootClass::Mission_Enter,Foot.cpp,partial,m5.7; port RA2/FootCargo.cpp; the piggyback locomotor end not ported
+game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,reconstructed,"m5.8: dock cases; m5.7: transport cases (ENTERING/COME_HERE = 0x11/0x12, RUN_AWAY scatter); port RA2/UnitHarvest.cpp"
+game.exe,0x004c7e10,FootClass::Mission_Enter,Foot.cpp,partial,"m5.8 + m5.7: NavQueue part, 0x006D8080 test and the piggyback locomotor end not ported; port RA2/UnitHarvest.cpp"
 game.exe,0x004c8020,FootClass::vf103,Foot.cpp,named,rtti:ra1
 game.exe,0x004c8030,FootClass::Assign_Destination,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c8220,FootClass::vf36,Foot.cpp,named,rtti:ra1
@@ -4300,9 +4300,9 @@ game.exe,0x004cafb0,Threat_Avoidance,AStar.cpp,reconstructed,m5.2; port RA2/ASta
 game.exe,0x004cafe0,FootClass::vf11a,Foot.cpp,named,rtti:ra1
 game.exe,0x004cb060,FootClass::vf63,Foot.cpp,named,rtti:ra1
 game.exe,0x004cb110,,Foot.cpp,unknown,order
-game.exe,0x004cb6d0,,Foot.cpp,unknown,order
-game.exe,0x004cb830,,Foot.cpp,unknown,order
-game.exe,0x004cb8f0,,Foot.cpp,unknown,order
+game.exe,0x004cb6d0,FootClass::Can_Harvest_Cell,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
+game.exe,0x004cb830,FootClass::Goto_Tiberium,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
+game.exe,0x004cb8f0,FootClass::Search_For_Tiberium,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x004cbb40,,Foot.cpp,unknown,order
 game.exe,0x004cc100,,Foot.cpp,unknown,order
 game.exe,0x004cc260,,Foot.cpp,unknown,order
@@ -4327,8 +4327,8 @@ game.exe,0x004cd3f0,FootClass::vf52,Foot.cpp,named,rtti:ra1
 game.exe,0x004cd4b0,FootClass::vfe0,Foot.cpp,named,rtti:ra1
 game.exe,0x004cd650,FootClass::vf1a,Foot.cpp,named,rtti:ra1
 game.exe,0x004cd730,FootClass::vf12d,Foot.cpp,named,rtti:ra1
-game.exe,0x004cd760,FootClass::vf12c,Foot.cpp,named,rtti:ra1
-game.exe,0x004cd920,FootClass::vf12b,Foot.cpp,named,rtti:ra1
+game.exe,0x004cd760,FootClass::Find_Docking_Bay_Of,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
+game.exe,0x004cd920,FootClass::Find_Docking_Bay,Foot.cpp,reconstructed,m5.8; port RA2/UnitHarvest.cpp
 game.exe,0x004cd9b0,FootClass::Abort_Motion,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004cd9c0,FootClass::vf10c,Foot.cpp,named,rtti:ra1
 game.exe,0x004cda80,FootClass::vf10d,Foot.cpp,named,rtti:ra1
@@ -5334,7 +5334,7 @@ game.exe,0x004e4110,HouseClass::vf17,House.CPP,named,rtti:ra1
 game.exe,0x004e414c,,House.CPP,unknown,path
 game.exe,0x004e4f43,,House.CPP,unknown,order
 game.exe,0x004e4f60,,House.CPP,unknown,order
-game.exe,0x004e5100,,House.CPP,unknown,order
+game.exe,0x004e5100,HouseClass::Receive_Tiberium,House.CPP,reconstructed,m5.8 (name inferred); AI income bonus not ported; port RA2/UnitHarvest.cpp
 game.exe,0x004e51f0,,House.CPP,unknown,order
 game.exe,0x004e5240,,House.CPP,unknown,order
 game.exe,0x004e5280,HouseClass::TakeMoney,House.CPP,reconstructed,m5.4; port RA2/House.cpp
@@ -7497,7 +7497,7 @@ game.exe,0x0054fda0,,Map.cpp,unknown,order
 game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
-game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,m5.7; port RA2/MapNearby.cpp (0x0047C200 test not ported)
+game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,"m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp"
 game.exe,0x00550cf0,MapClass::Block_Clear,Map.cpp,reconstructed,m5.7; inferred name; port RA2/MapNearby.cpp
 game.exe,0x00550dd1,,Map.cpp,unknown,order
 game.exe,0x00550eb0,,Map.cpp,unknown,order
@@ -10980,10 +10980,10 @@ game.exe,0x00636d90,RadioClass::vf95,Radio.cpp,named,rtti:ra1
 game.exe,0x00636dc0,RadioClass::vf98,Radio.cpp,named,rtti:ra1
 game.exe,0x00636e10,,Radio.cpp,unknown,order
 game.exe,0x00636e20,,Radio.cpp,unknown,order
-game.exe,0x00636e30,RadioClass::ContainsLink,Radio.cpp,named,order
+game.exe,0x00636e30,RadioClass::ContainsLink,Radio.cpp,reconstructed,m5.8; port RA2/UnitHarvest.cpp Radio_Contains
 game.exe,0x00636e70,,Radio.cpp,unknown,order
 game.exe,0x00636ea0,RadioClass::HasFreeLink,Radio.cpp,named,order
-game.exe,0x00636ed0,,Radio.cpp,unknown,order
+game.exe,0x00636ed0,RadioClass::Has_Free_Slot,Radio.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x00636f10,RadioClass::HasAnyLink,Radio.cpp,named,order
 game.exe,0x00636f40,,Radio.cpp,unknown,order
 game.exe,0x00636f90,RadioClass::vf8,Radio.cpp,named,rtti:ra1
@@ -12917,14 +12917,14 @@ game.exe,0x0069ad70,,Techno.CPP,unknown,near
 game.exe,0x0069ad80,,Techno.CPP,unknown,near
 game.exe,0x0069ada0,,Techno.CPP,unknown,near
 game.exe,0x0069adc0,StorageClass::GetTotalValue,Techno.CPP,named,near
-game.exe,0x0069ae10,StorageClass::GetTotalAmount,Techno.CPP,named,near
+game.exe,0x0069ae10,StorageClass::GetTotalAmount,Techno.CPP,reconstructed,m5.8; port RA2/UnitHarvest.cpp
 game.exe,0x0069ae40,StorageClass::GetAmount,Techno.CPP,named,near
-game.exe,0x0069ae50,StorageClass::AddAmount,Techno.CPP,named,near
-game.exe,0x0069ae70,StorageClass::RemoveAmount,Techno.CPP,named,near
+game.exe,0x0069ae50,StorageClass::AddAmount,Techno.CPP,reconstructed,m5.8; port RA2/UnitHarvest.cpp
+game.exe,0x0069ae70,StorageClass::RemoveAmount,Techno.CPP,reconstructed,m5.8; port RA2/UnitHarvest.cpp
 game.exe,0x0069aefc,,Techno.CPP,unknown,near
 game.exe,0x0069af00,,Techno.CPP,unknown,calls
 game.exe,0x0069afa0,,Techno.CPP,unknown,calls
-game.exe,0x0069afe0,,Techno.CPP,unknown,near
+game.exe,0x0069afe0,StorageClass::First_Used_Slot,Techno.CPP,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x0069b010,Straw::~Straw,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
 game.exe,0x0069b050,Straw::vf1,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
 game.exe,0x0069b0a0,Straw::vf2,Techno.CPP,reconstructed,near; WWLib/Straw.cpp
@@ -13172,7 +13172,7 @@ game.exe,0x006a45a0,TacticalClass::Render,Tactical.CPP,partial,"path; modes 0/1;
 game.exe,0x006a5280,,Tactical.CPP,unknown,calls
 game.exe,0x006a53f0,,Tactical.CPP,unknown,order
 game.exe,0x006a5460,,Tactical.CPP,unknown,calls
-game.exe,0x006a5670,,Tactical.CPP,unknown,calls
+game.exe,0x006a5670,TacticalClass::Draw_Placement_Grid,Tactical.CPP,partial,m5.8 (name inferred): ghost image and second cell list not ported; port RA2/Production.cpp
 game.exe,0x006a5d70,,Tactical.CPP,unknown,calls
 game.exe,0x006a6010,,Tactical.CPP,unknown,calls
 game.exe,0x006a6290,,Tactical.CPP,unknown,calls
@@ -13715,7 +13715,7 @@ game.exe,0x006c22a0,TechnoClass::TimeToBuild,Techno.CPP,reconstructed,m5.4; port
 game.exe,0x006c2440,TechnoClass::vf60,Techno.CPP,named,rtti:ra1
 game.exe,0x006c2520,TechnoClass::Clear_Discovered,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass); vtable +0x114
 game.exe,0x006c2550,TechnoClass::vf47,Techno.CPP,named,rtti:ra1
-game.exe,0x006c2590,TechnoClass::vf5f,Techno.CPP,named,rtti:ra1
+game.exe,0x006c2590,TechnoClass::Receive_Message,Techno.CPP,reconstructed,m5.8; port RA2/UnitHarvest.cpp
 game.exe,0x006c2990,TechnoClass::vfee,Techno.CPP,named,rtti:ra1
 game.exe,0x006c2b40,TechnoClass::vf5d,Techno.CPP,named,rtti:ra1
 game.exe,0x006c2c40,TechnoClass::vf42,Techno.CPP,named,rtti:ra1
@@ -13816,7 +13816,7 @@ game.exe,0x006d29d0,,Techno.CPP,unknown,order
 game.exe,0x006d2ccf,,Techno.CPP,unknown,order
 game.exe,0x006d2d10,TechnoClass::vfa,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3040,TechnoClass::KillPassengers,Techno.CPP,named,order
-game.exe,0x006d30b0,TechnoClass::vfb8,Techno.CPP,named,rtti:ra1
+game.exe,0x006d30b0,TechnoClass::Crew_Type,Techno.CPP,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x006d3150,TechnoClass::vf5a,Techno.CPP,named,rtti:ra1
 game.exe,0x006d31e0,TechnoClass::vfbc,Techno.CPP,named,rtti:ra1
 game.exe,0x006d32e0,TechnoClass::vfab,Techno.CPP,named,rtti:ra1
@@ -14806,13 +14806,13 @@ game.exe,0x006fbb40,UnitClass::vfef,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbbf0,UnitClass::vf11c,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbc90,UnitClass::Firing_AI,Unit.cpp,partial,m5.3; port RA2/Unit.cpp
 game.exe,0x006fbf40,,Unit.CPP,unknown,calls
-game.exe,0x006fc1f0,UnitClass::Receive_Message,Unit.CPP,partial,"m5.7; port RA2/Unit.cpp; OVER_OUT, DOCKING, CAN_LOAD; 7, 0x15, 0x16, 0x24 and the harvester's 0x17 not ported"
+game.exe,0x006fc1f0,UnitClass::Receive_Message,Unit.CPP,partial,"m5.8 dock cases; m5.7 transport cases (OVER_OUT, DOCKING, CAN_LOAD); 7, 0x15, 0x16, 0x24 not ported; port RA2/UnitHarvest.cpp, RA2/Unit.cpp Transport_Receive_Message"
 game.exe,0x006fc940,UnitClass::Unlimbo,Unit.CPP,partial,inferred name; port RA2/Unit.cpp
 game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew not made (draw kept); port RA2/Unit.cpp
 game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd610,UnitClass::vf4d,Unit.CPP,named,rtti:ra1
-game.exe,0x006fd630,UnitClass::vf105,Unit.CPP,named,rtti:ra1
+game.exe,0x006fd630,UnitClass::Enter_Idle_Mode,Unit.CPP,partial,m5.8: harvester part; port RA2/UnitHarvest.cpp
 game.exe,0x006fd930,,Unit.CPP,unknown,calls
 game.exe,0x006fdfb0,,Unit.CPP,unknown,order
 game.exe,0x006fdfc0,UnitClass::Try_To_Deploy,Unit.CPP,partial,m5.4; port RA2/Unit.cpp
@@ -14822,9 +14822,9 @@ game.exe,0x006ff3e0,UnitClass::vf138,Unit.CPP,named,rtti:ra1
 game.exe,0x006ff690,UnitClass::Draw_Voxel,Unit.CPP,partial,"vtable +0x4D8; port RA2/Objdraw.cpp Draw_Unit_Voxel (staging 0x00AD0604, body/turret/barrel at rest, flat ground)"
 game.exe,0x007005b0,UnitClass::vf137,Unit.CPP,named,rtti:ra1
 game.exe,0x00700e70,UnitClass::Draw_It,Unit.CPP,partial,"vtable +0x10C; port RA2/Objdraw.cpp (intensity, voxel/SHP; harvester, hover bob, flashing not ported)"
-game.exe,0x007013a0,,Unit.CPP,unknown,calls
-game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,m5.4; port RA2/Unit.cpp; m5.7: the transport part (Passengers= > 0) port RA2/Unit.cpp Transport_Unload
-game.exe,0x007025a0,UnitClass::vf83,Unit.CPP,named,rtti:ra1
+game.exe,0x007013a0,UnitClass::Harvesting,Unit.CPP,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
+game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,"m5.4 deploy, m5.8 harvester dump (0x00701BB0), m5.7 transports (Transport_Unload); port RA2/Unit.cpp, RA2/UnitHarvest.cpp"
+game.exe,0x007025a0,UnitClass::Mission_Harvest,Unit.CPP,partial,m5.8: Teleport (Chrono Miner) jumps are m5.7; port RA2/UnitHarvest.cpp
 game.exe,0x00702f60,UnitClass::vf84,Unit.CPP,named,rtti:ra1
 game.exe,0x00703040,UnitClass::Can_Enter_Cell,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp (land speed, occupation only)"
 game.exe,0x00703bd0,UnitClass::vf1c,Unit.CPP,named,rtti:ra1
@@ -14845,7 +14845,7 @@ game.exe,0x00704bb0,UnitClass::vfb7,Unit.CPP,named,rtti:ra1
 game.exe,0x00704c00,UnitClass::Can_Fire,Unit.cpp,partial,m5.3; facing check; port RA2/Unit.cpp
 game.exe,0x00704ed0,UnitClass::vfdd,Unit.CPP,named,rtti:ra1
 game.exe,0x00705020,UnitClass::vf21,Unit.CPP,named,rtti:ra1
-game.exe,0x00705030,UnitClass::vfa5,Unit.CPP,named,rtti:ra1
+game.exe,0x00705030,UnitClass::Tiberium_Load,Unit.CPP,reconstructed,m5.8; port RA2/UnitHarvest.cpp
 game.exe,0x00705070,UnitClass::vf130,Unit.CPP,named,rtti:ra1
 game.exe,0x00705160,UnitClass::vf12e,Unit.CPP,named,rtti:ra1
 game.exe,0x007053f0,UnitClass::Assign_Destination,Unit.cpp,partial,m5.2; port RA2/Unit.cpp
@@ -15184,7 +15184,7 @@ game.exe,0x007158a0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007158c0,VoxClass::PlayIndex,VeinholeMonster.cpp,named,near
 game.exe,0x007159d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715ac0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715b40,VoxClass::Play,VeinholeMonster.cpp,named,near
+game.exe,0x00715b40,VoxClass::Speak,VeinholeMonster.cpp,stub,"m5.8: logged only, speech is Phase 6; port RA2/UnitHarvest.cpp EVA_Speak"
 game.exe,0x00715ba0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715ce0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715de0,,VeinholeMonster.cpp,unknown,near

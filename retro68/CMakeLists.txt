@@ -193,6 +193,9 @@ set(RA2_GAME_SOURCES
     # m5.4 production and economy
     RA2/Factory.cpp
     RA2/Production.cpp
+    # m5.8 economy completion
+    RA2/UnitHarvest.cpp
+    RA2/BuildingDock.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never
@@ -237,6 +240,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
     RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
     RA2/WalkLocomotion.cpp RA2/MapZones.cpp RA2/ShipLocomotion.cpp
+    RA2/UnitHarvest.cpp RA2/BuildingDock.cpp  # m5.8: the harvest and the credits
     # m5.7-jumpjet
     RA2/JumpjetLocomotion.cpp RA2/MapNearby.cpp
     # m5.7

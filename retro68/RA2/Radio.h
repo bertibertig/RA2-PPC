@@ -35,18 +35,28 @@ enum RadioMessageType {
     RADIO_ARRIVING = 16,
     RADIO_IM_IN = 0x13,
     RADIO_BACKUP_NOW = 0x1D,
-    // ---- m5.7-transport ----
-    // The numbers the transport conversation uses (game.exe's
-    // Receive_Message cases; names inferred from their use):
-    RADIO_ENTERING = 0x11,      // the contact is (queued to) entering
-    RADIO_COME_HERE = 0x12,     // param = the transport: move to it (0x14 when there)
-    RADIO_ARE_YOU_FREE = 0x13,  // = RADIO_IM_IN's number: param <- NavCom; NEGATIVE while driving to it
-    RADIO_IN_PLACE = 0x14,      // the answer to COME_HERE in the transport's cell
-    RADIO_RUN_AWAY = 0x17,      // leave the contact (and scatter)
+    // --- m5.8: the dock messages (the exe's numbers; RADIO_IM_IN and
+    // RADIO_BACKUP_NOW above are not the exe's and are unused) ---
+    RADIO_ARE_REFINERY = 0x10,
+    RADIO_TRYING_TO_LOAD = 0x11,
+    RADIO_MOVE_HERE = 0x12,
+    RADIO_NEED_TO_MOVE = 0x13,
+    RADIO_YEA_NOW_WHAT = 0x14,
+    RADIO_IM_IN_M58 = 0x15,
+    RADIO_BACKUP_NOW_M58 = 0x16,
+    RADIO_RUN_AWAY = 0x17,
     RADIO_TETHER = 0x18,
     RADIO_UNTETHER = 0x19,
-    RADIO_REPAIR = 0x1C
+    RADIO_REPAIR = 0x1C,
+    RADIO_ON_BUILDING = 0x23,
+    // ---- m5.7-transport: the same numbers as the transport
+    // conversation names them (FootCargo.cpp, Unit.cpp) ----
+    RADIO_ENTERING = 0x11,      // = TRYING_TO_LOAD: the contact is (queued to) entering
+    RADIO_COME_HERE = 0x12,     // = MOVE_HERE: param = the transport: move to it
+    RADIO_ARE_YOU_FREE = 0x13,  // = NEED_TO_MOVE: param <- NavCom; NEGATIVE while driving
+    RADIO_IN_PLACE = 0x14       // = YEA_NOW_WHAT: the answer to COME_HERE in the cell
     // ---- end ----
+    // --- end m5.8 ---
 };
 
 class RadioClass : public MissionClass
