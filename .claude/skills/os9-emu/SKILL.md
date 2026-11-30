@@ -49,7 +49,15 @@ entry at boot (SimpleText error dialogs, Finder windows).
 Paths (`EMU_WORK_DIR`, `EMU_INSTALL_CD`, `DINGUS_ROOT`, `RETRO68_TOOLCHAIN`)
 come from the git-ignored `local.env` (see `local.env.example`).
 
-Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`, `EMU_RA2_INI=<file>` (used as ra2.ini, e.g. 800x600 to compare with ra2ref)
+`ra2.ini`: the game saves the chosen skirmish map in it, so every
+`deploy` writes a fresh one into the guest (`tools/autotest_ini.py`: the
+install's, or `EMU_RA2_INI`, with `[Skirmish] GameMode=1, ScenIndex=0`;
+the map dialog's second row is then MP06T2, as on the host, the PowerBook
+and ra2ref). `EMU_KEEP_INI=1` keeps the guest's (playtests). The guest
+has the install's 40 map packs (`*.mmx`, copied with the data): the log
+says "Session: 177 multiplayer maps".
+
+Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`, `EMU_RA2_INI=<file>` (the base of the generated ra2.ini, e.g. 800x600 to compare with ra2ref), `EMU_KEEP_INI=1`
 (e.g. with `skip_intros=1`), `EMU_TIMEOUT`, `EMU_BASE_IMAGE`,
 `EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
 its monitor, DingusPPC by capturing its own XWayland window; read them to see

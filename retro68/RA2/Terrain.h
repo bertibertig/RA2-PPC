@@ -92,7 +92,7 @@ public:
 };
 
 // m5.1: an ore mine's CellClass::SpreadTiberium (weak default: logged,
-// nothing spread; the Tiberium work supplies it).
+// nothing spread; m5.4 supplies it in Tiberium.cpp).
 void Terrain_Spread_Tiberium(TerrainClass *terrain);
 
 // 0x00A40944 (count 0x00A40950): every terrain object.

@@ -2654,6 +2654,27 @@ pixel. Every remaining difference, by class:
   both sizes. That seed cannot be forced in the reference, so the MP02T2
   case stays open.
 
+### Which map the scripts get (2026-11-30)
+
+The multiplayer map list (Session +0x640) is filled in file order:
+MISSIONS.PKT's [MultiMaps] first (MP02T2, MP06T2, MP11T2, MP08T2, ...;
+137 maps), then other *.PKT files, then each *.mmx pack's PKT
+(FindFirstFile order, sorted on NTFS, HFS and the host; 40 packs, 177
+maps in all). The map dialog (0x6B) lists the maps the game mode allows
+in that order, unsorted, and Select_Map_Item 0x005C7160 selects and
+scrolls to the session's map (LB_SETTOPINDEX), which the skirmish set-up
+takes from ra2.ini [Skirmish] ScenIndex (an index into the whole list).
+So the scripts' click on the dialog's second row (320,155) picks the map
+after the saved one: MP06T2 only from ScenIndex=0. The game saves
+ScenIndex (index 1 after MP06T2) when it leaves the set-up, so every run
+used to change the next run's map (QEMU got MP11T2 from ScenIndex=1
+and MP14T2 from an earlier saved index; the host bundle, made before it
+had the *.mmx packs, read 137 maps). Since then every runner starts from the
+install's ra2.ini with GameMode=1, ScenIndex=0 (tools/autotest_ini.py)
+and the scripts check the map read (`expect_log ... Reading scenario:`).
+ra2ref's CRC runs start with ScenIndex=1 (MP06T2 as the default map, no
+map dialog), the same map.
+
 ## Redraw speed on the G3 (after Phase 4, 2026-11-29)
 
 Target from the original: MainLoop 0x0053FBD0 sets the FrameTimer
@@ -3217,3 +3238,118 @@ and path entries read every frame with ReadProcessMemory).
   (logged with "Move: … arrived"). ASan run of phase5-move clean (the
   pre-existing LoadProgressManager new/delete[] mismatch aside,
   Shell.cpp Create_Convert_From_File).
+
+## Production, buildings and economy (m5.4)
+
+Sources: game.exe disassembly (FactoryClass 0x004B90A0..0x004B9F40,
+HouseClass production 0x004E3660..0x004F5A70, BuildingClass missions
+and anims, SidebarClass strips 0x0067C370..0x006818D0, PowerClass
+0x0061C5F0..0x0061CC30, UnitClass deploy 0x006FDFC0/0x00701580,
+TiberiumClass 0x006E9490..0x006EA880, CellClass 0x00476AC0..0x0047C3A0);
+YRpp for layout facts only. (V) = checked against ra2ref.
+
+- FactoryClass: 54 stages, rate = clamp(TimeToBuild / 54, 1, 255) frames
+  per stage; each stage pays Balance / (54 − Stage) of the unpaid cost
+  through the house's IHouse +0x18 (available money) and Spend
+  (0x004E5280). Without the money the factory stalls (IsBlocked) and pays
+  nothing.
+- TechnoClass::TimeToBuild 0x006C22A0: t = ftol(Cost × BuildSpeed × 0.9)
+  (0x006DAD10, BuildSpeed a float), × the house's BuildTime multiplier
+  (ftol); f = 1 − (1 − power fraction) × LowPowerPenaltyModifier, at
+  least MinLowPowerProductionSpeed, at most MaxLowPowerProductionSpeed on
+  low power, 0 → 0.01; t = ftol(t / f); MultipleFactory once per extra
+  factory of the kind; walls × WallBuildSpeedCoefficient.
+- Cost_Of: Techno 0x006DAD30 = ftol(raw × house cost multiplier);
+  Building 0x00458A70 adds (HarvesterUnit[0] + HarvesterUnit[1]) / 2 for
+  the first harvester dock (SeparateAircraft off) and the FreeUnit's
+  Cost_Of; the raw cost 0x004589F0 takes both off again. Refund
+  0x006DAD80: ftol(raw × multiplier), × RefundPercent for a human house.
+- HouseClass::Can_Build 0x004E3660: PrerequisiteOverride skips to the
+  limit test; TechLevel −1 never; RequiredHouses/ForbiddenHouses are bit
+  masks of HouseType +0xB8 (exe default −1, 0x006DA4FD); TechLevel above
+  the house's no; computer houses pass the rest; prerequisites −1..−6 are
+  the [General] groups Power, Factory, Barracks, Radar, Tech, Proc; limit:
+  BuildLimit < 1 means "−limit already owned → no", owned < limit yes, at
+  the limit −1 unless the factory has it in production. BuildLimit
+  defaults to 0x7FFFFFFF (0x006D9D46); the port had 0, which made every
+  type unbuildable.
+- Buildings: Enter_Idle_Mode 0x004490B0 goes idle (Guard, BState 1) while
+  a scenario loads or without `initial`, otherwise starts the buildup
+  (BState 0, mission Construction). Begin_Mode 0x00443D60 queues a
+  control while another runs. Mission_Construction 0x00445950: status 0
+  Begin_Mode(0) → status 1; when +0x5AD (last buildup frame) is set,
+  Begin_Mode(1), Grand_Opening (vtable +0x468, FreeUnit), queue Guard;
+  delay 1. The DemandLoadBuildup types (the whole Allied/Soviet base)
+  load the buildup SHP on demand (0x0045E790): frames = SHP count / 2
+  (gates GateStages + 1), rate = ftol(BuildupTime × 900 / frames).
+  Power: output 0x00449D40 = ftol(health ratio × Power) while powered,
+  drain 0x00449DD0 = the type's Drain.
+- MCV deploy (UnitClass::Mission_Unload 0x00701580, Try_To_Deploy
+  0x006FDFC0): locomotor stopped and DeploysInto set; the building goes
+  on the cell (−1, −1) from the unit (0x00851A8C); the placement test
+  (vtable +0xA8) runs with the unit lifted; the unit first turns to
+  facing 0x80 (IsDeploying +0x57C, status 2); then the building is
+  created, queued Construction and unlimbo'd, everything that targeted
+  the unit targets it, +0x5AD = 1, strength = max(1, ftol(health ratio ×
+  Strength)), selection and tag carry over, the unit is removed. Delay
+  Normal_Delay + Random_Ranged(0, 2). The port tests the foundation
+  without a temporary BuildingClass, which would advance Scen.UniqueID.
+- Sidebar: cameos with CAMEO.PAL; darkened (flags 0x401) without a
+  factory, when not buildable, at the limit or while a building waits
+  for placement. The clock is GCLOCK2 frame stage + 1 at 50 %
+  translucency (0x404). The 16-bit 50 % blitters (BlitTransLucent50
+  0x00487080, RLE 0x00489A60): ((pal[i] >> 1) & mask) + ((dest >> 1) &
+  mask), mask = convert +0x180; the port's Create_Blitters lacked them
+  (no clock). "Bereit"/"Halt" and the queue count on a black box at
+  alpha 0xAF. A finished unit sends PLACE with cell −1; a finished
+  building waits for the placement click.
+- Power bar Power_Targets 0x0061C700: IHouse +0x24 (0x004E2BB0) is the
+  drain, +0x20 (0x004E2BA0) the output. d = output − drain; a = min(d,
+  100), b = d − a (both 0 when d < 0); t = drain + a + b; used (frame 1,
+  green) = ftol(m·b/t), spare (frame 2, yellow) = ftol(m·a/t), over
+  (frame 3, red, the drain's share) = the rest + 0.01. The port had
+  output and drain swapped (the bar was red with any surplus); fixed,
+  green/yellow/red now as in the reference shot. The bar steps one
+  segment per DrainLength on the system timer: no game state.
+- Tiberium growth/spread (0x006E9F20, 0x006E9490): per-Tiberium timers
+  (growth ftol(Growth × 0.3) with Scen.Special 0x40, 2200 → 659; spread
+  Spread; skirmish sets Special |= 0xC0; both due on the first logic
+  frame), then min-heaps of cells. Growth: one draw, count = |r| %
+  clamp(ftol(heap × GrowthPercentage), 5, 50) + 1; a popped cell grows a
+  stage; below stage 11 it goes back with key |r % 50| + Frame (a draw)
+  and is registered for spread. Spread: one draw, count = |r| %
+  clamp(…, 5, 25) + 1; Random_Ranged(0, 7) for the start direction, a new
+  overlay draws Random_Ranged(0, 11) (0..1 on a ramp). Ore mines spread
+  from their own cell with force (1 draw). On MP06T2 at rest the port
+  draws 2 numbers a frame, the reference 5: the rest is the house AI and
+  the AI's MCV (m5.5).
+- ScenarioLoading after a skirmish start: the port's Multiplayer_Start
+  zeroed it before Read_Scenario_Data's "init − 1" (0x0065F8DA), leaving
+  −1 for the whole game (no buildup, no Unlimbo cell test); clamped at 0.
+- Reference comparison (ra2ref, MP06T2, 640x480, 2026-11-30):
+  tools/ra2ref-peek/ra2crc.c writes "PROD frame N money M build S inf S
+  unit S" per frame (player HouseClass +0x24C; factories +0x52E8,
+  +0x52DC, +0x52E0; Stage +0x24); the port writes the same line under
+  RA2_PROD_TEST (tests/autotest/phase5-build.txt). The reference was
+  played by hand: MCV deploy, Kraftwerk (GAPOWR, 800) from the cameo,
+  placed south of the yard.
+  - (V) Power plant time: PRODUCE executed at frame F, stage 1 at F + 9,
+    then every 9 frames, stage 54 at F + 486 (port F 31 → 517, reference
+    1272 → 1758).
+  - (V) Power plant money: 15 credits a stage, 16 for stages 49..52, 9200
+    left at stage 53; all 55 steps identical.
+  - (V) Sidebar after placement: the same cameos (Kraftwerk, Raffinerie,
+    Kaserne), tabs and layout; 97.2 % of the sidebar pixels equal before
+    the power bar fix (the rest: the port's Kaserne clock and the bar).
+  - Placement: the reference draws the foundation cursor (green/red
+    cells); the port places on a left click in placement mode
+    (Production_Place_Click → PLACE) without the cursor yet.
+  - Not compared: barracks and infantry; ra2crc cannot attach to the same
+    game.exe a second time (error 5), the log ended at frame 3000. Port:
+    GAPILE (500) 271 frames, GI 110 frames.
+- Port numbers (host -O0, phase5-build): deploy at frame 31, yard buildup
+  29 frames (rate 1), GAPOWR/GAPILE buildup 25 frames (rate 2); infantry
+  out at frame 901, money 8500; logic 20 µs a frame on average (slowest
+  657 µs, a placement frame with the tech recheck); render 0.76 ms a
+  frame. ASan clean apart from the older LdPrgMgr.cpp new/delete[]
+  mismatch.

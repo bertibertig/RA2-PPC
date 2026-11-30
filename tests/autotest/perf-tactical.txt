@@ -7,9 +7,9 @@
 #           copy plus the strips that came into view)
 #   edge    the pointer at the right edge (edge scroll, larger steps)
 #   jump    single key taps back and forth (short scrolls)
-# Run with --put "<install>/ra2.ini" (tools/machw.py): the game saves the
-# chosen map in ra2.ini, so without the install's copy every run plays
-# another map. Report: python3 -I tools/ra2prof_report.py <out>/RA2PROF.csv
+# tools/machw.py uploads a fresh ra2.ini (tools/autotest_ini.py) before
+# the run: the game saves the chosen map in ra2.ini, so without it every
+# run would play another map. Report: python3 -I tools/ra2prof_report.py <out>/RA2PROF.csv
 # --segments; the
 # Game loop's log line gives the slowest Render (a complete redraw).
 timeout 900
@@ -26,6 +26,7 @@ click 320 155
 wait 1500
 click 560 220
 wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470

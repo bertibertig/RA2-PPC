@@ -46,14 +46,15 @@ fi
 "$REF" stop >/dev/null 2>&1 || true
 sleep 2
 # The game saves the chosen map and players in ra2.ini: put back the
-# phase 4 comparison's skirmish (ScenIndex=1 is MP06T2, Slot01=6,5,4 the
-# computer player Africans) so that every run plays the same game. The
-# "# seed ... scenario" line of OUT.txt names the map that was played.
+# phase 4 comparison's skirmish (ScenIndex=1 is MP06T2, written by
+# ra2ref.sh start; Slot01=6,5,4 the computer player Africans) so that
+# every run plays the same game. The "# seed ... scenario" line of OUT.txt
+# names the map that was played.
 ini="$WORK/game/ra2.ini"
 if [[ -f "$ini" ]]; then
-    sed -i -E -e "s/^ScenIndex=.*/ScenIndex=${RA2REF_SCEN_INDEX:-1}\r/" -e "s/^Slot01=.*/Slot01=6,5,4\r/" "$ini"
+    sed -i -E -e "s/^Slot01=.*/Slot01=6,5,4\r/" "$ini"
 fi
-RA2REF_RES=640x480 "$REF" start >/dev/null 2>&1 </dev/null
+RA2REF_SCEN_INDEX=${RA2REF_SCEN_INDEX:-1} RA2REF_RES=640x480 "$REF" start >/dev/null 2>&1 </dev/null
 # The first start after a while takes ~40 s to the main menu.
 sleep "${RA2REF_MENU_WAIT:-50}"
 : >"$out"

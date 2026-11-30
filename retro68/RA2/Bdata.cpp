@@ -467,3 +467,51 @@ void BuildingTypeClass::Init(TheaterType theater)
         }
     }
 }
+
+// ---------------------------------------------------------------------
+// m5.4 production (Production.h): the buildup loaded on demand.
+
+#include "Production.h"
+#include "Scenario.h"
+
+// game.exe 0x0045E790 (BuildingTypeClass vf30, Get_Buildup_Data,
+// inferred name): with DemandLoadBuildup the buildup shape is read when a
+// building first needs it (NAME + the theater letter, else 'G'), and the
+// buildup's anim control set as 0x00458EA0 does. The exe reads the file
+// whole (BuildupAllocated), as the port does.
+SHPStruct const *Building_Type_Buildup(BuildingTypeClass *type)
+{
+    if (type == 0)
+        return 0;
+    if (type->Buildup != 0 || !type->DemandLoadBuildup || type->BuildupFile[0] == 0)
+        return type->Buildup;
+    // "%s.SHP" (0x007CED14), the theater letter (0x005D7BD0), read whole
+    // (0x00495230); else the generic 'G' name (0x005D7C20).
+    char name[0x104];
+    snprintf(name, sizeof(name), "%s.SHP", type->BuildupFile);
+    Theater_Name(name, (TheaterType)Scen.Theater);
+    SHPStruct const *shape;
+    {
+        CCFileClass file(name);
+        shape = (SHPStruct const *)Load_Alloc_Data(file);
+    }
+    if (shape == 0) {
+        Generic_Name(name);
+        CCFileClass generic(name);
+        shape = (SHPStruct const *)Load_Alloc_Data(generic);
+    }
+    type->Buildup = shape;
+    if (shape != 0) {
+        type->BuildupAllocated = true;
+        int frames = SHP_Get_Frame_Count(shape) / 2;
+        if (type->Gate)
+            frames = type->GateStages + 1;
+        int rate = 1;
+        if (frames > 0)
+            rate = (int)(Rule.BuildupTime * 900.0 / frames);
+        type->BuildupStart = 0;
+        type->BuildupFrames = frames;
+        type->BuildupRate = rate;
+    }
+    return shape;
+}

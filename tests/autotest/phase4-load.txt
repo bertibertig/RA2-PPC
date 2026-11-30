@@ -7,6 +7,9 @@
 # types, cells set by IsoMapPack5, overlays, start waypoints) and
 # "unported: the skirmish after the load", then the game returns to the
 # single-player menu. quit.
+# The map: the default of the install's ra2.ini ([Skirmish] ScenIndex=0,
+# tools/autotest_ini.py, which every runner starts from) is MP02T2;
+# expect_log fails the run at once when another map is read.
 timeout 600
 wait 18000
 click 560 220
@@ -14,6 +17,7 @@ wait 3000
 click 560 305
 wait 4000
 shot m41-s01-skirmish.bmp
+expect_log 180000 Reading scenario: MP02T2.MAP
 click 560 262
 wait 550
 shot m41-l01-loading.bmp

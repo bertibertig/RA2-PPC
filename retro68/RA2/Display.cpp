@@ -19,6 +19,7 @@
 #include "Logic.h"  // m5.1
 #include "Keyboard.h"  // m5.1
 #include "Typelist.h"  // m5.1
+#include "Production.h"  // m5.4
 #include "Techno.h"
 #include "IsometricTileType.h"
 #include "Scenario.h"
@@ -461,6 +462,9 @@ void Display_Mouse_Key(unsigned key, int x, int y)
     client.Y = y - TacticalRect.Y;
     RA2Log("Mouse key %04X at %d,%d (tactical %d,%d) TacPos %d,%d", key, x, y, client.X, client.Y,
            TacticalMap ? TacticalMap->TacPos.X : 0, TacticalMap ? TacticalMap->TacPos.Y : 0);
+    // m5.4: the sidebar's cameos and tabs, the placement mode's cancel.
+    if (Production_Mouse_Key(key, x, y))
+        return;
     if (low == VK_LBUTTON) {
         if (!release) {
             LeftPressed = In_Tactical(client);
@@ -481,6 +485,8 @@ void Display_Mouse_Key(unsigned key, int x, int y)
             return;
         ObjectClass *object = Object_At(client);
         CellStruct cell = Click_Cell(client);
+        if (Production_Place_Click(cell))  // m5.4: placement mode
+            return;
         Left_Release(cell, object, Decide_Action(cell, object, shift));
     } else if (low == VK_RBUTTON) {
         // The right button (Right_Press/Right_Release, the left-click

@@ -52,6 +52,18 @@ enum {
     VARIABLE_COUNT = 50        // [VariableNames]
 };
 
+// m5.4: SpecialClass bits (Scen +0x000 and the global Special 0x00A40920;
+// names after the Westwood code base). SpecialClass::Init 0x0068B320
+// leaves IsTSpread and bit 15 set (bit 3 from the registry);
+// SpecialClass::Read_INI 0x0068B5A0 reads [SpecialFlags], the Tiberium
+// bits only in the campaign; every multiplayer start ORs 0xC0 into the
+// global Special, which Read_Scenario_Data copies to Scen.
+enum {
+    SPECIAL_TGROWTH = 0x40,     // IsTGrowth ([SpecialFlags] TiberiumGrows): growth timer * 0.3
+    SPECIAL_TSPREAD = 0x80,     // IsTSpread ([SpecialFlags] TiberiumSpreads)
+    SPECIAL_INIT = 0x8080       // 0x0068B320 (the registry bit 3 left clear)
+};
+
 // One scenario variable ([VariableNames] "name,value"): 0x29 bytes at
 // Scen +0x1210.
 struct ScenarioVariable
@@ -82,6 +94,9 @@ public:
     void Set_Waypoint(int waypoint, CellStruct const &cell);
     CellStruct Get_Waypoint(int waypoint) const { return Waypoints[waypoint]; }
 
+    // m5.4: SpecialClass (+0x000, a 32-bit bit field; SPECIAL_*). Only
+    // the Tiberium bits are used so far.
+    unsigned Special;               // +0x000
     char NextScenario[0x104];       // +0x004 [Basic] NextScenario
     char AltNextScenario[0x104];    // +0x108 [Basic] AltNextScenario
     int HomeCell;                   // +0x20C [Basic] HomeCell (WAYPOINT_HOME)

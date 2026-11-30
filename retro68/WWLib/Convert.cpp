@@ -172,6 +172,9 @@ void ConvertClass::Create_Blitters(void)
     BlitterTable[2] = new BlitTransDarken<unsigned short>((unsigned short)HalfMask);
     RLEBlitterTable[0] = new RLEBlitTransXlat<unsigned short>(table);
     RLEBlitterTable[1] = new RLEBlitTransDarken<unsigned short>((unsigned short)HalfMask);
+    // m5.4: the 50 % translucent pair (the sidebar's build clock).
+    BlitterTable[5] = new BlitTransLucent50<unsigned short>(table, (unsigned short)HalfMask);
+    RLEBlitterTable[4] = new RLEBlitTransLucent50<unsigned short>(table, (unsigned short)HalfMask);
     // The lit set: the full colour table and the alpha lighting remap of
     // the shade count (the exe takes a reference on the shared remap).
     unsigned short const *colors = (unsigned short const *)FullColorData;

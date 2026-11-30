@@ -82,6 +82,18 @@ public:
     // 0x006FD3A0 (the unit's death): Explosion=, DestroyAnim=, removal.
     virtual void Destroyed(TechnoClass *killer);
     // --- end m5.3 ---
+
+    // --- m5.4 production (Unit.cpp "m5.4"): the MCV deploy ---
+    // game.exe 0x00701580 (vtable +0x224, Mission_Unload; the
+    // DeploysInto part; the transport unloading is not ported).
+    virtual int Mission_Unload(void);
+    // game.exe 0x006FDFC0 (Try_To_Deploy, inferred name): turn to the
+    // deploy facing (IsDeploying), then the DeploysInto building on the
+    // cell (-1, -1) from the unit's, the unit removed. True while the
+    // deploy goes on or once it is done.
+    bool Try_To_Deploy(void);
+    bool IsDeploying;           // +0x57C (inferred name)
+    // --- end m5.4 ---
 };
 
 // 0x0086619C (count 0x008661A8): every unit.

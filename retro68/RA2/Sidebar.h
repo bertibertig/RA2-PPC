@@ -21,6 +21,10 @@
 
 #include "Power.h"
 
+class BuildingClass;    // m5.4
+class FactoryClass;     // m5.4
+class TechnoTypeClass;  // m5.4
+
 class SidebarClass : public PowerClass
 {
 public:
@@ -45,10 +49,30 @@ public:
         {
             int BuildableID;     // +0x00 (strip +0x54)
             int BuildableType;   // +0x04 RTTI (0x1F: a special weapon)
-            int Progress;        // +0x08..
-            int State;           // +0x10 (1, 2: on hold / ready)
+            int BuildCat;        // +0x08 (m5.4) the building's BuildCat
+            FactoryClass *Factory;  // +0x0C (m5.4) the factory making it
+            int State;           // +0x10 (1 pending, 2 pending hold, 3; m5.4)
+            int Progress;        // +0x14 the predicted stage of a pending one (m5.4)
             int FlashUntil;      // +0x2C frame until which the cameo flashes
         };
+
+        // --- m5.4 production (Sidebar.cpp "m5.4") ---
+        // game.exe 0x0067EDF0: a cameo (75 at most, no duplicates), sorted
+        // in (0x0067ED10, compare 0x0067EA20). True when added.
+        bool Add(int rtti, int id, int buildcat);
+        // game.exe 0x006802D0: the cameos no longer buildable out (their
+        // production abandoned). True when any went.
+        bool Recalc(void);
+        // game.exe 0x0067F050 (partial): redraws for the factories'
+        // changes, the finished units out (PLACE at cell -1), the
+        // "construction complete" of buildings, the flash timers.
+        void AI(void);
+        // game.exe 0x006809F0: a click on cameo `index` (the strip's
+        // order, TopIndex included).
+        void Click(int index, bool right);
+        // The cameo of a type (-1).
+        int Index_Of(int rtti, int id) const;
+        // --- end m5.4 ---
 
         bool IsActive;           // +0x18 the shown strip
         int X;                   // +0x1C screen position
@@ -129,6 +153,34 @@ public:
     bool IsPowerLow;         // +0x4EE5 (the AI's power state; inferred)
     bool field_4EE6;         // +0x4EE6
     StripClass Column[STRIP_COUNT];  // +0x1540
+
+    // --- m5.4 production (Sidebar.cpp "m5.4") ---
+    // game.exe 0x0067D9C0 (inferred name Which_Column): the strip of a
+    // type: 0 buildings, 1 defenses (BuildCat=Combat) and specials, 2
+    // infantry, 3 vehicles and aircraft.
+    static int Which_Column(TechnoTypeClass const *type);
+    // game.exe 0x0067C530: the cameo into its strip; the first non-empty
+    // tab shown when none is.
+    bool Add(TechnoTypeClass const *type);
+    // game.exe 0x00441EB0 (BuildingClass vtable +0x46C): every type the
+    // building's factory makes that the player can build, into the
+    // sidebar.
+    void Add_Buildables(BuildingClass const *building);
+    // game.exe 0x0067E1C0: every strip's Recalc, the tabs.
+    void Recalc(void);
+    // game.exe 0x0067C370: the cameo of `type` linked to `factory`.
+    void Factory_Link(FactoryClass *factory, TechnoTypeClass const *type);
+    // game.exe 0x00681740: the cameo of `type` lets go of its factory.
+    void Abandon_Link(TechnoTypeClass const *type);
+    // game.exe 0x006818D0 / 0x0067C2D0: the type's strip redrawn.
+    void Repaint_Strip(TechnoTypeClass const *type);
+    // The sidebar's AI (vfa 0x0067DC90, the strip part): every strip's AI,
+    // then PowerClass's.
+    virtual void AI(unsigned &input, Point2D const &mouse);
+    // Port (GadgetClass input is not ported): a click at screen x, y on
+    // the shown strip or a tab. True when it hit one.
+    bool Production_Click(int x, int y, bool right);
+    // --- end m5.4 ---
 };
 
 extern ShapeButtonClass SidebarSellButton;       // 0x00AB96B8 ID 0x66 SELL.SHP
