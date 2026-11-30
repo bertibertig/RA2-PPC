@@ -586,4 +586,16 @@ void Session_Resolve_Random_Players(void)
                 break;
             }
     }
+    // m5.8 (check mode): RA2_PLAYER_COUNTRY=<[Countries] name> the same
+    // for the human player (the economy test's Soviet refinery and its
+    // War Miner).
+    country = RA2GetEnv("RA2_PLAYER_COUNTRY");
+    if (country != 0 && *country != 0) {
+        int index = HouseTypeClass::Find_Index(country);
+        if (index >= 0 && SessionPlayerCount > 0) {
+            SessionPlayers[0].Country = index;
+            SessionPlayers[0].CountryEx = -1;
+            RA2Log("RA2_PLAYER_COUNTRY: the player is %s", country);
+        }
+    }
 }

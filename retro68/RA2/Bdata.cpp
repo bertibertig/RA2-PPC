@@ -200,8 +200,12 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     CanBeHidden(true),
     LeaveRubble(false),
     NumberOfDocks(0),
-    WaterBound(false)
+    WaterBound(false),
+    // m5.8
+    UnitRepair(false), DockUnload(false), Cloning(false), WeederBuilding(false), Hospital(false),
+    Armory(false), OrePurifier(false), GDIBarracks(false), NODBarracks(false)
 {
+    ExitCoord[0] = ExitCoord[1] = ExitCoord[2] = 0;  // m5.8
     BuildupFile[0] = 0;
     PowersUpBuilding[0] = 0;
     ImageName[0] = 0;
@@ -268,6 +272,21 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
     ConstructionYard = ini.Get_Bool(ID, "ConstructionYard", ConstructionYard);
     Refinery = ini.Get_Bool(ID, "Refinery", Refinery);
     WeaponsFactory = ini.Get_Bool(ID, "WeaponsFactory", WeaponsFactory);
+    // m5.8
+    UnitRepair = ini.Get_Bool(ID, "UnitRepair", UnitRepair);
+    DockUnload = ini.Get_Bool(ID, "DockUnload", DockUnload);
+    Cloning = ini.Get_Bool(ID, "Cloning", Cloning);
+    WeederBuilding = ini.Get_Bool(ID, "Weeder", WeederBuilding);
+    Hospital = ini.Get_Bool(ID, "Hospital", Hospital);
+    Armory = ini.Get_Bool(ID, "Armory", Armory);
+    OrePurifier = ini.Get_Bool(ID, "OrePurifier", OrePurifier);
+    GDIBarracks = ini.Get_Bool(ID, "GDIBarracks", GDIBarracks);
+    NODBarracks = ini.Get_Bool(ID, "NODBarracks", NODBarracks);
+    {
+        char exit[0x40];
+        if (ini.Get_String(ID, "ExitCoord", "", exit, sizeof(exit)) != 0)
+            sscanf(exit, "%d,%d,%d", &ExitCoord[0], &ExitCoord[1], &ExitCoord[2]);
+    }
     LaserFencePost = ini.Get_Bool(ID, "LaserFencePost", LaserFencePost);
     LaserFence = ini.Get_Bool(ID, "LaserFence", LaserFence);
     // 0x0046A410: a superweapon's heap index (0x0069F790, no new type).

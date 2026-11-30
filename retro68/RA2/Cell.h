@@ -227,6 +227,13 @@ public:
     // spread. False when neither (or `amount` reaches the stage count).
     bool Place_Tiberium(int tiberium, int amount);
     // m5.4 end
+    // m5.8: game.exe 0x00475DB0 (CellClass::ReduceTiberium): `amount`
+    // stages off the overlay (the stage-11 cell back into the growth);
+    // a cell with no more than `amount` loses its ore (the neighbours
+    // offered to the spread) and answers its last stage number.
+    int Reduce_Tiberium(int amount);
+    // game.exe 0x0047A230 (GetContainedTiberiumValue): Value x (stage + 1).
+    int Tiberium_Value(void) const;
 };
 
 #endif

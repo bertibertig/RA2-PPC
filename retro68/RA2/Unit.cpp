@@ -18,6 +18,8 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#include "Building.h"  // m5.8
+#include "Economy.h"   // m5.8
 
 TypeList<UnitClass *> Units;
 
@@ -28,7 +30,10 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     FollowerCar(0),
     Animation(0),
     FlagHouse(-1),
-    IsDeploying(false)  // m5.4
+    IsDeploying(false),  // m5.4
+    IsHarvesting(false),  // m5.8
+    IsUnloading(false),
+    NoOreFound(false)
 {
     if (type != 0) {
         Strength = type->Strength;
@@ -225,6 +230,8 @@ int UnitClass::Mission_Guard(void)
         int delay = Control().Normal_Delay();
         return Scen.Random.Random_Ranged(0, 2) + delay;
     }
+    if (Guard_Harvester())  // m5.8 (0x00704445)
+        return 1;
     return FootClass::Mission_Guard();
 }
 // m5.3 combat (Unit.h "m5.3 combat"; docs/findings.md "Combat ... (m5.3)").
@@ -382,6 +389,9 @@ bool UnitClass::Try_To_Deploy(void)
 // game.exe 0x00701580
 int UnitClass::Mission_Unload(void)
 {
+    // m5.8: the harvester part (0x00701BB0 on, UnitHarvest.cpp).
+    if (Type != 0 && (Type->Harvester || Type->Weeder))
+        return Mission_Unload_Harvester();
     if (Type != 0 && Type->DeploysInto != 0) {
         switch (Status) {
         case 0:
@@ -507,6 +517,10 @@ MoveType UnitClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellC
             continue;
         }
         RTTIType rtti = obj->What_Am_I();
+        // m5.8 (0x007034B8): a building in radio contact (the refinery's
+        // dock) does not block; its 0x00453AF0 cell test is not ported.
+        if (rtti == RTTI_BUILDING && Radio_Contains(this, static_cast<BuildingClass *>(obj)))
+            continue;
         if (Type->SmallVisceroid && rtti == RTTI_UNIT && static_cast<UnitClass *>(obj)->Type != 0 &&
             static_cast<UnitClass *>(obj)->Type->SmallVisceroid)
             return MOVE_OK;

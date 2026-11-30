@@ -25,6 +25,8 @@
 
 class LocomotionClass;
 class CellClass;
+class BuildingClass;      // m5.8
+class BuildingTypeClass;  // m5.8
 
 // Per_Cell_Process (vtable +0x174) reasons.
 enum PCPType {
@@ -239,6 +241,33 @@ public:
 
     bool AutocreateNo;          // +0x379 [Units]/[Infantry]/[Aircraft] AutocreateNo
     bool AutocreateYes;         // +0x37A
+
+    // --- m5.8 economy (UnitHarvest.cpp) ---
+    // vtable +0x17C (game.exe 0x004C7B30): the move-here, need-to-move
+    // and run-away cases, the rest TechnoClass's.
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // vtable +0x228 (game.exe 0x004C7E10, Mission_Enter): DOCKING to the
+    // contact until it lets the object in.
+    virtual int Mission_Enter(void);
+    // game.exe 0x004CB6D0 (inferred name Can_Harvest_Cell): on the map,
+    // not shrouded for the player's campaign units, same zone, Tiberium
+    // land, enterable.
+    bool Can_Harvest_Cell(CellStruct const &cell);
+    // game.exe 0x004CB8F0 (inferred name Search_For_Tiberium): the own
+    // cell when it is Tiberium, else the richest harvestable cell of the
+    // first ring (1 .. radius-1) that has one; No_Cell() for none.
+    CellStruct Search_For_Tiberium(int radius);
+    // game.exe 0x004CB830 (inferred name Goto_Tiberium): true when the
+    // object stands on the cell found; else it heads there (false).
+    bool Goto_Tiberium(int radius);
+    // vtable +0x4AC (game.exe 0x004CD920, Find_Docking_Bay): the nearest
+    // building of the dock types that answers CAN_LOAD (a primary one
+    // wins); `ignore_busy` (+0x4B0's third argument) also takes one whose
+    // radio is busy.
+    BuildingClass *Find_Docking_Bay(TypeList<BuildingTypeClass *> const &types, bool ignore_busy);
+    // vtable +0x4B0 (game.exe 0x004CD760): the same for one type.
+    BuildingClass *Find_Docking_Bay_Of(BuildingTypeClass const *type, bool ignore_busy, int &best);
+    // --- end m5.8 ---
 };
 
 // 0x00865F38: every foot object.

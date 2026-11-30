@@ -555,17 +555,7 @@ int BuildingClass::Mission_Selling(void)
     return 1;
 }
 
-// vtable +0x468
-void BuildingClass::Grand_Opening(void)
-{
-    if (Type == 0 || Type->FreeUnit == 0 || House == 0)
-        return;
-    UnitClass *unit = new UnitClass(Type->FreeUnit, House);
-    if (Exit_Object(unit) == 0) {
-        RA2Log("m5.4: %s's free unit %s found no cell", Name(), Type->FreeUnit->ID);
-        delete unit;
-    }
-}
+// vtable +0x468: Grand_Opening is m5.8's (BuildingDock.cpp).
 
 // game.exe 0x00449D40
 int BuildingClass::Power_Output(void) const
@@ -587,8 +577,9 @@ int BuildingClass::Power_Drain(void) const
     return Type->Drain;
 }
 
-// vtable +0xF8 (partial)
-int BuildingClass::Exit_Object(TechnoClass *object)
+// m5.4's exit (port): the nearest free cell around the foundation. m5.8's
+// Exit_Object (BuildingDock.cpp) uses it for the kinds it does not port.
+int BuildingClass::Exit_Object_Ring(TechnoClass *object)
 {
     if (object == 0)
         return 0;

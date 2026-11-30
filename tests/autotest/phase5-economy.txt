@@ -1,0 +1,44 @@
+# Phase 5 (m5.8): the economy: refinery, harvester, factories.
+# The phase5-build skirmish (MP06T2, 640x480, seed 0x01D1B1A1, the computer
+# player Africans) with the player as Russians (RA2_PLAYER_COUNTRY: the
+# Soviet refinery's free War Miner drives; the Chrono Miner's Teleport
+# locomotor is m5.7's) and the port's economy test (RA2_PROD_TEST=economy,
+# Production.cpp): the MCV deploys, a power plant, a refinery (its free
+# harvester leaves it and goes harvesting), a barracks and one infantry
+# unit (out of the barracks' exit cell) are produced and placed; the test
+# ends after the harvester's second unload at the refinery.
+# Logs: "gives its free", "harvests at", "full (40 bales)", "docks at",
+# "unloads N bales ... money A -> B", "m5.8 test: frame N harvester at",
+# "m5.8 test: done"; the "PROD frame" lines as in phase5-build.
+# Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
+timeout 1800
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+env RA2_PLAYER_COUNTRY Russians
+env RA2_PROD_TEST economy
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+wait_log deploys into
+move 600 470
+wait_log gives its free
+wait 2000
+shot m58-s00-refinery.bmp
+wait_log m5.4 test: infantry out
+wait 1000
+shot m58-s01-infantry.bmp
+wait_log m5.8 test: done
+shot m58-s02-unloaded.bmp
+key Escape
+wait 6000
+quit

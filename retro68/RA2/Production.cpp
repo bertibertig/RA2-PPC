@@ -430,12 +430,14 @@ namespace {
 int TestMode = -1;
 int TestStep = 0;
 int TestWait = 0;
+bool TestEconomy = false;  // m5.8: RA2_PROD_TEST=economy
 
 bool Test_Active(void)
 {
     if (TestMode < 0) {
         char const *value = RA2GetEnv("RA2_PROD_TEST");
         TestMode = value != 0 && value[0] != 0 && strcmp(value, "0") != 0 ? 1 : 0;
+        TestEconomy = TestMode == 1 && strcmp(value, "economy") == 0;  // m5.8
     }
     return TestMode == 1;
 }
@@ -459,6 +461,7 @@ TechnoTypeClass *Test_Pick(int rtti, bool (*want)(TechnoTypeClass const *))
 bool Is_Power(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->Power > 0 && ((BuildingTypeClass const *)t)->BuildCat != 5; }
 bool Is_Barracks(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->FactoryType == RTTI_INFANTRYTYPE; }
 bool Is_Any(TechnoTypeClass const *t) { return !t->Naval; }
+bool Is_Refinery(TechnoTypeClass const *t) { return ((BuildingTypeClass const *)t)->Refinery; }  // m5.8
 
 int TestStartMoney = 0;
 int TestStartFrame = 0;
@@ -519,6 +522,69 @@ void Test_AI(void)
         return;
     }
     HouseClass *h = PlayerPtr;
+    // m5.8: the economy test: after the deploy a power plant, a
+    // refinery (its free harvester's trips), a barracks and an infantry
+    // unit; done after the second unload.
+    if (TestEconomy && TestStep >= 1) {
+        UnitClass *harvester = 0;
+        switch (TestStep) {
+        case 1:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Power))
+                TestStep = 2;
+            return;
+        case 3:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Refinery))
+                TestStep = 4;
+            return;
+        case 5:
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Barracks))
+                TestStep = 6;
+            return;
+        case 2:
+        case 4:
+        case 6:
+            if (Pending_Building(h) != 0) {
+                RA2LogAlways("m5.4 test: %s done at frame %d (%d frames), money %d -> %d",
+                             Pending_Building(h)->Name(), Frame, Frame - TestStartFrame,
+                             TestStartMoney, h->Available_Money());
+                if (Test_Place())
+                    TestStep++;
+            }
+            return;
+        case 7:
+            if (Test_Produce(RTTI_INFANTRYTYPE, Is_Any))
+                TestStep = 8;
+            return;
+        case 8:
+            if (!Factory_Busy(h->Production.InfantryFactory)) {
+                RA2LogAlways("m5.4 test: infantry out at frame %d (%d frames), money %d", Frame,
+                             Frame - TestStartFrame, h->Available_Money());
+                TestStep = 9;
+            }
+            return;
+        case 9:
+            if ((Frame & 63) == 0) {
+                for (int i = 0; i < Units.Count(); i++)
+                    if (Units[i]->House == h && Units[i]->Type != 0 && Units[i]->Type->Harvester)
+                        harvester = Units[i];
+            }
+            if ((Frame & 63) == 0 && harvester != 0 && harvester->IsActive) {
+                RA2LogAlways("m5.8 test: frame %d harvester at %d,%d mission %d status %d load %d "
+                             "money %d",
+                             Frame, harvester->Get_Cell().X, harvester->Get_Cell().Y,
+                             (int)harvester->Mission, harvester->Status, harvester->Storage_Total(),
+                             h->Balance);
+            }
+            if (h->Economy.Unloads >= 2) {
+                RA2LogAlways("m5.8 test: done at frame %d, money %d, %d unloads, harvested %d",
+                             Frame, h->Balance, h->Economy.Unloads, h->Economy.Harvested);
+                TestStep = 99;
+            }
+            return;
+        default:
+            return;
+        }
+    }
     switch (TestStep) {
     case 0: {
         // The MCV deploys (DEPLOY event, as the player's click).

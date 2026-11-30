@@ -144,6 +144,23 @@ public:
     void Toggle_Repair(void);
     // --- end m5.4 ---
 
+    // --- m5.8 economy and factories (BuildingDock.cpp) ---
+    // The m5.4 exit (the nearest free cell around the foundation) for the
+    // factory kinds m5.8 does not port (aircraft, naval).
+    int Exit_Object_Ring(TechnoClass *object);
+    // vtable +0x17C (game.exe 0x004397F0): the refinery dock (DOCKING,
+    // CAN_LOAD, IM_IN), the rest TechnoClass's.
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // vtable +0x460 (game.exe 0x0044A400, Find_Exit_Cell): the cell an
+    // object leaves the building to (the barracks' fixed cells, then the
+    // foundation's outside list); No_Cell() for none.
+    CellStruct Find_Exit_Cell(TechnoClass *object);
+    // vtable +0x224 (game.exe 0x00449290): the weapons factory's door
+    // and the unit driving out; the gate part of other buildings queues
+    // Guard.
+    virtual int Mission_Unload(void);
+    // --- end m5.8 ---
+
 private:
     CellStruct OccupyCells[64];
 };
