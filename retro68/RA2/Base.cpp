@@ -793,16 +793,11 @@ int AI_MCV_Mission_Hunt(UnitClass *unit)
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
 
-namespace {
-
-// game.exe 0x004F6310 (inferred name Gather_Units): the house's units and
-// infantry (not its MCVs) move next to the base. MapClass::NearByLocation
-// (0x0056DC20) is simplified: the nearest cell (rings around the start
-// cell) whose 4x4 area exists and holds no object, then (+1, +1).
-void Gather_Units(HouseClass *house)
+// MapClass::NearByLocation (0x0056DC20 / 0x005502E0), simplified (see
+// HouseAI.h): the nearest cell (rings around `start`) whose 4x4 area
+// exists and holds no object, then (+1, +1).
+bool AI_Near_Free_Cell(CellStruct const &start, int speed, CellStruct &found)
 {
-    CellStruct start = Coord_Cell(house->StartCoord);
-    CellStruct found;
     bool have = false;
     for (int ring = 0; ring <= 16 && !have; ring++) {
         for (int dy = -ring; dy <= ring && !have; dy++) {
@@ -813,7 +808,8 @@ void Gather_Units(HouseClass *house)
                 for (int y = 0; y < 4 && ok; y++) {
                     for (int x = 0; x < 4 && ok; x++) {
                         CellClass *c = Map.Cell_Ptr(start.X + dx + x, start.Y + dy + y);
-                        ok = c != 0 && c->OccupierPtr == 0;
+                        ok = c != 0 && c->OccupierPtr == 0
+                             && (speed < 0 || Rule.Land_Speed(c->LandType, speed) > 0.0f);
                     }
                 }
                 if (ok) {
@@ -823,6 +819,18 @@ void Gather_Units(HouseClass *house)
             }
         }
     }
+    return have;
+}
+
+namespace {
+
+// game.exe 0x004F6310 (inferred name Gather_Units): the house's units and
+// infantry (not its MCVs) move next to the base (AI_Near_Free_Cell from
+// the start cell).
+void Gather_Units(HouseClass *house)
+{
+    CellStruct found;
+    bool have = AI_Near_Free_Cell(Coord_Cell(house->StartCoord), -1, found);
     RA2Log("m5.5: %s gathers its units at %d,%d (%s)", house->IniName, have ? found.X : -1, have ? found.Y : -1,
            have ? "found" : "no spot");
     if (!have)

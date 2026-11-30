@@ -13572,7 +13572,7 @@ game.exe,0x006bb260,,Team.cpp,unknown,calls
 game.exe,0x006bb310,,Team.cpp,unknown,order
 game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
-game.exe,0x006bb480,,Team.cpp,unknown,calls
+game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
 game.exe,0x006bb8b0,,Team.cpp,unknown,calls
 game.exe,0x006bbbb0,,Team.cpp,unknown,calls
@@ -13595,7 +13595,7 @@ game.exe,0x006bc5f0,,Team.cpp,unknown,order
 game.exe,0x006bc660,,Team.cpp,unknown,order
 game.exe,0x006bc6d0,,Team.cpp,unknown,calls
 game.exe,0x006bc7b0,,Team.cpp,unknown,calls
-game.exe,0x006bc980,,Team.cpp,unknown,calls
+game.exe,0x006bc980,TeamClass::TMission_Move_To_Own_Building,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x006bcbb0,,Team.cpp,unknown,calls
 game.exe,0x006bce14,,Team.cpp,unknown,order
 game.exe,0x006bcf70,,Team.cpp,unknown,calls
@@ -13605,10 +13605,10 @@ game.exe,0x006bd810,,Team.cpp,unknown,order
 game.exe,0x006bd870,,Team.cpp,unknown,order
 game.exe,0x006bd990,,Team.cpp,unknown,order
 game.exe,0x006bd9b0,,Team.cpp,unknown,calls
-game.exe,0x006bdaa0,,Team.cpp,unknown,calls
+game.exe,0x006bdaa0,TeamClass::TMission_Gather_At_Enemy,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp; NearByLocation simplified
 game.exe,0x006bdd47,,Team.cpp,unknown,order
 game.exe,0x006bdd80,,Team.cpp,unknown,calls
-game.exe,0x006bddb0,,Team.cpp,unknown,calls
+game.exe,0x006bddb0,TeamClass::TMission_Gather_At_Base,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; the R(0,255) draw without an enemy"
 game.exe,0x006be010,,Team.cpp,unknown,calls
 game.exe,0x006be1c0,,Team.cpp,unknown,calls
 game.exe,0x006be440,,Team.cpp,unknown,calls

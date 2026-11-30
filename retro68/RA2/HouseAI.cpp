@@ -9,6 +9,7 @@
 #include "HouseAI.h"
 
 #include <limits.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -27,7 +28,9 @@
 #include "Production.h"
 #include "Rules.h"
 #include "Scenario.h"
+#include "Script.h"
 #include "Session.h"
+#include "Target.h"
 #include "Team.h"
 #include "Trigger.h"
 #include "Type.h"
@@ -48,7 +51,10 @@ AIRulesStruct::AIRulesStruct(void) :
     CompEasyBonus(false),
     HarvestersPerRefinery(2),
     PlacementDelay(0.0),
-    AIRestrictReplaceTime(0)
+    AIRestrictReplaceTime(0),
+    AISafeDistance(0),
+    Stray(0),
+    RelaxedStray(0)
 {
     for (int i = 0; i < 3; i++) {
         TeamDelays[i] = 2000;
@@ -306,6 +312,9 @@ void Read_AI_Rules(CCINIClass &ini)
     r.HarvestersPerRefinery = ini.Get_Int("General", "HarvestersPerRefinery", r.HarvestersPerRefinery);
     r.PlacementDelay = ini.Get_Double("General", "PlacementDelay", r.PlacementDelay);
     r.AIRestrictReplaceTime = ini.Get_Int("General", "AIRestrictReplaceTime", r.AIRestrictReplaceTime);
+    r.AISafeDistance = ini.Get_Int("General", "AISafeDistance", r.AISafeDistance);
+    r.Stray = ini.Get_Lepton("General", "Stray", r.Stray);
+    r.RelaxedStray = ini.Get_Lepton("General", "RelaxedStray", r.RelaxedStray);
     Read_Three(ini, "General", "TeamDelays", r.TeamDelays);
     Read_Three(ini, "General", "AlliedBaseDefenseCounts", r.AlliedBaseDefenseCounts);
     Read_Three(ini, "General", "SovietBaseDefenseCounts", r.SovietBaseDefenseCounts);
@@ -894,5 +903,330 @@ void AI_Log_Frame(void)
                      h->CurrentInfantryCount, h->AIData.BuildStructure, h->AIData.BuildUnit,
                      h->AIData.BuildInfantry, h->AIData.BuildAircraft, h->AIData.Nodes.Count(),
                      h->AIData.EnemyHouse, Teams_Of(h));
+    }
+    // The running teams: the line, how many members are farther than the
+    // stray distance from the target, the farthest's distance and mission.
+    for (int i = 0; i < Teams.Count(); i++) {
+        TeamClass const *t = Teams[i];
+        if (t->Removed || !t->IsMoving || t->Script == 0 || !t->HasQueuedTarget)
+            continue;
+        CoordStruct target = Cell_Coord(t->QueuedTarget, 0);
+        int far = 0;
+        int farthest = 0;
+        int mission = -1;
+        int ordered = 0;
+        int fx = 0, fy = 0;
+        bool nav = false;
+        for (int m = 0; m < t->Members.Count(); m++) {
+            CoordStruct c = t->Members[m]->Center_Coord();
+            double dx = (double)(c.X - target.X);
+            double dy = (double)(c.Y - target.Y);
+            int d = Ftol_Int(Fast_Sqrt(dx * dx + dy * dy));
+            if (d > AI_Team_Stray(t))
+                far++;
+            if (d > farthest) {
+                farthest = d;
+                mission = t->Members[m]->Mission;
+                ordered = t->MemberOrdered[m];
+                fx = t->Members[m]->Get_Cell().X;
+                fy = t->Members[m]->Get_Cell().Y;
+                nav = t->Members[m]->NavCom != 0;
+            }
+        }
+        RA2LogAlways("TEAM frame %d %s line %d action %d target %d,%d members %d far %d farthest %d mission %d ordered %d step %d at %d,%d nav %d",
+                     Frame, t->Type->ID, t->Script->CurrentMission, t->Script->Get_Current_Action().Action,
+                     t->QueuedTarget.X, t->QueuedTarget.Y, t->Members.Count(), far, farthest, mission, ordered, t->Step, fx, fy, nav ? 1 : 0);
+    }
+}
+
+// --- the AI teams' script actions (TeamClass::AI 0x006B7AD0's cases) ---
+
+namespace {
+
+int Flat_Distance(CoordStruct const &a, CoordStruct const &b)
+{
+    double dx = (double)(a.X - b.X);
+    double dy = (double)(a.Y - b.Y);
+    return Ftol_Int(Fast_Sqrt(dx * dx + dy * dy));
+}
+
+// The team's leader for the gather and attack actions: the member with
+// the fastest type (TechnoType +0x544); the exe's further tests (0x006BDD80,
+// +0x579, vtable +0x2C) are not ported.
+FootClass *Team_Leader(TeamClass *team)
+{
+    FootClass *leader = 0;
+    int best = -1;
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        if (!m->IsActive || m->IsInLimbo || m->Strength <= 0)
+            continue;
+        TechnoTypeClass const *type = m->Techno_Type_Class();
+        int speed = type != 0 ? type->Speed : 0;
+        if (leader == 0 || best < speed) {
+            leader = m;
+            best = speed;
+        }
+    }
+    return leader;
+}
+
+// The leader's SpeedType (+0x5A4) for the gather cells, -1 none.
+int Leader_Speed(TeamClass *team)
+{
+    FootClass *leader = Team_Leader(team);
+    TechnoTypeClass const *type = leader != 0 ? leader->Techno_Type_Class() : 0;
+    return type != 0 ? type->SpeedType : -1;
+}
+
+HouseClass *Enemy_Of(HouseClass const *house)
+{
+    int e = house != 0 ? house->AIData.EnemyHouse : -1;
+    return e >= 0 && e < Houses.Count() ? Houses[e] : 0;
+}
+
+bool Has_Start(HouseClass const *house)
+{
+    return house->StartCoord.X != 0 || house->StartCoord.Y != 0 || house->StartCoord.Z != 0;
+}
+
+// The point AISafeDistance cells from `from` in direction `radians` (y up,
+// as the exe's atan2 of (-dy, dx)), then the nearest free cell there.
+bool Gather_Point(CoordStruct const &from, double radians, int speed, CellStruct &cell)
+{
+    double distance = (double)(AIRule.AISafeDistance * 256);
+    CoordStruct c = from;
+    c.X = from.X + Ftol_Int(cos(radians) * distance);
+    c.Y = from.Y - Ftol_Int(sin(radians) * distance);
+    return AI_Near_Free_Cell(Coord_Cell(c), speed, cell);
+}
+
+// QuarryType (the script argument): 1 anything, 2 buildings, 3 harvesters,
+// 4 infantry, 5 vehicles, 6 factories, 7 base defenses, 9 power plants;
+// the rest count as anything.
+bool Is_Quarry(TechnoClass const *t, int quarry)
+{
+    RTTIType rtti = t->What_Am_I();
+    BuildingTypeClass const *b = rtti == RTTI_BUILDING ? ((BuildingClass const *)t)->Type : 0;
+    switch (quarry) {
+    case 2:
+        return rtti == RTTI_BUILDING;
+    case 3:
+        return rtti == RTTI_UNIT && ((UnitClass const *)t)->Type != 0 && ((UnitClass const *)t)->Type->Harvester;
+    case 4:
+        return rtti == RTTI_INFANTRY;
+    case 5:
+        return rtti == RTTI_UNIT;
+    case 6:
+        return b != 0 && b->FactoryType != 0;
+    case 7:
+        return b != 0 && t->Get_Weapon(0) != 0 && t->Get_Weapon(0)->WeaponType != 0;
+    case 9:
+        return b != 0 && b->Power > 0;
+    default:
+        return true;
+    }
+}
+
+struct QuarrySearch {
+    HouseClass const *House;
+    HouseClass const *Only;
+    int Quarry;
+    CoordStruct From;
+    TechnoClass *Best;
+    int BestDistance;
+};
+
+void Quarry_Test(TechnoClass *t, QuarrySearch &s)
+{
+    if (!t->IsActive || t->IsInLimbo || t->Strength <= 0 || t->House == 0)
+        return;
+    if (t->House->Is_Ally(s.House) || Is_Passive(t->House) || (s.Only != 0 && t->House != s.Only))
+        return;
+    if (!Is_Quarry(t, s.Quarry))
+        return;
+    int d = Flat_Distance(t->Center_Coord(), s.From);
+    if (s.Best == 0 || d < s.BestDistance) {
+        s.Best = t;
+        s.BestDistance = d;
+    }
+}
+
+// TechnoClass::Greatest_Threat (vtable +0x36C) for a team, simplified: the
+// nearest enemy techno of the quarry kind (only the house's enemy's with
+// OnlyTargetHouseEnemy); the threat values and the zone test are not
+// ported.
+TechnoClass *Team_Quarry(TeamClass *team, FootClass *leader, int quarry)
+{
+    QuarrySearch s;
+    s.House = team->House;
+    s.Only = team->Type != 0 && team->Type->OnlyTargetHouseEnemy ? Enemy_Of(team->House) : 0;
+    s.Quarry = quarry;
+    s.From = leader->Center_Coord();
+    s.Best = 0;
+    s.BestDistance = 0;
+    for (int i = 0; i < Buildings.Count(); i++)
+        Quarry_Test(Buildings[i], s);
+    for (int i = 0; i < Units.Count(); i++)
+        Quarry_Test(Units[i], s);
+    for (int i = 0; i < Infantry.Count(); i++)
+        Quarry_Test(Infantry[i], s);
+    return s.Best;
+}
+
+// 0x006BB480 with Coordinate_Attack (0x006B9BB0) simplified: every member
+// gets the target and drives to it until in weapon range; the firing is
+// TechnoClass::Combat_AI's (m5.3). When the target is gone a new one is
+// chosen; none left: the line is done.
+void Team_Attack(TeamClass *team, int quarry, bool first)
+{
+    TechnoClass *target = 0;
+    if (!first) {
+        for (int i = 0; i < team->Members.Count() && target == 0; i++) {
+            AbstractClass *t = team->Members[i]->TarCom;
+            if (t != 0 && Is_Object_RTTI(t->What_Am_I()) && ((ObjectClass *)t)->Is_Techno())
+                target = (TechnoClass *)t;
+        }
+    }
+    bool fresh = false;
+    if (target == 0) {
+        FootClass *leader = Team_Leader(team);
+        if (leader != 0)
+            target = Team_Quarry(team, leader, quarry);
+        if (target == 0) {
+            team->StepCompleted = true;
+            return;
+        }
+        fresh = true;
+        RA2Log("m5.5: team %s (%s) attacks %s %ld at %d,%d (frame %d)", team->Type->ID, team->House->IniName,
+               target->Name(), (long)target->UniqueID, target->Get_Cell().X, target->Get_Cell().Y, Frame);
+    }
+    CoordStruct at = target->Center_Coord();
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        if (!m->IsActive || m->IsInLimbo || m->Strength <= 0)
+            continue;
+        if (m->TarCom != target)
+            m->Assign_Target(target);
+        WeaponStruct const *w = m->Get_Weapon(0);
+        int range = w != 0 && w->WeaponType != 0 ? w->WeaponType->Range : 0;
+        if (Flat_Distance(m->Center_Coord(), at) > range) {
+            if (fresh || team->MemberOrdered[i] != team->Step || m->NavCom == 0) {
+                if (m->Mission != MISSION_MOVE)
+                    m->Assign_Mission(MISSION_MOVE);
+                m->Assign_Destination_Cell(target->Get_Cell());
+                team->MemberOrdered[i] = team->Step;
+            }
+        } else if (team->MemberOrdered[i] == team->Step) {
+            m->Assign_Destination(0);
+            team->MemberOrdered[i] = -2 - team->Step;
+        }
+    }
+}
+
+// 0x006BC980: the house's building of type `type` nearest the leader.
+BuildingClass *Nearest_Own_Building(TeamClass *team, int type)
+{
+    BuildingTypeClass const *t = type >= 0 && type < BuildingTypeClass::Array.Count() ? BuildingTypeClass::Array[type] : 0;
+    FootClass *leader = Team_Leader(team);
+    BuildingClass *best = 0;
+    int best_distance = 0;
+    for (int i = 0; leader != 0 && t != 0 && i < Buildings.Count(); i++) {
+        BuildingClass *b = Buildings[i];
+        if (b->House != team->House || b->Type != t || b->IsInLimbo || !b->IsActive)
+            continue;
+        int d = Flat_Distance(b->Center_Coord(), leader->Center_Coord());
+        if (best == 0 || d < best_distance) {
+            best = b;
+            best_distance = d;
+        }
+    }
+    return best;
+}
+
+}  // namespace
+
+// game.exe 0x006BA1A0's distance (see HouseAI.h)
+int AI_Team_Stray(TeamClass const *team)
+{
+    if (team->Script == 0)
+        return AIRule.Stray;
+    int action = team->Script->Get_Current_Action().Action;
+    return action == 0x35 || action == 0x36 ? AIRule.RelaxedStray : AIRule.Stray;
+}
+
+// game.exe 0x006B7AD0's AI cases (see HouseAI.h)
+bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
+{
+    switch (action) {
+    case 0:
+        // 0x006BB480: attack the quarry.
+        Team_Attack(team, argument, first);
+        return true;
+    case 0x31:
+        // Success (+0x83, the AITriggerType's success count in 0x006B7770:
+        // not ported).
+        team->StepCompleted = true;
+        return true;
+    case 0x35:
+        // 0x006BDAA0: gather AISafeDistance cells from the enemy's start
+        // towards the house's own; no enemy or enemy start: done.
+        if (first) {
+            FootClass *leader = Team_Leader(team);
+            HouseClass *house = leader != 0 ? leader->House : 0;
+            HouseClass *enemy = Enemy_Of(house);
+            if (enemy == 0 || !Has_Start(enemy)) {
+                team->StepCompleted = true;
+                return true;
+            }
+            CoordStruct own = Has_Start(house) ? house->StartCoord : leader->Center_Coord();
+            double a = atan2((double)-(own.Y - enemy->StartCoord.Y), (double)(own.X - enemy->StartCoord.X));
+            CellStruct cell;
+            if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell)) {
+                team->Assign_Mission_Target(cell);
+                RA2Log("m5.5: team %s gathers at the enemy %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
+            }
+        }
+        Team_Coordinate_Move(team);
+        return true;
+    case 0x36:
+        // 0x006BDDB0: gather AISafeDistance cells from the house's start
+        // towards its enemy (no enemy: a random direction, one draw).
+        if (first) {
+            FootClass *leader = Team_Leader(team);
+            HouseClass *house = leader != 0 ? leader->House : team->House;
+            HouseClass *enemy = Enemy_Of(house);
+            double a;
+            if (enemy == 0) {
+                int dir = Scen.Random.Random_Ranged(0, 255) << 8;
+                a = (double)(dir - 0x3FFF) * (3.141592653589793 / 32768.0);
+            } else {
+                a = atan2((double)-(enemy->StartCoord.Y - house->StartCoord.Y),
+                          (double)(enemy->StartCoord.X - house->StartCoord.X));
+            }
+            CellStruct cell;
+            if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell)) {
+                team->Assign_Mission_Target(cell);
+                RA2Log("m5.5: team %s gathers at the base %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
+            }
+        }
+        Team_Coordinate_Move(team);
+        return true;
+    case 0x3A:
+        // 0x006BC980: move to the house's nearest building of type
+        // `argument`; none: done.
+        if (first) {
+            BuildingClass *b = Nearest_Own_Building(team, argument);
+            CellStruct cell;
+            if (b == 0 || !AI_Near_Free_Cell(b->Get_Cell(), Leader_Speed(team), cell)) {
+                team->StepCompleted = true;
+                return true;
+            }
+            team->Assign_Mission_Target(cell);
+        }
+        Team_Coordinate_Move(team);
+        return true;
+    default:
+        return false;
     }
 }

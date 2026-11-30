@@ -6,9 +6,12 @@
 # barracks started 383, the refinery 655), makes the units its
 # AITriggerTypes' teams ask for and sends the teams out.
 # Logs: "m5.5: Computer plans its base", "m5.5: AI Computer places",
-# "AINEW frame", "Creating a new team named"; with RA2_AI_LOG a line
-# "HOUSE frame N index I money M buildings B ..." per house every 30
-# frames (compare with tools/ra2ref-peek/ra2crc.c's HOUSE lines).
+# "AINEW frame", "Creating a new team named", "m5.5: team ... gathers",
+# "m5.5: team ... (Computer) attacks"; with RA2_AI_LOG a line
+# "HOUSE frame N index I money M buildings B ..." per house and a line
+# "TEAM frame N ..." per running team every 30 frames. Host, seed
+# 0x017E9022: the first team (Soviet Infantry Easy 1) runs at frame 7185,
+# gathers, and attacks the player's infantry from frame 8866.
 # Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
 timeout 1500
 env RA2_SEED 0x017E9022
@@ -31,7 +34,9 @@ wait_log Game loop started
 move 600 470
 expect_log 120000 m5.5: Computer plans its base
 expect_log 120000 m5.5: AI Computer places NAPOWR
-wait 420000
+expect_log 240000 Creating a new team named 'Soviet Infantry Easy 1'
+expect_log 120000 (Computer) attacks
+wait 240000
 key Escape
 wait 6000
 quit

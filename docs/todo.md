@@ -920,6 +920,14 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (V), Gather_Units, the AI factory (0x0044B480) and placement.
 - [x] AITriggerTypes: Is_Valid (partial), Suggested_Teams weights,
       Create_One_Of; tests/autotest/phase5-ai.txt.
+- [x] AI team script actions 0, 0x31, 0x35, 0x36, 0x3A (simplified
+      Greatest_Threat and NearByLocation); Stray/RelaxedStray; a member
+      whose path fails leaves its team; recruit flags default 1.
+- [ ] Greatest_Threat (vtable +0x36C) with threat values and zones;
+      Coordinate_Attack 0x006B9BB0 exact; script actions 46, 47, 43, 55,
+      57 and the transport lines; the regroup at the team zone (+0x579).
+- [ ] Why five of eight conscripts fail to path out of the AI base
+      (boxed in by the simplified placement, or the m5.2 path finder).
 - [ ] Placement search 0x004F3xxx exact (port: ring search around
       BaseCenter); PlacementDelay retry path.
 - [ ] Defense chooser 0x004F1190 (port: first BuildDefense type), wall

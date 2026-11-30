@@ -36,6 +36,9 @@ struct AIRulesStruct
     int HarvestersPerRefinery;          // +0x1414 [General]
     double PlacementDelay;              // +0x518 [General] minutes
     int AIRestrictReplaceTime;          // +0xBE4 [General] frames
+    int AISafeDistance;                 // +0xB84 [General] cells (the teams' gather points)
+    int Stray;                          // +0x1384 [General] leptons (a team's member is there)
+    int RelaxedStray;                   // +0x1388 [General] leptons (the same for the gather lines)
     int TeamDelays[3];                  // +0xE30 [General]
     int AlliedBaseDefenseCounts[3];     // +0xB90
     int SovietBaseDefenseCounts[3];     // +0xBAC
@@ -70,6 +73,22 @@ int AI_MCV_Mission_Hunt(UnitClass *unit);
 // game.exe 0x004EF5A0 (from Try_To_Deploy): the base plan once the AI's
 // construction yard stands.
 void AI_Base_Deployed(HouseClass *house, BuildingClass *yard);
+
+// MapClass::NearByLocation (0x005502E0), simplified: a free cell near
+// `start` (false when none within 16 cells); with `speed` (a SpeedType,
+// -1 none) its 4x4 area must be passable for that speed type.
+struct CellStruct;
+bool AI_Near_Free_Cell(CellStruct const &start, int speed, CellStruct &found);
+
+// The AI teams' script actions TeamClass::AI (0x006B7AD0) dispatches that
+// m5.6 left out: 0 attack quarry (0x006BB480), 0x31 success, 0x35
+// gather at the enemy (0x006BDAA0), 0x36 gather at the base (0x006BDDB0),
+// 0x3A move to an own building (0x006BC980). False: not handled.
+class TeamClass;
+bool AI_Team_Script(TeamClass *team, int action, int argument, bool first);
+// Coordinate_Move's distance (0x006BA1A0): RelaxedStray on the gather
+// lines (0x35, 0x36), else Stray; 0 before the rules are read.
+int AI_Team_Stray(TeamClass const *team);
 
 // The skirmish AI's per-frame line for tools/compare (RA2_AI_LOG): money,
 // counts, the chosen types.

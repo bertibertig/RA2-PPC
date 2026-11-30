@@ -3432,7 +3432,37 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   and sell if cheap; the superweapon AI; Expert_AI's urgencies (logged
   only); trigger conditions 2, 3, 5, 6, 7 (false); the team movement
   zone test 0x0041E130 and task force prerequisites 0x004F3630 (true);
-  the [Easy]/[Normal]/[Difficult] multipliers.
+  the [Easy]/[Normal]/[Difficult] multipliers; the other AI script
+  actions (46/47 enemy buildings, 43/55/57, 8/14 transports); the
+  threat values; the regroup of a team at its zone (+0x579).
+- Recruiting: TechnoClass's constructor (0x006C0CD0) sets +0x379 and
+  +0x37A (the port's AutocreateNo/AutocreateYes, the recruitable flags)
+  to 1; the port had 0, so no AI team could take any unit.
+- The AI teams' script actions (TeamClass::AI 0x006B7AD0 cases): 0x36
+  gather at the base (0x006BDDB0: AISafeDistance cells from the house's
+  start towards its enemy's, a Random_Ranged(0, 255) direction without
+  an enemy), 0x35 gather at the enemy (0x006BDAA0: AISafeDistance cells
+  from the enemy's start towards the own; no enemy: line done), 0
+  attack the quarry (0x006BB480: the leader's Greatest_Threat, vtable
+  +0x36C; a new target whenever the old one is gone, none left: line
+  done), 0x31 success, 0x3A move to an own building (0x006BC980). The
+  leader is the member with the fastest type (+0x544). The port
+  simplifies Greatest_Threat to the nearest enemy techno of the quarry
+  kind and NearByLocation to the nearest free 4x4 area passable for the
+  leader's SpeedType; the members drive to the target until in weapon
+  range and m5.3's Combat_AI fires.
+- Coordinate_Move (0x006BA1A0): the distance is [General] Stray=
+  (+0x1384; m5.6 read CloseEnough= into it), RelaxedStray= (+0x1388) on
+  the gather lines; a member without a NavCom is sent again every frame.
+  A member whose path fails (FootClass 0x004C3000) leaves its team
+  (LiberateMember) before going to area guard; without that, one boxed-in
+  member kept the team on its first line for ever.
+- Host run (phase5-ai, seed 0x017E9022): first team "Soviet Infantry
+  Easy 1" (8 conscripts) at frame 7185; 5 leave on path failures in the
+  base, 3 gather at the base (52,59), then at the enemy (58,52) by frame
+  8863, then attack the player's GIs from frame 8866 (two killed by
+  frame 10500). Logic 24 µs a frame on average, slowest 838 µs, 24633
+  frames.
 - Without harvesting (m5.8) the AI spends its 10000 start credits on
   power, barracks, refinery, weapons factory, harvester, second power
   plant, Tesla coil and radar (frame ~5000) and then stalls on the naval
