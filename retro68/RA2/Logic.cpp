@@ -10,6 +10,7 @@
 #include "Trigger.h"  // m5.6
 #include "Typelist.h"
 #include "ra2_platform.h"
+#include "ra2_prof.h"  // perf: the Phase 5 logic zones
 
 #if defined(__GNUC__)
 #define RA2_WEAK __attribute__((weak))
@@ -70,13 +71,20 @@ RA2_WEAK void Logic_Combat_AI(void) {}
 void LogicClass::AI(void)
 {
     // 2./3. the global trigger events and the scenario timers (m5.6).
+    RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     Triggers_AI();
+    RA2_PROF_END(RA2_PROF_TRIGGERS);
+    RA2_PROF_BEGIN(RA2_PROF_TIBERIUM);
     Logic_Tiberium_AI();
+    RA2_PROF_END(RA2_PROF_TIBERIUM);
     // 7. every team's AI (m5.6).
+    RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     Teams_AI();
+    RA2_PROF_END(RA2_PROF_TRIGGERS);
     // Every object's AI in index order. The exe's loop reads the count
     // again each round; an object that is no longer active after its AI
     // is taken out (the exe: Remove and the index stays).
+    RA2_PROF_BEGIN(RA2_PROF_OBJECTS);
     for (int i = 0; i < Count(); i++) {
         ObjectClass *object = (*this)[i];
         if (object == 0)
@@ -87,15 +95,24 @@ void LogicClass::AI(void)
             i--;
         }
     }
+    RA2_PROF_END(RA2_PROF_OBJECTS);
     // Port (m5.3): the deferred deletes of the objects that died in the
     // loop above (the exe deletes at once) and the combat test harness.
+    RA2_PROF_BEGIN(RA2_PROF_COMBAT);
     Logic_Combat_AI();
+    RA2_PROF_END(RA2_PROF_COMBAT);
+    RA2_PROF_BEGIN(RA2_PROF_FACTORY);
     Logic_Factories_AI();
+    RA2_PROF_END(RA2_PROF_FACTORY);
     // 15. every house's AI: its trigger part (HouseClass::AI 0x004E4B72,
     // m5.6) here, the rest is m5.5's.
+    RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     for (int i = 0; i < Houses.Count(); i++)
         House_Triggers_AI(Houses[i]);
+    RA2_PROF_END(RA2_PROF_TRIGGERS);
+    RA2_PROF_BEGIN(RA2_PROF_HOUSES);
     Logic_Houses_AI();
+    RA2_PROF_END(RA2_PROF_HOUSES);
 }
 
 namespace {

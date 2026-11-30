@@ -301,6 +301,17 @@ char const *Audio_Event_Type_Name(AudioEventTypeClass const *type)
     return type->Name;
 }
 
+// Port only (perf, Phase 5): on the G3 the first play of each sample read
+// it from audio.bag in the frame (2-21 ms each, 200 ms in the first
+// seconds of a battle). No Random draw, no event; only the cache fills.
+void Audio_Event_Type_Preload(AudioEventTypeClass const *type)
+{
+    if (type == 0 || EventIndex == 0)
+        return;
+    for (int i = 0; i < type->SampleCount; i++)
+        EventIndex->Load_Sample(type->Samples[i]);
+}
+
 namespace {
 
 struct Token {

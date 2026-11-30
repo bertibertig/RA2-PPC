@@ -105,6 +105,9 @@ int Techno_Time_To_Build(TechnoClass const *techno);
 // DemandLoadBuildup type (and its anim control set).
 struct SHPStruct;
 SHPStruct const *Building_Type_Buildup(BuildingTypeClass *type);
+// Port only (perf, Phase 5): reads that shape ahead in the background
+// (Bdata.cpp); called when a factory starts the building.
+void Building_Type_Prefetch_Buildup(BuildingTypeClass const *type);
 
 // Port (DisplayClass input for the factories): a mouse key at screen
 // x, y on the sidebar (the cameos, the tabs) or, in placement mode, the
