@@ -538,6 +538,131 @@ bool Shift_Both(DSurface &composite, Rect const &to, DSurface &tile, Rect const 
     return true;
 }
 
+// perf (Phase 5): port stand-in for the exe's dirty cells and redraw
+// rects (0x006A33F0, +0xE0, 0x00ABE5B4; not reconstructed yet): the
+// visible cells whose shroud edge changed (MapClass::Reveal_Area3 sets
+// CellClass::NeedsRedraw) are redrawn in their rectangles in Render mode
+// 1: cells up to DIRTY_AREA_PER_FRAME pixels of their rectangles a frame
+// (the rest the next frames), overlapping rectangles merged. Until the
+// sidebar mis-mapping was fixed, complete redraws after each production
+// change did this for the whole view (100 ms on the G3).
+enum { DIRTY_CELLS_PER_FRAME = 24, DIRTY_AREA_PER_FRAME = 40000 };
+
+Rect Union_Rect(Rect const &a, Rect const &b)
+{
+    int x0 = a.X < b.X ? a.X : b.X;
+    int y0 = a.Y < b.Y ? a.Y : b.Y;
+    int x1 = a.X + a.Width > b.X + b.Width ? a.X + a.Width : b.X + b.Width;
+    int y1 = a.Y + a.Height > b.Y + b.Height ? a.Y + a.Height : b.Y + b.Height;
+    return Make_Rect(x0, y0, x1 - x0, y1 - y0);
+}
+
+// Merges two rectangles where their union is no larger than both apart
+// (the overlap pays for the corners the union adds).
+int Merge_Rects(Rect *rects, int count)
+{
+    bool merged = true;
+    while (merged) {
+        merged = false;
+        for (int i = 0; i < count && !merged; i++) {
+            for (int j = i + 1; j < count; j++) {
+                Rect u = Union_Rect(rects[i], rects[j]);
+                if (u.Width * u.Height <= rects[i].Width * rects[i].Height +
+                                              rects[j].Width * rects[j].Height) {
+                    rects[i] = u;
+                    rects[j] = rects[--count];
+                    merged = true;
+                    break;
+                }
+            }
+        }
+    }
+    return count;
+}
+
+// A cell's redraw rectangle: its tile with the extra image, its diamond
+// at ground level (the shroud), and 48 pixels above for overlays (ore,
+// walls), clipped to the view.
+Rect Dirty_Cell_Rect(CellClass const *cell)
+{
+    Rect rect = cell->Shape_Rect();
+    Rect ground = rect;
+    ground.Y = rect.Y + rect.Height - 30 + cell->Level * 15;
+    ground.Height = 30;
+    int top = rect.Y < ground.Y ? rect.Y : ground.Y;
+    int bottom = rect.Y + rect.Height > ground.Y + 30 ? rect.Y + rect.Height : ground.Y + 30;
+    rect.Y = top - 48;
+    rect.Height = bottom - rect.Y;
+    return Intersect(TacticalRect, rect);
+}
+
+// The visible cells with NeedsRedraw (the walk of Draw_Tiles over the
+// view); takes up to `room` of them, clearing their flags, or with
+// `room` 0 clears every visible flag (a complete redraw draws them all).
+int Collect_Dirty_Cells(TacticalClass &tactical, Rect *rects, int room)
+{
+    Rect const &view = TacticalRect;
+    Vector3 screen;
+    screen.X = (float)tactical.TacPos.X;
+    screen.Y = (float)tactical.TacPos.Y;
+    screen.Z = 0.0f;
+    Vector3 leptons = Matrix3D::Transform(tactical.IsoMatrix, screen);
+    int startx = (short)((int)leptons.X / 256) - 2;
+    int starty = (short)((int)leptons.Y / 256);
+    int rows = view.Height / 15 + 17;
+    int columns = view.Width / 60 + 4;
+    int count = 0;
+    int area = 0;
+    for (int row = 0; row < rows; row++) {
+        CellStruct cell;
+        cell.X = (short)(startx + row / 2);
+        cell.Y = (short)(starty + (row + 1) / 2);
+        for (int column = 0; column < columns; column++) {
+            if (Map.Coordinates_Legal(cell)) {
+                CellClass *ptr = Map[cell];
+                if (ptr->NeedsRedraw) {
+                    if (room == 0) {
+                        ptr->NeedsRedraw = false;
+                    } else if (count < room && area < DIRTY_AREA_PER_FRAME) {
+                        Rect r = Dirty_Cell_Rect(ptr);
+                        ptr->NeedsRedraw = false;
+                        if (r.Width > 0 && r.Height > 0) {
+                            rects[count++] = r;
+                            area += r.Width * r.Height;
+                            if (count == room)
+                                count = Merge_Rects(rects, count);
+                        }
+                    }
+                }
+            }
+            cell.X++;
+            cell.Y--;
+        }
+    }
+    return Merge_Rects(rects, count);
+}
+
+// Empties a rectangle of the view in a Z or alpha ring buffer (as Fill
+// does for the whole buffer before a complete redraw).
+void Fill_Buffer_Rect(ZBufferClass *buffer, Rect const &rect, unsigned short value)
+{
+    if (buffer == 0)
+        return;
+    for (int y = 0; y < rect.Height; y++) {
+        unsigned short *to = buffer->Get_Buffer(rect.X, rect.Y + y - TacticalRect.Y);
+        int x = 0;
+        while (x < rect.Width) {
+            int run = rect.Width - x;
+            int left = (int)(buffer->BufferEnd - to);
+            if (left < run)
+                run = left;
+            for (int end = x + run; x < end; x++)
+                *to++ = value;
+            to = buffer->Wrap(to);
+        }
+    }
+}
+
 } // namespace
 
 // game.exe 0x006A45A0. Simplified where the exe handles state the port
@@ -566,7 +691,12 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
         dx = 0;
         dy = 0;
     }
-    bool changed = complete || IsToRedraw || PositionChanged || Center.X != LastCenter.X
+    // perf (Phase 5): the dirty cells (Collect_Dirty_Cells above).
+    Rect dirty[DIRTY_CELLS_PER_FRAME];
+    int dirtyCount = 0;
+    if (mode == 1 || mode == 3)
+        dirtyCount = Collect_Dirty_Cells(*this, dirty, complete ? 0 : DIRTY_CELLS_PER_FRAME);
+    bool changed = complete || dirtyCount > 0 || IsToRedraw || PositionChanged || Center.X != LastCenter.X
                    || Center.Y != LastCenter.Y || TacPos.X != LastTacPos.X
                    || TacPos.Y != LastTacPos.Y;
     if (changed) {
@@ -617,7 +747,7 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
             return;
 
         // The strips that came into view (all of it when complete).
-        Rect strips[2];
+        Rect strips[2 + DIRTY_CELLS_PER_FRAME];
         int count = 0;
         if (complete) {
             strips[count++] = TacticalRect;
@@ -638,6 +768,13 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
                 strip.Height = h;
                 strips[count++] = strip;
             }
+        }
+        // perf (Phase 5): the dirty cells' rectangles, their Z and alpha
+        // emptied first as a complete redraw does.
+        for (int i = 0; i < dirtyCount; i++) {
+            Fill_Buffer_Rect(ZBuffer, dirty[i], 0xFFFF);
+            Fill_Buffer_Rect(ABuffer, dirty[i], 0x7F);
+            strips[count++] = dirty[i];
         }
         if (DirtyCellCount > 0)
             Log_Once(DirtyLogged, "unported: TacticalClass dirty cells and redraw rects "

@@ -451,3 +451,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Logzeilen (m5.7, 9272e16): im RA2PPC-Debug.log stehen Abwurf-,
       Lande- und Flugzeilen nur einmal je Art, nicht pro Objekt und Frame;
       die Logikzeit auf dem PowerBook ist nicht höher als vor m5.7.
+- [ ] Bildrate (perf, Phase 5, 4278a30): im Gefecht und beim Bauen
+      bleibt das Spiel auf dem PowerBook (640x480) flüssig; beim Setzen
+      eines Gebäudes und nach dem Start einer Produktion kein Ruckler mehr.
+- [ ] Aufgedeckter Schatten (perf, Phase 5, 4278a30): wenn Einheiten
+      Schatten aufdecken, wird der neue Rand sauber gezeichnet (keine
+      Kanten oder Reste alter Bilder).
+- [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
+      Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
+      Zeile sofort geschrieben.

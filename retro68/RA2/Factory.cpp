@@ -93,6 +93,10 @@ bool FactoryClass::Demand_Production(TechnoTypeClass const *type, HouseClass *ho
         // A computer house's building: object +0x59A (set; meaning not
         // traced, not kept by the port).
         Balance = Type_Cost_Of(type, house);
+        // perf (Phase 5, port only): the buildup shape the placement will
+        // load, read ahead now.
+        if (building)
+            Building_Type_Prefetch_Buildup((BuildingTypeClass const *)type);
         return Object != 0;
     }
     if (Queue.Count() >= ProductionRules.MaximumQueuedObjects || house->Limit_Reached(type)) {

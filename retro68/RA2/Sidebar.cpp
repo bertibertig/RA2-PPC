@@ -1024,7 +1024,11 @@ bool SidebarClass::Add(TechnoTypeClass const *type)
     Column[column].IsToRedraw = true;
     IsToRedraw = true;
     IsToFullRedraw = true;
-    Flag_To_Redraw(false);
+    // perf (Phase 5): the exe calls vtable +0x38 with 0, which is
+    // MapClass::RedrawSidebar (0x004E09A0; GScreenClass vtable slot 14):
+    // no map redraw. Flag_To_Redraw (+0x1C) forced a complete tactical
+    // redraw (100 ms on the G3) after every production change.
+    Redraw_Sidebar(0);
     return true;
 }
 
@@ -1044,7 +1048,7 @@ bool SidebarClass::Add_Special(int index)
     Column[1].IsToRedraw = true;
     IsToRedraw = true;
     IsToFullRedraw = true;
-    Flag_To_Redraw(false);
+    Redraw_Sidebar(0);  // as Add (perf, Phase 5): no tactical redraw
     return true;
 }
 
@@ -1100,7 +1104,7 @@ void SidebarClass::Recalc(void)
     if (changed) {
         IsToRedraw = true;
         IsToFullRedraw = true;
-        Flag_To_Redraw(false);
+        Redraw_Sidebar(0);  // perf (Phase 5): vtable +0x38(0), as in Add
     }
 }
 

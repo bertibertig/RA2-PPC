@@ -30,6 +30,8 @@ public:
     static void Service(void);                    // game.exe 0x00714330
     static void Pause_All(void);                  // game.exe 0x007144B0
     static void Resume_All(void);                 // game.exe 0x007144F0
+    // Port only (perf, Phase 5): the samples of sound `index` read now.
+    static void Preload(int index);
 
     AudioEventTypeClass *Type;  // +0x00
 };

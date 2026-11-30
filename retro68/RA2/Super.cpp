@@ -104,9 +104,10 @@ bool Low_Power(HouseClass const *house)
 
 void Repaint_Specials(void)
 {
+    // The strip only (SidebarClass::AI raises the sidebar's flag);
+    // RedrawSidebar(0) leaves the tactical view alone (perf, Phase 5).
     Map.Column[1].IsToRedraw = true;
-    Map.IsToRedraw = true;
-    Map.Flag_To_Redraw(false);
+    Map.Redraw_Sidebar(0);
 }
 
 // The 3x3 block of cells around a cell (0x00ABD7A0..0x00ABD7C4, the
