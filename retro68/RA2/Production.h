@@ -42,8 +42,13 @@ struct ProductionRulesStruct {
 extern ProductionRulesStruct ProductionRules;
 void Read_Production_Rules(void);
 
-// The game frame for production: Combat.h's CombatFrame (m5.1 owns it).
+// The game frame for production: Frame (0x00A40D2C; m5.6's counter in
+// Conquer.cpp until m5.1 owns it).
 int Production_Frame(void);
+
+// game.exe 0x005D9760 (Anim.cpp's Normalize_Rate): a rate for the game
+// speed (the buildings' anim controls after the buildup).
+int Anim_Normalize_Rate(int rate);
 
 // The CDTimerClass the exe keeps everywhere ({start frame, ?, length}):
 // 0x00453EB0, the frames left (start -1: the whole length).

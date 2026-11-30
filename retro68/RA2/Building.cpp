@@ -242,6 +242,387 @@ void BuildingClass::Destroyed(TechnoClass *killer)
 {
     (void)killer;
     Techno_Death_Anims(this);
+    if (House != 0)
+        House->Production.IsRecalcNeeded = true;  // m5.4: the power and tech tree
+    if (House != 0)
+        House->Production.IsRecheckTechTree = true;  // m5.4
     Combat_Remove(this);
 }
 // --- end m5.3 ---
+
+// ---------------------------------------------------------------------
+// m5.4 production and economy (Building.h "m5.4"; docs/findings.md
+// "Production, buildings and economy (m5.4)").
+
+#include "Factory.h"
+#include "Production.h"
+#include "Theater.h"
+#include "Unit.h"
+
+BuildingClass::BuildStateStruct::BuildStateStruct(void)
+    : BState(-1), QueueBState(-1), Stage(0), TimerStart(-1), TimerLength(0), Rate(0), Step(1),
+      IsAnimDone(false), IsReversed(false), MissionStatus(0), LastStrength(0),
+      IsPrimaryFactory(false), IsRepairing(false), RepairTimerStart(0)
+{
+}
+
+namespace {
+
+// The anim control of `bstate` (type +0xC8C + 12 * bstate: start,
+// frames, rate).
+void Anim_Control(BuildingTypeClass const *type, int bstate, int &start, int &frames, int &rate)
+{
+    start = 0;
+    frames = 0;
+    rate = 0;
+    if (type == 0)
+        return;
+    switch (bstate) {
+    case 0:
+        start = type->BuildupStart;
+        frames = type->BuildupFrames;
+        rate = type->BuildupRate;
+        break;
+    case 1:
+        start = type->AnimIdle[0];
+        frames = type->AnimIdle[1];
+        rate = type->AnimIdle[2];
+        break;
+    case 2:
+        start = type->AnimActive[0];
+        frames = type->AnimActive[1];
+        rate = type->AnimActive[2];
+        break;
+    default:
+        break;
+    }
+}
+
+}  // namespace
+
+// game.exe 0x004490B0
+void BuildingClass::Enter_Idle_Mode(bool initial)
+{
+    if (!initial || ScenarioLoading != 0 || ScenarioInit) {
+        Begin_Mode(1);
+        Assign_Mission(MISSION_GUARD);
+        return;
+    }
+    Begin_Mode(0);
+    Assign_Mission(MISSION_CONSTRUCTION);
+}
+
+// game.exe 0x0043D3A0 (the production part)
+bool BuildingClass::Unlimbo(CoordStruct const &coord, int dir)
+{
+    // The state the exe's constructor leaves, before TechnoClass::Unlimbo
+    // calls Enter_Idle_Mode.
+    Build.MissionStatus = 0;
+    Build.LastStrength = Strength;
+    if (!TechnoClass::Unlimbo(coord, dir))
+        return false;
+    if (House != 0) {
+        House->Production.IsRecalcNeeded = true;
+        House->Production.IsRecheckTechTree = true;
+        House->Update_Factories_Queues();
+    }
+    return true;
+}
+
+// game.exe 0x00443D60
+void BuildingClass::Begin_Mode(int bstate)
+{
+    Build.QueueBState = bstate;
+    if (Build.BState != -1 && bstate != 0 && ScenarioLoading == 0)
+        return;
+    Build.QueueBState = -1;
+    Build.BState = bstate;
+    int start;
+    int frames;
+    int rate;
+    Anim_Control(Type, bstate, start, frames, rate);
+    // Normalized= (type +0xAEE) applies to the controls after the buildup
+    // (not read by the port's type yet).
+    Build.TimerStart = Production_Frame();
+    Build.TimerLength = rate;
+    Build.Rate = rate;
+    Build.Stage = start;
+    Build.Step = 1;
+    Build.IsReversed = false;
+    // Port (inferred): a new control is not done yet.
+    Build.IsAnimDone = false;
+}
+
+// game.exe 0x0044BD40 (the stage part)
+void BuildingClass::Animation_AI(void)
+{
+    bool changed = false;
+    if (Timer_Time_Left(Build.TimerStart, Build.TimerLength) == 0 && Build.Rate != 0) {
+        changed = true;
+        Build.Stage += Build.Step;
+        Build.TimerStart = Production_Frame();
+        Build.TimerLength = Build.Rate;
+    }
+    int start;
+    int frames;
+    int rate;
+    Anim_Control(Type, Build.BState, start, frames, rate);
+    bool wrap = false;
+    if (changed) {
+        if (Build.Stage == start + frames - 1 || (Build.IsReversed && Build.Stage <= start))
+            Build.IsAnimDone = true;
+        if (!Build.IsReversed && Build.Stage >= start + frames)
+            wrap = true;
+        Mark(MARK_CHANGE);
+    } else if (Build.BState == -1 || Build.Rate == 0) {
+        Build.IsAnimDone = true;
+    }
+    if (wrap) {
+        if (Build.BState == 0 || Build.BState == 1)
+            rate = Anim_Normalize_Rate(rate);
+        Build.TimerStart = Production_Frame();
+        Build.TimerLength = rate;
+        Build.Rate = rate;
+        Build.Stage = start;
+    }
+}
+
+// game.exe 0x0043C930 (the non-combat part)
+void BuildingClass::Production_AI(void)
+{
+    if (IsInLimbo || !IsActive)
+        return;
+    Animation_AI();
+    // TechnoClass::AI -> MissionClass::AI: the mission handlers (the exe
+    // calls them when their delay ran out; the port every frame).
+    if (Mission == MISSION_CONSTRUCTION)
+        Mission_Construction();
+    else if (Mission == MISSION_SELLING)
+        Mission_Selling();
+    if (IsInLimbo)
+        return;
+    if (Build.QueueBState != -1) {
+        int bstate = Build.QueueBState;
+        if (Build.BState != bstate) {
+            Build.BState = bstate;
+            int start;
+            int frames;
+            int rate;
+            Anim_Control(Type, bstate, start, frames, rate);
+            if (bstate == 0 || bstate == 1)
+                rate = Anim_Normalize_Rate(rate);
+            Build.TimerStart = Production_Frame();
+            Build.TimerLength = rate;
+            Build.Rate = rate;
+            Build.Stage = start;
+            Build.Step = 1;
+        }
+        Build.QueueBState = -1;
+    }
+    if (Strength != Build.LastStrength) {
+        Build.LastStrength = Strength;
+        if (House != 0) {
+            House->Production.IsRecalcNeeded = true;
+            House->Production.IsPowerChanged = true;
+        }
+    }
+    // The repair: RepairStep strength every RepairRate minutes for
+    // RepairPercent of the cost spread over the steps (inferred from the
+    // rules' descriptions; 0x0043C930's repair branch is not traced yet).
+    if (Build.IsRepairing && Type != 0 && House != 0) {
+        int delay = Ftol_Int(ProductionRules.RepairRate * 900.0);
+        if (delay < 1)
+            delay = 1;
+        if (Production_Frame() - Build.RepairTimerStart >= delay) {
+            Build.RepairTimerStart = Production_Frame();
+            if (Strength >= Type->Strength) {
+                Build.IsRepairing = false;
+            } else {
+                int step = ProductionRules.RepairStep > 0 ? ProductionRules.RepairStep : 1;
+                int steps = Type->Strength / step;
+                int cost = Ftol_Int((double)Type_Cost_Of(Type, House) *
+                                    ProductionRules.RepairPercent / (steps > 0 ? steps : 1));
+                if (cost < 1)
+                    cost = 1;
+                if (House->Available_Money() >= cost) {
+                    House->Spend_Money(cost);
+                    Strength += step;
+                    if (Strength > Type->Strength)
+                        Strength = Type->Strength;
+                    Mark(MARK_CHANGE);
+                }
+            }
+        }
+    }
+}
+
+// game.exe 0x00445950
+void BuildingClass::Mission_Construction(void)
+{
+    if (Build.MissionStatus == 0) {
+        Begin_Mode(0);
+        // The construction sound (type +0xC04 or Rules +0x5E8, VocClass
+        // PlayAt) is not ported.
+        Mark(MARK_CHANGE);
+        Build.MissionStatus = 1;
+        RA2Log("m5.4: %s %ld buildup starts at frame %d (%d frames, rate %d)", Name(), UniqueID,
+               Production_Frame(), Type != 0 ? Type->BuildupFrames : 0, Build.Rate);
+        return;
+    }
+    if (Build.MissionStatus == 1) {
+        Mark(MARK_CHANGE);
+        if (Build.IsAnimDone) {
+            Begin_Mode(1);
+            Grand_Opening();
+            Assign_Mission(MISSION_GUARD);
+            Build.MissionStatus = 0;
+            RA2Log("m5.4: %s %ld built at frame %d", Name(), UniqueID, Production_Frame());
+        }
+    }
+}
+
+// game.exe 0x00445B30 (partial)
+void BuildingClass::Mission_Selling(void)
+{
+    if (Build.MissionStatus == 0) {
+        // The buildup backwards (0x0043BE20 reverses the stage).
+        Build.QueueBState = -1;
+        Build.BState = 0;
+        int start;
+        int frames;
+        int rate;
+        Anim_Control(Type, 0, start, frames, rate);
+        Build.Stage = frames > 0 ? start + frames - 1 : start;
+        Build.Step = -1;
+        Build.Rate = rate;
+        Build.TimerStart = Production_Frame();
+        Build.TimerLength = rate;
+        Build.IsReversed = true;
+        Build.IsAnimDone = frames <= 0;
+        Build.MissionStatus = 1;
+        Mark(MARK_CHANGE);
+        return;
+    }
+    if (Build.MissionStatus == 1 && Build.IsAnimDone) {
+        int refund = Refund_Amount();
+        if (House != 0) {
+            House->Refund_Money(refund);
+            House->Production.IsRecalcNeeded = true;
+            House->Production.IsRecheckTechTree = true;
+        }
+        RA2Log("m5.4: %s %ld sold for %d at frame %d (survivors not ported)", Name(), UniqueID,
+               refund, Production_Frame());
+        Build.MissionStatus = 2;
+        Combat_Remove(this);
+    }
+}
+
+// vtable +0x468
+void BuildingClass::Grand_Opening(void)
+{
+    if (Type == 0 || Type->FreeUnit == 0 || House == 0)
+        return;
+    UnitClass *unit = new UnitClass(Type->FreeUnit, House);
+    if (Exit_Object(unit) == 0) {
+        RA2Log("m5.4: %s's free unit %s found no cell", Name(), Type->FreeUnit->ID);
+        delete unit;
+    }
+}
+
+// game.exe 0x00449D40
+int BuildingClass::Power_Output(void) const
+{
+    if (Type == 0)
+        return 0;
+    int power = Type->Power;
+    // +0x538 (the extra power on) and the upgrades (+0x4C0) are not kept.
+    if (power <= 0 || !IsPowered)
+        return 0;
+    return Ftol_Int(Health_Ratio() * (double)power);
+}
+
+// game.exe 0x00449DD0
+int BuildingClass::Power_Drain(void) const
+{
+    if (Type == 0 || !IsPowered)
+        return 0;
+    return Type->Drain;
+}
+
+// vtable +0xF8 (partial)
+int BuildingClass::Exit_Object(TechnoClass *object)
+{
+    if (object == 0)
+        return 0;
+    int width;
+    int height;
+    Foundation_Size(Type != 0 ? Type->Foundation : 0, width, height);
+    CellStruct base = Get_Cell();
+    // Rings around the foundation, starting below it (the side the
+    // factories' doors face).
+    for (int ring = 1; ring <= 4; ring++) {
+        int w = width + 2 * ring;
+        int h = height + 2 * ring;
+        for (int i = 0; i < (w + h) * 2 - 4; i++) {
+            int x;
+            int y;
+            int k = i;
+            if (k < w) {
+                x = base.X - ring + (w - 1 - k);
+                y = base.Y + height - 1 + ring;
+            } else if ((k -= w) < h - 1) {
+                x = base.X - ring;
+                y = base.Y + height - 2 + ring - k;
+            } else if ((k -= h - 1) < w - 1) {
+                x = base.X - ring + 1 + k;
+                y = base.Y - ring;
+            } else {
+                k -= w - 1;
+                x = base.X + width - 1 + ring;
+                y = base.Y - ring + 1 + k;
+            }
+            CellStruct c = Make_Cell(x, y);
+            CellClass *cell = Map[c];
+            if (cell == 0 || cell->OccupierPtr != 0 || object->Can_Enter_Cell(c) != MOVE_OK)
+                continue;
+            if (object->Unlimbo(Cell_Coord(c), 0x40)) {
+                RA2Log("m5.4: %s %ld leaves %s at %d,%d (put on the exit cell; m5.2 drives it "
+                       "out)", object->Name(), object->UniqueID, Name(), x, y);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// game.exe 0x006D5850 -> TechnoTypeClass vtable +0xB8 (0x006DAD80)
+int BuildingClass::Refund_Amount(void) const
+{
+    if (Type == 0)
+        return 0;
+    float percent = (float)ProductionRules.RefundPercent;
+    int raw = Type_Raw_Cost(Type);
+    if (House == 0)
+        return Ftol_Int((double)raw * percent);
+    // Soylent= (type +0x554) is not read: 0.
+    int cost = Ftol_Int((double)raw * House->Cost_Multiplier(Type));
+    if (House->Is_Human())
+        cost = Ftol_Int((double)cost * percent);
+    return cost;
+}
+
+void BuildingClass::Sell_Back(void)
+{
+    if (IsInLimbo || Mission == MISSION_SELLING || Mission == MISSION_CONSTRUCTION)
+        return;
+    Build.MissionStatus = 0;
+    Assign_Mission(MISSION_SELLING);
+    RA2Log("m5.4: selling %s %ld", Name(), UniqueID);
+}
+
+void BuildingClass::Toggle_Repair(void)
+{
+    Build.IsRepairing = !Build.IsRepairing;
+    Build.RepairTimerStart = Production_Frame();
+}
+// --- end m5.4 ---

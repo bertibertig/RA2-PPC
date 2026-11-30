@@ -165,8 +165,8 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     VoxelScaleX(0.0),
     VoxelScaleY(0.0)
 {
-    RequiredHouses = 0;
-    ForbiddenHouses = 0;
+    RequiredHouses = 0xFFFFFFFFu;   // m5.4: -1 (0x006DA4FD), "every house"
+    ForbiddenHouses = 0xFFFFFFFFu;  // m5.4: -1, "none"
     Locomotor[0] = 0;
     PaletteFile[0] = 0;
     CameoFile[0] = 0;

@@ -116,6 +116,8 @@ SidebarClass::StripClass::StripClass(void)
     for (int i = 0; i < MAX_BUILDABLES; i++) {
         Buildables[i].BuildableID = 0;
         Buildables[i].BuildableType = 0;
+        Buildables[i].BuildCat = 0;
+        Buildables[i].Factory = 0;
         Buildables[i].Progress = 0;
         Buildables[i].State = 0;
         Buildables[i].FlashUntil = 0;
@@ -135,6 +137,8 @@ void SidebarClass::StripClass::Init_Clear(void)
     for (int i = 0; i < MAX_BUILDABLES; i++) {
         Buildables[i].BuildableID = 0;
         Buildables[i].BuildableType = 0;
+        Buildables[i].BuildCat = 0;
+        Buildables[i].Factory = 0;
         Buildables[i].Progress = 0;
         Buildables[i].State = 0;
         Buildables[i].FlashUntil = 0;
@@ -172,7 +176,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
     IsToRedraw = false;
     SidebarNeedsBlit = true;
     if (BuildableCount > 0)
-        ; // the cameo draw is not ported
+        Draw_Cameos(this, complete);  // m5.4
 }
 
 // game.exe 0x0067B700

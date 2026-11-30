@@ -475,3 +475,11 @@ void AnimClass::Draw_It(Point2D const &point, Rect const &clip)
         Object_Draw_Shape(*TempSurface, convert, shape, frame + SHP_Get_Frame_Count(shape) / 2, point,
                           clip, (flags & ~6u) | 0x601, -2 - TacticalClass::Adjust_For_Z(z), 0, 1000);
 }
+
+// --- m5.4: Normalize_Rate (0x005D9760) for the buildings' anim controls
+// (Production.h). ---
+int Anim_Normalize_Rate(int rate)
+{
+    return Normalize_Rate(rate);
+}
+// --- end m5.4 ---
