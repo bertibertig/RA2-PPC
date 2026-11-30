@@ -37,11 +37,9 @@ wait 3000
 shot m59-s01-storm.bmp
 wait_log m5.9 test: done
 shot m59-s02-after.bmp
-# The storm destroys the computer's base: the game ends (short game).
-wait_log Score screen shown
-wait 1500
-shot m59-s03-score.bmp
-click 555 431
-wait_log Score screen closed
+# Without the AI the storm destroyed the computer's whole base and the
+# game ended (short game). Since m5.5 the computer builds (power plant at
+# frame 381, more after), the storm leaves part of its base and the game
+# goes on; the score screen is phase5-victory's test.
 wait 3000
 quit

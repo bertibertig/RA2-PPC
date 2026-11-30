@@ -3483,6 +3483,22 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   power, barracks, refinery, weapons factory, harvester, second power
   plant, Tesla coil and radar (frame ~5000) and then stalls on the naval
   yard.
+- With m5.8 merged the AI still gets no income (host, seed 0x017E9022):
+  the factory-built harvester fills at 45,89 and then waits in
+  Mission_Harvest status 2 because Find_Docking_Bay_Of's
+  Map_Zone_Reachable(45,89 -> refinery 42,68) fails; the refinery is
+  powered, BState 1, has no radio contact, and Owned_Count is 1. The free
+  harvester finds no ore in its scan and idles (docs/todo.md).
+- The computer house now draws from Scen.Random (MCV deploy, base plan,
+  AI timers, production choices), so every skirmish test with a computer
+  player sees other draws for the mission delays (Random_Ranged(0,2)),
+  the infantry sub-cell spots and the aircraft's fire location pick.
+  phase5-transport (an unload at frame 917 instead of 918, another
+  sub-cell), phase5-airattack (fire cell 57,41 instead of 57,42) and
+  phase5-teleport (other CLEG sub-cells) now wait for their lines without
+  frame numbers or sub-cell coordinates, with timeout 300. phase5-super
+  no longer waits for the score screen: the computer's base, built since
+  m5.5, outlives the storm.
 
 ## Economy: harvesting, factories, placement (m5.8)
 

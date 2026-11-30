@@ -15,7 +15,10 @@
 # "Transport: <transport> unloaded <passenger> to (x,y)", "Scatter: ...".
 # m5.9: the unique IDs count the houses' SuperClass objects (AbstractClass,
 # one per SuperWeaponType per house, made by the house constructor): +28.
-timeout 900
+# m5.5: waits without frame numbers (the computer house's AI draws from
+# Scen.Random, so mission delays may shift a frame); a short timeout so a
+# missing line fails fast.
+timeout 300
 env RA2_LOCO_TRACE 1
 env RA2_SPAWN_TEST HTK@60,40;E2@57,42;E2@58,41;FV@62,44;E2@62,46
 env RA2_SPAWN_ORDER 400:0@56,36
@@ -35,15 +38,15 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-wait_log Transport: E2 1017809 entered HTK 1017808 (1 passengers) frame 119
-wait_log Transport: E2 1017810 entered HTK 1017808 (2 passengers) frame 263
-wait_log Transport: E2 1017812 entered FV 1017811 (1 passengers) frame 288
-wait_log Move: HTK arrived at (56,36) coord (14464,9344,0) frame 491
-wait_log Transport: HTK 1017808 unloaded E2 1017810 to (56,38) frame 903
-wait_log Transport: FV 1017811 unloaded E2 1017812 to (59,43) frame 903
-wait_log Transport: HTK 1017808 unloaded E2 1017809 to (54,38) frame 918
-wait_log Scatter: E2 1017809 to (53,38) frame 1300
-wait_log Scatter: FV 1017811 to (61,44) frame 1300
-wait_log Move: E2 arrived at (53,38) coord (13760,9792,0) frame 1325
+wait_log Transport: E2 1017809 entered HTK 1017808 (1 passengers)
+wait_log Transport: E2 1017810 entered HTK 1017808 (2 passengers)
+wait_log Transport: E2 1017812 entered FV 1017811 (1 passengers)
+wait_log Move: HTK arrived at (56,36) coord (14464,9344,0)
+wait_log Transport: HTK 1017808 unloaded E2 1017810 to (56,38)
+wait_log Transport: FV 1017811 unloaded E2 1017812 to (59,43)
+wait_log Transport: HTK 1017808 unloaded E2 1017809 to (54,38)
+wait_log Scatter: E2 1017809 to (53,38)
+wait_log Scatter: FV 1017811 to (61,44)
+wait_log Move: E2 arrived at (53,38) coord
 wait 3000
 quit
