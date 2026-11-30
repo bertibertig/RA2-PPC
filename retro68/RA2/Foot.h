@@ -100,6 +100,30 @@ public:
     virtual int Mission_Move(void);
     virtual int Mission_Guard(void);
 
+    // m5.2-W: the callbacks WalkLocomotionClass (and the other ground
+    // locomotors) make on the foot; Foot's are empty (0x004CA330,
+    // 0x004CA340, 0x0041B480), InfantryClass overrides them.
+    // vtable +0x4CC: a step is blocked or waits for its path (Infantry
+    // 0x00508730: the walk sequence ends).
+    virtual void Walk_Blocked(void) {}
+    // vtable +0x4D0: the locomotor stopped (Infantry 0x00508750: a
+    // deferred deploy).
+    virtual void Walk_Stopped(void) {}
+    // vtable +0x480 (Foot 0x004CA880, Infantry 0x005089D0): no path found
+    // although the destination is reachable (a hunting foot retargets;
+    // not ported).
+    virtual void Path_Failed(void) {}
+    // vtable +0x484 (Foot 0x0041B480 false, Infantry 0x00508AB0: jumpjet
+    // infantry): true stops the locomotor's frame after a new path.
+    virtual bool Path_Found(void) { return false; }
+    // The class's per-frame AI around the locomotor's Process (port,
+    // until m5.1's AI chain): Pre_Movement_AI is TechnoClass::AI's part
+    // before it (the infantry stage clock), Post_Movement_AI the class AI
+    // after FootClass::AI (Infantry 0x005078B0, 0x00507B90).
+    virtual void Pre_Movement_AI(void) {}
+    virtual void Post_Movement_AI(void) {}
+    // m5.2-W end
+
     // The movement part of FootClass::AI (game.exe 0x004C8FF0, after
     // TechnoClass::AI): the locomotor's Process and the stage clock.
     void Movement_AI(void);

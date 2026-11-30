@@ -126,6 +126,8 @@ void CellClass::Clear(void)
     OccupationFlags = 0;
     AltOccupationFlags = 0;
     SightFlags = 0;
+    InfantryOwner = -1;     // m5.2-W
+    AltInfantryOwner = -1;  // m5.2-W
 }
 
 // game.exe 0x00473B30
@@ -175,15 +177,47 @@ ObjectClass *CellClass::Find_Object(int rtti) const
     return 0;
 }
 
-// game.exe 0x004706C0
+// m5.2-D: the ramp planes of GetFloorHeight. 0x007D27E8 RampPlanes[20]
+// (built on the first call from LevelHeight 104): per ramp (SlopeIndex
+// 1..20) the height in levels per lepton step in X and Y (times
+// LevelHeight / 256), the offset C and the extra offset D (leptons) and
+// the cap Max. Ramps 1..4 the four sides, 5..8 and 9..12 the inner and
+// outer corners, 13..16 the double-height corners, 17..20 the half-height
+// tiles.
+namespace {
+struct RampPlaneType {
+    double A;       // per (x & 0xFF) * LevelHeight / 256
+    double B;       // per (y & 0xFF) * LevelHeight / 256
+    double C;
+    double Max;
+    double D;
+};
+RampPlaneType const RampPlanes[20] = {
+    {1, 0, 0, 104, 0},     {0, 1, 0, 104, 0},     {-1, 0, 104, 104, 0},  {0, -1, 104, 104, 0},
+    {1, 1, -104, 104, 0},  {-1, 1, 0, 104, 0},    {-1, -1, 104, 104, 0}, {1, -1, 0, 104, 0},
+    {1, 1, 0, 104, 0},     {-1, 1, 104, 104, 0},  {-1, -1, 208, 104, 0}, {1, -1, 104, 104, 0},
+    {1, 1, 0, 208, 0},     {-1, 1, 104, 208, 0},  {-1, -1, 208, 208, 0}, {1, -1, 104, 208, 0},
+    {0, 0, 0, 52, 52},     {0, 0, 104, 52, -52},  {0, 0, 0, 52, 52},     {0, 0, 104, 52, -52},
+};
+} // namespace
+// m5.2-D end
+
+// game.exe 0x004706C0 (m5.2-D: with the ramp planes). The base is
+// ftol(Level * 104 + 0.5); on a ramp the plane's height at the lepton
+// within the cell, clamped to 0..Max, is added (ftol, truncation).
 int CellClass::Floor_Height(int x, int y) const
 {
-    static bool logged = false;
-    if (SlopeIndex != 0 && !logged) {
-        logged = true;
-        RA2Log("unported: the ramp planes of CellClass::GetFloorHeight 0x004706C0 (ramps give their base level)");
-    }
-    return Level * CELL_HEIGHT;
+    int base = (int)((double)(Level * CELL_HEIGHT) + 0.5);
+    if (SlopeIndex == 0 || SlopeIndex > 20)
+        return base;
+    RampPlaneType const &r = RampPlanes[SlopeIndex - 1];
+    double const k = (double)CELL_HEIGHT * (1.0 / 256.0);
+    double h = (double)(y & 0xFF) * r.B * k + (double)(x & 0xFF) * r.A * k + r.C + r.D;
+    if (h < 0.0)
+        h = 0.0;
+    if (!(h <= r.Max))
+        h = r.Max;
+    return (int)((double)base + h);
 }
 
 // game.exe 0x004767A0

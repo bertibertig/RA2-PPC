@@ -140,8 +140,7 @@ public:
     void Unshroud(void) { SightFlags |= SIGHT_REVEALED | SIGHT_MAPPED; }
     bool Is_Revealed(void) const { return (SightFlags & SIGHT_REVEALED) != 0; }
     // game.exe 0x004706C0 (GetFloorHeight): the height of the floor at a
-    // coordinate in the cell (Level * 104; the ramps' planes are not
-    // ported, a ramp gives its base level).
+    // coordinate in the cell (Level * 104, plus the ramp's plane; m5.2-D).
     int Floor_Height(int x, int y) const;
 
     ObjectClass *OccupierPtr;       // +0xE4 the first object in the cell (ObjectClass::Next links the rest)
@@ -178,6 +177,11 @@ public:
     unsigned OccupationFlags;       // +0x124 OCCUPY_*
     unsigned AltOccupationFlags;    // +0x128 on the bridge
     unsigned SightFlags;            // +0x12C SIGHT_*
+    // m5.2-W: the house (ArrayIndex) of the infantry on the cell's spots
+    // (InfantryClass 0x00508410 sets it, 0x005084A0 clears it with spots
+    // 2..4; -1 none), on the ground and on the bridge deck.
+    int InfantryOwner;              // +0x54 (-1)
+    int AltInfantryOwner;           // +0x58 (-1)
 };
 
 #endif

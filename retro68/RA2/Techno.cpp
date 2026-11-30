@@ -78,6 +78,9 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     IdleRate(0),
     CloakingSpeed(0),
     SlowdownDistance(500),
+    DeaccelerationFactor(0.002),  // m5.2-D
+    AccelerationFactor(0.03),     // m5.2-D
+    Accelerates(true),            // m5.2-D
     HoverAttack(false),
     BuildLimit(0),
     FireAngle(0),
@@ -213,6 +216,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     ini.Get_String(ID, "Locomotor", Locomotor, Locomotor, sizeof(Locomotor));
     CloakingSpeed = ini.Get_Int(ID, "CloakingSpeed", CloakingSpeed);
     SlowdownDistance = ini.Get_Int(ID, "SlowdownDistance", SlowdownDistance);
+    // m5.2-D: the acceleration (0x006DAF60 reads them after SlowdownDistance).
+    DeaccelerationFactor = ini.Get_Double(ID, "DeaccelerationFactor", DeaccelerationFactor);
+    AccelerationFactor = ini.Get_Double(ID, "AccelerationFactor", AccelerationFactor);
+    Accelerates = ini.Get_Bool(ID, "Accelerates", Accelerates);
+    // m5.2-D end
     HoverAttack = ini.Get_Bool(ID, "HoverAttack", HoverAttack);
     MaxDebris = ini.Get_Int(ID, "MaxDebris", MaxDebris);
     MinDebris = ini.Get_Int(ID, "MinDebris", MinDebris);

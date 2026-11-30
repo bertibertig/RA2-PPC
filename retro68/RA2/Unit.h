@@ -28,14 +28,20 @@ public:
     // vtable +0xD4 (game.exe 0x006FC940): FootClass::Unlimbo; the
     // visceroids draw their animation start (Random_Ranged(0, 29)).
     virtual bool Unlimbo(CoordStruct const &coord, int dir);
-    // vtable +0x194 (game.exe 0x00703040, the parts an empty map needs):
-    // MOVE_NO where the land speed of the unit's SpeedType is 0, or where
-    // a building, a unit or infantry stands.
+    // vtable +0x194 (game.exe 0x00703040; m5.2-D: the MoveType of the
+    // occupation, overlay and land tests, Unit.cpp).
     virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
                                     CellClass *from = 0, bool flag = true);
     // vtable +0xE8 (game.exe 0x00707980): cell occupation bit 0x20.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
+    // m5.2-D movement: vtable +0x410 (game.exe 0x007053F0), +0x174
+    // (0x006FE610) and Rotation_AI (0x006FB890: the turret to the target
+    // or the NavCom; Firing_AI calls it until m5.1's Unit::AI does).
+    virtual void Assign_Destination(AbstractClass *target, bool flag = true);
+    virtual void Per_Cell_Process(PCPType why);
+    void Rotation_AI(void);
+    // m5.2-D end
     // game.exe 0x00700E70 (Objdraw.cpp)
     virtual void Draw_It(Point2D const &point, Rect const &clip);
 
@@ -53,7 +59,7 @@ public:
     // vtable +0x368 (0x00704C00): TechnoClass's answer, then the facing of
     // the turret (or body) against the target's direction.
     virtual int Can_Fire(AbstractClass *target, int which, bool check_range) const;
-    // Firing_AI 0x006FBC90 with Rotation_AI 0x006FB890's turret part.
+    // Firing_AI 0x006FBC90 (then Rotation_AI, m5.2-D).
     virtual void Firing_AI(void);
     // 0x006FD3A0 (the unit's death): Explosion=, DestroyAnim=, removal.
     virtual void Destroyed(TechnoClass *killer);

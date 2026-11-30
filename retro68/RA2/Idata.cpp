@@ -56,6 +56,11 @@ InfantryTypeClass::InfantryTypeClass(char const *name) :
     FireProne(0)
 {
     memset(Sequence, 0, sizeof(Sequence));
+    // m5.2-W: 0x00509B20 allocates the 0x260 bytes with the direction -1
+    // (no facing; the sequence end handler 0x005078B0 sets the body
+    // facing only for a given one).
+    for (int i = 0; i < DO_COUNT; i++)
+        Sequence[i].Facing = -1;
     RotCount = 8;
     Crushable = true;
     Parasiteable = true;

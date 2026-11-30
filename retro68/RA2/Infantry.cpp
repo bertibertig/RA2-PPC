@@ -67,6 +67,20 @@ int Find_Infantry_Spot(CellClass const *cell, CoordStruct const &coord, bool for
 
 }  // namespace
 
+// game.exe 0x004764B0 (the coordinate form; m5.2)
+CoordStruct Find_Infantry_Subposition(CellClass *cell, CoordStruct const &coord, bool force,
+                                      bool bridge)
+{
+    int spot = Find_Infantry_Spot(cell, coord, force, bridge);
+    if (spot < 0)
+        return Make_Coord(0, 0, 0);  // 0x00850C00 the empty coordinate
+    CoordStruct offset = Spot_Coord(spot);
+    int z = Map.Get_Cell_Floor_Height(coord);
+    if (bridge)
+        z += 4 * CELL_HEIGHT;  // 0x00850C30 ftol(4 * 104 + 0.5) = 416
+    return Make_Coord(coord.X - (coord.X & 0xFF) + offset.X, coord.Y - (coord.Y & 0xFF) + offset.Y, z);
+}
+
 // game.exe 0x00483390
 CoordStruct Spot_Coord(int spot)
 {
@@ -94,12 +108,24 @@ int Coord_Spot(CoordStruct const &coord)
 // game.exe 0x004FF640
 InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
     FootClass(house),
+    Stage(0),
+    Rate(0),
+    Step(1),
+    Sequence(-1),
+    PanicDurationLeft(0),
+    IsProne(false),
+    CheckNavCell(false),
+    DeployPending(false),
+    WaterState(2),
     Type(type),
     LastWarhead(0)  // m5.3
 {
+    StageTimer.Start_At(0);  // TechnoClass 0x006C0CD0: {Frame, -, 0}
+    // m5.2: 0x004FF640 sets the body's rate of turn to 0x7F (not the
+    // type's ROT=); the walk locomotor sets the facing outright anyway.
+    PrimaryFacing.Set_ROT(0x7F);
     if (type != 0) {
         Strength = type->Strength;
-        PrimaryFacing.Set_ROT(type->ROT);
         // m5.2: the locomotor (the constructor's inline CoCreateInstance of
         // Type +0x31C, then Link_To_Object).
         Locomotor = Create_Locomotor(Locomotor_Kind(type->Locomotor));
@@ -111,8 +137,14 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
 
 InfantryClass::~InfantryClass(void)
 {
-    if (IsDown)
+    if (IsDown) {
+        // m5.2: the spot reservation (the walker's head-to spot or its own).
+        if (Locomotor != 0)
+            Locomotor->Mark_All_Occupation_Bits(0);
+        else
+            Clear_Occupation_Bits(Coord);
         Mark(MARK_UP);
+    }
     Infantry.Remove(this);
 }
 
@@ -156,44 +188,187 @@ bool InfantryClass::Unlimbo(CoordStruct const &coord, int dir)
     return true;
 }
 
-// The parts an empty map needs (InfantryClass vtable +0x194).
-MoveType InfantryClass::Can_Enter_Cell(CellClass *ptr, int facing, int level, CellClass *from, bool flag)
+namespace {
+
+// TechnoClass 0x006C16F0 (CombatDamage(-1), partial): the mean damage of
+// the primary and secondary weapons (the deployed-weapon branch of
+// 0x006DF680 is not ported). Can_Enter_Cell only asks whether it is > 0.
+int Combat_Damage(TechnoClass const *techno)
 {
-    if (ptr == 0 || Type == 0)
-        return MOVE_NO;
-    if (Rule.Land_Speed(ptr->LandType, Type->SpeedType) == 0.0f)
-        return MOVE_NO;
-    unsigned flags = OnBridge ? ptr->AltOccupationFlags : ptr->OccupationFlags;
-    if ((flags & (OCCUPY_UNIT | OCCUPY_BUILDING)) != 0)
-        return MOVE_NO;
-    if ((flags & 0x1C) == 0x1C)
-        return MOVE_NO;  // spots 2, 3 and 4 taken
-    return MOVE_OK;
+    int sum = 0;
+    int count = 0;
+    for (int which = 0; which < 2; which++) {
+        WeaponStruct const *w = techno->Get_Weapon(which);
+        if (w != 0 && w->WeaponType != 0) {
+            sum += w->WeaponType->Damage + w->WeaponType->AmbientDamage;
+            count++;
+        }
+    }
+    return count != 0 ? sum / count : 0;
 }
 
-// game.exe 0x00508410
+} // namespace
+
+// game.exe 0x00503190 (m5.2). Not ported (no such objects yet): tubes
+// (none on the RA2 maps), the bridge deck level test of Check_Level, the
+// parasite victim, the special missions' type flags (InfantryType +0xC10,
+// +0xC11, +0xC14), ArchiveTarget, the building kinds (invisible, laser
+// fence, gate, +0x135A), cloaked enemies, a disguised enemy (vtable +0xC4)
+// and the wall attack (an infantry that cannot destroy the wall: MOVE_NO).
+MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellClass *from, bool flag)
+{
+    if (cell == 0 || Type == 0)
+        return MOVE_NO;
+    bool bridge = (cell->Flags & 0x100) != 0;
+    bool alt = bridge && (level == -1 || abs(level - cell->Level) >= 2);
+    unsigned occupation = cell->OccupationFlags & 0xFF;
+    bool unit = ((cell->OccupationFlags >> 5) & 1) != 0;
+    int infantry_owner = cell->InfantryOwner;
+    if (facing == 8)
+        return MOVE_NO;  // into a tube: there are none (TubeIndex -1)
+    if (level - cell->Level > 4)
+        return MOVE_OK;
+    if (Check_Level(cell, facing, level, from, flag) == MOVE_NO)
+        return MOVE_NO;
+    if (level != -1 && bridge && level == cell->Level + 4) {
+        infantry_owner = cell->AltInfantryOwner;
+        occupation = cell->AltOccupationFlags & 0xFF;
+        unit = ((cell->AltOccupationFlags >> 5) & 1) != 0;
+    }
+    // vtable +0x2F4 (leaving the map, inferred) is not ported: false.
+    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell->MapCoords, true))
+        return MOVE_NO;
+
+    int result = MOVE_OK;
+    if (cell->OverlayTypeIndex != -1 && cell->OverlayTypeIndex < OverlayTypeClass::Array.Count()) {
+        OverlayTypeClass const *overlay = OverlayTypeClass::Array[cell->OverlayTypeIndex];
+        if (overlay->Crate && (House == 0 || !House->Is_Human()))
+            return MOVE_NO;
+        if (overlay->Wall && (cell->OverlayData >> 4) != overlay->DamageLevels)
+            return MOVE_NO;  // an armed wall breaker would get MOVE_(FRIENDLY_)DESTROYABLE
+    }
+
+    float land_speed = Rule.Land_Speed(cell->LandType, Type->SpeedType);
+    int standing_allies = 0;
+    for (ObjectClass *obj = alt ? cell->AltOccupierPtr : cell->OccupierPtr; obj != 0; obj = obj->Next) {
+        if (obj == this)
+            continue;
+        if (Mission == 7 || Mission == 8 || Mission == 9) {
+            // Enter, Capture, Eaten (inferred names): the target itself.
+            CellClass *objcell = Map[Coord_Cell(obj->Coord)];
+            if (obj == NavCom || objcell == NavCom || obj == TarCom) {
+                // vtable +0x14C (0x0041B300): false.
+                if (!alt && land_speed == 0.0f)
+                    return MOVE_NO;
+                return MOVE_OK;
+            }
+            ObjectClass *building = cell->Find_Object(RTTI_BUILDING);
+            if (building != 0 && building != obj) {
+                if (building == NavCom)
+                    continue;
+                if (Map[Coord_Cell(building->Center_Coord())] == NavCom || building == TarCom)
+                    continue;
+            }
+        }
+        RTTIType rtti = obj->What_Am_I();
+        if (!House->Is_Ally(obj->Owner())) {
+            if (Combat_Damage(this) < 1 && rtti != RTTI_TERRAIN)
+                return MOVE_NO;
+            if (rtti == RTTI_BUILDING) {
+                // BuildingType +0x1350 (BridgeRepairHut): MOVE_NO; not ported.
+                if (result < MOVE_DESTROYABLE)
+                    result = MOVE_DESTROYABLE;
+            } else if (rtti == RTTI_INFANTRY) {
+                // vtable +0xC4 (disguised as ours, inferred): MOVE_TEMP.
+            } else if (rtti != RTTI_TERRAIN && result < MOVE_DESTROYABLE) {
+                result = MOVE_DESTROYABLE;
+            }
+            continue;
+        }
+        switch (rtti) {
+        case RTTI_UNIT: {
+            FootClass *foot = static_cast<FootClass *>(obj);
+            bool moving = foot->Locomotor != 0 && foot->Locomotor->Is_Moving();
+            if (!moving && foot->NavCom == 0) {
+                if (result < MOVE_TEMP)
+                    result = MOVE_TEMP;
+            } else if (foot->MarksOccupation ||
+                       (foot->Locomotor != 0 && foot->Locomotor->Will_Jump_Tracks())) {
+                if (result < MOVE_MOVING_BLOCK)
+                    result = MOVE_MOVING_BLOCK;
+            }
+            break;
+        }
+        case RTTI_AIRCRAFT:
+        case RTTI_BUILDING:
+            return MOVE_NO;
+        case RTTI_INFANTRY: {
+            FootClass *foot = static_cast<FootClass *>(obj);
+            if (foot->Locomotor == 0 || !foot->Locomotor->Is_Moving())
+                standing_allies++;
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    // Techno +0x370 (inferred: a radio passenger) skips the land test.
+    if (!alt && land_speed == 0.0f)
+        return MOVE_NO;
+    if (result == MOVE_OK && unit)
+        return MOVE_MOVING_BLOCK;
+    if (infantry_owner != -1) {
+        HouseClass *owner = infantry_owner < Houses.Count() ? Houses[infantry_owner] : 0;
+        if (House->Is_Ally(owner)) {
+            if ((occupation & 0x1C) == 0x1C && result < MOVE_MOVING_BLOCK)
+                return standing_allies == 3 ? MOVE_TEMP : MOVE_MOVING_BLOCK;
+        } else {
+            if (Combat_Damage(this) < 1)
+                return MOVE_NO;
+            if (result < MOVE_DESTROYABLE)
+                return MOVE_DESTROYABLE;
+        }
+    }
+    if (result == MOVE_OK && (occupation & 0x1C) == 0x1C)
+        return MOVE_NO;  // spots 2, 3 and 4 taken
+    return (MoveType)result;
+}
+
+// game.exe 0x00508410: the spot's bit on the deck when the cell has a
+// bridge and the coordinate is at least BridgeHeight (0x00A41120, 416)
+// above its floor; the cell's infantry house.
 void InfantryClass::Mark_Occupation_Bits(CoordStruct const &coord)
 {
+    int spot = Coord_Spot(coord);
     CellClass *cell = Map[Coord_Cell(coord)];
-    if (cell == 0)
+    int floor = Map.Get_Cell_Floor_Height(coord);
+    int house = House != 0 ? House->ArrayIndex : -1;
+    if (coord.Z < floor + 4 * CELL_HEIGHT || (cell->Flags & 0x100) == 0) {
+        cell->OccupationFlags = (cell->OccupationFlags & ~0xFFu) |
+                                ((cell->OccupationFlags | (1u << spot)) & 0xFFu);
+        cell->InfantryOwner = house;
         return;
-    unsigned bit = 1u << Coord_Spot(coord);
-    if (OnBridge)
-        cell->AltOccupationFlags |= bit;
-    else
-        cell->OccupationFlags |= bit;
+    }
+    cell->AltOccupationFlags = (cell->AltOccupationFlags & ~0xFFu) |
+                               ((cell->AltOccupationFlags | (1u << spot)) & 0xFFu);
+    cell->AltInfantryOwner = house;
 }
 
+// game.exe 0x005084A0 (the deck by the height alone)
 void InfantryClass::Clear_Occupation_Bits(CoordStruct const &coord)
 {
+    int spot = Coord_Spot(coord);
     CellClass *cell = Map[Coord_Cell(coord)];
-    if (cell == 0)
-        return;
-    unsigned bit = 1u << Coord_Spot(coord);
-    if (OnBridge)
-        cell->AltOccupationFlags &= ~bit;
-    else
-        cell->OccupationFlags &= ~bit;
+    int floor = Map.Get_Cell_Floor_Height(coord);
+    if (coord.Z < floor + 4 * CELL_HEIGHT) {
+        cell->OccupationFlags &= ~(1u << spot);
+        if ((cell->OccupationFlags & 0x1C) == 0)
+            cell->InfantryOwner = -1;
+    } else {
+        cell->AltOccupationFlags &= ~(1u << spot);
+        if ((cell->AltOccupationFlags & 0x1C) == 0)
+            cell->AltInfantryOwner = -1;
+    }
 }
 
 // game.exe 0x00506960
@@ -306,6 +481,249 @@ void InfantryClass::Destroyed(TechnoClass *killer)
     }
     if (anim != 0)
         new AnimClass(anim, c, 0, 1, 0x600, 0);
+    // m5.2-W: Occupation_Marking is false, so Mark(MARK_UP) leaves the
+    // spot taken; free it (the walker's head-to spot) before the removal.
+    if (IsDown && Locomotor != 0)
+        Locomotor->Mark_All_Occupation_Bits(0);
     Combat_Remove(this);
 }
 // --- end m5.3 ---
+
+// ---------------------------------------------------------------------
+// m5.2 movement (Infantry.h "m5.2 movement"): the walk sequences, the
+// stage clock and the infantry parts of the movement.
+
+namespace {
+
+// 0x007A3474 (DoControls, 0x10 bytes per DoType): may another sequence
+// interrupt it, does it move, does it start at a random stage, the
+// frames per stage.
+struct DoControlStruct {
+    bool Interrupt;
+    bool IsMobile;
+    bool RandomStart;
+    unsigned char Rate;
+};
+
+DoControlStruct const DoControls[DO_COUNT] = {
+    {true, false, false, 0},  {true, false, false, 0},  {true, false, false, 6},
+    {true, true, true, 3},    {true, false, false, 1},  {false, true, false, 1},
+    {true, true, true, 1},    {false, false, false, 1}, {true, false, false, 1},
+    {true, false, false, 3},  {true, false, false, 3},  {false, false, false, 1},
+    {false, false, false, 1}, {false, false, false, 1}, {false, false, false, 1},
+    {false, false, false, 1}, {true, false, false, 3},  {true, true, true, 1},
+    {true, false, false, 3},  {true, false, false, 3},  {false, false, false, 1},
+    {false, false, false, 1}, {true, false, false, 1},  {true, true, false, 2},
+    {true, true, false, 1},   {true, true, false, 1},   {true, true, false, 1},
+    {false, false, false, 1}, {true, false, false, 1},  {true, false, false, 1},
+    {true, false, false, 1},  {false, false, false, 1}, {true, false, false, 3},
+    {true, false, false, 1},  {false, false, false, 3}, {false, false, false, 1},
+    {false, false, false, 3}, {true, true, true, 4},
+};
+
+// 0x007A33F4: the SHP facing (0 N .. 7 NW) of the 32 body steps.
+int const FacingEighth[32] = {7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3,
+                              3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 7, 7};
+
+}  // namespace
+
+// game.exe 0x00504740 (Do_Action). Not ported: the amphibious water
+// substitutes (MovementZone 3 on water or beach), the in-air sequence
+// (0x17), GetAnimSpeed's rate for the idle and wet sequences (9, 10,
+// 0x12, 0x13, 0x17, 0x20: DoControls' rate here) and vtable +0x48C for a
+// dead infantry.
+bool InfantryClass::Do_Action(int seq, bool force, bool randomstart)
+{
+    if (seq < 0 || seq >= DO_COUNT || Type == 0)
+        return false;
+    if (Sequence == 0x21 && IsFallingDown)
+        return false;  // the paradrop holds
+    int count = Type->Sequence[seq].CountFrames;
+    if (count == 0)
+        return false;
+    if (seq == DO_WALK && PanicDurationLeft > 199)
+        seq = 0x25;  // Panic
+    if (seq == Sequence)
+        return false;
+    if (Sequence != -1 && !force && !DoControls[Sequence].Interrupt)
+        return false;
+    Sequence = seq;
+    int rate = DoControls[seq].Rate;
+    StageTimer.Start_At(rate);
+    Rate = rate;
+    Stage = randomstart ? Scen.Random.Random_Ranged(0, (count < 1 ? 1 : count) - 1) : 0;
+    if (seq == DO_DOWN)
+        IsProne = true;
+    else if (seq == DO_UP || seq == 0x1B)
+        IsProne = false;
+    return true;
+}
+
+// game.exe 0x00500350 (inferred name Shape_Number)
+int InfantryClass::Shape_Number(void) const
+{
+    int seq = Sequence;
+    if (seq == -1) {
+        seq = DO_READY;
+        CellClass *cell = Map[Coord_Cell(Coord)];
+        if (cell->LandType == LAND_WATER && !OnBridge)
+            seq = 0x10;  // Tread
+    }
+    DoInfoStruct const &info = Type->Sequence[seq];
+    int count = info.CountFrames < 1 ? 1 : info.CountFrames;
+    int frame = info.StartFrame + Stage % count;
+    if (info.FacingMultiplier > 0) {
+        unsigned dir = (unsigned short)PrimaryFacing.Current();
+        frame += FacingEighth[((dir >> 10) + 1) >> 1 & 0x1F] * info.FacingMultiplier;
+    }
+    return frame;
+}
+
+// TechnoClass::AI 0x006C74C0's stage clock (not for buildings): the next
+// stage when the timer ran out.
+void InfantryClass::Pre_Movement_AI(void)
+{
+    if (StageTimer.Remaining() == 0 && Rate != 0) {
+        Stage += Step;
+        StageTimer.Start_At(Rate);
+    }
+}
+
+// InfantryClass::AI 0x00502D20 after FootClass::AI: 0x005078B0, 0x00507B90.
+void InfantryClass::Post_Movement_AI(void)
+{
+    if (!IsActive || Type == 0)
+        return;
+    Sequence_End_AI();
+    Walk_Sequence_AI();
+}
+
+// game.exe 0x005078B0, the default case: the sequence ran through (or
+// there is none), so walk, crawl, lie or stand. The death, deploy, paradrop
+// and idle cases are not ported (they keep their sequence here).
+void InfantryClass::Sequence_End_AI(void)
+{
+    if (Sequence != -1 && Stage < Type->Sequence[Sequence].CountFrames)
+        return;
+    switch (Sequence) {
+    case 0x0B: case 0x0C: case 0x0D: case 0x0E: case 0x0F:  // Die1..5
+    case 0x14: case 0x15:                                   // WetDie1/2
+    case 0x21: case 0x22: case 0x23: case 0x24:             // Paradrop, AirDeath*
+        return;
+    default:
+        break;
+    }
+    if (Sequence != -1) {
+        int facing = Type->Sequence[Sequence].Facing;
+        if (facing != -1)
+            PrimaryFacing.Set((short)(facing << 13));
+    }
+    if (Locomotor != 0 && Locomotor->Is_Moving() && SpeedPercentage > 0.1) {
+        Do_Action(IsProne ? DO_CRAWL : DO_WALK, true, false);
+    } else if (Sequence >= 0x1B && Sequence <= 0x1E) {
+        Do_Action(0x1C, true, false);  // Deployed
+    } else {
+        Do_Action(IsProne ? DO_PRONE : DO_READY, true, false);
+    }
+}
+
+// game.exe 0x00507B90: a finished move goes idle (or re-plans), then the
+// walk or stand sequence. The NavCom zone test (+0x5C4) and the jumpjet
+// sequences (0x17/0x18) are not ported.
+void InfantryClass::Walk_Sequence_AI(void)
+{
+    if (Locomotor == 0)
+        return;
+    if (Mission == MISSION_MOVE && !Locomotor->Is_Moving()) {
+        if (NavCom == 0) {
+            Enter_Idle_Mode(false);
+        } else {
+            Assign_Destination(NavCom, true);
+            Set_Speed(1.0);
+        }
+    }
+    if (!Locomotor->Is_Really_Moving_Now()) {
+        if (Sequence == DO_WALK || Sequence == 0x17 || Sequence == 0x18)
+            Do_Action(DO_READY, false, false);
+        else if (Sequence == DO_CRAWL)
+            Do_Action(DO_PRONE, false, false);
+        else if (Sequence == 0x11)
+            Do_Action(0x10, false, false);  // Swim -> Tread
+    } else {
+        Do_Action(IsProne ? DO_CRAWL : DO_WALK, false, false);
+    }
+}
+
+// game.exe 0x00501CE0. Not ported: the jumpjet same-cell test, the
+// enter-a-transport radio link (MISSION_ENTER keeps the path) and the
+// walk locomotor's destination queue (bridges).
+void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
+{
+    bool human = House != 0 && House->Is_Human();
+    if (human && Sequence >= 0x1B && Sequence <= 0x1E)
+        return;  // deploying
+    if (Locomotor != 0 && Locomotor->Is_Moving() && target != 0) {
+        // The next cell's IsClearToMove (0x004834A0; the port: its land
+        // speed): a re-plan from where the walker is.
+        CellClass *next = Map[Coord_Cell(Locomotor->Head_To_Coord())];
+        if (Rule.Land_Speed(next->LandType, Type->SpeedType) != 0.0f &&
+            (Mission != MISSION_ATTACK || NavCom != target))
+            Stop_Driver();
+    }
+    // Type +0xC0D / +0xC00 (inferred: not a crawler) are not ported.
+    if (human && target != 0 && NavCom == target && IsProne)
+        Do_Action(DO_UP, false, false);
+    if (Mission != MISSION_ENTER && MissionQueue != MISSION_ENTER)
+        PathDirections[0] = PATH_END;
+    FootClass::Assign_Destination(target, flag);
+}
+
+// game.exe 0x00500AA0 (the end of a cell). Not ported: capture, enter,
+// sabotage, the radio passenger's message, the scatter of a full cell and
+// drowning on water or rock (an E1 never stops there).
+void InfantryClass::Per_Cell_Process(PCPType why)
+{
+    if (why == PCP_END) {
+        if (MissionQueue == MISSION_NONE && NavCom == 0 && TarCom == 0)
+            Enter_Idle_Mode(false);
+        // NextMission (vtable +0x1D4): the port's Assign_Mission sets the
+        // mission at once.
+        Look();
+    }
+    if (IsActive)
+        FootClass::Per_Cell_Process(why);
+}
+
+// game.exe 0x00508980
+int InfantryClass::Current_Speed(void)
+{
+    int speed = FootClass::Current_Speed();
+    if (IsProne && Type != 0) {
+        if (Type->Crawls) {
+            // The exe's multiply-high by 0x55555555 (speed / 3) and halving.
+            int third = (int)(((long long)0x55555555 * speed) >> 32);
+            int t = third - speed;
+            speed += (t >> 1) - (t >> 31);
+        } else {
+            speed += speed / 2;
+        }
+    }
+    return speed;
+}
+
+// game.exe 0x00508730
+void InfantryClass::Walk_Blocked(void)
+{
+    if (Sequence == DO_WALK || Sequence == DO_CRAWL || Sequence == 0x11)
+        Sequence = -1;
+}
+
+// game.exe 0x00508750
+void InfantryClass::Walk_Stopped(void)
+{
+    if (DeployPending) {
+        DeployPending = false;
+        Do_Action(0x1B, false, false);  // Deploy
+    }
+}
+// --- end m5.2 ---

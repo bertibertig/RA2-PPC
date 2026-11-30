@@ -356,6 +356,7 @@ void FootClass::Movement_AI(void)
     if (!IsActive)
         return;
     InIdleMode = false;
+    Pre_Movement_AI();  // m5.2-W: TechnoClass::AI's stage clock (infantry)
     if (Locomotor != 0 && !IsSinking && !IsFallingDown) {
         RA2_PROF_BEGIN(RA2_PROF_MOVE);
         Locomotor->Process();
@@ -367,4 +368,5 @@ void FootClass::Movement_AI(void)
     // and the 64-frame scatter test follow with the sounds and the
     // scatter logic.
     Unknown59E = false;
+    Post_Movement_AI();  // m5.2-W: the class AI after FootClass::AI (infantry sequences)
 }
