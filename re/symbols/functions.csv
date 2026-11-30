@@ -5720,36 +5720,36 @@ game.exe,0x004fb850,,HoverLocomotion.cpp,unknown,near
 game.exe,0x004fb880,,HoverLocomotion.cpp,unknown,near
 game.exe,0x004fb890,,HoverLocomotion.cpp,unknown,near
 game.exe,0x004fb8b0,,HoverLocomotion.cpp,unknown,near
-game.exe,0x004fb8d0,HoverLocomotionClass::LocomotionClass,HoverLocomotion.cpp,named,near
-game.exe,0x004fb960,HoverLocomotionClass::vf3,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fb9d0,,HoverLocomotion.cpp,unknown,calls
-game.exe,0x004fbbf0,HoverLocomotionClass::vf9,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fbf50,HoverLocomotionClass::vfa,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fbfc0,HoverLocomotionClass::vf10,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fc880,HoverLocomotionClass::vf4,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fc8d0,HoverLocomotionClass::vf20,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fc900,HoverLocomotionClass::vf5,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fc960,HoverLocomotionClass::vf6,HoverLocomotion.cpp,named,rtti:guess
+game.exe,0x004fb8d0,HoverLocomotionClass::HoverLocomotionClass,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fb960,HoverLocomotionClass::Link_To_Object,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fb9d0,HoverLocomotionClass::Bob,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fbbf0,HoverLocomotionClass::Draw_Matrix,HoverLocomotion.cpp,partial,m5.7; port RA2/HoverLocomotion.cpp (tilt not ported)
+game.exe,0x004fbf50,HoverLocomotionClass::Shadow_Matrix,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fbfc0,HoverLocomotionClass::Process,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fc880,HoverLocomotionClass::Is_Moving,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fc8d0,HoverLocomotionClass::Is_Moving_Now,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fc900,HoverLocomotionClass::Destination,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fc960,HoverLocomotionClass::Head_To_Coord,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fc9d1,,HoverLocomotion.cpp,unknown,order
-game.exe,0x004fc9e0,HoverLocomotionClass::vf11,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fcbc0,HoverLocomotionClass::sub_514F70,HoverLocomotion.cpp,named,order
-game.exe,0x004fda80,,HoverLocomotion.cpp,unknown,order
-game.exe,0x004fdaf0,,HoverLocomotion.cpp,unknown,calls
-game.exe,0x004fdf40,HoverLocomotionClass::vf12,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fdf90,HoverLocomotionClass::vf13,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fdfd0,,HoverLocomotion.cpp,unknown,order
-game.exe,0x004fe0f0,HoverLocomotionClass::sub_5164D0,HoverLocomotion.cpp,named,order
-game.exe,0x004fe800,HoverLocomotionClass::vf17,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fe880,HoverLocomotionClass::vf18,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fe8b0,HoverLocomotionClass::vf19,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fea20,HoverLocomotionClass::vf1a,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004febd0,HoverLocomotionClass::vf1b,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fec30,,HoverLocomotion.cpp,unknown,order
+game.exe,0x004fc9e0,HoverLocomotionClass::Move_To,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fcbc0,HoverLocomotionClass::Next_Cell,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fda80,HoverLocomotionClass::Stop_Now,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fdaf0,HoverLocomotionClass::Velocity_AI,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fdf40,HoverLocomotionClass::Stop_Moving,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fdf90,HoverLocomotionClass::Do_Turn,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fdfd0,HoverLocomotionClass::Trim_Path,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fe0f0,HoverLocomotionClass::Path_AI,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fe800,HoverLocomotionClass::Power_Off,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fe880,HoverLocomotionClass::Is_Powered,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fe8b0,HoverLocomotionClass::Is_Ion_Sensitive,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fea20,HoverLocomotionClass::Push,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004febd0,HoverLocomotionClass::Shove,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fec30,HoverLocomotionClass::Start_Spin,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fec80,HoverLocomotionClass::vf3,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004fecc0,HoverLocomotionClass::vf5,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004fed10,HoverLocomotionClass::vf1d,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fedd0,HoverLocomotionClass::vf27,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fee20,HoverLocomotionClass::vf28,HoverLocomotion.cpp,named,rtti:guess
+game.exe,0x004fedd0,HoverLocomotionClass::Mark_All_Occupation_Bits,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
+game.exe,0x004fee20,HoverLocomotionClass::Is_Moving_Here,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004feec0,HoverLocomotionClass::vf9,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004feed0,HoverLocomotionClass::vf8,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004fef00,LocomotionClass::vf8,Locomotion.cpp,named,rtti:guess
@@ -14009,18 +14009,18 @@ game.exe,0x006dfc20,,TeleportLocomotion.cpp,unknown,near
 game.exe,0x006dfc50,,TeleportLocomotion.cpp,unknown,near
 game.exe,0x006dfc60,,TeleportLocomotion.cpp,unknown,near
 game.exe,0x006dfc80,,TeleportLocomotion.cpp,unknown,near
-game.exe,0x006dfca0,TeleportLocomotionClass::TeleportLocomotionClass,TeleportLocomotion.cpp,named,near
-game.exe,0x006dfd20,TeleportLocomotionClass::vf4,TeleportLocomotion.cpp,named,rtti:guess
+game.exe,0x006dfca0,TeleportLocomotionClass::TeleportLocomotionClass,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
+game.exe,0x006dfd20,TeleportLocomotionClass::Is_Moving,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006dfd30,TeleportLocomotionClass::vfb,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006dfd40,TeleportLocomotionClass::vf5,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006dfda0,TeleportLocomotionClass::vf11,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006dfed0,TeleportLocomotionClass::vf12,TeleportLocomotion.cpp,named,rtti:guess
+game.exe,0x006dfd40,TeleportLocomotionClass::Destination,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
+game.exe,0x006dfda0,TeleportLocomotionClass::Move_To,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
+game.exe,0x006dfed0,TeleportLocomotionClass::Stop_Moving,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006dff00,,TeleportLocomotion.cpp,unknown,calls
 game.exe,0x006e0430,,TeleportLocomotion.cpp,unknown,calls
-game.exe,0x006e06b0,,TeleportLocomotion.cpp,unknown,calls
-game.exe,0x006e0de0,TeleportLocomotionClass::vf13,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e0e10,TeleportLocomotionClass::vf10,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e16f0,TeleportLocomotionClass::vfa,TeleportLocomotion.cpp,named,rtti:guess
+game.exe,0x006e06b0,TeleportLocomotionClass::Pick_Destination,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
+game.exe,0x006e0de0,TeleportLocomotionClass::Do_Turn,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
+game.exe,0x006e0e10,TeleportLocomotionClass::Process,TeleportLocomotion.cpp,partial,m5.7; port RA2/TeleportLocomotion.cpp (states 2..5 not ported)
+game.exe,0x006e16f0,TeleportLocomotionClass::Timer_Check,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006e1730,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1770,TeleportLocomotionClass::vf5,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1810,TeleportLocomotionClass::vf6,TeleportLocomotion.cpp,named,rtti:guess
@@ -14030,7 +14030,7 @@ game.exe,0x006e1960,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rt
 game.exe,0x006e19b0,TeleportLocomotionClass::vf4,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e19f0,TeleportLocomotionClass::vf5,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1a40,TeleportLocomotionClass::vf6,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e1b50,TeleportLocomotionClass::vf27,TeleportLocomotion.cpp,named,rtti:guess
+game.exe,0x006e1b50,TeleportLocomotionClass::Mark_All_Occupation_Bits,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006e1ba0,TeleportLocomotionClass::vf1,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1bb0,TeleportLocomotionClass::vf2,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1bc0,TeleportLocomotionClass::vf7,TeleportLocomotion.cpp,named,rtti:guess
