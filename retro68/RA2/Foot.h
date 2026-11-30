@@ -138,6 +138,16 @@ public:
     virtual void Post_Movement_AI(void) {}
     // m5.2-W end
 
+    // ---- m5.7-teleport ----
+    // The warp part at the head of Unit::AI (game.exe 0x006FB100) and
+    // Infantry::AI (0x00502D20): every 24 frames of a warp a
+    // ChronoSparkle1 anim; while warping out (a teleport's frozen time) or
+    // held by a chrono weapon the locomotor's Process runs here. True when
+    // the class AI stops (the object went away, or a chrono weapon holds
+    // it: Infantry drops its target and destination).
+    bool Chrono_Warp_AI(void);
+    // ---- end ----
+
     // The movement part of FootClass::AI (game.exe 0x004C8FF0, after
     // TechnoClass::AI): the locomotor's Process and the stage clock.
     void Movement_AI(void);

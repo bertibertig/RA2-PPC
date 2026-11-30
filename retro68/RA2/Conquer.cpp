@@ -11,7 +11,7 @@
 
 #include "Audio.h"
 #include "Combat.h"  // m5.3 (Combat_Test_Setup)
-void Spawn_Test_Setup(void);  // m5.7-jumpjet (SpawnTest.cpp, temporary test harness)
+#include "SpawnTest.h"  // m5.7 (temporary test harness, RA2_SPAWN_TEST)
 #include "SpawnManager.h"  // m5.7-rocket (Rocket_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
@@ -248,6 +248,7 @@ void Run_Game(void)
     Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
     while (!Main_Loop()) {
         frames++;
+        Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
     }
     DWORD elapsed = GetTickCount() - start;
     RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,

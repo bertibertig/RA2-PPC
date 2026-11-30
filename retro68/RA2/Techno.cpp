@@ -498,7 +498,14 @@ TechnoClass::TechnoClass(HouseClass *house) :
     FirepowerBias(1.0),
     // ---- m5.7-rocket ----
     SpawnManager(0),
-    SpawnOwner(0)
+    SpawnOwner(0),
+    // ---- m5.7-teleport ----
+    BeingWarpedOut(false),
+    WarpingOut(false),
+    IsImmobilized(false),
+    ChronoState(0),
+    ChronoLockRemaining(0),
+    ChronoDestCoords(Make_Coord(0, 0, 0))
     // ---- end ----
 {
     // m5.7
@@ -911,6 +918,14 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
 {
     if (target == 0)
         return FIRE_ILLEGAL;
+    // ---- m5.7-teleport ----
+    // 0x006C9260: no firing while warping out (a teleport's frozen time)
+    // or held by a chrono weapon.
+    if (WarpingOut)
+        return FIRE_REARM;
+    if (BeingWarpedOut)
+        return FIRE_ILLEGAL;
+    // ---- end ----
     WeaponStruct const *w = Get_Weapon(which);
     if (w == 0 || w->WeaponType == 0 || w->WeaponType->Projectile == 0)
         return FIRE_CANT;

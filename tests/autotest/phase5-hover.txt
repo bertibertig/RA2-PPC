@@ -1,0 +1,23 @@
+# m5.7: Hover locomotor (HoverLocomotionClass, SAPC and LCRF) on ALL01T.
+# The temporary spawn harness (RA2_SPAWN_TEST, RA2/SpawnTest.cpp) puts an
+# SAPC and an LCRF on land next to the player; at frame 30 both are sent
+# over the water north of the start, at frame 450 the SAPC comes back to
+# the shore. Hover rules from rules.ini [General], speed and turn from the
+# Velocity_AI/Path_AI reconstruction, height bob over water.
+# Logs: "Hover rules:", "Spawn test: order", "Move: SAPC arrived at ...".
+timeout 900
+env RA2_SPAWN_TEST SAPC@63,104;LCRF@68,104
+env RA2_SPAWN_ORDER 30:0@63,98;30:1@70,96;450:0@52,95
+env RA2_SEED 0x01D1B1A1
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+wait_log Move: SAPC arrived at (63,98)
+wait_log Move: LCRF arrived at (70,96)
+wait_log Move: SAPC arrived at (52,95)
+wait 1000
+quit

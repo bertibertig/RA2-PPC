@@ -172,7 +172,21 @@ RulesClass::RulesClass(void) :
     NoParachuteMaxFallRate(-100),
     ParadropRadius(1024),
     PoseDir(0),
-    ChuteSound(-1)
+    ChuteSound(-1),
+    // ---- m5.7-hover/teleport ----
+    HoverHeight(120),
+    HoverBob(30.0),
+    HoverBoost(1.3),
+    HoverAcceleration(0.03),
+    HoverBrake(0.03),
+    HoverDampen(0.8),
+    ChronoDelay(60),
+    ChronoReinfDelay(60),
+    ChronoDistanceFactor(32),
+    ChronoTrigger(true),
+    ChronoMinimumDelay(0),
+    ChronoRangeMinimum(0)
+    // ---- end ----
 {
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
@@ -705,4 +719,24 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
            "ConditionYellow=%g PathDelay=%g BlockagePathDelay=%d",
            VeteranSpeed, TrackedUphill, TrackedDownhill, WheeledUphill, WheeledDownhill,
            CloseEnough, ConditionYellow, PathDelay, BlockagePathDelay);
+    // ---- m5.7-hover/teleport ----
+    HoverHeight = ini.Get_Int("General", "HoverHeight", HoverHeight);
+    HoverBob = ini.Get_Double("General", "HoverBob", HoverBob);
+    HoverBoost = ini.Get_Double("General", "HoverBoost", HoverBoost);
+    HoverAcceleration = ini.Get_Double("General", "HoverAcceleration", HoverAcceleration);
+    HoverBrake = ini.Get_Double("General", "HoverBrake", HoverBrake);
+    HoverDampen = ini.Get_Double("General", "HoverDampen", HoverDampen);
+    ChronoDelay = ini.Get_Int("General", "ChronoDelay", ChronoDelay);
+    ChronoReinfDelay = ini.Get_Int("General", "ChronoReinfDelay", ChronoReinfDelay);
+    ChronoDistanceFactor = ini.Get_Int("General", "ChronoDistanceFactor", ChronoDistanceFactor);
+    ChronoTrigger = ini.Get_Bool("General", "ChronoTrigger", ChronoTrigger);
+    ChronoMinimumDelay = ini.Get_Int("General", "ChronoMinimumDelay", ChronoMinimumDelay);
+    ChronoRangeMinimum = ini.Get_Int("General", "ChronoRangeMinimum", ChronoRangeMinimum);
+    RA2Log("Hover rules: HoverHeight=%d HoverBob=%g HoverBoost=%g HoverAcceleration=%g "
+           "HoverBrake=%g HoverDampen=%g; Chrono: Delay=%d ReinfDelay=%d DistanceFactor=%d "
+           "Trigger=%d MinimumDelay=%d RangeMinimum=%d",
+           HoverHeight, HoverBob, HoverBoost, HoverAcceleration, HoverBrake, HoverDampen,
+           ChronoDelay, ChronoReinfDelay, ChronoDistanceFactor, (int)ChronoTrigger,
+           ChronoMinimumDelay, ChronoRangeMinimum);
+    // ---- end ----
 }

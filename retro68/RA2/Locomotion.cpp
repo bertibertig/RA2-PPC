@@ -14,6 +14,8 @@
 #include "JumpjetLocomotion.h"  // m5.7-jumpjet
 #include "FlyLocomotion.h"      // m5.7
 #include "RocketLocomotion.h"  // m5.7-rocket
+#include "HoverLocomotion.h"     // m5.7-hover
+#include "TeleportLocomotion.h"  // m5.7-teleport
 #include "Tactical.h"
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
@@ -160,6 +162,12 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
         return new FlyLocomotionClass;
     case LOCO_ROCKET:  // m5.7-rocket
         return new RocketLocomotionClass;
+    // ---- m5.7-hover/teleport ----
+    case LOCO_HOVER:
+        return new HoverLocomotionClass;
+    case LOCO_TELEPORT:
+        return new TeleportLocomotionClass;
+    // ---- end ----
     default:
         break;
     }

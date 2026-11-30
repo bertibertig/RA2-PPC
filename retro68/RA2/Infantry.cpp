@@ -446,6 +446,10 @@ void InfantryClass::Read_INI(CCINIClass &ini)
 // game.exe 0x00502D20 (partial, see Infantry.h)
 void InfantryClass::AI(void)
 {
+    // ---- m5.7-teleport ----
+    if (Chrono_Warp_AI())
+        return;
+    // ---- end ----
     if (Ready_To_Commence()) {
         if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
             Enter_Idle_Mode(false);

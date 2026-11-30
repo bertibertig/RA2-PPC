@@ -123,6 +123,10 @@ set(RA2_GAME_SOURCES
     RA2/FlyLocomotion.cpp  # m5.7
     RA2/MapNearby.cpp
     RA2/SpawnTest.cpp  # temporary test harness (RA2_SPAWN_TEST)
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp
+    RA2/TeleportLocomotion.cpp
+    # ---- end ----
     RA2/Unit.cpp
     RA2/Infantry.cpp
     RA2/Building.cpp
@@ -237,7 +241,11 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # m5.7
     RA2/FlyLocomotion.cpp RA2/Aircraft.cpp
     # m5.7 rockets
-    RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp)
+    RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp RA2/TeleportLocomotion.cpp RA2/SpawnTest.cpp
+    # ---- end ----
+    )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC

@@ -241,6 +241,25 @@ public:
     int PoseDir;                // +0x50 [General] aircraft landing facing (0..7)
     int ChuteSound;             // +0x63C [AudioVisual] the VocClass index (-1)
     // --- m5.7 end ---
+
+    // ---- m5.7-hover/teleport ----
+    // [General] (read in 0x00647F40; the port reads them in
+    // Movement_Rules). HoverHeight is an integer (leptons), the others
+    // Get_Double (a '%' value is a fraction).
+    int HoverHeight;            // +0x4EC (120)
+    double HoverBob;            // +0x4F0 minutes per bob cycle (30.0)
+    double HoverBoost;          // +0x4F8 speed factor on a straight path (1.3)
+    double HoverAcceleration;   // +0x500 minutes from 0 to full speed (0.03)
+    double HoverBrake;          // +0x508 minutes from full speed to 0 (0.03)
+    double HoverDampen;         // +0x510 vertical velocity factor per frame (0.8)
+    // [General] Chrono* (teleport locomotor and the chronosphere).
+    int ChronoDelay;            // +0xAAC frames (60)
+    int ChronoReinfDelay;       // +0xAB0 frames (60)
+    int ChronoDistanceFactor;   // +0xAB4 leptons per frame of delay (32)
+    bool ChronoTrigger;         // +0xAB8 the delay grows with the distance (yes)
+    int ChronoMinimumDelay;     // +0xABC frames (0)
+    int ChronoRangeMinimum;     // +0xAC0 leptons (0)
+    // ---- end ----
 };
 
 // The rules object (0x00839848 points at it in the exe).

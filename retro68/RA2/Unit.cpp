@@ -194,6 +194,10 @@ bool AI_House_Deploys_Base(HouseClass const *house, bool hunt)
 // game.exe 0x006FB100 (partial, see Unit.h)
 void UnitClass::AI(void)
 {
+    // ---- m5.7-teleport ----
+    if (Chrono_Warp_AI())
+        return;
+    // ---- end ----
     if (Is_Base_Unit(Type) && House != 0 && !House->Is_Human() && SessionType != 0
         && Mission != MISSION_HUNT && Mission != MISSION_UNLOAD
         && AI_House_Deploys_Base(House, true))
