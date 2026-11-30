@@ -7,8 +7,10 @@
 # with PLACE next to the yard (buildup), then a barracks and one infantry
 # unit, which leaves the barracks.
 # Logs: "m5.4 test: deploy", "deploys into", "m5.4 test: produce",
-# "m5.4 test: ... done at frame N (M frames), money A -> B", "built",
-# "m5.4 test: infantry out at frame N".
+# "m5.4 test: ... done at frame N (M frames), money A -> B", "placed",
+# "built", "m5.4 test: infantry out at frame N"; one "PROD frame N money
+# M build S inf S unit S" line per frame (compare with the reference's,
+# tools/ra2ref-peek/ra2crc.c).
 # Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
 timeout 900
 env RA2_SEED 0x01D1B1A1
@@ -27,24 +29,21 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-move 600 470
-wait 2000
-shot m54-s00-start.bmp
 wait_log deploys into
+move 600 470
+wait 1000
+shot m54-s00-yard.bmp
 wait 3000
-shot m54-s01-yard.bmp
-wait_log m5.4 test: produce
-wait 6000
-shot m54-s02-clock.bmp
-wait_log m5.4 test: produce
+shot m54-s01-clock.bmp
+wait_log GAPOWR placed
 wait 2000
-shot m54-s03-power.bmp
-wait_log m5.4 test: produce
-wait 3000
-shot m54-s04-barracks.bmp
+shot m54-s02-power.bmp
+wait_log GAPILE placed
+wait 2000
+shot m54-s03-barracks.bmp
 wait_log m5.4 test: infantry out
-wait 2000
-shot m54-s05-infantry.bmp
+wait 1000
+shot m54-s04-infantry.bmp
 key Escape
 wait 6000
 quit

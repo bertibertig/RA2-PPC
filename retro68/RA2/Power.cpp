@@ -158,19 +158,22 @@ void PowerClass::Power_Targets(int &used, int &spare, int &over) const
     int m = Max_Segments();
     int output = PlayerPtr != 0 ? PlayerPtr->Production.PowerOutput : 0;
     int drain = PlayerPtr != 0 ? PlayerPtr->Production.PowerDrain : 0;
-    double diff = (double)(drain - output);
+    // m5.4: IHouse +0x24 is the drain, +0x20 the output (0x004E2BB0,
+    // 0x004E2BA0): the surplus output over the drain is split into the
+    // first 100 (frame 2) and the rest (frame 1); the drain's share is frame 3.
+    double diff = (double)(output - drain);
     double a = 0.0;
     double b = 0.0;
     if (diff >= 0.0) {
         a = diff < 100.0 ? diff : 100.0;
         b = diff - a;
     }
-    double total = (double)output + a + b;
+    double total = (double)drain + a + b;
     double f1 = 1.0;
     double f2 = 0.0;
     double f3 = 0.0;
     if (total > 0.0) {
-        f1 = (double)output / total;
+        f1 = (double)drain / total;
         f2 = b / total;
         f3 = a / total;
     }
