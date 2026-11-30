@@ -32,6 +32,9 @@ SidebarClass::SelectClass SidebarSelect[SidebarClass::STRIP_COUNT * SidebarClass
 SHPStruct *DarkenShape = 0;  // 0x00AB9480
 SHPStruct *ClockShape = 0;   // 0x00ABCD3C
 
+// m5.4: the cameos of a strip (Sidebar.cpp "m5.4").
+void Draw_Cameos(SidebarClass::StripClass *strip, bool complete);
+
 namespace {
 
 // The layout (0x0067B910, Init_IO, Reposition_Buttons); screen
@@ -610,3 +613,511 @@ void SidebarClass::Blit_Sidebar(bool forced)
     IsToBlitTop = false;
     SidebarNeedsBlit = false;
 }
+
+// ---------------------------------------------------------------------
+// m5.4 production (Sidebar.h "m5.4"; docs/findings.md "Production,
+// buildings and economy (m5.4)").
+
+#include <wchar.h>
+
+#include "Building.h"
+#include "Dialog.h"
+#include "Factory.h"
+#include "House.h"
+#include "Hdata.h"
+#include "Ownrdraw.h"
+#include "ra2_platform.h"
+#include "Production.h"
+#include "Stringtable.h"
+#include "Type.h"
+
+namespace {
+
+// 0x008323B0 (CameoDrawer, inferred name): CAMEO.PAL over the theater
+// palette, 53 shades (Init_Game 0x005116A0 at 0x00511CB7; the port makes
+// it on first use).
+ConvertClass *Cameo_Convert(void)
+{
+    static ConvertClass *convert = 0;
+    if (convert == 0) {
+        unsigned char palette[768];
+        unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("CAMEO.PAL");
+        for (int i = 0; i < 768; i++)
+            palette[i] = data != 0 ? (unsigned char)(data[i] << 2) : 0;
+        convert = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
+    }
+    return convert;
+}
+
+// The heap index and RTTI of a cameo's type (type RTTIs).
+TechnoTypeClass *Cameo_Type(SidebarClass::StripClass::BuildType const &b)
+{
+    return Techno_Type_Of(b.BuildableType, b.BuildableID);
+}
+
+// game.exe 0x0067EA20: true when `a` goes before (or with) `b`.
+bool Cameo_Before(SidebarClass::StripClass::BuildType const &a,
+                  SidebarClass::StripClass::BuildType const &b)
+{
+    bool sa = a.BuildableType == RTTI_SPECIAL;
+    bool sb = b.BuildableType == RTTI_SPECIAL;
+    if (sa != sb)
+        return sa;
+    if (sa)
+        return a.BuildableID <= b.BuildableID;
+    TechnoTypeClass const *ta = Cameo_Type(a);
+    TechnoTypeClass const *tb = Cameo_Type(b);
+    if (ta == 0 || tb == 0)
+        return true;
+    int side = PlayerPtr != 0 && PlayerPtr->Type != 0 ? PlayerPtr->Type->Side : -1;
+    bool own_a = ta->AIBasePlanningSide == side;
+    bool own_b = tb->AIBasePlanningSide == side;
+    if (own_a != own_b)
+        return own_a;
+    // Ground before air before naval.
+    int ka = ta->Naval ? 2 : (ta->ConsideredAircraft || a.BuildableType == RTTI_AIRCRAFTTYPE ? 1 : 0);
+    int kb = tb->Naval ? 2 : (tb->ConsideredAircraft || b.BuildableType == RTTI_AIRCRAFTTYPE ? 1 : 0);
+    if (ka != kb)
+        return ka < kb;
+    if (ta->TechLevel != tb->TechLevel)
+        return ta->TechLevel < tb->TechLevel;
+    int ca = Type_Cost_Of(ta, PlayerPtr);
+    int cb = Type_Cost_Of(tb, PlayerPtr);
+    if (ca != cb)
+        return ca < cb;
+    return wcscmp(ta->UINameText, tb->UINameText) <= 0;
+}
+
+// The text box behind the cameo texts (0x00497360 margins 2, 1; then
+// 0x005FEB60 black at 0xAF) and the text.
+void Cameo_Text(wchar_t const *text, int x, int y, TextPrintType flags)
+{
+    Point2D point = {x, y};
+    Rect box = Text_Rect(text, point, flags, 2, 1);
+    OwnerDraw::Shade_Rect(box, SidebarSurface, 0, 0xAF);
+    Fancy_Text_Print_Wide(text, SidebarSurface, SidebarSurface->Get_Rect(), point, UI_Text_Pixel(),
+                          0, flags);
+}
+
+}  // namespace
+
+// game.exe 0x0067F800 (the cameo part)
+void Draw_Cameos(SidebarClass::StripClass *strip, bool complete)
+{
+    bool pending = false;
+    for (int i = 0; i < strip->BuildableCount; i++)
+        if (strip->Buildables[i].State == 1 || strip->Buildables[i].State == 2)
+            pending = true;
+    Rect window = SidebarSurface->Get_Rect();
+    int rows = SidebarClass::Max_Visible_Rows() + (strip->IsScrolling ? 1 : 0);
+    for (int row = 0; row < rows; row++) {
+        for (int col = 0; col < 2; col++) {
+            int index = col + (strip->TopIndex + row) * 2;
+            if (index >= strip->BuildableCount)
+                continue;
+            int x = CameoStepX * col - SidebarRect.X + strip->X;
+            int y = CameoStepY * row + 1 + strip->Y;
+            SidebarClass::StripClass::BuildType &b = strip->Buildables[index];
+            TechnoTypeClass *type = Cameo_Type(b);
+            if (type == 0)
+                continue;
+            // Darkened: the building tab while a building is pending, or
+            // no factory / not buildable / at the limit.
+            bool darken = (type->What_Am_I() == RTTI_BUILDINGTYPE && pending) || PlayerPtr == 0 ||
+                          PlayerPtr->Who_Can_Build(type, true, true) == 0 ||
+                          PlayerPtr->Can_Build(type, false, false) == -1 ||
+                          PlayerPtr->Limit_Reached(type);
+            bool done = false;
+            bool show = complete;
+            bool hold = false;
+            int progress = 0;
+            if (b.Factory != 0) {
+                done = b.Factory->Is_Done();
+                show = true;
+                progress = b.Factory->Completion();
+                hold = b.Factory->Rate == 0 || b.Factory->IsSuspended;
+            } else if (b.State == 1 || b.State == 2) {
+                show = true;
+                progress = b.Progress;
+                hold = b.State == 2;
+            }
+            (void)show;
+            Point2D point = {x, y};
+            if (type->Cameo != 0)
+                CC_Draw_Shape(SidebarSurface, Cameo_Convert(), type->Cameo, 0, point, window,
+                              SHAPE_0x400);
+            if (darken && DarkenShape != 0)
+                CC_Draw_Shape(SidebarSurface, SidebarDrawer, DarkenShape, 0, point, window,
+                              (ShapeFlagsType)(SHAPE_0x400 | SHAPE_DARKEN));
+            if (Production_Frame() < b.FlashUntil && Production_Frame() % 16 > 8 && DarkenShape != 0)
+                CC_Draw_Shape(SidebarSurface, SidebarDrawer, DarkenShape, 0, point, window,
+                              (ShapeFlagsType)(SHAPE_0x400 | SHAPE_TRANSLUCENT50));
+            // The queue count, right-aligned.
+            bool counted = false;
+            FactoryClass const *factory = PlayerPtr != 0 ? PlayerPtr->Factory_Of(type) : 0;
+            if (factory != 0) {
+                int count = factory->Count_Total(type);
+                bool other = factory->Object == 0 || factory->Object->Techno_Type_Class() != type;
+                if (count > 1 || (count > 0 && other)) {
+                    wchar_t text[16];
+                    swprintf(text, 16, L"%d", count);
+                    Cameo_Text(text, x + 0x3C, y + 1, (TextPrintType)0x242);
+                    counted = true;
+                }
+            }
+            if (b.Factory == 0 && b.State == 0)
+                continue;
+            if (done) {
+                Cameo_Text(StringTable::LoadString("TXT_READY"), x + 0x1E, y + 1,
+                           (TextPrintType)0x142);
+                continue;
+            }
+            if (ClockShape != 0)
+                CC_Draw_Shape(SidebarSurface, SidebarDrawer, ClockShape, progress + 1, point, window,
+                              (ShapeFlagsType)(SHAPE_0x400 | SHAPE_TRANSLUCENT50));
+            if (hold) {
+                if (counted)
+                    Cameo_Text(StringTable::LoadString("TXT_HOLD"), x + 2, y + 1,
+                               (TextPrintType)0x42);
+                else
+                    Cameo_Text(StringTable::LoadString("TXT_HOLD"), x + 0x1E, y + 1,
+                               (TextPrintType)0x142);
+            }
+        }
+    }
+    strip->Slid = strip->Slid;  // +0x4C = +0x48
+}
+
+// game.exe 0x0067EDF0
+bool SidebarClass::StripClass::Add(int rtti, int id, int buildcat)
+{
+    if (BuildableCount >= MAX_BUILDABLES)
+        return false;
+    for (int i = 0; i < BuildableCount; i++)
+        if (Buildables[i].BuildableType == rtti && Buildables[i].BuildableID == id)
+            return false;
+    // The new cameo's voice (unless a scenario loads) is not ported.
+    BuildType b;
+    b.BuildableID = id;
+    b.BuildableType = rtti;
+    b.BuildCat = buildcat;
+    b.Factory = 0;
+    b.State = 0;
+    b.Progress = 0;
+    b.FlashUntil = 0;
+    // 0x0067ED10: insertion in order.
+    int at = BuildableCount;
+    while (at > 0 && !Cameo_Before(Buildables[at - 1], b)) {
+        Buildables[at] = Buildables[at - 1];
+        at--;
+    }
+    Buildables[at] = b;
+    BuildableCount++;
+    IsToRedraw = true;
+    return true;
+}
+
+int SidebarClass::StripClass::Index_Of(int rtti, int id) const
+{
+    for (int i = 0; i < BuildableCount; i++)
+        if (Buildables[i].BuildableType == rtti && Buildables[i].BuildableID == id)
+            return i;
+    return -1;
+}
+
+// game.exe 0x006802D0
+bool SidebarClass::StripClass::Recalc(void)
+{
+    bool changed = false;
+    for (int i = 0; i < BuildableCount; i++) {
+        BuildType &b = Buildables[i];
+        if (b.BuildableType == RTTI_SPECIAL)
+            continue;
+        TechnoTypeClass *type = Cameo_Type(b);
+        bool keep = type != 0 && PlayerPtr != 0 && PlayerPtr->Can_Build(type, false, true) != 0 &&
+                    PlayerPtr->Who_Can_Build(type, false, false) != 0;
+        if (keep)
+            continue;
+        if (type != 0 && PlayerPtr != 0 && b.Factory != 0)
+            PlayerPtr->Abandon_Production(b.BuildableType, b.BuildableID, type->Naval);
+        for (int j = i; j < BuildableCount - 1; j++)
+            Buildables[j] = Buildables[j + 1];
+        BuildableCount--;
+        i--;
+        changed = true;
+    }
+    if (changed) {
+        IsToRedraw = true;
+        int rows = Max_Visible_Rows();
+        if (TopIndex > 0 && TopIndex * 2 + rows * 2 > BuildableCount + 1)
+            TopIndex = 0;
+    }
+    return changed;
+}
+
+// game.exe 0x0067F050 (partial)
+void SidebarClass::StripClass::AI(void)
+{
+    for (int i = 0; i < BuildableCount; i++) {
+        BuildType &b = Buildables[i];
+        if (b.FlashUntil != 0 && Production_Frame() < b.FlashUntil + 16)
+            IsToRedraw = true;
+        if (b.Factory == 0 || !b.Factory->Has_Changed())
+            continue;
+        IsToRedraw = true;
+        if (!b.Factory->Is_Done() || b.Factory->Object == 0)
+            continue;
+        switch (b.Factory->Object->What_Am_I()) {
+        case RTTI_UNIT:
+        case RTTI_AIRCRAFT:
+        case RTTI_INFANTRY: {
+            // A finished unit leaves its factory: PLACE at cell -1.
+            TechnoTypeClass const *type = b.Factory->Object->Techno_Type_Class();
+            Event_Place(PlayerPtr, b.Factory->Object->What_Am_I(), Make_Cell(-1, -1), type->Naval);
+            b.Factory = 0;
+            break;
+        }
+        case RTTI_BUILDING:
+            // "Construction complete" (EVA_ConstructionComplete) is not
+            // ported; the cameo flashes until it is placed.
+            RA2Log("m5.4: %s ready to place at frame %d", b.Factory->Object->Name(),
+                   Production_Frame());
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+// game.exe 0x006809F0
+void SidebarClass::StripClass::Click(int index, bool right)
+{
+    if (index < 0 || index >= BuildableCount || PlayerPtr == 0)
+        return;
+    BuildType &b = Buildables[index];
+    TechnoTypeClass *type = Cameo_Type(b);
+    if (type == 0)
+        return;
+    int rtti = b.BuildableType;
+    bool naval = type->Naval;
+    FactoryClass *factory = b.Factory;
+    if (!right) {
+        if (factory != 0 && factory->IsSuspended) {
+            if (factory->Is_Done()) {
+                if (rtti == RTTI_BUILDINGTYPE) {
+                    // 0x004E7070 (Manual_Place): the placement mode.
+                    PlayerPtr->Production.PendingType = b.BuildableID;
+                    RA2Log("m5.4: placing %s", type->ID);
+                } else {
+                    Event_Place(PlayerPtr, rtti, Make_Cell(-1, -1), naval);
+                }
+            } else {
+                Event_Produce(PlayerPtr, rtti, b.BuildableID, naval);
+            }
+            return;
+        }
+        FactoryClass const *busy = PlayerPtr->Factory_Of(type);
+        if (rtti == RTTI_BUILDINGTYPE && busy != 0 && busy->Object != 0) {
+            // The "unable to comply" voice (not ported).
+            return;
+        }
+        if (PlayerPtr->Who_Can_Build(type, true, true) == 0 || PlayerPtr->Limit_Reached(type))
+            return;
+        Event_Produce(PlayerPtr, rtti, b.BuildableID, naval);
+        return;
+    }
+    // Right: hold, then cancel.
+    FactoryClass const *own = PlayerPtr->Factory_Of(type);
+    if (factory == 0 && own != 0 && own->Is_Queued(type)) {
+        Event_Abandon(PlayerPtr, rtti, b.BuildableID, naval);
+        return;
+    }
+    if (factory == 0)
+        return;
+    if (factory->IsSuspended || factory->Is_Done() || factory->Is_Queued(type))
+        Event_Abandon(PlayerPtr, rtti, b.BuildableID, naval);
+    else
+        Event_Suspend(PlayerPtr, rtti, b.BuildableID, naval);
+}
+
+// game.exe 0x0067D9C0 (inferred)
+int SidebarClass::Which_Column(TechnoTypeClass const *type)
+{
+    if (type == 0)
+        return 1;
+    switch (type->What_Am_I()) {
+    case RTTI_BUILDINGTYPE:
+        return ((BuildingTypeClass const *)type)->BuildCat == 5 ? 1 : 0;
+    case RTTI_INFANTRYTYPE:
+        return 2;
+    default:
+        return 3;
+    }
+}
+
+// game.exe 0x0067C530
+bool SidebarClass::Add(TechnoTypeClass const *type)
+{
+    if (type == 0)
+        return false;
+    int column = Which_Column(type);
+    int buildcat = type->What_Am_I() == RTTI_BUILDINGTYPE ? ((BuildingTypeClass const *)type)->BuildCat : 0;
+    if (!Column[column].Add(type->What_Am_I(), Techno_Type_Index(type), buildcat))
+        return false;
+    // The first non-empty tab when the shown one is empty.
+    if (Column[ActiveStrip].BuildableCount == 0) {
+        for (int i = 0; i < STRIP_COUNT; i++) {
+            if (Column[i].BuildableCount > 0) {
+                Column[ActiveStrip].IsActive = false;
+                ActiveStrip = i;
+                Column[i].IsActive = true;
+                break;
+            }
+        }
+    }
+    if (!Tab_Button(column).Is_Enabled())
+        Tab_Button(column).Enable();
+    Column[column].IsToRedraw = true;
+    IsToRedraw = true;
+    IsToFullRedraw = true;
+    Flag_To_Redraw(false);
+    return true;
+}
+
+// game.exe 0x00441EB0
+void SidebarClass::Add_Buildables(BuildingClass const *building)
+{
+    if (building == 0 || building->Type == 0 || PlayerPtr == 0)
+        return;
+    int rtti = building->Type->FactoryType;
+    int count = 0;
+    switch (rtti) {
+    case RTTI_BUILDINGTYPE:
+        count = BuildingTypeClass::Array.Count();
+        break;
+    case RTTI_UNITTYPE:
+        count = UnitTypeClass::Array.Count();
+        break;
+    case RTTI_INFANTRYTYPE:
+        count = InfantryTypeClass::Array.Count();
+        break;
+    case RTTI_AIRCRAFTTYPE:
+        count = AircraftTypeClass::Array.Count();
+        break;
+    default:
+        return;
+    }
+    for (int id = 0; id < count; id++) {
+        TechnoTypeClass *type = Techno_Type_Of(rtti, id);
+        if (type == 0)
+            continue;
+        if (PlayerPtr->Can_Build(type, false, true) == 0)
+            continue;
+        if (PlayerPtr->Who_Can_Build(type, false, false) == 0)
+            continue;
+        Add(type);
+    }
+}
+
+// game.exe 0x0067E1C0
+void SidebarClass::Recalc(void)
+{
+    bool changed = false;
+    for (int i = 0; i < STRIP_COUNT; i++)
+        changed |= Column[i].Recalc();
+    for (int i = 0; i < STRIP_COUNT; i++) {
+        if (Column[i].BuildableCount > 0) {
+            if (!Tab_Button(i).Is_Enabled())
+                Tab_Button(i).Enable();
+        } else if (Tab_Button(i).Is_Enabled() && i != ActiveStrip) {
+            Tab_Button(i).Disable();
+        }
+    }
+    if (changed) {
+        IsToRedraw = true;
+        IsToFullRedraw = true;
+        Flag_To_Redraw(false);
+    }
+}
+
+// game.exe 0x0067C370
+void SidebarClass::Factory_Link(FactoryClass *factory, TechnoTypeClass const *type)
+{
+    int column = Which_Column(type);
+    int index = Column[column].Index_Of(type->What_Am_I(), Techno_Type_Index(type));
+    if (index < 0)
+        return;
+    Column[column].Buildables[index].Factory = factory;
+    Column[column].Buildables[index].State = 0;
+    Column[column].IsBuilding = true;
+    Column[column].IsToRedraw = true;
+    IsToRedraw = true;
+}
+
+// game.exe 0x00681740
+void SidebarClass::Abandon_Link(TechnoTypeClass const *type)
+{
+    int column = Which_Column(type);
+    int index = Column[column].Index_Of(type->What_Am_I(), Techno_Type_Index(type));
+    if (index < 0)
+        return;
+    Column[column].Buildables[index].Factory = 0;
+    Column[column].Buildables[index].State = 0;
+    Column[column].IsToRedraw = true;
+    IsToRedraw = true;
+}
+
+// game.exe 0x006818D0
+void SidebarClass::Repaint_Strip(TechnoTypeClass const *type)
+{
+    Column[Which_Column(type)].IsToRedraw = true;
+    IsToRedraw = true;
+}
+
+// vfa 0x0067DC90 (the strip part)
+void SidebarClass::AI(unsigned &input, Point2D const &mouse)
+{
+    for (int i = 0; i < STRIP_COUNT; i++) {
+        Column[i].AI();
+        // A changed strip that is not shown waits for its tab.
+        if (i != ActiveStrip)
+            Column[i].IsToRedraw = false;
+    }
+    if (Column[ActiveStrip].IsToRedraw)
+        IsToRedraw = true;
+    PowerClass::AI(input, mouse);
+}
+
+// Port: a click on the shown strip's cameos or on a tab.
+bool SidebarClass::Production_Click(int x, int y, bool right)
+{
+    if (!IsActive)
+        return false;
+    // The tabs (TabX + TabStep * i, TabY; the buttons' own areas).
+    for (int i = 0; i < TAB_COUNT; i++) {
+        ShapeButtonClass &tab = Tab_Button(i);
+        if (x >= tab.X && x < tab.X + tab.Width && y >= tab.Y && y < tab.Y + tab.Height) {
+            if (!right && Column[i].BuildableCount > 0 && i != ActiveStrip) {
+                Activate(0);
+                Column[ActiveStrip].IsActive = false;
+                ActiveStrip = i;
+                Activate(1);
+            }
+            return true;
+        }
+    }
+    StripClass &strip = Column[ActiveStrip];
+    int rows = Max_Visible_Rows();
+    for (int row = 0; row < rows; row++) {
+        for (int col = 0; col < 2; col++) {
+            int sx = CameoStepX * col + strip.X;
+            int sy = CameoStepY * row + 1 + strip.Y;
+            if (x >= sx && x < sx + 0x3C && y >= sy && y < sy + 0x30) {
+                strip.Click(col + (strip.TopIndex + row) * 2, right);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+// --- end m5.4 ---

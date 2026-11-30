@@ -97,9 +97,7 @@ public:
         int TimerLength;       // +0xEC
         int Rate;              // +0xF0 frames per stage (0: stopped)
         int Step;              // +0xF4 (1)
-        bool IsAnimDone;       // +0x5AD the stage reached the control's last frame
         bool IsReversed;       // the buildup backwards (selling; 0x0043BE20)
-        int MissionStatus;     // +0xA8 (MissionClass Status)
         int LastStrength;      // +0x43C the strength at the last power check
         bool IsPrimaryFactory; // +0x32B
         bool IsRepairing;      // +0x5C8 (inferred)
@@ -117,14 +115,15 @@ public:
     void Begin_Mode(int bstate);
     // game.exe 0x0044BD40 (UpdateAnimations, the stage part).
     void Animation_AI(void);
-    // game.exe 0x0043C930 (vf17, the non-combat part): the anims, the
-    // mission, the queued anim control, the power recount on damage.
+    // game.exe 0x0043C930 (vf17, the m5.4 parts AI calls): after the
+    // missions the queued anim control, the power recount on damage, the
+    // repair.
     void Production_AI(void);
-    // game.exe 0x00445950 (vf8b, Mission_Construction).
-    void Mission_Construction(void);
-    // game.exe 0x00445B30 (vf8c, Mission_Selling, partial: no
-    // survivors, no undeploy into a unit).
-    void Mission_Selling(void);
+    // game.exe 0x00445950 (vtable +0x22C, Mission_Construction): 1.
+    virtual int Mission_Construction(void);
+    // game.exe 0x00445B30 (vtable +0x230, Mission_Selling, partial: no
+    // survivors, no undeploy into a unit): 1.
+    virtual int Mission_Selling(void);
     // vtable +0x468 (Grand_Opening, inferred name): the FreeUnit.
     void Grand_Opening(void);
     // game.exe 0x00449D40 / 0x00449DD0: the power the building gives
@@ -137,8 +136,8 @@ public:
     int Exit_Object(TechnoClass *object);
     // game.exe 0x006D5850 (vtable +0x29C): the money a sale gives.
     int Refund_Amount(void) const;
-    // The sell event (0x0044A080 path, inferred): MISSION_SELLING.
-    void Sell_Back(void);
+    // vtable +0x188 (Sell_Back; the SELL event passes -1): MISSION_SELLING.
+    virtual void Sell_Back(int control);
     // The repair event: toggle repairing (Rules RepairStep/RepairPercent
     // every RepairRate minutes).
     void Toggle_Repair(void);

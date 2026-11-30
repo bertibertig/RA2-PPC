@@ -25,7 +25,8 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     FootClass(house),
     Type(type),
     FollowerCar(0),
-    Animation(0)
+    Animation(0),
+    IsDeploying(false)  // m5.4
 {
     if (type != 0) {
         Strength = type->Strength;
@@ -316,3 +317,130 @@ void UnitClass::Destroyed(TechnoClass *killer)
     Combat_Remove(this);
 }
 // --- end m5.3 ---
+
+// m5.4 production (Unit.h "m5.4"; docs/findings.md "Production,
+// buildings and economy (m5.4)"): the MCV deploy.
+
+#include "Building.h"
+#include "Infantry.h"
+#include "Aircraft.h"
+#include "Production.h"
+
+namespace {
+
+// 0x0045EC90 (BuildingTypeClass, inferred): the facing a unit deploys
+// into the type at: 0x80 (south west) unless one of the type's +0x135E,
+// +0x1362..+0x1364 flags is set (not read by the port; none on the
+// construction yards).
+int Deploy_Dir(BuildingTypeClass const *type)
+{
+    return 0x80;
+}
+
+// Every techno that targets `from` targets `to` (0x006FE2D9's loop over
+// the techno vector 0x00A40C24).
+template <class T> void Retarget(TypeList<T *> &list, TechnoClass *from, TechnoClass *to)
+{
+    for (int i = 0; i < list.Count(); i++) {
+        T *techno = list[i];
+        if (techno->TarCom == from && techno->IsActive && techno != from && techno != to)
+            techno->Assign_Target(to);
+    }
+}
+
+}  // namespace
+
+// game.exe 0x006FDFC0
+bool UnitClass::Try_To_Deploy(void)
+{
+    if (Type == 0 || Type->DeploysInto == 0 || IsInLimbo)
+        return false;
+    BuildingTypeClass *btype = Type->DeploysInto;
+    // The foundation's top left: the unit's cell, or one up and left
+    // (0x00851A8C) for the types 0x0045EC50 does not except.
+    CellStruct cell = Get_Cell();
+    cell.X -= 1;
+    cell.Y -= 1;
+    // The type's placement check (vtable +0xA8) with the unit lifted.
+    Mark(MARK_UP);
+    bool fits = Building_Type_Fits(btype, cell);
+    Mark(MARK_DOWN);
+    if (!fits) {
+        IsDeploying = false;
+        RA2Log("m5.4: %s cannot deploy at %d,%d", Name(), cell.X, cell.Y);
+        return false;
+    }
+    // Turn to the deploy facing first (0x006FE17A: the 8-bit facing).
+    int dir = Deploy_Dir(btype);
+    int now = ((((unsigned short)PrimaryFacing.Current() >> 7) + 1) >> 1) & 0xFF;
+    if (now != dir) {
+        if (!PrimaryFacing.Is_Rotating())
+            PrimaryFacing.Set_Desired((short)(dir << 8));
+        IsDeploying = true;
+        return true;
+    }
+    bool selected = IsSelected;
+    Mark(MARK_UP);
+    BuildingClass *building = new BuildingClass(btype, House);
+    building->Queue_Mission(MISSION_CONSTRUCTION, false);
+    CoordStruct coord = Cell_Coord(cell);
+    if (!building->Unlimbo(coord, 0)) {
+        delete building;
+        Mark(MARK_DOWN);
+        IsDeploying = false;
+        return false;
+    }
+    Retarget(Units, this, building);
+    Retarget(Infantry, this, building);
+    Retarget(Aircraft, this, building);
+    Retarget(Buildings, this, building);
+    building->IsReadyToCommence = true;
+    // The strength in proportion (0x006FE52A: ftol(ratio * Strength), >= 1).
+    int strength = Ftol_Int(Health_Ratio() * (double)btype->Strength);
+    building->Strength = strength > 1 ? strength : 1;
+    if (selected)
+        building->Select();
+    RA2Log("m5.4: %s deploys into %s at %d,%d (frame %d)", Name(), building->Name(), cell.X, cell.Y,
+           Frame);
+    if (AttachedTag != 0) {
+        building->Attach_Tag(AttachedTag);
+        AttachedTag = 0;
+    }
+    Combat_Remove(this);
+    return true;
+}
+
+// game.exe 0x00701580
+int UnitClass::Mission_Unload(void)
+{
+    if (Type != 0 && Type->DeploysInto != 0) {
+        switch (Status) {
+        case 0:
+            Status = 1;
+            // fall through
+        case 1:
+            Try_To_Deploy();
+            if (IsActive && !IsInLimbo) {
+                if (IsDeploying)
+                    Status = 2;
+                else if (House != 0 && !House->Is_Human())
+                    Queue_Mission(MISSION_HUNT, false);
+                else
+                    Queue_Mission(MISSION_GUARD, false);
+            }
+            break;
+        case 2:
+            if (!IsDeploying) {
+                Enter_Idle_Mode(false);
+                Commence();
+            } else if (!Try_To_Deploy()) {
+                IsDeploying = false;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    int delay = Control().Normal_Delay();
+    return Scen.Random.Random_Ranged(0, 2) + delay;
+}

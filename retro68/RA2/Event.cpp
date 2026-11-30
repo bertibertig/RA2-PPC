@@ -320,26 +320,31 @@ void EventClass::Execute(void)
         }
         break;
     }
-    case EVENT_PLACE:
+    case EVENT_PLACE: {
         // 0x004E6950 (HouseClass::Place_Object): m5.4.
-        RA2Log("unported (m5.4): PLACE house %d rtti %ld id %ld at %d,%d", index,
-               Get_Long(OFS_RTTI), Get_Long(OFS_HEAPID), Get_Short(OFS_CELL),
-               Get_Short(OFS_CELL + 2));
+        if (index < 0 || index >= Houses.Count())
+            return;
+        CellStruct cell = Make_Cell(Get_Short(OFS_CELL), Get_Short(OFS_CELL + 2));
+        Houses[index]->Place_Object((int)Get_Long(OFS_RTTI), cell, Get_Long(OFS_ISNAVAL) != 0);
         return;
+    }
     case EVENT_PRODUCE:
         // 0x004E5E30 (HouseClass::Begin_Production): m5.4.
-        RA2Log("unported (m5.4): PRODUCE house %d rtti %ld id %ld", index, Get_Long(OFS_RTTI),
-               Get_Long(OFS_HEAPID));
+        if (index >= 0 && index < Houses.Count())
+            Houses[index]->Begin_Production((int)Get_Long(OFS_RTTI), (int)Get_Long(OFS_HEAPID),
+                                            Get_Long(OFS_ISNAVAL) != 0, false);
         return;
     case EVENT_SUSPEND:
         // 0x004E63F0: m5.4.
-        RA2Log("unported (m5.4): SUSPEND house %d rtti %ld id %ld", index, Get_Long(OFS_RTTI),
-               Get_Long(OFS_HEAPID));
+        if (index >= 0 && index < Houses.Count())
+            Houses[index]->Suspend_Production((int)Get_Long(OFS_RTTI), (int)Get_Long(OFS_HEAPID),
+                                              Get_Long(OFS_ISNAVAL) != 0);
         return;
     case EVENT_ABANDON:
         // 0x004E64F0: m5.4.
-        RA2Log("unported (m5.4): ABANDON house %d rtti %ld id %ld", index, Get_Long(OFS_RTTI),
-               Get_Long(OFS_HEAPID));
+        if (index >= 0 && index < Houses.Count())
+            Houses[index]->Abandon_Production((int)Get_Long(OFS_RTTI), (int)Get_Long(OFS_HEAPID),
+                                              Get_Long(OFS_ISNAVAL) != 0);
         return;
     case EVENT_OPTIONS:
         // 0x00A40D48 = 1 (the in-game options menu opens; not ported).

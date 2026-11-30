@@ -219,13 +219,16 @@ void BuildingClass::Read_INI(CCINIClass &ini)
 // game.exe 0x0043C930 (partial, see Building.h)
 void BuildingClass::AI(void)
 {
-    if (Ready_To_Commence() && Commence())
+    Animation_AI();  // m5.4: UpdateAnimations (0x0044BD40)
+    // m5.4: not during the buildup (BState 0).
+    if (Ready_To_Commence() && Build.BState != 0 && Commence())
         IsReadyToCommence = false;
     TechnoClass::AI();
     if (!IsActive)
         return;
     if (Ready_To_Commence() && Commence())
         IsReadyToCommence = false;
+    Production_AI();  // m5.4: the queued anim control, power, repair
 }
 
 // game.exe 0x00445620 (partial, see Building.h). Armed: vtable +0x28C
@@ -302,7 +305,7 @@ void BuildingClass::Destroyed(TechnoClass *killer)
 
 BuildingClass::BuildStateStruct::BuildStateStruct(void)
     : BState(-1), QueueBState(-1), Stage(0), TimerStart(-1), TimerLength(0), Rate(0), Step(1),
-      IsAnimDone(false), IsReversed(false), MissionStatus(0), LastStrength(0),
+      IsReversed(false), LastStrength(0),
       IsPrimaryFactory(false), IsRepairing(false), RepairTimerStart(0)
 {
 }
@@ -356,9 +359,6 @@ void BuildingClass::Enter_Idle_Mode(bool initial)
 // game.exe 0x0043D3A0 (the production part)
 bool BuildingClass::Unlimbo(CoordStruct const &coord, int dir)
 {
-    // The state the exe's constructor leaves, before TechnoClass::Unlimbo
-    // calls Enter_Idle_Mode.
-    Build.MissionStatus = 0;
     Build.LastStrength = Strength;
     if (!TechnoClass::Unlimbo(coord, dir))
         return false;
@@ -381,6 +381,8 @@ void BuildingClass::Begin_Mode(int bstate)
     int start;
     int frames;
     int rate;
+    if (bstate == 0)
+        Building_Type_Buildup(Type);  // DemandLoadBuildup
     Anim_Control(Type, bstate, start, frames, rate);
     // Normalized= (type +0xAEE) applies to the controls after the buildup
     // (not read by the port's type yet).
@@ -390,8 +392,6 @@ void BuildingClass::Begin_Mode(int bstate)
     Build.Stage = start;
     Build.Step = 1;
     Build.IsReversed = false;
-    // Port (inferred): a new control is not done yet.
-    Build.IsAnimDone = false;
 }
 
 // game.exe 0x0044BD40 (the stage part)
@@ -411,12 +411,12 @@ void BuildingClass::Animation_AI(void)
     bool wrap = false;
     if (changed) {
         if (Build.Stage == start + frames - 1 || (Build.IsReversed && Build.Stage <= start))
-            Build.IsAnimDone = true;
+            IsReadyToCommence = true;
         if (!Build.IsReversed && Build.Stage >= start + frames)
             wrap = true;
         Mark(MARK_CHANGE);
     } else if (Build.BState == -1 || Build.Rate == 0) {
-        Build.IsAnimDone = true;
+        IsReadyToCommence = true;
     }
     if (wrap) {
         if (Build.BState == 0 || Build.BState == 1)
@@ -432,15 +432,6 @@ void BuildingClass::Animation_AI(void)
 void BuildingClass::Production_AI(void)
 {
     if (IsInLimbo || !IsActive)
-        return;
-    Animation_AI();
-    // TechnoClass::AI -> MissionClass::AI: the mission handlers (the exe
-    // calls them when their delay ran out; the port every frame).
-    if (Mission == MISSION_CONSTRUCTION)
-        Mission_Construction();
-    else if (Mission == MISSION_SELLING)
-        Mission_Selling();
-    if (IsInLimbo)
         return;
     if (Build.QueueBState != -1) {
         int bstate = Build.QueueBState;
@@ -498,34 +489,38 @@ void BuildingClass::Production_AI(void)
 }
 
 // game.exe 0x00445950
-void BuildingClass::Mission_Construction(void)
+int BuildingClass::Mission_Construction(void)
 {
-    if (Build.MissionStatus == 0) {
+    if (Status == 0) {
         Begin_Mode(0);
+        // Port (inferred): the deployed MCV's building comes with +0x5AD
+        // set (0x006FDFC0); the buildup must run first.
+        IsReadyToCommence = false;
         // The construction sound (type +0xC04 or Rules +0x5E8, VocClass
         // PlayAt) is not ported.
         Mark(MARK_CHANGE);
-        Build.MissionStatus = 1;
+        Status = 1;
         RA2Log("m5.4: %s %ld buildup starts at frame %d (%d frames, rate %d)", Name(), UniqueID,
                Production_Frame(), Type != 0 ? Type->BuildupFrames : 0, Build.Rate);
-        return;
+        return 1;
     }
-    if (Build.MissionStatus == 1) {
+    if (Status == 1) {
         Mark(MARK_CHANGE);
-        if (Build.IsAnimDone) {
+        if (IsReadyToCommence) {
+            // The radio messages (vtable +0x254 0xC, 3) are not ported.
             Begin_Mode(1);
             Grand_Opening();
-            Assign_Mission(MISSION_GUARD);
-            Build.MissionStatus = 0;
+            Queue_Mission(MISSION_GUARD, false);
             RA2Log("m5.4: %s %ld built at frame %d", Name(), UniqueID, Production_Frame());
         }
     }
+    return 1;
 }
 
 // game.exe 0x00445B30 (partial)
-void BuildingClass::Mission_Selling(void)
+int BuildingClass::Mission_Selling(void)
 {
-    if (Build.MissionStatus == 0) {
+    if (Status == 0) {
         // The buildup backwards (0x0043BE20 reverses the stage).
         Build.QueueBState = -1;
         Build.BState = 0;
@@ -539,12 +534,12 @@ void BuildingClass::Mission_Selling(void)
         Build.TimerStart = Production_Frame();
         Build.TimerLength = rate;
         Build.IsReversed = true;
-        Build.IsAnimDone = frames <= 0;
-        Build.MissionStatus = 1;
+        IsReadyToCommence = frames <= 0;
+        Status = 1;
         Mark(MARK_CHANGE);
-        return;
+        return 1;
     }
-    if (Build.MissionStatus == 1 && Build.IsAnimDone) {
+    if (Status == 1 && IsReadyToCommence) {
         int refund = Refund_Amount();
         if (House != 0) {
             House->Refund_Money(refund);
@@ -553,9 +548,10 @@ void BuildingClass::Mission_Selling(void)
         }
         RA2Log("m5.4: %s %ld sold for %d at frame %d (survivors not ported)", Name(), UniqueID,
                refund, Production_Frame());
-        Build.MissionStatus = 2;
+        Status = 2;
         Combat_Remove(this);
     }
+    return 1;
 }
 
 // vtable +0x468
@@ -652,11 +648,11 @@ int BuildingClass::Refund_Amount(void) const
     return cost;
 }
 
-void BuildingClass::Sell_Back(void)
+void BuildingClass::Sell_Back(int control)
 {
+    (void)control;  // -1 (the SELL event): sell
     if (IsInLimbo || Mission == MISSION_SELLING || Mission == MISSION_CONSTRUCTION)
         return;
-    Build.MissionStatus = 0;
     Assign_Mission(MISSION_SELLING);
     RA2Log("m5.4: selling %s %ld", Name(), UniqueID);
 }

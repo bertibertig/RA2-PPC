@@ -13,7 +13,10 @@
 #include "Coord.h"
 #include "Typelist.h"
 
+class CCINIClass;
+
 class BuildingClass;
+class BuildingTypeClass;
 class HouseClass;
 class TechnoClass;
 class TechnoTypeClass;
@@ -97,17 +100,25 @@ int Type_Build_Time(TechnoTypeClass const *type);
 // Combat_Chop).
 int Techno_Time_To_Build(TechnoClass const *techno);
 
-// Port, temporary (Conquer.cpp Main_Loop): one logic frame of the
-// production objects (houses' production and power, factories,
-// buildings' anims and missions, ore growth) while RA2_PROD_TEST is set
-// or the combat harness runs; removed when m5.1's LogicClass::AI runs
-// them.
-bool Production_Test_Active(void);
-void Production_Test_Setup(void);
-void Production_Logic_AI(void);
-// Port, temporary: the player's mouse clicks on the sidebar cameos and,
-// in placement mode, on the map (GadgetClass input is not ported).
-// `right` for the right button. True when the click was used.
-bool Production_Click(int x, int y, bool right);
+// game.exe 0x0045E790 (BuildingTypeClass vf30, inferred name
+// Get_Buildup_Data; Bdata.cpp): the buildup shape, read on demand for a
+// DemandLoadBuildup type (and its anim control set).
+struct SHPStruct;
+SHPStruct const *Building_Type_Buildup(BuildingTypeClass *type);
+
+// Port (DisplayClass input for the factories): a mouse key at screen
+// x, y on the sidebar (the cameos, the tabs) or, in placement mode, the
+// right button cancelling. True when the key was used.
+bool Production_Mouse_Key(unsigned key, int x, int y);
+// Port: a left click on `cell` while the player places a building: the
+// PLACE event when it fits. True when placement mode took the click.
+bool Production_Place_Click(CellStruct const &cell);
+// The placement check (Passes_Proximity_Check and the foundation test;
+// inferred: free buildable foundation cells within Adjacent= of one of
+// the house's BaseNormal buildings).
+bool Building_Can_Place(BuildingClass const *building, CellStruct const &cell);
+// BuildingTypeClass vtable +0xA8 (the part an empty map needs): every
+// foundation cell of `type` at `cell` on the map and unoccupied.
+bool Building_Type_Fits(BuildingTypeClass const *type, CellStruct const &cell);
 
 #endif

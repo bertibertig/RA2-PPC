@@ -712,7 +712,10 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     int init = ScenarioLoading;
     ScenarioLoading = 0;
     RA2Log("unported: 0x0044DF40 (after the start)");
-    ScenarioLoading = init - 1;
+    // m5.4: the port's Multiplayer_Start (above; the exe's comes later)
+    // already zeroed the count, which left it at -1 for the whole game
+    // (every building placed later skipped its buildup): not below 0.
+    ScenarioLoading = init > 0 ? init - 1 : 0;
     Start_Check_Log();
 
     // Port: the load's summary.

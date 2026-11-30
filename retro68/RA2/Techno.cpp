@@ -79,7 +79,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     CloakingSpeed(0),
     SlowdownDistance(500),
     HoverAttack(false),
-    BuildLimit(0),
+    BuildLimit(0x7FFFFFFF),  // m5.4: the exe default (0x006D9D46)
     FireAngle(0),
     PipWrap(0),
     DeploysInto(0),
