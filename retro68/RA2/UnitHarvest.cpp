@@ -31,8 +31,7 @@
 #include "Unit.h"
 #include "ra2_platform.h"
 
-EconomyRulesStruct EconomyRules = {6 * 256, 48 * 256, 5, 50, 2, 0.016, 0.25f};
-int DockIgnoreBusy = 0;
+EconomyRulesStruct EconomyRules = {6 * 256, 48 * 256, 5, 50, 2, 0.016, 0.25f, 200, 200, 2.0};
 
 namespace {
 
@@ -84,11 +83,20 @@ void Read_Economy_Rules(void)
     r.HarvesterLoadRate = ini.Get_Int("General", "HarvesterLoadRate", r.HarvesterLoadRate);
     r.HarvesterDumpRate = ini.Get_Double("General", "HarvesterDumpRate", r.HarvesterDumpRate);
     r.PurifierBonus = (float)ini.Get_Double("General", "PurifierBonus", r.PurifierBonus);
+    r.AlliedSurvivorDivisor = ini.Get_Int("General", "AlliedSurvivorDivisor", r.AlliedSurvivorDivisor);
+    r.SovietSurvivorDivisor = ini.Get_Int("General", "SovietSurvivorDivisor", r.SovietSurvivorDivisor);
+    r.SpeakDelay = ini.Get_Double("General", "SpeakDelay", r.SpeakDelay);
     RA2Log("m5.8: economy rules: near scan %d, far scan %d, too far %d (chrono %d), load rate %d, "
            "dump rate %.4f, purifier bonus %.2f",
            r.TiberiumNearScan, r.TiberiumFarScan, r.HarvesterTooFarDistance,
            r.ChronoHarvTooFarDistance, r.HarvesterLoadRate, r.HarvesterDumpRate,
            (double)r.PurifierBonus);
+}
+
+// game.exe 0x00715B40 (stub: the voices are Phase 6)
+void EVA_Speak(char const *name)
+{
+    RA2LogAlways("m5.8: EVA %s at frame %d (speech not ported, Phase 6)", name, Frame);
 }
 
 // game.exe 0x00636ED0
@@ -129,7 +137,7 @@ CellStruct Near_By_Location(CellStruct const &cell, FootClass *object)
 {
     TechnoTypeClass const *type = object != 0 ? object->Techno_Type_Class() : 0;
     int mz = type != 0 ? type->MovementZone : -1;
-    CellStruct from = object != 0 ? object->Get_Cell() : cell;
+    CellStruct from = object != 0 && !object->IsInLimbo ? object->Get_Cell() : cell;
     for (int ring = 0; ring < 32; ring++) {
         CellStruct best = No_Cell();
         int best_dist = 0x7FFFFFFF;
@@ -146,7 +154,7 @@ CellStruct Near_By_Location(CellStruct const &cell, FootClass *object)
                 if (object != 0) {
                     if (object->Can_Enter_Cell(p) != MOVE_OK)
                         continue;
-                    if (mz != -1 && !Map_Zone_Reachable(from, c, mz, object->OnBridge))
+                    if (mz != -1 && !object->IsInLimbo && !Map_Zone_Reachable(from, c, mz, object->OnBridge))
                         continue;
                 }
                 int d = dx * dx + dy * dy;
@@ -606,15 +614,17 @@ int UnitClass::Mission_Harvest(void)
             }
         }
         if (!docked) {
-            DockIgnoreBusy++;
+            ScenarioLoading++;
             BuildingClass *dock2 = Find_Docking_Bay(Type->Dock, true);
-            DockIgnoreBusy--;
+            ScenarioLoading--;
             if (dock2 != 0 &&
                 (Distance_3D(Building_Center(dock2), Center_Coord()) > 0x300 || teleporter)) {
                 CellStruct base = dock2->Get_Cell();
                 CellStruct queue = Make_Cell(base.X + dock2->Type->QueueingCell[0],
                                              base.Y + dock2->Type->QueueingCell[1]);
                 CellStruct cell = Near_By_Location(queue, this);
+                RA2Log("m5.8: %s %ld heads for %s %ld (queueing cell %d,%d, free %d,%d) frame %d", Name(),
+                       UniqueID, dock2->Name(), dock2->UniqueID, queue.X, queue.Y, cell.X, cell.Y, Frame);
                 if (Is_No_Cell(cell))
                     Assign_Destination(dock2, true);
                 else

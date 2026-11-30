@@ -18,6 +18,8 @@
 #include "Map.h"
 #include "Mouse.h"
 #include "Production.h"
+#include "Rules.h"
+#include "Hdata.h"
 #include "Scenario.h"
 #include "Tag.h"
 #include "Type.h"
@@ -118,7 +120,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass *from, RadioMessageTy
             return RADIO_NEGATIVE;
         if (Build.BState == 0)
             return RADIO_NEGATIVE;
-        if (DockIgnoreBusy == 0 && !Radio_Has_Free_Slot(this, from))
+        if (ScenarioLoading == 0 && !Radio_Has_Free_Slot(this, from))
             return RADIO_NEGATIVE;
         if (!IsPowered)
             return RADIO_NEGATIVE;
@@ -250,8 +252,10 @@ int BuildingClass::Exit_Object(TechnoClass *object)
     if (!Type->WeaponsFactory && infantry_factory) {
         object->Set_Archive_Target(ArchiveTarget);
         CellStruct exit = Find_Exit_Cell(object);
-        if (Is_No_Cell(exit))
+        if (Is_No_Cell(exit)) {
+            RA2Log("m5.8: %s %ld finds no exit cell for %s", Name(), UniqueID, object->Name());
             return 0;
+        }
         CellStruct base = Get_Cell();
         int width;
         int height;
@@ -275,11 +279,13 @@ int BuildingClass::Exit_Object(TechnoClass *object)
             start.Z += Type->ExitCoord[2];
         }
         short facing = Direction_To(Map[exit]);
-        DockIgnoreBusy++;
+        ScenarioLoading++;
         bool placed = object->Unlimbo(start, ((unsigned short)facing >> 8) & 0xFF);
-        DockIgnoreBusy--;
-        if (!placed)
+        ScenarioLoading--;
+        if (!placed) {
+            RA2Log("m5.8: %s cannot be put at %d,%d (exit %d,%d)", object->Name(), x, y, exit.X, exit.Y);
             return 0;
+        }
         object->Queue_Mission(MISSION_MOVE, false);
         object->Assign_Destination(Map[exit], true);
         if (House == 0 || !House->Is_Human() || Type->Hospital)
@@ -306,9 +312,9 @@ int BuildingClass::Exit_Object(TechnoClass *object)
         door.X += Type->ExitCoord[0];
         door.Y += Type->ExitCoord[1];
         door.Z += Type->ExitCoord[2];
-        DockIgnoreBusy++;
+        ScenarioLoading++;
         bool placed = object->Unlimbo(door, 0x40);
-        DockIgnoreBusy--;
+        ScenarioLoading--;
         if (!placed)
             return Exit_Object_Ring(object);
         Transmit_Message(RADIO_HELLO, object);
@@ -388,7 +394,7 @@ int BuildingClass::Mission_Unload(void)
 // the human house's +0x258 limit test is not ported)
 void BuildingClass::Grand_Opening(void)
 {
-    if (Type == 0 || Type->FreeUnit == 0 || House == 0 || DockIgnoreBusy != 0)
+    if (Type == 0 || Type->FreeUnit == 0 || House == 0 || ScenarioLoading != 0)
         return;
     CellStruct cell = Coord_Cell(Building_Center(this));
     cell = Make_Cell(cell.X, cell.Y + 1);  // + adj[4]
@@ -410,4 +416,85 @@ void BuildingClass::Grand_Opening(void)
     unit->Commence();
     RA2LogAlways("m5.8: %s %ld gives its free %s %ld at %d,%d (frame %d)", Name(), UniqueID,
                  Type->FreeUnit->ID, unit->UniqueID, unit->Get_Cell().X, unit->Get_Cell().Y, Frame);
+}
+
+// ---------------------------------------------------------------------
+// The survivors of a sale.
+
+// game.exe 0x0044C520 (+0x5B0 and +0x5B3, the no-survivor and doubled
+// flags, are not kept: 0). The side test reads house +0x114 (taken as
+// the side).
+int BuildingClass::Survivor_Count(void) const
+{
+    if (Type == 0 || !Type->Crewed || House == 0)
+        return 0;
+    int divisor = House->Side == 1 ? EconomyRules.SovietSurvivorDivisor
+                                   : EconomyRules.AlliedSurvivorDivisor;
+    if (divisor == 0)
+        return 0;
+    int count = Refund_Amount() / divisor;
+    if (count < 1)
+        return 1;
+    if (count > 5)
+        return 5;
+    return count;
+}
+
+// game.exe 0x00449FB0 and 0x006D30B0
+InfantryTypeClass *BuildingClass::Survivor_Type(void)
+{
+    if (Scen.Random.Random_Ranged(0, 99) < 25 && Type != 0 && Type->FactoryType == RTTI_BUILDINGTYPE)
+        return Rule.Engineer;
+    if (Type == 0 || !Type->Crewed || House == 0)
+        return 0;
+    InfantryTypeClass *type = House->Side == 0   ? Rule.AlliedCrew
+                              : House->Side == 1 ? Rule.SovietCrew
+                                                 : Rule.Technician;
+    if (House->Type == 0 || House->Type->Side == -1)
+        return Rule.Technician;
+    bool armed = Type->Weapons[0].WeaponType != 0;
+    if (armed && Scen.Random.Random_Ranged(0, 99) < 15)
+        return Rule.Technician;
+    return type;
+}
+
+// game.exe 0x0044622F (the survivors part of Mission_Selling). The
+// survivor's free spot in the cell (0x004764B0) and its Scatter are not
+// ported: it stands at the cell's centre (+0xA4 in Y as the exe's
+// coordinate) and gets Move.
+void BuildingClass::Spawn_Survivors(void)
+{
+    if (IsTethered)
+        return;
+    int count = Survivor_Count();
+    int cells = 0;
+    for (CellStruct const *c = Occupy_List(); c->X != 0x7FFF || c->Y != 0x7FFF; c++)
+        cells++;
+    bool had_engineer = false;
+    CellStruct base = Get_Cell();
+    for (int n = count; n > 0; n--) {
+        InfantryTypeClass *type = Survivor_Type();
+        if (type != 0 && type == Rule.Engineer) {
+            while (had_engineer && type == Rule.Engineer)
+                type = Survivor_Type();
+            if (type == Rule.Engineer)
+                had_engineer = true;
+        }
+        if (type == 0)
+            continue;
+        InfantryClass *infantry = new InfantryClass(type, House);
+        ScenarioLoading++;
+        int index = Scen.Random.Random_Ranged(0, cells - 1);
+        CellStruct const &offset = Occupy_List()[index];
+        CoordStruct coord = Make_Coord((base.X + offset.X) * 256 + 0x80, (base.Y + offset.Y) * 256 + 0xA4, 0);
+        coord.Z = Map.Get_Cell_Floor_Height(coord);
+        if (infantry->Unlimbo(coord, 0)) {
+            infantry->Queue_Mission(MISSION_MOVE, false);
+            RA2Log("m5.8: %s %ld survives the sale of %s %ld at %d,%d", infantry->Name(),
+                   infantry->UniqueID, Name(), UniqueID, base.X + offset.X, base.Y + offset.Y);
+        } else {
+            delete infantry;
+        }
+        ScenarioLoading--;
+    }
 }

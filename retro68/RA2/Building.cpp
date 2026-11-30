@@ -459,31 +459,33 @@ void BuildingClass::Production_AI(void)
             House->Production.IsPowerChanged = true;
         }
     }
-    // The repair: RepairStep strength every RepairRate minutes for
-    // RepairPercent of the cost spread over the steps (inferred from the
-    // rules' descriptions; 0x0043C930's repair branch is not traced yet).
+    // m5.8: the repair as traced (0x0044BB93): on frames that are a
+    // multiple of ftol(RepairRate * 900) (the global frame, not a timer
+    // per building), RepairStep strength (0x006DAF10) for the step cost
+    // of 0x006DAEC0: max(1, ftol((raw cost / (Strength / RepairStep)) *
+    // RepairPercent)) in integer divisions; without the money the repair
+    // stops. The damage anims and the blink (+0x5AE) are not ported.
     if (Build.IsRepairing && Type != 0 && House != 0) {
         int delay = Ftol_Int(ProductionRules.RepairRate * 900.0);
         if (delay < 1)
             delay = 1;
-        if (Production_Frame() - Build.RepairTimerStart >= delay) {
-            Build.RepairTimerStart = Production_Frame();
-            if (Strength >= Type->Strength) {
-                Build.IsRepairing = false;
-            } else {
-                int step = ProductionRules.RepairStep > 0 ? ProductionRules.RepairStep : 1;
-                int steps = Type->Strength / step;
-                int cost = Ftol_Int((double)Type_Cost_Of(Type, House) *
-                                    ProductionRules.RepairPercent / (steps > 0 ? steps : 1));
-                if (cost < 1)
-                    cost = 1;
-                if (House->Available_Money() >= cost) {
-                    House->Spend_Money(cost);
-                    Strength += step;
-                    if (Strength > Type->Strength)
-                        Strength = Type->Strength;
-                    Mark(MARK_CHANGE);
+        if (Production_Frame() % delay == 0) {
+            int step = ProductionRules.RepairStep > 0 ? ProductionRules.RepairStep : 1;
+            int steps = Type->Strength / step;
+            int per = steps > 0 ? Type_Raw_Cost(Type) / steps : 0;
+            int cost = Ftol_Int((double)per * ProductionRules.RepairPercent);
+            if (cost < 1)
+                cost = 1;
+            if (House->Available_Money() >= cost) {
+                House->Spend_Money(cost);
+                Strength += step;
+                if (Strength >= Type->Strength) {
+                    Strength = Type->Strength;
+                    Build.IsRepairing = false;
                 }
+                Mark(MARK_CHANGE);
+            } else {
+                Build.IsRepairing = false;
             }
         }
     }
@@ -541,13 +543,16 @@ int BuildingClass::Mission_Selling(void)
         return 1;
     }
     if (Status == 1 && IsReadyToCommence) {
+        // m5.8: the contacts released, the survivors (0x0044622F).
+        Transmit_To_All(RADIO_OVER_OUT);
+        Spawn_Survivors();
         int refund = Refund_Amount();
         if (House != 0) {
             House->Refund_Money(refund);
             House->Production.IsRecalcNeeded = true;
             House->Production.IsRecheckTechTree = true;
         }
-        RA2Log("m5.4: %s %ld sold for %d at frame %d (survivors not ported)", Name(), UniqueID,
+        RA2Log("m5.4: %s %ld sold for %d at frame %d", Name(), UniqueID,
                refund, Production_Frame());
         Status = 2;
         Combat_Remove(this);

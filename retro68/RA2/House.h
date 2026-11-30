@@ -215,10 +215,11 @@ public:
     // amount, the x87 order of the exe) and the harvested count.
     void Receive_Tiberium(float amount, int index);
     struct EconomyStruct {
-        EconomyStruct(void) : Harvested(0), NoOreLeft(false), Unloads(0) {}
+        EconomyStruct(void) : Harvested(0), NoOreLeft(false), Unloads(0), FundsSpeakFrame(0) {}
         int Harvested;          // +0x5418 the bales x 5 (the score)
         bool NoOreLeft;         // +0x189 a harvester found no ore (the AI)
         int Unloads;            // port: the unload count (the economy test's log)
+        int FundsSpeakFrame;    // +0x56C0 the speech timer (as its end frame)
     } Economy;
     // --- end m5.8 ---
 };

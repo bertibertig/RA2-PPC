@@ -24,14 +24,18 @@ struct EconomyRulesStruct {
     int HarvesterLoadRate;          // +0x1180 (frames per stage; 2, not in rules.ini)
     double HarvesterDumpRate;       // +0x1188 (minutes per bale; .016, not in rules.ini)
     float PurifierBonus;            // +0xC40 [General] PurifierBonus
+    int AlliedSurvivorDivisor;      // +0x1160 [General]
+    int SovietSurvivorDivisor;      // +0x1164 [General]
+    double SpeakDelay;              // +0x1310 [General] (minutes)
 };
 extern EconomyRulesStruct EconomyRules;
 // Once per rules file.
 void Read_Economy_Rules(void);
 
-// 0x00A40774: while set, the dock search takes a busy refinery and the
-// refinery answers CAN_LOAD (Mission_Harvest's queueing-cell search).
-extern int DockIgnoreBusy;
+// 0x00A40774 is the port's ScenarioLoading (Scenario.h): besides the
+// scenario load, Mission_Harvest's queueing-cell search raises it (a
+// busy refinery answers CAN_LOAD) and the factories' exits and the sale's
+// survivors raise it around Unlimbo (no Can_Enter_Cell test there).
 
 // game.exe 0x00636ED0 (RadioClass, inferred name Has_Free_Slot): `who` is
 // in contact already or a slot is free.
@@ -53,5 +57,9 @@ CellStruct Near_By_Location(CellStruct const &cell, FootClass *object);
 // 0x0044CFD0 stop; the building anims are not drawn by the port yet):
 // logged only.
 void Building_Dock_Anim(BuildingClass *building, int anim, bool start);
+
+// game.exe 0x00715B40 (VoxClass::Speak): the EVA voice `name` (an
+// [EVA] key of eva.ini). The speech itself is Phase 6: logged only.
+void EVA_Speak(char const *name);
 
 #endif

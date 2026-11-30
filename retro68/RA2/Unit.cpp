@@ -518,9 +518,18 @@ MoveType UnitClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellC
         }
         RTTIType rtti = obj->What_Am_I();
         // m5.8 (0x007034B8): a building in radio contact (the refinery's
-        // dock) does not block; its 0x00453AF0 cell test is not ported.
-        if (rtti == RTTI_BUILDING && Radio_Contains(this, static_cast<BuildingClass *>(obj)))
-            continue;
+        // dock) does not block outside its NumberImpassableRows columns
+        // (0x00453AF0; -1: all of it blocks).
+        if (rtti == RTTI_BUILDING && Radio_Contains(this, static_cast<BuildingClass *>(obj))) {
+            BuildingClass *b = static_cast<BuildingClass *>(obj);
+            int rows = b->Type != 0 ? b->Type->NumberImpassableRows : -1;
+            if (rows != -1 && cell->MapCoords.X >= b->Get_Cell().X + rows)
+                continue;
+            // Port (inferred): the weapons factory lets its new unit
+            // drive out (the exe's way through the door is not traced).
+            if (b->Type != 0 && b->Type->WeaponsFactory)
+                continue;
+        }
         if (Type->SmallVisceroid && rtti == RTTI_UNIT && static_cast<UnitClass *>(obj)->Type != 0 &&
             static_cast<UnitClass *>(obj)->Type->SmallVisceroid)
             return MOVE_OK;

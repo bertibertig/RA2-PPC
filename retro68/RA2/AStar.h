@@ -80,6 +80,10 @@ public:
 private:
     // game.exe 0x00427E90 (Clear_Data, inferred name).
     void Clear_Data(void);
+    // m5.8 (port only, AStar.cpp): one search without the hierarchy,
+    // the last answer when the hierarchy's retries fail.
+    PathType *Find_Path_Unconfined(CellStruct const *start, CellStruct const *end, FootClass *foot, int *dirs,
+                                   int maxsteps);
     // game.exe 0x00427370 (Find_Path_Regular, inferred name).
     PathType *Find_Path_Regular(CellStruct const *start, CellStruct const *goal, FootClass *foot,
                                 int *dirs, int maxsteps, bool usehier);

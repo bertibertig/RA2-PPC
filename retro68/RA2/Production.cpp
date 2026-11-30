@@ -31,6 +31,14 @@
 #include "Type.h"
 #include "Unit.h"
 #include "Wwmous.h"
+// m5.8: the placement grid
+#include "Display.h"
+#include "Mixfile.h"
+#include "Convert.h"
+#include "Dsurface.h"
+#include "Shape.h"
+#include "Shapebtn.h"
+#include "Tactical.h"
 #include "ra2_platform.h"
 
 ProductionRulesStruct ProductionRules = {
@@ -417,6 +425,90 @@ bool Production_Place_Click(CellStruct const &cell)
     }
     Event_Place(PlayerPtr, RTTI_BUILDING, cell, false);
     return true;
+}
+
+// ---- m5.8: the placement grid ----
+
+namespace {
+
+SHPStruct const *PlaceShape = 0;  // 0x00852614 PLACE.SHP (loaded at 0x00498B70)
+bool PlaceShapeLoaded = false;
+
+// The per-cell part of game.exe 0x00473F20 (CellClass, inferred name
+// Draw_Place). Port (inferred): a foundation cell is free when it is on
+// the map, holds no object and its land is buildable; the exe's tests of
+// the cell's objects (0x00471660, 0x004718B0) are not ported one to one.
+bool Place_Cell_Free(CellStruct const &cell)
+{
+    if (!Map.Coordinates_Legal(cell))
+        return false;
+    CellClass *ptr = Map[cell];
+    if (ptr == 0 || ptr->OccupierPtr != 0)
+        return false;
+    switch (ptr->LandType) {
+    case LAND_WATER:
+    case LAND_ROCK:
+    case LAND_WALL:
+    case LAND_TIBERIUM:
+    case LAND_BEACH:
+    case LAND_TUNNEL:
+        return false;
+    default:
+        return true;
+    }
+}
+
+}  // namespace
+
+// game.exe 0x006A5670 (inferred name Draw_Placement_Grid; called from
+// 0x006A45A0 before the object layers with 0). PLACE.SHP over every cell
+// of the pending building's foundation at the cursor cell: frame 0 (red)
+// for a blocked cell, frame 2 + the cell's slope for a free one, the cell
+// centre lifted 15 pixels a level. Not ported: the ghost image of the
+// building (0x00833680, Rules +0x13 0x00A40D13), the second cell list
+// (cell flag 4, frame 1) and the Z-buffer flags.
+void Draw_Placement_Grid(void)
+{
+    if (PlayerPtr == 0 || PlayerPtr->Production.PendingType == -1 || TacticalMap == 0 || WWMouse == 0)
+        return;
+    BuildingClass *building = Pending_Building(PlayerPtr);
+    if (building == 0 || building->Type == 0)
+        return;
+    if (!PlaceShapeLoaded) {
+        PlaceShapeLoaded = true;
+        PlaceShape = (SHPStruct const *)MixFileClass::Retrieve("PLACE.SHP");
+        if (PlaceShape == 0)
+            RA2Log("m5.8: PLACE.SHP not found");
+    }
+    if (PlaceShape == 0 || NormalDrawer == 0)
+        return;
+    Point2D mouse = WWMouse->Get_Mouse_XY();
+    Point2D client = {mouse.X - TacticalRect.X, mouse.Y - TacticalRect.Y};
+    if (client.X < 0 || client.Y < 0 || client.X >= TacticalRect.Width || client.Y >= TacticalRect.Height)
+        return;
+    CellStruct origin = Click_Cell(client);
+    bool proximity = Building_Can_Place(building, origin);
+    int width;
+    int height;
+    Foundation_Size(building->Type->Foundation, width, height);
+    int frames = SHP_Get_Frame_Count(PlaceShape);
+    for (int x = 0; x < width; x++) {
+        for (int y = 0; y < height; y++) {
+            CellStruct cell = Make_Cell(origin.X + x, origin.Y + y);
+            if (!Map.Coordinates_Legal(cell))
+                continue;
+            CellClass *ptr = Map[cell];
+            CoordStruct center = {cell.X * 256 + 0x80, cell.Y * 256 + 0x80, 0};
+            Point2D point = TacticalClass::Coords_To_Screen(center);
+            point.X -= TacticalMap->TacPos.X;
+            point.Y -= TacticalMap->TacPos.Y + 1 + 15 * ptr->Level;
+            int frame = proximity && Place_Cell_Free(cell) ? ptr->SlopeIndex + 2 : 0;
+            if (frame >= frames)
+                frame = 0;
+            CC_Draw_Shape(TempSurface, NormalDrawer, PlaceShape, frame, point, TacticalRect,
+                          SHAPE_CENTER | SHAPE_0x400);
+        }
+    }
 }
 
 /*
