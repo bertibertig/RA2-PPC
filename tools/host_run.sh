@@ -88,7 +88,8 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         # time (Combat.h Combat_Chop).
         RA2/Combat.cpp|RA2/Anim.cpp|RA2/Bullet.cpp|RA2/Techno.cpp|RA2/Object.cpp|RA2/Unit.cpp|RA2/Infantry.cpp|RA2/Building.cpp|\
         RA2/Foot.cpp|RA2/FootPath.cpp|RA2/AStar.cpp|RA2/Locomotion.cpp|RA2/DriveLocomotion.cpp|RA2/WalkLocomotion.cpp|RA2/MapZones.cpp|\
-        RA2/Factory.cpp|RA2/Production.cpp|RA2/House.cpp|RA2/Tiberium.cpp)
+        RA2/Factory.cpp|RA2/Production.cpp|RA2/House.cpp|RA2/Tiberium.cpp|\
+        RA2/ShipLocomotion.cpp|RA2/FlyLocomotion.cpp|RA2/Aircraft.cpp)
             compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac

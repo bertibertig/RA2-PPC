@@ -11943,8 +11943,8 @@ game.exe,0x006755b0,,ShipLocomotion.cpp,unknown,near
 game.exe,0x006755c0,,ShipLocomotion.cpp,unknown,near
 game.exe,0x006755d3,,ShipLocomotion.cpp,unknown,near
 game.exe,0x006755e0,,ShipLocomotion.cpp,unknown,near
-game.exe,0x00675600,ShipLocomotionClass::ShipLocomotionClass,ShipLocomotion.cpp,named,near yrpp
-game.exe,0x006756a0,,ShipLocomotion.cpp,unknown,near
+game.exe,0x00675600,ShipLocomotionClass::ShipLocomotionClass,ShipLocomotion.cpp,reconstructed,m5.7; port RA2/ShipLocomotion.cpp
+game.exe,0x006756a0,ShipLocomotionClass::~ShipLocomotionClass,ShipLocomotion.cpp,reconstructed,m5.7; port RA2/ShipLocomotion.cpp
 game.exe,0x006756d0,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006757e0,ShipLocomotionClass::vf0,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x00675840,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
@@ -11952,43 +11952,43 @@ game.exe,0x006758c0,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006759a0,ShipLocomotionClass::vf3,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006759f0,ShipLocomotionClass::vf4,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x00675a30,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675bf0,ShipLocomotionClass::vf1f,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675c30,ShipLocomotionClass::vf4,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675cd0,ShipLocomotionClass::vf20,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675d40,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675d70,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675df0,ShipLocomotionClass::vf11,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x00675bf0,ShipLocomotionClass::Force_New_Slope,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00675c30,ShipLocomotionClass::Is_Moving,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00675cd0,ShipLocomotionClass::Is_Moving_Now,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00675d40,ShipLocomotionClass::Destination,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00675d70,ShipLocomotionClass::Head_To_Coord,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00675df0,ShipLocomotionClass::Move_To,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x00675ead,,ShipLocomotion.cpp,unknown,order
-game.exe,0x00675eb0,ShipLocomotionClass::vf12,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00676010,ShipLocomotionClass::vf9,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x006764c0,ShipLocomotionClass::vfa,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00676580,ShipLocomotionClass::vf14,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x006765b0,ShipLocomotionClass::vf10,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00676b20,,ShipLocomotion.cpp,unknown,order
-game.exe,0x00676c90,ShipLocomotionClass::vf1c,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x00675eb0,ShipLocomotionClass::Stop_Moving,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00676010,ShipLocomotionClass::Draw_Matrix,ShipLocomotion.cpp,partial,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x006764c0,ShipLocomotionClass::Shadow_Matrix,ShipLocomotion.cpp,partial,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00676580,ShipLocomotionClass::Unlimbo,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x006765b0,ShipLocomotionClass::Process,ShipLocomotion.cpp,partial,m5.7; port RA2/ShipLocomotion.cpp
+game.exe,0x00676b20,ShipLocomotionClass::Mark_Track,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00676c90,ShipLocomotionClass::Force_Track,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x00676e2a,,ShipLocomotion.cpp,unknown,order
 game.exe,0x00676e69,,ShipLocomotion.cpp,unknown,order
-game.exe,0x00676f30,ShipLocomotionClass::vf13,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00676f60,,ShipLocomotion.cpp,unknown,calls
+game.exe,0x00676f30,ShipLocomotionClass::Do_Turn,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x00676f60,ShipLocomotionClass::While_Moving,ShipLocomotion.cpp,partial,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x00677541,,ShipLocomotion.cpp,unknown,order
-game.exe,0x006785c0,,ShipLocomotion.cpp,unknown,order
+game.exe,0x006785c0,ShipLocomotionClass::Start_Of_Move,ShipLocomotion.cpp,partial,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x00678d21,,ShipLocomotion.cpp,unknown,order
 game.exe,0x0067918d,,ShipLocomotion.cpp,unknown,order
 game.exe,0x0067a572,,ShipLocomotion.cpp,unknown,order
-game.exe,0x0067a690,,ShipLocomotion.cpp,unknown,order
-game.exe,0x0067a730,ShipLocomotionClass::vf1d,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x0067a690,ShipLocomotionClass::Smooth_Turn,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067a730,ShipLocomotionClass::In_Which_Layer,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x0067a740,ShipLocomotionClass::vf3,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067a780,ShipLocomotionClass::vfe,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x0067a780,ShipLocomotionClass::Z_Adjust,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x0067a790,ShipLocomotionClass::vff,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067a7a0,,ShipLocomotion.cpp,unknown,order
-game.exe,0x0067a7e0,ShipLocomotionClass::vf27,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067a830,ShipLocomotionClass::vf28,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067aa10,ShipLocomotionClass::vf29,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067aaf0,ShipLocomotionClass::vf2c,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067ab00,ShipLocomotionClass::vf2d,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067ab10,ShipLocomotionClass::vf2e,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067ab20,ShipLocomotionClass::vf2f,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x0067ab30,ShipLocomotionClass::vf30,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x0067a7a0,ShipLocomotionClass::Arrived,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067a7e0,ShipLocomotionClass::Mark_All_Occupation_Bits,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067a830,ShipLocomotionClass::Is_Moving_Here,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067aa10,ShipLocomotionClass::Will_Jump_Tracks,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067aaf0,ShipLocomotionClass::Lock,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067ab00,ShipLocomotionClass::Unlock,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067ab10,ShipLocomotionClass::Get_Track_Number,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067ab20,ShipLocomotionClass::Get_Track_Index,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
+game.exe,0x0067ab30,ShipLocomotionClass::Get_Speed_Accum,ShipLocomotion.cpp,reconstructed,m5.7; the code of DriveLocomotionClass (same bytes but the addresses), port RA2/DriveLocomotion.cpp via ShipLocomotionClass
 game.exe,0x0067ab40,ShipLocomotionClass::vf1,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x0067ab50,ShipLocomotionClass::vf2,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x0067ab60,ShipLocomotionClass::vf7,ShipLocomotion.cpp,named,rtti:guess
