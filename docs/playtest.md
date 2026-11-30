@@ -346,3 +346,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Scrollen ist nicht langsamer als vor m5.1. Beim Verlassen mit
       Escape steht im Log „Logic: N frames, … us per frame“; auf dem
       PowerBook den Wert notieren.
+- [ ] Einheiten fahren und laufen (m5.2, noch nicht committet): im
+      Gefecht einen Panzer anklicken, dann eine freie Stelle; er dreht
+      sich auf der Stelle und fährt hin (Turm zeigt in Fahrtrichtung,
+      danach wieder nach vorn). Dasselbe mit einem GI (Laufanimation,
+      Blickrichtung) und mit einem Ziel hinter einem Baum oder Gebäude:
+      er geht außen herum. Im Log „Move: … arrived at …“ mit der
+      Größe des Voxel-Bildspeichers; auf dem PowerBook die Logikzeit
+      pro Frame („Logic: …“) notieren und auf Ruckeln beim Befehl achten.

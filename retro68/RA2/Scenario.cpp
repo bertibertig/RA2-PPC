@@ -7,6 +7,7 @@
 // set (MS-OLEPS) field by field.
 
 #include "Scenario.h"
+#include "MapZones.h"  // m5.2
 #include "Smudge.h"
 #include "Terrain.h"
 
@@ -813,16 +814,10 @@ bool Read_Scenario(char const *name)
     RA2Log("unported: MessageListClass::Init, the rest of the scenario fill-in (0x0065CDD0, 0x0065C520)");
     // m5.6: 0x0065CDD0's view, tags and ore twinkle.
     Scenario_Fill_In();
-    // m5.2-P: the movement zones as Start_Scenario_Rest (0x0065CDD0)
+    // m5.2: the movement zones as Start_Scenario_Rest (0x0065CDD0)
     // leaves them once every object, overlay and tree is placed
-    // (MapZones.h); then the path finder's temporary self-test
-    // (RA2_PATH_TEST, FootPath.cpp).
-    {
-        extern void Map_Init_Zones(void);
-        extern void Path_Self_Test(void);
-        Map_Init_Zones();
-        Path_Self_Test();
-    }
+    // (MapZones.h).
+    Map_Init_Zones();
     Session_Loading_Progress(100);
     for (int i = 0; i < ProgressScreen.PlayerCount; i++)
         if (ProgressScreen.Get_Percent(i) < 1.0)

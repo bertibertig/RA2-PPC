@@ -141,6 +141,13 @@ public:
     // The movement part of FootClass::AI (game.exe 0x004C8FF0, after
     // TechnoClass::AI): the locomotor's Process and the stage clock.
     void Movement_AI(void);
+    // Port: the RA2_MOVE_TRACE line of this frame (Foot.cpp).
+    void Move_Trace(void);
+    // The movement part of FootClass::Limbo (game.exe 0x004C9BD0; the
+    // port has no Limbo chain yet, Combat_Remove calls it): the
+    // neighbour cells' +0x122 counters around LastMapCoords, the
+    // locomotor stopped.
+    void Limbo_Movement(void);
     // game.exe 0x004CD9B0 (AbortMotion): the locomotor stops, NavCom and
     // +0x490 cleared.
     void Abort_Motion(void);
@@ -209,6 +216,8 @@ public:
     bool IsSinking;                 // Techno +0x325
     bool IsFallingDown;             // Object +0x7A (inferred)
     CDTimerClass GuardScanTimer;    // Techno +0x244 (Unit Per_Cell_Process: the guard re-scan delay)
+    bool WasNavigating;             // port: the "Move: ... arrived" log line (FootClass::AI)
+    int ArrivalFrame;               // port: RA2_MOVE_TRACE keeps tracing two frames after it
 
     // ---- Phase 5 m5.1 (FootMission.cpp; the rest of Foot.cpp is m5.2's) ----
     // vtable +0x204 (game.exe 0x004C4660): Guard. Without a target the

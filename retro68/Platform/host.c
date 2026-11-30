@@ -53,8 +53,10 @@ static int RecentHas(const char *text)
 {
     int i;
 
+    /* m5.2: not the script's own echo ("host script: wait_log <text>"
+       always has the text, so every wait_log passed at once). */
     for (i = 0; i < gRecentCount && i < RECENT_LINES; i++)
-        if (strstr(gRecent[i], text) != NULL)
+        if (strncmp(gRecent[i], "host script: ", 13) != 0 && strstr(gRecent[i], text) != NULL)
             return 1;
     return 0;
 }

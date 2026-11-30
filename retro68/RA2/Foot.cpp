@@ -7,6 +7,7 @@
 
 #include "AStar.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "Ccini.h"
@@ -17,6 +18,7 @@
 #include "Locomotion.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Objdraw.h"
 #include "Rules.h"
 #include "Scenario.h"
 #include "Type.h"
@@ -98,6 +100,8 @@ FootClass::FootClass(HouseClass *house) :
     SightTimer.Set(0);
     BlockagePathTimer.Set(0);
     GuardScanTimer.Set(0);
+    WasNavigating = false;
+    ArrivalFrame = -100;
     Foots.Add(this);
 }
 
@@ -357,11 +361,64 @@ void FootClass::AI(void)
     if (!IsActive)
         return;
     Movement_AI();
+    Move_Trace();
+    // Port: the end of a move in the debug log (the autotests wait for
+    // it): the destination gone and the locomotor at rest.
+    bool navigating = NavCom != 0 || Is_Locomotor_Moving();
+    if (WasNavigating && !navigating) {
+        CellStruct cell = Get_Cell();
+        int images = 0;
+        int bytes = 0;
+        Voxel_Cache_Stats(images, bytes);
+        RA2Log("Move: %s arrived at (%d,%d) coord (%d,%d,%d) frame %d (voxel cache %d images, %d bytes)",
+               Name(), cell.X, cell.Y, Coord.X, Coord.Y, Coord.Z, Frame, images, bytes);
+        ArrivalFrame = Frame;
+    }
+    WasNavigating = navigating;
     if (!IsActive)
         return;
     // m5.3's firing (TechnoClass::Combat_AI) in the class AIs' order:
     // after FootClass::AI (Unit 0x006FB100: Firing_AI, Rotation_AI).
     Combat_AI();
+}
+
+// Port: RA2_MOVE_TRACE=1 logs every frame of every foot with a
+// destination or a moving locomotor, in the columns of the ra2ref traces
+// (tools/ra2trace): frame, coordinate, cell, body facing (desired, start,
+// timer start and length), turret desired, mission, path.
+void FootClass::Move_Trace(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        char const *value = getenv("RA2_MOVE_TRACE");
+        enabled = value != 0 && value[0] == '1';
+    }
+    if (!enabled || !IsActive || IsInLimbo)
+        return;
+    if (NavCom == 0 && !Is_Locomotor_Moving() && !PrimaryFacing.Is_Rotating() &&
+        Frame - ArrivalFrame > 2)
+        return;
+    char path[PATH_LENGTH * 3 + 1];
+    int len = 0;
+    for (int i = 0; i < PATH_LENGTH && PathDirections[i] != PATH_END; i++)
+        len += sprintf(path + len, i ? ",%d" : "%d", PathDirections[i]);
+    path[len] = 0;
+    CellStruct cell = Get_Cell();
+    RA2Log("MOVE f=%d %s %08lX %d %d %d cell=(%d,%d) face=%d,%d,%d,%d tur=%d mis=%d path=%s", Frame,
+           Name(), (unsigned long)UniqueID, Coord.X, Coord.Y, Coord.Z, cell.X, cell.Y,
+           (unsigned short)PrimaryFacing.Desired, (unsigned short)PrimaryFacing.Start,
+           PrimaryFacing.Timer.StartFrame, PrimaryFacing.Timer.TimeLeft,
+           (unsigned short)TurretFacing.Desired, (int)Mission, path);
+}
+
+// game.exe 0x004C9BD0, the movement part (see Foot.h). The audio end,
+// the sensors and the aircraft tracker are not ported.
+void FootClass::Limbo_Movement(void)
+{
+    if (IsInLimbo || Class_Of() == 0)
+        return;
+    Count_Neighbours(LastMapCoords, -1);
+    Stop_Driver();
 }
 
 // vtable +0x28

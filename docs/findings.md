@@ -3081,3 +3081,137 @@ classes. (V) = checked against the running reference.
   6 us, phase5-combat 18 us (slowest 517 us), phase5-all01 23 us,
   phase5-sov01 36 us (slowest 1.8 ms). The merged sync hash is unchanged
   (frame 0 3FE4CF65, one tie group left).
+
+## Movement, locomotors and pathfinding (m5.2)
+
+Read from game.exe 1.006 (decompiled, checked against the disassembly);
+port in RA2/Foot.cpp, FootPath.cpp, AStar.cpp, MapZones.cpp,
+Locomotion.cpp, DriveLocomotion.cpp, WalkLocomotion.cpp and the m5.2
+blocks of Unit.cpp, Infantry.cpp and Cell.cpp. (V) = checked against the
+running reference (ra2ref, tools/ra2trace: positions, facings, missions
+and path entries read every frame with ReadProcessMemory).
+
+- The locomotors are COM objects (object +0 IPersistStream vtable, +4
+  ILocomotion vtable = the COM `this`, +8/+0xC the linked FootClass,
+  +0x14 the reference count, +0x18 IPiggyback). Create_Locomotor
+  0x0041B650 makes the one of the type's Locomotor= CLSID (Drive
+  {4A582741-…}, Hover …742, Tunnel …743, Walk …744, DropPod …745, Fly
+  …746, Teleport …747, Mech {55D141B8-…}, Ship {2BEA74E1-…}, Jumpjet
+  {92612C46-…}, Rocket {B7B49766-…}); the port uses plain virtuals in
+  ILocomotion slot order (Locomotion.h). RA2's ILocomotion has no Limbo
+  slot (YRpp's has): slots 44..48 are Lock, Unlock, Get_Track_Number,
+  Get_Track_Index, Get_Speed_Accum. Drive and Walk are ported; Hover,
+  Ship, Mech, Fly, Jumpjet, Rocket, Teleport, Tunnel and DropPod are
+  stubs that log "unported" once.
+- FacingClass (0x18 bytes): +0 desired, +4 start, +8 a CDTimerClass
+  (start frame, unused, length), +0x14 ROT << 8 (Set_ROT 0x004B8E90
+  clamps to 0x7F). The current facing is not stored: Current 0x004B8BE0
+  = desired − (diff / steps) × remaining, steps = |diff| / ROT. (V: the
+  MTNK, ROT=5, turns 0 → 0x4000 in 12 frames standing.) m5.2 and m5.3
+  share one FacingClass; CDTimerClass is m5.1's Ftimer.h.
+- MoveType (Can_Enter_Cell's answer) in the exe's order: 0 OK, 1 Cloak,
+  2 MovingBlock, 3 ClosedGate, 4 FriendlyDestroyable, 5 Destroyable,
+  6 Temp, 7 No (the port's earlier order was wrong). Can_Enter_Cell
+  (vtable +0x194) is (cell, facing, level, from cell, flag), `ret 0x14`.
+- FootClass::AI 0x004C8FF0: TechnoClass::AI, then (not sinking, not
+  falling) the locomotor's Process, the animation stage clock, the move
+  sounds, the 64-frame scatter test. Unit::AI 0x006FB100 and Infantry::AI
+  0x00502D20 fire after FootClass::AI (Firing_AI, then Rotation_AI
+  0x006FB890 for the turret), so the port's FootClass::AI calls m5.3's
+  Combat_AI after the movement and TechnoClass::AI does not for feet.
+- Assign_Destination 0x004C8030: NavCom +0x494 (a CellClass or an
+  object; cells are AbstractClass objects in the exe), +0x490 cleared,
+  the locomotor's Move_To(target's vtable +0x4C coordinate), the
+  blockage path timer (Rules [AI] BlockagePathDelay) and the path delay
+  timer restarted. Unit 0x007053F0 and Infantry 0x00501CE0 add their
+  own checks first.
+- Speed (Current_Speed 0x004C9B10): ftol(type Speed × house bias (the
+  HouseType's Mult at +0x128/+0x12C/+0x130 for infantry/units/aircraft,
+  a float) × SpeedMultiplier), × VeteranSpeed for veterans (ftol), ×
+  SpeedPercentage (ftol), halved for a unit carrying a flag (+0x5B4).
+  E1 Speed=4 walks 10 leptons per frame straight. The land speed
+  multipliers ([LandCharacteristics]) and Tracked/Wheeled Uphill/
+  Downhill scale it in the locomotors.
+- Mission_Move 0x004C38D0: idle mode and 1 without NavCom and moving
+  locomotor, else ftol(Rate × 900) + Scen.Random Random_Ranged(0, 2)
+  (ftol first, then the draw). QMOVE goes to Mission_Sleep in 1.006.
+- The path finder (AStarClass, 0x00427060..0x0042ADD0, instance
+  0x008315C8): Find_Path 0x0042A1D0 tries up to five times
+  (Attempt_Path 0x0042AA30): a hierarchical search over the map's
+  movement zones (0x00429B60, three subzone levels) gives a corridor,
+  then the cell A* 0x00427370 inside it; costs are IEEE single, per
+  MoveType {1, 1000, 1, 1, 60, 20, 8, 10000} plus per-direction
+  tie-breaks 0.001..0.008; the heuristic is Fast_Sqrt of the distance;
+  terrain speed is not in the cost; no Random draws. The path is then
+  straightened (zigzags, corners). FootClass::Find_Path 0x004BB350 /
+  UpdatePathfinding 0x004C3000 fill PathDirections (+0x4D0, 24 ints,
+  0 = −Y clockwise, 8 a tube, −1 the end). Static buffers, no per-call
+  allocation (host -O0: 9 / 5 / 6 µs per Find_Path for the three
+  reference orders).
+- CellClass +0x122 (YRpp's name TerrainAround) is a count of the foot
+  objects in the 8 neighbouring cells (FootClass Unlimbo, Per_Cell_Process
+  END and Limbo 0x004C9BD0 update it; buildings 0x0043D3A0/0x00442060,
+  overlay 0x005DA970 and 0x00475960/0x00475FE0 too). The A* enters a cell
+  off the hierarchical corridor only when it is non-zero, so the path
+  around obstacles depends on where other units stand.
+- The movement zones (MapZones.cpp): per-cell passability 0..7 per
+  movement zone type (0x00478F40), areas by flood fill (0x0054EBD0,
+  0x0054F250), three subzone levels (0x00563D80). MP06T2: 11236 cells,
+  156 areas, subzones 1444 / 627 / 338. Built once after the scenario
+  load (Start_Scenario_Rest). Bridge and tunnel connections and the zone
+  updates on map changes are not ported.
+- DriveLocomotionClass (ctor 0x0049F640): Process 0x004A05F0, Start_Of_Move
+  0x004A2670 (the next path direction, the turn-first step, the track
+  choice from TurnTrack 0x007A0180 (67 entries) and RawTracks 0x007A00A0,
+  the two-cell check), While_Moving 0x004A1000 (7 speed-accumulator units
+  per track point, acceleration Accelerates/AccelerationFactor/
+  DeaccelerationFactor, cell change with Mark up/down, the track jump).
+  The track point tables 0x0079EA60.. are RA1's DRIVE.CPP Track1..13
+  (same layout and facing) except eight points that differ by one lepton
+  (Track2 [15], Track3 [11] [38], Track4 [11], Track5 [15] [45], Track6
+  [16] [44]) and RA2's own Track11..13. (V: MTNK order, 0 differences
+  in 137 frames, below.)
+- WalkLocomotionClass (0x3C bytes; Process 0x0071DFF0 → Movement_AI
+  0x0071E220): heads for the next cell's infantry spot, facing by
+  Fast_ArcTan2 0x004BA600. Its table 0x00813DF4 (4097 floats) is built
+  at start-up: x0 = 0, entry = (float)atan(x), x += step (float
+  0x3CC7FE84), each step rounded to float; the port generates it the
+  same way (all 4097 entries equal). The +Y step of a walking infantry
+  needs the game's rounding toward zero (16832 − 2.4e-16 must truncate
+  to 16831): the movement runs inside m5.1's Logic_FPU_Enter.
+- Infantry: Occupation_Marking is false (Mark up/down does not touch
+  the spot bits; Mark/Clear_Occupation_Bits 0x00508410/0x005084A0 set
+  the spot bit and the house in CellClass +0x54/+0x58). The walk frames
+  come from Do_Action 0x00504740 (DoControls 0x007A3474) and
+  Shape_Number 0x00500350 (FacingEighth 0x007A33F4); the art.ini
+  sequences' default Facing is −1 (0x00509B20), the port had 0.
+- Cell floor height 0x004706C0: ftol(Level × 104 + 0.5) plus, on a ramp,
+  the plane (RampPlanes 0x007D27E8, 20 entries: A, B, C, Max, D) at the
+  lepton in the cell clamped to 0..Max, truncated.
+- Reference runs (ra2ref, MP06T2 640x480, seed 0x00347ACE, computer
+  Libyans; three orders, left-click unit then ground) and the port's
+  host autotest tests/autotest/phase5-move.txt (the same skirmish, the
+  orders through the real MEGAMISSION path, RA2_MOVE_TRACE=1 for the
+  per-frame lines):
+  - Order 1, MTNK (67,37) → (73,47): path +X, 5× +X+Y, 5× +Y; turns 12
+    frames, drives 24–27 leptons per frame straight, 19+19 / 20+20
+    diagonally, arrives 138 frames after the order. (V) Port: identical
+    position, body facing (desired and start) and path in all 137 frames.
+  - Order 2, E1 (71,41) spot 2 → (65,35): six −X−Y steps, 8+8 leptons
+    per frame, 198 frames. (V) Port: identical in all 197 frames.
+  - Order 3, the same E1 (65,35) → (70,47) around TREE11 on (69,45):
+    the reference walks +Y +Y, 5× +X+Y, 5× +Y (past the tree's +X side),
+    393 frames. The port walks the same length and arrives in the same
+    frame, but plans 4,4,3,3,3,3,4,4,3,4,4,4: identical for 95 frames,
+    then the A*'s tie between equal-cost cells goes the other way. In the
+    reference the tank had been destroyed and other infantry had moved
+    (their +0x122 counts); with that state reproduced (a temporary
+    self-test that relocated the objects) the port planned the
+    reference's path exactly.
+- Mission 5 (Guard) after arriving: tanks the same frame, infantry one
+  frame later (the exe queues the mission; NextMission runs the next
+  frame). The port matches for the tank and the GI.
+- Host times (-O0): logic 11 µs per frame on average over the
+  phase5-move run (slowest frame 548 µs, the order's path search and
+  first zone use). The voxel image cache after the moves is logged with
+  "Move: … arrived" (see the playtest item).
