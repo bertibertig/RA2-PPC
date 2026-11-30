@@ -9,28 +9,14 @@
 #ifndef RA2_CELL_H
 #define RA2_CELL_H
 
+// m5.2: CellStruct and CoordStruct live in CoordTypes.h (AbstractClass
+// needs them; cells are AbstractClass objects as in the exe).
 #include "Abstract.h"
 
 struct Rect;
 struct Point2D;
 class LightConvertClass;
 struct SHPStruct;
-
-// The cell coordinate of the exe (two shorts; packed into one dword as
-// x | y << 16 where the exe compares them).
-struct CellStruct
-{
-    short X;
-    short Y;
-};
-
-// A world coordinate in leptons (256 per cell; heights 104 per level).
-struct CoordStruct
-{
-    int X;
-    int Y;
-    int Z;
-};
 
 inline bool operator==(CellStruct const &a, CellStruct const &b) { return a.X == b.X && a.Y == b.Y; }
 inline bool operator!=(CellStruct const &a, CellStruct const &b) { return !(a == b); }
@@ -68,6 +54,9 @@ enum {
 class CellClass : public AbstractClass
 {
 public:
+    // m5.2: vtable +0x48 / +0x4C (inferred): the cell's centre on its floor.
+    virtual CoordStruct Center_Coord(void) const;
+
     // game.exe 0x00470F10; the exe also runs it again on an existing cell
     // to clear it (Init_Clear, the IsoMapPack readers' work cell).
     CellClass(void);
@@ -156,8 +145,7 @@ public:
     void Unshroud(void) { SightFlags |= SIGHT_REVEALED | SIGHT_MAPPED; }
     bool Is_Revealed(void) const { return (SightFlags & SIGHT_REVEALED) != 0; }
     // game.exe 0x004706C0 (GetFloorHeight): the height of the floor at a
-    // coordinate in the cell (Level * 104; the ramps' planes are not
-    // ported, a ramp gives its base level).
+    // coordinate in the cell (Level * 104, plus the ramp's plane; m5.2-D).
     int Floor_Height(int x, int y) const;
 
     ObjectClass *OccupierPtr;       // +0xE4 the first object in the cell (ObjectClass::Next links the rest)
@@ -194,6 +182,11 @@ public:
     unsigned OccupationFlags;       // +0x124 OCCUPY_*
     unsigned AltOccupationFlags;    // +0x128 on the bridge
     unsigned SightFlags;            // +0x12C SIGHT_*
+    // m5.2-W: the house (ArrayIndex) of the infantry on the cell's spots
+    // (InfantryClass 0x00508410 sets it, 0x005084A0 clears it with spots
+    // 2..4; -1 none), on the ground and on the bridge deck.
+    int InfantryOwner;              // +0x54 (-1)
+    int AltInfantryOwner;           // +0x58 (-1)
 
     // m5.6: the cell's tag ([CellTags]; Tag.h Cell_Tag/Cell_Replace_Tag).
     class TagClass *CellTag;        // +0x3C

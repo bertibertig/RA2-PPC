@@ -356,6 +356,17 @@ int ObjectClass::Height(void) const
     return Coord.Z - Map.Get_Cell_Floor_Height(Coord);
 }
 
+// game.exe 0x005D4860 (m5.2)
+void ObjectClass::Set_Height(int height)
+{
+    CoordStruct c = Coord;
+    int floor = Map.Get_Cell_Floor_Height(c);
+    if (OnBridge)
+        floor += 4 * CELL_HEIGHT;  // 0x008529C0 BridgeHeight (416)
+    c.Z = floor + height;
+    Set_Coord(c);
+}
+
 // vtable +0x74 (In_Which_Layer; the air and top
 // layers by the height come with flying objects).
 LayerType ObjectClass::In_Which_Layer(void) const
@@ -389,7 +400,7 @@ bool ObjectClass::Unlimbo(CoordStruct const &coord, int dir)
 {
     if (!IsInLimbo || IsDown)
         return false;
-    if (ScenarioLoading == 0 && Can_Enter_Cell(Coord_Cell(coord)) != MOVE_OK)
+    if (ScenarioLoading == 0 && Can_Enter_Cell(Map[Coord_Cell(coord)]) != MOVE_OK)
         return false;
     IsInLimbo = false;
     Set_Coord(Fixup_Coord(coord));
@@ -425,7 +436,8 @@ bool ObjectClass::Mark(MarkType mark)
             if (cell != 0)
                 cell->Occupy_Down(this);
         }
-        Mark_Occupation_Bits(Coord);
+        if (Occupation_Marking())
+            Mark_Occupation_Bits(Coord);
         IsDown = true;
         return true;
     }
@@ -437,7 +449,8 @@ bool ObjectClass::Mark(MarkType mark)
             if (cell != 0)
                 cell->Occupy_Up(this);
         }
-        Clear_Occupation_Bits(Coord);
+        if (Occupation_Marking())
+            Clear_Occupation_Bits(Coord);
         IsDown = false;
         return true;
     }

@@ -117,8 +117,9 @@ CellStruct const *BuildingClass::Occupy_List(void) const
     return OccupyCells;
 }
 
-MoveType BuildingClass::Can_Enter_Cell(CellStruct const &cell) const
+MoveType BuildingClass::Can_Enter_Cell(CellClass *target, int facing, int level, CellClass *from, bool flag)
 {
+    CellStruct cell = target->MapCoords;
     for (CellStruct const *offset = OccupyCells; offset->X != 0x7FFF; offset++) {
         CellClass *ptr = Map[Make_Cell(cell.X + offset->X, cell.Y + offset->Y)];
         if (ptr == 0 || ptr->OccupierPtr != 0)

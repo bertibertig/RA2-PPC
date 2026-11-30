@@ -84,15 +84,17 @@ enum MissionType {
 MissionType Mission_From_Name(char const *name);
 char const *Mission_Name(int mission);
 
-// Can_Enter_Cell (vtable +0x194) answers; 0 is the only one that lets an
-// object in. The exe has more kinds (temporary blockers, cloaked units,
-// ...); the port so far gives these.
+// Can_Enter_Cell (vtable +0x194) answers, in the exe's order (the
+// callers take the worst of several with max; m5.2, from the switch of
+// WalkLocomotionClass 0x0071E220); 0 is the only one that lets an object in.
 enum MoveType {
     MOVE_OK = 0,
-    MOVE_CLOAK = 1,
-    MOVE_MOVING_BLOCK = 2,
-    MOVE_DESTROYABLE = 3,
-    MOVE_TEMP = 4,
+    MOVE_CLOAK = 1,                 // a cloaked object stands there
+    MOVE_MOVING_BLOCK = 2,          // a moving object of the own side
+    MOVE_CLOSED_GATE = 3,           // an own gate, closed
+    MOVE_FRIENDLY_DESTROYABLE = 4,  // a friendly object that may be destroyed
+    MOVE_DESTROYABLE = 5,           // an enemy object (or wall) to destroy
+    MOVE_TEMP = 6,                  // a standing object of the own side (may scatter)
     MOVE_NO = 7
 };
 
@@ -148,9 +150,23 @@ public:
     // 0x20, buildings 0x40, infantry the spot).
     virtual void Mark_Occupation_Bits(CoordStruct const &coord) {}
     virtual void Clear_Occupation_Bits(CoordStruct const &coord) {}
-    // vtable +0x194 Can_Enter_Cell (cell, facing, z, ...): MOVE_OK when
-    // the object can stand there.
-    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const { return MOVE_OK; }
+    // m5.2: whether Occupy_Down/Up set the bits (the exe: not for
+    // infantry, whose spots the walk locomotor marks, and for feet only
+    // while +0x5A0 (vtable +0xBC 0x0041B470) is set).
+    virtual bool Occupation_Marking(void) const { return true; }
+    // vtable +0x194 Can_Enter_Cell (m5.2: the exe's arguments): the cell,
+    // the FacingType 0..7 from `from` to it (-1 none, 8 a tube), the
+    // mover's height level (-1 unknown), the cell it comes from, and
+    // whether the locomotor is asked (Foot). MOVE_OK when the object can
+    // enter.
+    virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
+                                    CellClass *from = 0, bool flag = true)
+    {
+        return MOVE_OK;
+    }
+    // m5.2: vtable +0x1B4 Set_Height (game.exe 0x005D4860): Z = the
+    // floor (+ the bridge deck when OnBridge) + height.
+    virtual void Set_Height(int height);
     // vtable +0x1D8 Assign_Mission (MissionClass).
     virtual void Assign_Mission(MissionType mission) {}
 

@@ -215,6 +215,24 @@ private:
     void Combat_Damage(CCINIClass &ini);    // 0x00646C60 (type references)
     void Radiation(CCINIClass &ini);        // 0x00647B60 (RadSiteWarhead)
     void Special_Weapons(CCINIClass &ini);  // 0x00643B80
+
+    // m5.2 (movement): the numbers the locomotors and the path finder read.
+    // The exe reads them in its section readers ([General] 0x00647F40,
+    // [AI] 0x0064C2B0, [AudioVisual] 0x00643E10); the port reads them
+    // together (Movement_Rules), the order does not matter for numbers.
+    void Movement_Rules(CCINIClass &ini);
+public:
+    double VeteranSpeed;        // +0x598 [General]
+    double TrackedUphill;       // +0x690 [General]
+    double TrackedDownhill;     // +0x698
+    double WheeledUphill;       // +0x6A0
+    double WheeledDownhill;     // +0x6A8
+    double ConditionGreen;      // +0x1360 [AudioVisual] (I: the green/yellow split)
+    double ConditionYellow;     // +0x1368 [AudioVisual]
+    double ConditionRed;        // +0x1370 [AudioVisual]
+    int CloseEnough;            // +0x1380 [General] leptons (Get_Lepton)
+    double PathDelay;           // +0x13C8 [AI] minutes (* 900 = frames)
+    int BlockagePathDelay;      // +0x13D0 [AI] frames
 };
 
 // The rules object (0x00839848 points at it in the exe).

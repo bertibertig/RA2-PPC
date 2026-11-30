@@ -715,6 +715,55 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       build-german-debug flags; the weak hooks must link under Elf2Mac.
 - [ ] PowerBook: selection and a move order by hand; the logic time per
       frame (RA2_PROF_LOGIC).
+### m5.2 Movement
+
+- [x] FootClass movement fields, Assign_Destination, Current_Speed,
+      Mission_Move, Per_Cell_Process, Can_Enter_Cell/Check_Level, Mark,
+      the +0x122 neighbour counts, FootClass::AI (TechnoClass::AI, the
+      locomotor, then the class firing), the m5.1/m5.6 hooks
+      (Assign_Destination_Cell, Is_Locomotor_Moving, Clear_Navigation,
+      Detach) (RA2/Foot.cpp).
+- [x] LocomotionClass interface in ILocomotion slot order,
+      Create_Locomotor; DriveLocomotionClass (tracks, turns, speed,
+      acceleration, slopes in Floor_Height) and WalkLocomotionClass
+      (spots, Fast_ArcTan2 table built as the exe does); Unit and
+      Infantry Can_Enter_Cell, occupation bits, Rotation_AI, walk
+      sequences and Shape_Number.
+- [x] Path finder (AStar.cpp: hierarchical search, cell A*, straightening)
+      and the movement zones (MapZones.cpp), built after the scenario load.
+- [x] tests/autotest/phase5-move.txt (MP06T2, seed 0x00347ACE, three
+      orders through the MEGAMISSION path, RA2_MOVE_TRACE=1); host vs
+      ra2ref: MTNK 0 of 137 frames different, E1 0 of 197, order 3 same
+      length and arrival, different tie (docs/findings.md).
+- [ ] Order 3 tie: check the A* against the reference with the exact
+      reference state (other units' +0x122 counts) in a scripted run, or
+      record a new reference order in an undisturbed game.
+- [ ] Per-frame CRC of a scripted move against ra2ref
+      (tools/ra2ref_crc.sh, RA2_CRC_LOG).
+- [ ] Locomotors: Hover, Ship, Mech, Fly, Jumpjet, Rocket, Teleport,
+      Tunnel, DropPod (stubs that log "unported").
+- [ ] Drive: ramp/tilt matrices in Draw_Matrix/Shadow_Matrix and in
+      Objdraw (ramp 0 hard-coded), crates, gates, tubes, trains, scatter,
+      crushing walls, shimmer; Unit Can_Enter_Cell's gate/tube/building
+      kinds/cloak cases; UnitClass::Assign_Destination beyond the MTNK
+      path; Per_Cell_Process deploy/NextMission/wall crush.
+- [ ] Walk: tubes, scatter, gates, crates, cloak, attack-in-the-way,
+      the scold sound; Do_Action idle/wet/air sequences; drowning.
+- [ ] Path finder: Mark_Mode_Cells 0x004285D0, the probe flood 0x00565EB0
+      (Adjust_Hierarchy), bridge and tunnel zone connections
+      0x0054FDA0/0x00564B60, zone updates 0x0054FB20/0x00566340, threat
+      0x0054E3A0/0x00567D20; UpdatePathfinding's NearByLocation 0x005502E0,
+      train followers, teams, AI fallback.
+- [ ] Scatter (Unit 0x007072D0, Infantry 0x00504120) for m5.1's SCATTER
+      event; blocked waiting/scatter logic; the 64-frame scatter test.
+- [ ] Move sounds (AudioController +0x43C), the tiberium damage, the
+      parasite in FootClass::AI; FootClass::Limbo beyond the +0x122
+      counts (the port has no Limbo chain; Combat_Remove calls
+      Limbo_Movement).
+- [ ] Current_Speed's veteran factor (no veterancy yet).
+- [ ] PowerBook: phase5-move (logic time per frame, Find_Path time, the
+      voxel cache size logged with "Move: … arrived").
+
 ### m5.3 Combat
 
 - [x] Modify_Damage, Explosion_Damage (ground objects), Combat_Anim,

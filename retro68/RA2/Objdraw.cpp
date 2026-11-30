@@ -759,16 +759,9 @@ void InfantryClass::Draw_It(Point2D const &point, Rect const &clip)
     if (shape == 0)
         return;
     int intensity = Object_Intensity(this, DrawRules.ExtraInfantryLight);
-    // 0x00500350: the frame of the sequence (+0x5AC; -1 is Ready, or
-    // sequence 16 in water), the stage (+0xE0, 0 at rest) modulo its count
-    // plus the facing's eighth (0x007A33F4) times the facing multiplier.
-    static int const FacingEighth[32] = {7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3,
-                                         3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 7, 7};
-    DoInfoStruct const &seq = Type->Sequence[DO_READY];
-    int count = seq.CountFrames < 2 ? 1 : seq.CountFrames;
-    int frame = seq.StartFrame + 0 % count;
-    if (seq.FacingMultiplier > 0)
-        frame += FacingEighth[Facing32(PrimaryFacing)] * seq.FacingMultiplier;
+    // m5.2-W: 0x00500350 (InfantryClass::Shape_Number, Infantry.cpp): the
+    // sequence's frame at its stage and the facing's eighth.
+    int frame = Shape_Number();
     // The parachute and the jumpjet shadow (heights above 0) are not
     // ported. Draw_Object with the Z adjust -10 (0x007DAEB8), gradient 2.
     int zadjust = Techno_Z_Adjust(this) + -10;

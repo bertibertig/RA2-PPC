@@ -80,6 +80,13 @@ RTTIType RTTI_From_Name(char const *name)
     return RTTI_NONE;
 }
 
+// m5.2: vtable +0x48 (an abstract object has no place).
+CoordStruct AbstractClass::Center_Coord(void) const
+{
+    CoordStruct c = {0, 0, 0};
+    return c;
+}
+
 /*
  * Phase 5 m5.1: the unique ID table (0x00ABFF58).
  */

@@ -1,84 +1,91 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
-// FacingClass of game.exe 1.006 (0x18 bytes: the desired facing, the
-// start facing of the turn and its timer, the rate of turn). Facings are
-// 16-bit (0x0000 north-east along the map's Y axis, the exe's DirType
-// 0..255 shifted left by 8).
+// FacingClass of game.exe 1.006 (0x18 bytes): the desired facing, the
+// start facing of the turn and its timer, the rate of turn. Facings are
+// 16-bit DirStructs (0x0000 north = -Y, clockwise; the exe's DirType
+// 0..255 shifted left by 8; FacingType 0..7 shifted left by 13).
 //
-// m5.3: the turning (Current 0x004B8BE0, Set_Desired 0x004B8A30, Set
-// 0x004B8B10, Is_Rotating 0x004B8C90) is frame based: a turn of |diff|
-// at ROT per frame takes |diff| / ROT frames from the frame Set_Desired
-// ran; nothing ticks per frame. The frame is the game's Frame
-// (0x00A40D2C).
+// The current facing is not stored: while the turn's timer runs it is
+// the desired facing minus (difference / steps) * remaining frames, so a
+// turn takes |difference| / ROT frames (m5.2; ra2ref: MTNK ROT=5 turns
+// 0 -> 0x4000 in 12 frames).
 
 #ifndef RA2_FACING_H
 #define RA2_FACING_H
 
-// 0x00A40D2C, the game frame (Conquer.cpp; m5.1 replaced m5.3's own counter).
-extern int Frame;
+#include "Ftimer.h"
 
 class FacingClass
 {
 public:
-    FacingClass(void) : Desired(0), Start(0), TimerStart(0), TimerLeft(0), ROT(0) {}
-
-    // game.exe 0x004B8B10: both facings at once, the timer done.
-    void Set(short facing)
+    FacingClass(void) : Desired(0), Start(0), ROT(0)
     {
-        Desired = facing;
-        Start = facing;
-        TimerStart = Frame;
-        TimerLeft = 0;
+        Timer.Set(0);
     }
-    // game.exe 0x004B8A30: a new turn from the current facing (nothing
-    // when it is the desired one already).
-    void Set_Desired(short facing)
+
+    // game.exe 0x004B8B10 (Set): both the desired and the start facing,
+    // the timer restarted at length 0; false when the current facing was
+    // already `facing`.
+    bool Set(short facing)
     {
-        if (facing == Desired)
-            return;
+        bool changed = Current() != facing;
+        if (changed) {
+            Desired = facing;
+            Start = facing;
+        }
+        Timer.Set(0);
+        return changed;
+    }
+    // game.exe 0x004B8A30 (Set_Desired): a turn from the current facing;
+    // false when `facing` is already the desired one.
+    bool Set_Desired(short facing)
+    {
+        if (Desired == facing)
+            return false;
         Start = Current();
         Desired = facing;
         if (ROT > 0) {
-            int diff = (short)(facing - Start);
-            if (diff < 0)
-                diff = -diff;
-            TimerStart = Frame;
-            TimerLeft = diff / ROT;
+            int diff = (short)(Desired - Start);
+            Timer.Set((diff < 0 ? -diff : diff) / ROT);
         }
+        return true;
     }
-    // The ROT of a type (its ROT= in degrees per frame): (rot & 0xFF) << 8.
-    void Set_ROT(int rot) { ROT = (short)((rot & 0xFF) << 8); }
-    // The timer's time left (CDTimerClass: frames since the start against
-    // the length).
-    int Time_Left(void) const
+    // game.exe 0x004B8E90 (Set_ROT): ROT= degrees per frame, at most 0x7F,
+    // as (rot & 0xFF) << 8.
+    void Set_ROT(int rot)
     {
-        int elapsed = Frame - TimerStart;
-        return elapsed >= TimerLeft ? 0 : TimerLeft - elapsed;
+        if (rot > 0x7E)
+            rot = 0x7F;
+        ROT = (short)((rot & 0xFF) << 8);
     }
-    // game.exe 0x004B8BE0
+    // game.exe 0x004B8BE0 (Current).
     short Current(void) const
     {
-        if (ROT <= 0)
+        if (ROT < 1)
             return Desired;
-        int left = Time_Left();
-        if (left == 0)
+        int remaining = Timer.Remaining();
+        if (remaining == 0)
             return Desired;
         short diff = (short)(Desired - Start);
-        int adiff = diff < 0 ? -diff : diff;
-        short steps = (short)(adiff / ROT);
+        short steps = (short)((diff < 0 ? -diff : diff) / ROT);
         if (steps < 1)
             return Desired;
-        return (short)(Desired - (diff / steps) * left);
+        return (short)(Desired - (short)(diff / steps) * (short)remaining);
     }
-    // game.exe 0x004B8C90
-    bool Is_Rotating(void) const { return ROT > 0 && Time_Left() != 0; }
+    // game.exe 0x004B8C90 (Is_Rotating).
+    bool Is_Rotating(void) const
+    {
+        return ROT > 0 && Timer.Remaining() != 0;
+    }
+    // game.exe 0x004B8D40 (Difference, inferred name): desired minus
+    // current.
+    short Difference(void) const { return (short)(Desired - Current()); }
     // The exe's DirType (0..255) of the current facing.
     int Dir(void) const { return (unsigned short)Current() >> 8; }
 
-    short Desired;      // +0x00
-    short Start;        // +0x04 (DirStruct is 4 bytes)
-    int TimerStart;     // +0x08 CDTimerClass start (+0x0C unused)
-    int TimerLeft;      // +0x10 its length
+    short Desired;      // +0x00 (a DirStruct: the high word is padding)
+    short Start;        // +0x04
+    CDTimerClass Timer; // +0x08 start frame, +0x10 length
     short ROT;          // +0x14
 };
 

@@ -33,7 +33,8 @@ public:
     virtual CellStruct const *Occupy_List(void) const;
     // vtable +0x194 (the parts an empty map needs): any foundation cell
     // with an occupier or land the type cannot be built on.
-    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const;
+    virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
+                                    CellClass *from = 0, bool flag = true);
     // Cell occupation bit 0x40 on every foundation cell.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);

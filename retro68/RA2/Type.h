@@ -228,6 +228,12 @@ public:
     int IdleRate;                 // +0x268
     int CloakingSpeed;            // +0x2E0
     int SlowdownDistance;         // +0x2C8
+    // m5.2-D: the acceleration of DriveLocomotion (exe ctor 0x006D9B40,
+    // Read_INI 0x006DAF60).
+    double DeaccelerationFactor;  // +0x2D0 (0.002)
+    double AccelerationFactor;    // +0x2D8 (0.03)
+    bool Accelerates;             // +0xB59 (true)
+    // m5.2-D end
     char Locomotor[0x40];         // +0x31C the CLSID text "{...}" (a GUID in the exe)
     bool HoverAttack;             // +0x360
     int BuildLimit;               // +0x388

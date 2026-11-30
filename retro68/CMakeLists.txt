@@ -110,6 +110,13 @@ set(RA2_GAME_SOURCES
     RA2/Layer.cpp
     RA2/Mission.cpp
     RA2/Foot.cpp
+    # m5.2 (movement)
+    RA2/FootPath.cpp
+    RA2/AStar.cpp
+    RA2/MapZones.cpp
+    RA2/Locomotion.cpp
+    RA2/DriveLocomotion.cpp
+    RA2/WalkLocomotion.cpp
     RA2/Unit.cpp
     RA2/Infantry.cpp
     RA2/Building.cpp
@@ -206,7 +213,10 @@ set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-c
 # m5.3 combat: the game's x87 rounds toward zero (Combat.h Combat_Chop):
 # no fused multiply-adds, no compile-time folding that assumes nearest.
 set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp RA2/Object.cpp
-    RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp)
+    RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp
+    # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
+    RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
+    RA2/WalkLocomotion.cpp RA2/MapZones.cpp)
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC
