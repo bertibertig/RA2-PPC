@@ -39,6 +39,19 @@ wait 1000
 shot m58-s01-infantry.bmp
 wait_log m5.8 test: done
 shot m58-s02-unloaded.bmp
+wait_log ready for the grid
+click 523 250
+wait 500
+move 300 260
+wait 300
+move 310 265
+wait 1000
+shot m58-s03-grid.bmp
+move 250 200
+wait 300
+move 255 205
+wait 1000
+shot m58-s04-grid-near.bmp
 key Escape
 wait 6000
 quit

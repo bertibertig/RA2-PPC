@@ -37,7 +37,7 @@
 #include "Convert.h"
 #include "Dsurface.h"
 #include "Shape.h"
-#include "Shapebtn.h"
+#include "Theater.h"
 #include "Tactical.h"
 #include "ra2_platform.h"
 
@@ -433,6 +433,11 @@ namespace {
 
 SHPStruct const *PlaceShape = 0;  // 0x00852614 PLACE.SHP (loaded at 0x00498B70)
 bool PlaceShapeLoaded = false;
+// 0x008323C4: Init_Game (0x00511B53..0x00511BF8) makes it from
+// PALETTE.PAL (6-bit components << 2) over the theater palette with 53
+// shades; that part is not ported (Shapebtn's NormalDrawer stays 0), so
+// the grid makes the same convert on first use.
+ConvertClass *PlaceDrawer = 0;
 
 // The per-cell part of game.exe 0x00473F20 (CellClass, inferred name
 // Draw_Place). Port (inferred): a foundation cell is free when it is on
@@ -477,10 +482,17 @@ void Draw_Placement_Grid(void)
     if (!PlaceShapeLoaded) {
         PlaceShapeLoaded = true;
         PlaceShape = (SHPStruct const *)MixFileClass::Retrieve("PLACE.SHP");
-        if (PlaceShape == 0)
-            RA2Log("m5.8: PLACE.SHP not found");
+        unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("PALETTE.PAL");
+        if (PlaceShape == 0 || data == 0) {
+            RA2Log("m5.8: PLACE.SHP or PALETTE.PAL not found");
+        } else {
+            unsigned char palette[768];
+            for (int i = 0; i < 768; i++)
+                palette[i] = (unsigned char)(data[i] << 2);
+            PlaceDrawer = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
+        }
     }
-    if (PlaceShape == 0 || NormalDrawer == 0)
+    if (PlaceShape == 0 || PlaceDrawer == 0)
         return;
     Point2D mouse = WWMouse->Get_Mouse_XY();
     Point2D client = {mouse.X - TacticalRect.X, mouse.Y - TacticalRect.Y};
@@ -505,7 +517,7 @@ void Draw_Placement_Grid(void)
             int frame = proximity && Place_Cell_Free(cell) ? ptr->SlopeIndex + 2 : 0;
             if (frame >= frames)
                 frame = 0;
-            CC_Draw_Shape(TempSurface, NormalDrawer, PlaceShape, frame, point, TacticalRect,
+            CC_Draw_Shape(TempSurface, PlaceDrawer, PlaceShape, frame, point, TacticalRect,
                           SHAPE_CENTER | SHAPE_0x400);
         }
     }
@@ -670,6 +682,19 @@ void Test_AI(void)
             if (h->Economy.Unloads >= 2) {
                 RA2LogAlways("m5.8 test: done at frame %d, money %d, %d unloads, harvested %d",
                              Frame, h->Balance, h->Economy.Unloads, h->Economy.Harvested);
+                TestStep = 10;
+            }
+            return;
+        case 10:
+            // One more power plant, left ready for the script's cameo
+            // click (the placement grid's screenshot).
+            if (Test_Produce(RTTI_BUILDINGTYPE, Is_Power))
+                TestStep = 11;
+            return;
+        case 11:
+            if (Pending_Building(h) != 0) {
+                RA2LogAlways("m5.8 test: %s ready for the grid at frame %d", Pending_Building(h)->Name(),
+                             Frame);
                 TestStep = 99;
             }
             return;

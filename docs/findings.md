@@ -3415,7 +3415,9 @@ code in RA2/UnitHarvest.cpp, RA2/BuildingDock.cpp, RA2/Economy.h).
   side's crew, an armed building a technician on < 15; the cell
   Random_Ranged(0, cells − 1) over Occupy_List.
 - Placement grid (0x006A5670, called before the object layers): PLACE.SHP
-  (loaded at 0x00498B70) per foundation cell, frame 0 for a blocked
+  (loaded at 0x00498B70) through 0x008323C4 (PALETTE.PAL over the
+  theater palette, 53 shades, made in Init_Game 0x00511B53; the port
+  makes it on first use) per foundation cell, frame 0 for a blocked
   cell, 2 + the slope for a free one, lifted 15 pixels a level. The
   reference shows units under a cell as red. Port: a cell is free when
   it is on the map, empty and its land buildable; the proximity test is
