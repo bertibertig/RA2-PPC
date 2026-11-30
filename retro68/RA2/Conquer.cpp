@@ -10,6 +10,7 @@
 #include <windows.h>
 
 #include "Audio.h"
+#include "Combat.h"  // m5.3 TEMPORARY
 #include "Scenario.h"
 #include "Keyboard.h"
 #include "Mouse.h"
@@ -127,6 +128,12 @@ bool Main_Loop(void)
     // vtable +0x44 (0x006A2DD0): the view moves to its target.
     if (TacticalMap != 0)
         TacticalMap->AI();
+    // --- m5.3 TEMPORARY (until m5.1's LogicClass::AI runs the objects'
+    // AI): the combat objects' AI (bullets, anims, the technos' firing)
+    // while RA2_COMBAT_TEST is set (Combat.cpp). ---
+    if (Combat_Test_Active())
+        Combat_Logic_AI();
+    // --- end m5.3 TEMPORARY ---
     // ---- m5.6 temporary block (until m5.1's LogicClass::AI): the trigger
     // and team part of the logic (0x0053D890), the houses' triggers
     // (HouseClass::AI 0x004E4B72), the deferred deletes; then the frame.
@@ -195,6 +202,7 @@ void Run_Game(void)
     int frames = 0;
     // Port only: the autotests' wait_log waits for this line.
     RA2LogAlways("Game loop started");
+    Combat_Test_Setup();  // m5.3 TEMPORARY: RA2_COMBAT_TEST (Combat.cpp)
     while (!Main_Loop()) {
         frames++;
     }

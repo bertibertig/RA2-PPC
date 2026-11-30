@@ -421,7 +421,16 @@ TechnoClass::TechnoClass(HouseClass *house) :
     LastSightRange(0),
     RandomValue(0),
     IsWithinUsableArea(false),
-    Veterancy(0)
+    Veterancy(0),
+    // m5.3 combat
+    TarCom(0),
+    ROFTimerStart(0),
+    ROFTimerLeft(0),
+    LastROF(0),
+    Ammo(-1),
+    BurstIndex(0),
+    ArmorBias(1.0),
+    FirepowerBias(1.0)
 {
     // 0x006C12AA: the last thing the constructor does.
     RandomValue = (unsigned short)Scen.Random.Random();
@@ -479,3 +488,403 @@ void TechnoClass::Enter_Idle_Mode(bool initial)
 {
     Assign_Mission(MISSION_GUARD);
 }
+
+// ---------------------------------------------------------------------
+// m5.3 combat: weapons, firing, damage (Techno.h "m5.3 combat"; Combat.h;
+// docs/findings.md "Combat ... (m5.3)").
+//
+// Not ported here: the house multipliers (HouseClass +0xD0 firepower,
+// the armor and ROF ones: 1.0 for every 1.006 country), the per-type
+// VeteranAbilities/EliteAbilities lists (veteran and elite get
+// FIREPOWER, STRONGER and ROF), occupants, spawners, lasers/EBolts/
+// Waves (the weapon's damage still goes through a bullet), charge
+// turrets, line-of-fire (0x004BBAA0), the reachability of arcing shots
+// (0x0047FBA0), the damage particle systems (one Scen.Random_Ranged each
+// in the exe: a sync difference while they are missing), the
+// retaliation and scatter of the damaged object (m5.1 missions).
+
+#include <math.h>
+
+#include "Anim.h"
+#include "Building.h"
+#include "Bullet.h"
+#include "Combat.h"
+#include "Matrix3d.h"
+#include "Vocclass.h"
+
+// vtable +0x288: the turret facing for a type with Turret=, else the body.
+short TechnoClass::Weapon_Facing(void) const
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    return type != 0 && type->Turret ? TurretFacing.Current() : PrimaryFacing.Current();
+}
+
+int TechnoClass::ROF_Left(void) const
+{
+    if (ROFTimerStart == -1)
+        return ROFTimerLeft;
+    int e = Combat_Frame() - ROFTimerStart;
+    return e >= ROFTimerLeft ? 0 : ROFTimerLeft - e;
+}
+
+// game.exe 0x006D8540
+WeaponStruct const *TechnoClass::Get_Weapon(int which) const
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type == 0 || which < 0 || which >= TechnoTypeClass::MAX_WEAPONS)
+        return 0;
+    if (Is_Elite() && type->EliteWeapons[which].WeaponType != 0)
+        return &type->EliteWeapons[which];
+    return &type->Weapons[which];
+}
+
+// game.exe 0x006C1380 (the ground parts: no naval or anti-air targets)
+int TechnoClass::Select_Weapon(AbstractClass *target) const
+{
+    WeaponStruct const *p = Get_Weapon(0);
+    WeaponStruct const *s = Get_Weapon(1);
+    if (p == 0 || p->WeaponType == 0)
+        return s != 0 && s->WeaponType != 0 ? 1 : 0;
+    if (s == 0 || s->WeaponType == 0 || target == 0)
+        return 0;
+    ObjectClass *object = (ObjectClass *)target;
+    ObjectTypeClass const *tt = object->Class_Of();
+    if (tt == 0)
+        return 0;
+    int armor = tt->Armor;
+    if (armor < 0 || armor >= WarheadTypeClass::ARMOR_COUNT)
+        return 0;
+    WarheadTypeClass const *pw = p->WeaponType->Warhead;
+    WarheadTypeClass const *sw = s->WeaponType->Warhead;
+    double pv = pw != 0 ? pw->Verses[armor] : 0.0;
+    double sv = sw != 0 ? sw->Verses[armor] : 0.0;
+    if (pv == 0.0 && sv != 0.0)
+        return 1;
+    if (sv != 0.0 && sv > pv && pv < 0.5)
+        return 1;
+    return 0;
+}
+
+// game.exe 0x006CD810
+int TechnoClass::Weapon_Range(int which) const
+{
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0)
+        return 0;
+    return w->WeaponType->Range;
+}
+
+// game.exe 0x005D2730
+short TechnoClass::Direction_To(AbstractClass *target) const
+{
+    if (target == 0)
+        return 0;
+    CoordStruct a = Center_Coord();
+    CoordStruct b = ((ObjectClass *)target)->Center_Coord();
+    return Dir_From_Rad(Fast_Atan2((double)(a.Y - b.Y), (double)(b.X - a.X)));
+}
+
+// game.exe 0x006C50A0 -> 0x006C4BB0 (IsCloseEnough)
+bool TechnoClass::In_Range(AbstractClass *target, int which) const
+{
+    WeaponStruct const *w = Get_Weapon(which);
+    if (target == 0 || w == 0 || w->WeaponType == 0)
+        return false;
+    WeaponTypeClass const *wt = w->WeaponType;
+    ObjectClass *object = (ObjectClass *)target;
+    CoordStruct me = Center_Coord();
+    CoordStruct it = object->Center_Coord();
+    int range = wt->Range;
+    if (wt->MinimumRange > 0 && Distance_3D(me, it) < wt->MinimumRange)
+        return false;
+    // The elevation bonus (the target lower than the firer).
+    int dz = me.Z - it.Z;
+    int bonus = dz > 0 ? (dz / 104) * 64 : 0;  // port approximation of 0x006C4BB0's height bonus
+    if (wt->Projectile != 0 && wt->Projectile->Arcing)
+        return Coord_Length(me.X - it.X, me.Y - it.Y, 0) <= range + bonus;
+    if (object->What_Am_I() == RTTI_BUILDING) {
+        BuildingClass const *b = (BuildingClass const *)object;
+        int fw = 1, fh = 1;
+        if (b->Type != 0)
+            Foundation_Size(b->Type->Foundation, fw, fh);
+        range += 64 * (fw + fh);
+    }
+    return Distance_3D(me, it) <= range + bonus;
+}
+
+// game.exe 0x006C9260 (GetFireError) with check_range; 0x006C9C80
+// (without) is check_range false.
+int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) const
+{
+    if (target == 0)
+        return FIRE_ILLEGAL;
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0 || w->WeaponType->Projectile == 0)
+        return FIRE_CANT;
+    ObjectClass *object = (ObjectClass *)target;
+    if (object->Strength <= 0 || object->IsInLimbo || !object->IsActive)
+        return FIRE_ILLEGAL;
+    if (ROF_Left() != 0)
+        return FIRE_REARM;
+    if (Ammo == 0)
+        return FIRE_AMMO;
+    ObjectTypeClass const *tt = object->Class_Of();
+    WarheadTypeClass const *wh = w->WeaponType->Warhead;
+    if (tt != 0 && wh != 0 && tt->Armor >= 0 && tt->Armor < WarheadTypeClass::ARMOR_COUNT &&
+        wh->Verses[tt->Armor] == 0.0)
+        return FIRE_ILLEGAL;
+    if (check_range && !In_Range(target, which))
+        return FIRE_RANGE;
+    return FIRE_OK;
+}
+
+// game.exe 0x006C9C00
+int TechnoClass::Get_ROF(int which)
+{
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0)
+        return 0;
+    WeaponTypeClass const *wt = w->WeaponType;
+    if (What_Am_I() == RTTI_BUILDING && Ammo > 1)
+        return 1;
+    if (BurstIndex < wt->Burst)
+        return Scen.Random.Random_Ranged(3, 5);
+    int r = Scen.Random.Random_Ranged(0, 2);
+    int rof = Ftol_Int((double)wt->ROF * 1.0 + (double)r);
+    if (Is_Veteran() || Is_Elite())
+        rof = Ftol_Int((double)rof * CombatRules.VeteranROF);
+    return rof;
+}
+
+// game.exe 0x006C1830 (vtable +0xAC). Feet turn the FLH by the body
+// first (the locomotor's matrix, here a Z rotation by the body facing),
+// then by the turret relative to it.
+CoordStruct TechnoClass::Fire_Coord(int which) const
+{
+    WeaponStruct const *w = Get_Weapon(which);
+    CoordStruct base = Render_Coord();
+    if (w == 0)
+        return base;
+    TechnoTypeClass const *type = Techno_Type_Class();
+    float const step = (float)(-3.141592653589793 / 16.0);
+    int wdir = ((((unsigned short)Weapon_Facing() >> 10) + 1) >> 1) & 31;
+    float ang = (float)(wdir - 8) * step;
+    Matrix3D m;
+    m.Make_Identity();
+    RTTIType rtti = What_Am_I();
+    if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT) {
+        int bdir = ((((unsigned short)PrimaryFacing.Current() >> 10) + 1) >> 1) & 31;
+        float body = (float)(bdir - 8) * step;
+        m.Rotate_Z(body);
+        ang -= body;
+    }
+    // Translate(TurretOffset, 0, 0)
+    Vector3 t = {type != 0 ? (float)type->TurretOffset : 0.0f, 0.0f, 0.0f};
+    Vector3 tr = Matrix3D::Rotate_Vector(m, t);
+    m.Row[0][3] += tr.X;
+    m.Row[1][3] += tr.Y;
+    m.Row[2][3] += tr.Z;
+    m.Rotate_Z(ang);
+    Vector3 flh = {(float)w->FLH[0], (float)((BurstIndex & 1) ? -w->FLH[1] : w->FLH[1]),
+                   (float)w->FLH[2]};
+    Vector3 v = Matrix3D::Transform(m, flh);
+    return Make_Coord(base.X + Ftol_Int(v.X), base.Y + Ftol_Int(-v.Y), base.Z + Ftol_Int(v.Z));
+}
+
+// game.exe 0x006CA890 (Fire)
+BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
+{
+    WeaponStruct const *w = Get_Weapon(which);
+    if (target == 0 || w == 0 || w->WeaponType == 0)
+        return 0;
+    WeaponTypeClass *wt = w->WeaponType;
+    BulletTypeClass *p = wt->Projectile;
+    if (p == 0)
+        return 0;
+    ObjectClass *object = (ObjectClass *)target;
+    CoordStruct tc = object->Target_Coord();
+    CoordStruct fire = Fire_Coord(which);
+
+    int damage = wt->Damage;
+    if (damage > 0) {
+        damage = Ftol_Int(1.0 * FirepowerBias * (double)damage);
+        if (Is_Veteran() || Is_Elite())
+            damage = Ftol_Int((double)damage * CombatRules.VeteranCombat);
+    }
+    int dx = tc.X - fire.X;
+    int dy = tc.Y - fire.Y;
+    int dist = Ftol_Int(Fast_Sqrt((double)(dx * dx + dy * dy)));
+    // 0x00733F70 (WeaponTypeClass speed): ROT shots fly at Speed=, the
+    // others get the ballistic speed of the distance.
+    int speed = p->ROT != 0 ? wt->Speed : Ballistic_Speed(dist, (double)CombatRules.Gravity *
+                                                                    (p->Floater ? 0.5 : 1.0));
+    BulletClass *bullet = Create_Bullet(p, target, this, damage, wt->Warhead, speed, wt->Bright);
+    if (bullet == 0)
+        return 0;
+    bullet->Weapon = wt;
+
+    // The aim point.
+    CoordStruct aim = tc;
+    double ddx = (double)(aim.X - fire.X);
+    double ddy = (double)(aim.Y - fire.Y);
+    double ddz = (double)(aim.Z - fire.Z);
+    if (p->Inaccurate && p->Arcing) {
+        // BallisticScatter: one Scen.Random_Ranged for the distance, one
+        // Scen.Random for the angle (Coord_Scatter).
+        int scatter = Scen.Random.Random_Ranged(0, CombatRules.BallisticScatter);
+        aim = Coord_Scatter(aim, scatter, false);
+        ddx = (double)(aim.X - fire.X);
+        ddy = (double)(aim.Y - fire.Y);
+        ddz = (double)(aim.Z - fire.Z);
+    }
+    short dir = p->ROT == 0 ? Dir_From_Rad(Fast_Atan2(-ddy, ddx)) : Firing_Facing();
+    int d3 = Ftol_Int(Fast_Sqrt(ddy * ddy + ddz * ddz + ddx * ddx));
+    int vs = speed;
+    if (vs > d3 / 2)
+        vs = d3 / 2;
+    if (p->ROT > 0 || p->Vertical) {
+        vs = 1;
+        bullet->Speed = wt->Speed;
+    }
+    double vel[3];
+    double scale = (double)vs / (double)Fast_Sqrt(10000.0);
+    double len = 100.0 * scale;
+    double r = Rad_From_Dir(dir);
+    vel[0] = (double)Fast_Cos(r) * len;
+    vel[1] = -(double)Fast_Sin(r) * len;
+    vel[2] = 0.0;
+    short pitch = 0x3FFF;
+    (void)pitch;
+    if (p->Arcing) {
+        int hd = Ftol_Int(Fast_Sqrt(ddy * ddy + ddx * ddx));
+        bool lob = wt->Lobber || ddz > 0.0;
+        short bp = 0;
+        if (!Ballistic_Pitch(lob, vs, hd, (int)ddz, (double)CombatRules.Gravity, bp)) {
+            delete bullet;
+            return 0;
+        }
+        double pr = Rad_From_Dir(bp);
+        double c = (double)Fast_Cos(pr);
+        vel[0] *= c;
+        vel[1] *= c;
+        vel[2] = (double)Fast_Sin(pr) * len;
+    } else if (ddz > 200.0 || ddz < -200.0) {
+        double h = Fast_Sqrt(ddx * ddx + ddy * ddy);
+        double pr = Fast_Atan2(ddz, h);
+        double c = (double)Fast_Cos(pr);
+        vel[0] *= c;
+        vel[1] *= c;
+        vel[2] = (double)Fast_Sin(pr) * len;
+    }
+    if (!bullet->Move_To(fire, vel)) {
+        delete bullet;
+        return 0;
+    }
+    BurstIndex++;
+    int rof = Get_ROF(which);
+    LastROF = rof;
+    ROFTimerStart = Combat_Frame();
+    ROFTimerLeft = rof;
+    if (wt->Burst > 0)
+        BurstIndex %= wt->Burst;
+    else
+        BurstIndex = 0;
+
+    // The muzzle flash: eight anims by the firing facing, else the first.
+    int n = wt->Anim.Count();
+    if (n > 0) {
+        int i = 0;
+        if (n == 8) {
+            int f = (unsigned short)Firing_Facing();
+            i = (((((f >> 12) + 1) >> 1) & 7) + 1) & 7;
+        }
+        AnimClass *anim = new AnimClass(wt->Anim[i], fire, 0, 1, 0x600, 0);
+        if (What_Am_I() == RTTI_BUILDING) {
+            int z = -((fire.Y - Render_Coord().Y) / 4);
+            anim->ZAdjust = z < 0 ? z : 0;
+        }
+        anim->Set_Owner_Object(this);
+    }
+    if (wt->Report.Count() > 0)
+        VocClass::Play_Global(wt->Report[(unsigned short)RandomValue % wt->Report.Count()], 0, 1.0f);
+    if (Ammo > 0)
+        Ammo--;
+    if (Combat_Test_Active())
+        RA2Log("Combat: frame %d %s fires %s at %s (damage %d, speed %d, next in %d)",
+               Combat_Frame(), Name(), wt->ID, object->Name(), damage, speed, rof);
+    return bullet;
+}
+
+// TechnoClass::AI 0x006C74C0, the combat part.
+void TechnoClass::Combat_AI(void)
+{
+    if (!IsActive || IsInLimbo || Strength <= 0)
+        return;
+    if (TarCom != 0) {
+        int which = Select_Weapon(TarCom);
+        if ((Combat_Frame() & 0xF) == 0) {
+            int e = Can_Fire(TarCom, which, false);
+            if (e == FIRE_ILLEGAL || e == FIRE_CANT) {
+                Assign_Target(0);
+                return;
+            }
+        }
+    }
+    Firing_AI();
+}
+
+// game.exe 0x006CDC40 (TechnoClass::ReceiveDamage). The death sounds,
+// the voice, debris (VoxelAnims) and death weapons are the class's
+// Destroyed; the damage particle systems are not ported.
+int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                             TechnoClass *source, bool forced, bool no_escape)
+{
+    if (Strength <= 0 || damage == 0)
+        return RESULT_NONE;
+    if (damage > 0 && !forced) {
+        damage = Ftol_Int((double)damage / (1.0 * ArmorBias));
+        if (Is_Veteran() || Is_Elite())
+            damage = Ftol_Int((double)damage / CombatRules.VeteranArmor);
+        if (damage < 1)
+            damage = 1;
+    }
+    int before = Strength;
+    int result = ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_escape);
+    if (Combat_Test_Active() && result != RESULT_NONE)
+        RA2Log("Combat: frame %d %s hit by %s (%s, distance %d): strength %d -> %d", Combat_Frame(),
+               Name(), source != 0 ? source->Name() : "-", warhead != 0 ? warhead->ID : "-", distance,
+               before, Strength);
+    if (result == RESULT_DESTROYED)
+        Destroyed(source);
+    return result;
+}
+
+void TechnoClass::Detach(AbstractClass *target)
+{
+    if (target != 0 && TarCom == target)
+        Assign_Target(0);
+}
+
+// The debris and the explosion anims of a dying techno (0x006CDC40's
+// case 4 and Unit 0x006FD3A0; DebrisTypes are VoxelAnims: not ported,
+// their Scen draws are not taken).
+void Techno_Death_Anims(TechnoClass *techno)
+{
+    TechnoTypeClass const *type = techno->Techno_Type_Class();
+    if (type == 0)
+        return;
+    CoordStruct c = techno->Center_Coord();
+    int n = type->Explosion.Count();
+    if (n > 0) {
+        AnimTypeClass *a = type->Explosion[(unsigned)Scen.Random.Random() % (unsigned)n];
+        if (a != 0)
+            new AnimClass(a, c, 0, 1, 0x600, 0);
+    }
+    n = type->DestroyAnim.Count();
+    if (n > 0) {
+        AnimTypeClass *a = type->DestroyAnim[(unsigned)Scen.Random.Random() % (unsigned)n];
+        if (a != 0)
+            new AnimClass(a, c, 0, 1, 0x600, 0);
+    }
+}
+// --- end m5.3 ---

@@ -156,6 +156,10 @@ set(RA2_GAME_SOURCES
     RA2/Sidebar.cpp
     RA2/Tab.cpp
     RA2/Sidetest.cpp
+    # m5.3 combat
+    RA2/Combat.cpp
+    RA2/Anim.cpp
+    RA2/Bullet.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never
@@ -191,6 +195,11 @@ set_source_files_properties(${RA2_GAME_SOURCES} ${RA2_WWLIB_SOURCES} PROPERTIES
 # fused multiply-adds.
 set(RA2_VOXEL_SOURCES RA2/Matrix3d.cpp RA2/Objdraw.cpp RA2/ColorScheme.cpp RA2/Motlib.cpp RA2/Voxdraw.cpp RA2/Voxel.cpp RA2/Voxlib.cpp)
 set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off")
+# m5.3 combat: the game's x87 rounds toward zero (Combat.h Combat_Chop):
+# no fused multiply-adds, no compile-time folding that assumes nearest.
+set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp RA2/Object.cpp
+    RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp)
+set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC
     ${RA2_PLATFORM_SOURCES}

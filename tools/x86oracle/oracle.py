@@ -197,7 +197,7 @@ class Oracle:
             uc.reg_write(UC_X86_REG_EIP, words[0])
         self.uc.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr)
 
-    def call(self, addr, ecx=0, edx=0, stack=(), max_insns=50_000_000):
+    def call(self, addr, ecx=0, edx=0, stack=(), max_insns=50_000_000, fpcw=0x27F):
         """Calls addr; `stack` are the pushed arguments, first argument first.
         Works for cdecl, stdcall, thiscall (ecx) and fastcall (ecx, edx)."""
         esp = STACK_TOP - 0x100
@@ -210,8 +210,9 @@ class Oracle:
         self.uc.reg_write(UC_X86_REG_EDX, edx & 0xFFFFFFFF)
         self.uc.reg_write(UC_X86_REG_EAX, 0)
         # Windows starts threads with the x87 in 53-bit precision (control
-        # word 0x27F); Unicorn's default is 64 bits.
-        self.uc.reg_write(UC_X86_REG_FPCW, 0x27F)
+        # word 0x27F); Unicorn's default is 64 bits. In game the first ftol
+        # (0x0077F110) leaves 0x0E7F (53 bits, chop): pass fpcw=0x0E7F.
+        self.uc.reg_write(UC_X86_REG_FPCW, fpcw)
         self._hit = None
         self._bad = None
         try:

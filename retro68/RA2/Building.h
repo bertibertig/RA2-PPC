@@ -59,6 +59,13 @@ public:
     bool AIRepairable;          // AIRepairable
     bool Nominal;               // Nominal
 
+    // --- m5.3 combat (Building.cpp "m5.3 combat") ---
+    // Mission_Attack 0x00446920's firing part (and the turret).
+    virtual void Firing_AI(void);
+    // 0x0043E270 (the destruction, partial): the destroy anims, removal.
+    virtual void Destroyed(TechnoClass *killer);
+    // --- end m5.3 ---
+
 private:
     CellStruct OccupyCells[64];
 };

@@ -653,6 +653,53 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       - [ ] PowerBook run of phase4-load with RA2_START_CHECK (the env
             vars need a Mac-side equivalent, e.g. options.cfg).
 
+## Phase 5
+
+### m5.3 Combat
+
+- [x] Modify_Damage, Explosion_Damage (ground objects), Combat_Anim,
+      ballistic helpers, Fast_Atan2 (table from RA2Voxel.dat) and
+      Fast_Acos (RA2/Combat.cpp); x86 oracle test of Modify_Damage
+      (tools/x86oracle/test_modify_damage.py, 20000 of 20000).
+- [x] The game's rounding toward zero (x87 0x0E7F) for the combat frame
+      (Combat_Chop) and the combat files' compile flags.
+- [x] TechnoClass weapons and firing: Get_Weapon, Select_Weapon (ground),
+      In_Range, Can_Fire, Get_ROF, Fire_Coord, Fire_At, Combat_AI; Unit
+      turret and facing check; Infantry and Building firing.
+- [x] Take_Damage chain (Object, Techno, Infantry) and the deaths
+      (Explosion=/DestroyAnim=, InfDeath anims), removal through
+      Combat_Remove.
+- [x] BulletClass (straight, arcing, Inviso; pooled) and AnimClass
+      (pooled; drawing in the layer pass).
+- [x] Temporary harness RA2_COMBAT_TEST (1 / fight, RA2_COMBAT_FROM,
+      RA2_COMBAT_TARGET) and tests/autotest/phase5-combat.txt.
+- [ ] m5.1 hand-over: LogicClass::AI calls Bullet/Anim AI and the
+      technos' Combat_AI; remove the temporary block in Main_Loop and
+      Combat_Logic_AI's dispatch; CombatFrame → the game's Frame
+      (0x00A40D2C); Combat_Remove/Combat_Detach → UnInit and
+      AnnounceExpiredPointer; TarCom/Assign_Target → the mission
+      system's target (merge with m5.1's field).
+- [ ] Particle systems (ParticleSystemClass 0x0060AA70; damage and
+      destroy particles draw Scen.Random: a sync difference until done).
+- [ ] Infantry fire and death sequences (Do_Action DIE1/DIE2, FireUp
+      frame wait, prone).
+- [ ] Building destruction 0x0043E270 (survivors, rubble, draws), Sparky
+      fire anims, the damaged-frame anims.
+- [ ] Voxel debris (DebrisTypes, VoxelAnimClass) and DebrisAnims.
+- [ ] EBolt (Tesla), LaserDraw (Prism), Wave (sonic) weapons.
+- [ ] ROT homing missiles (course steering), cliff/wall/bridge impact
+      (Impact_Check 0x00461C10), aircraft targets.
+- [ ] Translucent anim blits (Object_Blit 25/50/75 %), the anim's own
+      convert (+0xBC), AltPalette.
+- [ ] House firepower/armor/ROF multipliers ([Difficulty] Armor/ROF of
+      the house), per-type VeteranAbilities.
+- [ ] Positional sounds (PlayAt 0x00713E60) for Report=, StartSound.
+- [ ] ra2ref: the seed of a combat run (winedbg hung on attach this
+      time) and per-shot Strength reads for more weapon pairs; check the
+      dark green specks of the TWLT070/S_BANG explosions against the
+      reference (probably the missing translucency).
+- [ ] PowerBook: the combat harness fight, logic time per frame.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
