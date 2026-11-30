@@ -83,11 +83,17 @@ CoordStruct BuildingClass::Fixup_Coord(CoordStruct const &coord) const
     return c;
 }
 
+// game.exe 0x00445380: ObjectClass::Sort_Y over Render_Coord (the top left
+// corner, 0x100 below Coord.X + Coord.Y), +0x20 for a type with +0x135F
+// set (not read by the port's type yet), -0x10 for a gate. The corner puts
+// a building ahead of terrain with the same X + Y in the ground layer, as
+// the reference's sync hash shows (m5.1, docs/findings.md).
 int BuildingClass::Sort_Y(void) const
 {
-    // ObjectClass::Sort_Y over Coord (the exe's own 0x00445380 is not
-    // reconstructed yet; Render_Coord moved to the corner for the drawing).
-    return Coord.Y + Coord.X;
+    int sort = ObjectClass::Sort_Y();
+    if (Type != 0 && Type->Gate)
+        sort -= 0x10;
+    return sort;
 }
 
 // game.exe 0x00453C70

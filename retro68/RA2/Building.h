@@ -26,8 +26,8 @@ public:
     virtual CoordStruct Fixup_Coord(CoordStruct const &coord) const;
 
     // vtable +0xB4 (BuildingClass): ObjectClass's
-    // Sort_Y, +0x20 for a type with +0x135F set, -0x10 with +0x1351
-    // (not read by the port's type yet: 0).
+    // Sort_Y (game.exe 0x00445380), +0x20 for a type with +0x135F set
+    // (not read by the port's type yet), -0x10 with +0x1351 (Gate).
     virtual int Sort_Y(void) const;
     // vtable +0x100: the foundation's cells.
     virtual CellStruct const *Occupy_List(void) const;
