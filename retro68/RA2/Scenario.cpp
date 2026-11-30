@@ -52,6 +52,7 @@
 #include "Tactical.h"  // m5.6
 #include "Unit.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 namespace {
 
@@ -625,6 +626,12 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // m5.6: the triggers, tags, teams, scripts and AI triggers (before the
     // houses: the teams count on theirs).
     Clear_Scenario_Triggers();
+    // m5.9: the storm, the targeting mode and the end-of-game flags.
+    Ion_Storm_Clear();
+    SuperTargeting = -1;
+    PlayerObserving = 0;
+    PlayerWins = false;
+    PlayerLoses = false;
     Free_Houses();
     Scen.Random.Disabled = false;
     Map.Free_Cells();

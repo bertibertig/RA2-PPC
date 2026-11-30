@@ -12,6 +12,7 @@
 #include "ColorScheme.h"
 #include "Externs.h"
 #include "Hdata.h"
+#include "Super.h"  // m5.9
 #include "Options.h"
 #include "Rules.h"
 #include "Scenario.h"
@@ -68,6 +69,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
     }
     ArrayIndex = Houses.Add(this);
     Allies |= 1u << (ArrayIndex & 0x1F);
+    House_Make_Supers(this);  // m5.9: 0x004E24AD, before the AI timer's draw
     // 0x004E25EA: Scen.Random, scaled by Rules +0xD80 (AttackDelay).
     int delay = Scen.Random.Random_Ranged(0x1C2, 0x708);
     AITimerStart = 0;  // the frame counter 0x00A40D2C (0 while a scenario loads)
@@ -76,6 +78,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
 
 HouseClass::~HouseClass(void)
 {
+    House_Free_Supers(this);  // m5.9
     Houses.Remove(this);
     if (PlayerPtr == this)
         PlayerPtr = 0;
@@ -379,6 +382,8 @@ void HouseClass::Add_Tracking(TechnoClass const *techno)
         (*count)++;
     if (naval != 0)
         (*naval)++;
+    if (count != 0 && Frame > 0)  // m5.9: the score's built count
+        Victory.Built++;
 }
 
 // game.exe 0x004EA800
@@ -540,8 +545,15 @@ int HouseClass::Can_Build(TechnoTypeClass const *type, bool skip_prereq, bool in
                 return 0;
             if (type->ForbiddenHouses != 0xFFFFFFFFu && (type->ForbiddenHouses & bit) != 0)
                 return 0;
-            // A superweapon building with its superweapon disabled
-            // (0x00A3D2C3): not ported.
+            // m5.9: a superweapon building with the superweapons switched
+            // off in the session (0x00A3D2C3) and a DisableableFromShell
+            // superweapon.
+            if (!SessionSuperWeapons && type->What_Am_I() == RTTI_BUILDINGTYPE) {
+                int sw = ((BuildingTypeClass const *)type)->SuperWeapon;
+                if (sw >= 0 && sw < SuperWeaponTypeClass::Array.Count() &&
+                    SuperWeaponTypeClass::Array[sw]->DisableableFromShell)
+                    return 0;
+            }
             if (type->TechLevel > TechLevel)
                 return 0;
             // A computer house skips the prerequisites (0x004E3878: in a
@@ -890,6 +902,7 @@ void HouseClass::Recalc_Power(void)
                    drain);
     }
     Production.IsPowerChanged = true;
+    House_Update_Supers_Power(this);  // m5.9: 0x004F2CC0 ends with 0x004F4B20
 }
 
 // game.exe 0x004F3170
@@ -942,6 +955,7 @@ void HouseClass::Production_AI(void)
         Production.IsRecalcNeeded = false;
         Recalc_Power();
     }
+    bool m59_recheck = Production.IsRecheckTechTree;  // m5.9
     if (Production.IsRecheckTechTree && this == PlayerPtr) {
         Production.IsRecheckTechTree = false;
         // Every active building's vtable +0x46C (0x00441EB0): the types its
@@ -955,6 +969,12 @@ void HouseClass::Production_AI(void)
         Map.Recalc();
     } else {
         Production.IsRecheckTechTree = false;
+    }
+    // m5.9: 0x004E4E75, the end of HouseClass::AI: the supers' buildings
+    // and power checked, new ones granted.
+    if (m59_recheck) {
+        House_Update_Supers_Power(this);
+        House_Update_Supers_Grant(this);
     }
 }
 // --- end m5.4 ---

@@ -3458,6 +3458,114 @@ code in RA2/UnitHarvest.cpp, RA2/BuildingDock.cpp, RA2/Economy.h).
   RUN_AWAY's scatter, the survivors' free spot and scatter, the
   barracks' radio link, the credits tab counting animation.
 
+## Superweapons, victory and defeat (m5.9)
+
+Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
+code in RA2/Super.cpp, RA2/Ion.cpp, RA2/HouseWin.cpp). (V) = checked
+against ra2ref.
+
+- SuperClass (Super.CPP, 0x68 bytes, an AbstractClass): one per
+  SuperWeaponType per house, made by the house constructor in type order
+  (0x004E24AD) before its Random_Ranged draw. Each takes a UniqueID, so
+  every later object's ID moves by seven per house (+28 in the 4-house
+  skirmish autotests; phase5-airattack/-transport updated). The charge is a CDTimer
+  (+0x2C start, -1 stopped, +0x34 left) of RechargeTime minutes × 900
+  frames (storm and nuke 9000, Iron Curtain 4500, paradrop 3600).
+  Anim_Stage (0x0069D560) = ftol((Recharge - left) / Recharge × 54),
+  capped at 53 while charging, 54 when ready; the cameo draws GCLOCK2
+  frame stage + 1 (55 frames; frame 1 is the full 60x48 cover) at 50 %.
+- Grant/Remove: 0x004F4DB0 grants every super whose building (its
+  SuperWeapon/SuperWeapon2 and the AuxBuilding check, 0x00452800/
+  0x00452860) the house owns; 0x004F4B20 removes the others and puts the
+  rest on hold when the house has low power (IsPowered types). The
+  player's grant adds the cameo to the second strip. The neutral tech
+  airport on MP06T2 gives the Neutral house ParaDropSpecial.
+- SPECIAL_PLACE (event 0x26): the super's index at +7, the cell at
+  +0xB/+0xD. Types with Action=none fire from the cameo click with cell
+  (0, 0); the others enter the targeting mode (0x00833694), right click
+  cancels. The Chronosphere's first click stores the source cell and sets
+  the targeting to its ChronoWarp (type 4).
+- Launch jump table 0x0069E958: 0 nuke 0x69E574, 1 Iron Curtain 0x69E11B,
+  2 storm 0x69E09D, 3 Chronosphere 0x69D875, 4 ChronoWarp 0x69D96E,
+  5 ParaDrop 0x69E267, 6 AmerParaDrop 0x69E43D.
+- Nuke: the silo fires NukeCarrier (GiantNukeUp, Speed 100, Vertical,
+  DetonationAltitude 20000) straight up with velocity (0, 0, 10) and the
+  NukeTakeOff anim (ZAdjust -100); at 20000 its NukeMaker warhead
+  (0x00463C50) makes the NukePayload bullet (GiantNukeDown, Speed 10)
+  over the target cell, which falls and detonates at the floor. Host: up
+  in 194 frames. Vertical= bullets (0x0045F710 branch): accelerate by
+  Acceleration while slower than Speed, zero velocity starts as x = 100.
+- Bullets at a cell: the cell is no ObjectClass; its Center_Coord
+  (AbstractClass vtable) is the aim point (Bullet.cpp's
+  Bullet_Target_Coord; the earlier cast crashed on the nuke's cell).
+- Lightning storm (Ion.cpp): Start(duration, deferment, cell, house) is
+  __fastcall; the super passes the rules' LightningStormDuration (180)
+  and LightningDeferment (250); trigger 0x2C passes its Value, the
+  rules' deferment and the invalid cell (a random legal cell, Y drawn
+  before X), 0x66 the waypoint's cell. Every LightningHitDelay (10)
+  frames a cloud over the target, every LightningScatterDelay (5) one
+  within LightningCellSpread/2 (3 tries, Manhattan separation
+  LightningSeparation 3); a cloud strikes when its anim is past half its
+  frames: bolt anim (Random), the sound's Random() draw when
+  LightningSounds is set, Combat_Anim, Explosion_Damage(LightningDamage
+  250, LightningWarhead), 2..4 MetallicDebris on empty land or when the
+  cell changed. Clouds float at Level × 104 + the bolt's half height as
+  height (0x006A29B0, ftol((px - 0.5) / 0.14350360082660085)).
+- Paratroopers (0x0063A690): [General] Ally/Sov/AmerParaDropInf with
+  the ParaDropNum counts (the port's defaults Allied 6, Soviet 9, Americans 8),
+  made in limbo and flown in by m5.7's PDPLANE (Paradrop_Reinforcements)
+  from the house's edge. The nuke stays a Vertical= bullet (GiantNukeUp/
+  GiantNukeDown), not m5.7's Rocket locomotor (that is the V3 and the
+  Dreadnought's missiles).
+- Iron Curtain: the 3x3 block around the cell, every techno occupier
+  gets IronCurtainDuration (750) frames; Take_Damage returns no damage
+  unless forced.
+- Victory: Flag_To_Win/Lose (0x004E7EE0/0x004E80D0) start the
+  BorrowedTime of ftol(SavourDelay × 900) = 90 frames; when it runs out
+  HouseClass::AI sets PlayerWins/PlayerLoses; the main loop (0x00481BF0)
+  leaves when 0x0053F840 sees win, lose or restart. Short game defeat:
+  no buildings and no BaseUnit (MCV); long game: no buildings, aircraft,
+  infantry and units. A defeated house blows up everything
+  (0x004E7DF0, forced C4Warhead damage) and MPlayer_Defeated
+  (0x004E77F0) flags the last human side's win.
+- Score (MPScore.cpp): dialog 0x108, title GUI:SkirmishScore (session 5)
+  or GUI:MultiplayerScore, TXT_GAME, TXT_TIME_FORMAT_HOURS, rows from
+  0x007E5518 (name, kills, lost, built, score), winners first; theme
+  SCORE; the close button 0x6D1. The winner's score: harvested credits
+  s, plus s/2 and Random_Ranged(s/2, s). The formats are MSVC's 16-bit
+  swprintf; the port formats them itself (the host and Retro68 wide
+  printf use a 32-bit wchar_t).
+- (V) Reference, default skirmish (short game on): the yard deployed and
+  sold → no buildings, no MCV → defeat at once, the player's units blow
+  up, the score within about 6 s: "Spiel: 1", "Zeit: 00:01:00",
+  Computer (winner, first row) killed 0 lost 0 built 5 score 0, the
+  player killed 0 lost 15 built 0 score 0. The port's lose test gives
+  the same order and zero scores (built 0: the port's AI does not build
+  yet, m5.5). Differences: the reference draws the side's
+  victory/defeat picture behind a dark panel and the rows in the house
+  colours; "Weiter" returns to the skirmish set-up dialog (the port: the
+  main menu). tools/compare_screens.py was not run: the reference ran at
+  800x600, the port's autotests at 640x480.
+- Host numbers (-O0, harness RA2_SUPER_CHARGE 60): storm 352 logic
+  frames after the shot, 27–37 µs a frame on average, slowest 230–287 µs
+  (frame 413: the defeat's Blowup_All of the base the storm destroyed);
+  Iron Curtain 33 µs, slowest 96 µs; nuke: up 194 frames, the payload
+  appears at frame 256 and detonates at frame 1068 (600 NUKE damage,
+  Detonate 210 µs; the enemy's strength 4350 → 835), 31 µs a frame over
+  2600 frames, slowest 375 µs (the detonation frame); chrono warp of one
+  unit 87 µs; paratroopers: 9 Soviet infantry, the PDPLANE from the
+  north edge drops from frame 463, slowest 291 µs.
+  The storm's lists are fixed arrays (64 anims each), no per-frame
+  allocation; detailed lines only with RA2_SUPER_LOG=1 or the harness.
+- Not ported (open, docs/todo.md m5.9): Escape's in-game options menu
+  (0x00623550 queues EVENT_OPTIONS when not winning/losing, 0x00481850
+  runs it), the silo door wait, radiation, the delayed ChronoWarp and
+  Limbo_Movement, the storm's lighting, messages and sounds, upgrades
+  granting supers, Yuri's supers, the campaign's end (0x0058F510),
+  messages of Flag_To_Win/Lose, the score's colours and picture; the
+  sidebar clock's 50 % blit shows nothing on the host (an opaque draw
+  does). Kills, losses and built counts are the port's counters (the exe
+  keeps them in HouseClass fields not reconstructed yet).
 ## Locomotors, aircraft and transports (m5.7)
 
 Sources: game.exe disassembly and decompiles (FlyLocomotionClass

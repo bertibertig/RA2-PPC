@@ -25,6 +25,7 @@
 #include "Netshare.h"
 #include "Ownrdraw.h"
 #include "Preview.h"
+#include "Super.h"  // m5.9
 #include "Session.h"
 #include "Stringtable.h"
 #include "Widestr.h"
@@ -468,6 +469,9 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     SessionCredits = Current.Credits;
     SessionUnitCount = Current.UnitCount;
     SessionCrates = Current.Crates;
+    // m5.9: 0x00A3D2C2 / 0x00A3D2C3 (Super.h).
+    SessionShortGame = Current.ShortGame;
+    SessionSuperWeapons = Current.SuperWeapons;
     delete MapPreview;
     MapPreview = 0;
     *result = id;

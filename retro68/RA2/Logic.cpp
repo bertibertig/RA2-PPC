@@ -6,6 +6,7 @@
 
 #include "House.h"
 #include "Object.h"
+#include "Super.h"  // m5.9
 #include "Team.h"     // m5.6
 #include "Trigger.h"  // m5.6
 #include "Typelist.h"
@@ -86,6 +87,10 @@ void LogicClass::AI(void)
     RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     Teams_AI();
     RA2_PROF_END(RA2_PROF_TRIGGERS);
+    // 8. the lightning storm (m5.9, Ion.cpp 0x00520200) and the
+    // superweapon test harness (RA2_SUPER_TEST).
+    Ion_Storm_AI();
+    Super_Test_AI();
     // Every object's AI in index order. The exe's loop reads the count
     // again each round; an object that is no longer active after its AI
     // is taken out (the exe: Remove and the index stays).
@@ -112,8 +117,10 @@ void LogicClass::AI(void)
     // 15. every house's AI: its trigger part (HouseClass::AI 0x004E4B72,
     // m5.6) here, the rest is m5.5's.
     RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
-    for (int i = 0; i < Houses.Count(); i++)
+    for (int i = 0; i < Houses.Count(); i++) {
+        House_Victory_AI(Houses[i]);  // m5.9: the flags, supers, defeat check
         House_Triggers_AI(Houses[i]);
+    }
     RA2_PROF_END(RA2_PROF_TRIGGERS);
     RA2_PROF_BEGIN(RA2_PROF_HOUSES);
     Logic_Houses_AI();

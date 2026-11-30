@@ -1,0 +1,47 @@
+# Phase 5 (m5.9): superweapons. The phase5-build skirmish (MP06T2, 640x480,
+# seed 0x01D1B1A1, the computer player Africans, the player Russians) with
+# the port's super test (RA2_SUPER_TEST, Super.cpp): on the first frame the
+# player gets two power plants and the Weather Controller next to its MCV
+# (placed as the map reader places [Structures]); the storm is granted by
+# the house's recheck, its charge cut to 60 frames (RA2_SUPER_CHARGE), and
+# fired through the SPECIAL_PLACE event at the enemy's first object. The
+# storm waits LightningDeferment, strikes for LightningStormDuration.
+# Logs: "granted", "ready", "SPECIAL_PLACE", "lightning storm starts",
+# "lightning storm over", "m5.9 test: enemy strength A -> B",
+# "m5.9 test: burst N frames, ... slowest ...", "m5.9 test: done".
+# RA2_SUPER_TEST=nuke (and curtain, chrono) runs the same way.
+timeout 1800
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+env RA2_PLAYER_COUNTRY Russians
+env RA2_SUPER_TEST storm
+env RA2_SUPER_CHARGE 60
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+wait_log m5.9 test: ready
+wait 1500
+shot m59-s00-ready.bmp
+wait_log lightning storm starts
+wait 3000
+shot m59-s01-storm.bmp
+wait_log m5.9 test: done
+shot m59-s02-after.bmp
+# The storm destroys the computer's base: the game ends (short game).
+wait_log Score screen shown
+wait 1500
+shot m59-s03-score.bmp
+click 555 431
+wait_log Score screen closed
+wait 3000
+quit

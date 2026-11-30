@@ -46,7 +46,8 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const *name) :
     PostClick(false),
     PreDependent(-1),
     ShowTimer(false),
-    ManualControl(false)
+    ManualControl(false),
+    Action(0)  // m5.9
 {
     Copy_Type_Name(SidebarImageFile, ID, sizeof(SidebarImageFile));
     ArrayIndex = Array.Count();
@@ -81,6 +82,13 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass &ini)
         AuxBuilding = BuildingTypeClass::Find_Or_Make(buffer);
     UseChargeDrain = ini.Get_Bool(ID, "UseChargeDrain", UseChargeDrain);
     ManualControl = ini.Get_Bool(ID, "ManualControl", ManualControl);
+    // m5.9: Action= (0x0046A3A0 looks the name up in the action names;
+    // every RA2 superweapon has one).
+    {
+        char action[0x20];
+        if (ini.Get_String(ID, "Action", "", action, sizeof(action)) > 0)
+            Action = _stricmp(action, "none") != 0 ? 1 : 0;
+    }
     double minutes = ini.Get_Double(ID, "RechargeTime", 0.0);
     if (minutes != 0.0)
         RechargeTime = (int)(minutes * 900.0f);

@@ -31,6 +31,7 @@
 #include "Unit.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 namespace {
 
@@ -240,14 +241,66 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
     switch ((int)Kind) {
     case TACTION_WIN:
     case TACTION_LOSE: {
-        // 0x004E7EE0 on the player (Flag_To_Win / Flag_To_Lose): the end of
-        // the scenario is m5.x's score screen.
-        bool player_side = PlayerPtr != 0 && PlayerPtr->Type != 0 && Value == PlayerPtr->Type->ArrayIndex;
+        // m5.9: Flag_To_Win / Flag_To_Lose (0x004E7EE0 / 0x004E80D0) on
+        // the player.
+        if (PlayerPtr == 0)
+            return true;
+        bool player_side = PlayerPtr->Type != 0 && Value == PlayerPtr->Type->ArrayIndex;
         bool win = Kind == TACTION_WIN ? player_side : !player_side;
-        RA2Log("Trigger action %d: the player %s (unported: HouseClass::Flag_To_Win/Lose 0x004E7EE0)", Kind,
-               win ? "wins" : "loses");
+        RA2Log("Trigger action %d: the player %s", Kind, win ? "wins" : "loses");
+        if (win)
+            PlayerPtr->Flag_To_Win(false);
+        else
+            PlayerPtr->Flag_To_Lose(false);
         return true;
     }
+    // ---- m5.9: the superweapon and storm actions, the quiet win/lose ----
+    case TACTION_ADD_ONE_TIME_SUPER_WEAPON:
+    case TACTION_ADD_REPEATING_SUPER_WEAPON: {
+        if (house == 0 || Value < 0 || Value >= house->SuperList.Count())
+            return true;
+        SuperClass *super = house->SuperList[Value];
+        if (Kind == TACTION_ADD_ONE_TIME_SUPER_WEAPON) {
+            super->Grant(true, false, false);
+        } else {
+            super->Grant(false, false, false);
+            super->CanHold = false;
+        }
+        if (house == PlayerPtr) {
+            Map.Add_Special(Value);
+            Map.Column[1].IsToRedraw = true;
+        }
+        return true;
+    }
+    case TACTION_ION_STORM_START:
+        if (Ion_Storm_Pending())
+            return false;
+        Read_Super_Rules();
+        Ion_Storm_Start(Value, SuperRules.LightningDeferment, Make_Cell(0, 0), 0);
+        return true;
+    case TACTION_ION_STORM_STOP:
+        Ion_Storm_Stop();
+        return true;
+    case 0x43:  // quiet win
+        if (PlayerPtr != 0)
+            PlayerPtr->Flag_To_Win(true);
+        return true;
+    case 0x44:  // quiet lose
+        if (PlayerPtr != 0)
+            PlayerPtr->Flag_To_Lose(true);
+        return true;
+    case 0x45:  // win at the end of the time
+        if (PlayerPtr != 0)
+            PlayerPtr->Flag_To_Win_Or_Time();
+        return true;
+    case 0x66:  // a lightning storm at the waypoint
+        if (Ion_Storm_Pending())
+            return false;
+        Read_Super_Rules();
+        Ion_Storm_Start(SuperRules.LightningStormDuration, SuperRules.LightningDeferment,
+                        Waypoint_Cell(Waypoint), house);
+        return true;
+    // ---- end m5.9 ----
     case TACTION_PRODUCTION_BEGINS:
         if (Value != -1) {
             HouseClass *h = House_By_Country(Value);

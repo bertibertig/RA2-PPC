@@ -181,6 +181,8 @@ public:
     // the shown strip or a tab. True when it hit one.
     bool Production_Click(int x, int y, bool right);
     // --- end m5.4 ---
+    // m5.9: a superweapon's cameo (RTTI_SPECIAL, the house's super index).
+    bool Add_Special(int index);
 };
 
 extern ShapeButtonClass SidebarSellButton;       // 0x00AB96B8 ID 0x66 SELL.SHP
