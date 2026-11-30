@@ -3211,7 +3211,9 @@ and path entries read every frame with ReadProcessMemory).
 - Mission 5 (Guard) after arriving: tanks the same frame, infantry one
   frame later (the exe queues the mission; NextMission runs the next
   frame). The port matches for the tank and the GI.
-- Host times (-O0): logic 11 µs per frame on average over the
-  phase5-move run (slowest frame 548 µs, the order's path search and
-  first zone use). The voxel image cache after the moves is logged with
-  "Move: … arrived" (see the playtest item).
+- Host times (-O0): logic 11 to 17 µs per frame on average over the
+  phase5-move runs (slowest frame 532 to 548 µs: an order's frame).
+  The voxel image cache after the three moves: 86 images, 110892 bytes
+  (logged with "Move: … arrived"). ASan run of phase5-move clean (the
+  pre-existing LoadProgressManager new/delete[] mismatch aside,
+  Shell.cpp Create_Convert_From_File).
