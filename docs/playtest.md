@@ -378,3 +378,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Erz wächst (m5.4, c1adafc): im Gefecht einige Minuten warten. Das
       Erz an den Minen wird dichter und breitet sich langsam aus; kein
       Absturz.
+- [ ] Sammler (m5.8, noch nicht committet): als Sowjets Raffinerie
+      bauen und setzen. Ein Sammler fährt heraus, sammelt Erz (alle
+      19 Frames ein Ballen), fährt voll zur Raffinerie, dockt an, und
+      das Geld steigt um 1000. Danach fährt er wieder zum Erz.
+- [ ] Platzierungsgitter (m5.8, noch nicht committet): beim Setzen
+      eines Gebäudes liegen unter dem Mauszeiger grüne Felder; Felder
+      auf Gebäuden, Wasser oder Erz sind rot, außerhalb der Bauweite
+      alle rot.
+- [ ] Ausgang der Fabriken (m5.8, noch nicht committet): Infanterie
+      läuft aus der Kaserne heraus, ein Panzer fährt aus der
+      Waffenfabrik heraus und bleibt nicht im Tor stehen.
+- [ ] Verkaufen (m5.8, noch nicht committet): ein verkauftes Gebäude
+      lässt ein bis fünf Überlebende (Rekruten, Techniker, manchmal ein
+      Ingenieur) zurück.
+- [ ] Reparatur (m5.8, noch nicht committet): Reparieren kostet
+      schrittweise Geld und hört auf, wenn das Geld fehlt.

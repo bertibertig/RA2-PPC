@@ -498,6 +498,8 @@ bool UnitClass::Harvesting(void)
         int taken = cell->Reduce_Tiberium(amount);
         if (taken > 0) {
             Storage_Add((float)taken, index);
+            RA2Log("m5.8: %s %ld bale %d at %d,%d frame %d", Name(), UniqueID, Storage_Total(),
+                   Get_Cell().X, Get_Cell().Y, Frame);
             HarvStage = 0;
             Set_Harv_Stage_Rate(EconomyRules.HarvesterLoadRate);
             return true;
