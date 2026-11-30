@@ -29,7 +29,9 @@ set -euo pipefail
 # RA2REF_AUDIO=1 to hear the game (default: null sink ra2ref_null; never
 # audible on the desktop), RA2REF_DDRAW=wine|native (default wine: Wine's
 # builtin ddraw), RA2REF_TRACE=ddraw,dsound,... counts Wine API calls per
-# function into $RA2REF_DIR/trace-counts.txt (API inventory).
+# function into $RA2REF_DIR/trace-counts.txt (API inventory),
+# RA2REF_SCEN_INDEX ([Skirmish] ScenIndex written at every start, default
+# 0 as in the port's autotests: tools/autotest_ini.py).
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT_DIR/tools/local-env.sh"
@@ -85,6 +87,13 @@ setup_game() {
     [[ -f "$ini" ]] || printf '[Video]\r\n' >"$ini"
     sed -i -E -e "s/^ScreenWidth=.*/ScreenWidth=$w\r/" -e "s/^ScreenHeight=.*/ScreenHeight=$h\r/" "$ini"
     grep -q '^ScreenWidth=' "$ini" || sed -i "s/^\[Video\]\r\?$/[Video]\r\nScreenWidth=$w\r\nScreenHeight=$h\r/" "$ini"
+    # The skirmish set-up the game saved in the last run goes back to the
+    # port's autotests' (tools/autotest_ini.py: GameMode=1, ScenIndex=0,
+    # so the map dialog's second row is MP06T2), or ScenIndex
+    # RA2REF_SCEN_INDEX (tools/ra2ref_crc.sh: 1, MP06T2 as the default map).
+    [[ "$EXE" == game.exe ]] && python3 -I "$ROOT_DIR/tools/autotest_ini.py" --src "$ini" \
+        --scen-index "${RA2REF_SCEN_INDEX:-0}" "$ini.new" && mv "$ini.new" "$ini"
+    return 0
 }
 
 setup_prefix() {

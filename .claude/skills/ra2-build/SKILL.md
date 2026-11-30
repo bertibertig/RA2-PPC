@@ -56,11 +56,24 @@ far); the data decide the language.
 
 Host build (logic debugging, 32-bit like the original; headless, log on
 stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/`
-(`ra2host`, `bundle/` with symlinks to the install's data items, a copy of
-`ra2.ini`, `RA2Fonts.dat`, `RA2Cursors.dat`, `RA2Resources.dat` and `RA2Voxel.dat`). Variables: `RA2_HOST_SECONDS`,
+(`ra2host`, `bundle/` with symlinks to the install's data items and its
+40 map packs `*.mmx` (177 multiplayer maps, as on the Mac and in ra2ref;
+checked on every run), `ra2.ini`, `RA2Fonts.dat`, `RA2Cursors.dat`, `RA2Resources.dat` and `RA2Voxel.dat`).
+`ra2.ini` is written fresh before every run (`tools/autotest_ini.py`: the
+install's with `[Skirmish] GameMode=1, ScenIndex=0`, the state every
+autotest runner starts from, because the game saves the chosen skirmish
+map there); `RA2_HOST_KEEP_INI=1` keeps the last run's. Variables: `RA2_HOST_SECONDS`,
 `RA2_HOST_SHOT` (+ `RA2_HOST_SHOT_AT`), `RA2_HOST_ESCAPE_AT`,
 `RA2_HOST_SCRIPT` (Platform/host.c). Needs `gcc-multilib`/`lib32` and
 Pillow for `tools/make_fonts.py`.
+
+Host autotests: `RA2_HOST_SCRIPT=tests/autotest/<t>.txt RA2_HOST_SECONDS=1200
+tools/host_run.sh` (run it from a scratch directory: the shots land in the
+current one). The script ends with the log line `host script:
+result=pass|fail|timeout` and the exit code is 1 unless it passed;
+`timeout <s>`, `wait_log` and `expect_log <ms> <text>` (fail when the text
+is not logged in time, e.g. `Reading scenario: MP06T2.MAP`) work as on the
+Mac.
 
 ## Outputs
 

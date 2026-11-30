@@ -29,6 +29,16 @@ public:
     virtual void Free_Side_Art(void);
     // game.exe 0x0061C560: POWERP.SHP.
     virtual void Init_For_House(void);
+    // --- m5.4: game.exe 0x0061CC30 (vfa): the bar follows the player's
+    // power (Power.cpp "m5.4"), then RadarClass's AI. ---
+    virtual void AI(unsigned &input, Point2D const &mouse);
+    // game.exe 0x0061C5F0: the segments the bar shows.
+    int Max_Segments(void) const;
+    // game.exe 0x0061C700: the target segments (used, spare, over).
+    void Power_Targets(int &used, int &spare, int &over) const;
+    int BlinkLength;       // +0x1514 the blink timer's length
+    int DrainLength;       // +0x1524 the drain timer's length
+    // --- end m5.4 ---
 
     bool IsToRedrawPower;  // +0x1508
     int BlinkStart;        // +0x150C (system time)

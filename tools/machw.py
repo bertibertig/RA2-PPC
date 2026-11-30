@@ -9,7 +9,10 @@ uploads the script and an options.cfg naming it into the project's Mac folder,
 deletes old logs/screenshots there, uploads and launches the build through the
 agent (optionally recording the Cam Link at the same time), waits until the
 app quits, then downloads RA2PPC-Debug.log, RA2AUTOTEST.log, RA2PROF.csv, RA2TRACE.txt and every screenshot the script took (as PNG)
-into --out, and restores the bundle's normal options.cfg. Exit code 0 means
+into --out, and restores the bundle's normal options.cfg. Before the start
+it uploads a fresh ra2.ini (tools/autotest_ini.py: the install's with the
+autotests' skirmish set-up; --keep-ini keeps the Mac's, --ini FILE starts
+from another file). Exit code 0 means
 the script reported result=pass. A run record goes to .macdbg/runs/.
 
 Target, Mac folder, logs: `python3 -m macdbg projects` (config
@@ -30,6 +33,9 @@ try:
     from macdbg import ops_autotest  # noqa: E402
 except ImportError:
     sys.exit(f"macdbg not found in {MACDBG_HOME} (set MACDBG_HOME)")
+
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import autotest_ini  # noqa: E402
 
 PROJECT = "ra2"
 APP = "RA2PPC"
@@ -70,10 +76,19 @@ def run_autotest(args):
     if not os.path.isfile(os.path.join(build_dir, APP + " Bundle", "options.cfg")):
         p.setdefault("options", "retro68/options.cfg")
     print(ops.OPS["agent_update"].func(target=t["id"]))
-    # --put: files into the project's Mac folder before the start (e.g.
-    # the install's unchanged ra2.ini, so that a run does not depend on
-    # the menu choices the game saved in the previous one).
-    for item in args.put:
+    # ra2.ini first (the game saves the skirmish's map and players in it,
+    # so that a run would depend on the previous one): the install's with
+    # the autotests' fixed skirmish set-up (tools/autotest_ini.py), unless
+    # --keep-ini or a --put names ra2.ini itself.
+    puts = list(args.put)
+    if not args.keep_ini and not any(
+            (item.partition("=")[2] or os.path.basename(item)).lower() == "ra2.ini" for item in puts):
+        ini = os.path.join(os.path.abspath(args.out), "ra2.ini.autotest")
+        os.makedirs(os.path.dirname(ini), exist_ok=True)
+        autotest_ini.make(ini, args.ini)
+        puts.insert(0, ini + "=ra2.ini")
+    # --put: files into the project's Mac folder before the start.
+    for item in puts:
         local, _, name = item.partition("=")
         local = os.path.abspath(local)
         if not os.path.isfile(local):
@@ -110,7 +125,13 @@ def main():
                           help="extra options.cfg entries, e.g. skip_intros=1")
     autotest.add_argument("--put", action="append", default=[], metavar="LOCAL[=NAME]",
                           help="upload a file into the Mac folder first (raw bytes; NAME default "
-                               "its own name), e.g. the install's ra2.ini")
+                               "its own name)")
+    autotest.add_argument("--keep-ini", action="store_true",
+                          help="keep the Mac's ra2.ini (default: the install's with the "
+                               "autotests' skirmish set-up, tools/autotest_ini.py)")
+    autotest.add_argument("--ini", metavar="FILE",
+                          help="start the generated ra2.ini from FILE instead of the install's "
+                               "(e.g. one with [Video] 800x600)")
     autotest.add_argument("--capture", type=int, default=0, metavar="SECONDS",
                           help="record the Cam Link in parallel")
     autotest.add_argument("--video-device", default="/dev/video0")

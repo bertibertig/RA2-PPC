@@ -11,8 +11,11 @@
 # cliff come into view) and the pointer at the right edge scrolls it back
 # right; Escape (port-only) returns to the main menu. quit.
 # Compare with ra2ref (docs/findings.md "Phase 4 exit comparison"): the
-# reference's ra2.ini [Skirmish] ScenIndex=1, the seed read from the
-# reference with winedbg.
+# seed read from the reference with winedbg.
+# The map: every runner starts from the install's ra2.ini with [Skirmish]
+# ScenIndex=0 (tools/autotest_ini.py), so the map dialog's second row
+# is MP06T2 on the host, the Mac and ra2ref; expect_log fails the run
+# at once when another map is read.
 # Logs: "Init_Random: seed 0x01D1B1A1", "[Terrain]: 267 placed",
 # "Game loop ended after N frames".
 timeout 900
@@ -30,6 +33,7 @@ wait 1500
 click 560 220
 wait 4000
 shot m4x-s00-setup.bmp
+expect_log 180000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470

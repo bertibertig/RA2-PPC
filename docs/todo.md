@@ -403,8 +403,20 @@ Still open for Phase 8 (not blocking):
   - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
   - [ ] Skirmish game speed slider → Options.GameSpeed path unverified
         (Frame_Rate_Ticks reads Options.GameSpeed).
-  - [ ] Other autotests should upload the install's ra2.ini
+  - [x] Other autotests should upload the install's ra2.ini
         (`machw.py autotest --put`), the Mac copy keeps the last map.
+        Done for every runner: host_run.sh, os9-emu.sh deploy,
+        machw.py autotest and ra2ref.sh start write a fresh ra2.ini
+        (tools/autotest_ini.py: the install's, [Skirmish] GameMode=1,
+        ScenIndex=0); the host bundle has the *.mmx packs (177 maps
+        everywhere); the skirmish scripts check the map with
+        `expect_log` (MP06T2 from the map dialog's second row, MP02T2
+        as the default). The host's wait_log waits again (its own
+        echo line had satisfied it since m5.6); the Mac's wait_log
+        also sees lines logged since the last wait (phase5-logic hung
+        in QEMU on "Executing event IDLE", logged during the key hold).
+        Verified 2026-11-30: host phase4-*/phase5-* twice, QEMU
+        phase5-logic pass (177 maps, MP06T2). PowerBook not run.
 - [x] The start-up and the load yield (RA2LoadYield from CreateFileA and
       ReadFile, WaitNextEvent without events every load_yield_ticks,
       default 200 ms): phase4-terrain passes without yield_ticks=120.
@@ -866,6 +878,35 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] ra2ref trigger order: the reference cannot log fired triggers;
       only the visible ones were compared (Start Scroll, reveal).
 - [ ] PowerBook: phase5-all01/sov01, trigger time per frame.
+
+### m5.4 Production and economy
+
+- [x] FactoryClass (stages, rate, money per stage, suspend/abandon),
+      TimeToBuild, Cost_Of, Refund, Can_Build with prerequisites and
+      limits; HouseClass production (Begin_Production, Place_Object,
+      Available_Money, Spend_Money, Recalc_Power).
+- [x] Events PRODUCE, SUSPEND, ABANDON, PLACE and SELL (Sell_Back) routed;
+      Logic_Factories_AI, Logic_Tiberium_AI, Terrain_Spread_Tiberium.
+- [x] Building buildup (DemandLoadBuildup), Mission_Construction,
+      Grand_Opening, Exit_Object; MCV deploy (Mission_Unload,
+      Try_To_Deploy).
+- [x] Sidebar cameos, clock (50 % blitters), ready/hold texts, placement
+      click; power bar shares (drain/output order fixed).
+- [x] Tiberium growth/spread heaps and their Random draws.
+- [x] ra2crc PROD line; power plant stage timing and money equal to the
+      reference (V); tests/autotest/phase5-build.txt.
+- [ ] Barracks and infantry timing against the reference (ra2crc cannot
+      re-attach; needs a fresh reference session per measurement).
+- [ ] Placement foundation cursor (green/red cells).
+- [ ] Units leaving a factory drive to the exit cell with m5.2
+      Assign_Destination; harvester Mission_Harvest movement, refinery
+      dock and unloading, ore value.
+- [ ] Survivors on sell; repair (Event_Repair inferred, not checked);
+      EVA voices ("Gebäude fertig", "Einheit bereit").
+- [ ] Place_Tiberium overlay object; Tiberium frame-0 draws (pre-game
+      draws differ); AI production draws (m5.5).
+- [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
+- [ ] PowerBook: production frame time and clock redraw cost.
 
 ## Final polish (later)
 

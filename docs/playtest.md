@@ -354,3 +354,27 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       er geht außen herum. Im Log „Move: … arrived at …“ mit der
       Größe des Voxel-Bildspeichers; auf dem PowerBook die Logikzeit
       pro Frame („Logic: …“) notieren und auf Ruckeln beim Befehl achten.
+- [ ] Bauhof aufbauen (m5.4, 9ca7d6b): im Gefecht das MCV anklicken und
+      noch einmal darauf klicken. Es dreht sich, verschwindet, und der
+      Bauhof baut sich Stück für Stück auf (gut eine Sekunde). Danach
+      erscheinen in der Seitenleiste Kraftwerk, Raffinerie und Kaserne.
+- [ ] Kraftwerk bauen und setzen (m5.4, 9ca7d6b): auf „Kraftwerk“
+      klicken. Die Uhr läuft halbdurchsichtig über das Bild, das Geld
+      zählt in 15er-Schritten herunter (800 insgesamt; Bauzeit mit der
+      Stoppuhr notieren und mit dem Original vergleichen), dann steht
+      „Bereit“. Auf das Bild
+      klicken, dann auf eine freie Stelle neben dem Bauhof: das Kraftwerk
+      baut sich dort auf. Rechtsklick auf das Bild während des Baus hält
+      an („Halt“), noch ein Rechtsklick bricht ab und gibt das Geld
+      zurück.
+- [ ] Kaserne und GI (m5.4, 9ca7d6b): Kaserne bauen und setzen, dann
+      einen GI. Er kommt aus der Kaserne heraus. Im Log nach Escape
+      „Logic: …“; auf dem PowerBook die Logikzeit notieren und darauf
+      achten, ob die Uhr ruckelt.
+- [ ] Energieleiste (m5.4, d648f80): nach dem Kraftwerk füllt sich die
+      Leiste links neben den Bildern von unten grün und gelb, nur ein
+      kleines Stück ganz unten ist rot (wie im Original). Vorher war sie
+      ganz rot.
+- [ ] Erz wächst (m5.4, c1adafc): im Gefecht einige Minuten warten. Das
+      Erz an den Minen wird dichter und breitet sich langsam aus; kein
+      Absturz.

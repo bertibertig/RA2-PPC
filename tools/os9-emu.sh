@@ -11,7 +11,10 @@ set -euo pipefail
 #
 # play boots the working copy in a window for a person to play (the
 # playtest, tools/playtest.sh); EMU_KEEP_SAVES=1 keeps the guest's Save
-# folder on deploy and collect copies it and RA2INPUT.txt out.
+# folder on deploy and collect copies it and RA2INPUT.txt out. deploy
+# writes a fresh ra2.ini every time (tools/autotest_ini.py: the install's
+# with the autotests' skirmish set-up, from EMU_RA2_INI if set);
+# EMU_KEEP_INI=1 keeps the guest's.
 #
 # Engines (EMU_ENGINE):
 #   qemu    QEMU mac99 (New World), Mac OS 9.2.2, mirrors the PowerBook G3
@@ -231,17 +234,16 @@ deploy() {
         hfs hdel "$folder:$file" 2>/dev/null || true
         hfs hcopy -r "$bundle/$file" "$folder:$file"
     done
-    # EMU_RA2_INI: this file as ra2.ini (e.g. 800x600 to compare with
-    # ra2ref); without it the bundle's copy goes back in when the last run
-    # used an override.
-    if [[ -n "${EMU_RA2_INI:-}" ]]; then
+    # ra2.ini, which the game rewrites (the skirmish's map and players):
+    # every deploy puts back the install's with the autotests' fixed
+    # skirmish set-up (tools/autotest_ini.py; the map dialog's second row
+    # is MP06T2), or EMU_RA2_INI (e.g. 800x600 to compare with ra2ref)
+    # with the same set-up. EMU_KEEP_INI=1 keeps the guest's (playtests).
+    if [[ "${EMU_KEEP_INI:-0}" != 1 ]]; then
+        mkdir -p "$RUN_DIR/tmp"
+        python3 -I "$ROOT_DIR/tools/autotest_ini.py" ${EMU_RA2_INI:+--src "$EMU_RA2_INI"} "$RUN_DIR/tmp/ra2.ini"
         hfs hdel "$folder:ra2.ini" 2>/dev/null || true
-        hfs hcopy -r "$EMU_RA2_INI" "$folder:ra2.ini"
-        touch "$RUN_DIR/ra2ini-override"
-    elif [[ -f "$RUN_DIR/ra2ini-override" ]]; then
-        hfs hdel "$folder:ra2.ini" 2>/dev/null || true
-        hfs hcopy -r "$bundle/ra2.ini" "$folder:ra2.ini"
-        rm -f "$RUN_DIR/ra2ini-override"
+        hfs hcopy -r "$RUN_DIR/tmp/ra2.ini" "$folder:ra2.ini"
     fi
     # The Finder opens every visible item in Startup Items at boot (text
     # files in SimpleText, folders as windows); only the app may stay visible.

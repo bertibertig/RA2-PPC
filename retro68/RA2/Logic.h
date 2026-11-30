@@ -29,7 +29,7 @@ public:
     //  4. lightning and ion storms, every 120 frames 0x0055A300, the cell
     //     lighting: not ported (no storms in a skirmish without them)
     //  5. 0x006E9F20 and 0x006E9490 (the Tiberium growth and spread; they
-    //     draw from Scen.Random): Logic_Tiberium_AI (unported)
+    //     draw from Scen.Random): Logic_Tiberium_AI (m5.4, Tiberium.cpp)
     //  6. the bombs (0x004361F0), 0x005317C0, 0x0053E3D0(0, 0): not ported
     //     (empty at rest)
     //  7. every team's AI (a copy of the Teams vector 0x0086617C): m5.6
@@ -56,7 +56,7 @@ public:
 extern LogicClass Logic;  // 0x00832470
 
 // The milestone call sites of LogicClass::AI (weak empty defaults).
-void Logic_Tiberium_AI(void);        // Tiberium growth (unported)
+void Logic_Tiberium_AI(void);        // m5.4 Tiberium growth and spread (Tiberium.cpp)
 void Logic_Factories_AI(void);       // m5.4
 void Logic_Houses_AI(void);          // m5.5
 // ---- m5.7-rocket ----

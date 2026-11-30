@@ -10,12 +10,16 @@
 # view where the map has them. quit.
 # Logs: "ColorSchemes: N schemes", "Objdraw: ExtraUnitLight ...",
 # "Game loop ended after N frames (.. ms in Render)".
+# The map: the default of the install's ra2.ini ([Skirmish] ScenIndex=0,
+# tools/autotest_ini.py, which every runner starts from) is MP02T2;
+# expect_log fails the run at once when another map is read.
 timeout 240
 wait 18000
 click 560 220
 wait 3000
 click 560 305
 wait 4000
+expect_log 180000 Reading scenario: MP02T2.MAP
 click 560 262
 wait 15000
 shot m45-s01-start.bmp
