@@ -450,3 +450,38 @@ void FootClass::Clear_Navigation(void)
 {
     DestinationQueue.Clear();
 }
+
+// ---- m5.7-teleport ----
+#include "Anim.h"
+#include "Combat.h"
+
+// game.exe 0x006FB100 / 0x00502D20, the warp part (see Foot.h). The
+// temporal weapon's links (TemporalImUsing +0x208, TemporalTargetingMe
+// +0x20C) are not ported: a unit held by a chrono weapon skips its AI as
+// when TemporalTargetingMe is set.
+bool FootClass::Chrono_Warp_AI(void)
+{
+    if ((BeingWarpedOut || WarpingOut) && Frame % 24 == 0) {
+        AnimTypeClass *sparkle = Rule.Anims[RulesClass::AV_CHRONO_SPARKLE1];
+        if (sparkle != 0) {
+            CoordStruct at = Make_Coord(Coord.X + 0x78, Coord.Y + 0x78, Coord.Z);
+            new AnimClass(sparkle, at, 0, 1, 0x600, 0);
+        }
+    }
+    if (WarpingOut || (BeingWarpedOut && IsImmobilized)) {
+        if (Locomotor != 0)
+            Locomotor->Process();
+        if (!IsActive)
+            return true;
+    }
+    if (!BeingWarpedOut)
+        return false;
+    if (What_Am_I() == RTTI_INFANTRY) {
+        if (TarCom != 0)
+            Assign_Target(0);
+        if (NavCom != 0)
+            Assign_Destination(0, true);
+    }
+    return true;
+}
+// ---- end ----

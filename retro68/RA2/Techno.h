@@ -218,6 +218,18 @@ public:
     double FirepowerBias;       // +0x128 (1.0)
     int ROF_Left(void) const;
     // --- end m5.3 ---
+
+    // ---- m5.7-teleport ----
+    // The chrono state (TeleportLocomotion.cpp; facts from YRpp's
+    // TechnoClass layout, behaviour from game.exe). vtable +0x1BC / +0x1C0
+    // (Is_Being_Warped_Out / Is_Warping_Out) return the two bytes.
+    bool BeingWarpedOut;        // +0x204 a chrono weapon or the chronosphere holds it
+    bool WarpingOut;            // +0x205 a teleport's frozen time after the jump
+    bool IsImmobilized;         // +0x210 (chrono legionnaire victim, chronosphere)
+    int ChronoState;            // +0x214 the chronosphere's state handed to the locomotor (inferred)
+    int ChronoLockRemaining;    // +0x218
+    CoordStruct ChronoDestCoords;  // +0x21C the chronosphere's target
+    // ---- end ----
 };
 
 

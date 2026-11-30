@@ -117,6 +117,11 @@ set(RA2_GAME_SOURCES
     RA2/Locomotion.cpp
     RA2/DriveLocomotion.cpp
     RA2/WalkLocomotion.cpp
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp
+    RA2/TeleportLocomotion.cpp
+    RA2/SpawnTest.cpp
+    # ---- end ----
     RA2/Unit.cpp
     RA2/Infantry.cpp
     RA2/Building.cpp
@@ -216,7 +221,11 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp
     # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
     RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
-    RA2/WalkLocomotion.cpp RA2/MapZones.cpp)
+    RA2/WalkLocomotion.cpp RA2/MapZones.cpp
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp RA2/TeleportLocomotion.cpp RA2/SpawnTest.cpp
+    # ---- end ----
+    )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC

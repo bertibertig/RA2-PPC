@@ -10,6 +10,8 @@
 
 #include "DriveLocomotion.h"
 #include "Foot.h"
+#include "HoverLocomotion.h"     // m5.7-hover
+#include "TeleportLocomotion.h"  // m5.7-teleport
 #include "Tactical.h"
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
@@ -148,6 +150,12 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
         return new DriveLocomotionClass;
     case LOCO_WALK:
         return new WalkLocomotionClass;
+    // ---- m5.7-hover/teleport ----
+    case LOCO_HOVER:
+        return new HoverLocomotionClass;
+    case LOCO_TELEPORT:
+        return new TeleportLocomotionClass;
+    // ---- end ----
     default:
         break;
     }
