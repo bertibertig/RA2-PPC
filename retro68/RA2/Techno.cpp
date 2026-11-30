@@ -154,6 +154,10 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     ZFudgeTunnel(10),
     ZFudgeBridge(0),
     JumpjetHeight(0),
+    RollAngle(0.5235987755982988),
+    PitchSpeed(0.25),
+    PitchAngle(0.3490658503988659),
+    MissileSpawn(false),
     TurretOffset(0),
     RotCount(0),
     Remapable(false),
@@ -325,6 +329,17 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     Organic = ini.Get_Bool(ID, "Organic", Organic);
     NoShadow = ini.Get_Bool(ID, "NoShadow", NoShadow);
     JumpjetHeight = ini.Get_Int(ID, "JumpjetHeight", JumpjetHeight);
+    // m5.7: 0x006DAF60 (after IsDropship); -1.0 keeps the default.
+    {
+        double v = ini.Get_Double(ID, "PitchAngle", -1.0);
+        if (v != -1.0)
+            PitchAngle = v * 0.017453292519943295;
+        v = ini.Get_Double(ID, "RollAngle", -1.0);
+        if (v != -1.0)
+            RollAngle = v * 0.017453292519943295;
+        PitchSpeed = ini.Get_Double(ID, "PitchSpeed", PitchSpeed);
+        MissileSpawn = ini.Get_Bool(ID, "MissileSpawn", MissileSpawn);
+    }
     JumpJet = ini.Get_Bool(ID, "JumpJet", JumpJet);
     ZFudgeCliff = ini.Get_Int(ID, "ZFudgeCliff", ZFudgeCliff);
     ZFudgeColumn = ini.Get_Int(ID, "ZFudgeColumn", ZFudgeColumn);
@@ -1091,3 +1106,9 @@ void Techno_Death_Anims(TechnoClass *techno)
     }
 }
 // --- end m5.3 ---
+
+// m5.7: game.exe 0x006DF600 (TechnoTypeClass vtable +0xBC)
+int TechnoTypeClass::Flight_Level(void) const
+{
+    return FlightLevel != -1 ? FlightLevel : Rule.FlightLevel;
+}

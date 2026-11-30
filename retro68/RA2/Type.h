@@ -322,6 +322,14 @@ public:
     int ZFudgeTunnel;             // +0xB64
     int ZFudgeBridge;             // +0xB68
     int JumpjetHeight;            // +0xB30
+    // --- m5.7 aircraft (FlyLocomotion.cpp) ---
+    double RollAngle;             // +0x370 RollAngle= degrees * pi/180 (0.5236)
+    double PitchSpeed;            // +0x378 PitchSpeed= (0.25)
+    double PitchAngle;            // +0x380 PitchAngle= degrees * pi/180 (0.3491)
+    bool MissileSpawn;            // +0xB18 MissileSpawn=
+    // vtable +0xBC (game.exe 0x006DF600): FlightLevel=, else the rules'.
+    int Flight_Level(void) const;
+    // --- m5.7 end ---
 
     // Art (the ImageFile section of ART.INI).
     char PaletteFile[0x20];       // +0xB6C Palette= (a custom palette; 0xB8C its ConvertClass)
@@ -611,7 +619,7 @@ public:
     bool Landable;        // +0xBA2
     bool AirportBound;    // +0xBA3
     bool Fighter;         // +0xBA4
-    bool Carryall;        // +0xBA5
+    bool Carryall;        // +0xB94
     AnimTypeClass *Trailer;  // (art)
 };
 
