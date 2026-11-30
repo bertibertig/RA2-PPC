@@ -8,6 +8,10 @@
 # every 300 frames (the logic time per frame of the fight) and
 # "Combat: <unit> -> <target>" for each assignment.
 # Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
+# The map: every runner starts from the install's ra2.ini with [Skirmish]
+# ScenIndex=0 (tools/autotest_ini.py), so the map dialog's second row
+# is MP06T2 on the host, the Mac and ra2ref; expect_log fails the run
+# at once when another map is read.
 # This test goes away (or becomes a normal game) once m5.1's logic loop
 # runs the objects' AI.
 timeout 900
@@ -25,6 +29,7 @@ click 320 155
 wait 1500
 click 560 220
 wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470

@@ -8,6 +8,10 @@
 # Then S (stop) queues IDLE for the selection, a right click clears the
 # selection, and a band box over the start group selects it again.
 # Escape returns to the menu. quit.
+# The map: every runner starts from the install's ra2.ini with [Skirmish]
+# ScenIndex=0 (tools/autotest_ini.py), so the map dialog's second row
+# is MP06T2 on the host, the Mac and ra2ref; expect_log fails the run
+# at once when another map is read.
 # Logs: "Select: action 7", "Adding event MEGAMISSION", "Executing event
 # MEGAMISSION", "Command key: IDLE", "Executing event IDLE", "Right
 # click: selection cleared", "Band box". (A wait_log only sees lines logged
@@ -27,6 +31,7 @@ click 320 155
 wait 1500
 click 560 220
 wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470

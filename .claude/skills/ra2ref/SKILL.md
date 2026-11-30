@@ -31,7 +31,11 @@ Serial placeholder, SKU 8448, Version).
 - The game runs from `$RA2REF_DIR/game` (real directories, symlinked files;
   `ra2.ini` and saves are real copies). The resolution is written into the
   copy's `ra2.ini` (`RA2REF_GAME_RES`, default = screen size). The front end
-  follows it: 640x480 and 800x600 both work.
+  follows it: 640x480 and 800x600 both work. Every `start` also puts back
+  `[Skirmish] GameMode=1, ScenIndex=${RA2REF_SCEN_INDEX:-0}`
+  (tools/autotest_ini.py), the port autotests' state: the game saves the
+  chosen map there, and only from ScenIndex=0 is the map dialog's second
+  row MP06T2 (`ra2ref_crc.sh` starts with 1: MP06T2 as the default map).
 - Wine's builtin `wsock32` replaces the repack's LAN wrapper DLL; Wine's
   builtin ddraw (wined3d) renders the 16-bit surfaces.
 - Only the reference's own processes (paths below `RA2REF_DIR`) are touched.

@@ -13,7 +13,14 @@
  *   frames <n>           pause for n pictures shown
  *   wait_log <text>      pause until the game logs a line containing
  *                        <text> (e.g. the game loop's start: the map load
- *                        takes ~1 s on the host, over a minute on a G3)
+ *                        takes ~1 s on the host, over a minute on a G3);
+ *                        a line logged since the last wait/wait_log
+ *                        (e.g. during a key's hold) counts too
+ *   expect_log <ms> <text>  the game must log a line containing <text>
+ *                        within <ms> from here (the script goes on); if
+ *                        it does not, the test fails at once (e.g. the
+ *                        map read after "Spiel starten": a wrong map
+ *                        fails instead of hanging in a later wait_log)
  *   move <x> <y>         move the mouse to game picture coordinates
  *   click <x> <y> [right]
  *   down|up <x> <y> [right]  press or release a button there (drags)
@@ -90,6 +97,14 @@ static int gNextLine;
 static Uint32 gStartTicks;
 static Uint32 gWaitUntilTicks;
 static char gWaitLog[96];
+/* The lines logged since the last wait or wait_log began (as host.c): a
+   wait_log for a line that came while the script was still at an earlier
+   command (e.g. during a key's hold) does not wait forever. */
+#define AUTOTEST_RECENT_LINES 32
+static char gRecent[AUTOTEST_RECENT_LINES][96];
+static int gRecentCount;
+static char gExpectLog[96]; /* expect_log: the text still awaited */
+static Uint32 gExpectUntil;
 static Uint32 gShotRequested; /* SDL_GetTicks() of the pending "shot" */
 static unsigned long gWaitFrames;
 static unsigned int gWaitLogicTick;
@@ -314,6 +329,11 @@ void RA2AutotestPresented(void)
 
 static void Finish(const char *reason)
 {
+    if (gExpectLog[0] != 0) {
+        ++gFailures;
+        AutotestLog("FAIL expect_log: no line with '%s'", gExpectLog);
+        gExpectLog[0] = 0;
+    }
     AutotestLog("result=%s failures=%d shots=%d frames=%lu",
                 gFailures == 0 && strcmp(reason, "done") == 0 ? "pass" : reason, gFailures, gShots, gFrame);
     RA2TraceFlush();
@@ -334,13 +354,40 @@ static int RunCommand(char *line)
     if (argument == NULL)
         argument = "";
     if (strcmp(command, "wait") == 0) {
+        gRecentCount = 0;
         gWaitUntilTicks = SDL_GetTicks() + (Uint32)strtoul(argument, NULL, 10);
         return 1;
     }
     if (strcmp(command, "wait_log") == 0) {
+        int i;
+
         strncpy(gWaitLog, argument, sizeof(gWaitLog) - 1);
         gWaitLog[sizeof(gWaitLog) - 1] = 0;
+        for (i = 0; i < gRecentCount && i < AUTOTEST_RECENT_LINES; i++)
+            if (gWaitLog[0] != 0 && strstr(gRecent[i], gWaitLog) != NULL) {
+                AutotestLog("wait_log: '%s' came already", gWaitLog);
+                gWaitLog[0] = 0;
+            }
+        gRecentCount = 0;
         return gWaitLog[0] != 0;
+    }
+    if (strcmp(command, "expect_log") == 0) {
+        char *text;
+        unsigned long ms = strtoul(argument, &text, 10);
+
+        while (*text == ' ' || *text == '\t')
+            ++text;
+        if (ms == 0 || *text == 0) {
+            ++gFailures;
+            AutotestLog("FAIL expect_log needs <ms> <text>: %s", argument);
+            return 0;
+        }
+        /* Logged before it is armed: the line names the text itself. */
+        AutotestLog("expect_log %lu ms: %s", ms, text);
+        strncpy(gExpectLog, text, sizeof(gExpectLog) - 1);
+        gExpectLog[sizeof(gExpectLog) - 1] = 0;
+        gExpectUntil = SDL_GetTicks() + (Uint32)ms;
+        return 0;
     }
     if (strcmp(command, "trace") == 0) {
         RA2TraceOpen();
@@ -485,6 +532,13 @@ void RA2AutotestStep(void)
         Finish("timeout");
         return;
     }
+    if (gExpectLog[0] != 0 && (Sint32)(SDL_GetTicks() - gExpectUntil) >= 0) {
+        ++gFailures;
+        AutotestLog("FAIL expect_log: no line with '%s'", gExpectLog);
+        gExpectLog[0] = 0;
+        Finish("fail");
+        return;
+    }
     if (gPendingShot[0] && SDL_GetTicks() - gShotRequested >= AUTOTEST_SHOT_IDLE_MS) {
         AutotestLog("no new picture for %d ms, shot from the current one", AUTOTEST_SHOT_IDLE_MS);
         TakeShot(gPendingShot);
@@ -586,9 +640,16 @@ void RA2AutotestShutdown(void)
 }
 
 /* Every log line (RA2Log/RA2LogAlways, also in release builds): ends a
-   wait_log. */
+   wait_log, meets an expect_log (not the runner's own lines). */
 void RA2AutotestLogLine(const char *line)
 {
+    if (strncmp(line, "autotest: ", 10) == 0)
+        return;
     if (gWaitLog[0] != 0 && strstr(line, gWaitLog) != NULL)
         gWaitLog[0] = 0;
+    strncpy(gRecent[gRecentCount % AUTOTEST_RECENT_LINES], line, sizeof(gRecent[0]) - 1);
+    gRecent[gRecentCount % AUTOTEST_RECENT_LINES][sizeof(gRecent[0]) - 1] = 0;
+    gRecentCount++;
+    if (gExpectLog[0] != 0 && strncmp(line, "autotest: ", 10) != 0 && strstr(line, gExpectLog) != NULL)
+        gExpectLog[0] = 0;
 }
