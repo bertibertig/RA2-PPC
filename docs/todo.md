@@ -1,6 +1,7 @@
 # Todo
 
-Current phase: **1 — Platform layer + host build** (docs/plan.md).
+Current phase: **5 — Simulation** (docs/plan.md); first pass m5.1–m5.9
+done 2026-11-30 (milestone m5), exit criterion (identical CRC) still open.
 Phase 0 done 2026-11-27 (results: docs/findings.md).
 
 ## Phase 0 (done 2026-11-27)
@@ -725,8 +726,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Retro68 link of the worktree not checked (no SDL submodule in the
       worktree): the changed files compile without warnings with the
       build-german-debug flags; the weak hooks must link under Elf2Mac.
-- [ ] PowerBook: selection and a move order by hand; the logic time per
-      frame (RA2_PROF_LOGIC).
+- [x] PowerBook: the logic time per frame (2026-11-30: 5–6 ms, after the
+      frame-rate pass 0.5–0.7 ms; docs/milestones/m5).
+- [ ] PowerBook: selection and a move order by hand.
 ### m5.2 Movement
 
 - [x] FootClass movement fields, Assign_Destination, Current_Speed,
@@ -821,7 +823,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       time) and per-shot Strength reads for more weapon pairs; check the
       dark green specks of the TWLT070/S_BANG explosions against the
       reference (probably the missing translucency).
-- [ ] PowerBook: the combat harness fight, logic time per frame.
+- [x] PowerBook: the combat harness fight, logic time per frame
+      (2026-11-30: phase5-combat passes, 28.6 ms per frame = 35 fps at
+      640x480, 800x600 24 fps).
 
 ### m5.6 Triggers, teams, campaign start
 
@@ -877,7 +881,8 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       alloc-dealloc-mismatch on the second scenario start).
 - [ ] ra2ref trigger order: the reference cannot log fired triggers;
       only the visible ones were compared (Start Scroll, reveal).
-- [ ] PowerBook: phase5-all01/sov01, trigger time per frame.
+- [x] PowerBook: phase5-all01 passes (2026-11-30, same start view).
+- [ ] PowerBook: phase5-sov01, trigger time per frame.
 
 ### m5.4 Production and economy
 
@@ -906,7 +911,8 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Place_Tiberium overlay object; Tiberium frame-0 draws (pre-game
       draws differ); AI production draws (m5.5).
 - [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
-- [ ] PowerBook: production frame time and clock redraw cost.
+- [x] PowerBook: production frame time (2026-11-30: phase5-build 24.8 ms
+      per frame after RedrawSidebar replaced the full redraw).
 
 ### m5.5 Skirmish AI
 
@@ -982,7 +988,8 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (Rules +0xFE0); refinery smoke; dock anims; survivors' scatter.
 - [ ] Weapons factory exit only checked by reading (no unit built in the
       economy test).
-- [ ] PowerBook: harvester frames (ore search cost) and the grid draw.
+- [x] PowerBook: harvester frames and the grid draw (2026-11-30:
+      phase5-economy 24.7 ms per frame = 40 fps).
 
 ### m5.9 Superweapons, victory, defeat
 

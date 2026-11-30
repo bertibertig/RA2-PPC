@@ -183,7 +183,9 @@ Status: **Phase 0 done 2026-11-27, Phase 1 and Phase 2 done 2026-11-28,
 Phase 3 and Phase 4 done 2026-11-29** (m3.1-m3.6, m4: all phase4
 scripts pass on the PowerBook, MP06T2 99.3 % against ra2ref; gate and its
 re-check below; open details in docs/todo.md "Final polish" and "Phase
-4"). Next: Phase 5 (details docs/findings.md, docs/todo.md and
+4"). Phase 5 first pass (m5.1–m5.9 and a frame-rate pass) done
+2026-11-30, milestone m5; its exit criterion (same per-frame CRC as
+ra2ref) is still open (docs/todo.md "Phase 5", docs/findings.md,
 docs/milestones/).
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
