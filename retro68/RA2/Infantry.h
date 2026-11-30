@@ -34,7 +34,8 @@ public:
     virtual bool Unlimbo(CoordStruct const &coord, int dir);
     // vtable +0x194 (the parts an empty map needs): land speed 0, a
     // building or a unit, or no free spot.
-    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const;
+    virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
+                                    CellClass *from = 0, bool flag = true);
     // vtable +0xE8 (game.exe 0x00508410): the spot's bit.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);

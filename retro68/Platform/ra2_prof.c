@@ -48,7 +48,7 @@ typedef struct {
 static const char *gZoneNames[RA2_PROF_COLUMNS] = {
     "events", "logic", "audio", "video", "render", "blit", "present",
     "decode", "file", "idle", "tactical", "voxel", "shapes", "sidebar", "yield",
-    "tiles", "shroud", "overlay", "terrain", "layers", "scroll", "tcopy", "drawit", "doblit", "frame"
+    "tiles", "shroud", "overlay", "terrain", "layers", "scroll", "tcopy", "drawit", "doblit", "move", "path", "frame"
 };
 
 static int gProfActive;

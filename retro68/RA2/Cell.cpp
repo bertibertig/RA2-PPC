@@ -828,3 +828,14 @@ void CellClass::Draw_Overlay_Shadow(Point2D const &point, Rect const &clip)
                   SHAPE_ZREADWRITE | SHAPE_0x400 | SHAPE_CENTER | SHAPE_DARKEN, 0,
                   -Level * 15 - 2, 0, 1000, 0, 0, 0, 0);
 }
+
+// m5.2: the cell's centre on its floor (the target point of a move to the
+// cell, NavCom->vtable +0x4C in FootClass::Assign_Destination).
+CoordStruct CellClass::Center_Coord(void) const
+{
+    CoordStruct c;
+    c.X = MapCoords.X * 256 + 128;
+    c.Y = MapCoords.Y * 256 + 128;
+    c.Z = Floor_Height(c.X, c.Y);
+    return c;
+}

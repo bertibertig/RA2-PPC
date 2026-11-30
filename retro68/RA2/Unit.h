@@ -31,7 +31,8 @@ public:
     // vtable +0x194 (game.exe 0x00703040, the parts an empty map needs):
     // MOVE_NO where the land speed of the unit's SpeedType is 0, or where
     // a building, a unit or infantry stands.
-    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const;
+    virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
+                                    CellClass *from = 0, bool flag = true);
     // vtable +0xE8 (game.exe 0x00707980): cell occupation bit 0x20.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
@@ -46,6 +47,7 @@ public:
     UnitTypeClass *Type;        // +0x5AC
     UnitClass *FollowerCar;     // +0x5B0 [Units] follows (trains)
     int Animation;              // +0xE0 the visceroids' start frame
+    int FlagHouse;              // +0x5B4 the house whose flag it carries (-1; m5.2: halves the speed)
 };
 
 // 0x0086619C (count 0x008661A8): every unit.

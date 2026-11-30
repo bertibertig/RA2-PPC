@@ -4,6 +4,7 @@
 // spot search of CellClass (Cell.cpp's FindInfantrySubposition, kept here
 // with its only user so far).
 
+#include "Locomotion.h"
 #include "Infantry.h"
 
 #include <windows.h>
@@ -98,6 +99,11 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
+        // m5.2: the locomotor (the constructor's inline CoCreateInstance of
+        // Type +0x31C, then Link_To_Object).
+        Locomotor = Create_Locomotor(Locomotor_Kind(type->Locomotor));
+        if (Locomotor != 0)
+            Locomotor->Link_To_Object(this);
     }
     Infantry.Add(this);
 }
@@ -150,9 +156,8 @@ bool InfantryClass::Unlimbo(CoordStruct const &coord, int dir)
 }
 
 // The parts an empty map needs (InfantryClass vtable +0x194).
-MoveType InfantryClass::Can_Enter_Cell(CellStruct const &cell) const
+MoveType InfantryClass::Can_Enter_Cell(CellClass *ptr, int facing, int level, CellClass *from, bool flag)
 {
-    CellClass *ptr = Map[cell];
     if (ptr == 0 || Type == 0)
         return MOVE_NO;
     if (Rule.Land_Speed(ptr->LandType, Type->SpeedType) == 0.0f)

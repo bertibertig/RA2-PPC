@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include "Ccini.h"
+#include "Locomotion.h"
 #include "House.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -24,11 +25,17 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     FootClass(house),
     Type(type),
     FollowerCar(0),
-    Animation(0)
+    Animation(0),
+    FlagHouse(-1)
 {
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
+        // m5.2: the locomotor (Create_Locomotor 0x0041B650 of Type +0x31C,
+        // then Link_To_Object).
+        Locomotor = Create_Locomotor(Locomotor_Kind(type->Locomotor));
+        if (Locomotor != 0)
+            Locomotor->Link_To_Object(this);
     }
     Units.Add(this);
 }
@@ -66,9 +73,8 @@ bool UnitClass::Unlimbo(CoordStruct const &coord, int dir)
 }
 
 // game.exe 0x00703040 (see Unit.h)
-MoveType UnitClass::Can_Enter_Cell(CellStruct const &cell) const
+MoveType UnitClass::Can_Enter_Cell(CellClass *ptr, int facing, int level, CellClass *from, bool flag)
 {
-    CellClass *ptr = Map[cell];
     if (ptr == 0 || Type == 0)
         return MOVE_NO;
     // 0x00850EA0[land * 9 + speed type] == 0: impassable.

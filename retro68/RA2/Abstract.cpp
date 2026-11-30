@@ -72,3 +72,10 @@ RTTIType RTTI_From_Name(char const *name)
             return RTTINames[i].Type;
     return RTTI_NONE;
 }
+
+// m5.2: vtable +0x48 (an abstract object has no place).
+CoordStruct AbstractClass::Center_Coord(void) const
+{
+    CoordStruct c = {0, 0, 0};
+    return c;
+}

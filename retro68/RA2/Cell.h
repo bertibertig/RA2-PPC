@@ -9,26 +9,14 @@
 #ifndef RA2_CELL_H
 #define RA2_CELL_H
 
+// m5.2: CellStruct and CoordStruct live in CoordTypes.h (AbstractClass
+// needs them; cells are AbstractClass objects as in the exe).
+#include "Abstract.h"
+
 struct Rect;
 struct Point2D;
 class LightConvertClass;
 struct SHPStruct;
-
-// The cell coordinate of the exe (two shorts; packed into one dword as
-// x | y << 16 where the exe compares them).
-struct CellStruct
-{
-    short X;
-    short Y;
-};
-
-// A world coordinate in leptons (256 per cell; heights 104 per level).
-struct CoordStruct
-{
-    int X;
-    int Y;
-    int Z;
-};
 
 inline bool operator==(CellStruct const &a, CellStruct const &b) { return a.X == b.X && a.Y == b.Y; }
 inline bool operator!=(CellStruct const &a, CellStruct const &b) { return !(a == b); }
@@ -59,9 +47,15 @@ enum {
     SIGHT_MAPPED = 0x10
 };
 
-class CellClass
+class CellClass : public AbstractClass
 {
 public:
+    // m5.2: the AbstractClass part (cells are movement targets: NavCom).
+    virtual RTTIType What_Am_I(void) const { return RTTI_CELL; }
+    virtual int Size_Of(void) const { return 0x148; }
+    // vtable +0x48 / +0x4C (inferred): the cell's centre on its floor.
+    virtual CoordStruct Center_Coord(void) const;
+
     // game.exe 0x00470F10; the exe also runs it again on an existing cell
     // to clear it (Init_Clear, the IsoMapPack readers' work cell).
     CellClass(void);
