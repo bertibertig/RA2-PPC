@@ -881,7 +881,7 @@ void AI_Log_Frame(void)
 {
     static int enabled = -1;
     if (enabled == -1) {
-        char const *e = getenv("RA2_AI_LOG");
+        char const *e = RA2GetEnv("RA2_AI_LOG");
         enabled = e != 0 && e[0] != 0 && e[0] != '0';
     }
     if (!enabled || Frame % 30 != 0)

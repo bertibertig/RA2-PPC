@@ -378,3 +378,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Erz wächst (m5.4, c1adafc): im Gefecht einige Minuten warten. Das
       Erz an den Minen wird dichter und breitet sich langsam aus; kein
       Absturz.
+- [ ] Computergegner baut eine Basis (m5.5, 5096a43): Gefecht auf
+      MP06T2 gegen einen Computergegner (leicht) starten und nichts tun.
+      Sein MCV fährt nach etwa einer Sekunde los und baut sich zum
+      Bauhof auf; danach entstehen in seiner Basis nacheinander
+      Kraftwerk, Kaserne, Raffinerie, Waffenfabrik, ein zweites
+      Kraftwerk, Tesla-Spule und Radar (Reihenfolge notieren). Gebäude
+      stehen nicht übereinander und nicht im Wasser.
+- [ ] Computergegner greift an (m5.5, noch nicht committet): dasselbe
+      Gefecht einige Minuten weiterlaufen lassen. Der Gegner baut
+      Infanterie und Fahrzeuge, sammelt sie in Gruppen und schickt
+      sie los; auf dem PowerBook die Logikzeit pro Frame („Logic: …“
+      nach Escape) notieren und auf Ruckeln achten.

@@ -3353,3 +3353,87 @@ YRpp for layout facts only. (V) = checked against ra2ref.
   657 µs, a placement frame with the tech recheck); render 0.76 ms a
   frame. ASan clean apart from the older LdPrgMgr.cpp new/delete[]
   mismatch.
+
+## Skirmish AI (m5.5)
+
+Sources: game.exe disassembly (HouseClass::AI 0x004E4110, Set_IQ
+0x004E2E40, Expert_AI 0x004E8990, AI_Building 0x004E9660, AI_Unit/
+Infantry/Aircraft 0x004E9C90/0x004EA1B0/0x004EA4D0, Plan_Base
+0x004EF890, BaseClass 0x0042C000..0x0042C3D0, the AI factory 0x0044B480,
+AITriggerTypeClass 0x0041C990, Suggested_Teams 0x006BED50, UnitClass
+Mission_Hunt 0x00702F60 and Try_To_Deploy 0x006FDFC0); YRpp for layout
+facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
+(V) = checked against ra2ref (ra2crc RND trace, same seed 0x017E9022).
+
+- HouseClass::AI order: power (Production_AI runs earlier in
+  Logic_Factories_AI); every 100 frames each anger node above 1 drops by
+  1; a computer house with AutoBaseBuilding (+0x13B) or IQLevel2 >=
+  [IQ]Production gets +0x13B/+0x136/+0x137 set; the team timer (+0x5684,
+  set by Set_IQ to Frame and TeamDelays[iq] + ArrayIndex × 0xAF, then
+  TeamDelays[iq]) runs Suggested_Teams and Create_One_Of; the house
+  triggers; the Expert timer (+0x5524, first due at once) runs Expert_AI,
+  which returns the next delay 105 + Random_Ranged(1, 7); mode 0 calls
+  AI_Building, AI_Unit, AI_Infantry, AI_Aircraft. Each of the last three
+  draws Random_Ranged(0, 0x7FFFFFFE) whenever its choice is −1, even with
+  no team needing anything: 3 draws a frame per computer house (V).
+- Skirmish IQ: IQLevel2 = [IQ]MaxIQLevels (5) for computer houses; the
+  difficulty index (+0xC8) is 0 hard, 1 normal, 2 easy and indexes the
+  [General] lists (TeamDelays 2000/2500/3500, Allied/SovietBaseDefense
+  Counts, AIPickWallDefensePercent, Min/MaximumAIDefensiveTeams,
+  TotalAITeamCap 30).
+- RatioAITriggerTeam (+0x554C) defaults to 100 in the house constructor
+  (Ratio Team Aircraft/Infantry/Units 75); the port had 0, so no
+  AITriggerType could ever be picked in a skirmish.
+- The AI MCV: Mission_Hunt (vtable +0x210) of a DeploysInto unit whose
+  house has AutoBaseBuilding and no yard tests the spot (0x006FD930: the
+  foundation at the unit's cell (−1, −1), else the first of 36 offsets)
+  and queues the deploy. The deploy (turn to 0x80, then Try_To_Deploy)
+  continues through UnitClass::Per_Cell_Process (why 0 or 2) while
+  IsDeploying; the port missed that and the MCV never finished. Deploy
+  at frame 26 in both (V).
+- After the yard stands (0x004EF5A0): StartCoord = the yard cell,
+  Plan_Base, node 0's cell = the yard, BaseCenter, +0x136/+0x13A/+0x13B,
+  then 0x004F6310 sends the house's other units next to the base
+  (Assign_Destination, QueueMission Move).
+- Plan_Base 0x004EF890: candidates are the BuildingTypes the house may
+  own (owner, side, AIBuildThis= +0x1389, TechLevel). The yard first
+  (marked used), then a power plant (not marked); barracks and weapons
+  factory are swapped to candidates 0 and 1; prerequisite passes use the
+  plan as it was at the start of the pass (groups −1..−6 = power,
+  weapons, barracks, radar, tech, refinery); GAPLUG is the fallback;
+  (2 − IQ) extra refineries go in at Random_Ranged(i, n − 1) + 1; the
+  base defenses (Allied/SovietBaseDefenseCounts[iq]) at Random_Ranged(3,
+  n − 1) + 1 as −1 slots filled later. On MP06T2 easy: 11 + 6 = 17 nodes,
+  the draws R(3, 10)..R(3, 15) equal to the reference (V).
+- The AI's factories (0x0044B480, from BuildingClass::AI 0x0043C930):
+  a factory building of a computer house with ProductionStarted makes
+  Suggest_New_Object's type in its own FactoryClass; when done, a
+  building is placed (result 2), given up (0) or retried after
+  PlacementDelay × 900 frames (1). Build order on MP06T2 (port / ra2ref):
+  NAPOWR placed 381, NAHAND started 382 / 383, NAREFN started 654 / 655
+  (the one-frame offset is the m5.1 start-mission divergence below).
+- AITriggerTypes (0x0041C990, 0x006BED50): Random_Ranged(1, 100) against
+  RatioAITriggerTeam, team cap and the defense team limits, then the
+  valid triggers weighted (a weight of 5000 discards the rest) and
+  Random_Ranged(1, total); nothing while a team of a picked type is still
+  forming.
+- First divergence at rest (MP06T2, phase5-crc setup): up to frame 25 the
+  AI's draws equal the reference (frames 12 and 14–16 differ by m5.1/m5.3
+  draws: AnimClass idle R(120, 300), BuildingClass::Mission_Guard). At
+  frame 26 the reference's start units begin Mission_Move from
+  Gather_Units (13 Random_Ranged(0, 2) delays); the port's start units
+  are in area guard (mission 11) and Ready_To_Commence refuses while the
+  locomotor moves. The reference's start units are in Guard (5): a
+  m5.1/m5.2 start mission issue.
+- Simplified or not ported (docs/todo.md m5.5): the placement search
+  (port: rings around BaseCenter with AIBaseSpacing); the defense
+  chooser 0x004F1190 (port: the first BuildDefense type); wall and
+  upgrade nodes; Raise_Money 0x004E90F0, Fire_Sale, All_To_Hunt, repair
+  and sell if cheap; the superweapon AI; Expert_AI's urgencies (logged
+  only); trigger conditions 2, 3, 5, 6, 7 (false); the team movement
+  zone test 0x0041E130 and task force prerequisites 0x004F3630 (true);
+  the [Easy]/[Normal]/[Difficult] multipliers.
+- Without harvesting (m5.8) the AI spends its 10000 start credits on
+  power, barracks, refinery, weapons factory, harvester, second power
+  plant, Tesla coil and radar (frame ~5000) and then stalls on the naval
+  yard.

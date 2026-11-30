@@ -908,6 +908,34 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
 - [ ] PowerBook: production frame time and clock redraw cost.
 
+### m5.5 Skirmish AI
+
+- [x] HouseClass::AI (0x004E4110) in exe order: anger decay, AutoBase,
+      team timer (Set_IQ TeamDelays), house triggers, Expert_AI timer,
+      AI_Building/Unit/Infantry/Aircraft with their draws; Logic_Houses_AI.
+- [x] [AI]/[IQ]/[General] AI rules; skirmish IQ (MaxIQLevels,
+      CompEasyBonus); AIBuildThis.
+- [x] AI MCV: Mission_Hunt deploy, Deploy_Spot_Check, deploy continues in
+      Per_Cell_Process; Plan_Base (0x004EF890) with draws equal to ra2ref
+      (V), Gather_Units, the AI factory (0x0044B480) and placement.
+- [x] AITriggerTypes: Is_Valid (partial), Suggested_Teams weights,
+      Create_One_Of; tests/autotest/phase5-ai.txt.
+- [ ] Placement search 0x004F3xxx exact (port: ring search around
+      BaseCenter); PlacementDelay retry path.
+- [ ] Defense chooser 0x004F1190 (port: first BuildDefense type), wall
+      nodes, upgrade nodes, rebuild of lost nodes checked.
+- [ ] Raise_Money 0x004E90F0, Fire_Sale, All_To_Hunt, repair/sell if
+      cheap, superweapon AI, Expert_AI urgencies acted on.
+- [ ] Trigger conditions 2, 3, 5, 6, 7; team movement zone test
+      0x0041E130; task force prerequisites 0x004F3630; [Easy]/[Normal]/
+      [Difficult] multipliers in Set_IQ.
+- [ ] First divergence at rest (frame 26): the AI's start units go to
+      Mission_Move in the reference (13 R(0,2)), in the port they stay
+      in area guard (m5.1/m5.2 start mission).
+- [ ] Build order against the reference beyond the refinery (needs a
+      longer ra2ref run with the same seed).
+- [ ] PowerBook: AI frame time.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

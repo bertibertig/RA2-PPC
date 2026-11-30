@@ -209,7 +209,7 @@ void HouseClass::Init_Trigger_Fields(void)
     CurrentAircraftCount = 0;
     DestroyedUnits = 0;
     DestroyedBuildings = 0;
-    RatioAITriggerTeam = 0;
+    RatioAITriggerTeam = 100;  // m5.5: 0x004E18C0 sets 100
     RatioTeamAircraft = 75;
     RatioTeamInfantry = 75;
     RatioTeamUnits = 75;
