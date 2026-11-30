@@ -11,7 +11,8 @@
 # land). "Jumpjet: <ID> <state> at (x,y) height h frame f" logs each state
 # change; with RA2_MOVE_TRACE=1 the log has the MOVE lines and a MOVEJJ
 # line (height, state, speeds, target height) per frame and jumpjet.
-# The spawn draws Scen.Random: not comparable with the reference's CRCs.
+# (wait_log only sees lines after it starts: the waits follow the spawn
+# directly.) The spawn draws Scen.Random: not comparable with the reference's CRCs.
 timeout 900
 env RA2_SEED 0x00347ACE
 env RA2_AI_COUNTRY Libyans
@@ -29,22 +30,14 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-move 600 470
-wait 4000
+wait_log Jumpjet: JUMPJET hovering at (73,46)
 move 300 200
 key Left
 wait 1000
-shot m57-j00-start.bmp
-wait_log Jumpjet: JUMPJET ascending
-wait_log Jumpjet: ZEP ascending
-wait 3000
-shot m57-j01-flight.bmp
-wait_log Jumpjet: JUMPJET hovering at (73,46)
-wait 1000
-shot m57-j02-rocketeer.bmp
+shot m57-j01-rocketeer.bmp
 wait_log Jumpjet: ZEP hovering at (70,44)
 wait 1000
-shot m57-j03-kirov.bmp
+shot m57-j02-kirov.bmp
 key Escape
 wait 6000
 quit

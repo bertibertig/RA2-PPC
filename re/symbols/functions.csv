@@ -802,7 +802,7 @@ game.exe,0x004127a0,,Aircraft.cpp,unknown,near
 game.exe,0x004128a0,AircraftTrackerClass::FillCurrentVector,Aircraft.cpp,named,near yrpp
 game.exe,0x004131d0,,Aircraft.cpp,unknown,near
 game.exe,0x004131e0,AircraftTrackerClass::Add,Aircraft.cpp,named,near
-game.exe,0x004132e0,,Aircraft.cpp,unknown,near
+game.exe,0x004132e0,AircraftTrackerClass::Jumpjet_Taken,Aircraft.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.h CellClass::Jumpjet_Taken
 game.exe,0x00413310,AircraftTrackerClass::Remove,Aircraft.cpp,named,near
 game.exe,0x00413400,,Aircraft.cpp,unknown,near
 game.exe,0x004134e0,AircraftTrackerClass::Get,Aircraft.cpp,named,near
@@ -2495,7 +2495,7 @@ game.exe,0x00475d60,CellClass::GetCellCoords,Cell.cpp,named,near
 game.exe,0x00475db0,CellClass::ReduceTiberium,Cell.cpp,named,near
 game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,named,near
 game.exe,0x004763d0,,Cell.cpp,unknown,near
-game.exe,0x00476460,,Cell.cpp,unknown,near
+game.exe,0x00476460,CellClass::Is_Spot_Free,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
 game.exe,0x004767a0,CellClass::Tile_Variant,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp; pattern 0x00850AA8 from the non-critical random 0x00839218 (first draws after Init_Random)
 game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,named,near
@@ -2509,7 +2509,7 @@ game.exe,0x00477fd6,,Cell.cpp,unknown,near
 game.exe,0x004786d0,,Cell.cpp,unknown,near
 game.exe,0x00478720,,Cell.cpp,unknown,near
 game.exe,0x00478740,CellClass::RevealCellObjects,Cell.cpp,named,near
-game.exe,0x00478760,CellClass::IsClearToMove,Cell.cpp,named,near
+game.exe,0x00478760,CellClass::IsClearToMove,Cell.cpp,partial,m5.7; port RA2/MapNearby.cpp (zone test 0x0054F8F0 not ported)
 game.exe,0x004788d0,,Cell.cpp,unknown,near
 game.exe,0x004788e0,,Cell.cpp,unknown,near
 game.exe,0x00478950,,Cell.cpp,unknown,near
@@ -2533,7 +2533,7 @@ game.exe,0x0047a200,CellClass::GetUIName,Display.CPP,named,calls
 game.exe,0x0047a220,CellClass::GetContainedTiberiumIndex,Display.CPP,named,near
 game.exe,0x0047a230,CellClass::GetContainedTiberiumValue,Display.CPP,named,near
 game.exe,0x0047a270,,Display.CPP,unknown,near
-game.exe,0x0047a290,,Display.CPP,unknown,near
+game.exe,0x0047a290,CellClass::Height_With_Objects,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x0047a340,,Cell.cpp,unknown,near
 game.exe,0x0047a410,CellClass::vf3,Cell.cpp,named,rtti:ra1
 game.exe,0x0047a450,CellClass::Set_Map_Coords,Cell.cpp,reconstructed,inferred name; port RA2/Cell.h
@@ -2592,7 +2592,7 @@ game.exe,0x0047ce70,,Foot.cpp,unknown,calls
 game.exe,0x0047cea0,CellClass::RadLevel_Increase,Foot.cpp,named,near
 game.exe,0x0047cec0,CellClass::RadLevel_Decrease,Foot.cpp,named,near
 game.exe,0x0047cf10,,Cell.cpp,unknown,near
-game.exe,0x0047cf30,,Cell.cpp,unknown,near
+game.exe,0x0047cf30,CellClass::Set_Jumpjet,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x0047cf70,CellClass::vf3,Cell.cpp,named,rtti:ra1
 game.exe,0x0047cf80,CellClass::vfb,Cell.cpp,named,rtti:ra1
 game.exe,0x0047cf90,CellClass::vfc,Cell.cpp,named,rtti:ra1
@@ -4218,7 +4218,7 @@ game.exe,0x004c2930,FootClass::FootClass,Foot.cpp,reconstructed,m5.2; port RA2/F
 game.exe,0x004c2c60,,Foot.cpp,unknown,near
 game.exe,0x004c2cb0,,Foot.cpp,unknown,near
 game.exe,0x004c2df0,FootClass::Set_Speed,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
-game.exe,0x004c2e60,FootClass::Mark,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
+game.exe,0x004c2e60,FootClass::Mark,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp; m5.7: air layer flags only
 game.exe,0x004c2ef0,FootClass::Is_Destination_Reachable,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c3000,FootClass::Update_Pathfinding,FootPath.cpp,partial,m5.2; port RA2/FootPath.cpp
 game.exe,0x004c38d0,FootClass::Mission_Move,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
@@ -5784,7 +5784,7 @@ game.exe,0x00500350,InfantryClass::Shape_Number,Infantry.cpp,reconstructed,m5.2;
 game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
 game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp
 game.exe,0x00501cb0,InfantryClass::vfa,Infantry.CPP,named,rtti:ra1
-game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp
+game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp; m5.7: jumpjet same-cell test
 game.exe,0x00502470,InfantryClass::vfdc,Infantry.CPP,named,rtti:ra1
 game.exe,0x005025c0,,Infantry.CPP,unknown,calls
 game.exe,0x00502d20,InfantryClass::AI,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
@@ -6856,31 +6856,31 @@ game.exe,0x0052f0e0,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x0052f110,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x0052f120,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x0052f140,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x0052f160,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x0052f230,JumpjetLocomotionClass::vf3,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052f350,JumpjetLocomotionClass::vf4,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052f360,JumpjetLocomotionClass::vf5,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052f3c0,JumpjetLocomotionClass::vf10,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052f600,JumpjetLocomotionClass::vf11,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x0052f160,JumpjetLocomotionClass::JumpjetLocomotionClass,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x0052f230,JumpjetLocomotionClass::Link_To_Object,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x0052f350,JumpjetLocomotionClass::Is_Moving,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x0052f360,JumpjetLocomotionClass::Destination,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x0052f3c0,JumpjetLocomotionClass::Process,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp (shroud unselect/discovery not ported)
+game.exe,0x0052f600,JumpjetLocomotionClass::Move_To,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052f81c,,JumpjetLocomotion.cpp,unknown,order
-game.exe,0x0052f960,JumpjetLocomotionClass::vf12,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x0052f960,JumpjetLocomotionClass::Stop_Moving,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fa8a,,JumpjetLocomotion.cpp,unknown,order
-game.exe,0x0052fb70,JumpjetLocomotionClass::vf13,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x0052fb70,JumpjetLocomotionClass::Do_Turn,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fba0,JumpjetLocomotionClass::vf3,JumpjetLocomotion.cpp,named,rtti:guess
 game.exe,0x0052fbe0,JumpjetLocomotionClass::vf5,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052fc10,JumpjetLocomotionClass::vf1d,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052fca0,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x0052fd50,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x0052fff0,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00530180,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00530550,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00530940,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00530ae0,JumpjetLocomotionClass::vf20,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x00530b00,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00531140,,JumpjetLocomotion.cpp,unknown,calls
-game.exe,0x00531250,JumpjetLocomotionClass::vf27,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x0052fc10,JumpjetLocomotionClass::In_Which_Layer,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x0052fca0,JumpjetLocomotionClass::Process_Grounded,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; aircraft tracker list not ported
+game.exe,0x0052fd50,JumpjetLocomotionClass::Process_Ascending,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; factory radio 0x117B not ported
+game.exe,0x0052fff0,JumpjetLocomotionClass::Process_Hovering,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; script event 0x006D1470 not ported
+game.exe,0x00530180,JumpjetLocomotionClass::Process_Cruising,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; script event 0x006D1470 not ported
+game.exe,0x00530550,JumpjetLocomotionClass::Process_Descending,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; 0x006D5E90 not ported
+game.exe,0x00530940,JumpjetLocomotionClass::Process_Crashing,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; radio 0x117C is a hook
+game.exe,0x00530ae0,JumpjetLocomotionClass::Is_Moving_Now,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
+game.exe,0x00530b00,JumpjetLocomotionClass::Movement_AI,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; laser fence 0x00450CB0 not ported
+game.exe,0x00531140,JumpjetLocomotionClass::Ground_Ahead,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name
+game.exe,0x00531250,JumpjetLocomotionClass::Mark_All_Occupation_Bits,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x005312cd,,JumpjetLocomotion.cpp,unknown,order
-game.exe,0x005312d0,JumpjetLocomotionClass::vf6,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x005312d0,JumpjetLocomotionClass::Head_To_Coord,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x00531320,JumpjetLocomotionClass::vf9,JumpjetLocomotion.cpp,named,rtti:guess
 game.exe,0x00531330,JumpjetLocomotionClass::vf8,JumpjetLocomotion.cpp,named,rtti:guess
 game.exe,0x00531360,,JumpjetLocomotion.cpp,unknown,near
@@ -7494,8 +7494,8 @@ game.exe,0x0054fda0,,Map.cpp,unknown,order
 game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
-game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,named,order
-game.exe,0x00550cf0,,Map.cpp,unknown,order
+game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,m5.7; port RA2/MapNearby.cpp (0x0047C200 test not ported)
+game.exe,0x00550cf0,MapClass::Block_Clear,Map.cpp,reconstructed,m5.7; inferred name; port RA2/MapNearby.cpp
 game.exe,0x00550dd1,,Map.cpp,unknown,order
 game.exe,0x00550eb0,,Map.cpp,unknown,order
 game.exe,0x005510a0,,Map.cpp,unknown,order
@@ -13178,7 +13178,7 @@ game.exe,0x006a67b0,,Tactical.CPP,unknown,order
 game.exe,0x006a67d0,,Tactical.CPP,unknown,order
 game.exe,0x006a68ef,,Tactical.CPP,unknown,order
 game.exe,0x006a6920,,Tactical.CPP,unknown,order
-game.exe,0x006a6a50,,Tactical.CPP,unknown,order
+game.exe,0x006a6a50,TacticalClass::Visible_Cell,Tactical.cpp,reconstructed,m5.7; inferred name; port RA2/MapNearby.cpp Map_Visible_Cell
 game.exe,0x006a6bd0,TacticalClass::CoordsToCell,Tactical.CPP,partial,m5.1: simplified per-level inversion; port RA2/Display.cpp Click_Cell
 game.exe,0x006a7110,,Tactical.CPP,unknown,order
 game.exe,0x006a71ab,,Tactical.CPP,unknown,order
