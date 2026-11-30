@@ -15,6 +15,9 @@
 #include "Typelist.h"
 
 class HouseTypeClass;
+class BuildingClass;      // m5.4
+class FactoryClass;       // m5.4
+class TechnoTypeClass;    // m5.4
 
 class HouseClass
 {
@@ -78,6 +81,85 @@ public:
     int ColorSchemeIndex;       // +0x15F40 the house colour (a ColorScheme index; Color_Scheme_Of)
     int Color;                  // the session colour (0..7) it came from (-1 for the map houses)
     bool IsObserver;            // port: the observer's house (0x00A72D28 in the exe)
+
+    // --- m5.4 production and economy (House.cpp "m5.4") ---
+    // The house's factories (one per kind), power and money parts. The
+    // fields sit in their own struct so the constructor initialises them
+    // without touching the other milestones' lines.
+    struct ProductionStruct {
+        ProductionStruct(void);
+        FactoryClass *AircraftFactory;   // +0x52D8
+        FactoryClass *InfantryFactory;   // +0x52DC
+        FactoryClass *UnitFactory;       // +0x52E0
+        FactoryClass *NavalFactory;      // +0x52E4
+        FactoryClass *BuildingFactory;   // +0x52E8
+        FactoryClass *DefenseFactory;    // +0x52F8 (BuildCat=Combat)
+        int PowerOutput;                 // +0x52D0
+        int PowerDrain;                  // +0x52D4
+        bool IsRecalcNeeded;             // +0x5668 the power to recount
+        bool IsPowerChanged;             // +0x5669
+        bool IsRecheckTechTree;          // +0x144 the sidebar to refill
+        bool WasLowPower;                // the last Recalc_Power's state (0x004F4B20's input)
+        int CreditsSpent;                // +0x21C
+        int Tiberium;                    // the refined ore in storage (StorageClass +0x..; 0 until silos)
+        int PendingType;                 // port: the player's ready building (0x00833684 type id, -1)
+    } Production;
+
+    // game.exe 0x004F5A80 (Available_Money, inferred name): the balance
+    // and the ore in storage.
+    int Available_Money(void) const;
+    // game.exe 0x004E5280 (TakeMoney): from the balance, then the
+    // storage; counted as spent.
+    void Spend_Money(int amount);
+    // game.exe 0x004E5440 (GiveMoney) for a refund (production
+    // abandoned, a building sold).
+    void Refund_Money(int amount) { Give_Money(amount); }
+    // game.exe 0x004F5960 / 0x004F5A70: the type's cost and build time
+    // multipliers of the house's country (HouseType +0x114.. / +0x134..).
+    float Cost_Multiplier(TechnoTypeClass const *type) const;
+    float Build_Time_Multiplier(TechnoTypeClass const *type) const;
+    // game.exe 0x004E3660 (CanBuild): 1 yes, 0 no, -1 the build limit
+    // (CanBuildResult). `skip_prereq` skips everything before the limit
+    // check; `include_production` counts a type in production as ok.
+    int Can_Build(TechnoTypeClass const *type, bool skip_prereq, bool include_production) const;
+    // game.exe 0x004F4F30: the build limit reached with the objects in
+    // production.
+    bool Limit_Reached(TechnoTypeClass const *type) const;
+    // game.exe 0x00491D10 on +0x5460 (the house's building count of a
+    // type), and the like for the other kinds (objects out of limbo).
+    int Owned_Count(TechnoTypeClass const *type) const;
+    // game.exe 0x004EB980: the factory buildings of `rtti` (a type RTTI)
+    // and `naval` the house has.
+    int Factory_Count(int rtti, bool naval) const;
+    // game.exe 0x005D5FC0 (TechnoTypeClass vtable +0x94,
+    // Who_Can_Build_Me) for this house: the factory building that makes
+    // `type` (the primary one first).
+    BuildingClass *Who_Can_Build(TechnoTypeClass const *type, bool need_power, bool check_canbuild) const;
+    // The factory slot of the kind `type` belongs to (+0x52D8..).
+    FactoryClass *&Factory_Slot(TechnoTypeClass const *type);
+    // game.exe 0x004EB580 (GetPrimaryFactory, by type).
+    FactoryClass *Factory_Of(TechnoTypeClass const *type) const;
+    // game.exe 0x004E5E30 / 0x004E63F0 / 0x004E64F0 / 0x004E6950: the
+    // production events of the house (results as the exe's: 1 done,
+    // 0 refused or queued, 3 no factory).
+    int Begin_Production(int rtti, int id, bool naval, bool from_queue);
+    int Suspend_Production(int rtti, int id, bool naval);
+    int Abandon_Production(int rtti, int id, bool naval);
+    int Place_Object(int rtti, CellStruct const &cell, bool naval);
+    // game.exe 0x004E8330 (inferred name Power_Fraction): output over
+    // drain, 1.0 with enough power.
+    double Power_Fraction(void) const;
+    // game.exe 0x004F2CC0 (inferred name Recalc_Power): the buildings'
+    // output and drain, the factories' rates.
+    void Recalc_Power(void);
+    // game.exe 0x004F3170 (Update_FactoriesQueues): queued types no
+    // longer buildable dropped, factories halted without a powered
+    // factory building or run again.
+    void Update_Factories_Queues(void);
+    // House AI 0x004E4110's production part: the power recount, the tech
+    // tree recheck into the sidebar (the player), the factories' AI.
+    void Production_AI(void);
+    // --- end m5.4 ---
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.
