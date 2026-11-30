@@ -22,6 +22,8 @@
 *.pdf
 *.img
 *.iso
+# Autotest screenshots (pictures of the game)
+*.bmp
 
 # Analysis databases (contain the disassembled game code)
 /re/ghidra/
