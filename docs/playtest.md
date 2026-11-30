@@ -304,3 +304,17 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Getroffene Einheiten verlieren Stärke, zerstörte verschwinden mit
       Explosion. Kein Absturz, keine stehenbleibenden Explosionsreste;
       das Bild ruckelt während des Gefechts nicht merklich.
+- [ ] Kampagnenstart Alliierte (466b127): Einzelspieler,
+      Neue Kampagne, das Alliierten-Emblem anklicken. Die erste Mission
+      (Freiheitsstatue, New York) startet ohne Ladebild und ohne Video
+      direkt im Spiel: Seitenleiste der Alliierten, 5500 Credits, Blick
+      auf die Statue mit den GIs, Umgebung aufgedeckt. Nach etwa 15
+      Sekunden springt die Ansicht zu den vier sowjetischen
+      Dreadnoughts im Wasser. Escape führt zurück ins Hauptmenü. Kein
+      Absturz (Autotest `phase5-all01.txt`).
+- [ ] Kampagnenstart Sowjets (466b127): dasselbe mit dem
+      Sowjet-Emblem. Die erste Mission (Washington) startet mit der
+      sowjetischen Seitenleiste, 7000 Credits, Blick auf den Brunnen
+      mit dem Denkmal. Danach nochmals die alliierte Kampagne starten:
+      die zweite Mission nach der ersten läuft ohne Absturz (Autotest
+      `phase5-sov01.txt`).

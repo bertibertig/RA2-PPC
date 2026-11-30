@@ -42,6 +42,23 @@ static int gCloseSent;
 /* The script's wait_log text: the script pauses until a log line has it. */
 static char gWaitLog[96];
 
+/* m5.6: the newest lines logged since the script's last wait or wait_log began,
+   so that a wait_log for a line that came while a fast load ran through
+   the previous commands does not wait forever. */
+#define RECENT_LINES 64
+static char gRecent[RECENT_LINES][128];
+static int gRecentCount;
+
+static int RecentHas(const char *text)
+{
+    int i;
+
+    for (i = 0; i < gRecentCount && i < RECENT_LINES; i++)
+        if (strstr(gRecent[i], text) != NULL)
+            return 1;
+    return 0;
+}
+
 static void WriteLog(const char *format, va_list arguments)
 {
     char line[1024];
@@ -49,6 +66,10 @@ static void WriteLog(const char *format, va_list arguments)
     vsnprintf(line, sizeof(line), format, arguments);
     if (gWaitLog[0] != 0 && strstr(line, gWaitLog) != NULL)
         gWaitLog[0] = 0;
+    /* A ring: the newest RECENT_LINES lines. */
+    strncpy(gRecent[gRecentCount % RECENT_LINES], line, sizeof(gRecent[0]) - 1);
+    gRecent[gRecentCount % RECENT_LINES][sizeof(gRecent[0]) - 1] = 0;
+    gRecentCount++;
     fprintf(stderr, "%7lu %s\n", (unsigned long)(GetTickCount() - gStartTick), line);
 }
 
@@ -175,7 +196,11 @@ static void ScriptStep(void)
         } else if (strcmp(command, "wait_log") == 0) {
             strncpy(gWaitLog, argument, sizeof(gWaitLog) - 1);
             gWaitLog[sizeof(gWaitLog) - 1] = 0;
+            if (RecentHas(gWaitLog))
+                gWaitLog[0] = 0;
+            gRecentCount = 0;
         } else if (strcmp(command, "wait") == 0) {
+            gRecentCount = 0;
             gScriptWait = GetTickCount() + (DWORD)atoi(argument);
         } else if (strcmp(command, "move") == 0 && sscanf(argument, "%d %d", &x, &y) == 2) {
             gMouseX = x;

@@ -17,12 +17,23 @@
 #include "Options.h"
 #include "Session.h"
 #include "Tactical.h"
+#include "Team.h"  // m5.6
 #include "Theme.h"
+#include "Trigger.h"  // m5.6
+#include "House.h"  // m5.6
 #include "Wwmous.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
+// m5.6: the frame count (0x00A40D2C, Frame); Read_Scenario sets it to 0.
+int Frame = 0;
+
 namespace {
+
+// m5.6 (temporary until m5.1's LogicClass::AI lands): the time the
+// trigger and team work took, for the frame log.
+DWORD TriggerMilliseconds = 0;
+DWORD TriggerMax = 0;
 
 // 0x00A6EBDC: the arrow keys held (bit 0x100 left, 0x1000 right, 0x01 up,
 // 0x10 down), set and cleared by KeyboardProcess.
@@ -123,6 +134,23 @@ bool Main_Loop(void)
     if (Combat_Test_Active())
         Combat_Logic_AI();
     // --- end m5.3 TEMPORARY ---
+    // ---- m5.6 temporary block (until m5.1's LogicClass::AI): the trigger
+    // and team part of the logic (0x0053D890), the houses' triggers
+    // (HouseClass::AI 0x004E4B72), the deferred deletes; then the frame.
+    {
+        DWORD logic = GetTickCount();
+        Triggers_AI();
+        for (int i = 0; i < Houses.Count(); i++)
+            House_Triggers_AI(Houses[i]);
+        Teams_AI();
+        Delete_Expired_Triggers();
+        Frame++;
+        DWORD used = GetTickCount() - logic;
+        TriggerMilliseconds += used;
+        if (used > TriggerMax)
+            TriggerMax = used;
+    }
+    // ---- m5.6 end
     if (!LogicLogged) {
         LogicLogged = true;
         RA2Log("unported: the game logic of MainLoop (LogicClass::AI, houses, events, frame CRC; "
@@ -167,6 +195,8 @@ void Run_Game(void)
     Map.Reposition_Buttons();
     RenderMilliseconds = 0;
     RenderMax = 0;
+    TriggerMilliseconds = 0;  // m5.6
+    TriggerMax = 0;           // m5.6
     Map.Flag_To_Redraw(true);
     DWORD start = GetTickCount();
     int frames = 0;
@@ -179,6 +209,9 @@ void Run_Game(void)
     DWORD elapsed = GetTickCount() - start;
     RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
            (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
+    // m5.6
+    RA2Log("Triggers and teams: %lu ms over %d frames (slowest %lu ms), %d actions fired", (unsigned long)TriggerMilliseconds,
+           frames, (unsigned long)TriggerMax, TriggerScen.TriggerFires);
     RA2Log("unported: the game's clean-up after the loop (0x00481850, scores)");
     Theme.Stop(true);
     SessionType = 0;

@@ -4,6 +4,8 @@
 
 #include "Building.h"
 
+#include <string.h>  // m5.6
+
 #include <windows.h>
 
 #include "Ccini.h"
@@ -16,6 +18,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<BuildingClass *> Buildings;
 
@@ -60,6 +63,8 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
             OccupyCells[n++] = Make_Cell(x, y);
     OccupyCells[n] = Make_Cell(0x7FFF, 0x7FFF);
     Buildings.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 BuildingClass::~BuildingClass(void)
@@ -67,6 +72,8 @@ BuildingClass::~BuildingClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Buildings.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
 }
 
 TechnoTypeClass const *BuildingClass::Techno_Type_Class(void) const
@@ -161,7 +168,11 @@ void BuildingClass::Read_INI(CCINIClass &ini)
         int health = tokens.Next_Int();
         CellStruct cell = tokens.Next_Cell();
         int dir = tokens.Next_Int();
-        tokens.Next();  // the tag
+        // m5.6: the tag (attached after the building is made).
+        char tag[0x20];
+        char const *tag_token = tokens.Next();
+        strncpy(tag, tag_token != 0 ? tag_token : "", sizeof(tag) - 1);
+        tag[sizeof(tag) - 1] = 0;
         char const *token = tokens.Next();
         bool sellable = token != 0 && atoi(token) != 0;
         token = tokens.Next();
@@ -184,6 +195,7 @@ void BuildingClass::Read_INI(CCINIClass &ini)
         building->Spotlight = spotlight;
         building->AIRepairable = repairable;
         building->Nominal = nominal;
+        Attach_Tag_Token(building, tag);  // m5.6
         building->Strength = Scaled_Strength(health, building->Type->Strength);
         if (!building->Unlimbo(Cell_Coord(cell, 0), dir)) {
             delete building;

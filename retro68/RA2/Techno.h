@@ -36,6 +36,14 @@ public:
     // calls it for computer houses): the mission at rest (Guard).
     virtual void Enter_Idle_Mode(bool initial);
 
+    // m5.6: the destination the teams give (vtable +0x410, Assign_Destination
+    // (AbstractClass *, bool); m5.2 moves the object there). The port's
+    // cells are no AbstractClass: a cell destination comes through
+    // Assign_Destination_Cell. A 0 target clears the destination.
+    virtual void Assign_Destination(AbstractClass *target, bool = true) { (void)target; }
+    virtual void Assign_Destination_Cell(CellStruct const &cell, bool = true) { (void)cell; }
+    // m5.6 end
+
     HouseClass *House;          // +0x1B4 the owner
     int Group;                  // +0x1AC [Units] group (-1)
     int LastSightRange;         // +0x1F4 the sight of the last Look
