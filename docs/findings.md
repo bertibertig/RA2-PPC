@@ -3461,8 +3461,11 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   Easy 1" (8 conscripts) at frame 7185; 5 leave on path failures in the
   base, 3 gather at the base (52,59), then at the enemy (58,52) by frame
   8863, then attack the player's GIs from frame 8866 (two killed by
-  frame 10500). Logic 24 µs a frame on average, slowest 838 µs, 24633
-  frames.
+  frame 10500). Logic with RA2_AI_LOG 24 µs a frame on average, slowest
+  838 µs (24633 frames); the committed autotest without it 31 µs, slowest
+  2427 µs (14078 frames; which subsystem is not measured). ASan
+  (ASAN_OPTIONS=alloc_dealloc_mismatch=0 for the older LdPrgMgr.cpp
+  new/delete[] mismatch at the load): pass, no reports.
 - Regressions (host, 2026-11-30): phase4-exit/load/objects/terrain and
   phase5-crc/sov01/all01/build/move/combat/logic pass; the seeded
   phase5-crc CRC lines (seed 0x017E9022) are identical to the run before
