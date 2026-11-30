@@ -385,8 +385,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Kraftwerk, Kaserne, Raffinerie, Waffenfabrik, ein zweites
       Kraftwerk, Tesla-Spule und Radar (Reihenfolge notieren). Gebäude
       stehen nicht übereinander und nicht im Wasser.
-- [ ] Computergegner greift an (m5.5, noch nicht committet): dasselbe
-      Gefecht einige Minuten weiterlaufen lassen. Der Gegner baut
-      Infanterie und Fahrzeuge, sammelt sie in Gruppen und schickt
-      sie los; auf dem PowerBook die Logikzeit pro Frame („Logic: …“
-      nach Escape) notieren und auf Ruckeln achten.
+- [ ] Computergegner greift an (m5.5, 4f8e128): dasselbe
+      Gefecht einige Minuten weiterlaufen lassen. Nach gut zwei Minuten
+      sammelt sich eine Gruppe seiner Rekruten vor seiner Basis, zieht
+      in Richtung der eigenen Basis und greift die eigenen GIs an
+      (Schüsse, Treffer, Verluste). Ohne Erzsammler (kommt mit m5.8)
+      geht ihm danach das Geld aus; er baut dann nichts mehr. Auf dem
+      PowerBook die Logikzeit pro Frame („Logic: …“ nach Escape)
+      notieren und auf Ruckeln achten.
