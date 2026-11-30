@@ -705,7 +705,7 @@ void InfantryClass::Walk_Sequence_AI(void)
     }
 }
 
-// game.exe 0x00501CE0. Not ported: the jumpjet same-cell test, the
+// game.exe 0x00501CE0 (the jumpjet same-cell test: m5.7). Not ported: the
 // enter-a-transport radio link (MISSION_ENTER keeps the path) and the
 // walk locomotor's destination queue (bridges).
 void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
@@ -713,6 +713,16 @@ void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
     bool human = House != 0 && House->Is_Human();
     if (human && Sequence >= 0x1B && Sequence <= 0x1E)
         return;  // deploying
+    // ---- m5.7-jumpjet ----
+    // 0x00501D24: jumpjet infantry ignore a target in their own cell (the
+    // centres' cells).
+    if (Type != 0 && Type->JumpJet && target != 0) {
+        CellStruct own = Coord_Cell(Center_Coord());
+        CellStruct at = Coord_Cell(target->Center_Coord());
+        if (own.X == at.X && own.Y == at.Y)
+            return;
+    }
+    // ---- end ----
     if (Locomotor != 0 && Locomotor->Is_Moving() && target != 0) {
         // The next cell's IsClearToMove (0x004834A0; the port: its land
         // speed): a re-plan from where the walker is.

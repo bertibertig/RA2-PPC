@@ -330,6 +330,19 @@ public:
     // vtable +0xBC (game.exe 0x006DF600): FlightLevel=, else the rules'.
     int Flight_Level(void) const;
     // --- m5.7 end ---
+    // ---- m5.7-jumpjet ----
+    // The other jumpjet keys TechnoTypeClass::Read_INI (0x006DAF60) reads
+    // (defaults from the constructor 0x006D9B40); the floats are read as
+    // doubles and stored as floats.
+    int JumpjetTurnRate;          // +0xB20 (4)
+    int JumpjetSpeed;             // +0xB24 (14)
+    float JumpjetClimb;           // +0xB28 (5.0)
+    float JumpjetCrash;           // +0xB2C (5.0)
+    float JumpjetAccel;           // +0xB34 (2.0)
+    float JumpjetWobbles;         // +0xB38 (0.15)
+    bool JumpjetNoWobbles;        // +0xB3C (false)
+    int JumpjetDeviation;         // +0xB40 (40)
+    // ---- end ----
 
     // Art (the ImageFile section of ART.INI).
     char PaletteFile[0x20];       // +0xB6C Palette= (a custom palette; 0xB8C its ConvertClass)

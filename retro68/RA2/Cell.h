@@ -227,6 +227,25 @@ public:
     // spread. False when neither (or `amount` reaches the stage count).
     bool Place_Tiberium(int tiberium, int amount);
     // m5.4 end
+    // m5.6 end
+    // ---- m5.7-jumpjet ----
+    // The jumpjet that holds the cell while it hovers there (+0xE0).
+    TechnoClass *Jumpjet;           // +0xE0
+    // game.exe 0x0047CF30 (inferred name Set_Jumpjet): `techno` takes the
+    // cell when it is free or its own (true); 0 frees it (true).
+    bool Set_Jumpjet(TechnoClass *techno);
+    // game.exe 0x004132E0 (inferred name): another jumpjet than `techno`
+    // holds the cell.
+    bool Jumpjet_Taken(TechnoClass const *techno) const { return Jumpjet != 0 && Jumpjet != techno; }
+    // game.exe 0x0047A290 (inferred name Height_With_Objects): the floor
+    // at the cell's centre, plus a building's height (only while
+    // FrontEndMenus is set, as in the exe) or 0x55 for any techno there.
+    int Height_With_Objects(void) const;
+    // game.exe 0x00476460 (inferred name Is_Spot_Free): the infantry spot's
+    // occupation bit (on the bridge deck with `alt`); spots 0 and 1 are
+    // never free.
+    bool Is_Spot_Free(int spot, bool alt) const;
+    // ---- end ----
 };
 
 #endif

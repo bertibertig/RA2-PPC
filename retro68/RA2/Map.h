@@ -111,6 +111,25 @@ public:
 
 // The map object 0x008324E0 is a MouseClass (Mouse.h, the end of the
 // display chain); include Mouse.h to use it.
+// ---- m5.7-jumpjet (MapNearby.cpp) ----
+// game.exe 0x005502E0 (MapClass::NearByLocation): a cell near `cell`
+// (rings of growing radius, at most 0x18 candidates, at most 32 rings)
+// where a `width` x `height` block is clear to move for `speed`/`mzone`
+// (CellClass::IsClearToMove; `zone` -1 for any movement zone), in the
+// map's usable area, with `same_level` within one height level, with
+// `allow_bridge` also on a bridge, with `no_overlay` without overlay;
+// `outer_only` tests only the ring's +X side. The candidates the screen
+// shows (Map_Visible_Cell) win; among them the one nearest `closest_to`,
+// or with an empty `closest_to` the one at Frame % count. Empty (0,0)
+// when there is none. `check_47c200` (0x0047C200) is not ported.
+CellStruct Map_Nearby_Location(CellStruct const &cell, int speed, int zone, int mzone, bool alt, int width,
+                               int height, bool no_overlay, bool same_level, bool check_47c200,
+                               bool allow_bridge, CellStruct const &closest_to, bool outer_only);
+// game.exe 0x006A6A50 (inferred name): the cell the screen shows at the
+// position of `coord`'s cell (a higher cell in front can hide it).
+CellStruct Map_Visible_Cell(CoordStruct const &coord);
+// ---- end ----
+
 class MouseClass;
 extern MouseClass Map;          // 0x008324E0
 extern CellClass WorkCell;      // 0x00A6F9F8 (returned for cells off the map)
