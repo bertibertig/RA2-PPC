@@ -3735,3 +3735,87 @@ only. (V) = checked against ra2ref; (H) = host run only.
   aircraft missions allocate nothing per frame; objects and anims are
   made per event (a plane, a dropped passenger) and the trail, wake and
   warp anims at the exe's intervals (the pooled allocator, Phase 4).
+
+## Frame rate of the simulation on the G3 (Phase 5)
+
+Measured on the PowerBook G3 Lombard 333 MHz (Mac OS 9.2.2), profile
+build, `tools/machw.py autotest ... --set yield_ticks=120`, report
+`tools/ra2prof_report.py`; "in-game" counts only frames with a logic
+pass. Before = main at 0d6f1a8 (m5.8), after = this branch (perf commits,
+4278a30). 800x600 runs use an ini with `[Video] ScreenWidth=800,
+ScreenHeight=600` (`--ini FILE`) and `tests/autotest/perf-tactical-800.txt`
+/ `phase5-combat-800.txt` (the 800x600 shell has its buttons at x 690 /
+720; the map list's second row at 420,215).
+
+| Scene | 640x480 before | 640x480 after | 800x600 before | 800x600 after |
+|---|---|---|---|---|
+| still (perf-tactical) | 48.7 fps, 20.6 ms | 48.3 fps, 20.7 ms | 33.6 fps, 29.7 ms | 33.3 fps, 30.0 ms |
+| scrolling, keys 21 px/frame | 29.3 fps, 34.1 ms | 29.2 fps, 34.2 ms | 19.4 fps, 51.4 ms | 19.6 fps, 51.1 ms |
+| economy (phase5-economy) | 29.7 ms (34 fps), p95 33.2, 21 frames > 50 ms | 24.7 ms (40 fps), p95 25.7, 6 > 50 ms | — | — |
+| build (phase5-build) | 30.3 ms (33 fps), p95 32.8, 14 > 50 ms | 24.8 ms (40 fps), p95 25.1, 6 > 50 ms | — | — |
+| busy combat (phase5-combat) | 40.8 ms (25 fps), p95 81, 103 > 50 ms, slowest 947 | 28.6 ms (35 fps), p95 38.2, 10 > 50 ms | 55.5 ms (18 fps), p95 97, 161 > 50 ms | 41.7 ms (24 fps), p95 47.9, 20 > 50 ms |
+
+Repeated after merging m5.7 (f6da020): combat 28.7 ms, p95 38.0, 9 > 50
+ms; economy 24.75 ms, p95 25.7; still 48.4 fps, keys 29.6 fps.
+
+Logic per frame: economy 5.5 → 0.6 ms, combat 4.9 → 0.7 ms. The
+remaining frames over 50 ms after the change: the first frame of the
+game (complete redraw plus first loads, 200-530 ms), the autotest's
+screenshots (~250 ms each, `shot`), the frame after the game (log
+close), and in combat two to four frames with the audio service
+(Call_Back) at 20-46 ms. The scroll segments' worst frames are the
+shots, too; their 60-70 ms frames are first-time object art reads while
+the view moves (file 28-31 ms inside layers), unchanged by this work.
+
+Causes found, by size:
+- The debug log opened, appended and closed RA2PPC-Debug.log per line:
+  ~4 ms each on Mac OS 9 (catalog lookup plus the close writing the
+  catalog), 5 of the 6 ms "logic" per economy frame (every shot, bale and
+  order logs a line). Now buffered (Platform/sdl.c, 16 KB): written in
+  the idle wait at most once a second, when full, at the latest 5 s
+  after the oldest line, and at shutdown/atexit; on the Mac with
+  PBWriteAsync on the open file. A synchronous write that met a spun-down
+  disk cost 400 ms in one frame. `log_flush=line` in options.cfg brings
+  the per-line writes back (crash hunting). The autotest still sees each
+  line at once.
+- SidebarClass::Add (0x0067C530) and Recalc (0x0067E1C0) call vtable
+  +0x38 with 0; in MouseClass's vtable (0x0079A954) slot 14 is
+  0x004E09A0, MapClass::RedrawSidebar. The port called Flag_To_Redraw
+  (slot 7, 0x0059F510, a complete redraw): every production start or
+  change cost a complete tactical redraw (tiles 46 + shroud 20 ms, about
+  100 ms) the next frame. Same mistake as TabDataClass::AI in Phase 4.
+- Building placement read the buildup shape (`xxMK.SHP`,
+  DemandLoadBuildup, Building_Type_Buildup) in the placement frame:
+  150-450 KB, 40-430 ms with a sleeping disk. Port only: the factory
+  starts a background read of that file when it starts the building
+  (Building_Type_Prefetch_Buildup → RA2PrefetchFile, PBReadAsync into a
+  buffer that ReadFile takes when the same range is read; Platform/
+  win32_file.c, four slots); the MCVs' buildings at game start. The load
+  itself is unchanged.
+- The exe redraws the cells whose shroud changed in their rectangles
+  (dirty cells and redraw rects, 0x006A33F0, TacticalClass +0xE0,
+  0x00ABE5B4; not reconstructed). The port had only complete redraws.
+  Stand-in in Tactical.cpp: Render mode 1/3 collects visible cells with
+  CellClass::NeedsRedraw (+0x138, set by Reveal_Area3), up to 24 cells /
+  40000 px a frame, merges overlapping rectangles, empties their Z and
+  alpha and redraws them as strips. Host shots: identical to main except
+  the newly revealed shroud edge, which main did not redraw (no seams).
+- Draw_Shroud_Shape writes runs with one ring-buffer wrap test per run.
+- Port only: the samples of the start objects' weapon reports and their
+  warheads' anims are read before the first frame (VocClass::Preload).
+  The exe reads a sample at its first play (2-21 ms each on the G3). The
+  remaining audio frames were not changed measurably by this; see todo.
+
+Steady state, 640x480 combat (ms per frame): tactical 21-23 (layers 5-7,
+tcopy 5.5, doblit 6.4, drawit 3.7), blit 9, logic < 1, audio 0.2-11.
+800x600: tactical 33 (tcopy 10.3, doblit 11.7, layers 6), blit 14.8;
+800x600 is render-bound and below 30 fps in every scene. 60 fps
+(skirmish GameSpeed=1) is out of reach at either size with the current
+renderer; 30 fps (campaign) holds at 640x480 in economy and combat, and
+scrolling stays at 29 fps.
+
+New profiler zones: triggers (Triggers_AI, Teams_AI, House_Triggers_AI),
+tiberium, objects (the object AI loop), combat (Logic_Combat_AI),
+factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
+`env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
+its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").

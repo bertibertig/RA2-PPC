@@ -1032,6 +1032,34 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       2026-11-30); PowerBook frame cost of the paradrop and the attack run
       not measured.
 
+### Phase 5 frame rate
+
+- [x] Profiler zones for the Phase 5 logic, the log and the audio
+      service; RA2_FILE_TRACE file open/read log.
+- [x] Debug log buffered, async writes on the Mac (was ~4 ms a line).
+- [x] Sidebar Add/Recalc: RedrawSidebar instead of a complete redraw.
+- [x] Buildup shapes read ahead (RA2PrefetchFile) when production starts.
+- [x] Dirty cells stand-in (shroud edges redrawn in rectangles).
+- [x] PowerBook before/after at 640x480 and 800x600 (findings "Frame
+      rate of the simulation on the G3 (Phase 5)").
+- [ ] Reconstruct the exe's dirty cells and redraw rects (0x006A33F0,
+      TacticalClass +0xE0, 0x00ABE5B4) and drop the stand-in.
+- [ ] Audio service frames of 20-46 ms in combat (Call_Back): find which
+      part (sample reads, buffer creation, mixing); the sample preload at
+      game start showed no measurable effect.
+- [ ] First-time object art reads while scrolling (60-70 ms frames,
+      perf-tactical keys/edge) and for AI buildings (AI placements also
+      load buildup shapes; read-ahead covers only factories' Demand_
+      Production).
+- [ ] tcopy: restore only the rectangles objects were drawn into; doblit:
+      skip comparing the unchanged sidebar. Tile drawing is memory-bound
+      (~31 cycles per pixel).
+- [ ] 800x600 is render-bound (tactical 33 ms, blit 15 ms): below 30 fps
+      in every scene. 60 fps (skirmish GameSpeed=1) not reachable.
+- [ ] LdPrgMgr.cpp:218 delete[] of a new'd Palette (ASan
+      alloc-dealloc-mismatch, pre-existing; host ASan runs need
+      ASAN_OPTIONS=alloc_dealloc_mismatch=0).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

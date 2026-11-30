@@ -21,6 +21,9 @@ extern "C" {
    written in RA2_DEBUG_BUILD builds, except RA2LogAlways. */
 void RA2Log(const char *format, ...);
 void RA2LogAlways(const char *format, ...);
+/* perf (Phase 5): the Mac log is buffered; the shell's idle wait (Sleep)
+   calls this to write pending lines (sdl.c). */
+void RA2LogIdle(void);
 
 /* Little-endian fields of the game's data files and save games. */
 static inline unsigned short RA2ReadLE16(const void *source)
@@ -112,6 +115,14 @@ void RA2ShellGameToWindow(int *x, int *y);
    and loader loops to call often; input stays queued for the game. A
    no-op on the host. */
 void RA2LoadYield(void);
+/* perf (Phase 5): starts reading `length` bytes at the file pointer of a
+   file opened read-only (CreateFileA) in the background (Mac:
+   PBReadAsync on a second access path); a later ReadFile of the same
+   file at that offset takes them, waiting if the read still runs. The
+   game reads exactly what it read before, the disk time moves out of the
+   frame. 1 when started or already running; a no-op (0) on the host.
+   Up to 4 read-aheads; the oldest untaken one is dropped for a new one. */
+int RA2PrefetchFile(HANDLE handle, unsigned long length);
 /* Port only (m5.1): a microsecond clock for the logic timing in the frame
    log (Microseconds on the Mac, CLOCK_MONOTONIC on the host; wraps). */
 unsigned long RA2Microseconds(void);

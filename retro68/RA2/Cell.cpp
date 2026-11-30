@@ -616,11 +616,20 @@ void Draw_Shroud_Shape(Point2D const &point, Rect const &clip, int frame)
     for (int y = 0; y < dest.Height; y++) {
         unsigned short *to = ABuffer->Get_Buffer(dest.X, dest.Y + y - TacticalRect.Y);
         unsigned char const *from = source + y * pitch;
-        for (int x = 0; x < dest.Width; x++) {
-            unsigned char value = from[x];
-            if (value != ALPHA_TRANSPARENT)
-                *to = value;
-            to = ABuffer->Wrap(to + 1);
+        // perf (Phase 5): the row in runs up to the ring buffer's end, the
+        // wrap tested once per run (same values as the per-pixel wrap).
+        int x = 0;
+        while (x < dest.Width) {
+            int run = dest.Width - x;
+            int left = (int)(ABuffer->BufferEnd - to);
+            if (left < run)
+                run = left;
+            for (int end = x + run; x < end; x++, to++) {
+                unsigned char value = from[x];
+                if (value != ALPHA_TRANSPARENT)
+                    *to = value;
+            }
+            to = ABuffer->Wrap(to);
         }
     }
 }

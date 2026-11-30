@@ -536,3 +536,31 @@ SHPStruct const *Building_Type_Buildup(BuildingTypeClass *type)
     }
     return shape;
 }
+
+// Port only (perf, Phase 5): starts reading, in the background, the
+// buildup shape Building_Type_Buildup will load when the building is
+// placed (the same file: the theater's name first, then the generic one;
+// RA2PrefetchFile). On the G3 that read took 40-430 ms in the frame of
+// the placement. No game state changes; the load itself is unchanged.
+void Building_Type_Prefetch_Buildup(BuildingTypeClass const *type)
+{
+    if (type == 0 || type->Buildup != 0 || !type->DemandLoadBuildup || type->BuildupFile[0] == 0)
+        return;
+    char name[0x104];
+    snprintf(name, sizeof(name), "%s.SHP", type->BuildupFile);
+    Theater_Name(name, (TheaterType)Scen.Theater);
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass == 1)
+            Generic_Name(name);
+        CCFileClass file(name);
+        if (!file.Is_Available())
+            continue;
+        long size = file.Size();
+        if (size > 0 && file.Open(READ)) {
+            if (!file.Is_Resident())
+                RA2PrefetchFile(file.Get_File_Handle(), (unsigned long)size);
+            file.Close();
+        }
+        return;
+    }
+}

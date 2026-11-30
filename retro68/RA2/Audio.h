@@ -216,6 +216,9 @@ void Audio_Event_Type_Set_Limit(AudioEventTypeClass *type, int limit);  // game.
 void Audio_Event_Type_Set_Range(AudioEventTypeClass *type, int range);  // game.exe 0x004065F0
 bool Audio_Event_Type_Valid(AudioEventTypeClass const *type);
 char const *Audio_Event_Type_Name(AudioEventTypeClass const *type);  // game.exe 0x00405150
+// Port only (perf, Phase 5): reads every sample of the type into the
+// sample cache now (AudioIDXData::Load_Sample), not at its first play.
+void Audio_Event_Type_Preload(AudioEventTypeClass const *type);
 bool Audio_Parse_Priority(char const *token, int *priority);  // game.exe 0x004067E0
 bool Audio_Parse_Control(char const *token, unsigned *control);  // game.exe 0x00406830
 bool Audio_Parse_Type(char const *token, unsigned *type);  // game.exe 0x00406880
