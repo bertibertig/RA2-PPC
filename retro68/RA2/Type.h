@@ -347,6 +347,14 @@ public:
     bool JumpjetNoWobbles;        // +0xB3C (false)
     int JumpjetDeviation;         // +0xB40 (40)
     // ---- end ----
+    // ---- m5.7-transport ----
+    // TechnoTypeClass::Read_INI (0x006DAF60) keys of the transports and
+    // passengers (defaults from the constructor 0x006D9B40, set in its
+    // body here).
+    double Size;                  // +0x350 Size= (1.0): the room a passenger takes
+    double SizeLimit;             // +0x358 SizeLimit= (0.0): the largest passenger Size
+    bool Teleporter;              // +0xAE0 Teleporter= (Mission_Enter re-sends the destination)
+    // ---- end ----
 
     // Art (the ImageFile section of ART.INI).
     char PaletteFile[0x20];       // +0xB6C Palette= (a custom palette; 0xB8C its ConvertClass)

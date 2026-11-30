@@ -103,6 +103,7 @@ FootClass::FootClass(HouseClass *house) :
     WasNavigating = false;
     ArrivalFrame = -100;
     IsCrashing = false;  // m5.7-jumpjet
+    QueueUpToEnter = 0;  // m5.7-transport
     Foots.Add(this);
 }
 
@@ -397,6 +398,12 @@ void FootClass::AI(void)
     WasNavigating = navigating;
     if (!IsActive)
         return;
+    // ---- m5.7-transport ----
+    // 0x004C8FF0 calls 0x006D7F70 after the movement (+0x59E cleared).
+    Enter_Queue_AI();
+    if (!IsActive || IsInLimbo)
+        return;
+    // ---- end ----
     // m5.3's firing (TechnoClass::Combat_AI) in the class AIs' order:
     // after FootClass::AI (Unit 0x006FB100: Firing_AI, Rotation_AI).
     Combat_AI();
@@ -462,6 +469,10 @@ void FootClass::Detach(AbstractClass *target, bool all)
         LastDestination = 0;
     if (Unknown490 == target)
         Unknown490 = 0;
+    // ---- m5.7-transport ----
+    if (QueueUpToEnter == target)
+        QueueUpToEnter = 0;
+    // ---- end ----
     TechnoClass::Detach(target, all);
 }
 

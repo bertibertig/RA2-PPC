@@ -39,6 +39,7 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
         if (Locomotor != 0)
             Locomotor->Link_To_Object(this);
     }
+    UnloadKeep = 0;  // m5.7-transport
     Units.Add(this);
     if (house != 0)
         house->Add_Tracking(this);  // m5.6 (0x004EA970)
@@ -390,6 +391,10 @@ bool UnitClass::Try_To_Deploy(void)
 // game.exe 0x00701580
 int UnitClass::Mission_Unload(void)
 {
+    // ---- m5.7-transport ----
+    if (Type != 0 && Type->Passengers > 0)
+        return Transport_Unload();
+    // ---- end ----
     if (Type != 0 && Type->DeploysInto != 0) {
         switch (Status) {
         case 0:
@@ -688,3 +693,348 @@ void UnitClass::Rotation_AI(void)
     }
 }
 // --- end m5.2-D ---
+
+// ---------------------------------------------------------------------
+// ---- m5.7-transport (Unit.h "m5.7-transport"; FootCargo.cpp) ----
+
+#include "Cell.h"
+#include "MapZones.h"
+#include "Team.h"
+#include "WalkLocomotion.h"
+
+namespace {
+
+// 0x00851A70: the eight neighbour cells, north (-Y) first, clockwise.
+short const TransportAdjacentX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+short const TransportAdjacentY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+// 0x007F8F4C: the body facing that turns the rear to neighbour d.
+int const UnloadFacing[8] = {4, 5, 6, 7, 0, 1, 2, 3};
+
+// The exe's empty cell (0x00AD0488 here) is (0,0).
+bool Is_Empty_Cell(CellStruct const &c)
+{
+    return c.X == 0 && c.Y == 0;
+}
+
+// The exe's 8-way direction of a 16-bit facing without the final mask
+// (0..8): ((f >> 12) + 1) >> 1.
+int Dir8_Raw(unsigned short facing)
+{
+    return ((facing >> 12) + 1) >> 1;
+}
+
+// The exe's 256-step direction of a 16-bit facing as a signed char
+// (((f >> 7) + 1) >> 1, the low byte).
+int Dir256_Signed(unsigned short facing)
+{
+    return (signed char)(unsigned char)(((facing >> 7) + 1) >> 1);
+}
+
+// The exe's AbstractClass flag 4 (a FootClass).
+bool Is_Foot_Object(ObjectClass const *object)
+{
+    RTTIType rtti = object->What_Am_I();
+    return rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT;
+}
+
+// game.exe 0x00468A20 (PassengersClass, inferred name Total_Size): the
+// passengers' Size= summed, truncated after each one (ftol).
+int Passengers_Size(TechnoClass::PassengersClass const &list)
+{
+    int sum = 0;
+    ObjectClass *o = list.First;
+    for (int i = 0; o != 0 && i < list.NumPassengers; i++, o = o->Next) {
+        TechnoTypeClass const *type = static_cast<TechnoClass *>(o)->Techno_Type_Class();
+        sum = (int)((double)sum + (type != 0 ? type->Size : 1.0));
+    }
+    return sum;
+}
+
+// The capacity test of DOCKING and CAN_LOAD (inline three times in
+// 0x006FC1F0): Passengers= must hold the passengers' sizes plus the
+// newcomer's (the x87 compare of the int against the double sum), and
+// the newcomer's Size= must not be above SizeLimit=.
+bool Transport_Has_Room(UnitClass const *unit, TechnoClass const *passenger)
+{
+    TechnoTypeClass const *ptype = passenger->Techno_Type_Class();
+    double size = ptype != 0 ? ptype->Size : 1.0;
+    double total = (double)Passengers_Size(unit->Passengers) + size;
+    if ((double)unit->Type->Passengers < total)
+        return false;
+    return !(size > unit->Type->SizeLimit);
+}
+
+} // namespace
+
+// game.exe 0x007072D0 (vtable +0x15C)
+void UnitClass::Scatter(CoordStruct const &threat, bool forced, bool nokidding)
+{
+    if (Type == 0 || !Can_Move_On_Mission())
+        return;
+    // The teleport locomotor (IPersist::GetClassID against 0x007A1FD0)
+    // never scatters.
+    if (Locomotor != 0 && Locomotor->Kind() == LOCO_TELEPORT)
+        return;
+    if (!Control().Scatter && !forced)
+        return;
+    if (PrimaryFacing.Is_Rotating())
+        return;
+    if (NavCom != 0 && !nokidding)
+        return;
+    // +0x5C8 (inferred: a unit that must stay) is not kept: false.
+    bool empty = threat.X == 0 && threat.Y == 0 && threat.Z == 0;
+    if (empty) {
+        // Any nearby free cell (MapClass::NearByLocation, no Scen.Random).
+        CellStruct own = Coord_Cell(Head_To_Coord());
+        CellStruct to = Map_Nearby_Location(own, Type->SpeedType, -1, 0, OnBridge, 1, 1, false, true, false,
+                                            true, Make_Cell(0, 0), false);
+        if (!Is_Empty_Cell(to)) {
+            Assign_Destination(Map[to], true);
+            RA2Log("Scatter: %s %ld to (%d,%d) frame %d", Name(), UniqueID, to.X, to.Y, Frame);
+        }
+        return;
+    }
+    if (Control().Paralyzed)
+        return;
+    // +0x5B9 (a harvester at its refinery) is not kept: false.
+    if (NavCom != 0 && (!nokidding || TurretRotating))
+        return;
+    if (TarCom != 0 && !forced && Scen.Random.Random_Ranged(1, 4) != 1)
+        return;
+    // Away from the threat: the direction from the threat to the unit,
+    // then a Scen.Random draw of 0..2 around it (start one step left).
+    // The exe also has a facing-based start for an empty threat here;
+    // the empty threat returned above, so it is never reached.
+    double y = (double)threat.Y - (double)Coord.Y;
+    double x = (double)Coord.X - (double)threat.X;
+    unsigned short dir = (unsigned short)Dir_From_Rad(Fast_ArcTan2(y, x));
+    int r = Scen.Random.Random_Ranged(0, 2);
+    Scatter_To_Neighbour((r + Dir8_Raw(dir) - 1) & 7);
+}
+
+// game.exe 0x006FC1F0 (vtable +0x17C, partial)
+RadioMessageType UnitClass::Receive_Message(RadioClass *from, RadioMessageType message, long &param)
+{
+    switch ((int)message) {
+    case RADIO_OVER_OUT:
+        if (Get_Mission() == MISSION_RETURN)
+            Queue_Mission(MISSION_GUARD, false);
+        FootClass::Receive_Message(from, message, param);
+        return RADIO_ROGER;
+    case RADIO_DOCKING: {
+        // "May I come in?" from a passenger (Mission_Enter repeats it).
+        if (Type == 0 || from == 0)
+            break;
+        TechnoClass *passenger = static_cast<TechnoClass *>(from);
+        if (((Locomotor != 0 && Locomotor->Is_Moving()) || NavCom != 0) && Get_Mission() == MISSION_MOVE)
+            return RADIO_NEGATIVE;
+        if (Contact(0) != from) {
+            if (!Transport_Has_Room(this, passenger))
+                return RADIO_NEGATIVE;
+            if (!Has_Any_Link())
+                Transmit_Message(RADIO_HELLO, from);
+        }
+        if (NavCom == 0) {
+            // A passenger that cannot reach the transport (another zone of
+            // its MovementZone=), or a transport on water: the transport
+            // drives to it.
+            TechnoTypeClass const *ptype = passenger->Techno_Type_Class();
+            int mzone = ptype != 0 ? ptype->MovementZone : 0;
+            unsigned own_zone = Map_Movement_Zone_Type(LastMapCoords, mzone, false);
+            unsigned their_zone = (unsigned)-1;
+            if (Is_Foot_Object(passenger))
+                their_zone = Map_Movement_Zone_Type(static_cast<FootClass *>(passenger)->LastMapCoords, mzone,
+                                                    false);
+            if (own_zone != their_zone || Map[Get_Cell()]->LandType == LAND_WATER) {
+                Assign_Destination(passenger, true);
+                return RADIO_DOCKING;
+            }
+        }
+        if (Type->Passengers <= 0 || !Transport_Has_Room(this, passenger))
+            break;
+        FootClass::Receive_Message(from, message, param);
+        if ((Locomotor == 0 || !Locomotor->Is_Moving()) && !TurretRotating && !IsTethered &&
+            Transmit_Message(RADIO_ARE_YOU_FREE, from) == RADIO_ROGER) {
+            // COME_HERE carries the transport in the param (the exe's
+            // pointer in the long).
+            param = (long)this;
+            if (Transmit_Message(RADIO_COME_HERE, param, from) != RADIO_ROGER)
+                Transmit_Message(RADIO_OVER_OUT, from);
+        }
+        return RADIO_ROGER;
+    }
+    case RADIO_CAN_LOAD: {
+        // "Is there room?" from a passenger standing in the cell.
+        if (Type == 0 || Type->Passengers == 0 || from == 0)
+            return RADIO_STATIC;
+        TechnoClass *passenger = static_cast<TechnoClass *>(from);
+        if (House == 0 || !House->Is_Ally(passenger->Owner()))
+            return RADIO_STATIC;
+        if (BeingWarpedOut)
+            return RADIO_STATIC;
+        // The passenger's +0x234, its +0x580 (a foot) and its +0x230
+        // (with +0x24) refuse too; the port keeps none of them (0).
+        if (!Transport_Has_Room(this, passenger))
+            return RADIO_NEGATIVE;
+        return RADIO_ROGER;
+    }
+    default:
+        // Not ported: 7 (HOLD_STILL), 0x15, 0x16 and 0x24 (docking at
+        // buildings), and the harvester's 0x17 (FootClass's answer here).
+        break;
+    }
+    return FootClass::Receive_Message(from, message, param);
+}
+
+// game.exe 0x00704730 (vtable +0x2D8, without an object)
+int UnitClass::Desired_Unload_Facing(CellStruct &cell)
+{
+    // The rear of the body (the facing turned by half a circle).
+    unsigned short rear = (unsigned short)(PrimaryFacing.Current() + 0x7FFF);
+    int reference = Dir256_Signed(rear);
+    int best = -1;
+    int best_dir = 0;
+    CellStruct own = Get_Cell();
+    for (int d = 0; d < 8; d++) {
+        CellStruct c = Make_Cell(own.X + TransportAdjacentX[d], own.Y + TransportAdjacentY[d]);
+        CellClass *target = Map[c];
+        int score = -128;
+        unsigned occupation = target->OccupationFlags & 0xFF;
+        if (Rule.Land_Speed(target->LandType, 0) != 0.0f && (occupation & 0xE0) == 0 &&
+            (occupation & 0x1F) != 0x1F) {
+            // A techno in the cell must be an ally (FindTechnoNearestTo:
+            // the port takes the first techno of the cell).
+            TechnoClass *techno = target->Techno();
+            if (techno == 0 || (House != 0 && House->Is_Ally(techno->Owner())))
+                score = 128;
+        }
+        int diff = Dir256_Signed((unsigned short)(d << 13)) - reference;
+        score -= diff < 0 ? -diff : diff;
+        if (d == 4)
+            score -= 100;
+        if (best == -1 || score > best) {
+            best = score;
+            best_dir = d;
+        }
+    }
+    cell = Make_Cell(0, 0);
+    int facing = 4;
+    if (best > 0) {
+        cell = Make_Cell(own.X + TransportAdjacentX[best_dir], own.Y + TransportAdjacentY[best_dir]);
+        facing = UnloadFacing[best_dir];
+    }
+    if (Type != 0 && Type->IsTrain)
+        facing = Dir8_Raw((unsigned short)PrimaryFacing.Current()) & 7;
+    return facing;
+}
+
+// game.exe 0x00701580, the part of a type with Passengers= > 0
+int UnitClass::Transport_Unload(void)
+{
+    switch (Status) {
+    case 0: {
+        if (Locomotor != 0 && Locomotor->Is_Moving())
+            return 10;
+        CellStruct own = Get_Cell();
+        if (NavCom == 0 && Map[own]->LandType == LAND_WATER) {
+            // An amphibious transport drives to the shore first (speed 2,
+            // the exe's constant).
+            CellStruct to = Map_Nearby_Location(own, 2, -1, 0, false, 1, 1, false, false, false, true,
+                                                Make_Cell(0, 0), false);
+            Assign_Destination(Map[to], true);
+            return 10;
+        }
+        int count = Passengers.NumPassengers;
+        CellStruct cell;
+        int facing = Desired_Unload_Facing(cell);
+        if (count == 0 || Is_Empty_Cell(cell)) {
+            Queue_Mission(MISSION_GUARD, false);
+            break;
+        }
+        // A type with TurretCount= (the IFV's Gunner) keeps one of
+        // several passengers.
+        if (Type->TurretCount > 0)
+            UnloadKeep = count == 1 ? 0 : 1;
+        if (Locomotor != 0)
+            Locomotor->Do_Turn((short)(facing << 13));
+        Status = 1;
+        return 1;
+    }
+    case 1:
+        if (TurretRotating)
+            break;
+        Status = 3;
+        return 1;
+    case 3: {
+        if (Passengers.NumPassengers <= UnloadKeep) {
+            Status = 4;
+            break;
+        }
+        FootClass *p = Remove_First_Passenger();
+        if (p == 0)
+            break;
+        // One passenger a round, from the rear: first a free cell with a
+        // free cell behind it (the passenger walks on to the second), then
+        // any free neighbour (that pass starts at the second direction).
+        int start = Dir8_Raw((unsigned short)(PrimaryFacing.Current() + 0x7FFF));
+        bool far = true;
+        bool placed = false;
+        int i = 0;
+        while (i < 8) {
+            int d = (start + i) & 7;
+            CellStruct own = Get_Cell();
+            CellStruct c1 = Make_Cell(own.X + TransportAdjacentX[d], own.Y + TransportAdjacentY[d]);
+            CellStruct c2 = Make_Cell(c1.X + TransportAdjacentX[d], c1.Y + TransportAdjacentY[d]);
+            bool c2_ok = p->Can_Enter_Cell(Map[c2], d, Cell_Level(), 0, true) == MOVE_OK;
+            bool c1_ok = p->Can_Enter_Cell(Map[c1], d, Cell_Level(), 0, true) == MOVE_OK;
+            bool take = false;
+            if (c1_ok && (c2_ok || !far)) {
+                take = (Map[c1]->Flags & 0x100) == 0;  // not onto a bridge
+            } else if (far && i + 1 == 8) {
+                far = false;
+                i = 1;
+                continue;
+            }
+            if (!take) {
+                i++;
+                continue;
+            }
+            CellClass *cell = Map[c1];
+            CoordStruct centre = Make_Coord(c1.X * 256 + 0x80, c1.Y * 256 + 0x80, 0);
+            // 0x0049CB70: the free spot; the bridge deck when the
+            // coordinate is at least four levels above the floor.
+            bool deck = (cell->Flags & 0x100) != 0 && centre.Z >= (cell->Level + 4) * CELL_HEIGHT;
+            ScenarioLoading++;
+            CoordStruct at = Find_Infantry_Subposition(cell, centre, false, deck);
+            placed = p->Unlimbo(at, d * 32);
+            ScenarioLoading--;
+            if (placed) {
+                CellStruct to = far ? c2 : c1;
+                p->Queue_Mission(MISSION_MOVE, false);
+                p->Assign_Destination(Map[to], true);
+                TeamClass *team = Team_Of(this);
+                if (team != 0)
+                    team->Add_Member(p);
+                RA2Log("Transport: %s %ld unloaded %s %ld to (%d,%d) frame %d", Name(), UniqueID, p->Name(),
+                       p->UniqueID, to.X, to.Y, Frame);
+            }
+            break;
+        }
+        if (!placed) {
+            Passengers.Add(p);
+            p->Clear_Discovered();
+        }
+        break;
+    }
+    case 4:
+        Queue_Mission(MISSION_GUARD, false);
+        IsMissionChanged = true;
+        break;
+    default:
+        break;
+    }
+    int delay = Control().Normal_Delay();
+    return Scen.Random.Random_Ranged(0, 2) + delay;
+}
+// ---- end ----

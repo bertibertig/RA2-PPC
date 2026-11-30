@@ -260,6 +260,11 @@ public:
     int ChronoMinimumDelay;     // +0xABC frames (0)
     int ChronoRangeMinimum;     // +0xAC0 leptons (0)
     // ---- end ----
+    // ---- m5.7-transport ----
+    // [CombatDamage] PlayerScatter= (read by 0x00646C60; default no): the
+    // player's infantry scatter of their own accord (InfantryClass::Scatter).
+    bool PlayerScatter;         // +0x1431
+    // ---- end ----
 };
 
 // The rules object (0x00839848 points at it in the exe).

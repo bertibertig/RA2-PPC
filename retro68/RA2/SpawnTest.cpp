@@ -18,6 +18,14 @@
 //       move order to cell (x,y) (Player_Assign_Mission, a MEGAMISSION
 //       event as from a click).
 //
+// ---- m5.7-transport ----
+//   RA2_SPAWN_ACTION="frame:index:e:j;frame:index:u;frame:index:s;..."
+//       (or enter/unload/scatter)   from game frame `frame` on, spawned
+//       object `index` gets the player's Enter order into spawned object
+//       `j` (MEGAMISSION Enter), the deploy key (DEPLOY event: a
+//       transport unloads) or the scatter key (SCATTER event).
+// ---- end ----
+//
 // The orders go into the event queue between frames (Spawn_Test_Frame
 // from the game loop), so they run through the real logic path.
 
@@ -29,6 +37,7 @@
 
 #include "Cell.h"
 #include "Combat.h"
+#include "Event.h"  // m5.7-transport
 #include "Foot.h"
 #include "Hdata.h"
 #include "House.h"
@@ -58,6 +67,91 @@ int SpawnCount = 0;
 SpawnOrder Orders[MAX_ORDERS];
 int OrderCount = 0;
 bool Active = false;
+
+// ---- m5.7-transport ----
+enum { MAX_ACTIONS = 16 };
+enum SpawnActionKind { ACTION_ENTER_INTO, ACTION_UNLOAD, ACTION_SCATTER };
+struct SpawnAction {
+    int Frame;
+    int Index;
+    int Kind;
+    int Other;
+    bool Done;
+};
+SpawnAction Actions[MAX_ACTIONS];
+int ActionCount = 0;
+
+void Parse_Actions(void)
+{
+    char const *spec = RA2GetEnv("RA2_SPAWN_ACTION");
+    if (spec == 0)
+        return;
+    char buffer[512];
+    strncpy(buffer, spec, sizeof(buffer) - 1);
+    buffer[sizeof(buffer) - 1] = 0;
+    for (char *item = strtok(buffer, ";"); item != 0 && ActionCount < MAX_ACTIONS; item = strtok(0, ";")) {
+        SpawnAction &a = Actions[ActionCount];
+        char kind[16];
+        a.Other = -1;
+        a.Done = false;
+        int n = sscanf(item, "%d:%d:%15[a-z]:%d", &a.Frame, &a.Index, kind, &a.Other);
+        if (n < 3) {
+            RA2Log("Spawn test: bad action '%s'", item);
+            continue;
+        }
+        // The first letter decides (the host script's env values are
+        // short): e(nter), u(nload), s(catter).
+        if (kind[0] == 'e' && n == 4)
+            a.Kind = ACTION_ENTER_INTO;
+        else if (kind[0] == 'u')
+            a.Kind = ACTION_UNLOAD;
+        else if (kind[0] == 's')
+            a.Kind = ACTION_SCATTER;
+        else {
+            RA2Log("Spawn test: bad action '%s'", item);
+            continue;
+        }
+        ActionCount++;
+    }
+}
+
+void Run_Actions(void)
+{
+    for (int i = 0; i < ActionCount; i++) {
+        SpawnAction &a = Actions[i];
+        if (a.Done || Frame < a.Frame)
+            continue;
+        a.Done = true;
+        if (a.Index < 0 || a.Index >= SpawnCount)
+            continue;
+        FootClass *foot = Spawned[a.Index];
+        if (foot == 0 || !foot->IsActive || foot->IsInLimbo)
+            continue;
+        switch (a.Kind) {
+        case ACTION_ENTER_INTO: {
+            if (a.Other < 0 || a.Other >= SpawnCount || Spawned[a.Other] == 0)
+                break;
+            FootClass *into = Spawned[a.Other];
+            RA2Log("Spawn test: %s %ld enters %s %ld at frame %d", foot->Name(), foot->UniqueID, into->Name(),
+                   into->UniqueID, Frame);
+            foot->Player_Assign_Mission(MISSION_ENTER, 0, into, 0);
+            break;
+        }
+        case ACTION_UNLOAD:
+            RA2Log("Spawn test: %s %ld unloads (%d passengers) at frame %d", foot->Name(), foot->UniqueID,
+                   foot->Passengers.NumPassengers, Frame);
+            foot->Queue_Event(EVENT_DEPLOY);
+            break;
+        case ACTION_SCATTER:
+            RA2Log("Spawn test: %s %ld scatters at frame %d", foot->Name(), foot->UniqueID, Frame);
+            foot->Queue_Event(EVENT_SCATTER);
+            break;
+        default:
+            break;
+        }
+    }
+}
+// ---- end ----
 
 FootClass *Make_Foot(char const *name)
 {
@@ -244,6 +338,7 @@ void Spawn_Test_Setup(void)
                foot->Locomotor != 0 ? (int)foot->Locomotor->Kind() : -1);
         Spawned[SpawnCount++] = foot;
     }
+    Parse_Actions();  // m5.7-transport
     char const *orders = RA2GetEnv("RA2_SPAWN_ORDER");
     if (orders == 0)
         return;
@@ -268,6 +363,7 @@ void Spawn_Test_Frame(void)
 {
     if (!Active)
         return;
+    Run_Actions();  // m5.7-transport
     for (int i = 0; i < OrderCount; i++) {
         SpawnOrder &o = Orders[i];
         if (o.Done || Frame < o.Frame)

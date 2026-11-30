@@ -34,7 +34,19 @@ enum RadioMessageType {
     RADIO_CAN_LOAD = 15,
     RADIO_ARRIVING = 16,
     RADIO_IM_IN = 0x13,
-    RADIO_BACKUP_NOW = 0x1D
+    RADIO_BACKUP_NOW = 0x1D,
+    // ---- m5.7-transport ----
+    // The numbers the transport conversation uses (game.exe's
+    // Receive_Message cases; names inferred from their use):
+    RADIO_ENTERING = 0x11,      // the contact is (queued to) entering
+    RADIO_COME_HERE = 0x12,     // param = the transport: move to it (0x14 when there)
+    RADIO_ARE_YOU_FREE = 0x13,  // = RADIO_IM_IN's number: param <- NavCom; NEGATIVE while driving to it
+    RADIO_IN_PLACE = 0x14,      // the answer to COME_HERE in the transport's cell
+    RADIO_RUN_AWAY = 0x17,      // leave the contact (and scatter)
+    RADIO_TETHER = 0x18,
+    RADIO_UNTETHER = 0x19,
+    RADIO_REPAIR = 0x1C
+    // ---- end ----
 };
 
 class RadioClass : public MissionClass

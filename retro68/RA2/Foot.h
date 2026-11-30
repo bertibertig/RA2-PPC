@@ -261,6 +261,70 @@ public:
     virtual void Jumpjet_Crash_Landed(void);
     // ---- end ----
 
+    // ---- m5.7-transport ----
+    // Transports, passengers and Scatter (FootCargo.cpp; the class parts
+    // in the "m5.7-transport" blocks of Unit.cpp and Infantry.cpp).
+    // vtable +0x228 (game.exe 0x004C7E10, Mission_Enter): ask radio
+    // contact 0 (else the ArchiveTarget techno) "may I enter?" (DOCKING);
+    // NEGATIVE ends the contact and the mission (idle). Without either the
+    // queued enter target (Queue_Up_To_Enter_AI) or idle. Answer:
+    // Normal_Delay + Random_Ranged(0, 2).
+    virtual int Mission_Enter(void);
+    // vtable +0x17C (game.exe 0x004C7B30): ENTERING, COME_HERE (move to the
+    // transport, IN_PLACE when already in its cell), ARE_YOU_FREE,
+    // RUN_AWAY, REPAIR; the building case 0x23 is not ported. The rest is
+    // RadioClass's (the port has no TechnoClass::Receive_Message yet).
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // m5.1's SCATTER hook (Event.cpp): vtable +0x15C with the empty
+    // coordinate (0x00855B60), `forced`, not "no kidding".
+    virtual void Scatter(bool forced);
+    // vtable +0x15C (Scatter; Unit 0x007072D0, Infantry 0x00504120):
+    // move a cell away from `threat` (empty: from the own position).
+    virtual void Scatter(CoordStruct const &threat, bool forced, bool nokidding) {}
+    // The neighbour-cell search both Scatter versions have inline: from
+    // direction `start` the first of the eight neighbours of the
+    // head-to cell that is in the usable area, enterable
+    // (Can_Enter_Cell MOVE_OK) and shown on screen in front (0x006A6A50)
+    // without a bridge; else the first enterable one. Then Queue_Mission
+    // (MOVE) and the destination. False when there is none.
+    bool Scatter_To_Neighbour(int start);
+    // game.exe 0x004CCE80 (inferred name Add_Passenger): `foot` into the
+    // passengers (PassengersClass::Add); the EnterTransportSound and the
+    // gunner's weapon change (vtable +0x460) are not ported.
+    void Add_Passenger(FootClass *foot);
+    // game.exe 0x004CCFC0 (inferred name Remove_First_Passenger): the
+    // first passenger out of the list; LeaveTransportSound and the
+    // gunner's weapon reset (vtable +0x464) are not ported.
+    FootClass *Remove_First_Passenger(void);
+    // game.exe 0x006D8080 (TechnoClass; inferred name): with a queued
+    // enter target (+0x3F8) move to a cell near it (Queue_Mission MOVE);
+    // true then. A target that left the map is dropped.
+    bool Queue_Up_To_Enter_AI(void);
+    // game.exe 0x006D7F70 (TechnoClass; inferred name): FootClass::AI asks
+    // the queued enter target HELLO and CAN_LOAD each frame; with both
+    // ROGER the passenger queues Enter towards it.
+    bool Enter_Queue_AI(void);
+    // game.exe 0x004CC4B0 (vtable +0xB8, inferred name Is_On_Bridge):
+    // outside a tube ObjectClass 0x005D52F0 (OnBridge, corrected by the
+    // floor heights of the own and the `docker` destination coordinate).
+    bool Is_On_Bridge(TechnoClass const *docker) const;
+    // game.exe 0x005D47D0 (ObjectClass::GetCellLevel): the cell's level,
+    // 4 more on a bridge.
+    int Cell_Level(void) const;
+    // game.exe 0x006C12D0 (TechnoClass vtable +0x26C, inferred name
+    // Is_Able_To_Move_On_Mission): the mission is not Sleep, Sticky or
+    // Unload and the type is no train.
+    bool Can_Move_On_Mission(void) const;
+    // The FootClass vtable +0x4C coordinate (0x004CA6F0, Destination_Coord):
+    // the locomotor's head-to coordinate, else the centre (no tubes).
+    CoordStruct Head_To_Coord(void) const;
+    // TechnoClass vtable +0x114 (game.exe 0x006C2520, inferred name):
+    // a computer house's object forgets that the player saw it
+    // (IsDiscoveredByPlayer) when it goes into a transport.
+    void Clear_Discovered(void);
+    TechnoClass *QueueUpToEnter;    // Techno +0x3F8 (inferred name): the transport to enter once it is free
+    // ---- end ----
+
     bool AutocreateNo;          // +0x379 [Units]/[Infantry]/[Aircraft] AutocreateNo
     bool AutocreateYes;         // +0x37A
 };

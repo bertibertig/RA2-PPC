@@ -190,6 +190,11 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     ForbiddenHouses = 0xFFFFFFFFu;  // m5.4: -1, "none"
     Locomotor[0] = 0;
     PaletteFile[0] = 0;
+    // ---- m5.7-transport ----
+    Size = 1.0;
+    SizeLimit = 0.0;
+    Teleporter = false;
+    // ---- end ----
     CameoFile[0] = 0;
     AltCameoFile[0] = 0;
     memset(Weapons, 0, sizeof(Weapons));
@@ -368,6 +373,13 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     JumpjetWobbles = (float)ini.Get_Double(ID, "JumpjetWobbles", JumpjetWobbles);
     JumpjetNoWobbles = ini.Get_Bool(ID, "JumpjetNoWobbles", JumpjetNoWobbles);
     JumpjetDeviation = ini.Get_Int(ID, "JumpjetDeviation", JumpjetDeviation);
+    // ---- end ----
+    // ---- m5.7-transport ----
+    // 0x006DAF60 reads Size and SizeLimit after PhysicalSize, Teleporter
+    // after SuperGapRadiusInCells (Get_Double, Get_Bool).
+    Size = ini.Get_Double(ID, "Size", Size);
+    SizeLimit = ini.Get_Double(ID, "SizeLimit", SizeLimit);
+    Teleporter = ini.Get_Bool(ID, "Teleporter", Teleporter);
     // ---- end ----
     ZFudgeCliff = ini.Get_Int(ID, "ZFudgeCliff", ZFudgeCliff);
     ZFudgeColumn = ini.Get_Int(ID, "ZFudgeColumn", ZFudgeColumn);

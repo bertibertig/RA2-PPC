@@ -94,6 +94,35 @@ public:
     bool Try_To_Deploy(void);
     bool IsDeploying;           // +0x57C (inferred name)
     // --- end m5.4 ---
+
+    // ---- m5.7-transport (Unit.cpp "m5.7-transport"; FootCargo.cpp) ----
+    using FootClass::Scatter;
+    // vtable +0x15C (game.exe 0x007072D0): not on Sleep/Sticky/Unload, not
+    // with the teleport locomotor, while the body turns or (without
+    // `nokidding`) while driving. An empty `threat`: a nearby cell
+    // (MapClass::NearByLocation). Else away from the threat (a
+    // Scen.Random draw for a target and !forced: 1 in 4 goes; then
+    // Random_Ranged(0, 2) to the direction), Scatter_To_Neighbour.
+    virtual void Scatter(CoordStruct const &threat, bool forced, bool nokidding);
+    // vtable +0x17C (game.exe 0x006FC1F0, partial): OVER_OUT, DOCKING
+    // ("may I enter?": the capacity, a transport in another zone or on
+    // water drives to the passenger, then ARE_YOU_FREE and COME_HERE) and
+    // CAN_LOAD. HOLD_STILL (7), 0x15, 0x16 and 0x24 (docking) and 0x17 of
+    // a harvester are not ported (FootClass's answer).
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // game.exe 0x00701580 (Mission_Unload), the transport part
+    // (Passengers= > 0): status 0 turns to the unload facing (on water an
+    // amphibious transport first drives to land), 1 waits for the turret,
+    // 3 puts one passenger out per call, 4 Guard.
+    int Transport_Unload(void);
+    // game.exe 0x00704730 (vtable +0x2D8, inferred name
+    // Desired_Unload_Facing), the form without an object: the best
+    // neighbour cell to unload to (free, passable for Foot, no enemy;
+    // nearest the rear) into `cell` (empty when none is good) and the
+    // body facing (0..7) that puts the rear there.
+    int Desired_Unload_Facing(CellStruct &cell);
+    int UnloadKeep;             // +0x5CC the passengers that stay (a TurretCount= type keeps one of several)
+    // ---- end ----
 };
 
 // 0x0086619C (count 0x008661A8): every unit.

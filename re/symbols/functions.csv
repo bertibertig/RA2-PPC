@@ -2219,7 +2219,7 @@ game.exe,0x00468940,,Techno.CPP,unknown,near
 game.exe,0x00468960,,Techno.CPP,unknown,near
 game.exe,0x004689f0,PassengersClass::RemoveFirstPassenger,Techno.CPP,named,near
 game.exe,0x00468a10,,Techno.CPP,unknown,near
-game.exe,0x00468a20,,Techno.CPP,unknown,near
+game.exe,0x00468a20,PassengersClass::Total_Size,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/Unit.cpp Passengers_Size
 game.exe,0x00468a70,,Techno.CPP,unknown,calls
 game.exe,0x00468ac0,,Techno.CPP,unknown,near
 game.exe,0x00468af0,,Techno.CPP,unknown,near
@@ -3453,7 +3453,7 @@ game.exe,0x0049c980,MapClass::SetTogglePowerMode,Display.CPP,named,order
 game.exe,0x0049ca20,MapClass::SetRepairMode,Display.CPP,named,order
 game.exe,0x0049cabe,,Display.CPP,unknown,order
 game.exe,0x0049cac0,MapClass::SetPlaceBeaconMode,Display.CPP,named,order
-game.exe,0x0049cb70,,Display.CPP,unknown,order
+game.exe,0x0049cb70,MapClass::Infantry_Spot,Display.CPP,reconstructed,m5.7; inferred name; port RA2/Unit.cpp (inline in Transport_Unload)
 game.exe,0x0049cc20,,Display.CPP,unknown,order
 game.exe,0x0049cd20,,Display.CPP,unknown,order
 game.exe,0x0049cdb0,,Display.CPP,unknown,order
@@ -4243,8 +4243,8 @@ game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,m5.2; port RA2/Foot.cpp
 game.exe,0x004c7ac0,FootClass::vf77,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b00,FootClass::vf78,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7b30,FootClass::vf5f,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7e10,FootClass::vf8a,Foot.cpp,named,rtti:ra1
+game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,partial,m5.7; port RA2/FootCargo.cpp; 0x23 not ported; falls to RadioClass (TechnoClass::Receive_Message 0x006C2590 not ported)
+game.exe,0x004c7e10,FootClass::Mission_Enter,Foot.cpp,partial,m5.7; port RA2/FootCargo.cpp; the piggyback locomotor end not ported
 game.exe,0x004c8020,FootClass::vf103,Foot.cpp,named,rtti:ra1
 game.exe,0x004c8030,FootClass::Assign_Destination,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c8220,FootClass::vf36,Foot.cpp,named,rtti:ra1
@@ -4287,7 +4287,7 @@ game.exe,0x004ca340,FootClass::vf134,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca350,FootClass::vfa9,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca3d0,FootClass::vfd,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca6a0,FootClass::vf9a,Foot.cpp,named,rtti:ra1
-game.exe,0x004ca6f0,FootClass::vf13,Foot.cpp,named,rtti:ra1
+game.exe,0x004ca6f0,FootClass::Head_To_Coord,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; vtable +0x4C; tubes not ported
 game.exe,0x004ca7d0,FootClass::vfde,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca820,FootClass::vf11b,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca880,FootClass::vf120,Foot.cpp,named,rtti:ra1
@@ -4304,7 +4304,7 @@ game.exe,0x004cbb40,,Foot.cpp,unknown,order
 game.exe,0x004cc100,,Foot.cpp,unknown,order
 game.exe,0x004cc260,,Foot.cpp,unknown,order
 game.exe,0x004cc400,,Foot.cpp,unknown,order
-game.exe,0x004cc4b0,FootClass::vf2e,Foot.cpp,named,rtti:ra1
+game.exe,0x004cc4b0,FootClass::Is_On_Bridge,Foot.cpp,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp; vtable +0xB8 (with 0x005D52F0)
 game.exe,0x004cc4d0,FootClass::vf135,Foot.cpp,named,rtti:ra1
 game.exe,0x004cc650,FootClass::vf1b,Foot.cpp,named,rtti:ra1
 game.exe,0x004cc740,FootClass::vf1c,Foot.cpp,named,rtti:ra1
@@ -4313,8 +4313,8 @@ game.exe,0x004cca40,,Foot.cpp,unknown,calls
 game.exe,0x004ccdf0,FootClass::vfc2,Foot.cpp,named,rtti:ra1
 game.exe,0x004cce40,FootClass::vf3c,Foot.cpp,named,rtti:ra1
 game.exe,0x004cce70,FootClass::vf15,Foot.cpp,named,rtti:ra1
-game.exe,0x004cce80,,Foot.cpp,unknown,order
-game.exe,0x004ccfc0,,Foot.cpp,unknown,order
+game.exe,0x004cce80,FootClass::Add_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; EnterTransportSound and Gunner (vtable +0x460) not ported
+game.exe,0x004ccfc0,FootClass::Remove_First_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; LeaveTransportSound and Gunner (vtable +0x464) not ported
 game.exe,0x004cd060,FootClass::vf118,Foot.cpp,named,rtti:ra1
 game.exe,0x004cd070,FootClass::vf119,Foot.cpp,named,rtti:ra1
 game.exe,0x004cd080,FootClass::vfca,Foot.cpp,named,rtti:ra1
@@ -5782,9 +5782,9 @@ game.exe,0x004ff980,,Infantry.CPP,unknown,calls
 game.exe,0x004ffb70,InfantryClass::Take_Damage,Infantry.cpp,partial,"m5.3; death anims by InfDeath, no DIE1/DIE2 sequences, no prone; port RA2/Infantry.cpp"
 game.exe,0x00500350,InfantryClass::Shape_Number,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
-game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp
+game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7-transport: the enter part (CAN_LOAD, into the transport; port RA2/Infantry.cpp Per_Cell_Enter); buildings not ported"
 game.exe,0x00501cb0,InfantryClass::vfa,Infantry.CPP,named,rtti:ra1
-game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp; m5.7: jumpjet same-cell test
+game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7: jumpjet same-cell test; m5.7-transport: the enter radio part (HELLO, DOCKING, QueueUpToEnter)"
 game.exe,0x00502470,InfantryClass::vfdc,Infantry.CPP,named,rtti:ra1
 game.exe,0x005025c0,,Infantry.CPP,unknown,calls
 game.exe,0x00502d20,InfantryClass::AI,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
@@ -5792,7 +5792,7 @@ game.exe,0x00503190,InfantryClass::Can_Enter_Cell,Infantry.cpp,partial,m5.2; por
 game.exe,0x00503a60,InfantryClass::vfda,Infantry.CPP,named,rtti:ra1
 game.exe,0x00503c00,InfantryClass::vf105,Infantry.CPP,named,rtti:ra1
 game.exe,0x00503e00,InfantryClass::vf102,Infantry.CPP,named,rtti:ra1
-game.exe,0x00504120,InfantryClass::vf57,Infantry.CPP,named,rtti:ra1
+game.exe,0x00504120,InfantryClass::Scatter,Infantry.CPP,partial,m5.7; port RA2/Infantry.cpp; vtable +0x15C; HasAbility(SCATTER) not ported (false)
 game.exe,0x0050434f,,Infantry.CPP,unknown,order
 game.exe,0x005044d2,,Infantry.CPP,unknown,calls
 game.exe,0x00504740,InfantryClass::Do_Action,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp
@@ -9602,7 +9602,7 @@ game.exe,0x005d51c0,ObjectClass::vf67,Object.cpp,named,rtti:ra1
 game.exe,0x005d51e0,ObjectClass::vf69,Object.cpp,named,rtti:ra1
 game.exe,0x005d5240,ObjectClass::vf6a,Object.cpp,named,rtti:ra1
 game.exe,0x005d5290,ObjectClass::vf6b,Object.cpp,named,rtti:ra1
-game.exe,0x005d52f0,ObjectClass::vf2e,Object.cpp,named,rtti:ra1
+game.exe,0x005d52f0,ObjectClass::Is_On_Bridge,Object.cpp,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (inside FootClass::Is_On_Bridge)
 game.exe,0x005d53d0,ObjectClass::vf63,Object.cpp,named,rtti:ra1
 game.exe,0x005d53e0,ObjectClass::IsOnFloor,Object.cpp,named,rtti:ra1
 game.exe,0x005d5410,ObjectClass::IsInAir,Object.cpp,named,rtti:ra1
@@ -13697,7 +13697,7 @@ game.exe,0x006c0c80,,Techno.CPP,unknown,near
 game.exe,0x006c0cb0,,Techno.CPP,unknown,near
 game.exe,0x006c0cd0,TechnoClass::TechnoClass,Techno.CPP,partial,port RA2/Techno.cpp; the Random draw at 0x006C12AA (+0x320); the rest unported
 game.exe,0x006c12c0,TechnoClass::vf20,Techno.CPP,named,rtti:ra1
-game.exe,0x006c12d0,TechnoClass::vf9b,Techno.CPP,named,rtti:ra1
+game.exe,0x006c12d0,TechnoClass::Can_Move_On_Mission,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass); vtable +0x26C
 game.exe,0x006c1320,TechnoClass::vf18,Techno.CPP,named,rtti:ra1
 game.exe,0x006c1380,TechnoClass::Select_Weapon,Techno.CPP,partial,m5.3; ground targets only; port RA2/Techno.cpp
 game.exe,0x006c15d0,TechnoClass::vfaf,Techno.CPP,named,rtti:ra1
@@ -13710,7 +13710,7 @@ game.exe,0x006c1f10,,Techno.CPP,unknown,order
 game.exe,0x006c20b0,,Techno.CPP,unknown,order
 game.exe,0x006c22a0,TechnoClass::TimeToBuild,Techno.CPP,reconstructed,m5.4; port RA2/Production.cpp
 game.exe,0x006c2440,TechnoClass::vf60,Techno.CPP,named,rtti:ra1
-game.exe,0x006c2520,TechnoClass::vf45,Techno.CPP,named,rtti:ra1
+game.exe,0x006c2520,TechnoClass::Clear_Discovered,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass); vtable +0x114
 game.exe,0x006c2550,TechnoClass::vf47,Techno.CPP,named,rtti:ra1
 game.exe,0x006c2590,TechnoClass::vf5f,Techno.CPP,named,rtti:ra1
 game.exe,0x006c2990,TechnoClass::vfee,Techno.CPP,named,rtti:ra1
@@ -13884,12 +13884,12 @@ game.exe,0x006d7d20,,Techno.CPP,unknown,order
 game.exe,0x006d7e00,TechnoClass::vfcf,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7e20,TechnoClass::FireDeathWeapon,Techno.CPP,named,order
 game.exe,0x006d7f30,,Techno.CPP,unknown,order
-game.exe,0x006d7f70,,Techno.CPP,unknown,order
-game.exe,0x006d8080,,Techno.CPP,unknown,order
+game.exe,0x006d7f70,TechnoClass::Enter_Queue_AI,Techno.CPP,partial,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass); the aircraft/helipad DOCKING not ported
+game.exe,0x006d8080,TechnoClass::Queue_Up_To_Enter_AI,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass)
 game.exe,0x006d8110,TechnoClass::vfad,Techno.CPP,named,rtti:ra1
 game.exe,0x006d8120,TechnoClass::vf10b,Techno.CPP,named,rtti:ra1
 game.exe,0x006d83d0,,Techno.CPP,unknown,order
-game.exe,0x006d83e0,,Techno.CPP,unknown,order
+game.exe,0x006d83e0,TechnoClass::Has_Turrets,Techno.CPP,reconstructed,m5.7; inferred name (TurretCount= > 0); port RA2/Unit.cpp (inline in Transport_Unload)
 game.exe,0x006d83f0,,Techno.CPP,unknown,order
 game.exe,0x006d8460,,Techno.CPP,unknown,order
 game.exe,0x006d8470,,Techno.CPP,unknown,order
@@ -14803,7 +14803,7 @@ game.exe,0x006fbb40,UnitClass::vfef,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbbf0,UnitClass::vf11c,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbc90,UnitClass::Firing_AI,Unit.cpp,partial,m5.3; port RA2/Unit.cpp
 game.exe,0x006fbf40,,Unit.CPP,unknown,calls
-game.exe,0x006fc1f0,UnitClass::vf5f,Unit.CPP,named,rtti:ra1
+game.exe,0x006fc1f0,UnitClass::Receive_Message,Unit.CPP,partial,"m5.7; port RA2/Unit.cpp; OVER_OUT, DOCKING, CAN_LOAD; 7, 0x15, 0x16, 0x24 and the harvester's 0x17 not ported"
 game.exe,0x006fc940,UnitClass::Unlimbo,Unit.CPP,partial,inferred name; port RA2/Unit.cpp
 game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew not made (draw kept); port RA2/Unit.cpp
@@ -14820,7 +14820,7 @@ game.exe,0x006ff690,UnitClass::Draw_Voxel,Unit.CPP,partial,"vtable +0x4D8; port 
 game.exe,0x007005b0,UnitClass::vf137,Unit.CPP,named,rtti:ra1
 game.exe,0x00700e70,UnitClass::Draw_It,Unit.CPP,partial,"vtable +0x10C; port RA2/Objdraw.cpp (intensity, voxel/SHP; harvester, hover bob, flashing not ported)"
 game.exe,0x007013a0,,Unit.CPP,unknown,calls
-game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,m5.4; port RA2/Unit.cpp
+game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,m5.4; port RA2/Unit.cpp; m5.7: the transport part (Passengers= > 0) port RA2/Unit.cpp Transport_Unload
 game.exe,0x007025a0,UnitClass::vf83,Unit.CPP,named,rtti:ra1
 game.exe,0x00702f60,UnitClass::vf84,Unit.CPP,named,rtti:ra1
 game.exe,0x00703040,UnitClass::Can_Enter_Cell,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp (land speed, occupation only)"
@@ -14830,7 +14830,7 @@ game.exe,0x0070443a,,Unit.CPP,unknown,order
 game.exe,0x00704440,UnitClass::Mission_Guard,Unit.CPP,partial,m5.1: AI MCV deploy decision is an m5.5 stub; port RA2/Unit.cpp
 game.exe,0x00704680,UnitClass::vf85,Unit.CPP,named,rtti:ra1
 game.exe,0x007046e0,UnitClass::vf91,Unit.CPP,named,rtti:ra1
-game.exe,0x00704730,UnitClass::vfb6,Unit.CPP,named,rtti:ra1
+game.exe,0x00704730,UnitClass::Desired_Unload_Facing,Unit.CPP,partial,m5.7; inferred name; port RA2/Unit.cpp; vtable +0x2D8; the form with an object not ported
 game.exe,0x007049c0,,Unit.CPP,unknown,order
 game.exe,0x007049f0,UnitClass::FlagRemove,Unit.CPP,named,order yrpp
 game.exe,0x00704a20,UnitClass::vfa6,Unit.CPP,named,rtti:ra1
@@ -14850,7 +14850,7 @@ game.exe,0x00706a10,UnitClass::vfdb,Unit.CPP,named,rtti:ra1
 game.exe,0x00706ae0,UnitClass::Read_INI,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp; tags, veterancy, bridge height unported"
 game.exe,0x00706f60,,Unit.CPP,unknown,order
 game.exe,0x00707170,,Unit.CPP,unknown,calls
-game.exe,0x007072d0,UnitClass::vf57,Unit.CPP,named,rtti:ra1
+game.exe,0x007072d0,UnitClass::Scatter,Unit.CPP,partial,m5.7; port RA2/Unit.cpp; vtable +0x15C; +0x5C8 and +0x5B9 not kept (false)
 game.exe,0x007078f0,UnitClass::vf34,Unit.CPP,named,rtti:ra1
 game.exe,0x00707940,UnitClass::vf82,Unit.CPP,named,rtti:ra1
 game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1

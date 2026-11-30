@@ -188,6 +188,7 @@ RulesClass::RulesClass(void) :
     ChronoRangeMinimum(0)
     // ---- end ----
 {
+    PlayerScatter = false;  // m5.7-transport
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
     for (int land = 0; land < LAND_TYPES; land++) {
@@ -283,6 +284,9 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x00647F40 (General) V3Rocket*/DMisl* and 0x00646C60 (Combat_Damage)
     // the rocket warheads (RocketLocomotion.cpp), after the types.
     Read_Rocket_Rules(ini);
+    // ---- end ----
+    // ---- m5.7-transport ----
+    PlayerScatter = ini.Get_Bool("CombatDamage", "PlayerScatter", PlayerScatter);
     // ---- end ----
     Radiation(ini);
     // 0x00647D40 [ElevationModel], 0x00647DE0 [WallModel]: numbers only.

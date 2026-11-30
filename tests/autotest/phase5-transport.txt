@@ -1,0 +1,46 @@
+# m5.7: ground transports and Scatter on a skirmish map (same start as
+# phase5-move.txt). The spawn harness (RA2/SpawnTest.cpp) puts a flak
+# track (HTK, Passengers=5 SizeLimit=2), three conscripts (E2) and an IFV
+# (FV, Passengers=1 SizeLimit=1 TurretCount=4) next to the player.
+# RA2_SPAWN_ACTION gives the player's orders as events:
+#   frame 30   E2 #1 enters the HTK (MEGAMISSION Enter: HELLO, DOCKING,
+#              COME_HERE, CAN_LOAD in the HTK's cell);
+#   frame 200  E2 #2 enters the HTK, E2 #4 the IFV (on the cliff);
+#   frame 400  the HTK drives to (56,36) with two passengers;
+#   frame 900  DEPLOY on the HTK and the IFV: MISSION_UNLOAD turns the
+#              rear to a free cell and puts one passenger out a mission
+#              round, two cells away first (the IFV keeps none of one);
+#   frame 1300 the scatter key (SCATTER event) for E2 #1 and the IFV.
+# Logs: "Transport: <passenger> entered <transport> (N passengers)",
+# "Transport: <transport> unloaded <passenger> to (x,y)", "Scatter: ...".
+timeout 900
+env RA2_SPAWN_TEST HTK@60,40;E2@57,42;E2@58,41;FV@62,44;E2@62,46
+env RA2_SPAWN_ORDER 400:0@56,36
+env RA2_SPAWN_ACTION 30:1:e:0;200:2:e:0;200:4:e:3;900:0:u;900:3:u;1300:1:s;1300:3:s
+env RA2_SEED 0x00347ACE
+env RA2_AI_COUNTRY Libyans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+wait_log Transport: E2 1017781 entered HTK 1017780 (1 passengers) frame 119
+wait_log Transport: E2 1017782 entered HTK 1017780 (2 passengers) frame 263
+wait_log Transport: E2 1017784 entered FV 1017783 (1 passengers) frame 288
+wait_log Move: HTK arrived at (56,36) coord (14464,9344,0) frame 491
+wait_log Transport: HTK 1017780 unloaded E2 1017782 to (56,38) frame 903
+wait_log Transport: FV 1017783 unloaded E2 1017784 to (59,43) frame 903
+wait_log Transport: HTK 1017780 unloaded E2 1017781 to (54,38) frame 918
+wait_log Scatter: E2 1017781 to (53,38) frame 1300
+wait_log Scatter: FV 1017783 to (61,44) frame 1300
+wait_log Move: E2 arrived at (53,38) coord (13760,9792,0) frame 1325
+wait 3000
+quit

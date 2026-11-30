@@ -132,6 +132,25 @@ public:
                             TechnoClass *source, bool forced, bool no_escape);
     WarheadTypeClass *LastWarhead;  // port: the warhead of the killing hit
     // --- end m5.3 ---
+
+    // ---- m5.7-transport (Infantry.cpp "m5.7-transport"; FootCargo.cpp) ----
+    using FootClass::Scatter;
+    // vtable +0x15C (game.exe 0x00504120): an undeploy first ("no
+    // kidding"), not while moving unless forced, the mission's Scatter=,
+    // a Fraidycat= one even with a target, an interruptible sequence;
+    // the player's own infantry only in a team or with PlayerScatter=.
+    // Away from `threat` with Random_Ranged(0, 4) - 2 around it; an empty
+    // threat: a nearby cell (MapClass::NearByLocation, the draw made
+    // anyway), else the neighbour search from the sub-cell's direction.
+    virtual void Scatter(CoordStruct const &threat, bool forced, bool nokidding);
+    // The entering part of Per_Cell_Process (game.exe 0x00500AA0, from
+    // 0x005014BA): on MISSION_ENTER in the cell of the transport it is
+    // heading for, ask CAN_LOAD and go into its PassengersClass (limbo),
+    // else give up (Guard, Scatter). True when it did either (the exe
+    // returns without the rest). Buildings (Occupier, Infiltrate) are not
+    // ported.
+    bool Per_Cell_Enter(void);
+    // ---- end ----
 };
 
 // 0x00A35E4C (count 0x00A35E58): every infantry.

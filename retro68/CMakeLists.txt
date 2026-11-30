@@ -127,6 +127,7 @@ set(RA2_GAME_SOURCES
     RA2/HoverLocomotion.cpp
     RA2/TeleportLocomotion.cpp
     # ---- end ----
+    RA2/FootCargo.cpp  # m5.7-transport
     RA2/Unit.cpp
     RA2/Infantry.cpp
     RA2/Building.cpp
@@ -245,6 +246,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # ---- m5.7-hover/teleport ----
     RA2/HoverLocomotion.cpp RA2/TeleportLocomotion.cpp RA2/SpawnTest.cpp
     # ---- end ----
+    RA2/FootCargo.cpp  # m5.7-transport
     )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 

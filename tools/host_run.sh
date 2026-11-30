@@ -92,7 +92,8 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         RA2/ShipLocomotion.cpp|RA2/FlyLocomotion.cpp|RA2/Aircraft.cpp|\
         RA2/JumpjetLocomotion.cpp|RA2/MapNearby.cpp|\
         RA2/RocketLocomotion.cpp|RA2/SpawnManager.cpp|RA2/RocketTest.cpp|\
-        RA2/HoverLocomotion.cpp|RA2/TeleportLocomotion.cpp|RA2/SpawnTest.cpp)
+        RA2/HoverLocomotion.cpp|RA2/TeleportLocomotion.cpp|RA2/SpawnTest.cpp|\
+        RA2/FootCargo.cpp)
             compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
