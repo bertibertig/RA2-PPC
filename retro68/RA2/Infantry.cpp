@@ -19,6 +19,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<InfantryClass *> Infantry;
 
@@ -101,6 +102,8 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
         PrimaryFacing.Set_ROT(type->ROT);
     }
     Infantry.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 InfantryClass::~InfantryClass(void)
@@ -108,6 +111,9 @@ InfantryClass::~InfantryClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Infantry.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    Leave_Teams();  // m5.6
 }
 
 TechnoTypeClass const *InfantryClass::Techno_Type_Class(void) const
@@ -217,7 +223,7 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         MissionType mission = Mission_From_Name(tokens.Next());
         char const *token = tokens.Next();
         int dir = token != 0 ? atoi(token) : 0;
-        tokens.Next();  // the tag (TagClass: not ported)
+        Attach_Tag_Token(infantry, tokens.Next());  // m5.6: the tag
         token = tokens.Next();
         if (token != 0)
             infantry->Veterancy = atoi(token);

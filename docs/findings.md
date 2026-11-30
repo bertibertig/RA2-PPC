@@ -2813,3 +2813,82 @@ EBolt/LaserDraw/Wave beams, the infantry fire and death sequences,
 building destruction details, walls, bridges, cliffs (Impact_Check),
 homing missiles (ROT steering), positional sounds, the house
 multipliers, the per-type VeteranAbilities, translucent anim blits.
+
+## Triggers, teams, scripts and the campaign start (m5.6)
+
+game.exe 1.006, read in the decompile dump; (V) = seen working the same
+way in the port and in ra2ref (ALL01T, SOV01T at 640x480, 2026-11-30).
+
+- Map readers (all in Read_Scenario_Data 0x0065EB40, after Scen.Read_INI
+  and 0x0068B410): TeamTypes, ScriptTypes, TaskForces, TriggerTypes
+  ([Triggers] then [Events]/[Actions]), TagTypes, AITriggerTypes (+
+  [AITriggerTypesEnable]); ALL01T: 152 team types, 90 scripts, 110 task
+  forces, 130 triggers (132 events, 435 actions), 128 tags, 113 AI
+  triggers; SOV01T: 147/83/110/132 (138/380)/132/111.
+- TagType: Read_INI "persistence,name,trigger" (the trigger by
+  Find_Or_Make); GetFlags = OR of the chain's attach bits; HasAllowWin
+  walks the chain. FindByNameOrID: the ID first, then the name.
+- TagClass ctor puts its triggers in front per chain; dtor 0x006B39F0
+  takes the tag out of LogicTriggers/MapTriggers (index adjust), drops the
+  house's allow-win blocker, queues its triggers for the deferred delete;
+  Destroy 0x006B3CC0 sets Destroyed and queues the tag (deleted at the end
+  of the frame, tags before triggers).
+- Objects: ObjectClass::AttachTrigger 0x005D4430 (tag at +0x34,
+  InstanceCount +0x2C); the four object readers look the tag token up
+  with FindByNameOrID, Get_Instance, attach after `new` and before
+  Unlimbo. [CellTags]: key n → X = n % 1000, Y = n / 1000 for
+  NewINIFormat >= 4 (else % 128, / 128); CellClass::ReplaceTag 0x0047A460
+  (+0x3C). ALL01T 180 tagged cells, SOV01T 158.
+- Fill-in 0x0065CDD0: ScenarioLoading++; a campaign (session 0, not
+  ScenarioInit) views Waypoints[0x00855A90 ? AltHomeCell : HomeCell]
+  (byte 0x00855A90 set by 0x004B5A70 before the faction choice, not the
+  scenario variables), centre of the cell, Z = GetCellFloorHeight,
+  RadarClass vf34; then the tag lists: attach bit 4 → MapTriggers, 0x10 →
+  LogicTriggers, 8 → the house of the first trigger's country;
+  ScenarioLoading--; then the allow-win counts (house +0x1C4). ALL01T's
+  start view matches the reference to the pixel (edge correlation best
+  at 0,0) (V); SOV01T's is 19 px north of the reference's.
+- Select_Game case 8 (0x00513B0E): the campaign index into Scen +0x224C,
+  the difficulty pair (+0x610/+0x60C) {2,0} {2,1} {1,1} {0,1} {0,2} for
+  Options.Difficulty 0..4, session 0, Init_Random, then
+  Start_Scenario(name, index): an empty name takes the campaign's
+  Scenario= (0x0065BC9B). Read_Scenario_Data then sets the campaign's
+  difficulty from Options.Difficulty (0x00A40B1C) and 2 - it.
+- MISSION.INI [<map name>]: Briefing (CSF label → 0x400 wchars), UIName
+  (0x2D), LSLoadMessage, LSLoadBriefing (0x1F), LS640/LS800BriefLocX/Y,
+  LS640/LS800BkgdName (0x40). ALL01T: Brief:ALL01 (660 characters),
+  LS640A01.SHP/LS800A01.SHP.
+- Campaign houses: Read_Scenario_Houses ([Houses] of the map), then
+  IsAllied = side 0 of the [Basic] Player house (default "Americans"),
+  Init_Side_Art; after Scen.Read_INI the side again. Scen.Read_INI's
+  campaign end: PlayerPtr = the [Basic] Player house (else Houses[0]),
+  IsHuman +0x134 and IsPlayerControl +0x135 set. Money: Credits x 100
+  plus the difficulty's CampaignMoneyDelta for the player: ALL01T 5500,
+  SOV01T 7000, as in the reference's credits tab (V).
+- TAction::Read_INI 0x006AD860: the kind's parameter switch, then four
+  ints, then the last token (kind 5 → Value, 9 → Value2, else waypoint
+  letters A..Z, AA..). Execute 0x006ADAE0: 0x30 camera to the waypoint
+  (+0x44), 0x11 reveal around Value's waypoint (0x006B0670), 0x2E/0x2F
+  input lock/unlock, 0x35 enable (difficulty-checked 0x006B1F10), 0x36
+  disable, 0x37 radar event, 100 and 0x75 a radar movie (0x005A0920,
+  Value = the movie index).
+- Teams: ctor 0x006B7430 (InstanceCount++, a new tag of the type's tag, a
+  new ScriptClass, the base-defense count +0x555C); AddMember 0x006B8CC0,
+  LiberateMember 0x006B8FB0, Can_Recruit 0x006B8DC0, Recruit 0x006B91C0
+  (nearest; another group counts 0x3200 leptons farther), Recalc
+  0x006B8BB0, AI 0x006B7AD0 (an invalid script line removes the team),
+  Coordinate_Move 0x006BA1A0. ScriptType keys "0".."49" ("%d,%d");
+  TaskForce entries "%d,%s" (infantry, then vehicle, then aircraft type).
+- Trigger order in ALL01T's first 505 frames (port, seed 0x01D1B1A1):
+  frame 0 Mission Start (4 x create team 0A67F6CC, the dreadnoughts),
+  Mission Start 2 (reveals around waypoints 1, 27, 49, 20; radar event),
+  Lock Input, Start Ambient Sounds, Break Bridges; 15 Create Crates; 45
+  Mission Start 3 (NukeSiren); 75 Initial Audio; 210 Unlock Input; 450
+  Start Scroll (camera to waypoint S) and Enable Cargo 1. The reference
+  shows the same visible steps: the revealed start area and, after the
+  scroll, the view on the four dreadnoughts (V); the reference pans (the
+  action's speed 1), the port jumps.
+- Time (host, debug build): triggers and teams 7 ms over 505 frames
+  (ALL01T, slowest frame 1 ms), 20 ms over 235 frames (SOV01T under
+  ASan, slowest 10 ms); no per-frame allocation (teams, tags and triggers
+  are made by actions only).

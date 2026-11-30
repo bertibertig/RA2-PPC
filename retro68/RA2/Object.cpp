@@ -300,6 +300,7 @@ void ObjectTypeClass::Load_Voxel(void)
 #include "Map.h"
 #include "Mouse.h"
 #include "Object.h"
+#include "Tag.h"  // m5.6
 #include "Scenario.h"
 
 LayerClass Logic;
@@ -307,6 +308,7 @@ LayerClass Logic;
 // The exe's ObjectClass constructor part (inside every object's
 // constructor).
 ObjectClass::ObjectClass(void) :
+    AttachedTag(0),  // m5.6
     Next(0),
     Strength(0),
     IsDown(false),
@@ -323,6 +325,21 @@ ObjectClass::~ObjectClass(void)
 {
     Remove_From_Layer(this);
     Logic.Remove(this);
+    Attach_Tag(0);  // m5.6
+}
+
+// m5.6: game.exe 0x005D4430 (AttachTrigger)
+bool ObjectClass::Attach_Tag(TagClass *tag)
+{
+    if (AttachedTag != 0) {
+        AttachedTag->InstanceCount--;
+        AttachedTag = 0;
+    }
+    if (tag == 0)
+        return false;
+    AttachedTag = tag;
+    tag->InstanceCount++;
+    return true;
 }
 
 int ObjectClass::Height(void) const

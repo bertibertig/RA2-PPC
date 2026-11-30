@@ -700,6 +700,58 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       reference (probably the missing translucency).
 - [ ] PowerBook: the combat harness fight, logic time per frame.
 
+### m5.6 Triggers, teams, campaign start
+
+- [x] Map readers: [Tags], [Triggers]/[Events]/[Actions], [TeamTypes],
+      [ScriptTypes], [TaskForces], [AITriggerTypes] (+ Enable), [CellTags];
+      tags on units, infantry, buildings, aircraft and cells (Tag.cpp,
+      Trigger*.cpp, TEvent.cpp, TAction.cpp, Team*.cpp, Script.cpp,
+      TaskForce.cpp, AITriggerType.cpp).
+- [x] Trigger engine per frame (logic, map and house tags; persistence;
+      deferred tag/trigger deletes); about 40 action kinds, the rest
+      logged once per kind.
+- [x] Teams: Create_One_Of, recruit, members, script lines 3-7, 11, 12,
+      17, 18, 24-27, 29, 38-40 (move, guard, waypoints, jump, loop, change
+      script/team, variables); Assign_Mission and Assign_Destination(_Cell)
+      in Techno.h (no-ops until m5.1/m5.2 fill them).
+- [x] Campaign start: faction choice → Start_Scenario (Init_Random, the
+      difficulty table), MISSION.INI (UIName, briefing text, loading
+      screen names), the map's [Houses], the [Basic] Player house, the
+      view on HomeCell (0x0065CDD0); the credits tab shows the player's
+      Balance.
+- [x] Autotests phase5-all01.txt, phase5-sov01.txt (host).
+- [ ] m5.1 hand-over: Triggers_AI, House_Triggers_AI, Teams_AI,
+      Delete_Expired_Triggers and Frame++ move from Conquer.cpp's
+      temporary block into LogicClass::AI / HouseClass::AI; the events
+      the objects raise (attacked, destroyed, entered, spied ...) call
+      TagClass::Spring from the object code (TEvent kinds are there).
+- [ ] Unported actions (each logs once): speech (VoxClass), radar movies
+      (100), ambient sounds (99), bridges (63), crates (108), messages
+      (MessageListClass; action 11 text only logged), radar events (55),
+      superweapons, AI triggers' team creation (AITriggerType conditions),
+      Do_Reinforcements uses a spiral placement instead of 0x0063A050
+      (no transports, no paradrop: SOV01's paratroopers missing).
+- [ ] Teams: zone gathering (regroup), transports/loading, the movement
+      zone of Process_Task_Force (stays 9), script actions that need the
+      object AI (attack, hunt, deploy ... stay on their line).
+- [ ] Campaign loading screen (0x00535BF0 campaign half, palettes
+      0x006F24A0: LS640/LS800 background, LoadBrief text), intro/brief
+      movies ([Basic] Intro=), the 0x004B5A70 byte 0x00855A90
+      (AltHomeCell), 0x0068B410.
+- [ ] Lamp-post light sources (BuildingLightClass): the reference's
+      ALL01/SOV01 terrain is tinted by them; the screen match is low
+      (ALL01 37 %, SOV01 13 % of the tactical area) although the views
+      coincide. The statue (ALL01) draws with the wrong palette.
+- [ ] SOV01 start view 19 px north of the reference's (ALL01 exact):
+      check TacticalClass::Clamp_Position / the floor height of the home
+      cell (ramps).
+- [ ] Pre-existing (found here): Load_Alloc_Data allocates with
+      operator new, ObjectTypeClass frees with delete[] (ASan
+      alloc-dealloc-mismatch on the second scenario start).
+- [ ] ra2ref trigger order: the reference cannot log fired triggers;
+      only the visible ones were compared (Start Scroll, reveal).
+- [ ] PowerBook: phase5-all01/sov01, trigger time per frame.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

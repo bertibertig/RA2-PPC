@@ -163,6 +163,12 @@ public:
     // Port: the object's name for the logs (its type's ID).
     char const *Name(void) const;
 
+    // m5.6: the object's tag (the readers' tag token, TagClass::Spring).
+    // game.exe 0x005D4430 (AttachTrigger): the old tag's InstanceCount
+    // down, the new one's up; false for none.
+    bool Attach_Tag(class TagClass *tag);
+    class TagClass *AttachedTag;  // +0x34
+    // m5.6 end
     // --- m5.3 combat (Combat.h; docs/findings.md "Combat ... (m5.3)") ---
     // vtable +0x158 ReceiveDamage (game.exe 0x005D3D20; Techno 0x006CDC40,
     // Foot 0x004C6000, Unit 0x006FCA30, Infantry 0x004FFB70, Building

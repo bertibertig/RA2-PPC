@@ -148,6 +148,19 @@ public:
     bool IsLoading;                 // +0x22FC (Read_Scenario sets it while it loads)
     int InitTime;                   // +0x2300 [Basic] InitTime (10000)
     bool Official;                  // [Basic] Official (read by 0x0065EB40; where it goes is not traced)
+
+    // m5.6: the campaign's MISSION.INI [<FileName>] (0x0065EB40).
+    wchar_t UINameText[0x2D];       // +0x940 UIName='s CSF text
+    wchar_t Briefing[0x400];        // +0x9D8 Briefing='s CSF text
+    char BriefingLabel[0x20];       // +0x11D8 Briefing=
+    char UIName[0x20];              // +0x99A UIName=
+    char LoadMessage[0x20];         // +0x2390 LSLoadMessage=
+    char LoadBriefing[0x20];        // +0x23AF LSLoadBriefing=
+    int BriefLoc640[2];             // +0x23D0 LS640BriefLocX/Y
+    int BriefLoc800[2];             // +0x23D8 LS800BriefLocX/Y
+    char LoadScreen640[0x40];       // +0x23E0 LS640BkgdName= (the loading picture)
+    char LoadScreen800[0x40];       // +0x2420 LS800BkgdName=
+    // m5.6 end
 };
 
 extern ScenarioClass Scen;          // *0x00A3D290

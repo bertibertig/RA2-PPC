@@ -23,6 +23,7 @@
 #include "Session.h"
 #include "Side.h"
 #include "Tiberium.h"
+#include "Trigger.h"  // m5.6
 #include "Type.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
@@ -238,6 +239,9 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x0064D850 [IQ]: numbers only.
     Land_Characteristics(ini);
     General(ini);
+    // m5.6: the trigger and team numbers of [General] (CloseEnough, the
+    // reveal radius and the rest; TriggerRules).
+    Read_Trigger_Rules(ini);
     Load_Types(ini);
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
     Crate_Rules(ini);

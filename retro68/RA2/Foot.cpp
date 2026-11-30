@@ -4,12 +4,28 @@
 
 #include "Foot.h"
 
+#include "Team.h"  // m5.6
+
 // game.exe 0x004C2930
 FootClass::FootClass(HouseClass *house) :
     TechnoClass(house),
     AutocreateNo(false),
     AutocreateYes(false)
 {
+}
+
+// m5.6
+FootClass::~FootClass(void)
+{
+}
+
+// m5.6: every team, the removed ones too (they are deleted after the
+// loop), lets the dying object go.
+void FootClass::Leave_Teams(void)
+{
+    for (int i = 0; i < Teams.Count(); i++)
+        if (Teams[i]->Is_Member(this))
+            Teams[i]->Liberate_Member(this, true);
 }
 
 // game.exe 0x004C5E40
