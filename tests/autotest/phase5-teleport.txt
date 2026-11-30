@@ -1,0 +1,31 @@
+# m5.7: Teleport locomotor (TeleportLocomotionClass, CLEG and CMIN) on a
+# skirmish map (same start as phase5-move.txt). The spawn harness puts a
+# Chrono Legionnaire and a Chrono Miner next to the player; at frame 30
+# both jump (CLEG frozen distance/ChronoDistanceFactor frames, CMIN as a
+# harvester not frozen); the CLEG order at frame 60 falls into the freeze
+# and is dropped; the order at frame 300 jumps again.
+# Logs: "Teleport: <ID> jumped N leptons to (...) frame F, frozen M frames".
+timeout 900
+env RA2_LOCO_TRACE 1
+env RA2_SPAWN_TEST CLEG@60,40;CMIN@58,44
+env RA2_SPAWN_ORDER 30:0@54,28;30:1@52,24;60:0@56,34;300:0@62,36
+env RA2_SEED 0x00347ACE
+env RA2_AI_COUNTRY Libyans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+wait_log Teleport: CMIN jumped 5345 leptons
+wait_log Teleport: CLEG jumped 3518 leptons to (13888,7360,416) frame 31, frozen 73 frames
+wait_log Teleport: CLEG jumped 2988 leptons to (16064,9408,416) frame 301, frozen 62 frames
+wait 10000
+quit

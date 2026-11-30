@@ -4,6 +4,7 @@
 // docs/findings.md "Combat: weapons, damage, bullets, anims (m5.3)".
 
 #include "Combat.h"
+#include "Aircraft.h"  // m5.7
 
 #include <windows.h>
 #include <fenv.h>
@@ -188,6 +189,23 @@ double Fast_Atan2(double y, double x)
         r = -r;
     return r;
 }
+
+// ---- m5.7-rocket ----
+// game.exe 0x004BA5B0
+double Fast_Atan(double x)
+{
+    Make_Tables();
+    // The full x over the float step; the sign from x stored as a float.
+    float fx = (float)x;
+    int index = Ftol_Int(x / (double)AtanStep);
+    if (index < 0)
+        index = -index;
+    double r = index < 0x1001 ? AtanTable[index] : 1.5707963705062866;  // 0x007A0F8C
+    if (fx < 0.0f)
+        r = -r;
+    return r;
+}
+// ---- end ----
 
 // game.exe 0x004BA580
 double Fast_Acos(double x)
@@ -430,6 +448,8 @@ void Combat_Detach(AbstractClass *object)
         Infantry[i]->Detach(object, true);
     for (int i = 0; i < Buildings.Count(); i++)
         Buildings[i]->Detach(object, true);
+    for (int i = 0; i < Aircraft.Count(); i++)  // m5.7
+        Aircraft[i]->Detach(object, true);
 }
 
 void Combat_Remove(ObjectClass *object)
@@ -441,7 +461,8 @@ void Combat_Remove(ObjectClass *object)
             return;
     Combat_Detach(object);
     // m5.2: a foot leaves its neighbours' +0x122 counts (FootClass::Limbo).
-    if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY)
+    if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY
+        || object->What_Am_I() == RTTI_AIRCRAFT)  // m5.7
         static_cast<FootClass *>(object)->Limbo_Movement();
     if (object->IsDown)
         object->Mark(MARK_UP);

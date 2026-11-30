@@ -48,7 +48,7 @@ per object and frame:
 |---|---|
 | frame | 0x00A40D2C |
 | ms | GetTickCount since the tracer started |
-| kind, idx | U = units (DynamicVectorClass at 0x00866198: +4 Items, +0x10 Count), I = infantry (0x00A35E48) |
+| kind, idx | U = units (DynamicVectorClass at 0x00866198: +4 Items, +0x10 Count), I = infantry (0x00A35E48), A = aircraft (0x00A40398, type +0x5AC) |
 | obj, type, id | object pointer; type +0x5AC (unit) / +0x5A8 (infantry); type ID at type +0x24 |
 | house | +0x1B4 |
 | x, y, z, cell_x, cell_y | Coord +0x88/+0x8C/+0x90 (leptons), cell = coord >> 8 |

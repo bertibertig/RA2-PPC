@@ -48,7 +48,14 @@ enum RadioMessageType {
     RADIO_TETHER = 0x18,
     RADIO_UNTETHER = 0x19,
     RADIO_REPAIR = 0x1C,
-    RADIO_ON_BUILDING = 0x23
+    RADIO_ON_BUILDING = 0x23,
+    // ---- m5.7-transport: the same numbers as the transport
+    // conversation names them (FootCargo.cpp, Unit.cpp) ----
+    RADIO_ENTERING = 0x11,      // = TRYING_TO_LOAD: the contact is (queued to) entering
+    RADIO_COME_HERE = 0x12,     // = MOVE_HERE: param = the transport: move to it
+    RADIO_ARE_YOU_FREE = 0x13,  // = NEED_TO_MOVE: param <- NavCom; NEGATIVE while driving
+    RADIO_IN_PLACE = 0x14       // = YEA_NOW_WHAT: the answer to COME_HERE in the cell
+    // ---- end ----
     // --- end m5.8 ---
 };
 

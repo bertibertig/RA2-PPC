@@ -66,6 +66,7 @@ RA2_WEAK void Logic_Tiberium_AI(void) {}
 RA2_WEAK void Logic_Factories_AI(void) {}
 RA2_WEAK void Logic_Houses_AI(void) {}
 RA2_WEAK void Logic_Combat_AI(void) {}
+RA2_WEAK void Logic_Kamikaze_AI(void) {}  // m5.7-rocket
 
 // game.exe 0x0053D890
 void LogicClass::AI(void)
@@ -77,6 +78,10 @@ void LogicClass::AI(void)
     RA2_PROF_BEGIN(RA2_PROF_TIBERIUM);
     Logic_Tiberium_AI();
     RA2_PROF_END(RA2_PROF_TIBERIUM);
+    // ---- m5.7-rocket ----
+    // 6. 0x005317C0: the kamikaze missiles' orders.
+    Logic_Kamikaze_AI();
+    // ---- end ----
     // 7. every team's AI (m5.6).
     RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     Teams_AI();

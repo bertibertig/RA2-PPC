@@ -11,6 +11,7 @@
 
 #include "Building.h"
 #include "Cell.h"
+#include "Foot.h"  // m5.7-transport
 #include "House.h"
 #include "Logic.h"
 #include "Options.h"
@@ -241,6 +242,11 @@ void EventClass::Execute(void)
             (void)contact;
         }
         // +0x3F8 = 0 (not kept by the port).
+        // ---- m5.7-transport ----
+        // QueueUpToEnter (+0x3F8; FootClass in the port: only feet set it).
+        if (foot)
+            static_cast<FootClass *>(techno)->QueueUpToEnter = 0;
+        // ---- end ----
         if (foot && mission != MISSION_UNLOAD)
             techno->Liberate_From_Team();
         // An allied target (0x004E5580) gets vtable +0x13C(7): not ported.
@@ -290,6 +296,9 @@ void EventClass::Execute(void)
         if (techno != 0 && Is_Foot(techno) && techno->IsActive && !techno->IsInLimbo
             && !techno->IsTethered) {
             // +0x59C = 1; vtable +0x15C(0x00855B60, 1, 0).
+            // ---- m5.7-transport ----
+            static_cast<FootClass *>(techno)->Unknown59C = true;
+            // ---- end ----
             techno->Scatter(true);
             return;
         }

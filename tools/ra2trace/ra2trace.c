@@ -22,6 +22,7 @@
 #define ADDR_SEED       0x00A40D3C  /* Init_Random seed (GetTickCount) */
 #define ADDR_UNITS      0x00866198  /* DynamicVectorClass<UnitClass*> (vtbl) */
 #define ADDR_INFANTRY   0x00A35E48  /* DynamicVectorClass<InfantryClass*> */
+#define ADDR_AIRCRAFT   0x00A40398  /* DynamicVectorClass<AircraftClass*> (m5.7; ctor 0x00413A40) */
 /* DynamicVectorClass: +0 vtbl, +4 Items, +8 Capacity, +0xC flags, +0x10 Count */
 #define VEC_ITEMS   0x04
 #define VEC_COUNT   0x10
@@ -40,6 +41,7 @@
 #define O_PATH      0x4D0   /* FootClass PathDirections[] (int) */
 #define O_TYPE_UNIT 0x5AC
 #define O_TYPE_INF  0x5A8
+#define O_TYPE_AIR  0x5AC   /* AircraftClass (IFlyControl at +0x5A8) */
 #define OBJ_READ    0x5B0
 #define T_ID        0x24    /* AbstractTypeClass ID (char[0x19]) */
 
@@ -196,6 +198,9 @@ int main(int argc, char **argv)
         if (rd(ADDR_INFANTRY, v, sizeof v))
             fprintf(stderr, "ra2trace: infantry @%08X: %08lX %08lX %08lX %08lX %08lX %08lX\n",
                     ADDR_INFANTRY, v[0], v[1], v[2], v[3], v[4], v[5]);
+        if (rd(ADDR_AIRCRAFT, v, sizeof v))
+            fprintf(stderr, "ra2trace: aircraft @%08X: %08lX %08lX %08lX %08lX %08lX %08lX\n",
+                    ADDR_AIRCRAFT, v[0], v[1], v[2], v[3], v[4], v[5]);
         if (layout) return 0;
         out = strcmp(outpath, "-") ? fopen(outpath, "w") : stdout;
         if (!out) { fprintf(stderr, "ra2trace: cannot write %s\n", outpath); return 4; }
@@ -217,8 +222,10 @@ int main(int argc, char **argv)
         if (lastframe != 0xFFFFFFFF && frame != lastframe + 1) skipped += (long)(frame - lastframe - 1);
         lastframe = frame;
 
-        for (k = 0; k < 2; k++) {
-            DWORD vec = k ? ADDR_INFANTRY : ADDR_UNITS;
+        for (k = 0; k < 3; k++) {
+            static const DWORD vecs[3] = {ADDR_UNITS, ADDR_INFANTRY, ADDR_AIRCRAFT};
+            static const DWORD toff[3] = {O_TYPE_UNIT, O_TYPE_INF, O_TYPE_AIR};
+            DWORD vec = vecs[k];
             DWORD items = rd32(vec + VEC_ITEMS, &ok);
             int count = (int)rd32(vec + VEC_COUNT, &ok), j;
             if (!ok || count < 0 || count > MAX_OBJ) continue;
@@ -229,7 +236,7 @@ int main(int argc, char **argv)
                 const char *id;
                 int s;
                 if (!rd(o, obj, OBJ_READ)) continue;
-                t = U32(obj, k ? O_TYPE_INF : O_TYPE_UNIT);
+                t = U32(obj, toff[k]);
                 id = type_id(t);
                 if (!match_type(id, typelist)) continue;
                 n++;
@@ -248,7 +255,7 @@ int main(int argc, char **argv)
                 }
                 fprintf(out, "%lu,%lu,%c,%d,%08lX,%08lX,%s,%08lX,%d,%d,%d,%d,%d,"
                              "%u,%u,%d,%d,%u,%u,%d,%d,%d,%08lX,%08lX,%08lX,%d,%d,%d,%d,%s,%s\n",
-                        frame, now, k ? 'I' : 'U', j, o, t, id, U32(obj, O_HOUSE),
+                        frame, now, "UIA"[k], j, o, t, id, U32(obj, O_HOUSE),
                         I32(obj, O_COORD), I32(obj, O_COORD + 4), I32(obj, O_COORD + 8),
                         I32(obj, O_COORD) >> 8, I32(obj, O_COORD + 4) >> 8,
                         U16(obj, O_FACING), U16(obj, O_FACING + 4),

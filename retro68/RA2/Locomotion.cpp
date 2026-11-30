@@ -10,6 +10,12 @@
 
 #include "DriveLocomotion.h"
 #include "Foot.h"
+#include "ShipLocomotion.h"   // m5.7-ship
+#include "JumpjetLocomotion.h"  // m5.7-jumpjet
+#include "FlyLocomotion.h"      // m5.7
+#include "RocketLocomotion.h"  // m5.7-rocket
+#include "HoverLocomotion.h"     // m5.7-hover
+#include "TeleportLocomotion.h"  // m5.7-teleport
 #include "Tactical.h"
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
@@ -148,6 +154,20 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
         return new DriveLocomotionClass;
     case LOCO_WALK:
         return new WalkLocomotionClass;
+    case LOCO_SHIP:     // m5.7-ship
+        return new ShipLocomotionClass;
+    case LOCO_JUMPJET:  // m5.7-jumpjet
+        return new JumpjetLocomotionClass;
+    case LOCO_FLY:      // m5.7
+        return new FlyLocomotionClass;
+    case LOCO_ROCKET:  // m5.7-rocket
+        return new RocketLocomotionClass;
+    // ---- m5.7-hover/teleport ----
+    case LOCO_HOVER:
+        return new HoverLocomotionClass;
+    case LOCO_TELEPORT:
+        return new TeleportLocomotionClass;
+    // ---- end ----
     default:
         break;
     }
@@ -159,3 +179,25 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
     }
     return new StubLocomotionClass(kind);
 }
+
+// ---- m5.7 ----
+bool Loco_Trace(void)
+{
+    static int trace = -1;
+    if (trace == -1) {
+        char const *v = RA2GetEnv("RA2_LOCO_TRACE");
+        trace = v != 0 && v[0] != 0 && v[0] != '0' ? 1 : 0;
+    }
+    return trace != 0;
+}
+
+bool Loco_Trace_Once(bool &once)
+{
+    if (Loco_Trace())
+        return true;
+    if (once)
+        return false;
+    once = true;
+    return true;
+}
+// ---- end m5.7 ----
