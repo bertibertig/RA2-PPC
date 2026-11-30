@@ -46,8 +46,9 @@ public:
     //     tactical view's AI runs in MainLoop already (port)
     // 14. the factories (the vector 0x00A35E94, AI each): m5.4
     //     Logic_Factories_AI
-    // 15. every house's AI (vtable +0x5C) in house order: the trigger
-    //     part House_Triggers_AI (m5.6), the rest m5.5 Logic_Houses_AI
+    // 15. every house's AI (vtable +0x5C) in house order: m5.5
+    //     Logic_Houses_AI (HouseClass::AI, the trigger part
+    //     House_Triggers_AI of m5.6 inside)
     // 16. the followed object (0x0049EC40): the view follows it: not
     //     ported
     void AI(void);

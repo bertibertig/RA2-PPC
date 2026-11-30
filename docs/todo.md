@@ -908,6 +908,52 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
 - [ ] PowerBook: production frame time and clock redraw cost.
 
+### m5.5 Skirmish AI
+
+- [x] HouseClass::AI (0x004E4110) in exe order: anger decay, AutoBase,
+      team timer (Set_IQ TeamDelays), house triggers, Expert_AI timer,
+      AI_Building/Unit/Infantry/Aircraft with their draws; Logic_Houses_AI.
+- [x] [AI]/[IQ]/[General] AI rules; skirmish IQ (MaxIQLevels,
+      CompEasyBonus); AIBuildThis.
+- [x] AI MCV: Mission_Hunt deploy, Deploy_Spot_Check, deploy continues in
+      Per_Cell_Process; Plan_Base (0x004EF890) with draws equal to ra2ref
+      (V), Gather_Units, the AI factory (0x0044B480) and placement.
+- [x] AITriggerTypes: Is_Valid (partial), Suggested_Teams weights,
+      Create_One_Of; tests/autotest/phase5-ai.txt.
+- [x] AI team script actions 0, 0x31, 0x35, 0x36, 0x3A (simplified
+      Greatest_Threat and NearByLocation); Stray/RelaxedStray; a member
+      whose path fails leaves its team; recruit flags default 1.
+- [ ] Greatest_Threat (vtable +0x36C) with threat values and zones;
+      Coordinate_Attack 0x006B9BB0 exact; script actions 46, 47, 43, 55,
+      57 and the transport lines; the regroup at the team zone (+0x579).
+- [ ] Why five of eight conscripts fail to path out of the AI base
+      (boxed in by the simplified placement, or the m5.2 path finder).
+- [ ] Placement search 0x004F3xxx exact (port: ring search around
+      BaseCenter); PlacementDelay retry path.
+- [ ] Defense chooser 0x004F1190 (port: first BuildDefense type), wall
+      nodes, upgrade nodes, rebuild of lost nodes checked.
+- [ ] Raise_Money 0x004E90F0, Fire_Sale, All_To_Hunt, repair/sell if
+      cheap, superweapon AI, Expert_AI urgencies acted on.
+- [ ] Trigger conditions 2, 3, 5, 6, 7; team movement zone test
+      0x0041E130; task force prerequisites 0x004F3630; [Easy]/[Normal]/
+      [Difficult] multipliers in Set_IQ.
+- [ ] First divergence at rest (frame 26): the AI's start units go to
+      Mission_Move in the reference (13 R(0,2)), in the port they stay
+      in area guard (m5.1/m5.2 start mission).
+- [ ] Build order against the reference beyond the refinery (needs a
+      longer ra2ref run with the same seed).
+- [ ] PowerBook: AI frame time.
+- [ ] AI income (after the m5.8 merge, host, seed 0x017E9022): the AI's
+      factory-built harvester fills at 45,89 (frame 5319) and stays in
+      Mission_Harvest status 2 without a dock: Find_Docking_Bay_Of fails
+      on Map_Zone_Reachable(45,89 -> refinery 42,68) although it drove
+      there (refinery: powered, BState 1, no radio contact, owned 1). The
+      free harvester (42,67, zone reachable) finds no ore (far scan; ore
+      ~18 cells away) and idles in guard. Money stays at 14, the build
+      order stops after radar (NAYARD next). Zone map update after AI
+      placement or the zone test itself (m5.8) to check; RA2_AI_LOG=1
+      prints AIHARV lines per AI harvester.
+
 ### m5.8 Economy completion
 
 - [x] Harvester: Mission_Harvest, ore search (near/far scan), bales per

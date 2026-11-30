@@ -378,6 +378,21 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Erz wächst (m5.4, c1adafc): im Gefecht einige Minuten warten. Das
       Erz an den Minen wird dichter und breitet sich langsam aus; kein
       Absturz.
+- [ ] Computergegner baut eine Basis (m5.5, 5096a43): Gefecht auf
+      MP06T2 gegen einen Computergegner (leicht) starten und nichts tun.
+      Sein MCV fährt nach etwa einer Sekunde los und baut sich zum
+      Bauhof auf; danach entstehen in seiner Basis nacheinander
+      Kraftwerk, Kaserne, Raffinerie, Waffenfabrik, ein zweites
+      Kraftwerk, Tesla-Spule und Radar (Reihenfolge notieren). Gebäude
+      stehen nicht übereinander und nicht im Wasser.
+- [ ] Computergegner greift an (m5.5, 4f8e128): dasselbe
+      Gefecht einige Minuten weiterlaufen lassen. Nach gut zwei Minuten
+      sammelt sich eine Gruppe seiner Rekruten vor seiner Basis, zieht
+      in Richtung der eigenen Basis und greift die eigenen GIs an
+      (Schüsse, Treffer, Verluste). Ohne Erzsammler (kommt mit m5.8)
+      geht ihm danach das Geld aus; er baut dann nichts mehr. Auf dem
+      PowerBook die Logikzeit pro Frame („Logic: …“ nach Escape)
+      notieren und auf Ruckeln achten.
 - [ ] Sammler (m5.8, 2e06996): als Sowjets Raffinerie
       bauen und setzen. Ein Sammler fährt heraus, sammelt Erz (alle
       19 Frames ein Ballen), fährt voll zur Raffinerie, dockt an, und

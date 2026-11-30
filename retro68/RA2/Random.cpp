@@ -14,6 +14,52 @@
 RandomClass NonCriticalRandom;
 unsigned GameSeed;
 
+// m5.5 (port, host only): RA2_RND_TRACE=N logs every draw of the scenario
+// generator up to frame N with the calling functions ("RND frame F
+// draw D: caller < caller ..."), the port's side of ra2crc's RA2CRC_TRACE.
+#if defined(__linux__)
+#include <cxxabi.h>
+#include <execinfo.h>
+#include <string.h>
+#include "Externs.h"
+namespace {
+void Trace_Draw(unsigned draws)
+{
+    static int limit = -2;
+    if (limit == -2) {
+        char const *v = RA2GetEnv("RA2_RND_TRACE");
+        limit = v != 0 && *v != 0 ? atoi(v) : -1;
+    }
+    if (Frame > limit)
+        return;
+    void *stack[8];
+    int n = backtrace(stack, 8);
+    char **names = backtrace_symbols(stack, n);
+    char line[1024];
+    int len = snprintf(line, sizeof line, "RND frame %d draw %u:", Frame, draws);
+    for (int i = 2; names != 0 && i < n && len < (int)sizeof line - 1; i++) {
+        // "path(mangled+0x12) [addr]"
+        char const *open = strchr(names[i], '(');
+        char const *plus = open != 0 ? strchr(open, '+') : 0;
+        char mangled[256] = "?";
+        if (open != 0 && plus != 0 && plus - open - 1 < (int)sizeof mangled) {
+            memcpy(mangled, open + 1, plus - open - 1);
+            mangled[plus - open - 1] = 0;
+        }
+        int status = 0;
+        char *plain = abi::__cxa_demangle(mangled, 0, 0, &status);
+        char const *shown = status == 0 && plain != 0 ? plain : mangled;
+        char const *paren = strchr(shown, '(');
+        len += snprintf(line + len, sizeof line - len, " %.*s",
+                        paren != 0 ? (int)(paren - shown) : (int)strlen(shown), shown);
+        free(plain);
+    }
+    free(names);
+    RA2Log("%s", line);
+}
+}  // namespace
+#endif
+
 namespace {
 
 // 0x007EE4AC / 0x007EE4FC: the hash's round constants (Numerical
@@ -66,6 +112,10 @@ int RandomClass::Random(void)
     Table[Next1] ^= Table[Next2];
     int value = Table[Next1];
     Draws++;
+#if defined(__linux__)
+    if (this == &Scen.Random)
+        Trace_Draw(Draws);
+#endif
     if (++Next1 >= TABLE_SIZE)
         Next1 = 0;
     if (++Next2 >= TABLE_SIZE)

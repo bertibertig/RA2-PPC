@@ -17,6 +17,7 @@
 #include "Aircraft.h"
 #include "Foot.h"
 #include "House.h"
+#include "HouseAI.h"  // m5.5
 #include "Infantry.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -39,8 +40,13 @@ namespace {
 
 // Rules +0x1384 [General] CloseEnough (leptons): a member that near its
 // destination has arrived (0x006BA1A0). 2.25 cells, Rules' default.
-int Close_Enough(void)
+// m5.5: +0x1384 is [General] Stray= (0x00647F40), and the gather lines
+// (0x35, 0x36) use +0x1388 RelaxedStray= (HouseAI.cpp AI_Team_Stray).
+int Close_Enough(TeamClass const *team)
 {
+    int stray = AI_Team_Stray(team);
+    if (stray > 0)
+        return stray;
     return TriggerRules.CloseEnough > 0 ? TriggerRules.CloseEnough : 576;
 }
 
@@ -436,9 +442,11 @@ void Coordinate_Move(TeamClass *team)
         FootClass *member = team->Members[i];
         if (!member->IsActive || member->Strength == 0 || (ScenarioLoading == 0 && member->IsInLimbo))
             continue;
-        int close = Close_Enough();
+        int close = Close_Enough(team);
         if (Distance(member->Center_Coord(), target) > close) {
-            if (team->MemberOrdered[i] != team->Step) {
+            // m5.5: as the exe, a member without a NavCom (+0x494) is sent
+            // again (its move ended short or another mission took over).
+            if (team->MemberOrdered[i] != team->Step || member->NavCom == 0) {
                 if (member->Mission != MISSION_MOVE)
                     member->Assign_Mission(MISSION_MOVE);
                 member->Assign_Destination_Cell(team->QueuedTarget);
@@ -630,10 +638,20 @@ void TeamClass::AI(void)
         StepCompleted = true;
         break;
     default:
+        // m5.5: the AI teams' actions (HouseAI.cpp)
+        if (AI_Team_Script(this, line.Action, line.Argument, first))
+            break;
         Log_Script_Unported(line.Action);
         break;
     }
 }
+
+// --- m5.5: Coordinate_Move for the AI's script actions (HouseAI.cpp) ---
+void Team_Coordinate_Move(TeamClass *team)
+{
+    Coordinate_Move(team);
+}
+// --- end m5.5 ---
 
 // game.exe 0x00639970 (partial): a team made of the task force (0x00639DA0,
 // Create_Group) put on the map at the waypoint. The exe's placement

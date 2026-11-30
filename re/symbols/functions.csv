@@ -1012,10 +1012,10 @@ game.exe,0x0041c770,AITriggerTypeClass::vf3,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c7b0,AITriggerTypeClass::vf5,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c830,AITriggerTypeClass::vf6,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c850,AITriggerTypeClass::vfd,AITriggerType.cpp,named,rtti:guess
-game.exe,0x0041c990,,AITriggerType.cpp,unknown,order
+game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; conditions 2,3,5,6,7 not ported"
 game.exe,0x0041cd50,,AITriggerType.cpp,unknown,order
 game.exe,0x0041cef0,,AITriggerType.cpp,unknown,order
-game.exe,0x0041d0f0,,AITriggerType.cpp,unknown,order
+game.exe,0x0041d0f0,AITriggerTypeClass::Compare_Owned,AITriggerType.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x0041d31d,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d330,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d3e0,,AITriggerType.cpp,unknown,order
@@ -1342,11 +1342,11 @@ game.exe,0x0042be90,,Base.cpp,unknown,near
 game.exe,0x0042bea0,,Base.cpp,unknown,near
 game.exe,0x0042bec0,,Base.cpp,unknown,near
 game.exe,0x0042bf70,BaseClass::BaseClass,Base.cpp,named,near
-game.exe,0x0042c000,,Base.cpp,unknown,near
-game.exe,0x0042c0a0,,Base.cpp,unknown,near
+game.exe,0x0042c000,BaseClass::Is_Built,Base.cpp,partial,inferred name; m5.5 port RA2/Base.cpp (Node_Is_Built); wall overlay test unported
+game.exe,0x0042c0a0,BaseClass::Get_Building,Base.cpp,partial,inferred name; m5.5 port RA2/Base.cpp (Node_Building); upgrade nodes unported
 game.exe,0x0042c2ea,,Base.cpp,unknown,near
 game.exe,0x0042c3a0,,Base.cpp,unknown,near
-game.exe,0x0042c3d0,,Base.cpp,unknown,near
+game.exe,0x0042c3d0,BaseClass::Next_Buildable,Base.cpp,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x0042c460,,Base.cpp,unknown,near
 game.exe,0x0042c5d0,,Base.cpp,unknown,near
 game.exe,0x0042c6a0,BaseClass::vf0,Base.cpp,named,rtti:ra1
@@ -1744,7 +1744,7 @@ game.exe,0x0044ab80,BuildingClass::Read_INI,Building.cpp,partial,"inferred name;
 game.exe,0x0044b200,,Building.cpp,unknown,order
 game.exe,0x0044b250,,Building.cpp,unknown,order
 game.exe,0x0044b430,BuildingClass::vf28,Building.cpp,named,rtti:ra1
-game.exe,0x0044b480,BuildingClass::AfterDestruction,Building.cpp,named,calls
+game.exe,0x0044b480,BuildingClass::AI_Factory,Building.cpp,partial,inferred name (was AfterDestruction); m5.5 port RA2/Base.cpp AI_Building_Factory_AI; placement search simplified
 game.exe,0x0044b770,,Building.cpp,unknown,calls
 game.exe,0x0044b870,,Building.cpp,unknown,order
 game.exe,0x0044b910,,Building.cpp,unknown,order
@@ -5326,11 +5326,11 @@ game.exe,0x004e2da0,HouseClass::vf7,House.CPP,named,rtti:ra1
 game.exe,0x004e2de0,HouseClass::vf3,House.CPP,named,rtti:ra1
 game.exe,0x004e2df0,,House.CPP,unknown,order
 game.exe,0x004e2e30,,House.CPP,unknown,order
-game.exe,0x004e2e40,HouseClass::Set_IQ,House.CPP,partial,inferred name; port RA2/House.h; difficulty multipliers unported
+game.exe,0x004e2e40,HouseClass::Set_IQ,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp; team delay timer; difficulty multipliers unported
 game.exe,0x004e30c0,,House.CPP,unknown,calls
 game.exe,0x004e3660,HouseClass::CanBuild,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004e4094,,House.CPP,unknown,order
-game.exe,0x004e4110,HouseClass::vf17,House.CPP,named,rtti:ra1
+game.exe,0x004e4110,HouseClass::AI,House.CPP,partial,m5.5 port RA2/HouseAI.cpp; Raise_Money/fire sale/superweapon AI unported
 game.exe,0x004e414c,,House.CPP,unknown,path
 game.exe,0x004e4f43,,House.CPP,unknown,order
 game.exe,0x004e4f60,,House.CPP,unknown,order
@@ -5360,7 +5360,7 @@ game.exe,0x004e7070,,House.CPP,unknown,order
 game.exe,0x004e7150,,House.CPP,unknown,order
 game.exe,0x004e71e0,HouseClass::vfa,House.CPP,named,rtti:ra1
 game.exe,0x004e74af,,House.CPP,unknown,order
-game.exe,0x004e74c0,,House.CPP,unknown,order
+game.exe,0x004e74c0,HouseClass::Suggest_New_Object,House.CPP,reconstructed,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004e7580,HouseClass::UpdateFlagCoords,House.CPP,named,order yrpp
 game.exe,0x004e76a0,HouseClass::DroppedFlag,House.CPP,named,order yrpp
 game.exe,0x004e77a0,,House.CPP,unknown,order
@@ -5375,15 +5375,15 @@ game.exe,0x004e8330,HouseClass::Power_Fraction,House.CPP,reconstructed,m5.4; por
 game.exe,0x004e8380,,House.CPP,unknown,order
 game.exe,0x004e8560,,House.CPP,unknown,order
 game.exe,0x004e8640,,House.CPP,unknown,order
-game.exe,0x004e8990,,House.CPP,unknown,calls
+game.exe,0x004e8990,HouseClass::Expert_AI,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp; urgency only logged
 game.exe,0x004e8d7a,,House.CPP,unknown,order
-game.exe,0x004e8d80,,House.CPP,unknown,calls
-game.exe,0x004e90f0,,House.CPP,unknown,calls
-game.exe,0x004e9660,,House.CPP,unknown,calls
-game.exe,0x004e9c90,,House.CPP,unknown,calls
-game.exe,0x004ea1b0,,House.CPP,unknown,calls
+game.exe,0x004e8d80,HouseClass::Money_Urgency,House.CPP,partial,"inferred name; m5.5 port RA2/HouseAI.cpp, simplified"
+game.exe,0x004e90f0,HouseClass::Raise_Money,House.CPP,unknown,inferred name; m5.5: not ported
+game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified
+game.exe,0x004e9c90,HouseClass::AI_Unit,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
+game.exe,0x004ea1b0,HouseClass::AI_Infantry,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1d3,,House.CPP,unknown,order
-game.exe,0x004ea4d0,,House.CPP,unknown,calls
+game.exe,0x004ea4d0,HouseClass::AI_Aircraft,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea4f3,,House.CPP,unknown,order
 game.exe,0x004ea7f0,,House.CPP,unknown,order
 game.exe,0x004ea800,HouseClass::RemoveTracking,House.CPP,named,order
@@ -5434,15 +5434,15 @@ game.exe,0x004ee8a0,,House.CPP,unknown,order
 game.exe,0x004ee91d,,House.CPP,unknown,order
 game.exe,0x004eeb90,,House.CPP,unknown,order
 game.exe,0x004eeb97,,House.CPP,unknown,order
-game.exe,0x004eeba0,,House.CPP,unknown,order
+game.exe,0x004eeba0,HouseClass::Update_Anger,House.CPP,reconstructed,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004eec70,,House.CPP,unknown,order
 game.exe,0x004eee10,,House.CPP,unknown,order
 game.exe,0x004ef303,,House.CPP,unknown,order
-game.exe,0x004ef5a0,,House.CPP,unknown,order
-game.exe,0x004ef600,,House.CPP,unknown,order
+game.exe,0x004ef5a0,HouseClass::Base_Deployed,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp AI_Base_Deployed
+game.exe,0x004ef600,HouseClass::First_Owned,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004ef6f0,,House.CPP,unknown,order
-game.exe,0x004ef740,,House.CPP,unknown,order
-game.exe,0x004ef890,,House.CPP,unknown,order
+game.exe,0x004ef740,HouseClass::Prerequisites_In,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
+game.exe,0x004ef890,HouseClass::Plan_Base,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp; draws equal to ra2ref (V)
 game.exe,0x004f0290,,House.CPP,unknown,order
 game.exe,0x004f02e0,,House.CPP,unknown,calls
 game.exe,0x004f03c0,,House.CPP,unknown,order
@@ -5450,7 +5450,7 @@ game.exe,0x004f0e10,,House.CPP,unknown,order
 game.exe,0x004f0e20,,House.CPP,unknown,order
 game.exe,0x004f0e30,,House.CPP,unknown,order
 game.exe,0x004f0ff0,,House.CPP,unknown,calls
-game.exe,0x004f1190,,House.CPP,unknown,calls
+game.exe,0x004f1190,HouseClass::Pick_Defense,House.CPP,unknown,inferred name; m5.5: simplified in AI_Building (first BuildDefense type)
 game.exe,0x004f1e50,,House.CPP,unknown,calls
 game.exe,0x004f1ff0,,House.CPP,unknown,calls
 game.exe,0x004f2190,,House.CPP,unknown,calls
@@ -5492,9 +5492,9 @@ game.exe,0x004f5b40,HouseClass::FindIndexByName,Techno.CPP,reconstructed,YRpp na
 game.exe,0x004f5be0,,House.CPP,unknown,near
 game.exe,0x004f5d30,,House.CPP,unknown,calls
 game.exe,0x004f62b0,,House.CPP,unknown,order
-game.exe,0x004f6310,,House.CPP,unknown,order
+game.exe,0x004f6310,HouseClass::Gather_Units,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; NearByLocation simplified
 game.exe,0x004f64b2,,House.CPP,unknown,order
-game.exe,0x004f64c0,,House.CPP,unknown,order
+game.exe,0x004f64c0,HouseClass::Rebuild_Allowed,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004f65a0,,House.CPP,unknown,calls
 game.exe,0x004f6a80,,House.CPP,unknown,calls
 game.exe,0x004f6b60,HouseClass::vf1,House.CPP,named,rtti:ra1
@@ -13576,7 +13576,7 @@ game.exe,0x006bb260,,Team.cpp,unknown,calls
 game.exe,0x006bb310,,Team.cpp,unknown,order
 game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
-game.exe,0x006bb480,,Team.cpp,unknown,calls
+game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
 game.exe,0x006bb8b0,,Team.cpp,unknown,calls
 game.exe,0x006bbbb0,,Team.cpp,unknown,calls
@@ -13599,7 +13599,7 @@ game.exe,0x006bc5f0,,Team.cpp,unknown,order
 game.exe,0x006bc660,,Team.cpp,unknown,order
 game.exe,0x006bc6d0,,Team.cpp,unknown,calls
 game.exe,0x006bc7b0,,Team.cpp,unknown,calls
-game.exe,0x006bc980,,Team.cpp,unknown,calls
+game.exe,0x006bc980,TeamClass::TMission_Move_To_Own_Building,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x006bcbb0,,Team.cpp,unknown,calls
 game.exe,0x006bce14,,Team.cpp,unknown,order
 game.exe,0x006bcf70,,Team.cpp,unknown,calls
@@ -13609,10 +13609,10 @@ game.exe,0x006bd810,,Team.cpp,unknown,order
 game.exe,0x006bd870,,Team.cpp,unknown,order
 game.exe,0x006bd990,,Team.cpp,unknown,order
 game.exe,0x006bd9b0,,Team.cpp,unknown,calls
-game.exe,0x006bdaa0,,Team.cpp,unknown,calls
+game.exe,0x006bdaa0,TeamClass::TMission_Gather_At_Enemy,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp; NearByLocation simplified
 game.exe,0x006bdd47,,Team.cpp,unknown,order
 game.exe,0x006bdd80,,Team.cpp,unknown,calls
-game.exe,0x006bddb0,,Team.cpp,unknown,calls
+game.exe,0x006bddb0,TeamClass::TMission_Gather_At_Base,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; the R(0,255) draw without an enemy"
 game.exe,0x006be010,,Team.cpp,unknown,calls
 game.exe,0x006be1c0,,Team.cpp,unknown,calls
 game.exe,0x006be440,,Team.cpp,unknown,calls
@@ -13638,7 +13638,7 @@ game.exe,0x006be9b0,TeamTypeClass,Team.cpp,reconstructed,"m5.6, port RA2/Teamtyp
 game.exe,0x006bec78,,Team.cpp,unknown,near
 game.exe,0x006bec80,TeamTypeClass::Create_One_Of,Team.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bed10,TeamTypeClass::DestroyAllInstances,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
-game.exe,0x006bed50,,Teamtype.cpp,unknown,near
+game.exe,0x006bed50,TeamTypeClass::Suggested_Teams,Teamtype.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x006bf260,TeamTypeClass::Find,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bf2d0,TeamTypeClass::vfa,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bf330,TeamTypeClass::Read_INI,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
@@ -14813,7 +14813,7 @@ game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew no
 game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd610,UnitClass::vf4d,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd630,UnitClass::Enter_Idle_Mode,Unit.CPP,partial,m5.8: harvester part; port RA2/UnitHarvest.cpp
-game.exe,0x006fd930,,Unit.CPP,unknown,calls
+game.exe,0x006fd930,UnitClass::Deploy_Spot_Check,Unit.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; base search and scatter unported
 game.exe,0x006fdfb0,,Unit.CPP,unknown,order
 game.exe,0x006fdfc0,UnitClass::Try_To_Deploy,Unit.CPP,partial,m5.4; port RA2/Unit.cpp
 game.exe,0x006fe610,UnitClass::Per_Cell_Process,Unit.cpp,partial,m5.2; port RA2/Unit.cpp
@@ -14825,7 +14825,7 @@ game.exe,0x00700e70,UnitClass::Draw_It,Unit.CPP,partial,"vtable +0x10C; port RA2
 game.exe,0x007013a0,UnitClass::Harvesting,Unit.CPP,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,"m5.4 deploy, m5.8 harvester dump (0x00701BB0), m5.7 transports (Transport_Unload); port RA2/Unit.cpp, RA2/UnitHarvest.cpp"
 game.exe,0x007025a0,UnitClass::Mission_Harvest,Unit.CPP,partial,m5.8: Teleport (Chrono Miner) jumps are m5.7; port RA2/UnitHarvest.cpp
-game.exe,0x00702f60,UnitClass::vf84,Unit.CPP,named,rtti:ra1
+game.exe,0x00702f60,UnitClass::Mission_Hunt,Unit.CPP,partial,m5.5 port RA2/Unit.cpp + Base.cpp AI_MCV_Mission_Hunt (MCV part)
 game.exe,0x00703040,UnitClass::Can_Enter_Cell,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp (land speed, occupation only)"
 game.exe,0x00703bd0,UnitClass::vf1c,Unit.CPP,named,rtti:ra1
 game.exe,0x007041f0,UnitClass::vf1b,Unit.CPP,named,rtti:ra1

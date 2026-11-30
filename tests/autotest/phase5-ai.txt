@@ -1,0 +1,43 @@
+# Phase 5 (m5.5): the skirmish AI. The phase4-exit skirmish (MP06T2,
+# 640x480, the computer player Africans, seed 0x017E9022) left alone for
+# about seven minutes: the computer house's MCV deploys (frame 26 as in
+# the reference), it plans its base and builds it in the plan's order
+# (the reference with this seed: the power plant done at 381, the
+# barracks started 383, the refinery 655), makes the units its
+# AITriggerTypes' teams ask for and sends the teams out.
+# Logs: "m5.5: Computer plans its base", "m5.5: AI Computer places",
+# "AINEW frame", "Creating a new team named", "m5.5: team ... gathers",
+# "m5.5: team ... (Computer) attacks" (the first of each kind; with
+# RA2_AI_LOG=1 in the environment all of them, the AINEW and gather
+# lines, and a line
+# "HOUSE frame N index I money M buildings B ..." per house and a line
+# "TEAM frame N ..." per running team every 30 frames. Host, seed
+# 0x017E9022: the first team (Soviet Infantry Easy 1) runs at frame 7185,
+# gathers, and attacks the player's infantry from frame 8866.
+# Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
+timeout 2400
+env RA2_SEED 0x017E9022
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+expect_log 120000 m5.5: Computer plans its base
+expect_log 120000 m5.5: AI Computer places NAPOWR
+expect_log 600000 Creating a new team named 'Soviet Infantry Easy 1'
+expect_log 300000 (Computer) attacks
+wait 240000
+key Escape
+wait 6000
+quit

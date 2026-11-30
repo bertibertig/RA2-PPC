@@ -232,4 +232,9 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint);
 void Teams_AI(void);
 void Clear_Teams(void);
 
+// --- m5.5: the AI's script actions (HouseAI.cpp) move the team with
+// Coordinate_Move (0x006BA1A0) ---
+void Team_Coordinate_Move(TeamClass *team);
+// --- end m5.5 ---
+
 #endif

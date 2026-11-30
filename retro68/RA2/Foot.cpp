@@ -83,8 +83,8 @@ FootClass::FootClass(HouseClass *house) :
     MarksOccupation(true),
     IsWaitingBlockagePath(false),
     IsSinking(false),
-    AutocreateNo(false),
-    AutocreateYes(false)
+    AutocreateNo(true),   // m5.5: TechnoClass 0x006C0CD0 sets +0x379 and +0x37A to 1
+    AutocreateYes(true)
 {
     WaypointNearbyDelta = Make_Cell(0, 0);
     WaypointCell = Make_Cell(0, 0);

@@ -67,6 +67,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
         for (int i = 0; i < 0x14 && type->UINameText != 0 && type->UINameText[i] != 0; i++)
             UIName[i] = type->UINameText[i];
     }
+    AI_Link_Anger();  // m5.5 (HouseAI.cpp)
     ArrayIndex = Houses.Add(this);
     Allies |= 1u << (ArrayIndex & 0x1F);
     House_Make_Supers(this);  // m5.9: 0x004E24AD, before the AI timer's draw
@@ -78,6 +79,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
 
 HouseClass::~HouseClass(void)
 {
+    AI_Unlink_Anger();  // m5.5
     House_Free_Supers(this);  // m5.9
     Houses.Remove(this);
     if (PlayerPtr == this)
@@ -210,7 +212,7 @@ void HouseClass::Init_Trigger_Fields(void)
     CurrentAircraftCount = 0;
     DestroyedUnits = 0;
     DestroyedBuildings = 0;
-    RatioAITriggerTeam = 0;
+    RatioAITriggerTeam = 100;  // m5.5: 0x004E18C0 sets 100
     RatioTeamAircraft = 75;
     RatioTeamInfantry = 75;
     RatioTeamUnits = 75;

@@ -154,6 +154,10 @@ set(RA2_GAME_SOURCES
     RA2/Trigger.cpp
     RA2/Trigtype.cpp
     # m5.6 end
+    # m5.5: the skirmish AI
+    RA2/HouseAI.cpp
+    RA2/Base.cpp
+    # m5.5 end
     RA2/Bdata.cpp
     RA2/Udata.cpp
     RA2/Idata.cpp
@@ -244,6 +248,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
     RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
     RA2/WalkLocomotion.cpp RA2/MapZones.cpp RA2/ShipLocomotion.cpp
+    RA2/HouseAI.cpp RA2/Base.cpp  # m5.5: the AI's distances and ratios
     RA2/UnitHarvest.cpp RA2/BuildingDock.cpp  # m5.8: the harvest and the credits
     # m5.7-jumpjet
     RA2/JumpjetLocomotion.cpp RA2/MapNearby.cpp

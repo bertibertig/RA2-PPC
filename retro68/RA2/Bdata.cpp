@@ -201,6 +201,7 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     LeaveRubble(false),
     NumberOfDocks(0),
     WaterBound(false),
+    AIBuildThis(false),  // m5.5
     // m5.8
     UnitRepair(false), DockUnload(false), Cloning(false), WeederBuilding(false), Hospital(false),
     Armory(false), OrePurifier(false), GDIBarracks(false), NODBarracks(false)
@@ -300,6 +301,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
     BridgeRepairHut = ini.Get_Bool(ID, "BridgeRepairHut", BridgeRepairHut);
     LeaveRubble = ini.Get_Bool(ID, "LeaveRubble", LeaveRubble);
     PlaceAnywhere = ini.Get_Bool(ID, "PlaceAnywhere", PlaceAnywhere);
+    AIBuildThis = ini.Get_Bool(ID, "AIBuildThis", AIBuildThis);  // m5.5
     // 0x0045A9xx: negative Power= / ExtraPower= are drains.
     int power = ini.Get_Int(ID, "Power", Power > 0 ? Power : -Drain);
     Power = power < 0 ? 0 : power;

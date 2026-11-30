@@ -30,6 +30,7 @@
 #include "Externs.h"
 #include "Hdata.h"
 #include "House.h"
+#include "HouseAI.h"  // m5.5
 #include "Infantry.h"
 #include "IsometricTileType.h"
 #include "Layer.h"
@@ -971,10 +972,13 @@ void Create_Multiplayer_Houses(void)
         memset(house->UIName, 0, sizeof(house->UIName));
         for (int i = 0; i < 0x14 && name != 0 && name[i] != 0; i++)
             house->UIName[i] = name[i];
-        // +0x194 = Rules +0x109C in a multiplayer game (not ported).
+        // m5.5: +0x194 = Rules +0x109C (MaxIQLevels) in a multiplayer game.
+        if (SessionType != 0)
+            house->IQLevel2 = AIRule.MaxIQLevels;
         int iq = SessionAIType[slot];
-        // With more than one human and Rules +0x1427 (not ported, taken
-        // as off) the skill is one lower.
+        // With more than one human and CompEasyBonus one easier (m5.5).
+        if (SessionPlayerCount > 1 && AIRule.CompEasyBonus && iq > 0)
+            iq--;
         house->Set_IQ(iq);
     }
     // The map's own houses, with the LightGrey scheme.

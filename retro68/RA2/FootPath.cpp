@@ -20,6 +20,7 @@
 #include "Matrix3d.h"
 #include "Mouse.h"
 #include "Rules.h"
+#include "Team.h"  // m5.5
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
@@ -128,7 +129,11 @@ bool FootClass::Update_Pathfinding(CellStruct dest, int keep, int mode)
     int cy = Abs_Int(loc.Y - dest.Y);
     int cheb = cx > cy ? cx : cy;
     if (cheb > 1 || (!OnBridge && (Map[dest]->Flags & 0x100))) {
-        // With a team: TeamClass::LiberateMember 0x006B8FB0 (no teams).
+        // With a team: TeamClass::LiberateMember 0x006B8FB0.
+        // m5.5: the AI's teams (a member that cannot get there leaves).
+        TeamClass *team = Team_Of(this);
+        if (team != 0)
+            team->Liberate_Member(this);
         Assign_Destination(0, true);
         Assign_Target(0);
         // vtable +0x1D0 (QueueMission 0x00594CB0); the port's

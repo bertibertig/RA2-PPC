@@ -1,0 +1,892 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// BaseClass of game.exe 1.006 (Base.cpp; HouseClass +0x55F0) and the
+// computer house's base building (Phase 5 m5.5): the base plan made when
+// the AI's MCV deploys, the next building of the plan, its placement,
+// the AI's factories in its factory buildings and the MCV's deploy. The
+// plan's nodes live in HouseClass::AIData (House.h "m5.5"). Hand-written
+// from the analysis of the exe (docs/findings.md "Skirmish AI (m5.5)").
+
+#include <limits.h>
+#include <stdlib.h>
+
+#include <windows.h>
+
+#include "Building.h"
+#include "Aircraft.h"
+#include "Infantry.h"
+#include "Cell.h"
+#include "Combat.h"
+#include "Factory.h"
+#include "Hdata.h"
+#include "House.h"
+#include "HouseAI.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Production.h"
+#include "Rules.h"
+#include "Scenario.h"
+#include "Session.h"
+#include "Type.h"
+#include "Unit.h"
+#include "ra2_platform.h"
+
+namespace {
+
+typedef HouseClass::BaseNodeStruct BaseNode;
+
+unsigned Owner_Bit(HouseClass const *house)
+{
+    return house->Type != 0 ? 1u << (house->Type->ArrayIndex & 0x1F) : 0;
+}
+
+int Diff(HouseClass const *house)
+{
+    int d = house->IQ;
+    return d < 0 ? 0 : (d > 2 ? 2 : d);
+}
+
+bool Is_Human_Inline(HouseClass const *house)
+{
+    if (SessionType != 0)
+        return house->IsHuman;
+    return house->IsHuman || house->IsPlayerControl;
+}
+
+BuildingTypeClass *Building_Type(int index)
+{
+    if (index < 0 || index >= BuildingTypeClass::Array.Count())
+        return 0;
+    return BuildingTypeClass::Array[index];
+}
+
+// The house's country may own the building type: Owner=, RequiredHouses=,
+// ForbiddenHouses=, AIBasePlanningSide= (the tests of 0x004EF600 and the
+// planner); the superweapon gate (0x00A3D2C3) is not ported.
+bool House_May_Own(HouseClass const *house, BuildingTypeClass const *type)
+{
+    if (type == 0 || house->Type == 0)
+        return false;
+    unsigned bit = Owner_Bit(house);
+    if ((type->Owner & bit) == 0)
+        return false;
+    if (type->RequiredHouses != 0xFFFFFFFFu && (type->RequiredHouses & bit) == 0)
+        return false;
+    if (type->ForbiddenHouses != 0xFFFFFFFFu && (type->ForbiddenHouses & bit) != 0)
+        return false;
+    return type->AIBasePlanningSide == -1 || type->AIBasePlanningSide == house->Type->Side;
+}
+
+// game.exe 0x004EF600: the first type of an [AI] list the house may own.
+BuildingTypeClass *First_Owned(HouseClass const *house, TypeList<BuildingTypeClass *> const &list)
+{
+    for (int i = 0; i < list.Count(); i++)
+        if (House_May_Own(house, list[i]))
+            return list[i];
+    return 0;
+}
+
+// game.exe 0x004EF740: every prerequisite of `type` (a building, or one
+// of the [AI] groups -1 power .. -6 refinery) is among the first `count`
+// types of `plan`.
+bool Prerequisites_In(BuildingTypeClass const *type, TypeList<BuildingTypeClass *> const &plan, int count)
+{
+    for (int p = 0; p < type->Prerequisite.Count(); p++) {
+        int id = type->Prerequisite[p];
+        bool found = false;
+        if (id < 0) {
+            static int const groups[6] = {
+                RulesClass::AI_BUILD_POWER, RulesClass::AI_BUILD_WEAPONS, RulesClass::AI_BUILD_BARRACKS,
+                RulesClass::AI_BUILD_RADAR, RulesClass::AI_BUILD_TECH, RulesClass::AI_BUILD_REFINERY};
+            if (id < -6)
+                return false;
+            TypeList<BuildingTypeClass *> const &group = Rule.AIBuildings[groups[-id - 1]];
+            for (int g = 0; g < group.Count() && !found; g++)
+                for (int i = 0; i < count && !found; i++)
+                    found = plan[i] == group[g];
+        } else {
+            BuildingTypeClass const *need = Building_Type(id);
+            for (int i = 0; i < count && !found; i++)
+                found = plan[i] == need;
+        }
+        if (!found)
+            return false;
+    }
+    return true;
+}
+
+bool In_List(TypeList<BuildingTypeClass *> const &list, BuildingTypeClass const *type)
+{
+    for (int i = 0; i < list.Count(); i++)
+        if (list[i] == type)
+            return true;
+    return false;
+}
+
+// The building on a cell (0x0047C5A0, CellClass::GetBuilding: the
+// occupiers' first building).
+BuildingClass *Building_At(CellStruct const &cell)
+{
+    CellClass *c = Map.Cell_Ptr(cell.X, cell.Y);
+    if (c == 0)
+        return 0;
+    for (ObjectClass *o = c->OccupierPtr; o != 0; o = o->Next)
+        if (o->What_Am_I() == RTTI_BUILDING)
+            return (BuildingClass *)o;
+    return 0;
+}
+
+int Construction_Yards(HouseClass const *house)
+{
+    int count = 0;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House == house && !b->IsInLimbo && b->Type != 0 && b->Type->ConstructionYard)
+            count++;
+    }
+    return count;
+}
+
+BaseNode Make_Node(int type)
+{
+    BaseNode node;
+    node.Type = type;
+    node.Cell.X = 0;
+    node.Cell.Y = 0;
+    node.Rebuild = false;
+    node.Attempts = 0;
+    return node;
+}
+
+}  // namespace
+
+// game.exe 0x0042C0A0 (the upgrade nodes are not ported)
+BuildingClass *HouseClass::Node_Building(int index) const
+{
+    BaseNode const &node = AIData.Nodes[index];
+    if ((node.Cell.X == 0 && node.Cell.Y == 0) || node.Type < 0)
+        return 0;
+    BuildingClass *b = Building_At(node.Cell);
+    if (b == 0 || b->House != this)
+        return 0;
+    CellStruct at = b->Get_Cell();
+    if (at.X != node.Cell.X || at.Y != node.Cell.Y)
+        return 0;
+    return b->Type == Building_Type(node.Type) ? b : 0;
+}
+
+// game.exe 0x0042C000 (a wall node counts as built with any building on
+// its cell; the wall overlay test is not ported)
+bool HouseClass::Node_Is_Built(int index) const
+{
+    if (Node_Building(index) != 0)
+        return true;
+    BaseNode const &node = AIData.Nodes[index];
+    BuildingTypeClass const *type = Building_Type(node.Type);
+    if (type != 0 && type->Wall && Building_At(node.Cell) != 0)
+        return true;
+    return false;
+}
+
+namespace {
+
+// game.exe 0x004F64C0 (the multiplayer rebuild gate of a node built
+// before; walls: any neighbour of the house's counts, not ported: true).
+bool Rebuild_Allowed(HouseClass const *house, BaseNode const &node)
+{
+    BuildingTypeClass const *type = Building_Type(node.Type);
+    if (node.Type < 0)
+        return true;
+    if (type == 0)
+        return false;
+    if (type->Weapons[0].WeaponType != 0)
+        return true;
+    if (type->Wall)
+        return true;
+    if (type->Power > 0)
+        return true;
+    return house->AIData.LastAttackFrame + AIRule.AIRestrictReplaceTime <= Frame;
+}
+
+}  // namespace
+
+// game.exe 0x0042C3D0
+int HouseClass::Next_Buildable(int type)
+{
+    TypeList<BaseNode> &nodes = AIData.Nodes;
+    for (int i = 0; i < nodes.Count(); i++) {
+        if (type == -1) {
+            if (Node_Is_Built(i))
+                continue;
+            if (SessionType == 0 || !nodes[i].Rebuild)
+                return i;
+            if (Rebuild_Allowed(this, nodes[i])) {
+                nodes[i].Cell.X = 0;
+                nodes[i].Cell.Y = 0;
+                return i;
+            }
+        } else if (nodes[i].Type == type && !Node_Is_Built(i)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// game.exe 0x004EF890 (see House.h)
+void HouseClass::Plan_Base(void)
+{
+    // The candidates: the types the house may own with AIBuildThis= and
+    // its tech level, in heap order; `used` marks the ones in the plan.
+    static TypeList<BuildingTypeClass *> candidates;
+    static TypeList<bool> used;
+    static TypeList<BuildingTypeClass *> plan;
+    static TypeList<int> final_plan;
+    candidates.Clear();
+    used.Clear();
+    plan.Clear();
+    final_plan.Clear();
+    AIData.Nodes.Clear();
+    for (int i = 0; i < BuildingTypeClass::Array.Count(); i++) {
+        BuildingTypeClass *type = BuildingTypeClass::Array[i];
+        if (!House_May_Own(this, type) || !type->AIBuildThis || type->TechLevel > TechLevel)
+            continue;
+        candidates.Add(type);
+        used.Add(false);
+    }
+    int remaining = candidates.Count();
+    // The construction yard first (marked), then the power plant (not
+    // marked: it comes again with its prerequisites).
+    BuildingTypeClass *yard = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_CONST]);
+    for (int i = 0; i < candidates.Count(); i++) {
+        if (candidates[i] == yard) {
+            used[i] = true;
+            plan.Add(yard);
+            break;
+        }
+    }
+    plan.Add(First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_POWER]));
+    // The barracks to candidate 0, the war factory to candidate 1.
+    BuildingTypeClass *barracks = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_BARRACKS]);
+    for (int i = 0; i < candidates.Count(); i++) {
+        if (candidates[i] == barracks) {
+            BuildingTypeClass *t = candidates[0];
+            candidates[0] = barracks;
+            used[i] = used[0];
+            used[0] = false;
+            candidates[i] = t;
+            break;
+        }
+    }
+    BuildingTypeClass *weapons = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_WEAPONS]);
+    for (int i = 0; i < candidates.Count(); i++) {
+        if (candidates[i] == weapons) {
+            BuildingTypeClass *t = candidates[1];
+            candidates[1] = weapons;
+            used[i] = used[1];
+            used[1] = false;
+            candidates[i] = t;
+            break;
+        }
+    }
+    // Passes: every unused candidate whose prerequisites the plan (as it
+    // stood at the pass's start) has; GAPLUG only when nothing else fits.
+    remaining--;
+    while (remaining > 0 && candidates.Count() > 0) {
+        int plug = -1;
+        bool found = false;
+        int start = plan.Count();
+        for (int i = 0; i < candidates.Count(); i++) {
+            if (used[i])
+                continue;
+            if (_stricmp(candidates[i]->ID, "GAPLUG") == 0) {
+                plug = i;
+            } else if (Prerequisites_In(candidates[i], plan, start)) {
+                used[i] = true;
+                plan.Add(candidates[i]);
+                found = true;
+                remaining--;
+            }
+        }
+        if (!found) {
+            if (plug == -1)
+                break;
+            used[plug] = true;
+            plan.Add(candidates[plug]);
+            remaining--;
+        }
+    }
+    // (2 - difficulty) more refineries after the first, at random places.
+    int extra = 2 - IQ;
+    BuildingTypeClass *refinery = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY]);
+    for (int i = 0; i < plan.Count() - 1; i++) {
+        if (plan[i] == refinery) {
+            for (; extra > 0; extra--) {
+                int at = Scen.Random.Random_Ranged(i, plan.Count() - 1);
+                plan.Insert(at + 1, refinery);
+            }
+            break;
+        }
+    }
+    for (int i = 0; i < plan.Count(); i++)
+        final_plan.Add(plan[i] != 0 ? Techno_Type_Index(plan[i]) : -2);
+    // The defense slots (-1) at random places after the first three.
+    int d = Diff(this);
+    int defenses = Side == 1 ? AIRule.SovietBaseDefenseCounts[d] : AIRule.AlliedBaseDefenseCounts[d];
+    for (; defenses > 0; defenses--) {
+        int at = Scen.Random.Random_Ranged(3, final_plan.Count() - 1);
+        final_plan.Insert(at + 1, -1);
+    }
+    for (int i = 0; i < final_plan.Count(); i++) {
+        int e = final_plan[i];
+        if (e < 0 && e > -5)
+            AIData.Nodes.Add(Make_Node(e));
+        else if (e >= 0)
+            AIData.Nodes.Add(Make_Node(e));
+    }
+    RA2Log("m5.5: %s plans its base: %d nodes (frame %d)", IniName, AIData.Nodes.Count(), Frame);
+}
+
+namespace {
+
+// The placement search (game.exe 0x004F03C0, simplified; docs/findings.md
+// "Skirmish AI (m5.5)"): the cells around the house's buildings by
+// Chebyshev distance from the base centre (0x004F0290's order), the
+// first top-left cell where the type fits the placement rules with
+// AIBaseSpacing free cells to the other buildings. The exe's direction
+// offsets (atan2 away from the neighbouring base cell) and its height
+// test are not ported.
+// The Adjacent= reach of a BaseNormal building of the house (the
+// gap test of Building_Can_Place for a type without an object).
+bool Type_Adjacent(BuildingTypeClass const *type, HouseClass const *house, CellStruct const &cell, int width,
+                   int height)
+{
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != house || b->IsInLimbo || b->Type == 0 || !b->Type->BaseNormal)
+            continue;
+        int bw;
+        int bh;
+        Foundation_Size(b->Type->Foundation, bw, bh);
+        CellStruct bc = b->Get_Cell();
+        int gapx = cell.X > bc.X + bw - 1 ? cell.X - (bc.X + bw - 1)
+                                          : (bc.X > cell.X + width - 1 ? bc.X - (cell.X + width - 1) : 0);
+        int gapy = cell.Y > bc.Y + bh - 1 ? cell.Y - (bc.Y + bh - 1)
+                                          : (bc.Y > cell.Y + height - 1 ? bc.Y - (cell.Y + height - 1) : 0);
+        if (gapx <= type->Adjacent + 1 && gapy <= type->Adjacent + 1)
+            return true;
+    }
+    return false;
+}
+
+bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellStruct &result,
+                        BuildingClass const *object = 0)
+{
+    if (!house->AIData.HasBaseCenter) {
+        result = Coord_Cell(house->StartCoord);
+        return true;
+    }
+    int width;
+    int height;
+    Foundation_Size(type->Foundation, width, height);
+    int spacing = AIRule.AIBaseSpacing;
+    CellStruct center = house->AIData.BaseCenter;
+    for (int ring = 1; ring <= 24; ring++) {
+        for (int dy = -ring; dy <= ring; dy++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                if (abs(dx) != ring && abs(dy) != ring)
+                    continue;
+                CellStruct top = Make_Cell(center.X + dx, center.Y + dy);
+                if (!Map.Coordinates_Legal(top))
+                    continue;
+                // The foundation and a margin of `spacing` cells free of
+                // buildings and units.
+                bool ok = true;
+                for (int y = -spacing; y < height + spacing && ok; y++) {
+                    for (int x = -spacing; x < width + spacing && ok; x++) {
+                        CellStruct c = Make_Cell(top.X + x, top.Y + y);
+                        CellClass *cell = Map.Cell_Ptr(c.X, c.Y);
+                        if (cell == 0) {
+                            ok = false;
+                            break;
+                        }
+                        bool inside = x >= 0 && y >= 0 && x < width && y < height;
+                        if (!inside && Building_At(c) != 0)
+                            ok = false;
+                    }
+                }
+                if (!ok || !Building_Type_Fits(type, top))
+                    continue;
+                // Within the Adjacent= reach of a BaseNormal building of the
+                // house (the player's placement test).
+                if (object != 0 ? !Building_Can_Place(object, top)
+                                : !Type_Adjacent(type, house, top, width, height))
+                    continue;
+                result = top;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+// game.exe 0x004E9660 (see House.h)
+void HouseClass::AI_Building(void)
+{
+    if (AIData.BuildStructure != -1 || Construction_Yards(this) == 0)
+        return;
+    int index = Next_Buildable(-1);
+    if (index < 0)
+        return;
+    TypeList<BaseNode> &nodes = AIData.Nodes;
+    BuildingTypeClass *type = Building_Type(nodes[index].Type);
+    if (type != 0 && type->Naval && !AIData.NodeLogic) {
+        nodes.Delete(index);
+        index = Next_Buildable(-1);
+        if (index < 0)
+            return;
+    }
+    if (nodes[index].Type == -3) {
+        // 0x004F2350 (the AI's naval yard spot): not ported.
+        nodes.Delete(index);
+        return;
+    }
+    type = Building_Type(nodes[index].Type);
+    bool tower = type != 0 && type == Rule.WallTower && nodes[index].Cell.X == 0 && nodes[index].Cell.Y == 0;
+    if (nodes[index].Type == -1 || tower) {
+        int r = Scen.Random.Random_Ranged(0, 99);
+        // 0x004F5D30 (a wall tower in the base's wall): not ported, the
+        // slot takes a defense.
+        (void)r;
+        // 0x004F1190 (the defense for the slot from the threat map,
+        // simplified): the house's first [AI] BuildDefense type, placed
+        // on the side of the enemy.
+        BuildingTypeClass *defense = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_DEFENSE]);
+        CellStruct spot;
+        if (defense == 0 || !Find_Building_Spot(this, defense, spot)) {
+            nodes.Delete(index);
+            if (tower && index < nodes.Count())
+                nodes.Delete(index);
+            return;
+        }
+        nodes[index].Type = Techno_Type_Index(defense);
+        nodes[index].Cell = spot;
+        type = defense;
+    }
+    if (nodes[index].Type == -2 || type == 0)
+        return;
+    // Short of power: a power plant first (not for the yard itself).
+    if (Production.PowerOutput < Production.PowerDrain + type->Drain
+        && !In_List(Rule.AIBuildings[RulesClass::AI_BUILD_CONST], type) && type->Drain > 0) {
+        BuildingTypeClass *plant;
+        if (Side == 0) {
+            plant = Rule.GDIPowerPlant;
+        } else {
+            static TypeList<BuildingTypeClass *> owned;
+            owned.Clear();
+            for (int i = Buildings.Count() - 1; i >= 0; i--)
+                if (Buildings[i]->House == this && Buildings[i]->Type != 0)
+                    owned.Add(Buildings[i]->Type);
+            plant = Rule.NodAdvancedPower != 0 && Prerequisites_In(Rule.NodAdvancedPower, owned, owned.Count())
+                        ? Rule.NodAdvancedPower
+                        : Rule.NodRegularPower;
+        }
+        if (plant != 0) {
+            nodes.Insert(index, Make_Node(Techno_Type_Index(plant)));
+            return;
+        }
+    }
+    // The upgrade nodes (PowersUpToLevel, 0x004E9B88): not ported.
+    AIData.BuildStructure = nodes[index].Type;
+}
+
+// --- the AI's factories (game.exe 0x0044B480) ---
+
+namespace {
+
+struct AIFactoryStruct {
+    BuildingClass *Building;
+    FactoryClass *Factory;
+    int RetryStart;
+    int RetryLength;
+};
+TypeList<AIFactoryStruct> AIFactories;
+
+int Find_AI_Factory(BuildingClass const *building)
+{
+    for (int i = 0; i < AIFactories.Count(); i++)
+        if (AIFactories[i].Building == building)
+            return i;
+    return -1;
+}
+
+int Retry_Left(AIFactoryStruct const &f)
+{
+    if (f.RetryStart == -1)
+        return f.RetryLength;
+    int elapsed = Frame - f.RetryStart;
+    return elapsed < f.RetryLength ? f.RetryLength - elapsed : 0;
+}
+
+// The house's choice of the kind cleared (0x004B97C0's AI part, the
+// object leaving the factory 0x00440520).
+void Clear_Choice(HouseClass *house, TechnoTypeClass const *type)
+{
+    switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+        house->AIData.BuildInfantry = -1;
+        break;
+    case RTTI_UNITTYPE:
+        house->AIData.BuildUnit = -1;
+        break;
+    case RTTI_AIRCRAFTTYPE:
+        house->AIData.BuildAircraft = -1;
+        break;
+    case RTTI_BUILDINGTYPE:
+        house->AIData.BuildStructure = -1;
+        break;
+    default:
+        break;
+    }
+}
+
+TechnoTypeClass *Type_Of_Choice(int rtti, int index)
+{
+    if (index < 0)
+        return 0;
+    switch (rtti) {
+    case RTTI_UNITTYPE:
+        return index < UnitTypeClass::Array.Count() ? UnitTypeClass::Array[index] : 0;
+    case RTTI_INFANTRYTYPE:
+        return index < InfantryTypeClass::Array.Count() ? InfantryTypeClass::Array[index] : 0;
+    case RTTI_AIRCRAFTTYPE:
+        return index < AircraftTypeClass::Array.Count() ? AircraftTypeClass::Array[index] : 0;
+    case RTTI_BUILDINGTYPE:
+        return index < BuildingTypeClass::Array.Count() ? BuildingTypeClass::Array[index] : 0;
+    default:
+        return 0;
+    }
+}
+
+// Exit_Object's AI building case (0x00440520 case 6): the node's cell, or
+// a spot found (0x004F03C0); 0 no place, 2 placed.
+int Place_AI_Building(BuildingClass *factory_building, BuildingClass *object)
+{
+    HouseClass *house = factory_building->House;
+    BuildingTypeClass *type = object->Type;
+    house->AIData.BuildStructure = -1;
+    int index = house->Next_Buildable(Techno_Type_Index(type));
+    CellStruct cell;
+    bool have = false;
+    if (index >= 0) {
+        BaseNode &node = house->AIData.Nodes[index];
+        if (node.Cell.X != 0 || node.Cell.Y != 0) {
+            cell = node.Cell;
+            have = Building_Type_Fits(type, cell);
+        }
+        if (!have) {
+            have = Find_Building_Spot(house, type, cell, object);
+            if (have)
+                node.Cell = cell;
+        }
+    } else {
+        have = Find_Building_Spot(house, type, cell, object);
+    }
+    if (!have)
+        return 0;
+    if (!object->Unlimbo(Cell_Coord(cell), 0)) {
+        if (AI_Verbose())
+            RA2Log("m5.5: %s's %s cannot be placed at %d,%d", house->IniName, object->Name(), cell.X, cell.Y);
+        return 0;
+    }
+    house->LastBuiltBuilding = Techno_Type_Index(type);
+    // The house's first placement always (phase5-ai waits for it), the
+    // rest with RA2_AI_LOG.
+    static unsigned char placed[32];
+    int h = house->ArrayIndex & 31;
+    if (AI_Verbose() || placed[h] == 0)
+        RA2Log("m5.5: AI %s places %s at %d,%d (frame %d)", house->IniName, object->Name(), cell.X, cell.Y, Frame);
+    placed[h] = 1;
+    return 2;
+}
+
+}  // namespace
+
+// game.exe 0x0044B480 (see HouseAI.h)
+void AI_Building_Factory_AI(BuildingClass *building)
+{
+    HouseClass *house = building->House;
+    if (house == 0 || building->Type == 0 || building->IsInLimbo)
+        return;
+    int slot = Find_AI_Factory(building);
+    if (slot >= 0) {
+        AIFactoryStruct &f = AIFactories[slot];
+        if (f.Factory->Is_Done() && Retry_Left(f) == 0) {
+            TechnoClass *object = f.Factory->Object;
+            TechnoTypeClass const *type = object->Techno_Type_Class();
+            int result;
+            if (type->What_Am_I() == RTTI_BUILDINGTYPE)
+                result = Place_AI_Building(building, (BuildingClass *)object);
+            else
+                result = building->Exit_Object(object) != 0 ? 2 : 0;
+            if (result == 0) {
+                Clear_Choice(house, type);
+                f.Factory->Abandon();
+                delete f.Factory;
+                AIFactories.Delete(slot);
+                return;
+            }
+            if (result == 1) {
+                f.RetryStart = Frame;
+                f.RetryLength = Ftol_Int(AIRule.PlacementDelay * 900.0);
+            } else {
+                // 0x004E6F10 (Just_Built) for the counts; the factory gone.
+                Clear_Choice(house, type);
+                switch (type->What_Am_I()) {
+                case RTTI_UNITTYPE:
+                    house->LastBuiltUnit = Techno_Type_Index(type);
+                    break;
+                case RTTI_INFANTRYTYPE:
+                    house->LastBuiltInfantry = Techno_Type_Index(type);
+                    break;
+                case RTTI_AIRCRAFTTYPE:
+                    house->LastBuiltAircraft = Techno_Type_Index(type);
+                    break;
+                default:
+                    break;
+                }
+                f.Factory->Completed();
+                delete f.Factory;
+                AIFactories.Delete(slot);
+                return;
+            }
+        }
+    }
+    if (!house->ProductionStarted || Is_Human_Inline(house))
+        return;
+    if (building->Mission == MISSION_CONSTRUCTION || building->Mission == MISSION_SELLING)
+        return;
+    int kind = building->Type->FactoryType;
+    if (kind == 0)
+        return;
+    slot = Find_AI_Factory(building);
+    if (slot < 0) {
+        if (house->Available_Money() < 11)
+            return;
+        TechnoTypeClass *type = Type_Of_Choice(kind, house->Suggest_New_Object(kind));
+        if (type == 0)
+            return;
+        if (kind == RTTI_UNITTYPE && building->Type->Naval != type->Naval)
+            return;
+        // Not a building another of the house's factories already makes.
+        for (int i = 0; i < AIFactories.Count(); i++)
+            if (AIFactories[i].Factory->House == house && AIFactories[i].Factory->Object != 0
+                && AIFactories[i].Factory->Object->Techno_Type_Class() == type
+                && kind == RTTI_BUILDINGTYPE)
+                return;
+        FactoryClass *factory = new FactoryClass();
+        if (!factory->Demand_Production(type, house, false)) {
+            delete factory;
+            return;
+        }
+        AIFactoryStruct f;
+        f.Building = building;
+        f.Factory = factory;
+        f.RetryStart = -1;
+        f.RetryLength = 0;
+        AIFactories.Add(f);
+        factory->Start();
+        if (AI_Verbose())
+            RA2Log("AINEW frame %d %s house %d (%s)", Frame, type->ID, house->ArrayIndex, building->Type->ID);
+        return;
+    }
+    AIFactoryStruct &f = AIFactories[slot];
+    if (Retry_Left(f) != 0)
+        return;
+    if (f.Factory->Rate != 0 && !f.Factory->IsSuspended)
+        return;
+    if (f.Factory->Is_Done())
+        return;
+    // Halted (short of money long enough, or suspended): given up.
+    if (f.Factory->Object != 0)
+        Clear_Choice(house, f.Factory->Object->Techno_Type_Class());
+    f.Factory->Abandon();
+    delete f.Factory;
+    AIFactories.Delete(slot);
+}
+
+void AI_Building_Factory_Removed(BuildingClass *building)
+{
+    int slot = Find_AI_Factory(building);
+    if (slot < 0)
+        return;
+    AIFactoryStruct &f = AIFactories[slot];
+    if (f.Factory->Object != 0 && f.Factory->House != 0)
+        Clear_Choice(f.Factory->House, f.Factory->Object->Techno_Type_Class());
+    f.Factory->Abandon();
+    delete f.Factory;
+    AIFactories.Delete(slot);
+}
+
+// --- the AI's MCV ---
+
+// game.exe 0x006FB100 / 0x00704440's house test (see HouseAI.h)
+bool AI_House_Deploys_Base(HouseClass const *house, bool hunt)
+{
+    if (house == 0 || !house->AIData.AutoBaseBuilding)
+        return false;
+    if (hunt)
+        return Construction_Yards(house) == 0;
+    return !house->Is_Human();
+}
+
+namespace {
+
+// 0x00AD04E8: the 36 cells the MCV tries when it cannot deploy where it
+// stands (x, y).
+signed char const DeployOffsets[36][2] = {
+    {0, -1}, {0, -2}, {1, -2}, {-1, -2}, {0, -3}, {1, -3}, {-1, -3}, {2, -3}, {-2, -3},
+    {0, -4}, {1, -4}, {-1, -4}, {2, -4}, {-2, -4}, {0, 1}, {0, 2}, {1, 2}, {-1, 2},
+    {0, 3}, {1, 3}, {-1, 3}, {2, 3}, {-2, 3}, {0, 4}, {1, 4}, {-1, 4}, {2, 4},
+    {-2, 4}, {-1, 0}, {-2, 0}, {-3, 0}, {-4, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}};
+
+// game.exe 0x006FD930 (inferred name Deploy_Spot_Check): true when the
+// DeploysInto building fits at the unit's cell (-1, -1); otherwise the
+// unit moves to the first of the 36 cells where it fits. The yard's
+// base search (house +0x139) and the scatter when nothing fits are not
+// ported.
+bool Deploy_Spot_Check(UnitClass *unit)
+{
+    BuildingTypeClass const *type = unit->Type->DeploysInto;
+    if (type == 0)
+        return true;
+    unit->Mark(MARK_UP);
+    if (unit->Destination == 0) {
+        CellStruct here = unit->Get_Cell();
+        if (Building_Type_Fits(type, Make_Cell(here.X - 1, here.Y - 1))) {
+            unit->Mark(MARK_DOWN);
+            return true;
+        }
+        for (int i = 0; i < 36; i++) {
+            CellStruct c = Make_Cell(here.X + DeployOffsets[i][0], here.Y + DeployOffsets[i][1]);
+            if (Building_Type_Fits(type, Make_Cell(c.X - 1, c.Y - 1))) {
+                unit->Assign_Destination_Cell(c, true);
+                break;
+            }
+        }
+    }
+    unit->Mark(MARK_DOWN);
+    return false;
+}
+
+}  // namespace
+
+// game.exe 0x00702F60 (the DeploysInto part; see HouseAI.h)
+int AI_MCV_Mission_Hunt(UnitClass *unit)
+{
+    BuildingTypeClass const *deploys = unit->Type != 0 ? unit->Type->DeploysInto : 0;
+    if (deploys == 0)
+        return -1;
+    if (!In_List(Rule.AIBuildings[RulesClass::AI_BUILD_CONST], deploys)
+        && (unit->House == 0 || !unit->House->Is_Human()))
+        return -1;
+    if (unit->Status == 0) {
+        if (Deploy_Spot_Check(unit) && unit->Try_To_Deploy())
+            unit->Status = 1;
+    } else if (unit->Status == 1 && !unit->IsDeploying) {
+        unit->Status = 0;
+    }
+    int delay = unit->Control().Normal_Delay();
+    return Scen.Random.Random_Ranged(0, 2) + delay;
+}
+
+// MapClass::NearByLocation (0x0056DC20 / 0x005502E0), simplified (see
+// HouseAI.h): the nearest cell (rings around `start`) whose 4x4 area
+// exists and holds no object, then (+1, +1).
+bool AI_Near_Free_Cell(CellStruct const &start, int speed, CellStruct &found)
+{
+    bool have = false;
+    for (int ring = 0; ring <= 16 && !have; ring++) {
+        for (int dy = -ring; dy <= ring && !have; dy++) {
+            for (int dx = -ring; dx <= ring && !have; dx++) {
+                if (abs(dx) != ring && abs(dy) != ring)
+                    continue;
+                bool ok = true;
+                for (int y = 0; y < 4 && ok; y++) {
+                    for (int x = 0; x < 4 && ok; x++) {
+                        CellClass *c = Map.Cell_Ptr(start.X + dx + x, start.Y + dy + y);
+                        ok = c != 0 && c->OccupierPtr == 0
+                             && (speed < 0 || Rule.Land_Speed(c->LandType, speed) > 0.0f);
+                    }
+                }
+                if (ok) {
+                    found = Make_Cell(start.X + dx + 1, start.Y + dy + 1);
+                    have = true;
+                }
+            }
+        }
+    }
+    return have;
+}
+
+namespace {
+
+// game.exe 0x004F6310 (inferred name Gather_Units): the house's units and
+// infantry (not its MCVs) move next to the base (AI_Near_Free_Cell from
+// the start cell).
+void Gather_Units(HouseClass *house)
+{
+    CellStruct found;
+    bool have = AI_Near_Free_Cell(Coord_Cell(house->StartCoord), -1, found);
+    RA2Log("m5.5: %s gathers its units at %d,%d (%s)", house->IniName, have ? found.X : -1, have ? found.Y : -1,
+           have ? "found" : "no spot");
+    if (!have)
+        return;
+    for (int i = 0; i < Units.Count(); i++) {
+        UnitClass *u = Units[i];
+        if (u->House != house || u->IsInLimbo || u->Type == 0)
+            continue;
+        if (u->Type->DeploysInto != 0 && u->Type->DeploysInto->ConstructionYard)
+            continue;
+        u->Assign_Destination_Cell(found, true);
+        u->Set_Archive_Target(0);
+        u->Queue_Mission(MISSION_MOVE, false);
+    }
+    for (int i = 0; i < Infantry.Count(); i++) {
+        InfantryClass *n = Infantry[i];
+        if (n->House != house || n->IsInLimbo)
+            continue;
+        n->Assign_Destination_Cell(found, true);
+        n->Set_Archive_Target(0);
+        n->Queue_Mission(MISSION_MOVE, false);
+    }
+}
+
+}  // namespace
+
+// game.exe 0x006FDFC0's computer house part and 0x004EF5A0 (see
+// HouseAI.h)
+void AI_Base_Deployed(HouseClass *house, BuildingClass *yard)
+{
+    if (house == 0 || yard == 0 || Is_Human_Inline(house) || yard->Type == 0 || !yard->Type->ConstructionYard
+        || SessionType == 0)
+        return;
+    CellStruct cell = yard->Get_Cell();
+    house->StartCoord = Make_Coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
+    // 0x004EC5E0 (the AIs' alliance option): not ported.
+    if (house->AIData.Nodes.Count() == 0) {
+        int saved = ScenarioLoading;
+        ScenarioLoading = 0;
+        house->Plan_Base();
+        ScenarioLoading = saved;
+    }
+    if (house->AIData.Nodes.Count() > 0)
+        house->AIData.Nodes[0].Cell = cell;
+    house->AIData.BaseCenter = cell;
+    house->AIData.HasBaseCenter = true;
+    house->ProductionStarted = true;
+    house->AITriggersActive = true;
+    house->AIData.AutoBaseBuilding = true;
+    Gather_Units(house);
+}
