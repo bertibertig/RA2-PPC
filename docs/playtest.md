@@ -319,13 +319,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die zweite Mission nach der ersten läuft ohne Absturz (Autotest
       `phase5-sov01.txt`).
 - [ ] Eine Spiellogik für Kampf und Auslöser (Merge m5.1 mit m5.3/m5.6,
-      noch nicht committet): Kampf, Auslöser und Teams laufen jetzt in
+      837d056): Kampf, Auslöser und Teams laufen jetzt in
       LogicClass::AI mit einem gemeinsamen Bildzähler. Die drei
       Autotests oben (`phase5-combat.txt`, `phase5-all01.txt`,
       `phase5-sov01.txt`) noch einmal auf dem PowerBook: dasselbe Bild
       wie vorher, und in ALL01 springt die Ansicht wieder nach etwa 15
       Sekunden. Gebäude werden jetzt wie im Original vor Bäumen mit
-      gleicher Tiefe gezeichnet (BuildingClass::Sort_Y, 5ea6c0d):
+      gleicher Tiefe gezeichnet (BuildingClass::Sort_Y, c992e51):
       in MP06T2 auf Gebäude neben Bäumen achten, nichts flackert.
 - [ ] Einheiten auswählen und Befehle geben (m5.1, fabb30f):
       Gefecht auf MP06T2 starten. Linksklick auf einen eigenen Panzer
