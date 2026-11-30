@@ -35,8 +35,10 @@
 /* Toolbox headers before win32.h (ShowWindow etc. clash). */
 #ifdef macintosh
 #include <CodeFragments.h>
+#include <Devices.h> /* PBWriteAsync (perf, Phase 5) */
 #include <Displays.h>
 #include <Events.h>
+#include <Files.h>
 #include <LowMem.h>
 #include <Menus.h>
 #include <Processes.h>
@@ -94,21 +96,171 @@ static Uint32 gQuitRequested;
 /* ------------------------------------------------------------------ */
 /* Log                                                                 */
 
+/* perf (Phase 5): the log used to open, append and close the file for
+   every line so that it survived a crash. On Mac OS 9 that is a catalog
+   lookup plus a close that writes the catalog back, ~4 ms per line on the
+   PowerBook, and the simulation logs every shot, bale and order in debug
+   builds (5 of the 6 ms "logic" per frame in phase5-economy). Now the
+   lines collect in memory and are written in one piece: in the game's
+   idle wait (Sleep calls RA2LogIdle) at most every LOG_IDLE_FLUSH_MS,
+   when the buffer is full, at the latest LOG_MAX_AGE_MS after the oldest
+   pending line, and at shutdown (also atexit). On the Mac the file stays
+   open and each piece goes out with PBWriteAsync from a second buffer: a
+   write that reaches a disk that has spun down took 400 ms in the frame.
+   options.cfg log_flush=line brings back the old per-line open/close
+   (hunting a crash or freeze: the last lines are then on disk). The
+   autotest sees every line at once (RA2AutotestLogLine), as before. */
+#define LOG_BUFFER_SIZE 16384
+#define LOG_IDLE_FLUSH_MS 1000
+#define LOG_MAX_AGE_MS 5000
+#define LOG_NAME "RA2PPC-Debug.log"
+static char gLogBuffer[LOG_BUFFER_SIZE];
+static size_t gLogUsed;
+static Uint32 gLogFlushedAt;
+static Uint32 gLogPendingSince;
+static int gLogPerLine; /* options.cfg log_flush=line */
+#ifdef macintosh
+static char gLogWriting[LOG_BUFFER_SIZE]; /* the piece being written */
+static ParamBlockRec gLogBlock;
+static short gLogRefNum;
+static int gLogOpen; /* 1 open, -1 failed (stdio instead) */
+
+static int Log_Writing(void)
+{
+    return gLogOpen > 0 && gLogBlock.ioParam.ioResult > 0;
+}
+
+static void Log_Wait(void)
+{
+    while (Log_Writing()) {
+        /* the last piece is still being written */
+    }
+}
+
+static void Log_Open(void)
+{
+    Str255 name;
+    FSSpec spec;
+    FILE *file;
+
+    name[0] = (unsigned char)strlen(LOG_NAME);
+    memcpy(name + 1, LOG_NAME, name[0]);
+
+    /* fopen creates the file as the per-line log did (type and creator). */
+    file = fopen(LOG_NAME, "a");
+    if (file != NULL)
+        fclose(file);
+    gLogOpen = -1;
+    if (FSMakeFSSpec(0, 0, name, &spec) == noErr && FSpOpenDF(&spec, fsWrPerm, &gLogRefNum) == noErr)
+        gLogOpen = 1;
+}
+#else
+static FILE *gLogFile;
+#endif
+
+/* `wait`: also when the last piece is still being written (buffer full,
+   shutdown); else the lines stay until the next flush. */
+static void FlushLog(int wait)
+{
+    if (gLogUsed == 0)
+        return;
+    RA2_PROF_BEGIN(RA2_PROF_LOG);
+#ifdef macintosh
+    if (gLogOpen == 0)
+        Log_Open();
+    if (gLogOpen > 0) {
+        if (Log_Writing() && !wait) {
+            RA2_PROF_END(RA2_PROF_LOG);
+            return;
+        }
+        Log_Wait();
+        memcpy(gLogWriting, gLogBuffer, gLogUsed);
+        memset(&gLogBlock, 0, sizeof(gLogBlock));
+        gLogBlock.ioParam.ioRefNum = gLogRefNum;
+        gLogBlock.ioParam.ioBuffer = gLogWriting;
+        gLogBlock.ioParam.ioReqCount = (long)gLogUsed;
+        gLogBlock.ioParam.ioPosMode = fsFromLEOF;
+        gLogBlock.ioParam.ioPosOffset = 0;
+        PBWriteAsync(&gLogBlock);
+    } else {
+        FILE *file = fopen(LOG_NAME, "a");
+        if (file != NULL) {
+            fwrite(gLogBuffer, 1, gLogUsed, file);
+            fclose(file);
+        }
+    }
+#else
+    (void)wait;
+    if (gLogFile == NULL)
+        gLogFile = fopen(LOG_NAME, "a");
+    if (gLogFile != NULL) {
+        fwrite(gLogBuffer, 1, gLogUsed, gLogFile);
+        fflush(gLogFile);
+    }
+#endif
+    gLogUsed = 0;
+    gLogFlushedAt = SDL_GetTicks();
+    RA2_PROF_END(RA2_PROF_LOG);
+}
+
+static void CloseLog(void)
+{
+    FlushLog(1);
+#ifdef macintosh
+    if (gLogOpen > 0) {
+        Log_Wait();
+        FSClose(gLogRefNum);
+    }
+    gLogOpen = 0;
+#else
+    if (gLogFile != NULL)
+        fclose(gLogFile);
+    gLogFile = NULL;
+#endif
+}
+
+void RA2LogIdle(void)
+{
+    if (gLogUsed != 0 && SDL_GetTicks() - gLogFlushedAt >= LOG_IDLE_FLUSH_MS)
+        FlushLog(0);
+}
+
 static void WriteLog(const char *format, va_list arguments)
 {
     char line[512];
-    FILE *file;
+    char stamp[16];
+    size_t stampLength, lineLength;
+    Uint32 now = SDL_GetTicks();
 
     vsnprintf(line, sizeof(line), format, arguments);
     RA2AutotestLogLine(line);
-    /* Opened per line so the log survives a crash. */
-    file = fopen("RA2PPC-Debug.log", "a");
-    if (file != NULL) {
-        fprintf(file, "%7lu ", (unsigned long)SDL_GetTicks());
-        fputs(line, file);
-        fputc('\n', file);
-        fclose(file);
+    if (gLogPerLine) {
+        /* Opened per line so the log survives a crash. */
+        FILE *file;
+
+        CloseLog();
+        file = fopen(LOG_NAME, "a");
+        if (file != NULL) {
+            fprintf(file, "%7lu ", (unsigned long)now);
+            fputs(line, file);
+            fputc('\n', file);
+            fclose(file);
+        }
+        return;
     }
+    stampLength = (size_t)snprintf(stamp, sizeof(stamp), "%7lu ", (unsigned long)now);
+    lineLength = strlen(line);
+    if (gLogUsed + stampLength + lineLength + 1 > LOG_BUFFER_SIZE)
+        FlushLog(1);
+    if (gLogUsed == 0)
+        gLogPendingSince = now;
+    memcpy(gLogBuffer + gLogUsed, stamp, stampLength);
+    gLogUsed += stampLength;
+    memcpy(gLogBuffer + gLogUsed, line, lineLength);
+    gLogUsed += lineLength;
+    gLogBuffer[gLogUsed++] = '\n';
+    if (now - gLogPendingSince >= LOG_MAX_AGE_MS)
+        FlushLog(0);
 }
 
 void RA2Log(const char *format, ...)
@@ -599,6 +751,8 @@ static void LoadOptions(void)
             snprintf(gProfileLabel, sizeof(gProfileLabel), "%s", value);
         else if (strcmp(line, "command_line") == 0)
             RA2SetCommandLine(value);
+        else if (strcmp(line, "log_flush") == 0)
+            gLogPerLine = strcmp(value, "line") == 0; /* perf (Phase 5) */
         else if (strcmp(line, "display_mode") == 0)
             gSwitchDisplay = strcmp(value, "switch") == 0;
 #ifdef macintosh
@@ -1235,6 +1389,7 @@ int RA2PlatformInitialize(void)
     Mac_YieldTicks = 600;
 #endif
     LoadOptions();
+    atexit(CloseLog); /* perf (Phase 5): lines logged after the shutdown */
     if (gSwitchDisplay)
         SwitchDisplay((unsigned long)gGameWidth, (unsigned long)gGameHeight);
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
@@ -1319,6 +1474,7 @@ void RA2PlatformShutdown(void)
     gSdlWindow = NULL;
     SDL_Quit();
     RestoreDisplay();
+    CloseLog(); /* perf (Phase 5): the buffered log */
 }
 
 int main(int argc, char *argv[])

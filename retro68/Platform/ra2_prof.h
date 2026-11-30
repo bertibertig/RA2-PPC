@@ -43,6 +43,15 @@ enum {
     RA2_PROF_DOBLIT,   /* composite surface -> primary (GScreenClass::DoBlit) */
     RA2_PROF_MOVE,     /* m5.2: the locomotors' Process (FootClass::Movement_AI) */
     RA2_PROF_PATH,     /* m5.2: the path finder (FootClass::Update_Pathfinding) */
+    /* Phase 5 frame rate: the parts of LogicClass::AI (Logic.cpp) and the
+       debug log's file writes (sdl.c). */
+    RA2_PROF_TRIGGERS, /* Triggers_AI, Teams_AI, the houses' trigger part */
+    RA2_PROF_TIBERIUM, /* Logic_Tiberium_AI */
+    RA2_PROF_OBJECTS,  /* every object's AI (the loop over Logic) */
+    RA2_PROF_COMBAT,   /* Logic_Combat_AI (deferred deletes, combat test) */
+    RA2_PROF_FACTORY,  /* Logic_Factories_AI */
+    RA2_PROF_HOUSES,   /* Logic_Houses_AI */
+    RA2_PROF_LOG,      /* RA2PPC-Debug.log file writes */
     RA2_PROF_ZONE_COUNT
 };
 

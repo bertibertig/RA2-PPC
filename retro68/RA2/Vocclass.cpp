@@ -183,6 +183,13 @@ int VocClass::Find_Index(char const *name)
     return -1;
 }
 
+// Port only (perf, Phase 5): Audio_Event_Type_Preload of the sound.
+void VocClass::Preload(int index)
+{
+    if (index >= 0 && index < VocCount && Vocs[index] != 0)
+        Audio_Event_Type_Preload(Vocs[index]->Type);
+}
+
 // game.exe 0x00713DB0 (without the AudioController argument)
 AudioEventClass *VocClass::Play_Global(int index, int pan, float volume)
 {

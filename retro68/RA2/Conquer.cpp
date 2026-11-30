@@ -33,6 +33,10 @@
 #include "Wwmous.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
+#include "Production.h"  // perf (Phase 5)
+#include "Type.h"        // perf (Phase 5)
+#include "Unit.h"        // perf (Phase 5)
+#include "Vocclass.h"    // perf (Phase 5)
 
 // 0x00A40D2C, the game's frame counter (m5.1: MainLoop adds one per logic
 // frame; m5.6: Read_Scenario sets it to 0). Every milestone's timers and
@@ -193,7 +197,9 @@ bool Main_Loop(void)
     if (logic > LogicMax)
         LogicMax = logic;
     LogicFrames++;
+    RA2_PROF_BEGIN(RA2_PROF_AUDIO);  // perf (Phase 5): the audio service
     Call_Back();
+    RA2_PROF_END(RA2_PROF_AUDIO);
     if (!ExitEventProcessed) {
         // 0x00540676: the reference tool reads the state here.
         Sync_Hash_Log();
@@ -214,6 +220,30 @@ bool Main_Loop(void)
     // during the frame.
     Delete_Expired_Triggers();
     return QuitRequested;
+}
+
+// perf (Phase 5, port only): the samples of a type's weapon reports and
+// of its warheads' explosion anims, read before the battle instead of at
+// their first play (VocClass::Preload).
+static void Preload_Weapon_Sounds(TechnoTypeClass const *type)
+{
+    if (type == 0)
+        return;
+    TechnoTypeClass *t = const_cast<TechnoTypeClass *>(type);
+    for (int w = 0; w < TechnoTypeClass::MAX_WEAPONS; w++) {
+        WeaponTypeClass *weapon = t->Weapons[w].WeaponType;
+        if (weapon == 0)
+            continue;
+        for (int r = 0; r < weapon->Report.Count(); r++)
+            VocClass::Preload(weapon->Report[r]);
+        if (weapon->Warhead != 0) {
+            for (int a = 0; a < weapon->Warhead->AnimList.Count(); a++) {
+                AnimTypeClass *anim = weapon->Warhead->AnimList[a];
+                if (anim != 0)
+                    VocClass::Preload(anim->StartSound);
+            }
+        }
+    }
 }
 
 // The skirmish started by Select_Game: the game screen, then MainLoop
@@ -246,6 +276,19 @@ void Run_Game(void)
     Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
     Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
     Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
+    // perf (Phase 5, port only): the buildup shapes of the buildings the
+    // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
+    // the samples of the start objects' weapon reports and their
+    // warheads' explosion anims (VocClass::Preload).
+    for (int i = 0; i < Logic.Count(); i++) {
+        if (Logic[i] != 0 && Logic[i]->What_Am_I() == RTTI_UNIT) {
+            UnitTypeClass const *type = ((UnitClass *)Logic[i])->Type;
+            if (type != 0 && type->DeploysInto != 0)
+                Building_Type_Prefetch_Buildup(type->DeploysInto);
+        }
+        if (Logic[i] != 0 && Logic[i]->Is_Techno())
+            Preload_Weapon_Sounds(Logic[i]->Techno_Type_Class());
+    }
     while (!Main_Loop()) {
         frames++;
         Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)

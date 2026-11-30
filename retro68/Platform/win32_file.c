@@ -12,6 +12,7 @@
 #endif
 #include "win32.h"
 #include "ra2_platform.h"
+#include "ra2_prof.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -21,6 +22,7 @@
 
 #if defined(macintosh)
 #include <Files.h>
+#include <Devices.h> /* PBReadAsync (perf, Phase 5) */
 #include <Memory.h>
 #include <Script.h>
 #include <Timer.h>
@@ -666,8 +668,42 @@ static int Exists(const char *hostPath)
     return 0;
 }
 
+/* perf (Phase 5): RA2_FILE_TRACE=1 (autotest "env RA2_FILE_TRACE 1")
+   logs every open and read with its time, to find the loads that stall
+   the game loop; the profiler's "file" zone counts the reads. */
+static int gFileTrace = -1;
+
+static int File_Trace(void)
+{
+    if (gFileTrace < 0) {
+        const char *value = RA2GetEnv("RA2_FILE_TRACE");
+        if (value == NULL)
+            return 0; /* asked again until the script sets it */
+        gFileTrace = value[0] == '1';
+    }
+    return gFileTrace;
+}
+
+static HANDLE Create_File(LPCSTR name, DWORD access, DWORD share, void *security,
+                          DWORD creation, DWORD flags, HANDLE templateFile);
+
 HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD share, void *security,
                   DWORD creation, DWORD flags, HANDLE templateFile)
+{
+    unsigned long start;
+    HANDLE handle;
+
+    if (!File_Trace())
+        return Create_File(name, access, share, security, creation, flags, templateFile);
+    start = RA2Microseconds();
+    handle = Create_File(name, access, share, security, creation, flags, templateFile);
+    RA2Log("file: open %s %s %lu us", name ? name : "", handle == INVALID_HANDLE_VALUE ? "missing" : "ok",
+           RA2Microseconds() - start);
+    return handle;
+}
+
+static HANDLE Create_File(LPCSTR name, DWORD access, DWORD share, void *security,
+                          DWORD creation, DWORD flags, HANDLE templateFile)
 {
     char hostPath[RA2_HOST_PATH];
     const char *mode;
@@ -761,6 +797,142 @@ static RA2File *FileFromHandle(HANDLE handle)
     return (RA2File *)handle;
 }
 
+/* perf (Phase 5): asynchronous read-ahead (RA2PrefetchFile,
+   ra2_platform.h). The game demand-loads some data in the middle of play
+   (a building's buildup shape when it is placed: 150-450 KB from RA2.MIX,
+   40-430 ms on the PowerBook, more when the disk had idled). The port
+   starts that read when the data becomes likely to be needed (the factory
+   starts the building) on a second read-only access path with
+   PBReadAsync; the game's own ReadFile of the same bytes later waits for
+   it if needed and copies them. Same bytes, same order of the game's
+   reads; only the disk time moves out of the frame. */
+#define PREFETCH_SLOTS 4
+
+static int gPrefetchCount;
+
+#if defined(macintosh)
+typedef struct {
+    ParamBlockRec block; /* stays put while the read runs */
+    short refNum;
+    int used;
+    unsigned long serial;
+    char path[RA2_HOST_PATH];
+    long offset;
+    unsigned long length;
+    unsigned char *buffer;
+} RA2Prefetch;
+
+static RA2Prefetch gPrefetch[PREFETCH_SLOTS];
+static unsigned long gPrefetchSerial;
+
+static void Prefetch_Release(RA2Prefetch *prefetch)
+{
+    while (prefetch->block.ioParam.ioResult > 0) {
+        /* the read is still running: wait for it */
+    }
+    FSClose(prefetch->refNum);
+    free(prefetch->buffer);
+    prefetch->buffer = NULL;
+    prefetch->used = 0;
+    gPrefetchCount--;
+}
+#endif
+
+int RA2PrefetchFile(HANDLE handle, unsigned long length)
+{
+#if defined(macintosh)
+    RA2File *file = FileFromHandle(handle);
+    RA2Prefetch *slot = NULL;
+    Str255 name;
+    FSSpec spec;
+    size_t pathLength;
+    int i;
+
+    if (file == NULL || !file->parkable || file->path[0] == 0 || length == 0)
+        return 0;
+    pathLength = strlen(file->path);
+    if (pathLength > 255)
+        return 0;
+    for (i = 0; i < PREFETCH_SLOTS; i++) {
+        RA2Prefetch *prefetch = &gPrefetch[i];
+
+        if (prefetch->used && prefetch->offset == file->position && prefetch->length >= length &&
+            strcmp(prefetch->path, file->path) == 0)
+            return 1;
+        if (!prefetch->used)
+            slot = prefetch;
+        else if (slot == NULL || (slot->used && prefetch->serial < slot->serial))
+            slot = prefetch;
+    }
+    if (slot->used)
+        Prefetch_Release(slot); /* the oldest one, never taken */
+    name[0] = (unsigned char)pathLength;
+    memcpy(name + 1, file->path, pathLength);
+    if (FSMakeFSSpec(0, 0, name, &spec) != noErr)
+        return 0;
+    if (FSpOpenDF(&spec, fsRdPerm, &slot->refNum) != noErr)
+        return 0;
+    slot->buffer = (unsigned char *)malloc(length);
+    if (slot->buffer == NULL) {
+        FSClose(slot->refNum);
+        return 0;
+    }
+    memset(&slot->block, 0, sizeof(slot->block));
+    slot->block.ioParam.ioRefNum = slot->refNum;
+    slot->block.ioParam.ioBuffer = (Ptr)slot->buffer;
+    slot->block.ioParam.ioReqCount = (long)length;
+    slot->block.ioParam.ioPosMode = fsFromStart;
+    slot->block.ioParam.ioPosOffset = file->position;
+    slot->used = 1;
+    slot->serial = ++gPrefetchSerial;
+    strcpy(slot->path, file->path);
+    slot->offset = file->position;
+    slot->length = length;
+    gPrefetchCount++;
+    PBReadAsync(&slot->block);
+    return 1;
+#else
+    (void)handle;
+    (void)length;
+    return 0;
+#endif
+}
+
+/* ReadFile: the bytes of a read-ahead of this file at its file pointer. */
+static int Prefetch_Take(RA2File *file, unsigned char *destination, size_t count, size_t *done)
+{
+#if defined(macintosh)
+    int i;
+
+    for (i = 0; i < PREFETCH_SLOTS; i++) {
+        RA2Prefetch *prefetch = &gPrefetch[i];
+        int ok;
+
+        if (!prefetch->used || prefetch->offset != file->position || prefetch->length < count ||
+            strcmp(prefetch->path, file->path) != 0)
+            continue;
+        while (prefetch->block.ioParam.ioResult > 0) {
+            /* the read is still running: wait for it */
+        }
+        ok = (prefetch->block.ioParam.ioResult == noErr || prefetch->block.ioParam.ioResult == eofErr) &&
+             (unsigned long)prefetch->block.ioParam.ioActCount >= count;
+        if (ok) {
+            memcpy(destination, prefetch->buffer, count);
+            file->position += (long)count;
+            *done = count;
+        }
+        Prefetch_Release(prefetch);
+        return ok;
+    }
+#else
+    (void)file;
+    (void)destination;
+    (void)count;
+    (void)done;
+#endif
+    return 0;
+}
+
 /* Reads count bytes at the file pointer through the file's buffer. */
 static size_t BufferedRead(RA2File *file, unsigned char *destination, size_t count)
 {
@@ -823,7 +995,22 @@ BOOL ReadFile(HANDLE handle, void *buffer, DWORD count, LPDWORD bytesRead, void 
         return FALSE;
     }
     RA2LoadYield();
-    done = BufferedRead(file, (unsigned char *)buffer, count);
+    RA2_PROF_BEGIN(RA2_PROF_FILE);
+    if (File_Trace()) {
+        unsigned long start = RA2Microseconds();
+        long at = file->position;
+        int ahead = gPrefetchCount > 0 && file->parkable &&
+                    Prefetch_Take(file, (unsigned char *)buffer, count, &done);
+
+        if (!ahead)
+            done = BufferedRead(file, (unsigned char *)buffer, count);
+        RA2Log("file: read %s at %ld, %lu bytes, %lu us%s", file->path[0] ? file->path : "(written file)", at,
+               (unsigned long)count, RA2Microseconds() - start, ahead ? " (read ahead)" : "");
+    } else if (gPrefetchCount == 0 || !file->parkable ||
+               !Prefetch_Take(file, (unsigned char *)buffer, count, &done)) {
+        done = BufferedRead(file, (unsigned char *)buffer, count);
+    }
+    RA2_PROF_END(RA2_PROF_FILE);
     if (bytesRead) {
         *bytesRead = (DWORD)done;
     }
@@ -1674,6 +1861,7 @@ void Sleep(DWORD milliseconds)
     DWORD end = GetTickCount() + milliseconds;
     unsigned long unused;
 
+    RA2LogIdle(); /* perf (Phase 5): the buffered debug log */
     RA2RunBackgroundTasks();
     for (;;) {
         long left = (long)(end - GetTickCount());
