@@ -172,3 +172,66 @@ void UnitClass::Read_INI(CCINIClass &ini)
     }
     RA2Log("[Units]: %d of %d entries placed", made, count);
 }
+
+// ---------------------------------------------------------------------
+// m5.3 combat (Unit.h "m5.3 combat"; docs/findings.md "Combat ... (m5.3)").
+
+#include "Combat.h"
+
+// game.exe 0x00704C00
+int UnitClass::Can_Fire(AbstractClass *target, int which, bool check_range) const
+{
+    int e = TechnoClass::Can_Fire(target, which, check_range);
+    if (e != FIRE_OK)
+        return e;
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w != 0 && w->WeaponType != 0 && w->WeaponType->OmniFire)
+        return FIRE_OK;
+    int diff = (short)(Weapon_Facing() - Direction_To(target));
+    if (diff < 0)
+        diff = -diff;
+    int limit = (Type != 0 && Type->ROT != 0 ? 16 : 8) << 8;
+    if (diff > limit)
+        return FIRE_FACING;
+    return FIRE_OK;
+}
+
+// game.exe 0x006FB890 (the turret part) + 0x006FBC90
+void UnitClass::Firing_AI(void)
+{
+    if (Type == 0)
+        return;
+    if (Type->Turret) {
+        // The turret follows the target (TurretLocked: the body), back to
+        // the body without one.
+        short want = PrimaryFacing.Current();
+        if (TarCom != 0 && !Type->Weapons[0].TurretLocked)
+            want = Direction_To(TarCom);
+        TurretFacing.Set_Desired(want);
+    }
+    if (TarCom == 0)
+        return;
+    int which = Select_Weapon(TarCom);
+    int e = Can_Fire(TarCom, which, true);
+    if (e == FIRE_OK) {
+        Fire_At(TarCom, which);
+    } else if (e == FIRE_FACING && !Type->Turret) {
+        // The body turns to the target (standing units; m5.2's
+        // locomotors own the moving case).
+        PrimaryFacing.Set_Desired(Direction_To(TarCom));
+    }
+}
+
+// game.exe 0x006FD3A0. Crew escape: the exe draws
+// Scen.Random_Ranged(0, 0x7FFFFFFE) against CrewEscape for crewed types
+// and makes the survivor (more draws); the draw is taken, the crew is not
+// made (not ported).
+void UnitClass::Destroyed(TechnoClass *killer)
+{
+    (void)killer;
+    Techno_Death_Anims(this);
+    if (Type != 0 && Type->Crewed)
+        (void)Scen.Random.Random_Ranged(0, 0x7FFFFFFE);
+    Combat_Remove(this);
+}
+// --- end m5.3 ---

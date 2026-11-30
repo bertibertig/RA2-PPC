@@ -296,3 +296,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       alter Einheiten oder Lücken am Rand. Während das Guthaben
       hochzählt, ruckelt die Ansicht nicht mehr. Seitenleiste und
       Mauszeiger werden sauber aktualisiert.
+- [ ] Kampf (Testmodus, noch nicht committet): Autotest
+      `phase5-combat.txt` (RA2_COMBAT_TEST=fight) auf dem PowerBook.
+      Die Einheiten des Computers stehen neben den eigenen; Panzer
+      schießen mit Mündungsfeuer, die Granaten fliegen im Bogen und
+      explodieren am Ziel, GIs feuern (MG-Blitze, Einschläge).
+      Getroffene Einheiten verlieren Stärke, zerstörte verschwinden mit
+      Explosion. Kein Absturz, keine stehenbleibenden Explosionsreste;
+      das Bild ruckelt während des Gefechts nicht merklich.

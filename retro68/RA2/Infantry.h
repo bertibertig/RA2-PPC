@@ -47,6 +47,20 @@ public:
     static void Read_INI(CCINIClass &ini);
 
     InfantryTypeClass *Type;    // +0x5A8
+
+    // --- m5.3 combat (Infantry.cpp "m5.3 combat") ---
+    // Firing_AI 0x00507530: face the target at once, fire when ready
+    // (the FireUp/FireProne frame wait of the sequence: not ported).
+    virtual void Firing_AI(void);
+    // 0x004FFB70's death part: the warhead's InfDeath anim (or the
+    // type's DeathAnims), removal (the DIE1/DIE2 sequences: not ported).
+    virtual void Destroyed(TechnoClass *killer);
+    // 0x004FFB70: ProneDamage (prone infantry: not ported, never prone),
+    // the warhead kept for the death anim.
+    virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                            TechnoClass *source, bool forced, bool no_escape);
+    WarheadTypeClass *LastWarhead;  // port: the warhead of the killing hit
+    // --- end m5.3 ---
 };
 
 // 0x00A35E4C (count 0x00A35E58): every infantry.

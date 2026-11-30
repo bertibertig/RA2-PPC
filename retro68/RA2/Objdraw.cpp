@@ -898,8 +898,18 @@ void Draw_Object_Layers(TacticalClass &tactical)
                     terrain->Render(TacticalRect, true);
                 continue;
             }
+            // --- m5.3 combat: anims and bullets (0x006A93F0's non-techno
+            // branch): the centre in the lepton box, then Render (an anim
+            // still in its LoopDelay draws nothing, AnimClass::Draw_It). ---
+            if (object->What_Am_I() == RTTI_ANIM || object->What_Am_I() == RTTI_BULLET) {
+                CoordStruct c = object->Center_Coord();
+                if (c.X >= x0 && c.X < x0 + wx && c.Y >= y0 && c.Y < y0 + wy)
+                    Render_Object(object, true);
+                continue;
+            }
+            // --- end m5.3 ---
             if (!object->Is_Techno())
-                continue;  // anims and the rest: other drawers
+                continue;  // the rest: other drawers
             RTTIType rtti = object->What_Am_I();
             bool foot = rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT;
             if (foot) {

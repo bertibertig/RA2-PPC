@@ -429,3 +429,60 @@ char const *ObjectClass::Name(void) const
     ObjectTypeClass const *type = Class_Of();
     return type != 0 ? type->ID : "<none>";
 }
+
+// ---------------------------------------------------------------------
+// m5.3 combat (Combat.h; docs/findings.md "Combat ... (m5.3)").
+
+#include "Combat.h"
+
+// game.exe 0x005D4540
+double ObjectClass::Health_Ratio(void) const
+{
+    ObjectTypeClass const *type = Class_Of();
+    if (type == 0 || type->Strength == 0)
+        return 1.0;
+    return (double)Strength / (double)type->Strength;
+}
+
+// game.exe 0x005D3D20 (ObjectClass::ReceiveDamage). The tag events
+// (0x006E0860 "attacked"/"destroyed") are not ported.
+int ObjectClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                             TechnoClass *source, bool forced, bool no_escape)
+{
+    (void)no_escape;
+    int old = Strength;
+    if (old <= 0 || damage == 0)
+        return RESULT_NONE;
+    ObjectTypeClass const *type = Class_Of();
+    if (type == 0)
+        return RESULT_NONE;
+    if (type->Immune && !forced)
+        return RESULT_NONE;
+    if (!forced)
+        damage = Modify_Damage(damage, warhead, type->Armor, distance);
+    if (damage == 0)
+        return RESULT_NONE;
+    int max = type->Strength;
+    if (damage < 0) {
+        // Healing up to the type's strength.
+        int s = old - damage;
+        Strength = s > max ? max : s;
+        return RESULT_NONE;
+    }
+    int result = RESULT_LIGHT;
+    int half = max >> 1;
+    if (old > half && old - damage <= half)
+        result = RESULT_HALF;
+    if (damage > old)
+        damage = old;
+    int red = Ftol_Int((double)max * CombatRules.ConditionRed);
+    if (old > red && old - damage <= red)
+        result = RESULT_MAJOR;
+    Strength = old - damage;
+    if (Strength == 0) {
+        Record_The_Kill(source);
+        Combat_Detach(this);
+        result = RESULT_DESTROYED;
+    }
+    return result;
+}
