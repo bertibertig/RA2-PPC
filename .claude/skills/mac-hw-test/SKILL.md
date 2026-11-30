@@ -61,8 +61,9 @@ python3 tools/machw.py autotest tests/autotest/phase2-title.txt \
 ```
 
 - The script format is documented at the top of
-  `retro68/Platform/ra2_autotest.c` (`wait`, `frames`, `move`, `click`,
-  `down`/`up`, `key`, `shot`, `mark`, `log`, `seed`, `file`, `trace`, …).
+  `retro68/Platform/ra2_autotest.c` (`wait`, `frames`, `wait_log`,
+  `expect_log`, `move`, `click`, `down`/`up`, `key`, `shot`, `mark`,
+  `log`, `seed`, `file`, `trace`, …).
   Coordinates are game picture coordinates (640x480 or 800x600).
 - Outputs land in `.hw-out/` (or `--out`): `RA2AUTOTEST.log` (with
   `result=pass|...`), `RA2PPC-Debug.log`, `RA2PROF.csv` (profile builds),
@@ -74,6 +75,16 @@ python3 tools/machw.py autotest tests/autotest/phase2-title.txt \
   only every 10 s, and on a busy G3 the freeze detection (10 failed agent
   polls in a row) can then fire in a run that actually passes (check
   the Mac's RA2AUTOTEST.log before believing a "freeze").
+- Before the start `machw.py` uploads a fresh `ra2.ini`
+  (`tools/autotest_ini.py`: the install's with `[Skirmish] GameMode=1,
+  ScenIndex=0`), because the game saves the chosen skirmish map there and
+  the next run would otherwise start from another one (the map dialog's
+  second row is MP06T2 only from ScenIndex=0). `--ini FILE` starts from
+  another file (e.g. one with 800x600 in `[Video]`), `--keep-ini` keeps
+  the Mac's; a `--put X=ra2.ini` replaces it as is.
+- Skirmish scripts check the map with `expect_log <ms> Reading scenario:
+  MP06T2.MAP` before "Spiel starten": another map fails the run
+  (`result=fail`) within <ms> instead of hanging in a later `wait_log`.
 - Exit code 0 only on `result=pass`. Afterwards the bundle's normal
   `options.cfg` is restored on the Mac, so a manual start is not scripted.
 - Keep reusable scripts in `tests/autotest/`; write a new one per feature

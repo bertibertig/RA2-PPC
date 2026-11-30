@@ -19,8 +19,12 @@
  *                   key <Escape|Return|Space|letter|...>,
  *                   shot <file.bmp> [pointer] (with the Windows pointer
  *                   as the screen would show it, cursor.c),
- *                   env <name> <value> (RA2GetEnv, ra2_platform.h);
- *                   the window closes at its end
+ *                   env <name> <value> (RA2GetEnv, ra2_platform.h),
+ *                   wait_log <text>, expect_log <ms> <text>,
+ *                   timeout <s> (from the start; result=timeout), quit;
+ *                   the window closes at its end, after the line
+ *                   "host script: result=pass|fail|timeout" (exit code
+ *                   1 unless pass)
  */
 
 #include <stdarg.h>
@@ -49,23 +53,36 @@ static char gWaitLog[96];
 static char gRecent[RECENT_LINES][128];
 static int gRecentCount;
 
+/* The script's own lines ("host script: wait_log <text>") name the text
+   too: they never count. */
+static int ScriptLine(const char *line)
+{
+    return strncmp(line, "host script:", 12) == 0;
+}
+
 static int RecentHas(const char *text)
 {
     int i;
 
     for (i = 0; i < gRecentCount && i < RECENT_LINES; i++)
-        if (strstr(gRecent[i], text) != NULL)
+        if (!ScriptLine(gRecent[i]) && strstr(gRecent[i], text) != NULL)
             return 1;
     return 0;
 }
+
+/* expect_log: the text still awaited and until when (GetTickCount). */
+static char gExpectLog[96];
+static DWORD gExpectUntil;
 
 static void WriteLog(const char *format, va_list arguments)
 {
     char line[1024];
 
     vsnprintf(line, sizeof(line), format, arguments);
-    if (gWaitLog[0] != 0 && strstr(line, gWaitLog) != NULL)
+    if (gWaitLog[0] != 0 && !ScriptLine(line) && strstr(line, gWaitLog) != NULL)
         gWaitLog[0] = 0;
+    if (gExpectLog[0] != 0 && !ScriptLine(line) && strstr(line, gExpectLog) != NULL)
+        gExpectLog[0] = 0;
     /* A ring: the newest RECENT_LINES lines. */
     strncpy(gRecent[gRecentCount % RECENT_LINES], line, sizeof(gRecent[0]) - 1);
     gRecent[gRecentCount % RECENT_LINES][sizeof(gRecent[0]) - 1] = 0;
@@ -165,6 +182,24 @@ static LPARAM MouseLParam(void)
 }
 
 static unsigned int gScriptTick;
+static DWORD gScriptTimeout; /* "timeout <s>": GetTickCount() limit, 0 none */
+static int gScriptFailed;
+
+/* The script's end: its result, then the window closes. */
+static void ScriptFinish(const char *result)
+{
+    if (gScript != NULL)
+        fclose(gScript);
+    gScript = NULL;
+    if (gExpectLog[0] != 0 && strcmp(result, "pass") == 0) {
+        RA2LogAlways("host script: FAIL expect_log: no line with '%s'", gExpectLog);
+        result = "fail";
+    }
+    gExpectLog[0] = 0;
+    gScriptFailed = strcmp(result, "pass") != 0;
+    RA2LogAlways("host script: result=%s, closing the window", result);
+    PostMessageA(RA2MainWindow(), WM_CLOSE, 0, 0);
+}
 
 static void ScriptStep(void)
 {
@@ -176,14 +211,23 @@ static void ScriptStep(void)
         RA2PostInput(WM_KEYUP, gKeyUp, 0xC0000001);
         gKeyUp = 0;
     }
+    if (gScript != NULL && RA2MainWindow()) {
+        if (gScriptTimeout != 0 && (long)(GetTickCount() - gScriptTimeout) >= 0) {
+            ScriptFinish("timeout");
+            return;
+        }
+        if (gExpectLog[0] != 0 && (long)(GetTickCount() - gExpectUntil) >= 0) {
+            RA2LogAlways("host script: FAIL expect_log: no line with '%s'", gExpectLog);
+            gExpectLog[0] = 0;
+            ScriptFinish("fail");
+            return;
+        }
+    }
     while (gScript != NULL && GetTickCount() >= gScriptWait && g_nRA2LogicTick >= gScriptTick && gWaitLog[0] == 0 &&
            RA2MainWindow()) {
         gScriptTick = 0;               /* reached; the next game counts from 0 again */
         if (!fgets(line, sizeof(line), gScript)) {
-            fclose(gScript);
-            gScript = NULL;
-            RA2Log("host script: end, closing the window");
-            PostMessageA(RA2MainWindow(), WM_CLOSE, 0, 0);
+            ScriptFinish("pass");
             return;
         }
         if (line[0] == '#' || sscanf(line, "%15s %479[^\n]", command, argument) < 1)
@@ -199,6 +243,25 @@ static void ScriptStep(void)
             if (RecentHas(gWaitLog))
                 gWaitLog[0] = 0;
             gRecentCount = 0;
+        } else if (strcmp(command, "expect_log") == 0) {
+            char *text;
+            unsigned long ms = strtoul(argument, &text, 10);
+
+            while (*text == ' ' || *text == '\t')
+                ++text;
+            if (ms == 0 || *text == 0) {
+                RA2LogAlways("host script: FAIL expect_log needs <ms> <text>");
+                ScriptFinish("fail");
+                return;
+            }
+            strncpy(gExpectLog, text, sizeof(gExpectLog) - 1);
+            gExpectLog[sizeof(gExpectLog) - 1] = 0;
+            gExpectUntil = GetTickCount() + (DWORD)ms;
+        } else if (strcmp(command, "timeout") == 0) {
+            gScriptTimeout = gStartTick + (DWORD)atoi(argument) * 1000;
+        } else if (strcmp(command, "quit") == 0) {
+            ScriptFinish("pass");
+            return;
         } else if (strcmp(command, "wait") == 0) {
             gRecentCount = 0;
             gScriptWait = GetTickCount() + (DWORD)atoi(argument);
@@ -336,7 +399,7 @@ int main(void)
     result = WinMain((HINSTANCE)1, NULL, RA2WinMainArguments(), SW_SHOWNORMAL);
     RA2Log("host: WinMain returned %d", result);
     RA2PlatformShutdown();
-    return result;
+    return gScriptFailed ? 1 : result;
 }
 
 void RA2LoadYield(void)

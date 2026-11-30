@@ -3,8 +3,9 @@ set -euo pipefail
 
 # Builds the port (the same sources as retro68/CMakeLists.txt) as a 32-bit
 # headless Linux program with Platform/host.c instead of the SDL shell, and
-# runs it against a host bundle: the install's data items (symlinks; the
-# files the game writes, ra2.ini, as real copies) plus RA2Fonts.dat and
+# runs it against a host bundle: the install's data items and map packs
+# (symlinks; ra2.ini, which the game writes, a fresh copy for every run,
+# tools/autotest_ini.py) plus RA2Fonts.dat and
 # RA2Cursors.dat, RA2Resources.dat and RA2Voxel.dat.
 # A debugging aid (gdb, fast turnaround); the Mac stays the reference. See
 # Platform/host.c for the RA2_HOST_* variables. Taken over from Siedler 4 PPC.
@@ -22,7 +23,7 @@ for arg in "$@"; do
         --gdb) GDB=1 ;;
         --asan) ASAN=1 ;;
         --build-only) BUILD_ONLY=1 ;;
-        *) sed -n '4,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+        *) sed -n '4,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
     esac
 done
 if [ "$ASAN" = 1 ]; then
@@ -93,24 +94,26 @@ done
 g++ -m32 -g "${SAN[@]}" -o "$OUT/ra2host" "${OBJS[@]}" -lm
 [ "$BUILD_ONLY" = 1 ] && exit 0
 
-# The game root as on the Mac: the data items os9-emu.sh deploys
-# (symlinks into the install; ra2.ini, which the game writes, as a copy).
+# The game root as on the Mac: the data items os9-emu.sh deploys and the
+# multiplayer map packs (*.mmx), as symlinks into the install, checked on
+# every run (a bundle made before an item was added gets it too).
 BUNDLE="$OUT/bundle"
-ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav}"
-if [ ! -e "$BUNDLE/.complete" ]; then
-    mkdir -p "$BUNDLE"
-    # The multiplayer map packs (*.mmx) as well.
-    PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i '\.mmx$' || true)
-    for item in $ITEMS $PACKS; do
-        src="${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}/$item"
-        [ -e "$src" ] || continue
-        case "$item" in
-            *.ini) cp "$src" "$BUNDLE/$item" ;;
-            *) ln -sfn "$src" "$BUNDLE/$item" ;;
-        esac
-    done
-    touch "$BUNDLE/.complete"
+ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ALL01T.sav}"
+mkdir -p "$BUNDLE"
+PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i '\.mmx$' || true)
+for item in $ITEMS $PACKS; do
+    src="$RA2_INSTALL_DIR/$item"
+    [ -e "$src" ] || continue
+    [ "$(readlink "$BUNDLE/$item" 2>/dev/null)" = "$src" ] || ln -sfn "$src" "$BUNDLE/$item"
+done
+# ra2.ini, which the game rewrites (the skirmish's map and players): every
+# run starts from the install's with the fixed skirmish set-up of the
+# autotests (tools/autotest_ini.py; the map dialog's second row is
+# MP06T2). RA2_HOST_KEEP_INI=1 keeps what the last run saved.
+if [ "${RA2_HOST_KEEP_INI:-0}" != 1 ] || [ ! -f "$BUNDLE/ra2.ini" ]; then
+    python3 -I "$ROOT/tools/autotest_ini.py" "$BUNDLE/ra2.ini"
 fi
+
 # GDI text (Platform/gdi_text.c).
 if [ ! -f "$BUNDLE/RA2Fonts.dat" ] || [ "$ROOT/tools/make_fonts.py" -nt "$BUNDLE/RA2Fonts.dat" ]; then
     python3 -I "$ROOT/tools/make_fonts.py" "$BUNDLE/RA2Fonts.dat" >/dev/null

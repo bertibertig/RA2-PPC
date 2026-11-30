@@ -403,8 +403,20 @@ Still open for Phase 8 (not blocking):
   - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
   - [ ] Skirmish game speed slider → Options.GameSpeed path unverified
         (Frame_Rate_Ticks reads Options.GameSpeed).
-  - [ ] Other autotests should upload the install's ra2.ini
+  - [x] Other autotests should upload the install's ra2.ini
         (`machw.py autotest --put`), the Mac copy keeps the last map.
+        Done for every runner: host_run.sh, os9-emu.sh deploy,
+        machw.py autotest and ra2ref.sh start write a fresh ra2.ini
+        (tools/autotest_ini.py: the install's, [Skirmish] GameMode=1,
+        ScenIndex=0); the host bundle has the *.mmx packs (177 maps
+        everywhere); the skirmish scripts check the map with
+        `expect_log` (MP06T2 from the map dialog's second row, MP02T2
+        as the default). The host's wait_log waits again (its own
+        echo line had satisfied it since m5.6); the Mac's wait_log
+        also sees lines logged since the last wait (phase5-logic hung
+        in QEMU on "Executing event IDLE", logged during the key hold).
+        Verified 2026-11-30: host phase4-*/phase5-* twice, QEMU
+        phase5-logic pass (177 maps, MP06T2). PowerBook not run.
 - [x] The start-up and the load yield (RA2LoadYield from CreateFileA and
       ReadFile, WaitNextEvent without events every load_yield_ticks,
       default 200 ms): phase4-terrain passes without yield_ticks=120.

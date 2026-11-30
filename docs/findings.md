@@ -2654,6 +2654,27 @@ pixel. Every remaining difference, by class:
   both sizes. That seed cannot be forced in the reference, so the MP02T2
   case stays open.
 
+### Which map the scripts get (2026-11-30)
+
+The multiplayer map list (Session +0x640) is filled in file order:
+MISSIONS.PKT's [MultiMaps] first (MP02T2, MP06T2, MP11T2, MP08T2, ...;
+137 maps), then other *.PKT files, then each *.mmx pack's PKT
+(FindFirstFile order, sorted on NTFS, HFS and the host; 40 packs, 177
+maps in all). The map dialog (0x6B) lists the maps the game mode allows
+in that order, unsorted, and Select_Map_Item 0x005C7160 selects and
+scrolls to the session's map (LB_SETTOPINDEX), which the skirmish set-up
+takes from ra2.ini [Skirmish] ScenIndex (an index into the whole list).
+So the scripts' click on the dialog's second row (320,155) picks the map
+after the saved one: MP06T2 only from ScenIndex=0. The game saves
+ScenIndex (index 1 after MP06T2) when it leaves the set-up, so every run
+used to change the next run's map (QEMU got MP11T2 from ScenIndex=1
+and MP14T2 from an earlier saved index; the host bundle, made before it
+had the *.mmx packs, read 137 maps). Since then every runner starts from the
+install's ra2.ini with GameMode=1, ScenIndex=0 (tools/autotest_ini.py)
+and the scripts check the map read (`expect_log ... Reading scenario:`).
+ra2ref's CRC runs start with ScenIndex=1 (MP06T2 as the default map, no
+map dialog), the same map.
+
 ## Redraw speed on the G3 (after Phase 4, 2026-11-29)
 
 Target from the original: MainLoop 0x0053FBD0 sets the FrameTimer
