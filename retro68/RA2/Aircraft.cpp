@@ -100,9 +100,11 @@ void AircraftClass::Read_INI(CCINIClass &ini)
             delete aircraft;
             continue;
         }
-        if (SessionType == 0 || aircraft->House->Is_Human())
-            aircraft->Assign_Mission(mission);
-        else
+        if (SessionType == 0 || aircraft->House->Is_Human()) {
+            aircraft->Queue_Mission(mission, false);  // m5.1: and Commence
+            if (aircraft->Ready_To_Commence())
+                aircraft->Commence();
+        } else
             aircraft->Enter_Idle_Mode(false);
         made++;
     }

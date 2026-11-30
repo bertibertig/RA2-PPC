@@ -83,6 +83,17 @@ public:
 
     void Clear(void) { Active = 0; }
 
+    // ---- Phase 5 m5.1 ----
+    // DynamicVectorClass::Delete by index: the later items move down.
+    void Delete(int index)
+    {
+        if (index < 0 || index >= Active)
+            return;
+        memmove(Vector + index, Vector + index + 1, sizeof(T) * (size_t)(Active - index - 1));
+        Active--;
+    }
+    // ---- end m5.1 ----
+
 private:
     T *Vector;
     int Max;

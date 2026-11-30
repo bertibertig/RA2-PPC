@@ -296,3 +296,22 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       alter Einheiten oder Lücken am Rand. Während das Guthaben
       hochzählt, ruckelt die Ansicht nicht mehr. Seitenleiste und
       Mauszeiger werden sauber aktualisiert.
+- [ ] Einheiten auswählen und Befehle geben (m5.1, noch nicht committet):
+      Gefecht auf MP06T2 starten. Linksklick auf einen eigenen Panzer
+      wählt ihn aus (Logzeile „Select: action 7 … 1 selected“), ein
+      Linksklick auf freien Boden gibt einen Fahrbefehl („Adding event
+      MEGAMISSION … mission Move“, gleich danach „Executing event
+      MEGAMISSION“). Die Einheit fährt noch nicht los (Bewegung kommt mit
+      m5.2). Shift+Klick schaltet die Auswahl einer Einheit um, ein
+      Rahmen mit gedrückter linker Taste wählt alle eigenen Einheiten
+      darin aus („Band box … N selected“), Rechtsklick hebt die Auswahl
+      auf. S (Stopp), X (Zerstreuen), D (Aufbauen) erzeugen die
+      Ereignisse IDLE, SCATTER und DEPLOY für die Auswahl. Klicks auf
+      Gegner oder Bäume wählen sie nicht aus. Auswahlrahmen und
+      Mauszeiger-Symbole fehlen noch.
+- [ ] Spiellogik läuft im Hintergrund (m5.1, noch nicht committet): im
+      Gefecht eine Minute nichts tun. Kein Absturz, kein Hänger; das
+      Bild bleibt wie vorher (Erzminen animieren sich ab und zu), das
+      Scrollen ist nicht langsamer als vor m5.1. Beim Verlassen mit
+      Escape steht im Log „Logic: N frames, … us per frame“; auf dem
+      PowerBook den Wert notieren.

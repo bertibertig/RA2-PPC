@@ -19,6 +19,7 @@
 #include "Ccini.h"
 #include "Externs.h"
 #include "Hdata.h"
+#include "Mission.h"
 #include "Mixfile.h"
 #include "Session.h"
 #include "Side.h"
@@ -428,7 +429,8 @@ void RulesClass::Load_Types(CCINIClass &ini)
     Read_All(ParticleTypeClass::Array, ini);
     Read_All(ParticleSystemTypeClass::Array, ini);
     Read_All(VoxelAnimTypeClass::Array, ini);
-    // MissionControlClass::LoadFromINI (each mission): not ported.
+    // MissionControlClass::LoadFromINI (each mission; m5.1, Mission.cpp).
+    Mission_Control_Read_INI(ini);
 }
 
 // game.exe 0x006469B0

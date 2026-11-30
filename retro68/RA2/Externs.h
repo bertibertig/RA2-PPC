@@ -101,4 +101,8 @@ extern long long TitleScreenEndTime;                         // 0x00A41668
 
 extern bool AudioAllowed; // 0x007F4CC8
 
+// ---- Phase 5 m5.1 ----
+extern int Frame;  // 0x00A40D2C the logic frame counter (Conquer.cpp)
+// ---- end m5.1 ----
+
 #endif

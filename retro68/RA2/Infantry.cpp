@@ -242,11 +242,58 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         }
         int strength = Scaled_Strength(health, infantry->Type->Strength);
         infantry->Strength = strength < 1 ? 1 : strength;
-        if (SessionType == 0 || infantry->House->Is_Human())
-            infantry->Assign_Mission(mission);
-        else
+        if (SessionType == 0 || infantry->House->Is_Human()) {
+            infantry->Queue_Mission(mission, false);  // m5.1: and Commence
+            if (infantry->Ready_To_Commence())
+                infantry->Commence();
+        } else
             infantry->Enter_Idle_Mode(false);
         made++;
     }
     RA2Log("[Infantry]: %d of %d entries placed", made, count);
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the infantry's logic.
+
+// game.exe 0x00502D20 (partial, see Infantry.h)
+void InfantryClass::AI(void)
+{
+    if (Ready_To_Commence()) {
+        if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
+            Enter_Idle_Mode(false);
+        Commence();
+    }
+    FootClass::AI();
+    if (!IsActive)
+        return;
+    if (Ready_To_Commence()) {
+        if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
+            Enter_Idle_Mode(false);
+        Commence();
+    }
+}
+
+// game.exe 0x00508770 (partial, see Infantry.h)
+bool InfantryClass::Ready_To_Commence(void) const
+{
+    if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
+        return false;
+    if (Is_Locomotor_Moving() && Mission != MISSION_GUARD && Mission != MISSION_HUNT) {
+        if (Mission != MISSION_ATTACK || TarCom != 0)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x00506470 (0x00507F70 answers -1 for everything the port has)
+int InfantryClass::Mission_Guard(void)
+{
+    return FootClass::Mission_Guard();
+}
+
+// game.exe 0x00506490
+int InfantryClass::Mission_Area_Guard(void)
+{
+    return FootClass::Mission_Area_Guard();
 }

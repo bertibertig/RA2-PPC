@@ -41,6 +41,7 @@ void Foundation_Size(int foundation, int &width, int &height)
 // game.exe 0x00438CE0
 BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     TechnoClass(house),
+    IsReadyToCommence(false),
     Type(type),
     IsAllowedToSell(false),
     IsToRebuild(false),
@@ -192,4 +193,40 @@ void BuildingClass::Read_INI(CCINIClass &ini)
         made++;
     }
     RA2Log("[Structures]: %d of %d entries placed", made, count);
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the building's logic.
+
+// game.exe 0x0043C930 (partial, see Building.h)
+void BuildingClass::AI(void)
+{
+    if (Ready_To_Commence() && Commence())
+        IsReadyToCommence = false;
+    TechnoClass::AI();
+    if (!IsActive)
+        return;
+    if (Ready_To_Commence() && Commence())
+        IsReadyToCommence = false;
+}
+
+// game.exe 0x00445620 (partial, see Building.h). Armed: vtable +0x28C
+// (the type has a weapon; m5.3 reads them: here the primary weapon).
+int BuildingClass::Mission_Guard(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    bool armed = type != 0 && type->Weapons[0].WeaponType != 0;
+    int delay = Control().Normal_Delay();
+    if (!armed) {
+        // +0x134F: 100 frames; Status 0 -> 1 (0x00443D60, the idle
+        // animation), the refinery/helipad radio cases: not ported.
+        return Scen.Random.Random_Ranged(0, 2) + delay * 3;
+    }
+    IsReadyToCommence = true;
+    if (TarCom != 0) {
+        Queue_Mission(MISSION_ATTACK, false);
+        Commence();
+        return 1;
+    }
+    return Scen.Random.Random_Ranged(0, 2) + delay;
 }

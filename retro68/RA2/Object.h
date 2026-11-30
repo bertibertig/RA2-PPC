@@ -161,6 +161,37 @@ public:
     // Port: the object's name for the logs (its type's ID).
     char const *Name(void) const;
 
+    // ---- Phase 5 m5.1: the logic, selection and click interface ----
+    // vtable +0x5C AI (game.exe 0x005D27F0): the ambient sounds and the
+    // falling of a dropped object (parachutes, crashes; neither ported):
+    // at rest it changes no state.
+    virtual void AI(void);
+    // vtable +0x28 (game.exe 0x005D3BD0): the occupier link (with `all`).
+    // The tag (+0x34) follows with m5.6.
+    virtual void Detach(AbstractClass *target, bool all);
+    // vtable +0x130 (game.exe 0x005D54B0, Is_Selectable): the type's
+    // +0x200 flag (Selectable=; the techno override adds the owner).
+    virtual bool Is_Selectable(void) const;
+    // vtable +0x140 (game.exe 0x005D2E70, Select): into CurrentObjects.
+    virtual bool Select(void);
+    // vtable +0x144 (game.exe 0x005D2DF0, Unselect): out of CurrentObjects.
+    virtual void Unselect(void);
+    // vtable +0x6C (game.exe 0x005D2BB0, What_Action on a cell): the
+    // action the selected object takes on a click there (ACTION_NONE).
+    virtual int What_Action(CellStruct const &cell);
+    // vtable +0x70 (game.exe 0x005D2BA0, What_Action on an object).
+    virtual int What_Action(ObjectClass *object);
+    // vtable +0x134 (game.exe 0x005D2CB0, Active_Click_With on a cell):
+    // the object's response to a click there (none by default).
+    virtual bool Active_Click_With(int action, CellStruct const &cell) { return false; }
+    // vtable +0x138 (game.exe 0x005D2CA0, Active_Click_With on an object).
+    virtual bool Active_Click_With(int action, ObjectClass *object) { return false; }
+    // vtable +0x16C Get_Mission (MissionClass 0x00594770; none here).
+    virtual MissionType Get_Mission(void) const { return MISSION_NONE; }
+
+    bool IsSelected;            // +0x77
+    // ---- end m5.1 ----
+
     ObjectClass *Next;          // +0x30 the next object in the cell's occupier list
     int Strength;               // +0x6C
     bool IsDown;                // +0x74 on the map
@@ -177,7 +208,38 @@ public:
 
 // The objects on the logic list (the exe's LogicClass, a LayerClass;
 // LogicClass::AddObject in Unlimbo): the AI runs over them every frame.
-class LayerClass;
-extern LayerClass Logic;
+class LogicClass;
+extern LogicClass Logic;
+
+// ---- Phase 5 m5.1: actions and the selection ----
+// The click actions (DecideAction 0x00669960, What_Action; the numbering
+// of the exe, the names after YRpp's Action enum, the same numbers).
+enum ActionType {
+    ACTION_NONE = 0,
+    ACTION_MOVE = 1,
+    ACTION_NOMOVE = 2,
+    ACTION_ENTER = 3,
+    ACTION_SELF = 4,
+    ACTION_ATTACK = 5,
+    ACTION_HARVEST = 6,
+    ACTION_SELECT = 7,
+    ACTION_TOGGLE_SELECT = 8,
+    ACTION_CAPTURE = 9,
+    ACTION_REPAIR = 10,
+    ACTION_SELL = 12,
+    ACTION_SELL_UNIT = 13,
+    ACTION_NO_SELL = 14,
+    ACTION_NO_REPAIR = 15,
+    ACTION_SABOTAGE = 16
+};
+
+// 0x00A40C60 (DynamicVectorClass<ObjectClass *>: data 0x00A40C64, count
+// 0x00A40C70): the selected objects, in selection order.
+template<class T> class TypeList;
+extern TypeList<ObjectClass *> CurrentObjects;
+// game.exe 0x00482BC0 (MapClass::UnselectAll): every selected object's
+// Unselect.
+void Unselect_All(void);
+// ---- end m5.1 ----
 
 #endif

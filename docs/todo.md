@@ -653,6 +653,59 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       - [ ] PowerBook run of phase4-load with RA2_START_CHECK (the env
             vars need a Mac-side equivalent, e.g. options.cfg).
 
+## Phase 5
+
+### m5.1 Logic loop, events, selection, missions
+
+- [x] Game::MainLoop 0x0053FBD0 in the exe's order (Conquer.cpp): input
+      and mouse keys, Render, LogicClass::AI (0x0053D890), Queue_AI
+      (0x00623770), Call_Back, Frame++ (not after an EXIT event), the
+      frame timer wait. Host logic time per frame in the "Logic:" line.
+- [x] LogicClass (Logic.cpp) with the weak milestone hooks
+      Logic_Trigger_Events_AI / Logic_Teams_AI (m5.6),
+      Logic_Factories_AI (m5.4), Logic_Houses_AI (m5.5), Logic_Tiberium_AI;
+      Detach_All with Register_Detach_Hook; the unique ID table
+      (Abstract.cpp) and TargetClass (Target.cpp).
+- [x] EventClass (Event.cpp, 0x6F bytes, 46 types) and the queues
+      (Queue.cpp: OutList 128, DoList 0x4000, MegaMission ring 256):
+      Execute for MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS,
+      GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged for m5.4.
+- [x] MissionClass state machine (Mission.cpp): Queue/Commence/AI/
+      Assign(Force)/Override/Restore, MissionControl from rules.ini; the
+      Guard/Area Guard handlers of foot objects, units, infantry and
+      buildings with their Scen.Random draws; RadioClass basics.
+- [x] Object/Techno/Unit/Infantry/Building AI chain with Commence;
+      TerrainClass::AI (ore mines' animation draw); only ore-mine
+      terrain in the logic list (0x005D3890's test).
+- [x] Selection and orders: mouse buttons in the keyboard queue,
+      Object_At, Click_Cell, Decide_Action, Left_Release (select,
+      Shift toggle, orders through Active_Click_With and
+      Player_Assign_Mission), band box, right click unselects; S/X/D
+      command keys (IDLE, SCATTER, DEPLOY). Host autotest
+      tests/autotest/phase5-logic.txt passes.
+- [x] Reference sync hash: tools/ra2ref_crc.sh (tools/ra2ref-peek/
+      ra2crc.c, breakpoint at 0x00540676), RA2_CRC_LOG in the port,
+      tools/compare_crc.py, tests/autotest/phase5-crc.txt.
+- [ ] The first divergence against the reference (docs/findings.md
+      "Logic loop, events and CRC (m5.1)"): see there for the frame and
+      the cause; each remaining source is a milestone's work.
+- [ ] Unported here: the formation spread of equal MEGAMISSIONs
+      (0x00629290), the planning mode, the response voices, the move
+      flash anim, the action cursors and the selection brackets, the
+      type selection, the beacons, Mouse_Left_Held's band threshold (the
+      port uses 4 pixels), CoordsToCell's exact probe (simplified per
+      level), the cloak/shroud tests of Object_At, the harvester
+      cases of IDLE, the infantry deployers (0x00507F70), the AI MCV's
+      deploy decision (m5.5 stub), a fallen tree's removal.
+- [ ] Unique IDs: the port's cells consume IDs as the exe's do, but the
+      port allocates cells differently, so the IDs of objects differ from
+      the exe's (only matters for saves and the network, Phase 10).
+- [ ] Retro68 link of the worktree not checked (no SDL submodule in the
+      worktree): the changed files compile without warnings with the
+      build-german-debug flags; the weak hooks must link under Elf2Mac.
+- [ ] PowerBook: selection and a move order by hand; the logic time per
+      frame (RA2_PROF_LOGIC).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

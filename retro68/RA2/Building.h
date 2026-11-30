@@ -51,6 +51,25 @@ public:
     // multiplayer games).
     static void Read_INI(CCINIClass &ini);
 
+    // ---- Phase 5 m5.1 ----
+    // vtable +0x5C (game.exe 0x0043C930, partial): Commence when ready,
+    // TechnoClass::AI, Commence again. The power, the animations, the
+    // upgrades, the repair and the factory parts are not ported.
+    virtual void AI(void);
+    // vtable +0x1E8 (game.exe 0x0044F3B0): +0x5AD.
+    virtual bool Ready_To_Commence(void) const { return IsReadyToCommence; }
+    // vtable +0x204 (game.exe 0x00445620, partial): an unarmed building
+    // (vtable +0x28C) answers Normal_Delay * 3 + Random_Ranged(0, 2)
+    // (Normal_Delay + Random_Ranged(0, 2) with +0x1349); an armed one sets
+    // +0x5AD and attacks its target (m5.3). The refinery and helipad
+    // radio cases are not ported.
+    virtual int Mission_Guard(void);
+    // vtable +0x208 (game.exe 0x00445940): Mission_Guard.
+    virtual int Mission_Area_Guard(void) { return Mission_Guard(); }
+
+    bool IsReadyToCommence;     // +0x5AD (inferred name)
+    // ---- end m5.1 ----
+
     BuildingTypeClass *Type;    // +0x418
     bool IsAllowedToSell;       // [Structures] sellable
     bool IsToRebuild;           // rebuild

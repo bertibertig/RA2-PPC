@@ -1656,6 +1656,14 @@ DWORD GetTickCount(void)
     return (DWORD)((((unsigned long long)now.hi << 32) | now.lo) / 1000ULL);
 }
 
+unsigned long RA2Microseconds(void)
+{
+    UnsignedWide now;
+
+    Microseconds(&now);
+    return (unsigned long)now.lo;
+}
+
 /* Waits in place: single ticks with Delay (which does not hand the CPU to
    other processes; they get it only from the event pump), the rest on
    the millisecond clock. The port's background tasks (the stand-ins for
@@ -1925,6 +1933,14 @@ DWORD GetTickCount(void)
 
     clock_gettime(CLOCK_MONOTONIC, &now);
     return (DWORD)(now.tv_sec * 1000UL + now.tv_nsec / 1000000UL);
+}
+
+unsigned long RA2Microseconds(void)
+{
+    struct timespec now;
+
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (unsigned long)(now.tv_sec * 1000000UL + now.tv_nsec / 1000UL);
 }
 
 /* As on the Mac: the background tasks run while the game sleeps. */

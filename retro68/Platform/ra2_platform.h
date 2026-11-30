@@ -112,6 +112,9 @@ void RA2ShellGameToWindow(int *x, int *y);
    and loader loops to call often; input stays queued for the game. A
    no-op on the host. */
 void RA2LoadYield(void);
+/* Port only (m5.1): a microsecond clock for the logic timing in the frame
+   log (Microseconds on the Mac, CLOCK_MONOTONIC on the host; wraps). */
+unsigned long RA2Microseconds(void);
 
 #ifdef __cplusplus
 }

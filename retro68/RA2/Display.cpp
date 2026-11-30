@@ -15,6 +15,9 @@
 #include "Externs.h"
 #include "House.h"
 #include "Layer.h"
+#include "Logic.h"  // m5.1
+#include "Keyboard.h"  // m5.1
+#include "Typelist.h"  // m5.1
 #include "Techno.h"
 #include "IsometricTileType.h"
 #include "Scenario.h"
@@ -229,6 +232,293 @@ void DisplayClass::Center_Map(void)
         if (sscanf(view, "%d,%d", &at.X, &at.Y) == 2) {
             TacticalMap->Set_View_Center(at);
             RA2Log("RA2_VIEW_CENTER: view centre on %d,%d", at.X, at.Y);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the player's mouse in the tactical view.
+
+namespace {
+
+// DisplayClass +0x11B4.. (the press point of the band box) and +0x11CB
+// (IsRubberBand): the port keeps the press of each button here.
+bool LeftPressed = false;
+Point2D LeftPress = {0, 0};
+bool RightPressed = false;
+Point2D RightPress = {0, 0};
+
+// Port: a press and release further apart than this (pixels on either
+// axis) is a band box (the exe starts the band in Mouse_Left_Held when
+// the pointer moves while held; its threshold is not traced yet).
+int const BandThreshold = 4;
+
+bool In_Tactical(Point2D const &client)
+{
+    return client.X >= 0 && client.Y >= 0 && client.X < TacticalRect.Width
+           && client.Y < TacticalRect.Height;
+}
+
+// The point AddSelectable (0x006AA510) keeps for an object: its Draw_It
+// point (Render_Object's client point of the Render_Coord) plus TacPos.
+// The port computes it on demand instead of collecting it per render.
+bool Selectable_Point(ObjectClass *object, Point2D &screen)
+{
+    if (object == 0 || object->IsInLimbo || TacticalMap == 0)
+        return false;
+    Point2D client;
+    if (!TacticalMap->Coords_To_Client(object->Render_Coord(), client))
+        return false;
+    if (client.X < -0x20 || client.X > TacticalRect.Width + 0x20 || client.Y < -0x20
+        || client.Y > TacticalRect.Height + 0x20)
+        return false;
+    screen.X = client.X + TacticalMap->TacPos.X;
+    screen.Y = client.Y + TacticalMap->TacPos.Y;
+    return true;
+}
+
+bool Is_Players(ObjectClass const *object)
+{
+    return object != 0 && PlayerPtr != 0 && object->Owner() == PlayerPtr;
+}
+
+// game.exe 0x006AA610 with 0x0049C3F0 (inferred names Select_These and
+// its filter): the player's selectable objects drawn inside the band.
+void Band_Select(Point2D const &a, Point2D const &b, bool shift)
+{
+    if (!shift)
+        Unselect_All();
+    int x0 = a.X < b.X ? a.X : b.X;
+    int x1 = a.X < b.X ? b.X : a.X;
+    int y0 = a.Y < b.Y ? a.Y : b.Y;
+    int y1 = a.Y < b.Y ? b.Y : a.Y;
+    int count = 0;
+    for (int layer = 0; layer < LAYER_COUNT; layer++) {
+        for (int i = 0; i < Layers[layer].Count(); i++) {
+            ObjectClass *object = Layers[layer][i];
+            if (object == 0 || !object->Is_Techno() || !Is_Players(object)
+                || object->What_Am_I() == RTTI_BUILDING || !object->Is_Selectable())
+                continue;
+            Point2D screen;
+            if (!Selectable_Point(object, screen))
+                continue;
+            int cx = screen.X - TacticalMap->TacPos.X;
+            int cy = screen.Y - TacticalMap->TacPos.Y;
+            if (cx < x0 || cx > x1 || cy < y0 || cy > y1)
+                continue;
+            if (object->Select())
+                count++;
+        }
+    }
+    RA2Log("Band box %d,%d - %d,%d: %d selected (%d in all)", x0, y0, x1, y1, count,
+           CurrentObjects.Count());
+}
+
+// game.exe 0x0049E870 (inferred name Click_With): every selected object
+// of the player's acts on the click (Active_Click_With on the object, or
+// on the cell; the response voice 0x007D88D6 is not ported).
+int Click_With(ObjectClass *object, CellStruct const &cell, int action)
+{
+    int acted = 0;
+    for (int i = 0; i < CurrentObjects.Count(); i++) {
+        ObjectClass *selected = CurrentObjects[i];
+        if (!Is_Players(selected))
+            continue;
+        bool done = object != 0 ? selected->Active_Click_With(action, object)
+                                : selected->Active_Click_With(action, cell);
+        if (done)
+            acted++;
+    }
+    return acted;
+}
+
+// game.exe 0x0049BB20 (DisplayClass vf30, Left_Release; partial): the
+// selection actions and the orders. The type selection, the beacons,
+// the planning mode and the special actions are not ported.
+void Left_Release(CellStruct const &cell, ObjectClass *object, int action)
+{
+    switch (action) {
+    case ACTION_NONE:
+        break;
+    case ACTION_TOGGLE_SELECT:
+        if (object != 0) {
+            if (object->IsSelected)
+                object->Unselect();
+            else
+                object->Select();
+        }
+        break;
+    case ACTION_SELECT:
+        if (object != 0) {
+            Unselect_All();
+            object->Select();
+        }
+        break;
+    default: {
+        int acted = Click_With(object, cell, action);
+        RA2Log("Order: action %d at %d,%d to %d of %d selected", action, cell.X, cell.Y, acted,
+               CurrentObjects.Count());
+        return;
+    }
+    }
+    RA2Log("Select: action %d at %d,%d on %s, %d selected", action, cell.X, cell.Y,
+           object != 0 ? object->Name() : "nothing", CurrentObjects.Count());
+}
+
+}  // namespace
+
+// game.exe 0x006AA990 (see Display.h). The exe's visibility tests (+0x7D,
+// the cloak +0x372 and the shroud 0x0047C2E0) are not ported.
+ObjectClass *Object_At(Point2D const &client)
+{
+    if (TacticalMap == 0)
+        return 0;
+    int px = TacticalMap->TacPos.X + client.X;
+    int py = TacticalMap->TacPos.Y + client.Y;
+    ObjectClass *best = 0;
+    unsigned nearest = 0xFFFFFFFFu;
+    for (int layer = 0; layer < LAYER_COUNT; layer++) {
+        for (int i = 0; i < Layers[layer].Count(); i++) {
+            ObjectClass *object = Layers[layer][i];
+            if (object == 0 || !object->Is_Techno())
+                continue;
+            Point2D screen;
+            if (!Selectable_Point(object, screen))
+                continue;
+            int dx = screen.X - px;
+            int dy = screen.Y - py;
+            unsigned distance = (unsigned)(dx * dx + dy * dy);
+            if (distance < nearest && distance < 200) {
+                nearest = distance;
+                best = object;
+            }
+        }
+    }
+    if (best != 0)
+        return best;
+    CellClass *cell = Map[Click_Cell(client)];
+    return cell != 0 ? cell->OccupierPtr : 0;
+}
+
+// game.exe 0x006A6BD0 (simplified, see Display.h). Screen x = (X - Y) * 30
+// / 256, y = (X + Y) * 15 / 256 - level * 15: inverted per level from the
+// highest down.
+CellStruct Click_Cell(Point2D const &client)
+{
+    CellStruct result = {0, 0};
+    if (TacticalMap == 0)
+        return result;
+    int sx = TacticalMap->TacPos.X + client.X;
+    int sy = TacticalMap->TacPos.Y + client.Y;
+    for (int level = 15; level >= 0; level--) {
+        int diff = sx * 256 / 30;                   // X - Y
+        int sum = (sy + level * 15) * 256 / 15;     // X + Y
+        int x = (sum + diff) / 2;
+        int y = (sum - diff) / 2;
+        if (x < 0 || y < 0)
+            continue;
+        CellStruct cell = {(short)(x / 256), (short)(y / 256)};
+        CellClass *ptr = Map[cell];
+        if (level == 0 || (ptr != 0 && ptr->Level == level)) {
+            result = cell;
+            return result;
+        }
+    }
+    return result;
+}
+
+// game.exe 0x00669960 (partial, see Display.h): the selection's first
+// object decides; an own selected object or one of another owner than
+// the selection's is selected.
+int Decide_Action(CellStruct const &cell, ObjectClass *object, bool shift)
+{
+    if (object != 0 && object->IsInLimbo)
+        object = 0;
+    if (object != 0 && shift && Is_Players(object) && object->Is_Selectable())
+        return ACTION_TOGGLE_SELECT;
+    if (CurrentObjects.Count() == 0 || !Is_Players(CurrentObjects[0]))
+        return object != 0 && object->Is_Selectable() ? ACTION_SELECT : ACTION_NONE;
+    ObjectClass *first = CurrentObjects[0];
+    if (object != 0) {
+        if (object->IsSelected)
+            return ACTION_SELECT;
+        int action = first->What_Action(object);
+        if (action != ACTION_NONE)
+            return action;
+        if (object->Is_Selectable())
+            return ACTION_SELECT;
+    }
+    return first->What_Action(cell);
+}
+
+void Display_Mouse_Key(unsigned key, int x, int y)
+{
+    bool release = (key & WWKEY_RLS_BIT) != 0;
+    unsigned low = key & 0xFF;
+    Point2D client;
+    client.X = x - TacticalRect.X;
+    client.Y = y - TacticalRect.Y;
+    RA2Log("Mouse key %04X at %d,%d (tactical %d,%d) TacPos %d,%d", key, x, y, client.X, client.Y,
+           TacticalMap ? TacticalMap->TacPos.X : 0, TacticalMap ? TacticalMap->TacPos.Y : 0);
+    if (low == VK_LBUTTON) {
+        if (!release) {
+            LeftPressed = In_Tactical(client);
+            LeftPress = client;
+            return;
+        }
+        if (!LeftPressed)
+            return;
+        LeftPressed = false;
+        bool shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+        int dx = client.X - LeftPress.X;
+        int dy = client.Y - LeftPress.Y;
+        if (dx > BandThreshold || dx < -BandThreshold || dy > BandThreshold || dy < -BandThreshold) {
+            Band_Select(LeftPress, client, shift);
+            return;
+        }
+        if (!In_Tactical(client))
+            return;
+        ObjectClass *object = Object_At(client);
+        CellStruct cell = Click_Cell(client);
+        Left_Release(cell, object, Decide_Action(cell, object, shift));
+    } else if (low == VK_RBUTTON) {
+        // The right button (Right_Press/Right_Release, the left-click
+        // interface of the original): a click without moving unselects.
+        if (!release) {
+            RightPressed = In_Tactical(client);
+            RightPress = client;
+            return;
+        }
+        if (!RightPressed)
+            return;
+        RightPressed = false;
+        int dx = client.X - RightPress.X;
+        int dy = client.Y - RightPress.Y;
+        if (dx > BandThreshold || dx < -BandThreshold || dy > BandThreshold || dy < -BandThreshold)
+            return;
+        if (CurrentObjects.Count() > 0) {
+            Unselect_All();
+            RA2Log("Right click: selection cleared");
+        }
+    }
+}
+
+// Port test aid: RA2_LIST_SELECTABLE=1 logs the screen points of the
+// player's selectable objects once (the autotests click them).
+void Log_Selectable_Points(void)
+{
+    char const *value = RA2GetEnv("RA2_LIST_SELECTABLE");
+    if (value == 0 || atoi(value) == 0 || TacticalMap == 0)
+        return;
+    for (int layer = 0; layer < LAYER_COUNT; layer++) {
+        for (int i = 0; i < Layers[layer].Count(); i++) {
+            ObjectClass *object = Layers[layer][i];
+            Point2D screen;
+            if (!Is_Players(object) || !object->Is_Selectable() || !Selectable_Point(object, screen))
+                continue;
+            RA2Log("Selectable: %s at screen %d,%d", object->Name(),
+                   screen.X - TacticalMap->TacPos.X + TacticalRect.X,
+                   screen.Y - TacticalMap->TacPos.Y + TacticalRect.Y);
         }
     }
 }

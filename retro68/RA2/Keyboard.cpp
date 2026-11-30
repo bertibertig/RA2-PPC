@@ -21,7 +21,7 @@ const WPARAM KEY_SCROLL = 0x91;          // VK_SCROLL
 static WWKeyboardClass KeyboardObject;
 WWKeyboardClass *WWKeyboard = &KeyboardObject;  // 0x00832468
 
-WWKeyboardClass::WWKeyboardClass() : Head(0), Tail(0)
+WWKeyboardClass::WWKeyboardClass() : MouseQX(0), MouseQY(0), Head(0), Tail(0)
 {
     for (int i = 0; i < 256; i++)
         Buffer[i] = 0;
@@ -70,8 +70,8 @@ unsigned short WWKeyboardClass::Get(void)
     unsigned short key = Fetch_Element();
     unsigned short low = key & 0xFF;
     if (low == VK_LBUTTON || low == KEY_MBUTTON || low == VK_RBUTTON) {
-        Fetch_Element();
-        Fetch_Element();
+        MouseQX = (short)Fetch_Element();  // m5.1: kept
+        MouseQY = (short)Fetch_Element();
     }
     return key;
 }
@@ -134,6 +134,32 @@ bool WWKeyboardClass::Message_Handler(HWND window, UINT message, WPARAM wparam, 
     case WM_SYSKEYUP:
         Put_Key_Message((unsigned short)wparam, true);
         break;
+    // ---- Phase 5 m5.1: the mouse buttons (0x201..0x205), each with its
+    // x and y when three elements fit (the exe's point goes through
+    // ClientToScreen and the DirectDraw window's +0x44; the port's window
+    // is the game picture). The double click (0x203) is a press and a
+    // release; the middle button is not queued.
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONUP:
+    case WM_LBUTTONDBLCLK:
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONUP: {
+        int x = (short)(lparam & 0xFFFF);
+        int y = (short)((lparam >> 16) & 0xFFFF);
+        bool left = message == WM_LBUTTONDOWN || message == WM_LBUTTONUP || message == WM_LBUTTONDBLCLK;
+        int presses = message == WM_LBUTTONDBLCLK ? 2 : 1;
+        for (int i = 0; i < presses; i++) {
+            int room = 0x100 - ((Tail - Head) & 0xFF);
+            if (room < 3)
+                break;
+            bool release = message == WM_LBUTTONUP || message == WM_RBUTTONUP || i == 1;
+            Put_Key_Message(left ? VK_LBUTTON : VK_RBUTTON, release);
+            Put_Element((unsigned short)x);
+            Put_Element((unsigned short)y);
+        }
+        return false;  // the window procedure goes on with it (the exe's falls through too)
+    }
+    // ---- end m5.1 ----
     default:
         return false;
     }
