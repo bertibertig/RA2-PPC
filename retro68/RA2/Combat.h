@@ -92,6 +92,12 @@ double Rad_From_Dir(int dir);
 // RA2Voxel.dat, tools/make_voxeldata.py). 0x004BABA0 is the same with
 // float arguments.
 double Fast_Atan2(double y, double x);
+// ---- m5.7-rocket ----
+// game.exe 0x004BA5B0 (cdecl double x): the table arc tangent of x (the
+// index ftol(x / step), its absolute value, pi/2 past the table; negated
+// when x as a float is negative).
+double Fast_Atan(double x);
+// ---- end ----
 // game.exe 0x004BA580: pi/2 - AsinTable[trunc((x + 1) * 2048)] (the arc
 // sine table 0x0080BDD4, 4097 floats: the double asin(k / 2048 - 1)
 // truncated to float, checked against every entry of the user's exe).

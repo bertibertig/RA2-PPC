@@ -318,8 +318,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass *from, RadioMessageType m
             return RADIO_NEGATIVE;
         return RADIO_ROGER;
     case RADIO_RUN_AWAY:
-        // The scatter of a blocking unit is not ported (Scatter is
-        // empty); the mission changes are.
+        // m5.7: the scatter is FootCargo.cpp's / the class's Scatter.
         if (NavCom != 0 && NavCom == (AbstractClass *)Contact(0))
             Assign_Destination(0, true);
         if (Mission == MISSION_SLEEP || Mission == MISSION_ENTER) {
@@ -327,7 +326,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass *from, RadioMessageType m
             Commence();
         }
         if (!TurretRotating && NavCom == 0)
-            Scatter(false);
+            Scatter(Make_Coord(0, 0, 0), true, true);  // m5.7
         return RADIO_ROGER;
     case RADIO_REPAIR:
         if (NavCom != 0)
@@ -339,23 +338,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass *from, RadioMessageType m
     return TechnoClass::Receive_Message(from, message, param);
 }
 
-// game.exe 0x004C7E10 (the NavQueue part and the 0x006D8080 test are not
-// ported: no waypoint queues yet)
-int FootClass::Mission_Enter(void)
-{
-    RadioClass *contact = Contact(0);
-    if (contact == 0) {
-        Enter_Idle_Mode(false);
-        Commence();
-    } else {
-        RadioMessageType answer = Transmit_Message((RadioMessageType)RADIO_DOCKING, contact);
-        if (answer != RADIO_ROGER && !IsTethered) {
-            Transmit_Message(RADIO_OVER_OUT, contact);
-            Enter_Idle_Mode(false);
-        }
-    }
-    return Mission_Delay(this);
-}
+// game.exe 0x004C7E10 (FootClass::Mission_Enter): FootCargo.cpp (m5.7).
 
 // game.exe 0x004CB6D0
 bool FootClass::Can_Harvest_Cell(CellStruct const &cell)
@@ -769,6 +752,12 @@ int UnitClass::Mission_Unload_Harvester(void)
 // game.exe 0x006FC1F0 (the transport cases are m5.7's)
 RadioMessageType UnitClass::Receive_Message(RadioClass *from, RadioMessageType message, long &param)
 {
+    // ---- m5.7-transport: DOCKING and CAN_LOAD (Unit.cpp) ----
+    bool handled = false;
+    RadioMessageType transport_answer = Transport_Receive_Message(from, message, param, handled);
+    if (handled)
+        return transport_answer;
+    // ---- end ----
     switch ((int)message) {
     case RADIO_OVER_OUT:
         if (Mission == MISSION_RETURN)

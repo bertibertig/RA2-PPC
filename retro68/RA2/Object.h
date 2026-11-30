@@ -135,6 +135,10 @@ public:
     // coordinate, Mark(MARK_DOWN), submits the object to its layer and
     // the logic list.
     virtual bool Unlimbo(CoordStruct const &coord, int dir);
+    // m5.7: vtable +0xD0 (Limbo; ObjectClass 0x005D4B60.., FootClass
+    // 0x004C9BD0, partial): off the map and out of the layers and the
+    // logic, IsInLimbo set; false when already in limbo.
+    virtual bool Limbo(void);
     // The type's vtable +0x6C (the coordinate fix-up Unlimbo applies):
     // as given (0x0041C2E0); units, infantry and aircraft at least on the
     // floor (0x0070B320, 0x0050A9B0), buildings on it (0x0045D830).
@@ -243,6 +247,17 @@ public:
     bool IsActive;              // +0x7D (YRpp IsOnMap; Techno Unlimbo looks then)
     LayerType InLayer;          // +0x80 the layer the object is in (LAYER_NONE)
     CoordStruct Coord;          // +0x88
+    // --- m5.7 falling and parachutes (ObjectClass::AI 0x005D27F0) ---
+    int FallRate;               // +0x2C the fall speed (leptons a frame, negative down)
+    bool HasParachute;          // +0x78 (AnimClass::Set_Owner_Object sets it)
+    bool IsFallingDown;         // +0x7A
+    bool DamageOnLanding;       // +0x7C (inferred name: Take_Damage(Strength) on landing)
+    // vtable +0xE0 (game.exe 0x005D4240, Spawn_Parachuted, inferred name):
+    // put down at `coord` (in the air) falling under a parachute anim
+    // (Rules BombParachute for bullets, else Parachute); false outside
+    // the usable area or when the cell is taken.
+    virtual bool Spawn_Parachuted(CoordStruct const &coord);
+    // --- m5.7 end ---
 
     // Port: the draw index of the Scen.Random value the techno
     // constructor took (the check mode compares it with the reference).

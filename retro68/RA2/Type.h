@@ -292,6 +292,11 @@ public:
     AircraftTypeClass *Spawns;    // +0xB08
     int SpawnsNumber;             // +0xB0C
     bool Spawned;                 // +0xB04
+    // ---- m5.7-rocket ----
+    int SpawnRegenRate;           // +0xB10 frames until a lost spawn is rebuilt
+    int SpawnReloadRate;          // +0xB14 frames a returned spawn reloads
+    bool MissileSpawn;            // +0xB18 the spawn is a missile (kamikaze)
+    // ---- end ----
     bool Explodes;                // +0xAE2
     bool Turret;                  // +0xAAB
     bool TurretSpins;             // +0xAED
@@ -322,6 +327,34 @@ public:
     int ZFudgeTunnel;             // +0xB64
     int ZFudgeBridge;             // +0xB68
     int JumpjetHeight;            // +0xB30
+    // --- m5.7 aircraft (FlyLocomotion.cpp) ---
+    double RollAngle;             // +0x370 RollAngle= degrees * pi/180 (0.5236)
+    double PitchSpeed;            // +0x378 PitchSpeed= (0.25)
+    double PitchAngle;            // +0x380 PitchAngle= degrees * pi/180 (0.3491)
+    // vtable +0xBC (game.exe 0x006DF600): FlightLevel=, else the rules'.
+    int Flight_Level(void) const;
+    // --- m5.7 end ---
+    // ---- m5.7-jumpjet ----
+    // The other jumpjet keys TechnoTypeClass::Read_INI (0x006DAF60) reads
+    // (defaults from the constructor 0x006D9B40); the floats are read as
+    // doubles and stored as floats.
+    int JumpjetTurnRate;          // +0xB20 (4)
+    int JumpjetSpeed;             // +0xB24 (14)
+    float JumpjetClimb;           // +0xB28 (5.0)
+    float JumpjetCrash;           // +0xB2C (5.0)
+    float JumpjetAccel;           // +0xB34 (2.0)
+    float JumpjetWobbles;         // +0xB38 (0.15)
+    bool JumpjetNoWobbles;        // +0xB3C (false)
+    int JumpjetDeviation;         // +0xB40 (40)
+    // ---- end ----
+    // ---- m5.7-transport ----
+    // TechnoTypeClass::Read_INI (0x006DAF60) keys of the transports and
+    // passengers (defaults from the constructor 0x006D9B40, set in its
+    // body here).
+    double Size;                  // +0x350 Size= (1.0): the room a passenger takes
+    double SizeLimit;             // +0x358 SizeLimit= (0.0): the largest passenger Size
+    // Teleporter= (+0xAE0, Mission_Enter re-sends the destination): m5.8's below.
+    // ---- end ----
 
     // Art (the ImageFile section of ART.INI).
     char PaletteFile[0x20];       // +0xB6C Palette= (a custom palette; 0xB8C its ConvertClass)
@@ -630,7 +663,7 @@ public:
     bool Landable;        // +0xBA2
     bool AirportBound;    // +0xBA3
     bool Fighter;         // +0xBA4
-    bool Carryall;        // +0xBA5
+    bool Carryall;        // +0xB94
     AnimTypeClass *Trailer;  // (art)
 };
 

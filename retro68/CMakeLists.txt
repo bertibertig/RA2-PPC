@@ -117,6 +117,17 @@ set(RA2_GAME_SOURCES
     RA2/Locomotion.cpp
     RA2/DriveLocomotion.cpp
     RA2/WalkLocomotion.cpp
+    RA2/ShipLocomotion.cpp
+    # m5.7-jumpjet
+    RA2/JumpjetLocomotion.cpp
+    RA2/FlyLocomotion.cpp  # m5.7
+    RA2/MapNearby.cpp
+    RA2/SpawnTest.cpp  # temporary test harness (RA2_SPAWN_TEST)
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp
+    RA2/TeleportLocomotion.cpp
+    # ---- end ----
+    RA2/FootCargo.cpp  # m5.7-transport
     RA2/Unit.cpp
     RA2/Infantry.cpp
     RA2/Building.cpp
@@ -179,6 +190,10 @@ set(RA2_GAME_SOURCES
     RA2/Combat.cpp
     RA2/Anim.cpp
     RA2/Bullet.cpp
+    # m5.7 rockets (V3, Dreadnought)
+    RA2/RocketLocomotion.cpp
+    RA2/SpawnManager.cpp
+    RA2/RocketTest.cpp
     # m5.4 production and economy
     RA2/Factory.cpp
     RA2/Production.cpp
@@ -228,9 +243,20 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     RA2/Tiberium.cpp  # m5.4: the Tiberium growth and spread counts
     # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
     RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
-    RA2/WalkLocomotion.cpp RA2/MapZones.cpp
+    RA2/WalkLocomotion.cpp RA2/MapZones.cpp RA2/ShipLocomotion.cpp
     RA2/HouseAI.cpp RA2/Base.cpp  # m5.5: the AI's distances and ratios
-    RA2/UnitHarvest.cpp RA2/BuildingDock.cpp)  # m5.8: the harvest and the credits
+    RA2/UnitHarvest.cpp RA2/BuildingDock.cpp  # m5.8: the harvest and the credits
+    # m5.7-jumpjet
+    RA2/JumpjetLocomotion.cpp RA2/MapNearby.cpp
+    # m5.7
+    RA2/FlyLocomotion.cpp RA2/Aircraft.cpp
+    # m5.7 rockets
+    RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp
+    # ---- m5.7-hover/teleport ----
+    RA2/HoverLocomotion.cpp RA2/TeleportLocomotion.cpp RA2/SpawnTest.cpp
+    # ---- end ----
+    RA2/FootCargo.cpp  # m5.7-transport
+    )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC

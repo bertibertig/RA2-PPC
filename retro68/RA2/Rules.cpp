@@ -28,6 +28,7 @@
 #include "Trigger.h"  // m5.6
 #include "Type.h"
 #include "Vocclass.h"
+#include "RocketLocomotion.h"  // m5.7-rocket
 #include "ra2_platform.h"
 
 RulesClass Rule;
@@ -166,8 +167,30 @@ RulesClass::RulesClass(void) :
     ConditionRed(0.25),
     CloseEnough(0),
     PathDelay(0.0),
-    BlockagePathDelay(0)
+    BlockagePathDelay(0),
+    FlightLevel(1500),
+    ParachuteMaxFallRate(-3),
+    NoParachuteMaxFallRate(-100),
+    ParadropRadius(1024),
+    PoseDir(0),
+    ChuteSound(-1),
+    CurleyShuffle(false),
+    // ---- m5.7-hover/teleport ----
+    HoverHeight(120),
+    HoverBob(30.0),
+    HoverBoost(1.3),
+    HoverAcceleration(0.03),
+    HoverBrake(0.03),
+    HoverDampen(0.8),
+    ChronoDelay(60),
+    ChronoReinfDelay(60),
+    ChronoDistanceFactor(32),
+    ChronoTrigger(true),
+    ChronoMinimumDelay(0),
+    ChronoRangeMinimum(0)
+    // ---- end ----
 {
+    PlayerScatter = false;  // m5.7-transport
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
     for (int land = 0; land < LAND_TYPES; land++) {
@@ -261,6 +284,14 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
     Crate_Rules(ini);
     Combat_Damage(ini);
+    // ---- m5.7-rocket ----
+    // 0x00647F40 (General) V3Rocket*/DMisl* and 0x00646C60 (Combat_Damage)
+    // the rocket warheads (RocketLocomotion.cpp), after the types.
+    Read_Rocket_Rules(ini);
+    // ---- end ----
+    // ---- m5.7-transport ----
+    PlayerScatter = ini.Get_Bool("CombatDamage", "PlayerScatter", PlayerScatter);
+    // ---- end ----
     Radiation(ini);
     // 0x00647D40 [ElevationModel], 0x00647DE0 [WallModel]: numbers only.
     Audio_Visual(ini);
@@ -681,8 +712,40 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
     ConditionYellow = ini.Get_Double("AudioVisual", "ConditionYellow", ConditionYellow);
     PathDelay = ini.Get_Double("AI", "PathDelay", PathDelay);
     BlockagePathDelay = ini.Get_Int("AI", "BlockagePathDelay", BlockagePathDelay);
+    // m5.7 (the exe reads them in [General] 0x00647F40 / [AudioVisual]).
+    FlightLevel = ini.Get_Int("General", "FlightLevel", FlightLevel);
+    ParachuteMaxFallRate = ini.Get_Int("General", "ParachuteMaxFallRate", ParachuteMaxFallRate);
+    NoParachuteMaxFallRate = ini.Get_Int("General", "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
+    ParadropRadius = ini.Get_Int("General", "ParadropRadius", ParadropRadius);
+    PoseDir = ini.Get_Int("General", "PoseDir", PoseDir);
+    CurleyShuffle = ini.Get_Bool("General", "CurleyShuffle", CurleyShuffle);
+    {
+        char name[64];
+        if (ini.Get_String("AudioVisual", "ChuteSound", "", name, sizeof(name)) > 0)
+            ChuteSound = VocClass::Find_Index(name);
+    }
     RA2Log("Movement rules: VeteranSpeed=%g Tracked %g/%g Wheeled %g/%g CloseEnough=%d "
            "ConditionYellow=%g PathDelay=%g BlockagePathDelay=%d",
            VeteranSpeed, TrackedUphill, TrackedDownhill, WheeledUphill, WheeledDownhill,
            CloseEnough, ConditionYellow, PathDelay, BlockagePathDelay);
+    // ---- m5.7-hover/teleport ----
+    HoverHeight = ini.Get_Int("General", "HoverHeight", HoverHeight);
+    HoverBob = ini.Get_Double("General", "HoverBob", HoverBob);
+    HoverBoost = ini.Get_Double("General", "HoverBoost", HoverBoost);
+    HoverAcceleration = ini.Get_Double("General", "HoverAcceleration", HoverAcceleration);
+    HoverBrake = ini.Get_Double("General", "HoverBrake", HoverBrake);
+    HoverDampen = ini.Get_Double("General", "HoverDampen", HoverDampen);
+    ChronoDelay = ini.Get_Int("General", "ChronoDelay", ChronoDelay);
+    ChronoReinfDelay = ini.Get_Int("General", "ChronoReinfDelay", ChronoReinfDelay);
+    ChronoDistanceFactor = ini.Get_Int("General", "ChronoDistanceFactor", ChronoDistanceFactor);
+    ChronoTrigger = ini.Get_Bool("General", "ChronoTrigger", ChronoTrigger);
+    ChronoMinimumDelay = ini.Get_Int("General", "ChronoMinimumDelay", ChronoMinimumDelay);
+    ChronoRangeMinimum = ini.Get_Int("General", "ChronoRangeMinimum", ChronoRangeMinimum);
+    RA2Log("Hover rules: HoverHeight=%d HoverBob=%g HoverBoost=%g HoverAcceleration=%g "
+           "HoverBrake=%g HoverDampen=%g; Chrono: Delay=%d ReinfDelay=%d DistanceFactor=%d "
+           "Trigger=%d MinimumDelay=%d RangeMinimum=%d",
+           HoverHeight, HoverBob, HoverBoost, HoverAcceleration, HoverBrake, HoverDampen,
+           ChronoDelay, ChronoReinfDelay, ChronoDistanceFactor, (int)ChronoTrigger,
+           ChronoMinimumDelay, ChronoRangeMinimum);
+    // ---- end ----
 }

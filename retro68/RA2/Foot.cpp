@@ -15,6 +15,7 @@
 #include "Hdata.h"
 #include "House.h"
 #include "Infantry.h"
+#include "JumpjetLocomotion.h"  // m5.7-jumpjet (Move_Trace)
 #include "Locomotion.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -82,7 +83,6 @@ FootClass::FootClass(HouseClass *house) :
     MarksOccupation(true),
     IsWaitingBlockagePath(false),
     IsSinking(false),
-    IsFallingDown(false),
     AutocreateNo(true),   // m5.5: TechnoClass 0x006C0CD0 sets +0x379 and +0x37A to 1
     AutocreateYes(true)
 {
@@ -102,6 +102,8 @@ FootClass::FootClass(HouseClass *house) :
     GuardScanTimer.Set(0);
     WasNavigating = false;
     ArrivalFrame = -100;
+    IsCrashing = false;  // m5.7-jumpjet
+    QueueUpToEnter = 0;  // m5.7-transport
     Foots.Add(this);
 }
 
@@ -157,6 +159,25 @@ bool FootClass::Mark(MarkType mark)
 {
     if (mark == MARK_CHANGE)
         return true;
+    // ---- m5.7-jumpjet ----
+    // 0x004C2E60 puts the object into its cells (MapClass 0x0054AB70 /
+    // 0x0054AF70) only in the ground layer; in the air (a jumpjet) only
+    // IsDown changes (ObjectClass 0x005D4160).
+    if (In_Which_Layer() != LAYER_GROUND) {
+        if (IsInLimbo)
+            return false;
+        if (mark == MARK_UP) {
+            if (!IsDown)
+                return false;
+            IsDown = false;
+            return true;
+        }
+        if (IsDown)
+            return false;
+        IsDown = true;
+        return true;
+    }
+    // ---- end ----
     return TechnoClass::Mark(mark);
 }
 
@@ -377,6 +398,12 @@ void FootClass::AI(void)
     WasNavigating = navigating;
     if (!IsActive)
         return;
+    // ---- m5.7-transport ----
+    // 0x004C8FF0 calls 0x006D7F70 after the movement (+0x59E cleared).
+    Enter_Queue_AI();
+    if (!IsActive || IsInLimbo)
+        return;
+    // ---- end ----
     // m5.3's firing (TechnoClass::Combat_AI) in the class AIs' order:
     // after FootClass::AI (Unit 0x006FB100: Firing_AI, Rotation_AI).
     Combat_AI();
@@ -409,6 +436,16 @@ void FootClass::Move_Trace(void)
            (unsigned short)PrimaryFacing.Desired, (unsigned short)PrimaryFacing.Start,
            PrimaryFacing.Timer.StartFrame, PrimaryFacing.Timer.TimeLeft,
            (unsigned short)TurretFacing.Desired, (int)Mission, path);
+    // ---- m5.7-jumpjet ----
+    // The flight of a jumpjet: height above the floor, locomotor state,
+    // current/target speed (leptons per frame, truncated), target height.
+    if (Locomotor != 0 && Locomotor->Kind() == LOCO_JUMPJET) {
+        JumpjetLocomotionClass const *jj = static_cast<JumpjetLocomotionClass const *>(Locomotor);
+        RA2Log("MOVEJJ f=%d %s %08lX h=%d state=%d spd=%d tgt=%d th=%d face=%d", Frame, Name(),
+               (unsigned long)UniqueID, Height(), jj->State, (int)jj->CurrentSpeed, (int)jj->TargetSpeed,
+               jj->TargetHeight, (unsigned short)jj->Facing.Current());
+    }
+    // ---- end ----
 }
 
 // game.exe 0x004C9BD0, the movement part (see Foot.h). The audio end,
@@ -432,6 +469,10 @@ void FootClass::Detach(AbstractClass *target, bool all)
         LastDestination = 0;
     if (Unknown490 == target)
         Unknown490 = 0;
+    // ---- m5.7-transport ----
+    if (QueueUpToEnter == target)
+        QueueUpToEnter = 0;
+    // ---- end ----
     TechnoClass::Detach(target, all);
 }
 
@@ -450,3 +491,50 @@ void FootClass::Clear_Navigation(void)
 {
     DestinationQueue.Clear();
 }
+
+// ---- m5.7-jumpjet ----
+// The 0x117C radio message (see Foot.h): not ported.
+void FootClass::Jumpjet_Crash_Landed(void)
+{
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported: radio 0x117C (a crashed jumpjet on the ground; UnitClass 0x00709890)");
+    }
+}
+// ---- end ----
+
+// ---- m5.7-teleport ----
+#include "Anim.h"
+#include "Combat.h"
+
+// game.exe 0x006FB100 / 0x00502D20, the warp part (see Foot.h). The
+// temporal weapon's links (TemporalImUsing +0x208, TemporalTargetingMe
+// +0x20C) are not ported: a unit held by a chrono weapon skips its AI as
+// when TemporalTargetingMe is set.
+bool FootClass::Chrono_Warp_AI(void)
+{
+    if ((BeingWarpedOut || WarpingOut) && Frame % 24 == 0) {
+        AnimTypeClass *sparkle = Rule.Anims[RulesClass::AV_CHRONO_SPARKLE1];
+        if (sparkle != 0) {
+            CoordStruct at = Make_Coord(Coord.X + 0x78, Coord.Y + 0x78, Coord.Z);
+            new AnimClass(sparkle, at, 0, 1, 0x600, 0);
+        }
+    }
+    if (WarpingOut || (BeingWarpedOut && IsImmobilized)) {
+        if (Locomotor != 0)
+            Locomotor->Process();
+        if (!IsActive)
+            return true;
+    }
+    if (!BeingWarpedOut)
+        return false;
+    if (What_Am_I() == RTTI_INFANTRY) {
+        if (TarCom != 0)
+            Assign_Target(0);
+        if (NavCom != 0)
+            Assign_Destination(0, true);
+    }
+    return true;
+}
+// ---- end ----
