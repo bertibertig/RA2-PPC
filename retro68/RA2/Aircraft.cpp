@@ -16,17 +16,40 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+// m5.7
+#include "Anim.h"
+#include "Cell.h"
+#include "Combat.h"
+#include "FlyLocomotion.h"
+#include "Infantry.h"
+#include "Layer.h"
+#include "Matrix3d.h"
+#include "Random.h"
+#include "Rules.h"
+#include "Team.h"
+#include "Vocclass.h"
+#include "WalkLocomotion.h"
 
 TypeList<AircraftClass *> Aircraft;
 
 // game.exe 0x00413A40
 AircraftClass::AircraftClass(AircraftTypeClass *type, HouseClass *house) :
     FootClass(house),
+    Unknown5B0(false),
+    HasPassengers(false),
+    IsLocked(false),
+    PassesLeft(5),
     Type(type)
 {
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
+        // m5.7: the type's Ammo (TechnoClass's constructor part) and the
+        // locomotor (CoCreateInstance of Type +0x31C, Link_To_Object).
+        Ammo = type->Ammo;
+        Locomotor = Create_Locomotor(Locomotor_Kind(type->Locomotor));
+        if (Locomotor != 0)
+            Locomotor->Link_To_Object(this);
     }
     Aircraft.Add(this);
     if (house != 0)
@@ -115,4 +138,440 @@ void AircraftClass::Read_INI(CCINIClass &ini)
         made++;
     }
     RA2Log("[Aircraft]: %d of %d entries placed", made, count);
+}
+
+// ---------------------------------------------------------------------
+// m5.7: flight, paradrops, IFlyControl.
+
+namespace {
+
+inline int Ftol(double value)
+{
+    return (int)(long long)value;
+}
+
+// game.exe 0x005D4CE0 (ObjectClass::Distance_To, inferred name): the 2D
+// distance of the centres (ftol(Fast_Sqrt(dy*dy + dx*dx))); a building
+// target is nearer by 0x40 per foundation cell (not needed: the paradrop
+// targets are cells).
+int Distance_To(ObjectClass const *from, AbstractClass const *to)
+{
+    if (to == 0)
+        return 0;
+    CoordStruct t = to->Center_Coord();
+    CoordStruct f = from->Center_Coord();
+    double dy = (double)(f.Y - t.Y);
+    double dx = (double)(f.X - t.X);
+    return Ftol(Fast_Sqrt(dy * dy + dx * dx));
+}
+
+}  // namespace
+
+// game.exe 0x004147F0 (partial: warping and carried objects, the sinking
+// branch (aircraft do not sink), the target checks of vtable +0x54 and
+// 0x004E55E0 (the port's TechnoClass::AI drops dead targets), the work
+// cell guards and the carryall's cargo facing are not ported).
+void AircraftClass::AI(void)
+{
+    if (Mission != MISSION_ATTACK && Mission != MISSION_PARADROP_OVERFLY)
+        IsLocked = false;
+    FootClass::AI();
+    if (!IsActive || IsInLimbo)
+        return;
+    if (Type->Trailer != 0 && Type->SpawnDelay > 0 && Frame % Type->SpawnDelay == 0)
+        new AnimClass(Type->Trailer, Coord, 1, 1, 0x600, 0);
+    if (!Map.Is_Within_Usable_Area(Get_Cell(), true) && Is_Leaving_Map()) {
+        RA2Log("Aircraft: %s left the map f=%d", Type->ID, Frame);
+        Combat_Remove(this);
+        return;
+    }
+    if (Ready_To_Commence())
+        Commence();
+    if (Unknown5B0 && Mission != MISSION_ATTACK) {
+        Unknown5B0 = false;
+        Ammo--;
+    }
+    // The damage smoke: below ConditionRed in the air, 10% a frame (80%
+    // when dead); one Scen.Random draw only then.
+    if (Type->Strength > 0 && (double)Strength / (double)Type->Strength < Rule.ConditionRed &&
+        Height() > 0) {
+        int chance = Strength != 0 ? 10 : 80;
+        if (Scen.Random.Random_Ranged(0, 99) < chance) {
+            // The anim of 0x00425640's name (a smoke): drawing, not ported.
+        }
+    }
+}
+
+// game.exe 0x00414020
+bool AircraftClass::Unlimbo(CoordStruct const &coord, int dir)
+{
+    CoordStruct c = coord;
+    if (!Type->MissileSpawn) {
+        if (!SpawnedInAir && Map.Is_Within_Usable_Area(Coord_Cell(coord), false))
+            c.Z = Map.Get_Cell_Floor_Height(coord);
+        else
+            c.Z = Map.Get_Cell_Floor_Height(coord) + Type->Flight_Level();
+    }
+    if (!FootClass::Unlimbo(c, dir))
+        return false;
+    // Type +0x200 with Landable= and a weapon whose +0x11F is clear keep
+    // SpawnedInAir as it was; every other aircraft gets it set (the +0x200
+    // and +0x11F tests are approximated by "Landable with no weapon").
+    WeaponStruct const *w = Get_Weapon(0);
+    bool keep = Type->Landable && (w == 0 || w->WeaponType == 0);
+    if (!keep)
+        SpawnedInAir = true;
+    if (Passengers.First != 0)
+        HasPassengers = true;
+    PrimaryFacing.Set((short)((dir & 0xFF) << 8));
+    Set_Speed(Height() == Type->Flight_Level() ? 1.0 : 0.0);
+    return true;
+}
+
+// game.exe 0x00417010 (partial: rearming at a dock (vtable +0x4AC, the
+// radio HELLO) and the team's waypoints are not ported; an aircraft
+// without a dock retreats when it came from the edge, else guards).
+void AircraftClass::Enter_Idle_Mode(bool initial)
+{
+    if (Has_Suspended_Mission()) {
+        Restore_Mission();
+        if (Mission == MISSION_PATROL) {
+            Status = 0;
+            IsLocked = false;
+        }
+        return;
+    }
+    if (Mission == MISSION_RETREAT ||
+        (Mission > MISSION_PATROL && Mission < MISSION_WAIT))
+        return;
+    if (MissionQueue == MISSION_PARADROP_APPROACH) {
+        Commence();
+        return;
+    }
+    TeamClass *team = Team_Of(this);
+    MissionType mission = MISSION_GUARD;
+    if (In_Which_Layer() == LAYER_GROUND || Height() <= Fly_Landing_Altitude() ||
+        Type->MissileSpawn) {
+        if (SpawnedInAir) {
+            if (Passengers.First == 0) {
+                if (team == 0) {
+                    Assign_Target(0);
+                    Assign_Destination(0, true);
+                    mission = MISSION_RETREAT;
+                }
+            } else {
+                mission = team != 0 ? MISSION_AREA_GUARD : MISSION_UNLOAD;
+            }
+        } else {
+            Assign_Destination(0, true);
+            Assign_Target(0);
+        }
+    } else if (SpawnedInAir && (Passengers.First == 0 || Ammo == 0)) {
+        Assign_Target(0);
+        Assign_Destination(0, true);
+        mission = MISSION_RETREAT;
+    }
+    (void)initial;
+    Queue_Mission(mission, false);
+}
+
+// game.exe 0x0041A1C0 (partial: the dock conversations with an
+// airfield or helipad target follow with the docking).
+void AircraftClass::Assign_Destination(AbstractClass *target, bool flag)
+{
+    FootClass::Assign_Destination(target, flag);
+}
+
+// game.exe 0x00415FF0 / 0x00416010 (Mission_Move of a non-carryall; the
+// team's waypoint path step of state 2, the airfield pick 0x004185B0 and
+// 0x00419250's landing check are not ported).
+int AircraftClass::Mission_Move(void)
+{
+    switch (Status) {
+    case 0:
+        if (NavCom == 0) {
+            Enter_Idle_Mode(false);
+        } else {
+            Assign_Destination(NavCom, true);
+            Status = 1;
+        }
+        return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
+    case 1:
+        if (NavCom != 0 && Locomotor != 0) {
+            Locomotor->Move_To(NavCom->Center_Coord());
+            Status = 2;
+            return 1;
+        }
+        break;
+    case 2:
+    case 4:
+        if (Locomotor == 0 || !Locomotor->Is_Moving())
+            Status = 3;
+        return 1;
+    case 3:
+        if (Locomotor != 0 && Locomotor->Is_Moving())
+            return 1;
+        break;
+    default:
+        return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
+    }
+    Enter_Idle_Mode(false);
+    return 1;
+}
+
+// game.exe 0x00419D00 (partial: the rearm trips of the flags
+// 0x0083C4D4/5 and the computer's target pick 0x004EB360).
+int AircraftClass::Mission_Guard(void)
+{
+    if (Height() == Type->Flight_Level()) {
+        if (Team_Of(this) != 0) {
+            if (NavCom != 0)
+                Queue_Mission(MISSION_MOVE, false);
+            return Control().Normal_Delay();
+        }
+        WeaponStruct const *w = Get_Weapon(0);
+        if (w == 0 || w->WeaponType == 0) {
+            Assign_Destination(Map[Get_Cell()], true);
+            Queue_Mission(MISSION_MOVE, false);
+            return 1;
+        }
+        Enter_Idle_Mode(false);
+        return 1;
+    }
+    if (TarCom != 0) {
+        Queue_Mission(MISSION_ATTACK, false);
+        return 1;
+    }
+    WeaponStruct const *w = Get_Weapon(0);
+    if (w == 0 || w->WeaponType == 0)
+        return 0x2D;
+    if (Height() == 0 && !Has_Any_Link())
+        return 0x2D;
+    if (House == 0 || !House->Is_Human())
+        return FootClass::Mission_Guard();
+    return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
+}
+
+// game.exe 0x0041A080
+int AircraftClass::Mission_Area_Guard(void)
+{
+    if (Height() == Type->Flight_Level()) {
+        if (Team_Of(this) == 0)
+            Enter_Idle_Mode(false);
+        return 1;
+    }
+    if (Ammo == 0) {
+        WeaponStruct const *w = Get_Weapon(0);
+        if (w != 0 && w->WeaponType != 0 && !Has_Any_Link())
+            Enter_Idle_Mode(false);
+    }
+    if (TarCom == 0)
+        return FootClass::Mission_Area_Guard();
+    Queue_Mission(MISSION_ATTACK, false);
+    return 1;
+}
+
+// game.exe 0x00415300
+int AircraftClass::Mission_Retreat(void)
+{
+    if (NavCom == 0) {
+        int edge = House != 0 ? House->Edge : 0;
+        if (edge < 0 || edge > 3)
+            edge = 0;
+        CellStruct cell = Map_Pick_Cell_On_Edge(edge);
+        if (cell.X != 0 || cell.Y != 0)
+            Assign_Destination(Map[cell], true);
+    } else if (NavCom == Map[Get_Cell()]) {
+        Assign_Destination(0, true);
+    }
+    return 3;
+}
+
+// game.exe 0x00415190
+int AircraftClass::Mission_Paradrop_Approach(void)
+{
+    if (TarCom == 0) {
+        Assign_Destination(0, true);
+        Queue_Mission(MISSION_RETREAT, false);
+        return 3;
+    }
+    if (NavCom == 0) {
+        Assign_Destination(TarCom, true);
+        return 3;
+    }
+    if (Distance_To(this, TarCom) <= Rule.ParadropRadius) {
+        Queue_Mission(MISSION_PARADROP_OVERFLY, false);
+        PassesLeft--;
+    }
+    return 3;
+}
+
+// game.exe 0x00415210
+int AircraftClass::Mission_Paradrop_Overfly(void)
+{
+    IsLocked = true;
+    if (TarCom == 0 || Passengers.First == 0) {
+        IsLocked = false;
+    } else if (Distance_To(this, TarCom) <= Rule.ParadropRadius) {
+        if (Map.Is_Within_Usable_Area(Get_Cell(), false))
+            Drop_Passenger();
+        return 5;
+    } else {
+        IsLocked = false;
+        if (PassesLeft > 0) {
+            Queue_Mission(MISSION_PARADROP_APPROACH, false);
+            return 5;
+        }
+    }
+    Assign_Target(0);
+    Assign_Destination(0, true);
+    Queue_Mission(MISSION_RETREAT, false);
+    return 5;
+}
+
+// vtable +0x224 (game.exe 0x00414D90): the carryall/transport unload;
+// not ported.
+int AircraftClass::Mission_Unload(void)
+{
+    return 450;
+}
+
+// game.exe 0x00415510
+void AircraftClass::Drop_Passenger(void)
+{
+    FootClass *p = Passengers.Remove_First();
+    if (p == 0)
+        return;
+    Ammo--;
+    CoordStruct centre = Center_Coord();
+    short facing = PrimaryFacing.Current();
+    short side = (Ammo & 1) == 0 ? (short)(facing + 0x3FFF) : (short)(facing - 0x3FFF);
+    double angle = (double)((int)side - 0x3FFF) * -9.587672516830327e-05;
+    CoordStruct at;
+    at.Y = Ftol((double)centre.Y - (double)Fast_Sin(angle) * 128.0);
+    at.X = Ftol((double)Fast_Cos(angle) * 128.0 + (double)centre.X);
+    at.Z = centre.Z;
+    CellClass *cell = Map[Coord_Cell(at)];
+    if (p->Can_Enter_Cell(cell, -1, 0, 0, true) == MOVE_OK) {
+        CoordStruct spot = Find_Infantry_Subposition(cell, at, false, false);
+        if (spot.X != 0 || spot.Y != 0 || spot.Z != 0) {
+            CoordStruct drop = Make_Coord(spot.X, spot.Y, at.Z);
+            if (p->Spawn_Parachuted(drop)) {
+                // ChuteSound at the plane (VocClass::PlayAt; the port plays
+                // it without position).
+                if (Rule.ChuteSound != -1)
+                    VocClass::Play_Global(Rule.ChuteSound, 0, 1.0f);
+                p->LastMapCoords = Coord_Cell(drop);
+                TeamClass *team = Team_Of(p);
+                if (team != 0)
+                    team->Liberate_Member(p);
+                PassesLeft = 5;
+                ROFTimerStart = Frame;
+                ROFTimerLeft = 0;
+                RA2Log("Paradrop: %s drops %s at (%d,%d) f=%d", Type->ID,
+                       p->Techno_Type_Class()->ID, Coord_Cell(drop).X, Coord_Cell(drop).Y, Frame);
+                return;
+            }
+        }
+    }
+    Passengers.Add(p);
+    Ammo++;
+}
+
+// game.exe 0x0041ADF0: 100 for a carryall with cargo (or docked), else 0.
+int AircraftClass::Fly_Landing_Altitude(void)
+{
+    if (!Type->Carryall)
+        return 0;
+    if (Passengers.First != 0 || Has_Any_Link())
+        return 100;
+    return 0;
+}
+
+// game.exe 0x0041AEB0: Rules PoseDir without a dock and cargo, else the
+// facing's eighth.
+int AircraftClass::Fly_Landing_Direction(void)
+{
+    if (!Has_Any_Link() && Passengers.First == 0)
+        return Rule.PoseDir;
+    return ((((unsigned short)PrimaryFacing.Current() >> 12) + 1) >> 1) & 7;
+}
+
+// game.exe 0x0041AF40: the primary weapon's projectile flies a run
+// (projectile +0x2AC < 2 and not +0x26E); not ported: no run.
+bool AircraftClass::Fly_Weapon_Run(void) const
+{
+    return false;
+}
+
+bool AircraftClass::Fly_Is_Fighter(void) const
+{
+    return Type->Fighter;
+}
+
+// game.exe 0x0041AFD0
+bool AircraftClass::Is_Leaving_Map(void)
+{
+    if (TarCom != 0 || !IsWithinUsableArea)
+        return false;
+    MissionType m = Get_Mission();
+    if (m == MISSION_PARADROP_APPROACH || m == MISSION_PARADROP_OVERFLY)
+        return false;
+    // With a team the exe asks the team (0x006BA990); the port answers
+    // SpawnedInAir for both.
+    return SpawnedInAir;
+}
+
+bool AircraftClass::Can_Land_In(CellStruct const &cell)
+{
+    return Can_Enter_Cell(Map[cell], -1, -1, 0, true) == MOVE_OK;
+}
+
+bool AircraftClass::Is_In_Contact_With(ObjectClass const *object) const
+{
+    for (int i = 0; i < ContactCount; i++)
+        if (Contacts[i] == object)
+            return true;
+    return false;
+}
+
+// game.exe 0x00639970, the Droppod branch.
+bool Paradrop_Reinforcements(FootClass *members, CellStruct const &cell, bool transport_origin,
+                             CellStruct const &origin)
+{
+    if (members == 0)
+        return false;
+    int index = AircraftTypeClass::Find_Index("PDPLANE");
+    if (index == -1)
+        return false;
+    ScenarioLoading++;
+    AircraftClass *plane = new AircraftClass(AircraftTypeClass::Array[index], members->House);
+    ScenarioLoading--;
+    plane->SpawnedInAir = true;
+    CellStruct edge;
+    if (!transport_origin) {
+        int e = members->House != 0 ? members->House->Edge : 0;
+        if (e < 0 || e > 3)
+            e = 0;
+        edge = Map_Pick_Cell_On_Edge(e);
+    } else {
+        edge = origin;
+    }
+    plane->Queue_Mission(MISSION_PARADROP_APPROACH, false);
+    plane->Assign_Destination(0, true);
+    plane->Assign_Target(Map[cell]);
+    ScenarioLoading++;
+    bool ok = plane->Unlimbo(Cell_Coord(edge, 0), 0);
+    ScenarioLoading--;
+    if (!ok) {
+        RA2Log("Paradrop: no plane at (%d,%d)", edge.X, edge.Y);
+        Combat_Remove(plane);
+        return true;
+    }
+    plane->HasPassengers = true;
+    plane->Passengers.Add(members);
+    plane->Commence();
+    RA2Log("Paradrop: PDPLANE from (%d,%d) to (%d,%d), %d passengers f=%d", edge.X, edge.Y,
+           cell.X, cell.Y, plane->Passengers.NumPassengers, Frame);
+    return true;
 }

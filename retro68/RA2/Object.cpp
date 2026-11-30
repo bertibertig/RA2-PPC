@@ -303,6 +303,9 @@ void ObjectTypeClass::Load_Voxel(void)
 #include "Mouse.h"
 #include "Object.h"
 #include "Tag.h"  // m5.6
+#include "Anim.h"  // m5.7
+#include "Foot.h"  // m5.7
+#include "Rules.h"  // m5.7
 #include "Scenario.h"
 #include "Theater.h"
 #include "Typelist.h"
@@ -324,6 +327,10 @@ ObjectClass::ObjectClass(void) :
     RandomDraw(-1)
 {
     Coord = Make_Coord(0, 0, 0);
+    FallRate = 0;           // m5.7
+    HasParachute = false;
+    IsFallingDown = false;
+    DamageOnLanding = false;
 }
 
 ObjectClass::~ObjectClass(void)
@@ -484,6 +491,87 @@ TypeList<ObjectClass *> CurrentObjects;
 // changes nothing here.
 void ObjectClass::AI(void)
 {
+    // m5.7: the fall (0x005D27F0 from 0x005D28A0; the ambient sounds of
+    // the first part are the sound milestone's).
+    if (!IsFallingDown)
+        return;
+    LayerType before = In_Which_Layer();
+    int z = Coord.Z + FallRate;
+    if (IsDown) {
+        Mark(MARK_UP);
+        Coord.Z = z;
+        Mark(MARK_DOWN);
+    } else {
+        Coord.Z = z;
+    }
+    if (Height() < 1) {
+        Set_Height(0);
+        IsFallingDown = false;
+        RTTIType rtti = What_Am_I();
+        if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT)
+            static_cast<FootClass *>(this)->Per_Cell_Process(PCP_END);  // vtable +0x174(2)
+        RA2Log("Fall: %s landed at (%d,%d) f=%d", Name(), Get_Cell().X, Get_Cell().Y, Frame);
+        // 0x00420D30: the attached anims (the parachute) end.
+        for (int i = 0; i < AnimClass::Array.Count(); i++) {
+            AnimClass *anim = AnimClass::Array[i];
+            if (anim->OwnerObject == this)
+                anim->RemainingIterations = 0;
+        }
+    }
+    if (IsInLimbo) {
+        Remove_From_Layer(this);
+        return;
+    }
+    int rate;
+    int max;
+    if (!HasParachute) {
+        // fild; fsub [0x0079B5E8] (1.4 at the exe's precision); ftol.
+        rate = (int)(long long)((double)FallRate - 1.4);
+        max = Rule.NoParachuteMaxFallRate;
+    } else {
+        rate = FallRate - 1;
+        max = Rule.ParachuteMaxFallRate;
+    }
+    FallRate = max < rate ? rate : max;
+    if (before != In_Which_Layer()) {
+        Remove_From_Layer(this);
+        Submit_To_Layer(this);
+    }
+    if (!IsFallingDown && DamageOnLanding && Strength > 0) {
+        int damage = Strength;
+        Take_Damage(damage, 0, Rule.C4Warhead, 0, true, true);
+    }
+}
+
+// m5.7: game.exe 0x005D4240 (Spawn_Parachuted, inferred name; the
+// TechnoClass movement-zone test of a techno (IsClearToMove of its
+// MovementZone) is done by Unlimbo's Can_Enter_Cell in the port).
+bool ObjectClass::Spawn_Parachuted(CoordStruct const &coord)
+{
+    CellStruct cellxy = Coord_Cell(coord);
+    if (!Map.Is_Within_Usable_Area(cellxy, false))
+        return false;
+    IsFallingDown = true;
+    CellClass *cell = Map[cellxy];
+    if (cell == 0)
+        return false;
+    if ((cell->Flags & 0x100) != 0) {
+        OnBridge = true;
+        if ((cell->Flags & 0x200) == 0)
+            return false;
+    }
+    if (!Unlimbo(coord, 0x80))
+        return false;
+    Set_Coord(coord);
+    AnimTypeClass *type = What_Am_I() == RTTI_BULLET ? Rule.Anims[RulesClass::AV_BOMB_PARACHUTE]
+                                                     : Rule.Anims[RulesClass::AV_PARACHUTE];
+    if (type != 0) {
+        AnimClass *anim = new AnimClass(type, coord, 0, 1, 0x600, 0);
+        anim->Set_Owner_Object(this);
+        // A non-bullet's anim also gets its house (vtable +0x1CC, +0xBC) and
+        // the cell's light level (+0x10A, +0xE4): drawing details.
+    }
+    return true;
 }
 
 // game.exe 0x005D3BD0
@@ -611,4 +699,20 @@ int ObjectClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
         result = RESULT_DESTROYED;
     }
     return result;
+}
+
+// m5.7: vtable +0xD0 (partial: the foot's neighbour counts +0x122, the
+// locomotor's occupation bits, sounds and the team bookkeeping of
+// 0x004C9BD0/0x006C4480 are not ported).
+bool ObjectClass::Limbo(void)
+{
+    if (IsInLimbo)
+        return false;
+    if (IsSelected)
+        Unselect();
+    Mark(MARK_UP);
+    Remove_From_Layer(this);
+    Logic.Remove(this);
+    IsInLimbo = true;
+    return true;
 }

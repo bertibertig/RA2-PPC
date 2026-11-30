@@ -68,6 +68,10 @@ public:
     // (DoType); `force` interrupts an uninterruptible one, `randomstart`
     // starts at a random stage (Scen.Random); false when unchanged.
     virtual bool Do_Action(int seq, bool force = false, bool randomstart = false);
+    // m5.7: vtable +0xE0 (game.exe 0x005083B0): ObjectClass's, then Hunt
+    // for a computer house, Guard for a human one, and the paradrop
+    // sequence (0x21).
+    virtual bool Spawn_Parachuted(CoordStruct const &coord);
     // game.exe 0x00500350 (inferred name Shape_Number): the SHP frame of
     // the sequence, stage and facing.
     int Shape_Number(void) const;

@@ -233,6 +233,14 @@ public:
     int CloseEnough;            // +0x1380 [General] leptons (Get_Lepton)
     double PathDelay;           // +0x13C8 [AI] minutes (* 900 = frames)
     int BlockagePathDelay;      // +0x13D0 [AI] frames
+    // --- m5.7 aircraft and paradrops ---
+    int FlightLevel;            // +0x6DC [General] (1500)
+    int ParachuteMaxFallRate;   // +0x6E0 [General] (-3)
+    int NoParachuteMaxFallRate; // +0x6E4 [General] (-100)
+    int ParadropRadius;         // +0x468 [General] leptons (1024)
+    int PoseDir;                // +0x50 [General] aircraft landing facing (0..7)
+    int ChuteSound;             // +0x63C [AudioVisual] the VocClass index (-1)
+    // --- m5.7 end ---
 };
 
 // The rules object (0x00839848 points at it in the exe).

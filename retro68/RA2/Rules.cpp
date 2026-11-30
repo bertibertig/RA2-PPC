@@ -165,7 +165,13 @@ RulesClass::RulesClass(void) :
     ConditionRed(0.25),
     CloseEnough(0),
     PathDelay(0.0),
-    BlockagePathDelay(0)
+    BlockagePathDelay(0),
+    FlightLevel(1500),
+    ParachuteMaxFallRate(-3),
+    NoParachuteMaxFallRate(-100),
+    ParadropRadius(1024),
+    PoseDir(0),
+    ChuteSound(-1)
 {
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
@@ -678,6 +684,17 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
     ConditionYellow = ini.Get_Double("AudioVisual", "ConditionYellow", ConditionYellow);
     PathDelay = ini.Get_Double("AI", "PathDelay", PathDelay);
     BlockagePathDelay = ini.Get_Int("AI", "BlockagePathDelay", BlockagePathDelay);
+    // m5.7 (the exe reads them in [General] 0x00647F40 / [AudioVisual]).
+    FlightLevel = ini.Get_Int("General", "FlightLevel", FlightLevel);
+    ParachuteMaxFallRate = ini.Get_Int("General", "ParachuteMaxFallRate", ParachuteMaxFallRate);
+    NoParachuteMaxFallRate = ini.Get_Int("General", "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
+    ParadropRadius = ini.Get_Int("General", "ParadropRadius", ParadropRadius);
+    PoseDir = ini.Get_Int("General", "PoseDir", PoseDir);
+    {
+        char name[64];
+        if (ini.Get_String("AudioVisual", "ChuteSound", "", name, sizeof(name)) > 0)
+            ChuteSound = VocClass::Find_Index(name);
+    }
     RA2Log("Movement rules: VeteranSpeed=%g Tracked %g/%g Wheeled %g/%g CloseEnough=%d "
            "ConditionYellow=%g PathDelay=%g BlockagePathDelay=%d",
            VeteranSpeed, TrackedUphill, TrackedDownhill, WheeledUphill, WheeledDownhill,

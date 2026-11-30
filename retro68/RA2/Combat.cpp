@@ -4,6 +4,7 @@
 // docs/findings.md "Combat: weapons, damage, bullets, anims (m5.3)".
 
 #include "Combat.h"
+#include "Aircraft.h"  // m5.7
 
 #include <windows.h>
 #include <fenv.h>
@@ -430,6 +431,8 @@ void Combat_Detach(AbstractClass *object)
         Infantry[i]->Detach(object, true);
     for (int i = 0; i < Buildings.Count(); i++)
         Buildings[i]->Detach(object, true);
+    for (int i = 0; i < Aircraft.Count(); i++)  // m5.7
+        Aircraft[i]->Detach(object, true);
 }
 
 void Combat_Remove(ObjectClass *object)
@@ -441,7 +444,8 @@ void Combat_Remove(ObjectClass *object)
             return;
     Combat_Detach(object);
     // m5.2: a foot leaves its neighbours' +0x122 counts (FootClass::Limbo).
-    if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY)
+    if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY
+        || object->What_Am_I() == RTTI_AIRCRAFT)  // m5.7
         static_cast<FootClass *>(object)->Limbo_Movement();
     if (object->IsDown)
         object->Mark(MARK_UP);

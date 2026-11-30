@@ -83,7 +83,6 @@ FootClass::FootClass(HouseClass *house) :
     MarksOccupation(true),
     IsWaitingBlockagePath(false),
     IsSinking(false),
-    IsFallingDown(false),
     AutocreateNo(false),
     AutocreateYes(false)
 {

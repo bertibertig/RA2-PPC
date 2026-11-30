@@ -788,3 +788,16 @@ void InfantryClass::Walk_Stopped(void)
     }
 }
 // --- end m5.2 ---
+
+// m5.7: game.exe 0x005083B0
+bool InfantryClass::Spawn_Parachuted(CoordStruct const &coord)
+{
+    if (!ObjectClass::Spawn_Parachuted(coord))
+        return false;
+    if (House == 0 || !House->Is_Human())
+        Queue_Mission(MISSION_HUNT, false);
+    else
+        Queue_Mission(MISSION_GUARD, false);
+    Do_Action(0x21, true, false);
+    return true;
+}

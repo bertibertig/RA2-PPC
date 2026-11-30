@@ -129,6 +129,17 @@ CellStruct Map_Nearby_Location(CellStruct const &cell, int speed, int zone, int 
 // position of `coord`'s cell (a higher cell in front can hide it).
 CellStruct Map_Visible_Cell(CoordStruct const &coord);
 // ---- end ----
+// ---- m5.7 (MapNearby.cpp) ----
+// game.exe 0x0049A700 (MapClass::PickCellOnEdge): a cell on the map's
+// `edge` (0 north .. 3 west, in the local screen-aligned grid) where
+// `speed` may enter. With a reference cell (`a`, else `b`) the edge
+// nearest it, scanned from it; without, a Scen.Random start (and for the
+// south edge a random one of the candidates).
+CellStruct Map_Pick_Cell_On_Edge(int edge, CellStruct const &a, CellStruct const &b, int speed,
+                                 bool check_zone, int mzone);
+// The aircraft's form: empty reference cells, Winged.
+CellStruct Map_Pick_Cell_On_Edge(int edge);
+// ---- end m5.7 ----
 
 class MouseClass;
 extern MouseClass Map;          // 0x008324E0

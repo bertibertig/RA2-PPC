@@ -151,6 +151,22 @@ public:
     int LastSightRange;         // +0x1F4 the sight of the last Look
     unsigned short RandomValue; // +0x320 (the constructor's draw)
     bool IsWithinUsableArea;    // +0x32D (Unlimbo: the cell is in the map's local area)
+    // --- m5.7 aircraft and transports ---
+    // The passengers (PassengersClass at +0xF8: the count, the first; the
+    // rest are linked through ObjectClass::Next).
+    struct PassengersClass {
+        int NumPassengers;      // +0xF8
+        class FootClass *First; // +0xFC
+        // game.exe 0x00468960 (PassengersClass::Add): `foot` into limbo
+        // (only it; a chain it heads comes along unchanged), its chain in
+        // front of the passengers, the count recounted.
+        void Add(class FootClass *foot);
+        // game.exe 0x004689F0 (RemoveFirstPassenger)
+        class FootClass *Remove_First(void);
+    } Passengers;
+    float AngleRotatedForwards; // +0x240 the forward pitch of a flying object (radians)
+    bool SpawnedInAir;          // +0x32C (inferred name: an aircraft that starts at flight level)
+    // --- m5.7 end ---
     int Veterancy;              // [Units] veterancy (VeterancyStruct at +0x150 in the exe; percent here)
     FacingClass PrimaryFacing;  // the body
     FacingClass TurretFacing;   // the turret (or the body again)

@@ -451,6 +451,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Techno.h"
+#include "Foot.h"  // m5.7 (passengers)
 // m5.1
 #include "Event.h"
 #include "Logic.h"
@@ -487,6 +488,11 @@ TechnoClass::TechnoClass(HouseClass *house) :
     ArmorBias(1.0),
     FirepowerBias(1.0)
 {
+    // m5.7
+    Passengers.NumPassengers = 0;
+    Passengers.First = 0;
+    AngleRotatedForwards = 0.0f;
+    SpawnedInAir = false;
     // m5.1: into the unique ID table (the derived constructors do it in
     // the exe, 0x004FF640 and the others).
     Unique_ID_Register(this);
@@ -755,6 +761,7 @@ MissionType TechnoClass::Mission_From_Event(EventClass const &event)
 #include "Combat.h"
 #include "Matrix3d.h"
 #include "Vocclass.h"
+#include "Rules.h"  // m5.7
 
 // vtable +0x288: the turret facing for a type with Turret=, else the body.
 short TechnoClass::Weapon_Facing(void) const
@@ -791,8 +798,8 @@ int TechnoClass::Select_Weapon(AbstractClass *target) const
         return s != 0 && s->WeaponType != 0 ? 1 : 0;
     if (s == 0 || s->WeaponType == 0 || target == 0)
         return 0;
-    ObjectClass *object = (ObjectClass *)target;
-    ObjectTypeClass const *tt = object->Class_Of();
+    ObjectClass *object = Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;  // m5.7: cells
+    ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     if (tt == 0)
         return 0;
     int armor = tt->Armor;
@@ -865,14 +872,16 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
     WeaponStruct const *w = Get_Weapon(which);
     if (w == 0 || w->WeaponType == 0 || w->WeaponType->Projectile == 0)
         return FIRE_CANT;
-    ObjectClass *object = (ObjectClass *)target;
-    if (object->Strength <= 0 || object->IsInLimbo || !object->IsActive)
+    // m5.7: a cell target (a paradrop plane's, AbstractClass +0x14 bit 0
+    // clear in the exe) has none of the object tests.
+    ObjectClass *object = Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;
+    if (object != 0 && (object->Strength <= 0 || object->IsInLimbo || !object->IsActive))
         return FIRE_ILLEGAL;
     if (ROF_Left() != 0)
         return FIRE_REARM;
     if (Ammo == 0)
         return FIRE_AMMO;
-    ObjectTypeClass const *tt = object->Class_Of();
+    ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     WarheadTypeClass const *wh = w->WeaponType->Warhead;
     if (tt != 0 && wh != 0 && tt->Armor >= 0 && tt->Armor < WarheadTypeClass::ARMOR_COUNT &&
         wh->Verses[tt->Armor] == 0.0)
@@ -1131,4 +1140,37 @@ void Techno_Death_Anims(TechnoClass *techno)
 int TechnoTypeClass::Flight_Level(void) const
 {
     return FlightLevel != -1 ? FlightLevel : Rule.FlightLevel;
+}
+
+// ---- m5.7 transports ----
+
+// game.exe 0x00468960
+void TechnoClass::PassengersClass::Add(FootClass *foot)
+{
+    if (foot == 0)
+        return;
+    foot->Limbo();
+    ObjectClass *tail = foot;
+    while (tail->Next != 0 && tail->Next->Is_Techno())
+        tail = tail->Next;
+    tail->Next = First;
+    First = foot;
+    NumPassengers = 0;
+    for (ObjectClass *o = First; o != 0; o = o->Next) {
+        NumPassengers++;
+        if (o->Next != 0 && !o->Next->Is_Techno())
+            break;
+    }
+}
+
+// game.exe 0x004689F0
+FootClass *TechnoClass::PassengersClass::Remove_First(void)
+{
+    FootClass *first = First;
+    if (first == 0)
+        return 0;
+    First = static_cast<FootClass *>(first->Next);
+    first->Next = 0;
+    NumPassengers--;
+    return first;
 }

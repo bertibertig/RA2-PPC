@@ -9,11 +9,13 @@
 
 #include "Aircraft.h"
 #include "Cell.h"
+#include "Combat.h"
 #include "Externs.h"
 #include "Foot.h"
 #include "House.h"
 #include "Layer.h"
 #include "Map.h"
+#include "Mouse.h"
 #include "Matrix3d.h"
 #include "Random.h"
 #include "Rules.h"
@@ -21,7 +23,7 @@
 #include "Type.h"
 #include "WalkLocomotion.h"
 
-extern void RA2Log(char const *fmt, ...);
+#include "ra2_platform.h"
 
 namespace {
 
@@ -393,7 +395,7 @@ void FlyLocomotionClass::Movement_AI(void)
                 }
                 RA2Log("Fly: %s crashed (death weapon and debris not ported)",
                        foot->Techno_Type_Class()->ID);
-                delete foot;
+                Combat_Remove(foot);
             }
             return;
         }
@@ -418,7 +420,7 @@ void FlyLocomotionClass::Movement_AI(void)
         next.Y = Ftol((double)coord.Y - (double)Fast_Sin(angle) * (double)speed);
         next.X = Ftol((double)Fast_Cos(angle) * (double)speed + (double)coord.X);
     }
-    if (!Map.Coordinates_Legal(Coord_Cell(next)) && air != 0 && air->Stay_On_Map()) {
+    if (!Map.Coordinates_Legal(Coord_Cell(next)) && air != 0 && air->Is_Leaving_Map()) {
         // The push back into the map (0x004BD3A0..0x004BD410): not ported,
         // the aircraft holds its place this frame.
     } else {
@@ -711,11 +713,11 @@ bool FlyLocomotionClass::Leave_Map(void)
         FootClass *p = air->Passengers.Remove_First();
         // The passenger's house +0x141 / team +0x81 flags (a lost unit
         // does not count as a loss): the statistics follow.
-        delete p;
+        Combat_Remove(p);
     }
     RA2Log("Fly: %s left the map", Owner->Techno_Type_Class()->ID);
     // vtable +0x348 (the team's loss bookkeeping) and +0xF0 (delete).
-    delete air;
+    Combat_Remove(air);
     return true;
 }
 

@@ -214,7 +214,7 @@ public:
     // Techno/Object fields the movement reads (m5.2 block; the exe's
     // offsets).
     bool IsSinking;                 // Techno +0x325
-    bool IsFallingDown;             // Object +0x7A (inferred)
+    // m5.7: IsFallingDown (+0x7A) moved to ObjectClass (Spawn_Parachuted).
     CDTimerClass GuardScanTimer;    // Techno +0x244 (Unit Per_Cell_Process: the guard re-scan delay)
     bool WasNavigating;             // port: the "Move: ... arrived" log line (FootClass::AI)
     int ArrivalFrame;               // port: RA2_MOVE_TRACE keeps tracing two frames after it
