@@ -1,7 +1,7 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
 // CellClass of game.exe 1.006 (Cell.cpp; vtable 0x0079DB04, 0x148 bytes):
-// one cell of the isometric map. Standalone for now; in the exe it derives
+// one cell of the isometric map. Derives (since m5.1) as in the exe
 // from AbstractClass (the first 0x24 bytes) with the COM interfaces of
 // IPersistStream. Only the fields the map load fills are here; the
 // original offsets are in the comments, names after YRpp where they match.
@@ -47,18 +47,23 @@ enum {
     SIGHT_MAPPED = 0x10
 };
 
+// Phase 5 m5.1: an AbstractClass as in the exe (a cell can be a target
+// or a destination: Assign_Target, Assign_Destination, the events'
+// TargetClass with RTTI_CELL). The constructor takes a unique ID as the
+// exe's does (0x00470F10 calls 0x0040FFD0).
 class CellClass : public AbstractClass
 {
 public:
-    // m5.2: the AbstractClass part (cells are movement targets: NavCom).
-    virtual RTTIType What_Am_I(void) const { return RTTI_CELL; }
-    virtual int Size_Of(void) const { return 0x148; }
-    // vtable +0x48 / +0x4C (inferred): the cell's centre on its floor.
+    // m5.2: vtable +0x48 / +0x4C (inferred): the cell's centre on its floor.
     virtual CoordStruct Center_Coord(void) const;
 
     // game.exe 0x00470F10; the exe also runs it again on an existing cell
     // to clear it (Init_Clear, the IsoMapPack readers' work cell).
     CellClass(void);
+    // ---- Phase 5 m5.1 ----
+    virtual RTTIType What_Am_I(void) const { return RTTI_CELL; }  // vtable +0x2C
+    virtual int Size_Of(void) const { return 0x148; }
+    // ---- end m5.1 ----
     void Clear(void);
 
     // game.exe 0x0047A450
@@ -182,6 +187,10 @@ public:
     // 2..4; -1 none), on the ground and on the bridge deck.
     int InfantryOwner;              // +0x54 (-1)
     int AltInfantryOwner;           // +0x58 (-1)
+
+    // m5.6: the cell's tag ([CellTags]; Tag.h Cell_Tag/Cell_Replace_Tag).
+    class TagClass *CellTag;        // +0x3C
+    // m5.6 end
 };
 
 #endif

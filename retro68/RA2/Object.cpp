@@ -296,17 +296,24 @@ void ObjectTypeClass::Load_Voxel(void)
 // ---------------------------------------------------------------------
 // ObjectClass (m4.4: an object at rest; see Object.h).
 
+#include "House.h"
 #include "Layer.h"
+#include "Logic.h"
 #include "Map.h"
 #include "Mouse.h"
 #include "Object.h"
+#include "Tag.h"  // m5.6
 #include "Scenario.h"
+#include "Theater.h"
+#include "Typelist.h"
 
-LayerClass Logic;
+// The logic list is LogicClass's (Logic.cpp, m5.1).
 
 // The exe's ObjectClass constructor part (inside every object's
 // constructor).
 ObjectClass::ObjectClass(void) :
+    IsSelected(false),
+    AttachedTag(0),  // m5.6
     Next(0),
     Strength(0),
     IsDown(false),
@@ -321,8 +328,27 @@ ObjectClass::ObjectClass(void) :
 
 ObjectClass::~ObjectClass(void)
 {
+    // m5.1: out of the selection before the object goes (the exe's
+    // UnInit; Detach_All is the caller's, Logic.h).
+    if (IsSelected)
+        Unselect();
     Remove_From_Layer(this);
     Logic.Remove(this);
+    Attach_Tag(0);  // m5.6
+}
+
+// m5.6: game.exe 0x005D4430 (AttachTrigger)
+bool ObjectClass::Attach_Tag(TagClass *tag)
+{
+    if (AttachedTag != 0) {
+        AttachedTag->InstanceCount--;
+        AttachedTag = 0;
+    }
+    if (tag == 0)
+        return false;
+    AttachedTag = tag;
+    tag->InstanceCount++;
+    return true;
 }
 
 int ObjectClass::Height(void) const
@@ -387,7 +413,11 @@ bool ObjectClass::Unlimbo(CoordStruct const &coord, int dir)
     if (In_Which_Layer() != LAYER_NONE)
         Submit_To_Layer(this);
     ObjectTypeClass const *type = Class_Of();
-    if (type != 0 && type->IsLogic)
+    // m5.1 (0x005D3890's test): a terrain object only when its type
+    // spawns ore (+0x281, the ore mines); outside single player and
+    // skirmish an anim of the interface's -2 kind neither (not ported).
+    if (type != 0 && type->IsLogic
+        && (What_Am_I() != RTTI_TERRAIN || static_cast<TerrainTypeClass const *>(type)->SpawnsTiberium))
         Logic.Submit(this);
     return true;
 }
@@ -441,6 +471,89 @@ char const *ObjectClass::Name(void) const
 {
     ObjectTypeClass const *type = Class_Of();
     return type != 0 ? type->ID : "<none>";
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the logic, the selection and the click interface.
+
+TypeList<ObjectClass *> CurrentObjects;
+
+// game.exe 0x005D27F0. Not in limbo: the type's ambient sound (VocClass,
+// the non-critical generator; not ported). Falling (+0x7A): the
+// parachute and the crash (not ported). An object standing on the map
+// changes nothing here.
+void ObjectClass::AI(void)
+{
+}
+
+// game.exe 0x005D3BD0
+void ObjectClass::Detach(AbstractClass *target, bool all)
+{
+    // m5.6: the tag (+0x34) that goes away.
+    if (target != 0 && AttachedTag != 0 && static_cast<AbstractClass *>(AttachedTag) == target)
+        AttachedTag = 0;
+    if (all && Next == target)
+        Next = 0;
+}
+
+// game.exe 0x005D54B0 (the disguise test +0xC4/+0xCC is not ported).
+bool ObjectClass::Is_Selectable(void) const
+{
+    ObjectTypeClass const *type = Class_Of();
+    return type != 0 && type->Selectable;
+}
+
+// game.exe 0x005D2E70. ScenarioInit (0x00A40D13) lets the scenario
+// reader select anything; else not in limbo, not selected yet and
+// selectable. A selection of another owner than the current one's
+// (the player's or not) is dropped first. Buildings of a type with
+// +0xAA8 go to the front (not read yet: at the end). The cloak test
+// (+0x9C, +0x32C) and the planning mode (0x00833684) are not ported;
+// 0x006F6780 (the command bar refresh) neither.
+bool ObjectClass::Select(void)
+{
+    if (!ScenarioInit && (IsInLimbo || IsSelected || !Is_Selectable()))
+        return false;
+    if (CurrentObjects.Count() > 0) {
+        HouseClass *mine = Owner();
+        HouseClass *first = CurrentObjects[0]->Owner();
+        bool me = mine != 0 && mine == PlayerPtr;
+        bool them = first != 0 && first == PlayerPtr;
+        if (me != them || !me)
+            Unselect_All();
+    }
+    CurrentObjects.Add(this);
+    IsSelected = true;
+    return true;
+}
+
+// game.exe 0x005D2DF0 (the followed object 0x0049EC40 is not ported).
+void ObjectClass::Unselect(void)
+{
+    if (!IsSelected)
+        return;
+    CurrentObjects.Remove(this);
+    IsSelected = false;
+}
+
+// game.exe 0x005D2BB0
+int ObjectClass::What_Action(CellStruct const &cell)
+{
+    return ACTION_NONE;
+}
+
+// game.exe 0x005D2BA0
+int ObjectClass::What_Action(ObjectClass *object)
+{
+    return ACTION_NONE;
+}
+
+// game.exe 0x00482BC0 (0x006F6780 and 0x0042E830, the command bar and
+// the sidebar's selection refresh, are not ported).
+void Unselect_All(void)
+{
+    while (CurrentObjects.Count() > 0)
+        CurrentObjects[0]->Unselect();
 }
 
 // ---------------------------------------------------------------------

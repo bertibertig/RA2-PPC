@@ -14,8 +14,7 @@
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
 
-// 0x00A40D2C (see Timer.h).
-int Frame = 0;
+// Frame (0x00A40D2C) is defined in Conquer.cpp (Ftimer.h).
 
 namespace {
 

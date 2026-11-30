@@ -114,14 +114,14 @@ bool FootClass::Update_Pathfinding(CellStruct dest, int keep, int mode)
     }
     Mark(MARK_DOWN);
     // {Frame, (stack garbage), 0}
-    PathDelayTimer.Start_At(0);
+    PathDelayTimer.Set(0);
     // A train's followers re-plan behind it (UnitClass +0x5B0): not
     // ported (no trains).
     if (path != 0) {
         CurrentMapCoords = Get_Cell();
         return true;
     }
-    PathDelayTimer.Start_At(Ftol_Int(Rule.PathDelay * PathDelayFrames));
+    PathDelayTimer.Set(Ftol_Int(Rule.PathDelay * PathDelayFrames));
     Stop_Driver();
     CellStruct loc = Coord_Cell(Coord);
     int cx = Abs_Int(loc.X - dest.X);

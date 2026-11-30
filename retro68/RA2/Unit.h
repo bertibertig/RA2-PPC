@@ -50,6 +50,24 @@ public:
     // onbridge,follows,autocreateno,autocreateyes".
     static void Read_INI(CCINIClass &ini);
 
+    // ---- Phase 5 m5.1 ----
+    // vtable +0x5C (game.exe 0x006FB100, partial): the AI MCV's Hunt
+    // (an AI house's base unit with nothing built yet), Commence when
+    // ready, FootClass::AI, Commence again. The parasite, the
+    // deployed-gun and harvester parts, the crash and the sounds are not
+    // ported.
+    virtual void AI(void);
+    // vtable +0x1E8 (game.exe 0x00707A40): not while Sticky or Rescue;
+    // not while the locomotor moves (unless guarding, attacking without
+    // a target, or the queue changed); the refinery-dock cases are not
+    // ported.
+    virtual bool Ready_To_Commence(void) const;
+    // vtable +0x204 (game.exe 0x00704440): the harvester cases (not
+    // ported: Harvester= is not read), an AI house's MCV queues Unload,
+    // then FootClass::Mission_Guard.
+    virtual int Mission_Guard(void);
+    // ---- end m5.1 ----
+
     UnitTypeClass *Type;        // +0x5AC
     UnitClass *FollowerCar;     // +0x5B0 [Units] follows (trains)
     int Animation;              // +0xE0 the visceroids' start frame

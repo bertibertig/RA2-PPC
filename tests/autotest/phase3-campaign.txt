@@ -2,8 +2,8 @@
 # at 640x480: Einzelspieler, Neue Kampagne; the screen with its three
 # emblems, the pointer over the Allied emblem (animation, status line,
 # after 500 ms the voice), the difficulty slider, back to the
-# single-player menu; then the Allied emblem clicked (the port logs
-# "unported: start the campaign ALL1" and returns to the menu), quit.
+# single-player menu; then the Allied emblem clicked (since m5.6 the
+# campaign ALL01T starts; phase5-all01.txt checks it), quit.
 timeout 150
 wait 18000
 click 560 220

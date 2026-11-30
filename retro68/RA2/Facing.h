@@ -13,14 +13,14 @@
 #ifndef RA2_FACING_H
 #define RA2_FACING_H
 
-#include "Timer.h"
+#include "Ftimer.h"
 
 class FacingClass
 {
 public:
     FacingClass(void) : Desired(0), Start(0), ROT(0)
     {
-        Timer.Start_At(0);
+        Timer.Set(0);
     }
 
     // game.exe 0x004B8B10 (Set): both the desired and the start facing,
@@ -33,7 +33,7 @@ public:
             Desired = facing;
             Start = facing;
         }
-        Timer.Start_At(0);
+        Timer.Set(0);
         return changed;
     }
     // game.exe 0x004B8A30 (Set_Desired): a turn from the current facing;
@@ -46,7 +46,7 @@ public:
         Desired = facing;
         if (ROT > 0) {
             int diff = (short)(Desired - Start);
-            Timer.Start_At((diff < 0 ? -diff : diff) / ROT);
+            Timer.Set((diff < 0 ? -diff : diff) / ROT);
         }
         return true;
     }

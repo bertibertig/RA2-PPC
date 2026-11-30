@@ -15,6 +15,8 @@
 #include "Typelist.h"
 
 class HouseTypeClass;
+class CCINIClass;
+class TechnoClass;
 
 class HouseClass
 {
@@ -78,6 +80,52 @@ public:
     int ColorSchemeIndex;       // +0x15F40 the house colour (a ColorScheme index; Color_Scheme_Of)
     int Color;                  // the session colour (0..7) it came from (-1 for the map houses)
     bool IsObserver;            // port: the observer's house (0x00A72D28 in the exe)
+
+    // ---- m5.6: the campaign houses and what the triggers read and change ----
+    // game.exe 0x004EBBB0 (inferred name Read_INI, partial): the house's
+    // section of the map ([<IniName>]: TechLevel, Credits, PlayerControl,
+    // UIName, the AI ratios, IQ, Edge, Color, Allies); not ported: the
+    // colour's light tint, the AI timer and the base nodes (0x0042C460).
+    void Read_INI(CCINIClass &ini);
+    // game.exe 0x004EBA20: the campaign's houses from [Houses] (a house per
+    // value, the country from its section's Country=), each read, with
+    // the campaign IQ.
+    static void Read_Scenario_Houses(CCINIClass &ini);
+    // game.exe 0x004EA970 (AddTracking) / 0x004EAA90 (RemoveTracking,
+    // inferred address): the house's counts of its units (+0x228, naval
+    // +0x22C), buildings (+0x230), infantry (+0x234) and aircraft
+    // (+0x238); insignificant types do not count.
+    void Add_Tracking(TechnoClass const *techno);
+    void Remove_Tracking(TechnoClass const *techno);
+    void Init_Trigger_Fields(void);
+
+    bool ProductionStarted;     // +0x136 (action 3)
+    bool AutocreateAllowed;     // +0x137 (action 13)
+    bool AITriggersActive;      // +0x13A (action 0x4A)
+    bool IsDiscovered;          // +0x13C (event 5)
+    bool CiviliansEvacuated;    // +0x141 (event 0x12)
+    bool IsMapRevealed;         // +0x188 the player's whole map is revealed (action 0x10)
+    bool IsThieved;             // +0x18B (event 3)
+    int IQLevel;                // +0x118 IQ= (at most [IQ] MaxIQLevels, else 1)
+    int IQLevel2;               // +0x194 (IQ= again)
+    int LastBuiltBuilding;      // +0x1B4 the type's index (-1; events 0x13..0x16)
+    int LastBuiltInfantry;      // +0x1B8
+    int LastBuiltUnit;          // +0x1BC
+    int LastBuiltAircraft;      // +0x1C0
+    int AllowWinBlockers;       // +0x1C4 tags with an allow-win action
+    int Edge;                   // +0x128 Edge= (North 0 .. West 3; -1)
+    int CurrentUnitCount;       // +0x228
+    int CurrentNavalCount;      // +0x22C
+    int CurrentBuildingCount;   // +0x230
+    int CurrentInfantryCount;   // +0x234
+    int CurrentAircraftCount;   // +0x238
+    int DestroyedUnits;         // +0x5360 (event 0x10; the combat counts, m5.3)
+    int DestroyedBuildings;     // +0x53B4 (event 0xF)
+    int RatioAITriggerTeam;     // +0x554C
+    int RatioTeamAircraft;      // +0x5550 (75)
+    int RatioTeamInfantry;      // +0x5554 (75)
+    int RatioTeamUnits;         // +0x5558 (75)
+    int BaseDefenseTeams;       // +0x555C the base defense teams (TeamClass)
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.

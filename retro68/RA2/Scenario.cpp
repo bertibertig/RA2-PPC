@@ -32,6 +32,8 @@
 #include "Infantry.h"
 #include "IsometricTileType.h"
 #include "Layer.h"
+#include "Logic.h"  // m5.1
+#include "Queue.h"  // m5.1
 #include "LdPrgMgr.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -40,9 +42,12 @@
 #include "ProgressScreen.h"
 #include "Session.h"
 #include "Stringtable.h"
+#include "Tag.h"  // m5.6
 #include "Techno.h"
 #include "Theater.h"
 #include "Theme.h"
+#include "Trigger.h"  // m5.6
+#include "Tactical.h"  // m5.6
 #include "Unit.h"
 #include "ra2_platform.h"
 
@@ -330,6 +335,17 @@ void ScenarioClass::Init(void)
     NukeAmbientChangeRate = 1;
     InitTime = 10000;
     Official = false;
+    // m5.6
+    memset(UINameText, 0, sizeof(UINameText));
+    memset(Briefing, 0, sizeof(Briefing));
+    BriefingLabel[0] = 0;
+    UIName[0] = 0;
+    LoadMessage[0] = 0;
+    LoadBriefing[0] = 0;
+    BriefLoc640[0] = BriefLoc640[1] = 0;
+    BriefLoc800[0] = BriefLoc800[1] = 0;
+    LoadScreen640[0] = 0;
+    LoadScreen800[0] = 0;
     // Session.Type 5: Scen +0x940 = the CSF label of Scenario.CPP line
     // 0x1E6 (the skirmish's name; not kept).
 }
@@ -433,16 +449,130 @@ void ScenarioClass::Read_INI(CCINIClass &ini)
     NukeAmbientChangeRate = Ftol(ini.Get_Double(lighting, "NukeAmbientChangeRate", (double)NukeAmbientChangeRate));
     Session_Loading_Progress(0x37);
     Call_Back();
-    // 0x00661980: the houses of a multiplayer game (a campaign reads them
-    // from the map's [Houses], not ported).
-    if (SessionType != 0)
+    // 0x00661980: the houses of a multiplayer game; a campaign's player is
+    // the [Basic] Player house (m5.6), human and the local player.
+    if (SessionType != 0) {
         Create_Multiplayer_Houses();
-    else
-        RA2Log("unported: the campaign's houses ([Houses], 0x0068B410)");
+    } else {
+        char player[0x14];
+        ini.Get_String(basic, "Player", "", player, sizeof(player));
+        int index = HouseClass::Find_Index_By_Name(player);
+        if (index == -1)
+            index = 0;
+        PlayerPtr = index < Houses.Count() ? Houses[index] : 0;
+        if (PlayerPtr != 0) {
+            PlayerPtr->IsHuman = true;
+            PlayerPtr->IsPlayerControl = true;
+            RA2Log("Player house: %s (%s)", PlayerPtr->IniName, PlayerPtr->Type != 0 ? PlayerPtr->Type->ID : "?");
+        }
+    }
     // 0x0066258B: the light converts anew for the scenario's lighting.
     if (ScenarioInit)
         Reset_Light_Converts();
 }
+
+// ---------------------------------------------------------------------------
+// m5.6: the campaign start's parts of 0x0065EB40 and the fill-in 0x0065CDD0.
+
+namespace {
+
+// 0x0065EC5B..: MISSION.INI's section of the scenario (Scen.FileName):
+// UIName, Briefing (their CSF texts), the loading screen's keys.
+void Read_Mission_INI(void)
+{
+    CCFileClass file("MISSION.INI");
+    if (!file.Is_Available()) {
+        RA2Log("Read_Mission_INI: MISSION.INI not found");
+        return;
+    }
+    CCINIClass ini;
+    if (ini.Load(file, false) == 0)
+        return;
+    char const *section = Scen.FileName;
+    Scen.UINameText[0] = 0;
+    Scen.Briefing[0] = 0;
+    if (ini.Find_Entry(section, "Briefing") != 0) {
+        ini.Get_String(section, "Briefing", "", Scen.BriefingLabel, sizeof(Scen.BriefingLabel));
+        if (Scen.BriefingLabel[0] != 0) {
+            wchar_t const *text = StringTable::LoadString(Scen.BriefingLabel, 0, "D:\\Ra2\\Scenario.CPP", 0xC6C);
+            int i = 0;
+            for (; text != 0 && text[i] != 0 && i < 0x3FF; i++)
+                Scen.Briefing[i] = text[i];
+            Scen.Briefing[i] = 0;
+        }
+    }
+    Scen.UIName[0] = 0;
+    if (ini.Find_Entry(section, "UIName") != 0) {
+        ini.Get_String(section, "UIName", "", Scen.UIName, sizeof(Scen.UIName));
+        if (Scen.UIName[0] != 0) {
+            wchar_t const *text = StringTable::LoadString(Scen.UIName, 0, "D:\\Ra2\\Scenario.CPP", 0xC78);
+            int i = 0;
+            for (; text != 0 && text[i] != 0 && i < 0x2C; i++)
+                Scen.UINameText[i] = text[i];
+            Scen.UINameText[i] = 0;
+        }
+    }
+    Scen.LoadMessage[0] = 0;
+    if (ini.Find_Entry(section, "LSLoadMessage") != 0)
+        ini.Get_String(section, "LSLoadMessage", "", Scen.LoadMessage, 0x1F);
+    Scen.LoadBriefing[0] = 0;
+    if (ini.Find_Entry(section, "LSLoadBriefing") != 0)
+        ini.Get_String(section, "LSLoadBriefing", "", Scen.LoadBriefing, 0x1F);
+    Scen.BriefLoc640[0] = ini.Get_Int(section, "LS640BriefLocX", Scen.BriefLoc640[0]);
+    Scen.BriefLoc640[1] = ini.Get_Int(section, "LS640BriefLocY", Scen.BriefLoc640[1]);
+    Scen.BriefLoc800[0] = ini.Get_Int(section, "LS800BriefLocX", Scen.BriefLoc800[0]);
+    Scen.BriefLoc800[1] = ini.Get_Int(section, "LS800BriefLocY", Scen.BriefLoc800[1]);
+    Scen.LoadScreen640[0] = 0;
+    if (ini.Find_Entry(section, "LS640BkgdName") != 0)
+        ini.Get_String(section, "LS640BkgdName", "", Scen.LoadScreen640, sizeof(Scen.LoadScreen640));
+    Scen.LoadScreen800[0] = 0;
+    if (ini.Find_Entry(section, "LS800BkgdName") != 0)
+        ini.Get_String(section, "LS800BkgdName", "", Scen.LoadScreen800, sizeof(Scen.LoadScreen800));
+    int length = 0;
+    while (Scen.Briefing[length] != 0)
+        length++;
+    RA2Log("MISSION.INI [%s]: UIName %s, Briefing %s (%d characters), loading %s/%s, %s/%s", section, Scen.UIName,
+           Scen.BriefingLabel, length, Scen.LoadMessage, Scen.LoadBriefing, Scen.LoadScreen640, Scen.LoadScreen800);
+}
+
+// 0x0065F3A0..: the [Basic] Player house (Americans by default) is of
+// side 0.
+bool Player_House_Is_Allied(CCINIClass &ini)
+{
+    char name[0x20];
+    ini.Get_String("Basic", "Player", "Americans", name, sizeof(name));
+    int index = HouseClass::Find_Index_By_Name(name);
+    if (index == -1 || index >= Houses.Count())
+        return false;
+    HouseClass const *house = Houses[index];
+    return house->Type != 0 && house->Type->Side == 0;
+}
+
+// game.exe 0x0065CDD0 (partial: the buildings' vtable +0x46C, the radar,
+// the anims): a campaign's view on its home waypoint, the tags on the
+// map, logic and house lists, the houses' allow-win blockers, the ore
+// twinkles.
+void Scenario_Fill_In(void)
+{
+    if (!ScenarioInit && SessionType == 0) {
+        // The byte 0x00855A90 (set by 0x004B5A70 before the faction choice, not
+        // ported: 0) would pick AltHomeCell.
+        Scen.ViewCell = Scen.Get_Waypoint(Scen.HomeCell);
+        CoordStruct view = Make_Coord(Scen.ViewCell.X * 256 + 128, Scen.ViewCell.Y * 256 + 128, 0);
+        view.Z = Map.Get_Cell_Floor_Height(view);
+        // RadarClass vtable +0x88 (the view centred there).
+        if (TacticalMap != 0)
+            TacticalMap->Set_Tactical_Position(view);
+        RA2Log("Scenario fill-in: view on home waypoint %d (%d,%d), z %d, screen %d,%d -> centre %d,%d", Scen.HomeCell,
+               Scen.ViewCell.X, Scen.ViewCell.Y, view.Z, TacticalClass::Coords_To_Screen(view).X,
+               TacticalClass::Coords_To_Screen(view).Y, TacticalMap != 0 ? TacticalMap->Center.X : 0,
+               TacticalMap != 0 ? TacticalMap->Center.Y : 0);
+    }
+    Attach_Scenario_Triggers();
+    Scenario_Ore_Twinkle();
+}
+
+}  // namespace
 
 // game.exe 0x0065EB40 (inferred name Read_Scenario_Data; partial)
 static bool Read_Scenario_Data(CCINIClass &ini)
@@ -466,20 +596,38 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     for (int i = 0; i < LAYER_COUNT; i++)
         Layers[i].Clear();
     Logic.Clear();
+    // m5.1: the event queues, the frame counter and the exit flag start
+    // anew (Clear_Scenario 0x0065D370 resets Frame).
+    Unselect_All();
+    Queue_Clear();
+    Frame = 0;
+    ExitEventProcessed = false;
+    // m5.6: the triggers, tags, teams, scripts and AI triggers (before the
+    // houses: the teams count on theirs).
+    Clear_Scenario_Triggers();
     Free_Houses();
     Scen.Random.Disabled = false;
     Map.Free_Cells();
-    RA2Log("unported: the rest of the scenario clear (0x0065D370: triggers, tags, teams)");
+    RA2Log("unported: the rest of the scenario clear (0x0065D370: the base nodes, the radar events, the anims)");
     // 0x0065D44B: a new tactical view; 0x0065EBDB: its rect.
     delete TacticalMap;
     TacticalMap = new TacticalClass;
     TacticalMap->Set_View(TacticalRect);
     Scen.Init();
-    RA2Log("unported: the session's difficulty (0x00A3D2D8); kept at 1/1");
+    // m5.6: 0x0065EB76: the campaign's difficulty is the options' (the
+    // computer's the other end); a session's is 0x00A3D2D8 (not ported:
+    // kept at 1/1).
+    if (SessionType == 0) {
+        Scen.Difficulty = Options.Difficulty;
+        Scen.CDifficulty = 2 - Options.Difficulty;
+    } else {
+        RA2Log("unported: the session's difficulty (0x00A3D2D8); kept at 1/1");
+    }
+    Frame = 0;  // m5.6
     Scen.InitTime = ini.Get_Int("Basic", "InitTime", 10000);
     Scen.Official = ini.Get_Bool("Basic", "Official", false);
     if (SessionType == 0)
-        RA2Log("unported: MISSION.INI (the campaign)");
+        Read_Mission_INI();  // m5.6
     LoadProgress->Draw_Screen();
     Session_Loading_Progress(3);
     RA2Log("unported: the swizzle manager reset and TacticalClass (0x006A24B0, 0x006A65A0)");
@@ -516,13 +664,28 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // 0x006437F0: the map's own rules overrides.
     Rule.Process(ini);
     Session_Loading_Progress(0x2D);
+    // m5.6: the campaign's houses from [Houses] (0x004EBA20); the side is
+    // the [Basic] Player house's (Americans by default).
+    if (SessionType == 0) {
+        HouseClass::Read_Scenario_Houses(ini);
+        Scen.IsAllied = Player_House_Is_Allied(ini);
+    }
     // 0x0051A330: the side's archives, interface art, UI.INI and the
     // sidebar's shapes (0 Allied, 1 Soviet).
     Init_Side_Art(Scen.IsAllied ? 0 : 1);
     Session_Loading_Progress(0x32);
     Scen.Read_INI(ini);
     Session_Loading_Progress(0x3A);
-    RA2Log("unported: houses, teams, triggers, tags, AI triggers (0x0068B410 and the rest)");
+    // m5.6: the side again after Scen.Read_INI (the art when it changed).
+    if (SessionType == 0) {
+        bool allied = Player_House_Is_Allied(ini);
+        if (allied != Scen.IsAllied)
+            Init_Side_Art(allied ? 0 : 1);
+        Scen.IsAllied = allied;
+    }
+    RA2Log("unported: 0x0068B410 (before the teams)");
+    // m5.6: team types, scripts, task forces, triggers, tags, AI triggers.
+    Read_Scenario_Triggers(ini);
     Session_Loading_Progress(0x3C);
     Map.Read_INI(ini);
     Session_Loading_Progress(0x46);
@@ -538,7 +701,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     AircraftClass::Read_INI(ini);
     InfantryClass::Read_INI(ini);
     BuildingClass::Read_INI(ini);
-    RA2Log("unported: the base nodes, the cell tags (0x0065EB40)");
+    RA2Log("unported: the base nodes (0x0065EB40)");
     // 0x006877F0 [Smudge].
     int smudges = SmudgeClass::Read_INI(ini);
     RA2Log("[Smudge]: %d placed", smudges);
@@ -647,7 +810,9 @@ bool Read_Scenario(char const *name)
         LoadProgressManager::Destroy();
         return false;
     }
-    RA2Log("unported: MessageListClass::Init, the scenario fill-in (0x0065CDD0, 0x0065C520)");
+    RA2Log("unported: MessageListClass::Init, the rest of the scenario fill-in (0x0065CDD0, 0x0065C520)");
+    // m5.6: 0x0065CDD0's view, tags and ore twinkle.
+    Scenario_Fill_In();
     // m5.2-P: the movement zones as Start_Scenario_Rest (0x0065CDD0)
     // leaves them once every object, overlay and tree is placed
     // (MapZones.h); then the path finder's temporary self-test

@@ -20,6 +20,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<InfantryClass *> Infantry;
 
@@ -120,7 +121,7 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
     Type(type),
     LastWarhead(0)  // m5.3
 {
-    StageTimer.Start_At(0);  // TechnoClass 0x006C0CD0: {Frame, -, 0}
+    StageTimer.Set(0);  // TechnoClass 0x006C0CD0: {Frame, -, 0}
     // m5.2: 0x004FF640 sets the body's rate of turn to 0x7F (not the
     // type's ROT=); the walk locomotor sets the facing outright anyway.
     PrimaryFacing.Set_ROT(0x7F);
@@ -133,6 +134,8 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
             Locomotor->Link_To_Object(this);
     }
     Infantry.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 InfantryClass::~InfantryClass(void)
@@ -146,6 +149,9 @@ InfantryClass::~InfantryClass(void)
         Mark(MARK_UP);
     }
     Infantry.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    Leave_Teams();  // m5.6
 }
 
 TechnoTypeClass const *InfantryClass::Techno_Type_Class(void) const
@@ -397,7 +403,7 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         MissionType mission = Mission_From_Name(tokens.Next());
         char const *token = tokens.Next();
         int dir = token != 0 ? atoi(token) : 0;
-        tokens.Next();  // the tag (TagClass: not ported)
+        Attach_Tag_Token(infantry, tokens.Next());  // m5.6: the tag
         token = tokens.Next();
         if (token != 0)
             infantry->Veterancy = atoi(token);
@@ -423,9 +429,11 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         }
         int strength = Scaled_Strength(health, infantry->Type->Strength);
         infantry->Strength = strength < 1 ? 1 : strength;
-        if (SessionType == 0 || infantry->House->Is_Human())
-            infantry->Assign_Mission(mission);
-        else
+        if (SessionType == 0 || infantry->House->Is_Human()) {
+            infantry->Queue_Mission(mission, false);  // m5.1: and Commence
+            if (infantry->Ready_To_Commence())
+                infantry->Commence();
+        } else
             infantry->Enter_Idle_Mode(false);
         made++;
     }
@@ -433,6 +441,49 @@ void InfantryClass::Read_INI(CCINIClass &ini)
 }
 
 // ---------------------------------------------------------------------
+// Phase 5 m5.1: the infantry's logic.
+
+// game.exe 0x00502D20 (partial, see Infantry.h)
+void InfantryClass::AI(void)
+{
+    if (Ready_To_Commence()) {
+        if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
+            Enter_Idle_Mode(false);
+        Commence();
+    }
+    FootClass::AI();
+    if (!IsActive)
+        return;
+    if (Ready_To_Commence()) {
+        if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
+            Enter_Idle_Mode(false);
+        Commence();
+    }
+}
+
+// game.exe 0x00508770 (partial, see Infantry.h)
+bool InfantryClass::Ready_To_Commence(void) const
+{
+    if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
+        return false;
+    if (Is_Locomotor_Moving() && Mission != MISSION_GUARD && Mission != MISSION_HUNT) {
+        if (Mission != MISSION_ATTACK || TarCom != 0)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x00506470 (0x00507F70 answers -1 for everything the port has)
+int InfantryClass::Mission_Guard(void)
+{
+    return FootClass::Mission_Guard();
+}
+
+// game.exe 0x00506490
+int InfantryClass::Mission_Area_Guard(void)
+{
+    return FootClass::Mission_Area_Guard();
+}
 // m5.3 combat (Infantry.h "m5.3 combat"; docs/findings.md "Combat ...
 // (m5.3)").
 
@@ -549,7 +600,7 @@ bool InfantryClass::Do_Action(int seq, bool force, bool randomstart)
         return false;
     Sequence = seq;
     int rate = DoControls[seq].Rate;
-    StageTimer.Start_At(rate);
+    StageTimer.Set(rate);
     Rate = rate;
     Stage = randomstart ? Scen.Random.Random_Ranged(0, (count < 1 ? 1 : count) - 1) : 0;
     if (seq == DO_DOWN)
@@ -585,7 +636,7 @@ void InfantryClass::Pre_Movement_AI(void)
 {
     if (StageTimer.Remaining() == 0 && Rate != 0) {
         Stage += Step;
-        StageTimer.Start_At(Rate);
+        StageTimer.Set(Rate);
     }
 }
 

@@ -28,7 +28,7 @@
 #include "Mouse.h"
 #include "Matrix3d.h"
 #include "Rules.h"
-#include "Timer.h"
+#include "Ftimer.h"
 #include "Type.h"
 #include "Unit.h"
 
@@ -804,7 +804,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
     if (pd == PATH_END) {
         if (foot->PathDelayTimer.Remaining() != 0)
             return false;
-        foot->PathDelayTimer.Start_At(Ftol_Int(Rule.PathDelay * 900.0));
+        foot->PathDelayTimer.Set(Ftol_Int(Rule.PathDelay * 900.0));
         if (!foot->Update_Pathfinding(Coord_Cell(DestinationCoord), 0, 0)) {
             if (!foot->Is_Destination_Reachable(DestinationCoord)) {
                 foot->Assign_Destination(0, true);
@@ -889,7 +889,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
             if (!type->IsTrain) {
                 if (retry) {
                     foot->PathDirections[0] = PATH_END;
-                    foot->PathDelayTimer.Start_At(0);
+                    foot->PathDelayTimer.Set(0);
                     return Start_Of_Move(out, false, false);
                 }
                 // The close-enough stop or Scatter (not ported).
@@ -916,13 +916,13 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
         if (cando == MOVE_MOVING_BLOCK) {
             if (!foot->IsWaitingBlockagePath) {
                 foot->IsWaitingBlockagePath = true;
-                foot->BlockagePathTimer.Start_At(Rule.BlockagePathDelay);
+                foot->BlockagePathTimer.Set(Rule.BlockagePathDelay);
             }
             if (foot->PathDelayTimer.Remaining() == 0) {
                 int mode = (foot->IsWaitingBlockagePath && foot->BlockagePathTimer.Expired()) ? 1 : 0;
                 if (foot->Update_Pathfinding(Coord_Cell(DestinationCoord), 0, mode + 1) ||
                     foot->Is_Destination_Reachable(DestinationCoord)) {
-                    foot->PathDelayTimer.Start_At(Ftol_Int(Rule.PathDelay * 900.0));
+                    foot->PathDelayTimer.Set(Ftol_Int(Rule.PathDelay * 900.0));
                     return true;
                 }
                 foot->Assign_Destination(0, true);
@@ -932,7 +932,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
         } else if (cando == MOVE_FRIENDLY_DESTROYABLE || cando == MOVE_DESTROYABLE) {
             if (retry) {
                 foot->PathDirections[0] = PATH_END;
-                foot->PathDelayTimer.Start_At(0);
+                foot->PathDelayTimer.Set(0);
                 return Start_Of_Move(out, false, false);
             }
             // Attacking the obstacle comes with the attack missions.
@@ -944,7 +944,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
         }
         if (retry) {
             foot->PathDirections[0] = PATH_END;
-            foot->PathDelayTimer.Start_At(0);
+            foot->PathDelayTimer.Set(0);
             return Start_Of_Move(out, false, false);
         }
         Stop_Driver();
@@ -1069,13 +1069,13 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                 return false;
             }
             foot->PathDirections[0] = PATH_END;
-            foot->PathDelayTimer.Start_At(0);
+            foot->PathDelayTimer.Set(0);
             return Start_Of_Move(out, false, false);
         case MOVE_TEMP:
             if (!type->IsTrain) {
                 if (retry) {
                     foot->PathDirections[0] = PATH_END;
-                    foot->PathDelayTimer.Start_At(0);
+                    foot->PathDelayTimer.Set(0);
                     return Start_Of_Move(out, false, false);
                 }
                 // The close-enough stop or Scatter (not ported).

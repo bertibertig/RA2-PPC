@@ -27,6 +27,13 @@ public:
     void Clear(void);
     bool Message_Handler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
+    // ---- Phase 5 m5.1: the mouse buttons ----
+    // The x and y Get took from the queue with the last mouse key
+    // (0x00532920 / 0x00532980: MouseQX +0x10C, MouseQY +0x110).
+    int MouseQX;
+    int MouseQY;
+    // ---- end m5.1 ----
+
 private:
     bool Is_Buffer_Full(void) const;
     bool Is_Buffer_Empty(void) const;

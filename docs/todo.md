@@ -655,6 +655,66 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 
 ## Phase 5
 
+### m5.1 Logic loop, events, selection, missions
+
+- [x] Game::MainLoop 0x0053FBD0 in the exe's order (Conquer.cpp): input
+      and mouse keys, Render, LogicClass::AI (0x0053D890), Queue_AI
+      (0x00623770), Call_Back, Frame++ (not after an EXIT event), the
+      frame timer wait. Host logic time per frame in the "Logic:" line.
+- [x] LogicClass (Logic.cpp) with m5.6's Triggers_AI, Teams_AI and
+      House_Triggers_AI at the exe's steps (merge), m5.3's
+      Logic_Combat_AI, and the weak hooks Logic_Factories_AI (m5.4),
+      Logic_Houses_AI (m5.5), Logic_Tiberium_AI;
+      Detach_All with Register_Detach_Hook; the unique ID table
+      (Abstract.cpp) and TargetClass (Target.cpp).
+- [x] EventClass (Event.cpp, 0x6F bytes, 46 types) and the queues
+      (Queue.cpp: OutList 128, DoList 0x4000, MegaMission ring 256):
+      Execute for MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS,
+      GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged for m5.4.
+- [x] MissionClass state machine (Mission.cpp): Queue/Commence/AI/
+      Assign(Force)/Override/Restore, MissionControl from rules.ini; the
+      Guard/Area Guard handlers of foot objects, units, infantry and
+      buildings with their Scen.Random draws; RadioClass basics.
+- [x] Object/Techno/Unit/Infantry/Building AI chain with Commence;
+      TerrainClass::AI (ore mines' animation draw); only ore-mine
+      terrain in the logic list (0x005D3890's test).
+- [x] Selection and orders: mouse buttons in the keyboard queue,
+      Object_At, Click_Cell, Decide_Action, Left_Release (select,
+      Shift toggle, orders through Active_Click_With and
+      Player_Assign_Mission), band box, right click unselects; S/X/D
+      command keys (IDLE, SCATTER, DEPLOY). Host autotest
+      tests/autotest/phase5-logic.txt passes.
+- [x] Reference sync hash: tools/ra2ref_crc.sh (tools/ra2ref-peek/
+      ra2crc.c, breakpoint at 0x00540676), RA2_CRC_LOG in the port,
+      tools/compare_crc.py, tests/autotest/phase5-crc.txt.
+- [x] First divergence against the reference (MP06T2, seed 0x004FC0DF,
+      600 idle frames; docs/findings.md "Logic loop, events and CRC
+      (m5.1)"): frame 0. Fixed: BuildingClass::Sort_Y (0x00445380, the
+      corner). Left: one ground-layer tie group (4 computer infantry vs.
+      a tree at the same X+Y; the exe puts the infantry first, cause not
+      found), from frame 2 the computer MCV turning to deploy (m5.5's
+      AI_House_Deploys_Base), and the random state (the exe draws 5-6 a
+      frame at rest, the port 2; the pre-game draws differ: house AI,
+      crates, Tiberium growth unported).
+- [ ] The tie group above: find where the exe submits the start
+      infantry to the ground layer (or re-sorts it) so that they end up
+      ahead of equal terrain.
+- [ ] Unported here: the formation spread of equal MEGAMISSIONs
+      (0x00629290), the planning mode, the response voices, the move
+      flash anim, the action cursors and the selection brackets, the
+      type selection, the beacons, Mouse_Left_Held's band threshold (the
+      port uses 4 pixels), CoordsToCell's exact probe (simplified per
+      level), the cloak/shroud tests of Object_At, the harvester
+      cases of IDLE, the infantry deployers (0x00507F70), the AI MCV's
+      deploy decision (m5.5 stub), a fallen tree's removal.
+- [ ] Unique IDs: the port's cells consume IDs as the exe's do, but the
+      port allocates cells differently, so the IDs of objects differ from
+      the exe's (only matters for saves and the network, Phase 10).
+- [ ] Retro68 link of the worktree not checked (no SDL submodule in the
+      worktree): the changed files compile without warnings with the
+      build-german-debug flags; the weak hooks must link under Elf2Mac.
+- [ ] PowerBook: selection and a move order by hand; the logic time per
+      frame (RA2_PROF_LOGIC).
 ### m5.3 Combat
 
 - [x] Modify_Damage, Explosion_Damage (ground objects), Combat_Anim,
@@ -673,12 +733,14 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (pooled; drawing in the layer pass).
 - [x] Temporary harness RA2_COMBAT_TEST (1 / fight, RA2_COMBAT_FROM,
       RA2_COMBAT_TARGET) and tests/autotest/phase5-combat.txt.
-- [ ] m5.1 hand-over: LogicClass::AI calls Bullet/Anim AI and the
-      technos' Combat_AI; remove the temporary block in Main_Loop and
-      Combat_Logic_AI's dispatch; CombatFrame → the game's Frame
-      (0x00A40D2C); Combat_Remove/Combat_Detach → UnInit and
-      AnnounceExpiredPointer; TarCom/Assign_Target → the mission
-      system's target (merge with m5.1's field).
+- [x] m5.1 hand-over (merge): bullets and anims run in LogicClass::AI's
+      objects loop, TechnoClass::AI calls Combat_AI, Logic_Combat_AI keeps
+      the deferred deletes and the test harness; one Frame (0x00A40D2C);
+      one TarCom/Assign_Target (m5.1's, with the active/strength check);
+      one Detach(target, all) for bullets and anims too. The combat now
+      runs in every game, not only under RA2_COMBAT_TEST.
+- [ ] Combat_Remove/Combat_Detach → UnInit and Detach_All
+      (AnnounceExpiredPointer, Logic.cpp).
 - [ ] Particle systems (ParticleSystemClass 0x0060AA70; damage and
       destroy particles draw Scen.Random: a sync difference until done).
 - [ ] Infantry fire and death sequences (Do_Action DIE1/DIE2, FireUp
@@ -699,6 +761,62 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       dark green specks of the TWLT070/S_BANG explosions against the
       reference (probably the missing translucency).
 - [ ] PowerBook: the combat harness fight, logic time per frame.
+
+### m5.6 Triggers, teams, campaign start
+
+- [x] Map readers: [Tags], [Triggers]/[Events]/[Actions], [TeamTypes],
+      [ScriptTypes], [TaskForces], [AITriggerTypes] (+ Enable), [CellTags];
+      tags on units, infantry, buildings, aircraft and cells (Tag.cpp,
+      Trigger*.cpp, TEvent.cpp, TAction.cpp, Team*.cpp, Script.cpp,
+      TaskForce.cpp, AITriggerType.cpp).
+- [x] Trigger engine per frame (logic, map and house tags; persistence;
+      deferred tag/trigger deletes); about 40 action kinds, the rest
+      logged once per kind.
+- [x] Teams: Create_One_Of, recruit, members, script lines 3-7, 11, 12,
+      17, 18, 24-27, 29, 38-40 (move, guard, waypoints, jump, loop, change
+      script/team, variables); Assign_Mission and Assign_Destination(_Cell)
+      in Techno.h (no-ops until m5.1/m5.2 fill them).
+- [x] Campaign start: faction choice → Start_Scenario (Init_Random, the
+      difficulty table), MISSION.INI (UIName, briefing text, loading
+      screen names), the map's [Houses], the [Basic] Player house, the
+      view on HomeCell (0x0065CDD0); the credits tab shows the player's
+      Balance.
+- [x] Autotests phase5-all01.txt, phase5-sov01.txt (host).
+- [x] m5.1 hand-over (merge): Triggers_AI and Teams_AI in LogicClass::AI
+      (steps 2 and 7), House_Triggers_AI at step 15 (the house AI),
+      Delete_Expired_Triggers (0x006ECF10) after MainLoop's wait, one
+      Frame++ in MainLoop; Assign_Destination unified with m5.1's,
+      Assign_Destination_Cell kept; the object's tag is dropped in
+      ObjectClass::Detach; TechnoClass::Select springs event 0x21.
+- [ ] The other object events through TagClass::Spring: attacked and
+      destroyed (ObjectClass::Take_Damage, m5.3's path), entered, spied,
+      captured ... (m5.2/m5.4/m5.5 paths).
+- [ ] Unported actions (each logs once): speech (VoxClass), radar movies
+      (100), ambient sounds (99), bridges (63), crates (108), messages
+      (MessageListClass; action 11 text only logged), radar events (55),
+      superweapons, AI triggers' team creation (AITriggerType conditions),
+      Do_Reinforcements uses a spiral placement instead of 0x0063A050
+      (no transports, no paradrop: SOV01's paratroopers missing).
+- [ ] Teams: zone gathering (regroup), transports/loading, the movement
+      zone of Process_Task_Force (stays 9), script actions that need the
+      object AI (attack, hunt, deploy ... stay on their line).
+- [ ] Campaign loading screen (0x00535BF0 campaign half, palettes
+      0x006F24A0: LS640/LS800 background, LoadBrief text), intro/brief
+      movies ([Basic] Intro=), the 0x004B5A70 byte 0x00855A90
+      (AltHomeCell), 0x0068B410.
+- [ ] Lamp-post light sources (BuildingLightClass): the reference's
+      ALL01/SOV01 terrain is tinted by them; the screen match is low
+      (ALL01 37 %, SOV01 13 % of the tactical area) although the views
+      coincide. The statue (ALL01) draws with the wrong palette.
+- [ ] SOV01 start view 19 px north of the reference's (ALL01 exact):
+      check TacticalClass::Clamp_Position / the floor height of the home
+      cell (ramps).
+- [ ] Pre-existing (found here): Load_Alloc_Data allocates with
+      operator new, ObjectTypeClass frees with delete[] (ASan
+      alloc-dealloc-mismatch on the second scenario start).
+- [ ] ra2ref trigger order: the reference cannot log fired triggers;
+      only the visible ones were compared (Start Scroll, reveal).
+- [ ] PowerBook: phase5-all01/sov01, trigger time per frame.
 
 ## Final polish (later)
 

@@ -416,6 +416,13 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Techno.h"
+// m5.1
+#include "Event.h"
+#include "Logic.h"
+#include "Queue.h"
+#include "TEvent.h"  // m5.6 (the select event)
+#include "Tag.h"
+#include "Target.h"
 
 int Random_Draws(void)
 {
@@ -424,14 +431,19 @@ int Random_Draws(void)
 
 // game.exe 0x006C0CD0
 TechnoClass::TechnoClass(HouseClass *house) :
+    TarCom(0),
+    SuspendedTarCom(0),
+    ArchiveTarget(0),
+    Destination(0),
+    IsTethered(false),
+    IsDiscoveredByPlayer(false),
     House(house),
     Group(-1),
     LastSightRange(0),
     RandomValue(0),
     IsWithinUsableArea(false),
     Veterancy(0),
-    // m5.3 combat
-    TarCom(0),
+    // m5.3 combat (TarCom: the m5.1 block above)
     ROFTimerStart(0),
     ROFTimerLeft(0),
     LastROF(0),
@@ -440,6 +452,9 @@ TechnoClass::TechnoClass(HouseClass *house) :
     ArmorBias(1.0),
     FirepowerBias(1.0)
 {
+    // m5.1: into the unique ID table (the derived constructors do it in
+    // the exe, 0x004FF640 and the others).
+    Unique_ID_Register(this);
     // 0x006C12AA: the last thing the constructor does.
     RandomValue = (unsigned short)Scen.Random.Random();
     RandomDraw = Random_Draws() - 1;
@@ -447,6 +462,10 @@ TechnoClass::TechnoClass(HouseClass *house) :
 
 TechnoClass::~TechnoClass(void)
 {
+    // m5.1: out of the ID table; the pointers to it are announced
+    // expired (AnnounceExpiredPointer, Logic.cpp).
+    Unique_ID_Unregister(this);
+    Detach_All(this, true);
 }
 
 ObjectTypeClass const *TechnoClass::Class_Of(void) const
@@ -491,10 +510,192 @@ void TechnoClass::Look(void)
         Map.Sight_From(Coord, sight, House);
 }
 
-// vtable +0x414
+// vtable +0x414 (m5.1: queued, as the exe's overrides end with
+// QueueMission; Commence starts it on the object's next AI)
 void TechnoClass::Enter_Idle_Mode(bool initial)
 {
-    Assign_Mission(MISSION_GUARD);
+    Queue_Mission(MISSION_GUARD, false);
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the techno's logic, orders and targets.
+
+// game.exe 0x006C74C0 (partial, see Techno.h)
+void TechnoClass::AI(void)
+{
+    // Every 16 frames (Frame & 0x8000000F == 0), unless capturing or
+    // sabotaging: a target that is no longer valid (in limbo, not
+    // active, no strength) is dropped (the exe's test 0x006CF130 and the
+    // cloak test are partly ported).
+    if ((Frame & 0xF) == 0 && Mission != MISSION_CAPTURE && Mission != MISSION_SABOTAGE
+        && TarCom != 0 && Is_Object_RTTI(TarCom->What_Am_I())) {
+        ObjectClass *object = static_cast<ObjectClass *>(TarCom);
+        if (object->IsInLimbo || !object->IsActive || object->Strength <= 0)
+            Assign_Target(0);
+    }
+    MissionClass::AI();
+    // The targeting timer (+0x148; 0x006C7AC0): m5.3.
+    AI_Targeting();
+    if (!IsActive)
+        return;
+    // m5.3: the combat part (the range check and the class's firing:
+    // Unit 0x006FBC90, Infantry 0x00507530, the building's Mission_Attack
+    // part), run from the techno's AI as the exe's class AIs do.
+    // m5.2: units and infantry fire after FootClass::AI's movement (their
+    // class AIs' order), so FootClass::AI calls it.
+    RTTIType rtti = What_Am_I();
+    if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY && rtti != RTTI_AIRCRAFT)
+        Combat_AI();
+}
+
+// vtable +0x28
+void TechnoClass::Detach(AbstractClass *target, bool all)
+{
+    if (TarCom == target)
+        TarCom = 0;
+    if (SuspendedTarCom == target)
+        SuspendedTarCom = 0;
+    if (ArchiveTarget == target)
+        ArchiveTarget = 0;
+    if (Destination == target)
+        Destination = 0;
+    RadioClass::Detach(target, all);
+}
+
+// game.exe 0x006C91C0
+bool TechnoClass::Select(void)
+{
+    if (!IsDiscoveredByPlayer && (House == 0 || House != PlayerPtr))
+        return false;
+    if (!ObjectClass::Select())
+        return false;
+    // The tag's "selected by player" event (0x006B3DF0 with 0x21, no
+    // cell; m5.6's TagClass::Spring).
+    if (AttachedTag != 0)
+        AttachedTag->Spring(TEVENT_SELECTED_BY_PLAYER, this, No_Cell(), false, 0);
+    return true;
+}
+
+// TechnoClass 0x006CCCE0 / FootClass 0x004CC650 (partial): an own foot
+// object moves to a cell on the map.
+int TechnoClass::What_Action(CellStruct const &cell)
+{
+    if (House == 0 || House != PlayerPtr)
+        return ACTION_NONE;
+    RTTIType rtti = What_Am_I();
+    if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY && rtti != RTTI_AIRCRAFT)
+        return ACTION_NONE;
+    if (!Map.Coordinates_Legal(cell))
+        return ACTION_NOMOVE;
+    return ACTION_MOVE;
+}
+
+// TechnoClass 0x006CC5D0 (partial): an enemy object is attacked when the
+// type has a weapon; an own selectable one is selected.
+int TechnoClass::What_Action(ObjectClass *object)
+{
+    if (object == 0)
+        return ACTION_NONE;
+    HouseClass *owner = object->Owner();
+    if (owner != 0 && House != 0 && !House->Is_Ally(owner) && House == PlayerPtr) {
+        TechnoTypeClass const *type = Techno_Type_Class();
+        if (type != 0 && type->Weapons[0].WeaponType != 0)
+            return ACTION_ATTACK;
+    }
+    if (object->Is_Selectable())
+        return ACTION_SELECT;
+    return ACTION_NONE;
+}
+
+// FootClass 0x004C69F0 (Move: the move flash anim and the nearby cell
+// 0x004CCA40 are not ported) for a cell.
+bool TechnoClass::Active_Click_With(int action, CellStruct const &cell)
+{
+    if (What_Action(cell) != action && action != ACTION_MOVE)
+        return false;
+    CellClass *target = Map[cell];
+    if (target == 0)
+        return false;
+    switch (action) {
+    case ACTION_MOVE:
+    case ACTION_NOMOVE:
+        Player_Assign_Mission(MISSION_MOVE, 0, target, 0);
+        return true;
+    case ACTION_ATTACK:
+        Player_Assign_Mission(MISSION_ATTACK, target, 0, 0);
+        return true;
+    default:
+        return false;
+    }
+}
+
+// FootClass 0x004C61A0 (Attack and Select) for an object.
+bool TechnoClass::Active_Click_With(int action, ObjectClass *object)
+{
+    if (object == 0)
+        return false;
+    switch (action) {
+    case ACTION_ATTACK:
+        Player_Assign_Mission(MISSION_ATTACK, object, 0, 0);
+        return true;
+    case ACTION_MOVE:
+    case ACTION_NOMOVE:
+        Player_Assign_Mission(MISSION_MOVE, 0, Map[object->Get_Cell()], 0);
+        return true;
+    default:
+        return false;
+    }
+}
+
+// game.exe 0x006CC2A0 (the attack-move switch 0x006F6670 and the planning
+// mode are not ported; the voice not either). The event goes in through
+// 0x006233A0.
+void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass *target,
+                                        AbstractClass *destination, AbstractClass *follow)
+{
+    if (PlayerPtr == 0)
+        return;
+    EventClass event(PlayerPtr->ArrayIndex, TargetClass(this), mission, TargetClass(target),
+                     TargetClass(destination), TargetClass(follow));
+    Queue_Out_Event(event);
+}
+
+// game.exe 0x006CC510
+bool TechnoClass::Queue_Event(int type)
+{
+    if (PlayerPtr == 0)
+        return false;
+    EventClass event(PlayerPtr->ArrayIndex, (EventType)type, TargetClass(this));
+    Queue_Out_Event(event);
+    return true;
+}
+
+// game.exe 0x006C9AF0 (partial)
+void TechnoClass::Assign_Target(AbstractClass *target)
+{
+    if (target == TarCom)
+        return;
+    AbstractClass *result = target;
+    if (target == this) {
+        result = Map[Get_Cell()];
+    } else if (target != 0 && Is_Object_RTTI(target->What_Am_I())) {
+        ObjectClass *object = static_cast<ObjectClass *>(target);
+        if (!object->IsActive || object->Strength == 0)
+            result = 0;
+    }
+    TarCom = result;
+}
+
+// vtable +0x410 (see Techno.h: the port's default stores it).
+void TechnoClass::Assign_Destination(AbstractClass *target, bool)
+{
+    Destination = target;
+}
+
+// game.exe 0x006D8EB0
+MissionType TechnoClass::Mission_From_Event(EventClass const &event)
+{
+    return (MissionType)(signed char)event.Data[EventClass::OFS_MISSION];
 }
 
 // ---------------------------------------------------------------------
@@ -865,12 +1066,6 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
     if (result == RESULT_DESTROYED)
         Destroyed(source);
     return result;
-}
-
-void TechnoClass::Detach(AbstractClass *target)
-{
-    if (target != 0 && TarCom == target)
-        Assign_Target(0);
 }
 
 // The debris and the explosion anims of a dying techno (0x006CDC40's

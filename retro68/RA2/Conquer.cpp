@@ -10,19 +10,51 @@
 #include <windows.h>
 
 #include "Audio.h"
-#include "Combat.h"  // m5.3 TEMPORARY
+#include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
 #include "Mouse.h"
+#include "Display.h"  // m5.1
+#include "Event.h"    // m5.1
+#include "Logic.h"    // m5.1
+#include "Queue.h"    // m5.1
+#include "House.h"    // m5.1
+#include "Techno.h"   // m5.1
+#include "Typelist.h" // m5.1
 #include "Options.h"
 #include "Session.h"
 #include "Tactical.h"
+#include "Team.h"  // m5.6
 #include "Theme.h"
+#include "Trigger.h"  // m5.6
+#include "House.h"  // m5.6
 #include "Wwmous.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
+// 0x00A40D2C, the game's frame counter (m5.1: MainLoop adds one per logic
+// frame; m5.6: Read_Scenario sets it to 0). Every milestone's timers and
+// the facings count it (Ftimer.h, Facing.h).
+int Frame = 0;
+
 namespace {
+
+// m5.1: the command keys of the selection (0x00540C20 with the default
+// KEYBOARD.INI keys: S StopCommandClass, X ScatterCommandClass, D
+// DeployCommandClass): the event for every selected techno of the
+// player's.
+void Selection_Event(EventType type)
+{
+    int queued = 0;
+    for (int i = 0; i < CurrentObjects.Count(); i++) {
+        ObjectClass *object = CurrentObjects[i];
+        if (object == 0 || !object->Is_Techno() || PlayerPtr == 0 || object->Owner() != PlayerPtr)
+            continue;
+        if (static_cast<TechnoClass *>(object)->Queue_Event(type))
+            queued++;
+    }
+    RA2Log("Command key: %s for %d selected", Event_Name(type), queued);
+}
 
 // 0x00A6EBDC: the arrow keys held (bit 0x100 left, 0x1000 right, 0x01 up,
 // 0x10 down), set and cleared by KeyboardProcess.
@@ -43,7 +75,9 @@ int Frame_Rate_Ticks(void)
     return Options.GameSpeed < 0 ? 0 : Options.GameSpeed;
 }
 
-bool LogicLogged = false;
+unsigned long LogicMicroseconds = 0;  // port (m5.1): the time in Logic.AI and Queue_AI
+unsigned long LogicMax = 0;           // port: the slowest logic frame
+int LogicFrames = 0;
 DWORD RenderMilliseconds = 0;  // port: the time in Render, for the frame log
 DWORD RenderMax = 0;           // port: the slowest Render (a complete redraw)
 bool QuitRequested = false;
@@ -76,6 +110,13 @@ void Keyboard_Process(unsigned input)
     case VK_DOWN:
         KeyScrollFlags = release ? KeyScrollFlags & ~0x10u : KeyScrollFlags | 0x10u;
         break;
+    // m5.1: the selection's command keys on the press, without modifiers.
+    case 'S':
+    case 'X':
+    case 'D':
+        if (!release && (input & (WWKEY_SHIFT_BIT | WWKEY_CTRL_BIT | WWKEY_ALT_BIT)) == 0)
+            Selection_Event(key == 'S' ? EVENT_IDLE : key == 'X' ? EVENT_SCATTER : EVENT_DEPLOY);
+        break;
     default:
         break;
     }
@@ -83,11 +124,17 @@ void Keyboard_Process(unsigned input)
 
 // game.exe 0x0053FBD0 (Game::MainLoop, partial): one frame. Ported: the
 // input (GScreenClass::Input 0x004E09D0: the key and the pointer into
-// Map.AI), the keyboard and the arrow-key scrolling, the tactical view's
-// move and GScreenClass::Render. The logic (LogicClass::AI, the houses,
-// the event queue and the frame CRC, 0x00540960 ..) is Phase 5: skipped
-// and logged once. The distance modifiers (keys 0x00A40BAC..0x00A40BB8:
-// a whole map width, or the rules' speed) are not ported.
+// Map.AI; m5.1: the mouse keys into the tactical view), the keyboard and
+// the arrow-key scrolling, the tactical view's move and
+// GScreenClass::Render; then (m5.1, in the exe's order) LogicClass::AI
+// (0x0053D890), the event queue (Queue_AI 0x00623770), Call_Back, the
+// frame counter (0x00540676: not while an EXIT event ran) and the wait
+// for the frame timer (0x00540960). The frame CRC (0x00629FA0) runs for
+// recordings and network games only, not here; the port's sync hash is
+// logged at the counter (RA2_CRC_LOG, Queue.cpp). The distance modifiers
+// (keys 0x00A40BAC..0x00A40BB8: a whole map width, or the rules' speed),
+// the message list, the save/record paths and the network are not
+// ported.
 bool Main_Loop(void)
 {
     DWORD start = GetTickCount();
@@ -101,7 +148,11 @@ bool Main_Loop(void)
     if (WWMouse != 0)
         mouse = WWMouse->Get_Mouse_XY();
     Map.AI(input, mouse);
-    if (input != 0)
+    // m5.1: the mouse keys (DisplayClass, 0x0066A400) with the point they
+    // were queued with.
+    if ((input & 0xFF) == VK_LBUTTON || (input & 0xFF) == VK_RBUTTON)
+        Display_Mouse_Key(input, WWKeyboard->MouseQX, WWKeyboard->MouseQY);
+    else if (input != 0)
         Keyboard_Process(input);
 
     int distance = KeyScrollDistance;
@@ -117,17 +168,6 @@ bool Main_Loop(void)
     // vtable +0x44 (0x006A2DD0): the view moves to its target.
     if (TacticalMap != 0)
         TacticalMap->AI();
-    // --- m5.3 TEMPORARY (until m5.1's LogicClass::AI runs the objects'
-    // AI): the combat objects' AI (bullets, anims, the technos' firing)
-    // while RA2_COMBAT_TEST is set (Combat.cpp). ---
-    if (Combat_Test_Active())
-        Combat_Logic_AI();
-    // --- end m5.3 TEMPORARY ---
-    if (!LogicLogged) {
-        LogicLogged = true;
-        RA2Log("unported: the game logic of MainLoop (LogicClass::AI, houses, events, frame CRC; "
-               "Phase 5)");
-    }
     DWORD render = GetTickCount();
     RA2_PROF_BEGIN(RA2_PROF_TACTICAL);
     Map.Render();
@@ -136,7 +176,29 @@ bool Main_Loop(void)
     RenderMilliseconds += took;
     if (took > RenderMax)
         RenderMax = took;
+
+    // m5.1: the logic (0x00540504), the events (0x00540643), Call_Back,
+    // the frame counter.
+    unsigned long logic = RA2Microseconds();
+    RA2_PROF_BEGIN(RA2_PROF_LOGIC);
+    Logic_FPU_Enter();  // the exe's chop mode (Logic.h)
+    Logic.AI();
+    Queue_AI();
+    Logic_FPU_Leave();
+    RA2_PROF_END(RA2_PROF_LOGIC);
+    logic = RA2Microseconds() - logic;
+    LogicMicroseconds += logic;
+    if (logic > LogicMax)
+        LogicMax = logic;
+    LogicFrames++;
     Call_Back();
+    if (!ExitEventProcessed) {
+        // 0x00540676: the reference tool reads the state here.
+        Sync_Hash_Log();
+        Frame++;
+    } else {
+        QuitRequested = true;
+    }
 
     // The frame lasts `rate` ticks of 1/60 s from its start.
     DWORD wait = ((DWORD)Frame_Rate_Ticks() * 1000 + 59) / 60;
@@ -146,6 +208,9 @@ bool Main_Loop(void)
         Sleep(wait - used);
         RA2_PROF_END(RA2_PROF_IDLE);
     }
+    // m5.6: 0x006ECF10 after the wait, the tags and triggers that expired
+    // during the frame.
+    Delete_Expired_Triggers();
     return QuitRequested;
 }
 
@@ -167,18 +232,28 @@ void Run_Game(void)
     Map.Reposition_Buttons();
     RenderMilliseconds = 0;
     RenderMax = 0;
+    LogicMicroseconds = 0;
+    LogicMax = 0;
+    LogicFrames = 0;
     Map.Flag_To_Redraw(true);
     DWORD start = GetTickCount();
     int frames = 0;
     // Port only: the autotests' wait_log waits for this line.
     RA2LogAlways("Game loop started");
-    Combat_Test_Setup();  // m5.3 TEMPORARY: RA2_COMBAT_TEST (Combat.cpp)
+    Log_Selectable_Points();  // m5.1 test aid
+    Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
     while (!Main_Loop()) {
         frames++;
     }
     DWORD elapsed = GetTickCount() - start;
     RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
            (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
+    // m5.1: the logic's time per frame (Logic.AI + Queue_AI, with the
+    // triggers, teams and combat inside LogicClass::AI).
+    RA2Log("Logic: %d frames, %lu us in all, %lu us per frame, slowest %lu us, game frame %d",
+           LogicFrames, LogicMicroseconds,
+           LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
+    RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
     RA2Log("unported: the game's clean-up after the loop (0x00481850, scores)");
     Theme.Stop(true);
     SessionType = 0;

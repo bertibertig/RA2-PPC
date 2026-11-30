@@ -113,6 +113,14 @@ public:
     virtual CoordStruct Center_Coord(void) const;
     virtual CoordStruct Destination_Coord(TechnoClass const *techno) const { return Center_Coord(); }
 
+    // ---- Phase 5 m5.1: pointer detach ----
+    // vtable +0x28 (Detach; ObjectClass 0x005D3BD0, RadioClass
+    // 0x00636BA0, TechnoClass, ...): `target` is going away (or, with
+    // `all` false, only leaving the map): every pointer to it is cleared.
+    // Detach_All (Logic.cpp) calls it on everything that can hold one.
+    virtual void Detach(AbstractClass *target, bool all) {}
+    // ---- end m5.1 ----
+
     long UniqueID;  // +0x10 (AbstractClass at +0 of the object; YRpp UniqueID)
 };
 
@@ -144,5 +152,17 @@ public:
 // "AircraftType", ..., the enum's names without RTTI_), ignoring case;
 // RTTI_NONE for an unknown name.
 RTTIType RTTI_From_Name(char const *name);
+
+// ---- Phase 5 m5.1: the unique ID table ----
+// The exe keeps (UniqueID, pointer) pairs of the objects an event can
+// name (0x00ABFF58, count 0x00ABFF5C, sorted on demand: flag 0x00ABFF64)
+// so that TargetClass::As_Abstract (0x006B5810) finds an object from the
+// ID in a packet by a binary search. The techno constructors add
+// themselves (0x004FF640 and the others), the destructors take
+// themselves out.
+void Unique_ID_Register(AbstractClass *object);
+void Unique_ID_Unregister(AbstractClass *object);
+AbstractClass *Unique_ID_Find(long id);
+// ---- end m5.1 ----
 
 #endif

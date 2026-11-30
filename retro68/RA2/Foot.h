@@ -9,18 +9,18 @@
 // per-cell processing.
 //
 // m5.2 (movement). The logic loop, the mission state machine and the
-// events are m5.1's: its FootClass::AI must call TechnoClass::AI first and
-// then Movement_AI below (FootClass::AI 0x004C8FF0 does the locomotor's
-// Process after TechnoClass::AI); its mission dispatch (MissionClass::AI
-// 0x00594790) calls Mission_Move for MISSION_MOVE (+0x214) and
-// Mission_Guard for MISSION_GUARD/STICKY (+0x204); MISSION_QMOVE goes to
-// Mission_Sleep in 1.006.
+// events are m5.1's (Logic.cpp, Mission.cpp, Event.cpp): LogicClass::AI
+// runs Unit/InfantryClass::AI, which call FootClass::AI (TechnoClass::AI,
+// then the locomotor's Process, then the class's firing); MissionClass::AI
+// dispatches Mission_Move (+0x214); MISSION_QMOVE goes to Mission_Sleep
+// in 1.006. The player's move order arrives as a MEGAMISSION event
+// (Event.cpp) that calls Assign_Destination.
 
 #ifndef RA2_FOOT_H
 #define RA2_FOOT_H
 
 #include "Techno.h"
-#include "Timer.h"
+#include "Ftimer.h"
 #include "Typelist.h"
 
 class LocomotionClass;
@@ -46,7 +46,11 @@ class FootClass : public TechnoClass
 public:
     // game.exe 0x004C2930 (the foot part of the constructors).
     explicit FootClass(HouseClass *house);
+    // m5.6: out of its team (the exe's AnnounceExpiredPointer). The
+    // derived destructors call Leave_Teams while their vtable still
+    // answers Techno_Type_Class.
     virtual ~FootClass(void);
+    void Leave_Teams(void);
 
     // vtable +0xD4 (game.exe 0x004C5E40): TechnoClass::Unlimbo, then the
     // locomotor's Unlimbo, LastMapCoords and the neighbour cells' +0x122
@@ -70,10 +74,22 @@ public:
     // around it while the object is down).
     virtual void Set_Coord(CoordStruct const &coord);
 
-    // vtable +0x410 Assign_Destination (game.exe 0x004C8030). m5.1
-    // declares the same slot in TechnoClass; keep one declaration there
-    // when merging.
+    // vtable +0x5C (game.exe 0x004C8FF0, partial): TechnoClass::AI, then
+    // the movement (Movement_AI), then the class's firing (Combat_AI;
+    // Unit::AI 0x006FB100 and Infantry::AI 0x00502D20 fire after
+    // FootClass::AI).
+    virtual void AI(void);
+    // vtable +0x28: NavCom too.
+    virtual void Detach(AbstractClass *target, bool all);
+    // vtable +0x410 Assign_Destination (game.exe 0x004C8030; declared in
+    // TechnoClass by m5.1). TechnoClass::Destination mirrors NavCom.
     virtual void Assign_Destination(AbstractClass *target, bool flag = true);
+    // m5.6's cell destination: the cell object (cells are AbstractClass).
+    virtual void Assign_Destination_Cell(CellStruct const &cell, bool flag = true);
+    // m5.1 hooks: the locomotor's Is_Moving (ILocomotion +0x80);
+    // 0x004C8C90 (the destination queue +0x49C cleared).
+    virtual bool Is_Locomotor_Moving(void) const;
+    virtual void Clear_Navigation(void);
     // vtable +0x174 Per_Cell_Process (game.exe 0x004C7220).
     virtual void Per_Cell_Process(PCPType why);
     // vtable +0x4BC (game.exe 0x004C9B10, inferred name Current_Speed):
@@ -94,11 +110,9 @@ public:
     // the locomotor stops.
     virtual void Stop_Driver(void);
 
-    // The missions (MissionClass slots; m5.1 dispatches them):
-    // +0x214 Mission_Move (game.exe 0x004C38D0), +0x204 Mission_Guard
-    // (0x004C4660). The return value is the delay to the next call.
+    // MissionClass +0x214 Mission_Move (game.exe 0x004C38D0): the delay
+    // to the next call. (Mission_Guard is m5.1's, below.)
     virtual int Mission_Move(void);
-    virtual int Mission_Guard(void);
 
     // m5.2-W: the callbacks WalkLocomotionClass (and the other ground
     // locomotors) make on the foot; Foot's are empty (0x004CA330,
@@ -116,8 +130,8 @@ public:
     // vtable +0x484 (Foot 0x0041B480 false, Infantry 0x00508AB0: jumpjet
     // infantry): true stops the locomotor's frame after a new path.
     virtual bool Path_Found(void) { return false; }
-    // The class's per-frame AI around the locomotor's Process (port,
-    // until m5.1's AI chain): Pre_Movement_AI is TechnoClass::AI's part
+    // The class's per-frame AI around the locomotor's Process:
+    // Pre_Movement_AI is TechnoClass::AI's part
     // before it (the infantry stage clock), Post_Movement_AI the class AI
     // after FootClass::AI (Infantry 0x005078B0, 0x00507B90).
     virtual void Pre_Movement_AI(void) {}
@@ -196,18 +210,29 @@ public:
     bool IsFallingDown;             // Object +0x7A (inferred)
     CDTimerClass GuardScanTimer;    // Techno +0x244 (Unit Per_Cell_Process: the guard re-scan delay)
 
+    // ---- Phase 5 m5.1 (FootMission.cpp; the rest of Foot.cpp is m5.2's) ----
+    // vtable +0x204 (game.exe 0x004C4660): Guard. Without a target the
+    // look round (Guard_Look; the gate-cell scan for a weapon with a
+    // +0x155 projectile is not ported); AI infantry with a sabotage
+    // ability next to an enemy building queue Sabotage (not ported: no
+    // such type flags yet). The answer: the +0x244 timer's remainder
+    // while it runs, else Normal_Delay + Random_Ranged(0, 2) (a
+    // Scen.Random draw), 0 for a type with +0x5CF and +0x3B8 > 0.
+    virtual int Mission_Guard(void);
+    // vtable +0x208 (game.exe 0x004C5900): Area Guard. A harvester goes
+    // to Harvest; without an archive target and a queued mission the
+    // own cell becomes the archive; a target too far from it is dropped
+    // (Area_Guard_Scan, Guard_Look); the answer Normal_Delay (twice for
+    // aircraft) + Random_Ranged(1, 5). The team waypoint branch (AI with
+    // +0x4AC > 0) and the gate scan are not ported.
+    virtual int Mission_Area_Guard(void);
+    // ---- end m5.1 ----
+
     bool AutocreateNo;          // +0x379 [Units]/[Infantry]/[Aircraft] AutocreateNo
     bool AutocreateYes;         // +0x37A
 };
 
 // 0x00865F38: every foot object.
 extern TypeList<FootClass *> Foots;
-
-// m5.2 test harness (port only, temporary until m5.1's logic loop): the
-// movement of every foot for one frame (Movement_AI, the unit turrets)
-// and a stand-in for the mission dispatch of Mission_Move/Mission_Guard.
-// Conquer.cpp calls it while RA2_MOVE_TEST is set.
-void Move_Test_Start(void);
-void Move_Test_Frame(void);
 
 #endif

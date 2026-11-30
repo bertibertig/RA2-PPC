@@ -2,18 +2,80 @@
 //
 // RadioClass of game.exe 1.006 (Radio.cpp; between MissionClass and
 // TechnoClass): the radio contacts of an object (a helipad and its
-// aircraft, a refinery and its harvester). Nothing at rest uses them yet;
-// the contacts follow with the game loop.
+// aircraft, a refinery and its harvester, a transport and its
+// passengers). The exe keeps them in a VectorClass at +0xC8 (data +0xCC,
+// count +0xD0). Phase 5 m5.1: the contacts, Transmit_Message and the
+// basic Receive_Message; the docking conversations follow with the
+// milestones that use them.
 
 #ifndef RA2_RADIO_H
 #define RA2_RADIO_H
 
 #include "Mission.h"
 
+// The radio messages (RA1's RadioMessageType numbering, which the exe's
+// calls match: 3 is the one Execute sends before a new order).
+enum RadioMessageType {
+    RADIO_STATIC = 0,
+    RADIO_ROGER = 1,
+    RADIO_HELLO = 2,
+    RADIO_OVER_OUT = 3,
+    RADIO_PICK_UP = 4,
+    RADIO_ATTACH = 5,
+    RADIO_DELIVERY = 6,
+    RADIO_HOLD_STILL = 7,
+    RADIO_UNLOADED = 8,
+    RADIO_UNLOAD = 9,
+    RADIO_NEGATIVE = 10,
+    RADIO_BUILDING = 11,
+    RADIO_COMPLETE = 12,
+    RADIO_REDRAW = 13,
+    RADIO_DOCKING = 14,
+    RADIO_CAN_LOAD = 15,
+    RADIO_ARRIVING = 16,
+    RADIO_IM_IN = 0x13,
+    RADIO_BACKUP_NOW = 0x1D
+};
+
 class RadioClass : public MissionClass
 {
 public:
-    RadioClass(void) {}
+    enum { MAX_CONTACTS = 8 };
+
+    // The exe's RadioClass part of the techno constructors: one contact
+    // slot, empty.
+    RadioClass(void);
+
+    // vtable +0x28 (game.exe 0x00636BA0): ObjectClass::Detach, then the
+    // contact slots that hold `target` (with `all`).
+    virtual void Detach(AbstractClass *target, bool all);
+
+    // vtable +0x17C (Receive_Message): `from` talks to this object.
+    // OVER_OUT drops `from` from the contacts (ROGER); the rest is
+    // STATIC here.
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // vtable +0x25C (game.exe 0x00636A50): a message to `to` (contact 0
+    // without one; STATIC without either). OVER_OUT drops `to` from the
+    // contacts first; HELLO takes it into a free slot (the busy case,
+    // which ends contact 0, is not ported).
+    virtual RadioMessageType Transmit_Message(RadioMessageType message, long &param, RadioClass *to);
+    // vtable +0x254 (game.exe 0x00636D90): to contact 0 (STATIC without).
+    RadioMessageType Transmit_Message(RadioMessageType message);
+    // vtable +0x258 (game.exe 0x00636B80): to `to`.
+    RadioMessageType Transmit_Message(RadioMessageType message, RadioClass *to);
+    // vtable +0x260 (game.exe 0x00636DC0): to every contact.
+    void Transmit_To_All(RadioMessageType message);
+
+    // game.exe 0x00636E10 / 0x00636E20: contact `index`.
+    RadioClass *Contact(int index) const
+    {
+        return index >= 0 && index < ContactCount ? Contacts[index] : 0;
+    }
+    // RadioClass::HasAnyLink (inferred name).
+    bool Has_Any_Link(void) const;
+
+    RadioClass *Contacts[MAX_CONTACTS];  // +0xCC (a VectorClass in the exe)
+    int ContactCount;                    // +0xD0
 };
 
 #endif

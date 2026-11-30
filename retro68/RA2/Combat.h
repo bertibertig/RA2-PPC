@@ -71,9 +71,9 @@ struct CombatRulesStruct {
 extern CombatRulesStruct CombatRules;
 void Read_Combat_Rules(void);
 
-// The game frame (0x00A40D2C, the exe's Frame). m5.1 owns the frame
-// counter; until it lands the combat harness advances this one.
-#include "Timer.h"
+// The game frame (0x00A40D2C, the exe's Frame), m5.1's counter that
+// MainLoop advances.
+extern int Frame;  // Conquer.cpp (m5.1 merge: the one frame counter)
 inline int Combat_Frame(void) { return Frame; }
 
 // The exe's ftol (0x0077F110, truncation toward zero).
@@ -158,7 +158,7 @@ void Combat_Flush_Deletes(void);
 // rounding toward zero (checked with Modify_Damage in the x86 oracle,
 // tools/x86oracle/test_modify_damage.py: 20000 of 20000 equal with chop,
 // about 2 % different with round-to-nearest). Combat_Chop sets the same
-// rounding (FE_TOWARDZERO) for its scope; Combat_Logic_AI runs the whole
+// rounding (FE_TOWARDZERO) for its scope; Logic_FPU_Enter (Logic.h) runs the whole
 // combat frame under it. The combat files are compiled with
 // -ffp-contract=off -frounding-math (and SSE2 doubles on the host).
 class Combat_Chop
@@ -171,10 +171,10 @@ private:
     int Old;
 };
 
-// Port: the per-frame AI of the combat objects (bullets, anims, the
-// combat part of every techno with a target), called once per logic
-// frame. Temporary until m5.1's LogicClass::AI runs the objects' AI.
-void Combat_Logic_AI(void);
+// The per-frame combat work is in LogicClass::AI (m5.1 merge): the
+// bullets' and anims' AI in its objects loop, TechnoClass::AI's Combat_AI,
+// and Logic_Combat_AI (Logic.h; defined in Combat.cpp) for the deferred
+// deletes and the test harness.
 // Port: RA2_COMBAT_TEST (see Combat.cpp) sets up a fight among the start
 // units; called once after the scenario is loaded.
 void Combat_Test_Setup(void);

@@ -15,6 +15,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<AircraftClass *> Aircraft;
 
@@ -28,6 +29,8 @@ AircraftClass::AircraftClass(AircraftTypeClass *type, HouseClass *house) :
         PrimaryFacing.Set_ROT(type->ROT);
     }
     Aircraft.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 AircraftClass::~AircraftClass(void)
@@ -35,6 +38,9 @@ AircraftClass::~AircraftClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Aircraft.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    Leave_Teams();  // m5.6
 }
 
 TechnoTypeClass const *AircraftClass::Techno_Type_Class(void) const
@@ -83,7 +89,7 @@ void AircraftClass::Read_INI(CCINIClass &ini)
         CellStruct cell = tokens.Next_Cell();
         int dir = tokens.Next_Int();
         MissionType mission = Mission_From_Name(tokens.Next());
-        tokens.Next();  // the tag
+        Attach_Tag_Token(aircraft, tokens.Next());  // m5.6: the tag
         char const *token = tokens.Next();
         if (token != 0)
             aircraft->Veterancy = atoi(token);
@@ -100,9 +106,11 @@ void AircraftClass::Read_INI(CCINIClass &ini)
             delete aircraft;
             continue;
         }
-        if (SessionType == 0 || aircraft->House->Is_Human())
-            aircraft->Assign_Mission(mission);
-        else
+        if (SessionType == 0 || aircraft->House->Is_Human()) {
+            aircraft->Queue_Mission(mission, false);  // m5.1: and Commence
+            if (aircraft->Ready_To_Commence())
+                aircraft->Commence();
+        } else
             aircraft->Enter_Idle_Mode(false);
         made++;
     }

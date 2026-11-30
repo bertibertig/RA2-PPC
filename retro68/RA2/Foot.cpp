@@ -41,33 +41,8 @@ void Count_Neighbours(CellStruct const &cell, int delta)
     }
 }
 
-// The mission rates (MissionControlClass at 0x00A403B0, +0x10 Rate in
-// minutes, rules.ini [<mission name>] Rate=). Port stand-in until m5.1
-// ports MissionControlClass: read once from RULES.INI.
-double Mission_Rate(int mission)
-{
-    static double rates[MISSION_COUNT];
-    static bool read = false;
-    if (!read) {
-        read = true;
-        for (int i = 0; i < MISSION_COUNT; i++) {
-            rates[i] = 0.016;
-            if (RuleINI != 0)
-                rates[i] = RuleINI->Get_Double(Mission_Name(i), "Rate", rates[i]);
-        }
-    }
-    if (mission < 0 || mission >= MISSION_COUNT)
-        return 0.016;
-    return rates[mission];
-}
-
-int Mission_Delay(int mission)
-{
-    // ftol(Rate * 900.0 [0x0079B608]).
-    return (int)(Mission_Rate(mission) * 900.0);
-}
-
 } // namespace
+#include "Team.h"  // m5.6
 
 // game.exe 0x004C2930
 FootClass::FootClass(HouseClass *house) :
@@ -118,11 +93,11 @@ FootClass::FootClass(HouseClass *house) :
     Coord568 = Make_Coord(0, 0, 0);
     for (int i = 0; i < PATH_LENGTH; i++)
         PathDirections[i] = PATH_END;
-    PathDelayTimer.Start_At(0);
-    Timer540.Start_At(0);
-    SightTimer.Start_At(0);
-    BlockagePathTimer.Start_At(0);
-    GuardScanTimer.Start_At(0);
+    PathDelayTimer.Set(0);
+    Timer540.Set(0);
+    SightTimer.Set(0);
+    BlockagePathTimer.Set(0);
+    GuardScanTimer.Set(0);
     Foots.Add(this);
 }
 
@@ -131,6 +106,15 @@ FootClass::~FootClass(void)
     delete Locomotor;
     Locomotor = 0;
     Foots.Remove(this);
+}
+
+// m5.6: every team, the removed ones too (they are deleted after the
+// loop), lets the dying object go.
+void FootClass::Leave_Teams(void)
+{
+    for (int i = 0; i < Teams.Count(); i++)
+        if (Teams[i]->Is_Member(this))
+            Teams[i]->Liberate_Member(this, true);
 }
 
 // game.exe 0x004C5E40
@@ -211,16 +195,18 @@ void FootClass::Assign_Destination(AbstractClass *target, bool flag)
 {
     Unknown490 = 0;
     NavCom = target;
+    Destination = target;  // m5.1's port field (Detach, the event log)
     if (target == 0) {
         // Aircraft attacking keep moving (TarCom; aircraft are later).
         if (Locomotor != 0)
             Locomotor->Stop_Moving();
         NavCom = 0;
+        Destination = 0;
     } else {
         // +0x25C (an attached object) is not ported.
         if (Locomotor != 0) {
             if (Locomotor->Kind() == LOCO_HOVER && PathDelayTimer.Expired())
-                PathDelayTimer.Start_At(1);
+                PathDelayTimer.Set(1);
             if (SkipNextMoveTo) {
                 SkipNextMoveTo = false;
             } else {
@@ -229,8 +215,8 @@ void FootClass::Assign_Destination(AbstractClass *target, bool flag)
         }
     }
     IsWaitingBlockagePath = false;
-    BlockagePathTimer.Start_At(Rule.BlockagePathDelay);
-    PathDelayTimer.Start_At(0);
+    BlockagePathTimer.Set(Rule.BlockagePathDelay);
+    PathDelayTimer.Set(0);
 }
 
 // game.exe 0x004C7220 (the parts without triggers, cloaking, sensors,
@@ -324,6 +310,7 @@ void FootClass::Abort_Motion(void)
 {
     Unknown490 = 0;
     NavCom = 0;
+    Destination = 0;
 }
 
 // game.exe 0x004C38D0
@@ -335,19 +322,8 @@ int FootClass::Mission_Move(void)
         return 1;
     }
     // ftol first, then the draw (the binary's call order).
-    int delay = Mission_Delay(Mission);
+    int delay = Control().Normal_Delay();
     return delay + Scen.Random.Random_Ranged(0, 2);
-}
-
-// game.exe 0x004C4660 (no targets yet: the scan and the engineer's repair
-// branch come with combat).
-int FootClass::Mission_Guard(void)
-{
-    int rate = Mission_Delay(Mission);
-    int remaining = GuardScanTimer.Remaining();
-    if (remaining != 0)
-        return remaining;
-    return rate + Scen.Random.Random_Ranged(0, 2);
 }
 
 // game.exe 0x004C8FF0, the movement part (after TechnoClass::AI).
@@ -369,4 +345,51 @@ void FootClass::Movement_AI(void)
     // scatter logic.
     Unknown59E = false;
     Post_Movement_AI();  // m5.2-W: the class AI after FootClass::AI (infantry sequences)
+}
+
+// game.exe 0x004C8FF0 (partial): the tiberium damage, the balloon latch,
+// the air sight timer, the move sounds, the 64-frame scatter test, the
+// piggyback end and the parasite are not ported (docs/findings.md
+// "Movement, locomotors and pathfinding").
+void FootClass::AI(void)
+{
+    TechnoClass::AI();
+    if (!IsActive)
+        return;
+    Movement_AI();
+    if (!IsActive)
+        return;
+    // m5.3's firing (TechnoClass::Combat_AI) in the class AIs' order:
+    // after FootClass::AI (Unit 0x006FB100: Firing_AI, Rotation_AI).
+    Combat_AI();
+}
+
+// vtable +0x28
+void FootClass::Detach(AbstractClass *target, bool all)
+{
+    if (NavCom == target) {
+        NavCom = 0;
+        Unknown490 = 0;
+    }
+    if (LastDestination == target)
+        LastDestination = 0;
+    if (Unknown490 == target)
+        Unknown490 = 0;
+    TechnoClass::Detach(target, all);
+}
+
+void FootClass::Assign_Destination_Cell(CellStruct const &cell, bool flag)
+{
+    Assign_Destination(Map[cell], flag);
+}
+
+bool FootClass::Is_Locomotor_Moving(void) const
+{
+    return Locomotor != 0 && Locomotor->Is_Moving();
+}
+
+// game.exe 0x004C8C90
+void FootClass::Clear_Navigation(void)
+{
+    DestinationQueue.Clear();
 }

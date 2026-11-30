@@ -73,6 +73,8 @@ TerrainClass::TerrainClass(TerrainTypeClass *type, CellStruct const &cell) :
 {
     ScreenPoint.X = 0;
     ScreenPoint.Y = 0;
+    StageRate = 0;  // m5.1
+    StageStep = 1;
     Strength = type != 0 ? type->Strength : 0;
     // 0x00AC0368: the invalid cell (-1, -1 in the port's sense: none).
     if (cell.X != -1 || cell.Y != -1) {
@@ -293,4 +295,60 @@ int TerrainClass::Read_INI(CCINIClass &ini)
             placed++;
     }
     return placed;
+}
+
+// ---------------------------------------------------------------------
+// Phase 5 m5.1: the terrain object's logic.
+
+#if defined(__GNUC__)
+#define RA2_TERRAIN_WEAK __attribute__((weak))
+#else
+#define RA2_TERRAIN_WEAK
+#endif
+
+// game.exe 0x006E3F10
+void TerrainClass::AI(void)
+{
+    ObjectClass::AI();
+    if (Type == 0)
+        return;
+    if (Type->IsAnimated && StageRate == 0) {
+        // Randomizer::Random: one draw per frame while at rest.
+        int r = Scen.Random.Random();
+        int a = r < 0 ? -r : r;
+        if ((double)(a % 1000000) * 0.000001 < (double)Type->AnimationProbability) {
+            Stage = 0;
+            StageRate = Type->AnimationRate;
+            StageTimer.Set(StageRate);
+        }
+    }
+    if (StageTimer.Remaining() != 0 || StageRate == 0)
+        return;
+    Stage += StageStep;
+    StageTimer.Set(StageRate);
+    SHPStruct const *shape = Type->Get_Image();
+    int count = SHP_Get_Frame_Count(shape);
+    if (Crumbling != 0 && Stage == count - 1) {
+        // vtable +0xF0: the fallen tree goes away (no burning trees in
+        // the port yet).
+        RA2Log("unported (m5.3): a fallen tree's removal (TerrainClass vtable +0xF0)");
+        return;
+    }
+    if (Type->SpawnsTiberium && Type->IsAnimated && Stage == count / 2) {
+        Stage = 0;
+        StageRate = 0;
+        StageTimer.Set(0);
+        // CellClass::SpreadTiberium(true) on the mine's cell.
+        Terrain_Spread_Tiberium(this);
+    }
+}
+
+// The ore mine's CellClass::SpreadTiberium: not ported, draws nothing.
+RA2_TERRAIN_WEAK void Terrain_Spread_Tiberium(TerrainClass *terrain)
+{
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported: CellClass::SpreadTiberium of an ore mine (%s)", terrain->Name());
+    }
 }

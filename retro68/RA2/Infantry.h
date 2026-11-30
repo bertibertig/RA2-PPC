@@ -95,6 +95,24 @@ public:
     // veterancy,group,onbridge,autocreateno,autocreateyes".
     static void Read_INI(CCINIClass &ini);
 
+    // ---- Phase 5 m5.1 ----
+    // vtable +0x5C (game.exe 0x00502D20, partial): Commence when ready
+    // (idle mode first without any mission), FootClass::AI, Commence
+    // again. The parachute, the gas, the sequences (0x00506F30 ..) and
+    // the tiberium damage are not ported.
+    virtual void AI(void);
+    // vtable +0x1E8 (game.exe 0x00508770): not while Sticky or Rescue or
+    // falling; while moving only for Guard, Hunt or an Attack without a
+    // target; the sequence's interrupt flag (0x007A3474) is ready at
+    // rest.
+    virtual bool Ready_To_Commence(void) const;
+    // vtable +0x204 / +0x208 (game.exe 0x00506470 / 0x00506490): the
+    // deployer cases (0x00507F70; not ported: no Deployer= yet), then
+    // FootClass's.
+    virtual int Mission_Guard(void);
+    virtual int Mission_Area_Guard(void);
+    // ---- end m5.1 ----
+
     InfantryTypeClass *Type;    // +0x5A8
 
     // --- m5.3 combat (Infantry.cpp "m5.3 combat") ---

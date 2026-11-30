@@ -155,8 +155,9 @@ LayerType BulletClass::In_Which_Layer(void) const
     return Type != 0 && Type->Flat ? LAYER_SURFACE : LAYER_AIR;
 }
 
-void BulletClass::Detach(AbstractClass *target)
+void BulletClass::Detach(AbstractClass *target, bool all)
 {
+    ObjectClass::Detach(target, all);  // m5.1: the object part (vtable +0x28 chain)
     if (target == 0)
         return;
     if (Owner == target)

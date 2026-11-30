@@ -304,3 +304,45 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Getroffene Einheiten verlieren Stärke, zerstörte verschwinden mit
       Explosion. Kein Absturz, keine stehenbleibenden Explosionsreste;
       das Bild ruckelt während des Gefechts nicht merklich.
+- [ ] Kampagnenstart Alliierte (466b127): Einzelspieler,
+      Neue Kampagne, das Alliierten-Emblem anklicken. Die erste Mission
+      (Freiheitsstatue, New York) startet ohne Ladebild und ohne Video
+      direkt im Spiel: Seitenleiste der Alliierten, 5500 Credits, Blick
+      auf die Statue mit den GIs, Umgebung aufgedeckt. Nach etwa 15
+      Sekunden springt die Ansicht zu den vier sowjetischen
+      Dreadnoughts im Wasser. Escape führt zurück ins Hauptmenü. Kein
+      Absturz (Autotest `phase5-all01.txt`).
+- [ ] Kampagnenstart Sowjets (466b127): dasselbe mit dem
+      Sowjet-Emblem. Die erste Mission (Washington) startet mit der
+      sowjetischen Seitenleiste, 7000 Credits, Blick auf den Brunnen
+      mit dem Denkmal. Danach nochmals die alliierte Kampagne starten:
+      die zweite Mission nach der ersten läuft ohne Absturz (Autotest
+      `phase5-sov01.txt`).
+- [ ] Eine Spiellogik für Kampf und Auslöser (Merge m5.1 mit m5.3/m5.6,
+      837d056): Kampf, Auslöser und Teams laufen jetzt in
+      LogicClass::AI mit einem gemeinsamen Bildzähler. Die drei
+      Autotests oben (`phase5-combat.txt`, `phase5-all01.txt`,
+      `phase5-sov01.txt`) noch einmal auf dem PowerBook: dasselbe Bild
+      wie vorher, und in ALL01 springt die Ansicht wieder nach etwa 15
+      Sekunden. Gebäude werden jetzt wie im Original vor Bäumen mit
+      gleicher Tiefe gezeichnet (BuildingClass::Sort_Y, c992e51):
+      in MP06T2 auf Gebäude neben Bäumen achten, nichts flackert.
+- [ ] Einheiten auswählen und Befehle geben (m5.1, fabb30f):
+      Gefecht auf MP06T2 starten. Linksklick auf einen eigenen Panzer
+      wählt ihn aus (Logzeile „Select: action 7 … 1 selected“), ein
+      Linksklick auf freien Boden gibt einen Fahrbefehl („Adding event
+      MEGAMISSION … mission Move“, gleich danach „Executing event
+      MEGAMISSION“). Die Einheit fährt noch nicht los (Bewegung kommt mit
+      m5.2). Shift+Klick schaltet die Auswahl einer Einheit um, ein
+      Rahmen mit gedrückter linker Taste wählt alle eigenen Einheiten
+      darin aus („Band box … N selected“), Rechtsklick hebt die Auswahl
+      auf. S (Stopp), X (Zerstreuen), D (Aufbauen) erzeugen die
+      Ereignisse IDLE, SCATTER und DEPLOY für die Auswahl. Klicks auf
+      Gegner oder Bäume wählen sie nicht aus. Auswahlrahmen und
+      Mauszeiger-Symbole fehlen noch.
+- [ ] Spiellogik läuft im Hintergrund (m5.1, fabb30f): im
+      Gefecht eine Minute nichts tun. Kein Absturz, kein Hänger; das
+      Bild bleibt wie vorher (Erzminen animieren sich ab und zu), das
+      Scrollen ist nicht langsamer als vor m5.1. Beim Verlassen mit
+      Escape steht im Log „Logic: N frames, … us per frame“; auf dem
+      PowerBook den Wert notieren.

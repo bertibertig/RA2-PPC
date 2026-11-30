@@ -24,7 +24,7 @@
 #include "Matrix3d.h"
 #include "Mouse.h"
 #include "Rules.h"
-#include "Timer.h"
+#include "Ftimer.h"
 #include "Type.h"
 
 namespace {
@@ -290,7 +290,7 @@ void WalkLocomotionClass::Restart_Path(void)
 {
     Owner->PathDirections[0] = PATH_END;
     HeadToCoord = Empty_Coord();
-    Owner->PathDelayTimer.Start_At(0);
+    Owner->PathDelayTimer.Set(0);
     Movement_AI(false);
 }
 
@@ -433,7 +433,7 @@ void WalkLocomotionClass::Movement_AI(bool retry)
             foot->Walk_Blocked();
             return;
         }
-        foot->PathDelayTimer.Start_At(Ftol(Rule.PathDelay * 900.0));
+        foot->PathDelayTimer.Set(Ftol(Rule.PathDelay * 900.0));
         if (!foot->Update_Pathfinding(Coord_Cell(DestinationCoord), 0, 0)) {
             IsReallyMoving = false;
             if (!foot->Is_Destination_Reachable(DestinationCoord)) {
@@ -540,13 +540,13 @@ void WalkLocomotionClass::Movement_AI(bool retry)
     case MOVE_MOVING_BLOCK: {
         if (!foot->IsWaitingBlockagePath) {
             foot->IsWaitingBlockagePath = true;
-            foot->BlockagePathTimer.Start_At(Rule.BlockagePathDelay);
+            foot->BlockagePathTimer.Set(Rule.BlockagePathDelay);
         }
         if (foot->PathDelayTimer.Remaining() != 0)
             return;
         int mode = (foot->IsWaitingBlockagePath && foot->BlockagePathTimer.Remaining() == 0) ? 2 : 1;
         bool found = foot->Update_Pathfinding(Coord_Cell(DestinationCoord), 0, mode);
-        foot->PathDelayTimer.Start_At(Ftol(Rule.PathDelay * 900.0));
+        foot->PathDelayTimer.Set(Ftol(Rule.PathDelay * 900.0));
         if (found) {
             foot->Path_Found();
             return;

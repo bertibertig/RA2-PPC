@@ -11,6 +11,7 @@
 #include "Dialog.h"
 #include "Dsurface.h"
 #include "Externs.h"
+#include "House.h"  // m5.6
 #include "Mouse.h"
 #include "Session.h"
 #include "Shape.h"
@@ -71,6 +72,10 @@ void Draw_Credits_Tab(void)
 
 int Tab_Player_Credits(void)
 {
+    // m5.6: the player house's money (the exe's PlayerPtr vtable +0x18,
+    // Available_Money; the harvested ore is not counted yet).
+    if (PlayerPtr != 0)
+        return PlayerPtr->Balance;
     return SkirmishPrefs.Credits;
 }
 
