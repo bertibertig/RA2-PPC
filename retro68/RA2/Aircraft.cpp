@@ -31,6 +31,11 @@
 #include "WalkLocomotion.h"
 #include "Locomotion.h"  // m5.7-rocket
 
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+static bool LocoTraceOnce1 = false;
+static bool LocoTraceOnce2 = false;
+
 TypeList<AircraftClass *> Aircraft;
 
 // game.exe 0x00413A40
@@ -183,7 +188,7 @@ void AircraftClass::AI(void)
     if (Type->Trailer != 0 && Type->SpawnDelay > 0 && Frame % Type->SpawnDelay == 0)
         new AnimClass(Type->Trailer, Coord, 1, 1, 0x600, 0);
     if (!Map.Is_Within_Usable_Area(Get_Cell(), true) && Is_Leaving_Map()) {
-        RA2Log("Aircraft: %s left the map f=%d", Type->ID, Frame);
+        if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Aircraft: %s left the map f=%d", Type->ID, Frame);
         Combat_Remove(this);
         return;
     }
@@ -470,7 +475,7 @@ void AircraftClass::Drop_Passenger(void)
                 PassesLeft = 5;
                 ROFTimerStart = Frame;
                 ROFTimerLeft = 0;
-                RA2Log("Paradrop: %s drops %s at (%d,%d) f=%d", Type->ID,
+                if (Loco_Trace_Once(LocoTraceOnce1)) RA2Log("Paradrop: %s drops %s at (%d,%d) f=%d", Type->ID,
                        p->Techno_Type_Class()->ID, Coord_Cell(drop).X, Coord_Cell(drop).Y, Frame);
                 return;
             }
@@ -573,7 +578,7 @@ bool Paradrop_Reinforcements(FootClass *members, CellStruct const &cell, bool tr
     plane->HasPassengers = true;
     plane->Passengers.Add(members);
     plane->Commence();
-    RA2Log("Paradrop: PDPLANE from (%d,%d) to (%d,%d), %d passengers f=%d", edge.X, edge.Y,
+    if (Loco_Trace_Once(LocoTraceOnce2)) RA2Log("Paradrop: PDPLANE from (%d,%d) to (%d,%d), %d passengers f=%d", edge.X, edge.Y,
            cell.X, cell.Y, plane->Passengers.NumPassengers, Frame);
     return true;
 }

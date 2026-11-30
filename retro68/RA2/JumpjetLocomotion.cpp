@@ -25,6 +25,10 @@
 #include "Type.h"
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
+#include "Locomotion.h"  // m5.7 (Loco_Trace_Once)
+
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
 
 namespace {
 
@@ -741,7 +745,7 @@ void JumpjetLocomotionClass::Set_State(int state)
     static char const *const names[] = {"grounded", "ascending", "hovering", "cruising",
                                         "descending", "crashing", "crashed"};
     if (Owner != 0)
-        RA2Log("Jumpjet: %s %s at (%d,%d) height %d frame %d", Owner->Name(),
+        if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Jumpjet: %s %s at (%d,%d) height %d frame %d", Owner->Name(),
                state >= 0 && state <= JJ_CRASHED ? names[state] : "?", cell.X, cell.Y, Owner_Height(Owner),
                Frame);
     State = state;

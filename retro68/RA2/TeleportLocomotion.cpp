@@ -32,6 +32,10 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
+#include "Locomotion.h"  // m5.7 (Loco_Trace_Once)
+
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
 
 namespace {
 
@@ -325,7 +329,7 @@ void TeleportLocomotionClass::Teleport(void)
     if (warp != 0)
         new AnimClass(warp, foot->Coord, 0, 1, 0x600, 0);
     foot->ChronoState = 0;
-    RA2Log("Teleport: %s jumped %d leptons to (%d,%d,%d) frame %d, frozen %d frames", foot->Name(),
+    if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Teleport: %s jumped %d leptons to (%d,%d,%d) frame %d, frozen %d frames", foot->Name(),
            distance, foot->Coord.X, foot->Coord.Y, foot->Coord.Z, Frame, Timer.Remaining());
 }
 

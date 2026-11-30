@@ -24,6 +24,11 @@
 #include "WalkLocomotion.h"
 
 #include "ra2_platform.h"
+#include "Locomotion.h"  // m5.7 (Loco_Trace_Once)
+
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+static bool LocoTraceOnce1 = false;
 
 namespace {
 
@@ -393,7 +398,7 @@ void FlyLocomotionClass::Movement_AI(void)
                     foot->Take_Damage(damage, 0, Rule.C4Warhead, 0, true, true);
                     return;
                 }
-                RA2Log("Fly: %s crashed (death weapon and debris not ported)",
+                if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Fly: %s crashed (death weapon and debris not ported)",
                        foot->Techno_Type_Class()->ID);
                 Combat_Remove(foot);
             }
@@ -715,7 +720,7 @@ bool FlyLocomotionClass::Leave_Map(void)
         // does not count as a loss): the statistics follow.
         Combat_Remove(p);
     }
-    RA2Log("Fly: %s left the map", Owner->Techno_Type_Class()->ID);
+    if (Loco_Trace_Once(LocoTraceOnce1)) RA2Log("Fly: %s left the map", Owner->Techno_Type_Class()->ID);
     // vtable +0x348 (the team's loss bookkeeping) and +0xF0 (delete).
     Combat_Remove(air);
     return true;

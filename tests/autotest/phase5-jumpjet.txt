@@ -14,6 +14,7 @@
 # (wait_log only sees lines after it starts: the waits follow the spawn
 # directly.) The spawn draws Scen.Random: not comparable with the reference's CRCs.
 timeout 900
+env RA2_LOCO_TRACE 1
 env RA2_SEED 0x00347ACE
 env RA2_AI_COUNTRY Libyans
 env RA2_SPAWN_TEST JUMPJET,66,40,-1,73,46;ZEP,64,36,-1,70,44

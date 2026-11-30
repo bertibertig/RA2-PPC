@@ -305,6 +305,10 @@ void ObjectTypeClass::Load_Voxel(void)
 #include "Tag.h"  // m5.6
 #include "Anim.h"  // m5.7
 #include "Foot.h"  // m5.7
+#include "Locomotion.h"  // m5.7 (Loco_Trace_Once)
+
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
 #include "Rules.h"  // m5.7
 #include "Scenario.h"
 #include "Theater.h"
@@ -510,7 +514,7 @@ void ObjectClass::AI(void)
         RTTIType rtti = What_Am_I();
         if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT)
             static_cast<FootClass *>(this)->Per_Cell_Process(PCP_END);  // vtable +0x174(2)
-        RA2Log("Fall: %s landed at (%d,%d) f=%d", Name(), Get_Cell().X, Get_Cell().Y, Frame);
+        if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Fall: %s landed at (%d,%d) f=%d", Name(), Get_Cell().X, Get_Cell().Y, Frame);
         // 0x00420D30: the attached anims (the parachute) end.
         for (int i = 0; i < AnimClass::Array.Count(); i++) {
             AnimClass *anim = AnimClass::Array[i];

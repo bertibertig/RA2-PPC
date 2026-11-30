@@ -702,6 +702,9 @@ void UnitClass::Rotation_AI(void)
 #include "Team.h"
 #include "WalkLocomotion.h"
 
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+
 namespace {
 
 // 0x00851A70: the eight neighbour cells, north (-Y) first, clockwise.
@@ -1016,7 +1019,7 @@ int UnitClass::Transport_Unload(void)
                 TeamClass *team = Team_Of(this);
                 if (team != 0)
                     team->Add_Member(p);
-                RA2Log("Transport: %s %ld unloaded %s %ld to (%d,%d) frame %d", Name(), UniqueID, p->Name(),
+                if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Transport: %s %ld unloaded %s %ld to (%d,%d) frame %d", Name(), UniqueID, p->Name(),
                        p->UniqueID, to.X, to.Y, Frame);
             }
             break;

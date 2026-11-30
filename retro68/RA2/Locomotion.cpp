@@ -179,3 +179,25 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
     }
     return new StubLocomotionClass(kind);
 }
+
+// ---- m5.7 ----
+bool Loco_Trace(void)
+{
+    static int trace = -1;
+    if (trace == -1) {
+        char const *v = RA2GetEnv("RA2_LOCO_TRACE");
+        trace = v != 0 && v[0] != 0 && v[0] != '0' ? 1 : 0;
+    }
+    return trace != 0;
+}
+
+bool Loco_Trace_Once(bool &once)
+{
+    if (Loco_Trace())
+        return true;
+    if (once)
+        return false;
+    once = true;
+    return true;
+}
+// ---- end m5.7 ----

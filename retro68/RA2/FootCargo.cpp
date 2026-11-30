@@ -40,6 +40,9 @@
 #include "Type.h"
 #include "ra2_platform.h"
 
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+
 namespace {
 
 // 0x00851A70: the eight neighbour cells, north (-Y) first, clockwise.
@@ -167,7 +170,7 @@ bool FootClass::Scatter_To_Neighbour(int start)
         return false;
     Queue_Mission(MISSION_MOVE, false);
     Assign_Destination(Map[to], true);
-    RA2Log("Scatter: %s %ld to (%d,%d) frame %d", Name(), UniqueID, to.X, to.Y, Frame);
+    if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Scatter: %s %ld to (%d,%d) frame %d", Name(), UniqueID, to.X, to.Y, Frame);
     return true;
 }
 

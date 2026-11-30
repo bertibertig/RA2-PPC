@@ -848,6 +848,9 @@ bool InfantryClass::Spawn_Parachuted(CoordStruct const &coord)
 #include "Team.h"
 #include "WalkLocomotion.h"
 
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+
 namespace {
 
 // The exe's 8-way direction of a 16-bit facing: ((f >> 12) + 1) >> 1 & 7.
@@ -989,7 +992,7 @@ bool InfantryClass::Per_Cell_Enter(void)
         Limbo();
         static_cast<FootClass *>(here)->Add_Passenger(this);
         Clear_Discovered();
-        RA2Log("Transport: %s %ld entered %s %ld (%d passengers) frame %d", Name(), UniqueID, here->Name(),
+        if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Transport: %s %ld entered %s %ld (%d passengers) frame %d", Name(), UniqueID, here->Name(),
                here->UniqueID, here->Passengers.NumPassengers, Frame);
         return true;
     }
