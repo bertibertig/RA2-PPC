@@ -197,7 +197,43 @@ public:
 
     // m5.6: the cell's tag ([CellTags]; Tag.h Cell_Tag/Cell_Replace_Tag).
     class TagClass *CellTag;        // +0x3C
-    // m5.6 end
+    // m5.4: Tiberium growth and spread (the heaps are in Tiberium.cpp).
+    // game.exe 0x00476AC0 (Adjacent_Cell): the neighbour in direction
+    // `dir` (0 north, clockwise; the work cell off the map); this cell
+    // for 8 and above.
+    CellClass *Adjacent_Cell(int dir);
+    // game.exe 0x0047A220 (inferred name Tiberium_Type): the tiberium of
+    // the overlay (TiberiumClass::From_Overlay), -1 for none.
+    int Tiberium_Type(void) const;
+    // game.exe 0x004788E0 (inferred name Can_Tiberium_Grow): growth on
+    // (Scen +0x222A), a tiberium overlay below its last stage on a flat
+    // cell, GrowthPercentage not below 1e-5.
+    bool Can_Tiberium_Grow(void) const;
+    // game.exe 0x00478950 (inferred name Can_Tiberium_Spread): spread on
+    // (Scen.Special 0x80), a tiberium overlay whose stage exceeds the
+    // tiberium's list index / 2 (sic) on a flat, empty cell,
+    // SpreadPercentage not below 1e-5.
+    bool Can_Tiberium_Spread(void) const;
+    // game.exe 0x004789D0 (inferred name Grow_Tiberium): the overlay one
+    // stage on (Place_Tiberium(type, 1)) when Can_Tiberium_Grow.
+    bool Grow_Tiberium(void);
+    // game.exe 0x00478A40 (SpreadTiberium): with Can_Tiberium_Spread (or
+    // `force`, the ore mines: tiberium 0 without an overlay) one draw
+    // picks the first of the eight neighbours to try; the first that can
+    // take tiberium gets stage 3.
+    bool Spread_Tiberium(bool force);
+    // game.exe 0x00478BA0 (inferred name Can_Tiberium_Be_Placed; the
+    // tiberium argument is unused): in the usable area, no flags 0x500,
+    // in the game no living visible building nor ore mine here, buildable
+    // land, no overlay, flat, a tile that allows tiberium.
+    bool Can_Tiberium_Be_Placed(class TiberiumClass const *tiberium);
+    // game.exe 0x0047C3A0 (inferred name Place_Tiberium): a new overlay of
+    // the tiberium (one draw picks the image) at stage `amount`,
+    // registered for growth; or, on a cell of the same tiberium that can
+    // grow, `amount` stages more (at most the last), offered to the
+    // spread. False when neither (or `amount` reaches the stage count).
+    bool Place_Tiberium(int tiberium, int amount);
+    // m5.4 end
 };
 
 #endif

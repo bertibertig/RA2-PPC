@@ -24,6 +24,10 @@
 #include "Tiberium.h"
 #include "Type.h"
 #include "ra2_platform.h"
+// m5.4: Tiberium growth and spread.
+#include "Building.h"
+#include "Rules.h"
+#include "Terrain.h"
 
 namespace {
 
@@ -829,3 +833,180 @@ void CellClass::Draw_Overlay_Shadow(Point2D const &point, Rect const &clip)
                   SHAPE_ZREADWRITE | SHAPE_0x400 | SHAPE_CENTER | SHAPE_DARKEN, 0,
                   -Level * 15 - 2, 0, 1000, 0, 0, 0, 0);
 }
+
+// ---------------------------------------------------------------------
+// m5.4: Tiberium growth and spread, the cell side (the heaps are in
+// Tiberium.cpp). The exe compares the percentages against 1e-5
+// (0x0079C520).
+
+namespace {
+
+double const TIBERIUM_MIN_PERCENTAGE = 1e-5;
+
+// 0x00851A70: the eight neighbour cells, north (-Y) first, clockwise.
+short const AdjacentX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+short const AdjacentY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+} // namespace
+
+// game.exe 0x00476AC0
+CellClass *CellClass::Adjacent_Cell(int dir)
+{
+    if ((unsigned)dir >= 8)
+        return this;
+    CellStruct cell;
+    cell.X = (short)(MapCoords.X + AdjacentX[dir]);
+    cell.Y = (short)(MapCoords.Y + AdjacentY[dir]);
+    return Map[cell];
+}
+
+// game.exe 0x0047A220
+int CellClass::Tiberium_Type(void) const
+{
+    return TiberiumClass::From_Overlay(OverlayTypeIndex);
+}
+
+// game.exe 0x004788E0
+bool CellClass::Can_Tiberium_Grow(void) const
+{
+    if (!Scen.TiberiumGrowthEnabled)
+        return false;
+    int type = Tiberium_Type();
+    if (type == -1)
+        return false;
+    TiberiumClass const *tiberium = TiberiumClass::Array[type];
+    if (SlopeIndex != 0)
+        return false;
+    if ((int)OverlayData >= tiberium->ImageCount - 1)
+        return false;
+    return !(tiberium->GrowthPercentage < TIBERIUM_MIN_PERCENTAGE);
+}
+
+// game.exe 0x00478950. The stage is compared with half the tiberium's
+// list index, not with its stage count (as in the exe).
+bool CellClass::Can_Tiberium_Spread(void) const
+{
+    if ((Scen.Special & SPECIAL_TSPREAD) == 0)
+        return false;
+    int type = Tiberium_Type();
+    if (type == -1)
+        return false;
+    if ((int)OverlayData <= type / 2)
+        return false;
+    if (SlopeIndex != 0)
+        return false;
+    if (TiberiumClass::Array[type]->SpreadPercentage < TIBERIUM_MIN_PERCENTAGE)
+        return false;
+    return OccupierPtr == 0;
+}
+
+// game.exe 0x004789D0
+bool CellClass::Grow_Tiberium(void)
+{
+    if (!Can_Tiberium_Grow())
+        return false;
+    return Place_Tiberium(Tiberium_Type(), 1);
+}
+
+// game.exe 0x00478A40
+bool CellClass::Spread_Tiberium(bool force)
+{
+    if (!force && !Can_Tiberium_Spread())
+        return false;
+    int type = Tiberium_Type();
+    if (type == -1) {
+        if (!force)
+            return false;
+        type = 0;
+    }
+    TiberiumClass const *tiberium = TiberiumClass::Array[type];
+    int first = Scen.Random.Random_Ranged(0, 7);
+    for (int i = 0; i < 8; i++) {
+        CellClass *cell = Adjacent_Cell((i + first) & 7);
+        if (cell != 0 && cell->Can_Tiberium_Be_Placed(tiberium))
+            return cell->Place_Tiberium(type, 3);
+    }
+    return false;
+}
+
+// game.exe 0x00478BA0. 0x00A40958 (FrontEndMenus, the exe's in-game flag
+// as far as these checks go) gates the occupier tests.
+bool CellClass::Can_Tiberium_Be_Placed(TiberiumClass const *tiberium)
+{
+    (void)tiberium;
+    if (!Map.Is_Within_Usable_Area(MapCoords, true))
+        return false;
+    if ((Flags & 0x500) != 0)
+        return false;
+    if (FrontEndMenus) {
+        // The first building here: a living one blocks unless its type
+        // is Invisible or InvisibleInGame.
+        ObjectClass *object = OccupierPtr;
+        while (object != 0 && object->What_Am_I() != RTTI_BUILDING)
+            object = object->Next;
+        if (object != 0 && object->Strength > 0) {
+            BuildingTypeClass const *type = static_cast<BuildingClass *>(object)->Type;
+            if (!type->Invisible && !type->InvisibleInGame)
+                return false;
+        }
+        // The first terrain object here: an ore mine blocks.
+        object = OccupierPtr;
+        while (object != 0 && object->What_Am_I() != RTTI_TERRAIN)
+            object = object->Next;
+        if (object != 0 && static_cast<TerrainClass *>(object)->Type->SpawnsTiberium)
+            return false;
+    }
+    if (LandType < 0 || LandType >= RulesClass::LAND_TYPES || !Rule.LandBuildable[LandType])
+        return false;
+    if (OverlayTypeIndex != -1)
+        return false;
+    if (SlopeIndex != 0)
+        return false;
+    if (IsoTileTypeIndex >= 0 && IsoTileTypeIndex < IsoTileTypeCount
+        && !IsoTileTypes[IsoTileTypeIndex]->AllowTiberium) {
+        return false;
+    }
+    return true;
+}
+
+// game.exe 0x0047C3A0. The new overlay is the exe's OverlayClass
+// (0x005DA7D0) unlimboed here: its Mark sets the overlay with stage 0 and
+// recalculates the cell. The dirty rectangles (0x006A3020) and the radar
+// (0x00631570) are left to the port's full redraw.
+bool CellClass::Place_Tiberium(int tiberium, int amount)
+{
+    TiberiumClass *type = TiberiumClass::Array[tiberium];
+    if (amount >= type->ImageCount)
+        return false;
+    if (Can_Tiberium_Be_Placed(type)) {
+        int image;
+        if (SlopeIndex != 0)
+            image = type->Image->ArrayIndex + SlopeIndex * 2 + type->FlatCount
+                + Scen.Random.Random_Ranged(0, 1) - 2;
+        else
+            image = type->Image->ArrayIndex + Scen.Random.Random_Ranged(0, 11);
+        OverlayTypeIndex = image;
+        OverlayData = 0;
+        Recalc_Attributes(-1);
+        type->Register_Growth(MapCoords);
+        OverlayData = (unsigned char)amount;
+        return true;
+    }
+    if (!Scen.TiberiumGrowthEnabled)
+        return false;
+    int current = Tiberium_Type();
+    if (current == -1 || SlopeIndex != 0)
+        return false;
+    TiberiumClass const *have = TiberiumClass::Array[current];
+    if ((int)OverlayData >= have->ImageCount - 1 || have->GrowthPercentage < TIBERIUM_MIN_PERCENTAGE)
+        return false;
+    if (current != tiberium)
+        return false;
+    int stage = (unsigned char)(OverlayData + amount);
+    if (stage >= type->ImageCount - 1)
+        stage = type->ImageCount - 1;
+    OverlayData = (unsigned char)stage;
+    type->Register_Spread(MapCoords);
+    return true;
+}
+// ---- end m5.4 ----
