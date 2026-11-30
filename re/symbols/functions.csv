@@ -2047,7 +2047,7 @@ game.exe,0x00463a00,,Bullet.cpp,unknown,calls
 game.exe,0x00463ba0,,Techno.CPP,unknown,near
 game.exe,0x00463bb0,,Techno.CPP,unknown,calls
 game.exe,0x00463bc0,,Techno.CPP,unknown,near
-game.exe,0x00463c50,,Techno.CPP,unknown,near
+game.exe,0x00463c50,BulletClass::Nuke_Maker,Bullet.CPP,partial,m5.9: NukeMaker branch; inferred name; port RA2/Super.cpp
 game.exe,0x00463e80,BulletClass::vfc,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463e90,BulletClass::vfb,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463ea0,BulletClass::vf3,Bullet.cpp,named,rtti:ra1
@@ -3938,7 +3938,7 @@ game.exe,0x004b6170,EventClass::EventClass,Techno.CPP,reconstructed,calls; m5.1 
 game.exe,0x004b61f0,EventClass::EventClass,Techno.CPP,reconstructed,m5.1 (MEGAMISSION_F); port RA2/Event.cpp
 game.exe,0x004b6280,,Techno.CPP,unknown,near
 game.exe,0x004b63f0,,Event.CPP,unknown,near
-game.exe,0x004b6470,,Event.CPP,unknown,near
+game.exe,0x004b6470,EventClass::EventClass(SPECIAL_PLACE),Event.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp Event_Special_Place
 game.exe,0x004b6560,,Event.CPP,unknown,near
 game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); port RA2/Event.cpp"
 game.exe,0x004b7a00,,FlyLocomotion.cpp,unknown,near
@@ -5353,7 +5353,7 @@ game.exe,0x004e5e30,HouseClass::Begin_Production,House.CPP,reconstructed,m5.4; p
 game.exe,0x004e63f0,HouseClass::Suspend_Production,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004e64f0,HouseClass::Abandon_Production,House.CPP,partial,m5.4; port RA2/House.cpp
 game.exe,0x004e6849,,House.CPP,unknown,order
-game.exe,0x004e68d0,,House.CPP,unknown,order
+game.exe,0x004e68d0,HouseClass::Place_Special,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
 game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004e6f10,,House.CPP,unknown,order
 game.exe,0x004e7070,,House.CPP,unknown,order
@@ -5364,12 +5364,12 @@ game.exe,0x004e74c0,HouseClass::Suggest_New_Object,House.CPP,reconstructed,infer
 game.exe,0x004e7580,HouseClass::UpdateFlagCoords,House.CPP,named,order yrpp
 game.exe,0x004e76a0,HouseClass::DroppedFlag,House.CPP,named,order yrpp
 game.exe,0x004e77a0,,House.CPP,unknown,order
-game.exe,0x004e77f0,,House.CPP,unknown,path
-game.exe,0x004e7df0,,House.CPP,unknown,calls
+game.exe,0x004e77f0,HouseClass::MPlayer_Defeated,House.CPP,partial,m5.9: messages not ported; port RA2/HouseWin.cpp
+game.exe,0x004e7df0,HouseClass::Blowup_All,House.CPP,partial,m5.9: buildings then feet (exe: the techno vector order); port RA2/HouseWin.cpp
 game.exe,0x004e7e80,HouseClass::FlagToDie,House.CPP,named,order yrpp
-game.exe,0x004e7ee0,,House.CPP,unknown,path
-game.exe,0x004e80d0,,House.CPP,unknown,path
-game.exe,0x004e82c0,,House.CPP,unknown,order
+game.exe,0x004e7ee0,HouseClass::Flag_To_Win,House.CPP,partial,m5.9: messages not ported; port RA2/HouseWin.cpp
+game.exe,0x004e80d0,HouseClass::Flag_To_Lose,House.CPP,partial,m5.9: messages not ported; port RA2/HouseWin.cpp
+game.exe,0x004e82c0,HouseClass::Flag_To_Win_Or_Time,House.CPP,reconstructed,m5.9; inferred name; port RA2/HouseWin.cpp
 game.exe,0x004e8300,HouseClass::Assign_Color_And_Money,House.CPP,partial,inferred name; port RA2/House.cpp
 game.exe,0x004e8330,HouseClass::Power_Fraction,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004e8380,,House.CPP,unknown,order
@@ -5472,8 +5472,8 @@ game.exe,0x004f3b70,,House.CPP,unknown,order
 game.exe,0x004f3c50,,House.CPP,unknown,calls
 game.exe,0x004f3f40,,House.CPP,unknown,order
 game.exe,0x004f4070,,House.CPP,unknown,path
-game.exe,0x004f4b20,,House.CPP,unknown,order
-game.exe,0x004f4db0,,House.CPP,unknown,order
+game.exe,0x004f4b20,HouseClass::Update_Supers_Power,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x004f4db0,HouseClass::Update_Supers_Grant,House.CPP,partial,m5.9: upgrades granting supers not ported; inferred name; port RA2/Super.cpp
 game.exe,0x004f4f30,HouseClass::Limit_Reached,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004f52b0,HouseClass::IsControlledByCurrentPlayer,House.CPP,named,order
 game.exe,0x004f52f0,HouseClass::IsControlledByHuman,House.CPP,reconstructed,YRpp name; port RA2/House.h
@@ -6501,16 +6501,16 @@ game.exe,0x0051f290,,Ion.cpp,unknown,near
 game.exe,0x0051f2f0,,Ion.cpp,unknown,near
 game.exe,0x0051f3f0,,Ion.cpp,unknown,near
 game.exe,0x0051f5e0,,Ion.cpp,unknown,near
-game.exe,0x0051f930,,Ion.cpp,unknown,path
-game.exe,0x0051fbb0,,Ion.cpp,unknown,order
-game.exe,0x0051fc30,,Ion.cpp,unknown,order
-game.exe,0x0051fc50,,Ion.cpp,unknown,order
+game.exe,0x0051f930,IonStorm::Start,Ion.cpp,partial,"m5.9: reveal, house alerts, lighting not ported; inferred name; port RA2/Ion.cpp"
+game.exe,0x0051fbb0,IonStorm::Stop,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
+game.exe,0x0051fc30,IonStorm::Is_Active,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
+game.exe,0x0051fc50,IonStorm::Is_Pending,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
 game.exe,0x0051fc60,,Ion.cpp,unknown,order
 game.exe,0x0051fc70,,Ion.cpp,unknown,order
 game.exe,0x0051fc80,HouseClass::IonSensitivesShouldBeOffline,Ion.cpp,named,order
-game.exe,0x0051fc90,,Ion.cpp,unknown,order
-game.exe,0x0051fe50,,Ion.cpp,unknown,calls
-game.exe,0x00520200,,Ion.cpp,unknown,path
+game.exe,0x0051fc90,IonStorm::Make_Cloud,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
+game.exe,0x0051fe50,IonStorm::Strike,Ion.cpp,partial,m5.9: sound and message not played (the Random draw is kept); inferred name; port RA2/Ion.cpp
+game.exe,0x00520200,IonStorm::AI,Ion.cpp,partial,m5.9: lighting phases not ported; inferred name; port RA2/Ion.cpp
 game.exe,0x00520770,,Ion.cpp,unknown,order
 game.exe,0x005208a0,,Ion.cpp,unknown,order
 game.exe,0x005209c0,,Ion.cpp,unknown,order
@@ -7371,7 +7371,7 @@ game.exe,0x0053f440,,Logic.cpp,unknown,near
 game.exe,0x0053f460,,Logic.cpp,unknown,near
 game.exe,0x0053f656,,Logic.cpp,unknown,near
 game.exe,0x0053f780,,Logic.cpp,unknown,near
-game.exe,0x0053f840,,MainLoop.CPP,unknown,near
+game.exe,0x0053f840,Main_Loop_End_Test,MainLoop.CPP,partial,m5.9: win/lose/restart; inferred name; port RA2/Conquer.cpp + port RA2/HouseWin.cpp
 game.exe,0x0053fbd0,Game::MainLoop,MainLoop.CPP,partial,"near; input, scrolling, view, Render; logic Phase 5; near; input, mouse keys, command keys S/X/D, scrolling, view, Render, LogicClass::AI, Queue_AI, Call_Back, Frame++, frame timer wait; m5.1; port RA2/Conquer.cpp"
 game.exe,0x005406e0,Game::KeyboardProcess,MainLoop.CPP,partial,near; arrow keys; Escape port-only back to menu; port RA2/Conquer.cpp
 game.exe,0x00540960,,MainLoop.CPP,unknown,near
@@ -8714,11 +8714,11 @@ game.exe,0x005aa9c0,,MPScore.cpp,unknown,near
 game.exe,0x005aa9f0,,MPScore.cpp,unknown,near
 game.exe,0x005aaa00,,MPScore.cpp,unknown,near
 game.exe,0x005aaa20,,MPScore.cpp,unknown,near
-game.exe,0x005aaa40,,MPScore.cpp,unknown,near
+game.exe,0x005aaa40,MPScore::Presentation,MPScore.cpp,partial,m5.9: dialog 0x108; inferred name; port RA2/HouseWin.cpp
 game.exe,0x005aaae0,,MPScore.cpp,unknown,path
-game.exe,0x005aabd0,,MPScore.cpp,unknown,calls
+game.exe,0x005aabd0,MPScore::Fill_Scores,MPScore.cpp,partial,m5.9: kills/losses/built are port counters; inferred name; port RA2/HouseWin.cpp
 game.exe,0x005aae10,,MPScore.cpp,unknown,order
-game.exe,0x005aae40,,MPScore.cpp,unknown,path
+game.exe,0x005aae40,MPScore::Dialog_Proc,MPScore.cpp,partial,m5.9: colours not drawn; inferred name; port RA2/HouseWin.cpp
 game.exe,0x005ab3b0,,MPSiege.cpp,unknown,near
 game.exe,0x005ab3e0,,MPSiege.cpp,unknown,near
 game.exe,0x005ab400,,MPSiege.cpp,unknown,near
@@ -12981,24 +12981,24 @@ game.exe,0x0069c570,,Super.CPP,unknown,near
 game.exe,0x0069c580,,Super.CPP,unknown,near
 game.exe,0x0069c5a0,,Super.CPP,unknown,near
 game.exe,0x0069c660,,Super.CPP,unknown,near
-game.exe,0x0069c730,,Super.CPP,unknown,near
+game.exe,0x0069c730,SuperClass::SuperClass,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
 game.exe,0x0069c8b0,,Super.CPP,unknown,calls
 game.exe,0x0069cb30,,Super.CPP,unknown,order
-game.exe,0x0069cc60,,Super.CPP,unknown,order
-game.exe,0x0069ccf0,,Super.CPP,unknown,order
-game.exe,0x0069cf40,,Super.CPP,unknown,order
-game.exe,0x0069cfb0,,Super.CPP,unknown,order
-game.exe,0x0069cfc0,,Super.CPP,unknown,order
-game.exe,0x0069d090,,Super.CPP,unknown,order
-game.exe,0x0069d390,,Super.CPP,unknown,order
-game.exe,0x0069d560,,Super.CPP,unknown,order
+game.exe,0x0069cc60,SuperClass::Set_On_Hold,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
+game.exe,0x0069ccf0,SuperClass::Grant,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
+game.exe,0x0069cf40,SuperClass::Remove,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
+game.exe,0x0069cfb0,SuperClass::Set_Ready,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x0069cfc0,SuperClass::Reset,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x0069d090,SuperClass::Place,Super.CPP,partial,m5.9: charge drain branch not ported; port RA2/Super.cpp
+game.exe,0x0069d390,SuperClass::AI,Super.CPP,partial,m5.9: charge drain (Yuri) not ported; port RA2/Super.cpp
+game.exe,0x0069d560,SuperClass::Anim_Stage,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
 game.exe,0x0069d680,,Super.CPP,unknown,order
-game.exe,0x0069d690,,Super.CPP,unknown,order
-game.exe,0x0069d760,,Super.CPP,unknown,order
-game.exe,0x0069d770,,Super.CPP,unknown,path
-game.exe,0x0069d820,,Super.CPP,unknown,order
-game.exe,0x0069d850,,Super.CPP,unknown,order
-game.exe,0x0069e990,,Super.CPP,unknown,order
+game.exe,0x0069d690,SuperClass::Forced_Charge,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
+game.exe,0x0069d760,SuperClass::Is_Powered,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x0069d770,SuperClass::Cameo_Text,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x0069d820,SuperClass::Is_Ready,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
+game.exe,0x0069d850,SuperClass::Launch,Super.CPP,partial,"m5.9: nuke (no silo door wait), curtain, storm, chrono (immediate warp), paradrop via the m5.7 hook; Yuri types skipped; port RA2/Super.cpp"
+game.exe,0x0069e990,SuperClass::Is_Charging,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
 game.exe,0x0069e9b0,SuperClass::vf3,Super.CPP,named,rtti:ra1
 game.exe,0x0069e9f0,SuperClass::vf5,Super.CPP,named,rtti:ra1
 game.exe,0x0069ead0,SuperClass::vf6,Super.CPP,named,rtti:ra1

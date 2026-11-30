@@ -571,7 +571,10 @@ void TeamClass::AI(void)
         StepCompleted = true;
         break;
     case SCRIPT_PLAYER_WINS:
-        RA2Log("Team %s: the player wins (unported: HouseClass::Flag_To_Win 0x004E7EE0)", Type->ID);
+        // m5.9: HouseClass::Flag_To_Win (0x004E7EE0) on the player.
+        RA2Log("Team %s: the player wins", Type->ID);
+        if (PlayerPtr != 0)
+            PlayerPtr->Flag_To_Win(false);
         StepCompleted = true;
         break;
     case SCRIPT_ASSIGN_MISSION:

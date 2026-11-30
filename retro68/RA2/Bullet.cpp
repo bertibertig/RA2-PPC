@@ -38,8 +38,19 @@
 #include "Techno.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 TypeList<BulletClass *> BulletClass::Array;
+
+// m5.9: the aim point of a target. A cell (the nukes' and the storm's
+// targets, a shot at the ground) is no ObjectClass: its Center_Coord
+// (AbstractClass vtable) is the point; objects give Target_Coord.
+static CoordStruct Bullet_Target_Coord(AbstractClass const *target)
+{
+    if (target->What_Am_I() == RTTI_CELL)
+        return target->Center_Coord();
+    return ((ObjectClass const *)target)->Target_Coord();
+}
 
 namespace {
 
@@ -178,8 +189,7 @@ bool BulletClass::Move_To(CoordStruct const &coord, double const velocity[3])
     Velocity[1] = velocity[1];
     Velocity[2] = velocity[2];
     if (Target != 0) {
-        ObjectClass *o = (ObjectClass *)Target;
-        TargetCoords = o->Target_Coord();
+        TargetCoords = Bullet_Target_Coord(Target);  // m5.9: cells too
     }
     if (Type->Inviso) {
         Set_Coord(TargetCoords);
@@ -219,12 +229,15 @@ void BulletClass::AI(void)
             new AnimClass(Type->Trailer, Coord, 1, 1, 0x600, 0);
     }
 
+    // m5.9: the Vertical= branch (the nuke missiles, Super.cpp).
+    if (Type->Vertical && Bullet_Vertical_AI(this))
+        return;
     CoordStruct next = Coord;
     bool detonate = false;
     if (Type->ROT > 0) {
         // Partial (see the file comment): straight at the aim point.
         if (Target != 0)
-            TargetCoords = ((ObjectClass *)Target)->Target_Coord();
+            TargetCoords = Bullet_Target_Coord(Target);  // m5.9: cells too
         int dx = TargetCoords.X - Coord.X;
         int dy = TargetCoords.Y - Coord.Y;
         int dz = TargetCoords.Z - Coord.Z;
@@ -291,7 +304,7 @@ void BulletClass::Explode(bool forced)
     CoordStruct at = Coord;
     // An accurate shot that reached its target's cell hits the aim point.
     if (!IsInaccurate && Target != 0) {
-        CoordStruct tc = ((ObjectClass *)Target)->Target_Coord();
+        CoordStruct tc = Bullet_Target_Coord(Target);  // m5.9: cells too
         if (Distance_3D(tc, at) < 128)
             at = tc;
     }

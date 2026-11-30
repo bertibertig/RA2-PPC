@@ -15,6 +15,7 @@
 #include "Hdata.h"
 #include "Mixfile.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 namespace {
 
@@ -1193,6 +1194,12 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
 {
     if (Strength <= 0 || damage == 0)
         return RESULT_NONE;
+    // m5.9: 0x006CDCD3 the iron curtain takes all but forced damage (the
+    // flash 0x0047F600 is not ported).
+    if (!forced && Techno_Is_Iron_Curtained(this)) {
+        damage = 0;
+        return RESULT_NONE;
+    }
     if (damage > 0 && !forced) {
         damage = Ftol_Int((double)damage / (1.0 * ArmorBias));
         if (Is_Veteran() || Is_Elite())
@@ -1206,8 +1213,10 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
         RA2Log("Combat: frame %d %s hit by %s (%s, distance %d): strength %d -> %d", Combat_Frame(),
                Name(), source != 0 ? source->Name() : "-", warhead != 0 ? warhead->ID : "-", distance,
                before, Strength);
-    if (result == RESULT_DESTROYED)
+    if (result == RESULT_DESTROYED) {
+        Score_Record_Kill(this, source);  // m5.9
         Destroyed(source);
+    }
     return result;
 }
 

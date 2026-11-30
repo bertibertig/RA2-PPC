@@ -9,6 +9,8 @@
 # sends the SpawnedInAir aircraft home (Retreat to the house's edge) and
 # it leaves the map. Airfield docking and rearming are not ported.
 # Logs: "Air attack: ... fires at", "Fly: ORCA left the map".
+# m5.9: the unique IDs count the houses' SuperClass objects (AbstractClass,
+# one per SuperWeaponType per house, made by the house constructor): +28.
 timeout 900
 env RA2_LOCO_TRACE 1
 env RA2_SPAWN_TEST ORCA@50,30;HTNK@62,44
@@ -28,8 +30,8 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-wait_log Spawn test: ORCA 1017780 attacks HTNK 1017781 at frame 40
-wait_log Air attack: ORCA 1017780 fires at HTNK state 4 from (57,42) height 1500 ammo 1 frame 158
+wait_log Spawn test: ORCA 1017808 attacks HTNK 1017809 at frame 40
+wait_log Air attack: ORCA 1017808 fires at HTNK state 4 from (57,42) height 1500 ammo 1 frame 158
 wait_log Fly: ORCA left the map
 wait 2000
 quit

@@ -409,6 +409,28 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Ingenieur) zurück.
 - [ ] Reparatur (m5.8, 2e06996): Reparieren kostet
       schrittweise Geld und hört auf, wenn das Geld fehlt.
+- [ ] Superwaffen-Symbol (m5.9, dba9334): ein Gefecht mit
+      Superwaffen; sobald Wettersteuerung, Raketensilo, Eiserner Vorhang
+      oder Chronosphäre stehen, erscheint ihr Symbol in der zweiten
+      Leiste. Es lädt (Uhr), zeigt dann „Bereit“, bei zu wenig Strom
+      „Halt“; ein verkauftes Gebäude nimmt das Symbol mit.
+- [ ] Gewittersturm (m5.9, dba9334): Symbol anklicken, Ziel
+      anklicken (Rechtsklick bricht ab). Nach etwa 17 Sekunden ziehen
+      Wolken auf, Blitze schlagen etwa 12 Sekunden lang um das Ziel ein
+      und beschädigen Gebäude und Einheiten.
+- [ ] Atomrakete (m5.9, dba9334): die Rakete steigt aus dem
+      Silo, kommt über dem Ziel herunter und explodiert mit großem
+      Schaden (Strahlung fehlt noch).
+- [ ] Eiserner Vorhang und Chronosphäre (m5.9, dba9334):
+      Fahrzeuge im 3x3-Feld nehmen 50 Sekunden keinen Schaden;
+      die Chronosphäre versetzt Fahrzeuge vom ersten zum zweiten
+      angeklickten Ort (sofort, ohne die Animation des Originals).
+- [ ] Sieg und Niederlage (m5.9, dba9334): im kurzen Spiel
+      den Bauhof verkaufen (keine Gebäude, kein MBF): alle eigenen
+      Einheiten explodieren, kurz danach kommt die Ergebnistafel
+      („Ergebnis Gefecht“, Spieler, Vernichtet, Verluste, Gebaut,
+      Punkte, Zeit). „Weiter“ führt zurück ins Menü. Dasselbe als
+      Sieger, wenn der Gegner keine Gebäude mehr hat.
 - [ ] Fallschirmjäger in SOV01 (m5.7, 20b8d75): kurz nach dem Start
       fliegen vier Transportflugzeuge vom Kartenrand heran, werfen 22
       Rekruten an Fallschirmen ab, die Rekruten landen und die Flugzeuge

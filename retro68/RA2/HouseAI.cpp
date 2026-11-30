@@ -29,6 +29,7 @@
 #include "Rules.h"
 #include "Scenario.h"
 #include "Script.h"
+#include "Super.h"  // m5.9: House_Victory_AI
 #include "Session.h"
 #include "Target.h"
 #include "Team.h"
@@ -819,6 +820,9 @@ void HouseClass::AI(void)
         AIData.TeamTimerStart = Frame;
         AIData.TeamTimerLength = AIRule.TeamDelays[Diff(this)];
     }
+    // m5.9: the win/lose flags, the supers and the defeat check, right
+    // before the trigger part as in main's house loop.
+    House_Victory_AI(this);
     // 0x004E4B72: the house's triggers every 8 frames (m5.6).
     House_Triggers_AI(this);
     if (Time_Left(AIData.ExpertTimerStart, AIData.ExpertTimerLength) == 0 && ai && !Is_Passive(this)) {

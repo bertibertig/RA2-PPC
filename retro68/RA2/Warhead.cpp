@@ -38,7 +38,8 @@ WarheadTypeClass::WarheadTypeClass(char const *name) :
     EMEffect(false),
     InfantryOnly(false),
     Particle(0),
-    ProneDamage(1.0)  // m5.3
+    ProneDamage(1.0),  // m5.3
+    NukeMaker(false)   // m5.9
 {
     for (int i = 0; i < ARMOR_COUNT; i++)
         Verses[i] = 1.0;
@@ -98,5 +99,6 @@ bool WarheadTypeClass::Read_INI(CCINIClass &ini)
     // +0x148: no damage to medium and wood armour (inferred meaning: an
     // anti-infantry warhead).
     InfantryOnly = Verses[4] == 0.0 && Verses[6] == 0.0;
+    NukeMaker = ini.Get_Bool(ID, "NukeMaker", NukeMaker);  // m5.9
     return true;
 }
