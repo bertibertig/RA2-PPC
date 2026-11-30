@@ -7,6 +7,7 @@
 // set (MS-OLEPS) field by field.
 
 #include "Scenario.h"
+#include "MapZones.h"  // m5.2
 #include "Smudge.h"
 #include "Terrain.h"
 
@@ -844,6 +845,10 @@ bool Read_Scenario(char const *name)
     RA2Log("unported: MessageListClass::Init, the rest of the scenario fill-in (0x0065CDD0, 0x0065C520)");
     // m5.6: 0x0065CDD0's view, tags and ore twinkle.
     Scenario_Fill_In();
+    // m5.2: the movement zones as Start_Scenario_Rest (0x0065CDD0)
+    // leaves them once every object, overlay and tree is placed
+    // (MapZones.h).
+    Map_Init_Zones();
     Session_Loading_Progress(100);
     for (int i = 0; i < ProgressScreen.PlayerCount; i++)
         if (ProgressScreen.Get_Percent(i) < 1.0)

@@ -41,6 +41,8 @@ enum {
     RA2_PROF_TCOPY,    /* tile surface -> composite surface (Render mode 1) */
     RA2_PROF_DRAWIT,   /* GScreen Draw_It (sidebar, power, tabs, radar) */
     RA2_PROF_DOBLIT,   /* composite surface -> primary (GScreenClass::DoBlit) */
+    RA2_PROF_MOVE,     /* m5.2: the locomotors' Process (FootClass::Movement_AI) */
+    RA2_PROF_PATH,     /* m5.2: the path finder (FootClass::Update_Pathfinding) */
     RA2_PROF_ZONE_COUNT
 };
 

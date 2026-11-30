@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include "Ccini.h"
+#include "Locomotion.h"
 #include "House.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -26,11 +27,17 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     Type(type),
     FollowerCar(0),
     Animation(0),
+    FlagHouse(-1),
     IsDeploying(false)  // m5.4
 {
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
+        // m5.2: the locomotor (Create_Locomotor 0x0041B650 of Type +0x31C,
+        // then Link_To_Object).
+        Locomotor = Create_Locomotor(Locomotor_Kind(type->Locomotor));
+        if (Locomotor != 0)
+            Locomotor->Link_To_Object(this);
     }
     Units.Add(this);
     if (house != 0)
@@ -72,43 +79,7 @@ bool UnitClass::Unlimbo(CoordStruct const &coord, int dir)
     return true;
 }
 
-// game.exe 0x00703040 (see Unit.h)
-MoveType UnitClass::Can_Enter_Cell(CellStruct const &cell) const
-{
-    CellClass *ptr = Map[cell];
-    if (ptr == 0 || Type == 0)
-        return MOVE_NO;
-    // 0x00850EA0[land * 9 + speed type] == 0: impassable.
-    if (Rule.Land_Speed(ptr->LandType, Type->SpeedType) == 0.0f)
-        return MOVE_NO;
-    unsigned flags = OnBridge ? ptr->AltOccupationFlags : ptr->OccupationFlags;
-    if ((flags & (OCCUPY_UNIT | OCCUPY_BUILDING | OCCUPY_SPOTS)) != 0)
-        return MOVE_NO;
-    return MOVE_OK;
-}
-
-// game.exe 0x00707980
-void UnitClass::Mark_Occupation_Bits(CoordStruct const &coord)
-{
-    CellClass *cell = Map[Coord_Cell(coord)];
-    if (cell == 0)
-        return;
-    if (OnBridge)
-        cell->AltOccupationFlags |= OCCUPY_UNIT;
-    else
-        cell->OccupationFlags |= OCCUPY_UNIT;
-}
-
-void UnitClass::Clear_Occupation_Bits(CoordStruct const &coord)
-{
-    CellClass *cell = Map[Coord_Cell(coord)];
-    if (cell == 0)
-        return;
-    if (OnBridge)
-        cell->AltOccupationFlags &= ~(unsigned)OCCUPY_UNIT;
-    else
-        cell->OccupationFlags &= ~(unsigned)OCCUPY_UNIT;
-}
+// m5.2-D: Can_Enter_Cell and the occupation bits are in the m5.2-D block at the end.
 
 // game.exe 0x00706AE0
 void UnitClass::Read_INI(CCINIClass &ini)
@@ -278,30 +249,25 @@ int UnitClass::Can_Fire(AbstractClass *target, int which, bool check_range) cons
     return FIRE_OK;
 }
 
-// game.exe 0x006FB890 (the turret part) + 0x006FBC90
+// game.exe 0x006FBC90 (m5.2-D: Rotation_AI 0x006FB890 follows it)
 void UnitClass::Firing_AI(void)
 {
     if (Type == 0)
         return;
-    if (Type->Turret) {
-        // The turret follows the target (TurretLocked: the body), back to
-        // the body without one.
-        short want = PrimaryFacing.Current();
-        if (TarCom != 0 && !Type->Weapons[0].TurretLocked)
-            want = Direction_To(TarCom);
-        TurretFacing.Set_Desired(want);
+    // m5.2-D: the turret is Rotation_AI's (0x006FB890, after Firing_AI in
+    // Unit::AI 0x006FB100; called below until m5.1's Unit::AI does).
+    if (TarCom != 0) {
+        int which = Select_Weapon(TarCom);
+        int e = Can_Fire(TarCom, which, true);
+        if (e == FIRE_OK) {
+            Fire_At(TarCom, which);
+        } else if (e == FIRE_FACING && !Type->Turret) {
+            // The body turns to the target (standing units; m5.2's
+            // locomotors own the moving case).
+            PrimaryFacing.Set_Desired(Direction_To(TarCom));
+        }
     }
-    if (TarCom == 0)
-        return;
-    int which = Select_Weapon(TarCom);
-    int e = Can_Fire(TarCom, which, true);
-    if (e == FIRE_OK) {
-        Fire_At(TarCom, which);
-    } else if (e == FIRE_FACING && !Type->Turret) {
-        // The body turns to the target (standing units; m5.2's
-        // locomotors own the moving case).
-        PrimaryFacing.Set_Desired(Direction_To(TarCom));
-    }
+    Rotation_AI();  // m5.2-D
 }
 
 // game.exe 0x006FD3A0. Crew escape: the exe draws
@@ -354,6 +320,9 @@ template <class T> void Retarget(TypeList<T *> &list, TechnoClass *from, TechnoC
 bool UnitClass::Try_To_Deploy(void)
 {
     if (Type == 0 || Type->DeploysInto == 0 || IsInLimbo)
+        return false;
+    // Not while the locomotor drives (0x006FE004, m5.2).
+    if (Is_Locomotor_Moving())
         return false;
     BuildingTypeClass *btype = Type->DeploysInto;
     // The foundation's top left: the unit's cell, or one up and left
@@ -444,3 +413,270 @@ int UnitClass::Mission_Unload(void)
     int delay = Control().Normal_Delay();
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
+
+#include <stdlib.h>
+
+#include "Matrix3d.h"
+
+// ---------------------------------------------------------------------
+// m5.2-D movement (Unit.h "m5.2-D movement"; docs/findings.md "Movement").
+
+namespace {
+
+// The exe's 8-way direction of a 16-bit facing: (((f >> 12) + 1) >> 1) & 7.
+int Dir8_Of(short facing)
+{
+    return ((((unsigned short)facing >> 12) + 1) >> 1) & 7;
+}
+
+// game.exe 0x00707980 / 0x007079E0: the bridge deck when the coordinate
+// is at least BridgeHeight above the cell's floor.
+bool Unit_On_Deck(CellClass const *cell, CoordStruct const &coord)
+{
+    return (cell->Flags & 0x100) != 0 && Map.Get_Cell_Floor_Height(coord) + 4 * CELL_HEIGHT <= coord.Z;
+}
+
+} // namespace
+
+// game.exe 0x00703040. Not ported (no such objects yet): tubes (facing 8
+// and the tunnel direction tests; no RA2 map has them), the
+// MovementRestrictedTo tunnel/ramp tile tests (only the land test), the
+// map edge test of vtable +0x2F4 (false), the parasite victim, radio
+// links into buildings, gates, the building kinds (repair bay,
+// invisible, laser fence, +0x135A, bib), ArchiveTarget, cloaked enemies,
+// HasAbility(CRUSHER), the wall's owner (cell +0x50: taken as an ally)
+// and the projectile flag +0x275 of the last test (an armed unit
+// attacks).
+MoveType UnitClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellClass *from, bool flag)
+{
+    if (cell == 0 || Type == 0)
+        return MOVE_NO;
+    bool bridge = (cell->Flags & 0x100) != 0;
+    bool alt = bridge && (level == -1 || abs(level - cell->Level) > 1);
+    unsigned occupation = cell->OccupationFlags & 0xFF;
+    bool unit_here = ((cell->OccupationFlags >> 5) & 1) != 0;
+    int infantry_owner = cell->InfantryOwner;
+    int result = MOVE_OK;
+    bool crush = false;
+
+    if (Type->MovementRestrictedTo != -1 && cell->LandType != Type->MovementRestrictedTo &&
+        cell->LandType != LAND_TUNNEL)
+        return MOVE_NO;
+    if (facing == 8)
+        return MOVE_NO;     // a tube: none
+    if (Check_Level(cell, facing, level, from, flag) == MOVE_NO)
+        return MOVE_NO;
+    if (level == cell->Level + 4 && bridge) {
+        occupation = cell->AltOccupationFlags & 0xFF;
+        infantry_owner = cell->AltInfantryOwner;
+        alt = true;
+    }
+    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell->MapCoords, true))
+        return MOVE_NO;
+
+    result = FootClass::Can_Enter_Cell(cell, facing, level, from, flag);
+    if (result == MOVE_NO)
+        return MOVE_NO;
+
+    WeaponStruct const *primary = Get_Weapon(0);
+    bool armed = primary != 0 && primary->WeaponType != 0;
+    if (cell->OverlayTypeIndex != -1 && cell->OverlayTypeIndex < OverlayTypeClass::Array.Count()) {
+        OverlayTypeClass const *overlay = OverlayTypeClass::Array[cell->OverlayTypeIndex];
+        if (overlay->Crate && (House == 0 || !House->Is_Human()) && SessionType == 0)
+            return MOVE_NO;
+        if (overlay->Wall) {
+            if (overlay->Crushable && Type->Crusher) {
+                if (result < MOVE_FRIENDLY_DESTROYABLE)
+                    result = MOVE_FRIENDLY_DESTROYABLE;
+            } else {
+                if (!armed)
+                    return MOVE_NO;
+                WarheadTypeClass const *wh = primary->WeaponType->Warhead;
+                if (wh == 0 || !(wh->Wall || (wh->Wood && overlay->Armor == 6)))
+                    return MOVE_NO;
+                if (result < MOVE_FRIENDLY_DESTROYABLE)
+                    result = MOVE_FRIENDLY_DESTROYABLE;
+            }
+        }
+    }
+
+    for (ObjectClass *obj = alt ? cell->AltOccupierPtr : cell->OccupierPtr; obj != 0; obj = obj->Next) {
+        if (obj == this) {
+            occupation &= ~(unsigned)OCCUPY_UNIT;
+            unit_here = false;
+            continue;
+        }
+        RTTIType rtti = obj->What_Am_I();
+        if (Type->SmallVisceroid && rtti == RTTI_UNIT && static_cast<UnitClass *>(obj)->Type != 0 &&
+            static_cast<UnitClass *>(obj)->Type->SmallVisceroid)
+            return MOVE_OK;
+        if (Mission == MISSION_ENTER && obj == NavCom && rtti == RTTI_UNIT)
+            return MOVE_OK;
+        bool is_foot = rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT;
+        if (House != 0 && House->Is_Ally(obj->Owner())) {
+            FootClass *foot = is_foot ? static_cast<FootClass *>(obj) : 0;
+            bool moving = foot != 0 && (foot->NavCom != 0 || foot->PrimaryFacing.Is_Rotating() ||
+                                        (foot->Locomotor != 0 && foot->Locomotor->Is_Moving()));
+            if (moving) {
+                int mine = Dir8_Of(PrimaryFacing.Current());
+                int his = Dir8_Of((short)(foot->PrimaryFacing.Current() + 0x7FFF));
+                if (mine == his) {
+                    // Head-on: blocked when it is close and straight ahead.
+                    CoordStruct a = Center_Coord();
+                    CoordStruct b = obj->Center_Coord();
+                    int dx = a.X - b.X;
+                    int dy = a.Y - b.Y;
+                    int dz = a.Z - b.Z;
+                    int dist = Ftol_Int(Fast_Sqrt((double)(dx * dx + dy * dy) + (double)(dz * dz)));
+                    if (dist <= 0x1FF && Dir8_Of(Direction_To(obj)) == mine)
+                        return MOVE_NO;
+                }
+                if ((foot->MarksOccupation && rtti != RTTI_INFANTRY) ||
+                    (foot->Locomotor != 0 && foot->Locomotor->Will_Jump_Tracks())) {
+                    if (result < MOVE_MOVING_BLOCK)
+                        result = MOVE_MOVING_BLOCK;
+                }
+            } else {
+                if (rtti == RTTI_BUILDING)
+                    return MOVE_NO;
+                if (result < MOVE_TEMP)
+                    result = MOVE_TEMP;
+            }
+        } else {
+            if (Type->Crusher && obj->Class_Of() != 0 && obj->Class_Of()->Crushable) {
+                crush = true;
+                continue;
+            }
+            if (!armed && !Type->IsTrain)
+                return MOVE_NO;
+            if (rtti == RTTI_TERRAIN) {
+                WarheadTypeClass const *wh = armed ? primary->WeaponType->Warhead : 0;
+                if (wh == 0 || !wh->Wood)
+                    return MOVE_NO;
+            }
+            if (result < MOVE_DESTROYABLE)
+                result = MOVE_DESTROYABLE;
+        }
+    }
+    if (!alt && Rule.Land_Speed(cell->LandType, Type->SpeedType) == 0.0f)
+        return MOVE_NO;
+    if (result != MOVE_OK)
+        return (MoveType)result;
+    if (crush) {
+        if (!unit_here)
+            return MOVE_OK;
+        ObjectClass *u = cell->Find_Object(RTTI_UNIT);
+        return (u != 0 && u->Class_Of() != 0 && u->Class_Of()->Crushable) ? MOVE_OK : MOVE_MOVING_BLOCK;
+    }
+    if ((occupation & 0x3F) == 0)
+        return MOVE_OK;
+    if (unit_here)
+        return MOVE_MOVING_BLOCK;
+    if (infantry_owner != -1) {
+        HouseClass *owner = infantry_owner < Houses.Count() ? Houses[infantry_owner] : 0;
+        if (House != 0 && House->Is_Ally(owner))
+            return MOVE_MOVING_BLOCK;
+    }
+    if (Type->Crusher)
+        return MOVE_OK;     // the enemy infantry is crushed (Overrun_Square)
+    if (Type->IsTrain)
+        return MOVE_DESTROYABLE;
+    return armed ? MOVE_DESTROYABLE : MOVE_NO;
+}
+
+// game.exe 0x00707980
+void UnitClass::Mark_Occupation_Bits(CoordStruct const &coord)
+{
+    CellClass *cell = Map[Coord_Cell(coord)];
+    if (cell == 0)
+        return;
+    if (Unit_On_Deck(cell, coord))
+        cell->AltOccupationFlags |= OCCUPY_UNIT;
+    else
+        cell->OccupationFlags |= OCCUPY_UNIT;
+}
+
+// game.exe 0x007079E0
+void UnitClass::Clear_Occupation_Bits(CoordStruct const &coord)
+{
+    CellClass *cell = Map[Coord_Cell(coord)];
+    if (cell == 0)
+        return;
+    if (Unit_On_Deck(cell, coord))
+        cell->AltOccupationFlags &= ~(unsigned)OCCUPY_UNIT;
+    else
+        cell->OccupationFlags &= ~(unsigned)OCCUPY_UNIT;
+}
+
+// game.exe 0x007053F0 (the parts a move to a cell or an object needs;
+// BalloonHover, the radio and dock links, the harvester and teleport
+// piggybacks, trains, tunnels, ion storms and the factory exit are not
+// ported).
+void UnitClass::Assign_Destination(AbstractClass *target, bool flag)
+{
+    if (target == 0 && NavCom != 0 && TarCom != 0 && NavCom == TarCom)
+        return;
+    // The exe's +0x190 (force a new path) is never set in the port.
+    if (target == NavCom)
+        return;
+    if (Mission != MISSION_ENTER && MissionQueue != MISSION_ENTER)
+        PathDirections[0] = PATH_END;
+    if (Locomotor != 0 && !Locomotor->Is_Powered())
+        Locomotor->Power_On();
+    FootClass::Assign_Destination(target, flag);
+}
+
+// game.exe 0x006FE610. Not ported: Deploy_Check (no DeploysInto unit
+// moves yet), the radio, dock and harvester parts, NextMission (m5.1's
+// mission loop), the impassable-cell check (C4 / scatter) and the
+// crushable wall.
+void UnitClass::Per_Cell_Process(PCPType why)
+{
+    if (why == PCP_END) {
+        Look();
+        // vtable +0x2EC (Get_ROF(1)) / 4, truncating: the guard re-scan.
+        if (NavCom == 0 && PathDirections[0] == PATH_END)
+            GuardScanTimer.Set(Get_ROF(1) / 4);
+    }
+    Overrun_Square(Get_Cell(), false);
+    if (IsActive)
+        FootClass::Per_Cell_Process(why);
+}
+
+// game.exe 0x006FB890 (Unit::AI calls it after Firing_AI). The exe's
+// ObjectClass +0x107 gate (inferred) and the +0x3F0 latch are not
+// ported.
+void UnitClass::Rotation_AI(void)
+{
+    if (Type == 0)
+        return;
+    WeaponStruct const *primary = Get_Weapon(0);
+    bool valid = primary != 0 && primary->WeaponType != 0;
+    if (TarCom != 0 && !TurretRotating) {
+        short dir = Direction_To(TarCom);
+        if (Type->Turret) {
+            if (valid)
+                TurretFacing.Set_Desired(primary->TurretLocked ? PrimaryFacing.Current() : dir);
+        } else if (Type->SpeedType == 1 && NavCom == 0 && (Locomotor == 0 || !Locomotor->Is_Moving()) &&
+                   PrimaryFacing.Current() == dir) {
+            PrimaryFacing.Set_Desired(dir);
+        }
+    }
+    if (Type->TurretSpins) {
+        int step = ((((unsigned short)TurretFacing.Current() >> 7) + 1) >> 1) & 0xFF;
+        TurretFacing.Set((short)((step + 8) << 8));
+    } else {
+        TurretRotating = false;
+        if (Type->Turret) {
+            if (TurretFacing.Is_Rotating()) {
+                TurretRotating = true;
+            } else if (TarCom == 0) {
+                if (NavCom != 0 && !(valid && primary->TurretLocked))
+                    TurretFacing.Set_Desired(Direction_To(NavCom));
+                else
+                    TurretFacing.Set_Desired(PrimaryFacing.Current());
+            }
+        }
+    }
+}
+// --- end m5.2-D ---

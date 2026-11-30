@@ -32,14 +32,63 @@ public:
     // coordinate's own spot is kept. Then FootClass::Unlimbo and the
     // spot's bit.
     virtual bool Unlimbo(CoordStruct const &coord, int dir);
-    // vtable +0x194 (the parts an empty map needs): land speed 0, a
-    // building or a unit, or no free spot.
-    virtual MoveType Can_Enter_Cell(CellStruct const &cell) const;
-    // vtable +0xE8 (game.exe 0x00508410): the spot's bit.
+    // vtable +0x194 (game.exe 0x00503190): whether the infantry can walk
+    // into `cell` (MoveType; m5.2). Tubes, bridges, walls, gates, laser
+    // fences and the special missions' targets are partial (see the code).
+    virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
+                                    CellClass *from = 0, bool flag = true);
+    // vtable +0xE8 (game.exe 0x00508410) / +0xEC (0x005084A0): the spot's
+    // bit and the cell's infantry house.
     virtual void Mark_Occupation_Bits(CoordStruct const &coord);
     virtual void Clear_Occupation_Bits(CoordStruct const &coord);
     // game.exe 0x00500550 (Objdraw.cpp)
     virtual void Draw_It(Point2D const &point, Rect const &clip);
+
+    // --- m5.2 movement (Infantry.cpp "m5.2 movement") ---
+    // MapClass::Place_Down/Pick_Up leave infantry's bits alone (the walk
+    // locomotor marks the spots itself).
+    virtual bool Occupation_Marking(void) const { return false; }
+    // vtable +0x410 (game.exe 0x00501CE0): the deploy-sequence lock, the
+    // re-plan of a walker, PathDirections cleared, FootClass's.
+    virtual void Assign_Destination(AbstractClass *target, bool flag = true);
+    // vtable +0x174 (game.exe 0x00500AA0): the end-of-cell idle check,
+    // the sight, then FootClass's.
+    virtual void Per_Cell_Process(PCPType why);
+    // vtable +0x4BC (game.exe 0x00508980): FootClass's, prone faster or
+    // slower.
+    virtual int Current_Speed(void);
+    // vtable +0x4CC (game.exe 0x00508730) / +0x4D0 (0x00508750).
+    virtual void Walk_Blocked(void);
+    virtual void Walk_Stopped(void);
+    // TechnoClass::AI 0x006C74C0's stage clock / the movement parts of
+    // 0x005078B0 and 0x00507B90 (InfantryClass::AI 0x00502D20).
+    virtual void Pre_Movement_AI(void);
+    virtual void Post_Movement_AI(void);
+    // vtable +0x4DC (game.exe 0x00504740, Do_Action): the sequence `seq`
+    // (DoType); `force` interrupts an uninterruptible one, `randomstart`
+    // starts at a random stage (Scen.Random); false when unchanged.
+    virtual bool Do_Action(int seq, bool force = false, bool randomstart = false);
+    // game.exe 0x00500350 (inferred name Shape_Number): the SHP frame of
+    // the sequence, stage and facing.
+    int Shape_Number(void) const;
+    // game.exe 0x005078B0 / 0x00507B90 (inferred names): the sequence end
+    // and the walk/stand choice.
+    void Sequence_End_AI(void);
+    void Walk_Sequence_AI(void);
+
+    // TechnoClass +0xE0..+0xF4 in the exe (the shape's StageClass; here
+    // until TechnoClass gets them).
+    int Stage;                  // +0xE0
+    CDTimerClass StageTimer;    // +0xE4 ({Frame, -, 0})
+    int Rate;                   // +0xF0 (0: the stage stands)
+    int Step;                   // +0xF4 (1)
+    int Sequence;               // +0x5AC DoType (-1)
+    int PanicDurationLeft;      // +0x5BC
+    bool IsProne;               // +0x5C3 (crawling; inferred name)
+    bool CheckNavCell;          // +0x5C4 (0x00507B90's Can_Enter_Cell test; inferred)
+    bool DeployPending;         // +0x5CC (0x00508750; inferred)
+    int WaterState;             // +0x5D0 (2; 0/1 the water sequences)
+    // --- end m5.2 ---
 
     // game.exe 0x00506960 (InfantryClass::Read_INI, inferred name):
     // [Infantry] "house,type,strength,x,y,spot,mission,facing,tag,
@@ -90,5 +139,10 @@ CoordStruct Spot_Coord(int spot);
 // The spot of a coordinate (the quadrant of its offset in the cell, 0 at
 // the centre).
 int Coord_Spot(CoordStruct const &coord);
+// game.exe 0x004764B0 (CellClass::FindInfantrySubposition): the spot's
+// coordinate (on the floor, the bridge deck with `bridge`) in `cell` for
+// infantry that wants `coord`; empty (0,0,0) when no spot is free.
+CoordStruct Find_Infantry_Subposition(CellClass *cell, CoordStruct const &coord, bool force,
+                                      bool bridge);
 
 #endif

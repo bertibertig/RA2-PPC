@@ -1,0 +1,72 @@
+# Phase 5 (m5.2): movement. The m5.2 reference skirmish (MP06T2, 640x480,
+# seed 0x00347ACE as recorded by ra2ref, the computer player Libyans;
+# docs/findings.md "Movement, locomotors and pathfinding (m5.2)").
+# Order 1: the tank on (67,37) (left of the MCV) to (73,47) over open
+# ground: select, click the ground; the MEGAMISSION gives it the cell, the
+# path finder plans +X, 5x +X+Y, 5x +Y and the Drive locomotor turns (12
+# frames) and drives there, "Move: MTNK arrived at (73,47)" 138 frames
+# after the order as on Windows.
+# Order 2: a GI of the group on (71,41) to (65,35) (6x -X-Y; 198 frames).
+# Order 3: the same GI to (70,47) around the tree TREE11 on (69,45).
+# Then Escape returns to the menu. quit.
+# With RA2_MOVE_TRACE=1 the log has one "MOVE f=..." line per moving foot
+# and frame (Foot.cpp) to compare with the ra2ref traces.
+timeout 900
+env RA2_SEED 0x00347ACE
+env RA2_AI_COUNTRY Libyans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 4000
+move 300 200
+key Left
+wait 1000
+shot m52-s00-start.bmp
+click 288 111
+wait_log Select: action 7
+wait 500
+click 168 351
+wait_log Executing event MEGAMISSION
+wait_log Move: MTNK arrived at (73,47)
+wait 1000
+shot m52-s01-tank.bmp
+down 300 300 right
+wait 100
+up 300 300 right
+wait_log Right click: selection cleared
+wait 500
+click 303 227
+wait_log Select: action 7
+wait 500
+click 288 51
+wait_log Executing event MEGAMISSION
+wait_log arrived at (65,35)
+wait 1000
+shot m52-s02-gi.bmp
+down 300 300 right
+wait 100
+up 300 300 right
+wait_log Right click: selection cleared
+wait 500
+click 303 51
+wait_log Select: action 7
+wait 500
+click 78 306
+wait_log Executing event MEGAMISSION
+wait_log arrived at (70,47)
+wait 1000
+shot m52-s03-tree.bmp
+key Escape
+wait 6000
+quit

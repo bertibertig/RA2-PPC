@@ -154,7 +154,18 @@ RulesClass::RulesClass(void) :
     NukeProjectile(0),
     NukeDown(0),
     EMPulseWarhead(0),
-    EMPulseProjectile(0)
+    EMPulseProjectile(0),
+    VeteranSpeed(1.0),
+    TrackedUphill(1.0),
+    TrackedDownhill(1.0),
+    WheeledUphill(1.0),
+    WheeledDownhill(1.0),
+    ConditionGreen(1.0),
+    ConditionYellow(0.5),
+    ConditionRed(0.25),
+    CloseEnough(0),
+    PathDelay(0.0),
+    BlockagePathDelay(0)
 {
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
@@ -251,6 +262,7 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x00647D40 [ElevationModel], 0x00647DE0 [WallModel]: numbers only.
     Audio_Visual(ini);
     Rules_Read_Audio_Visual(ini);
+    Movement_Rules(ini);
     Special_Weapons(ini);
     // 0x006E8FF0 [Tiberiums] (TiberiumClass, the images only).
     TiberiumClass::Read_All(ini);
@@ -651,4 +663,23 @@ void Rules_Check(void)
     Log_Ends("buildings", BuildingTypeClass::Array);
     Log_Ends("units", UnitTypeClass::Array);
     Log_Ends("infantry", InfantryTypeClass::Array);
+}
+
+// m5.2: the movement numbers (see Rules.h).
+void RulesClass::Movement_Rules(CCINIClass &ini)
+{
+    VeteranSpeed = ini.Get_Double("General", "VeteranSpeed", VeteranSpeed);
+    TrackedUphill = ini.Get_Double("General", "TrackedUphill", TrackedUphill);
+    TrackedDownhill = ini.Get_Double("General", "TrackedDownhill", TrackedDownhill);
+    WheeledUphill = ini.Get_Double("General", "WheeledUphill", WheeledUphill);
+    WheeledDownhill = ini.Get_Double("General", "WheeledDownhill", WheeledDownhill);
+    CloseEnough = ini.Get_Lepton("General", "CloseEnough", CloseEnough);
+    ConditionRed = ini.Get_Double("AudioVisual", "ConditionRed", ConditionRed);
+    ConditionYellow = ini.Get_Double("AudioVisual", "ConditionYellow", ConditionYellow);
+    PathDelay = ini.Get_Double("AI", "PathDelay", PathDelay);
+    BlockagePathDelay = ini.Get_Int("AI", "BlockagePathDelay", BlockagePathDelay);
+    RA2Log("Movement rules: VeteranSpeed=%g Tracked %g/%g Wheeled %g/%g CloseEnough=%d "
+           "ConditionYellow=%g PathDelay=%g BlockagePathDelay=%d",
+           VeteranSpeed, TrackedUphill, TrackedDownhill, WheeledUphill, WheeledDownhill,
+           CloseEnough, ConditionYellow, PathDelay, BlockagePathDelay);
 }

@@ -440,6 +440,9 @@ void Combat_Remove(ObjectClass *object)
         if (DeleteQueue[i] == object)
             return;
     Combat_Detach(object);
+    // m5.2: a foot leaves its neighbours' +0x122 counts (FootClass::Limbo).
+    if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY)
+        static_cast<FootClass *>(object)->Limbo_Movement();
     if (object->IsDown)
         object->Mark(MARK_UP);
     Remove_From_Layer(object);
@@ -607,6 +610,7 @@ void Combat_Test_Setup(void)
                     movers.Add(Infantry[i]);
             for (int i = 0; i < movers.Count(); i++) {
                 FootClass *f = movers[i];
+                f->Limbo_Movement();  // m5.2
                 if (f->IsDown)
                     f->Mark(MARK_UP);
                 Remove_From_Layer(f);
@@ -615,7 +619,7 @@ void Combat_Test_Setup(void)
                 for (int r = 0; r < 40; r++) {
                     CellStruct c = Make_Cell(base.X + (r % 5), base.Y - 3 + (r / 5));
                     CellClass *cell = Map[c];
-                    if (cell == 0 || cell->OccupierPtr != 0 || f->Can_Enter_Cell(c) != MOVE_OK)
+                    if (cell == 0 || cell->OccupierPtr != 0 || f->Can_Enter_Cell(cell) != MOVE_OK)
                         continue;
                     if (f->Unlimbo(Cell_Coord(c), 0xC0)) {
                         placed++;

@@ -327,7 +327,7 @@ bool Building_Can_Place(BuildingClass const *building, CellStruct const &cell)
 {
     if (building == 0 || building->Type == 0)
         return false;
-    if (building->Can_Enter_Cell(cell) != MOVE_OK)
+    if (const_cast<BuildingClass *>(building)->Can_Enter_Cell(Map[cell]) != MOVE_OK)
         return false;
     int width;
     int height;

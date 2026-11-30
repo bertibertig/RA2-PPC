@@ -14,6 +14,9 @@
 #define RA2_ABSTRACT_H
 
 class CCINIClass;
+class TechnoClass;
+
+#include "CoordTypes.h"
 
 // What_Am_I (vtable +0x2C) of every class with a vtable in game.exe
 // (verified: each class's +0x2C function returns its value). 31 (Special),
@@ -103,6 +106,12 @@ public:
 
     virtual RTTIType What_Am_I(void) const = 0;  // vtable +0x2C
     virtual int Size_Of(void) const = 0;         // vtable +0x30 (the exe's object size)
+    // m5.2: vtable +0x48 Center_Coord (cells: the centre on the floor;
+    // objects: ObjectClass's) and +0x4C (inferred name Destination_Coord; YRpp GetDestination): the
+    // point a techno heads for when this is its NavCom or target (the
+    // centre by default; docks override it).
+    virtual CoordStruct Center_Coord(void) const;
+    virtual CoordStruct Destination_Coord(TechnoClass const *techno) const { return Center_Coord(); }
 
     // ---- Phase 5 m5.1: pointer detach ----
     // vtable +0x28 (Detach; ObjectClass 0x005D3BD0, RadioClass
