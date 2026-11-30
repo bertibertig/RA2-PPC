@@ -4,7 +4,10 @@
 
 #include "Logic.h"
 
+#include "House.h"
 #include "Object.h"
+#include "Team.h"     // m5.6
+#include "Trigger.h"  // m5.6
 #include "Typelist.h"
 #include "ra2_platform.h"
 
@@ -58,9 +61,7 @@ void Logic_FPU_Leave(void)
 }
 
 // The weak defaults of the milestones' call sites (Logic.h).
-RA2_WEAK void Logic_Trigger_Events_AI(void) {}
 RA2_WEAK void Logic_Tiberium_AI(void) {}
-RA2_WEAK void Logic_Teams_AI(void) {}
 RA2_WEAK void Logic_Factories_AI(void) {}
 RA2_WEAK void Logic_Houses_AI(void) {}
 RA2_WEAK void Logic_Combat_AI(void) {}
@@ -68,9 +69,11 @@ RA2_WEAK void Logic_Combat_AI(void) {}
 // game.exe 0x0053D890
 void LogicClass::AI(void)
 {
-    Logic_Trigger_Events_AI();
+    // 2./3. the global trigger events and the scenario timers (m5.6).
+    Triggers_AI();
     Logic_Tiberium_AI();
-    Logic_Teams_AI();
+    // 7. every team's AI (m5.6).
+    Teams_AI();
     // Every object's AI in index order. The exe's loop reads the count
     // again each round; an object that is no longer active after its AI
     // is taken out (the exe: Remove and the index stays).
@@ -84,11 +87,14 @@ void LogicClass::AI(void)
             i--;
         }
     }
-    // Port: the combat milestone's bullets, anims and Combat_AI until
-    // they are objects of this list themselves (in the exe they are:
-    // their AI runs in the loop above).
+    // Port (m5.3): the deferred deletes of the objects that died in the
+    // loop above (the exe deletes at once) and the combat test harness.
     Logic_Combat_AI();
     Logic_Factories_AI();
+    // 15. every house's AI: its trigger part (HouseClass::AI 0x004E4B72,
+    // m5.6) here, the rest is m5.5's.
+    for (int i = 0; i < Houses.Count(); i++)
+        House_Triggers_AI(Houses[i]);
     Logic_Houses_AI();
 }
 

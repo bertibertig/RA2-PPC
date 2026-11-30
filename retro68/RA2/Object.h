@@ -21,6 +21,8 @@ class ObjectTypeClass;
 class TechnoTypeClass;
 class HouseClass;
 class CellClass;
+class WarheadTypeClass;   // m5.3
+class TechnoClass;        // m5.3
 
 // The display layers (0x007D38C8 names "Underground" .. "Top"), in the
 // order DisplayClass draws them (Layer.h).
@@ -166,8 +168,8 @@ public:
     // falling of a dropped object (parachutes, crashes; neither ported):
     // at rest it changes no state.
     virtual void AI(void);
-    // vtable +0x28 (game.exe 0x005D3BD0): the occupier link (with `all`).
-    // The tag (+0x34) follows with m5.6.
+    // vtable +0x28 (game.exe 0x005D3BD0): the tag and the occupier link
+    // (with `all`).
     virtual void Detach(AbstractClass *target, bool all);
     // vtable +0x130 (game.exe 0x005D54B0, Is_Selectable): the type's
     // +0x200 flag (Selectable=; the techno override adds the owner).
@@ -191,6 +193,31 @@ public:
 
     bool IsSelected;            // +0x77
     // ---- end m5.1 ----
+    // m5.6: the object's tag (the readers' tag token, TagClass::Spring).
+    // game.exe 0x005D4430 (AttachTrigger): the old tag's InstanceCount
+    // down, the new one's up; false for none.
+    bool Attach_Tag(class TagClass *tag);
+    class TagClass *AttachedTag;  // +0x34
+    // m5.6 end
+    // --- m5.3 combat (Combat.h; docs/findings.md "Combat ... (m5.3)") ---
+    // vtable +0x158 ReceiveDamage (game.exe 0x005D3D20; Techno 0x006CDC40,
+    // Foot 0x004C6000, Unit 0x006FCA30, Infantry 0x004FFB70, Building
+    // 0x0043EE70): `damage` in, the damage done out; `distance` from the
+    // explosion; `forced` ignores the armor (IgnoreDefenses); `no_escape`
+    // keeps the crew in. Returns a ResultType (Combat.h).
+    virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                            TechnoClass *source, bool forced, bool no_escape);
+    // vtable +0xA0 (Target_Coord): where shots at this object aim (the
+    // centre for most objects).
+    virtual CoordStruct Target_Coord(void) const { return Center_Coord(); }
+    // vtable +0xDC (Record_The_Kill, TechnoClass 0x006CED90): the killer's
+    // bookkeeping (veterancy, the house kill counts: not ported).
+    virtual void Record_The_Kill(TechnoClass *source) {}
+    // The pointer part of vtable +0x28 (PointerExpired): the m5.1 block's
+    // Detach(target, all).
+    // game.exe 0x005D4540 (Health_Ratio): Strength / the type's Strength.
+    double Health_Ratio(void) const;
+    // --- end m5.3 ---
 
     ObjectClass *Next;          // +0x30 the next object in the cell's occupier list
     int Strength;               // +0x6C

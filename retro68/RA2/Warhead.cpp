@@ -37,7 +37,8 @@ WarheadTypeClass::WarheadTypeClass(char const *name) :
     IvanBomb(false),
     EMEffect(false),
     InfantryOnly(false),
-    Particle(0)
+    Particle(0),
+    ProneDamage(1.0)  // m5.3
 {
     for (int i = 0; i < ARMOR_COUNT; i++)
         Verses[i] = 1.0;
@@ -73,6 +74,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass &ini)
     Bright = ini.Get_Bool(ID, "Bright", Bright);
     Read_Type_List(ini, ID, "AnimList", AnimList);
     InfDeath = ini.Get_Int(ID, "InfDeath", InfDeath);
+    ProneDamage = ini.Get_Double(ID, "ProneDamage", ProneDamage);  // m5.3 (read order unverified)
     EMEffect = ini.Get_Bool(ID, "EMEffect", EMEffect);
     MindControl = ini.Get_Bool(ID, "MindControl", MindControl);
     IvanBomb = ini.Get_Bool(ID, "IvanBomb", IvanBomb);

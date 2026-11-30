@@ -360,6 +360,21 @@ CoordStruct Sight_Centre(CoordStruct const &coord)
 
 }  // namespace
 
+// m5.3 (Combat.cpp, Explosion_Damage 0x0047E2C0 scans the same rings):
+// the ring offsets (0x00A6F248) and the cell count up to `radius`
+// (0x007A5908[radius], radius 0..11).
+CellStruct const *Ring_Offsets(int radius, int &count)
+{
+    if (!SightOffsetsMade)
+        Make_Sight_Offsets();
+    if (radius < 0)
+        radius = 0;
+    if (radius > 11)
+        radius = 11;
+    count = RingStart[radius + 1];
+    return SightOffsets;
+}
+
 // game.exe 0x00549C50
 int MapClass::Sight_From(CoordStruct const &coord, int sight, HouseClass *house)
 {

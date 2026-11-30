@@ -118,6 +118,7 @@ void CellClass::Clear(void)
     // +0x140 &= 0xFF800000 in the exe; the port's flags have no upper bits.
     Flags = 0;
     OccupierPtr = 0;
+    CellTag = 0;  // m5.6
     AltOccupierPtr = 0;
     ShroudMask = -2;
     FogMask = -2;

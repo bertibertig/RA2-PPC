@@ -4,6 +4,8 @@
 
 #include "Building.h"
 
+#include <string.h>  // m5.6
+
 #include <windows.h>
 
 #include "Ccini.h"
@@ -16,6 +18,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<BuildingClass *> Buildings;
 
@@ -61,6 +64,8 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
             OccupyCells[n++] = Make_Cell(x, y);
     OccupyCells[n] = Make_Cell(0x7FFF, 0x7FFF);
     Buildings.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 BuildingClass::~BuildingClass(void)
@@ -68,6 +73,8 @@ BuildingClass::~BuildingClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Buildings.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
 }
 
 TechnoTypeClass const *BuildingClass::Techno_Type_Class(void) const
@@ -168,7 +175,11 @@ void BuildingClass::Read_INI(CCINIClass &ini)
         int health = tokens.Next_Int();
         CellStruct cell = tokens.Next_Cell();
         int dir = tokens.Next_Int();
-        tokens.Next();  // the tag
+        // m5.6: the tag (attached after the building is made).
+        char tag[0x20];
+        char const *tag_token = tokens.Next();
+        strncpy(tag, tag_token != 0 ? tag_token : "", sizeof(tag) - 1);
+        tag[sizeof(tag) - 1] = 0;
         char const *token = tokens.Next();
         bool sellable = token != 0 && atoi(token) != 0;
         token = tokens.Next();
@@ -191,6 +202,7 @@ void BuildingClass::Read_INI(CCINIClass &ini)
         building->Spotlight = spotlight;
         building->AIRepairable = repairable;
         building->Nominal = nominal;
+        Attach_Tag_Token(building, tag);  // m5.6
         building->Strength = Scaled_Strength(health, building->Type->Strength);
         if (!building->Unlimbo(Cell_Coord(cell, 0), dir)) {
             delete building;
@@ -236,3 +248,41 @@ int BuildingClass::Mission_Guard(void)
     }
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
+// m5.3 combat (Building.h "m5.3 combat"; docs/findings.md "Combat ...
+// (m5.3)").
+
+#include "Anim.h"
+#include "Combat.h"
+
+// game.exe 0x00446920 (the firing part)
+void BuildingClass::Firing_AI(void)
+{
+    if (TarCom == 0 || Type == 0)
+        return;
+    int which = Select_Weapon(TarCom);
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0)
+        return;
+    if (Type->Turret) {
+        short want = Direction_To(TarCom);
+        TurretFacing.Set_Desired(want);
+        int diff = (short)(TurretFacing.Current() - want);
+        if (diff < 0)
+            diff = -diff;
+        if (diff > (8 << 8) && !w->WeaponType->OmniFire)
+            return;
+    }
+    if (Can_Fire(TarCom, which, true) == FIRE_OK)
+        Fire_At(TarCom, which);
+}
+
+// game.exe 0x0043E270 (partial): the explosion anims over the
+// foundation and the removal. The exe's survivors, rubble, debris and
+// its many Scen draws are not ported.
+void BuildingClass::Destroyed(TechnoClass *killer)
+{
+    (void)killer;
+    Techno_Death_Anims(this);
+    Combat_Remove(this);
+}
+// --- end m5.3 ---

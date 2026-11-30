@@ -1020,9 +1020,9 @@ game.exe,0x0041d31d,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d330,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d3e0,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d490,AITriggerTypeClass::HouseCredits,AITriggerType.cpp,named,order
-game.exe,0x0041d540,,AITriggerType.cpp,unknown,order
+game.exe,0x0041d540,AITriggerTypeClass::Read_All,AITriggerType.cpp,reconstructed,"m5.6, port RA2/AITriggerType.cpp"
 game.exe,0x0041d6f0,AITriggerTypeClass::SaveToINIList,AITriggerType.cpp,named,order
-game.exe,0x0041d7e0,AITriggerTypeClass::vf19,AITriggerType.cpp,named,rtti:guess
+game.exe,0x0041d7e0,AITriggerTypeClass::Read_INI,AITriggerType.cpp,reconstructed,"m5.6, port RA2/AITriggerType.cpp"
 game.exe,0x0041dd60,AITriggerTypeClass::vf1a,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041def0,,AITriggerType.cpp,unknown,order
 game.exe,0x0041dfb0,AITriggerTypeClass::RegisterSuccess,AITriggerType.cpp,named,order
@@ -1106,28 +1106,28 @@ game.exe,0x00420080,,AlphaShape.cpp,unknown,near
 game.exe,0x004200b0,,AlphaShape.cpp,unknown,near
 game.exe,0x004200e0,,AlphaShape.cpp,unknown,near
 game.exe,0x004200f0,,AlphaShape.cpp,unknown,near
-game.exe,0x00420110,AnimClass::AnimClass,AlphaShape.cpp,named,near
+game.exe,0x00420110,AnimClass::AnimClass,Anim.cpp,partial,m5.3; no Bouncer/meteor; pooled; port RA2/Anim.cpp
 game.exe,0x004208e0,,Anim.cpp,unknown,near
 game.exe,0x00420a8e,,Anim.cpp,unknown,near
-game.exe,0x00420a90,,Anim.cpp,unknown,calls
+game.exe,0x00420a90,AnimClass::~AnimClass,Anim.cpp,reconstructed,m5.3; port RA2/Anim.cpp
 game.exe,0x00420cd0,,Anim.cpp,unknown,order
 game.exe,0x00420d30,,Anim.cpp,unknown,order
 game.exe,0x00420d70,AnimClass::vf2d,Anim.cpp,named,rtti:ra1
 game.exe,0x00420d90,AnimClass::vf12,Anim.cpp,named,rtti:ra1
 game.exe,0x00420e20,AnimClass::vf3f,Anim.cpp,named,rtti:ra1
-game.exe,0x00420e50,AnimClass::vf43,Anim.cpp,named,rtti:ra1
+game.exe,0x00420e50,AnimClass::Draw_It,Anim.cpp,partial,m5.3; translucency drawn opaque; port RA2/Anim.cpp
 game.exe,0x00421500,AnimClass::vf47,Anim.cpp,named,rtti:ra1
 game.exe,0x0042151b,,Anim.cpp,unknown,order
 game.exe,0x00421520,AnimClass::vf40,Anim.cpp,named,rtti:ra1
 game.exe,0x00421570,,Anim.cpp,unknown,order
 game.exe,0x00421580,AnimClass::vf74,Anim.cpp,named,rtti:ra1
-game.exe,0x00421710,AnimClass::vf17,Anim.cpp,named,rtti:ra1
-game.exe,0x00422540,AnimClass::SetOwnerObject,Anim.cpp,named,order yrpp
+game.exe,0x00421710,AnimClass::AI,Anim.cpp,partial,m5.3; port RA2/Anim.cpp
+game.exe,0x00422540,AnimClass::Set_Owner_Object,Anim.cpp,reconstructed,m5.3; port RA2/Anim.cpp
 game.exe,0x00422680,,Anim.cpp,unknown,order
 game.exe,0x00422690,,Anim.cpp,unknown,order
 game.exe,0x004226a0,AnimClass::vf1d,Anim.cpp,named,rtti:ra1
-game.exe,0x004226d0,,Anim.cpp,unknown,order
-game.exe,0x004228f0,,Anim.cpp,unknown,order
+game.exe,0x004226d0,AnimClass::Start,Anim.cpp,partial,m5.3; sound not positional; port RA2/Anim.cpp
+game.exe,0x004228f0,AnimClass::Middle,Anim.cpp,stub,"m5.3; draw kept, smudges not ported; port RA2/Anim.cpp"
 game.exe,0x00422b20,AnimClass::PointerExpired,Anim.cpp,named,rtti:ra1
 game.exe,0x00422ba0,,Anim.cpp,unknown,order
 game.exe,0x00422c10,,Anim.cpp,unknown,order
@@ -1139,7 +1139,7 @@ game.exe,0x00422eb0,AnimClass::vf75,Anim.cpp,named,rtti:ra1
 game.exe,0x00422ec0,AnimClass::vf21,Anim.cpp,named,rtti:ra1
 game.exe,0x00422ed0,AnimClass::vf34,Anim.cpp,named,rtti:ra1
 game.exe,0x00422f50,,Anim.cpp,unknown,calls
-game.exe,0x00423070,AnimClass::vf3c,Anim.cpp,named,rtti:ra1
+game.exe,0x00423070,AnimClass::UnInit,Anim.cpp,partial,m5.3; Combat_Remove; port RA2/Anim.cpp
 game.exe,0x004230e0,AnimClass::vf6e,Anim.cpp,named,rtti:ra1
 game.exe,0x00423120,,Anim.cpp,unknown,calls
 game.exe,0x004237b0,,Anim.cpp,unknown,calls
@@ -1679,7 +1679,7 @@ game.exe,0x0043be20,,Building.cpp,unknown,order
 game.exe,0x0043bfc0,BuildingClass::vf47,Building.cpp,named,rtti:ra1
 game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp
 game.exe,0x0043d3a0,BuildingClass::vf35,Building.cpp,named,rtti:ra1
-game.exe,0x0043e270,BuildingClass::vf11e,Building.cpp,named,rtti:ra1
+game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,stub,m5.3; Explosion/DestroyAnim and removal only; port RA2/Building.cpp
 game.exe,0x0043eba0,,Building.cpp,unknown,calls
 game.exe,0x0043ee70,BuildingClass::vf56,Building.cpp,named,rtti:ra1
 game.exe,0x0043f840,BuildingClass::vf9,Building.cpp,named,rtti:ra1
@@ -1710,7 +1710,7 @@ game.exe,0x004443b0,BuildingClass::vfda,Building.cpp,named,rtti:ra1
 game.exe,0x004444b0,,Building.cpp,unknown,calls
 game.exe,0x00444580,BuildingClass::vf11f,Building.cpp,named,rtti:ra1
 game.exe,0x00444660,BuildingClass::vfde,Building.cpp,named,rtti:ra1
-game.exe,0x00445380,BuildingClass::vf2d,Building.cpp,named,rtti:ra1
+game.exe,0x00445380,BuildingClass::Sort_Y,Building.cpp,partial,"vtable +0xB4; m5.1: the corner sum, Gate -0x10 (+0x135F +0x20 not read); port RA2/Building.cpp"
 game.exe,0x004453b0,BuildingClass::vf65,Building.cpp,named,rtti:ra1
 game.exe,0x00445430,BuildingClass::vf25,Building.cpp,named,rtti:ra1
 game.exe,0x004454b0,,Building.cpp,unknown,calls
@@ -1719,7 +1719,7 @@ game.exe,0x00445940,BuildingClass::vf82,Building.cpp,named,rtti:ra1
 game.exe,0x00445950,BuildingClass::vf8b,Building.cpp,named,rtti:ra1
 game.exe,0x00445b30,BuildingClass::vf8c,Building.cpp,named,rtti:ra1
 game.exe,0x00446820,,Building.cpp,unknown,calls
-game.exe,0x00446920,BuildingClass::vf7e,Building.cpp,named,rtti:ra1
+game.exe,0x00446920,BuildingClass::Mission_Attack,Building.cpp,partial,m5.3; firing part as BuildingClass::Firing_AI; port RA2/Building.cpp
 game.exe,0x00447240,BuildingClass::vf7f,Building.cpp,named,rtti:ra1
 game.exe,0x00447250,BuildingClass::vf83,Building.cpp,named,rtti:ra1
 game.exe,0x00447260,BuildingClass::vf8d,Building.cpp,named,rtti:ra1
@@ -2021,28 +2021,28 @@ game.exe,0x0045f2d0,,Bullet.cpp,unknown,near
 game.exe,0x0045f2f0,,Bullet.cpp,unknown,near
 game.exe,0x0045f310,,Bullet.cpp,unknown,near
 game.exe,0x0045f350,,Bullet.cpp,unknown,near
-game.exe,0x0045f3b0,,Bullet.cpp,unknown,near
-game.exe,0x0045f4f0,,Bullet.cpp,unknown,near
+game.exe,0x0045f3b0,BulletClass::BulletClass,Bullet.cpp,reconstructed,m5.3; pooled; port RA2/Bullet.cpp
+game.exe,0x0045f4f0,BulletClass::Init,Bullet.cpp,reconstructed,m5.3; in the constructor; port RA2/Bullet.cpp
 game.exe,0x0045f590,,Bullet.cpp,unknown,calls
 game.exe,0x0045f690,BulletClass::vf40,Bullet.cpp,named,rtti:ra1
 game.exe,0x0045f6e0,,Bullet.cpp,unknown,order
 game.exe,0x0045f6f0,BulletClass::vf47,Bullet.cpp,named,rtti:ra1
-game.exe,0x0045f710,BulletClass::vf17,Bullet.cpp,named,rtti:ra1
+game.exe,0x0045f710,BulletClass::AI,Bullet.cpp,partial,"m5.3; ballistic/Inviso; ROT homing simplified, no cliff/wall/bridge tests; port RA2/Bullet.cpp"
 game.exe,0x00461040,BulletClass::vf74,Bullet.cpp,named,rtti:ra1
-game.exe,0x004610d0,BulletClass::vf43,Bullet.cpp,named,rtti:ra1
+game.exe,0x004610d0,BulletClass::Draw_It,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
 game.exe,0x00461470,BulletClass::LoseTarget,Bullet.cpp,named,order yrpp
 game.exe,0x00461520,BulletClass::vfa,Bullet.cpp,named,rtti:ra1
-game.exe,0x004616b0,BulletClass::vf76,Bullet.cpp,named,rtti:ra1
+game.exe,0x004616b0,BulletClass::Move_To,Bullet.cpp,partial,m5.3; no Inviso obstacle test; port RA2/Bullet.cpp
 game.exe,0x00461bf0,BulletClass::vf1d,Bullet.cpp,named,rtti:ra1
 game.exe,0x00461c10,,Bullet.cpp,unknown,calls
-game.exe,0x00461de0,,Bullet.cpp,unknown,calls
-game.exe,0x00462110,,Bullet.cpp,unknown,order
+game.exe,0x00461de0,BulletClass::Explode,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
+game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,m5.3; no lighting flash; port RA2/Bullet.cpp
 game.exe,0x00462c50,,Bullet.cpp,unknown,order
 game.exe,0x004637b0,BulletClass::vf5,Bullet.cpp,named,rtti:ra1
 game.exe,0x004638f0,BulletClass::vf6,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463910,BulletClass::vf1,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463930,BulletClass::vf2,Bullet.cpp,named,rtti:ra1
-game.exe,0x00463990,,Bullet.cpp,unknown,order
+game.exe,0x00463990,Create_Bullet,Bbdata.cpp,reconstructed,m5.3; BulletTypeClass::CreateBullet; port RA2/Bullet.cpp
 game.exe,0x00463a00,,Bullet.cpp,unknown,calls
 game.exe,0x00463ba0,,Techno.CPP,unknown,near
 game.exe,0x00463bb0,,Techno.CPP,unknown,calls
@@ -2643,15 +2643,15 @@ game.exe,0x0047e130,,Gadget.cpp,unknown,near
 game.exe,0x0047e160,,Gadget.cpp,unknown,near
 game.exe,0x0047e190,,Gadget.cpp,unknown,near
 game.exe,0x0047e1a0,,Gadget.cpp,unknown,near
-game.exe,0x0047e1c0,,Gadget.cpp,unknown,near
+game.exe,0x0047e1c0,Modify_Damage,Combat.cpp,reconstructed,m5.3; oracle-checked 20000 cases (chop rounding); port RA2/Combat.cpp
 game.exe,0x0047e2b0,,Gadget.cpp,unknown,near
-game.exe,0x0047e2c0,,Gadget.cpp,unknown,near
-game.exe,0x0047f4d0,,Combuf.cpp,unknown,near
+game.exe,0x0047e2c0,Explosion_Damage,Combat.cpp,partial,"m5.3; ground objects only (no aircraft, iron curtain, walls, tiberium, rocker, bridges, barrels, particles); port RA2/Combat.cpp"
+game.exe,0x0047f4d0,Combat_Anim,Combat.cpp,reconstructed,m5.3; weather bolt case not ported; port RA2/Combat.cpp
 game.exe,0x0047f600,,Combuf.cpp,unknown,near
 game.exe,0x0047f6e0,,Combuf.cpp,unknown,near
-game.exe,0x0047f8b0,,Combuf.cpp,unknown,near
-game.exe,0x0047f9b0,,Combuf.cpp,unknown,near
-game.exe,0x0047fb70,,Combuf.cpp,unknown,near
+game.exe,0x0047f8b0,Ballistic_Pitch,Combat.cpp,reconstructed,m5.3; inferred name; port RA2/Combat.cpp
+game.exe,0x0047f9b0,Ballistic_Angle,Combat.cpp,reconstructed,m5.3; inferred name; port RA2/Combat.cpp
+game.exe,0x0047fb70,Ballistic_Speed,Combat.cpp,reconstructed,m5.3; inferred name; port RA2/Combat.cpp
 game.exe,0x0047fba0,,Combuf.cpp,unknown,near
 game.exe,0x0047fcc0,,Combuf.cpp,unknown,near
 game.exe,0x0047fcd0,Game::GetFloaterGravity,Combuf.cpp,named,near
@@ -3150,7 +3150,7 @@ game.exe,0x004915e0,,Counter.cpp,unknown,near
 game.exe,0x00491600,,Counter.cpp,unknown,near
 game.exe,0x00491620,,Counter.cpp,unknown,near
 game.exe,0x004916d0,,Counter.cpp,unknown,near
-game.exe,0x00491750,,Counter.cpp,unknown,near
+game.exe,0x00491750,Coord_Scatter,Combat.cpp,reconstructed,m5.3; inferred name; port RA2/Combat.cpp
 game.exe,0x00491880,,Counter.cpp,unknown,near
 game.exe,0x004918f0,,Counter.cpp,unknown,near
 game.exe,0x00491930,,Counter.cpp,unknown,near
@@ -3960,11 +3960,11 @@ game.exe,0x004b87f0,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b8960,INoticeSource::vf0,FlyLocomotion.cpp,named,near
 game.exe,0x004b89d0,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b89f0,,FlyLocomotion.cpp,unknown,near
-game.exe,0x004b8a30,FacingClass::SetDesired,FlyLocomotion.cpp,named,near
-game.exe,0x004b8b10,,FlyLocomotion.cpp,unknown,near
-game.exe,0x004b8be0,FacingClass::Current,FlyLocomotion.cpp,reconstructed,m5.1; port RA2/Facing.h
+game.exe,0x004b8a30,FacingClass::Set_Desired,Facing.cpp,reconstructed,m5.3; port RA2/Facing.h
+game.exe,0x004b8b10,FacingClass::Set,Facing.cpp,reconstructed,m5.3; port RA2/Facing.h
+game.exe,0x004b8be0,FacingClass::Current,Facing.cpp,reconstructed,"m5.3 (m5.1 merge: the game Frame); port RA2/Facing.h"
 game.exe,0x004b8c80,,FlyLocomotion.cpp,unknown,near
-game.exe,0x004b8c90,FacingClass::IsRotating,FlyLocomotion.cpp,named,near
+game.exe,0x004b8c90,FacingClass::Is_Rotating,Facing.cpp,reconstructed,m5.3; port RA2/Facing.h
 game.exe,0x004b8cc0,FacingClass::IsRotatingCW,FlyLocomotion.cpp,named,calls
 game.exe,0x004b8d00,FacingClass::IsRotatingCCW,FlyLocomotion.cpp,named,calls
 game.exe,0x004b8d40,,FlyLocomotion.cpp,unknown,near
@@ -4029,9 +4029,9 @@ game.exe,0x004ba480,Fast_Sin,Matrix3d.cpp,reconstructed,"voxel library, file nam
 game.exe,0x004ba4d0,Fast_Cos,Matrix3d.cpp,reconstructed,"voxel library, file name inferred; port RA2/Matrix3d.cpp"
 game.exe,0x004ba520,,Factory.cpp,unknown,near
 game.exe,0x004ba550,,Factory.cpp,unknown,near
-game.exe,0x004ba580,,Factory.cpp,unknown,near
+game.exe,0x004ba580,Fast_Acos,Combat.cpp,reconstructed,m5.3; port RA2/Combat.cpp
 game.exe,0x004ba5b0,,Factory.cpp,unknown,near
-game.exe,0x004ba600,,Factory.cpp,unknown,near
+game.exe,0x004ba600,Fast_Atan2,Combat.cpp,reconstructed,m5.3; table from the user's exe via RA2Voxel.dat; port RA2/Combat.cpp
 game.exe,0x004ba815,,Techno.CPP,unknown,near
 game.exe,0x004baa98,,Techno.CPP,unknown,near
 game.exe,0x004baba0,,Techno.CPP,unknown,calls
@@ -5777,7 +5777,7 @@ game.exe,0x004ff620,,Infantry.CPP,unknown,near
 game.exe,0x004ff640,InfantryClass::InfantryClass,Infantry.CPP,partial,port RA2/Infantry.cpp
 game.exe,0x004ff8b0,InfantryClass::vf9,Infantry.CPP,named,rtti:ra1
 game.exe,0x004ff980,,Infantry.CPP,unknown,calls
-game.exe,0x004ffb70,InfantryClass::vf56,Infantry.CPP,named,rtti:ra1
+game.exe,0x004ffb70,InfantryClass::Take_Damage,Infantry.cpp,partial,"m5.3; death anims by InfDeath, no DIE1/DIE2 sequences, no prone; port RA2/Infantry.cpp"
 game.exe,0x00500350,,Infantry.CPP,unknown,calls
 game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
 game.exe,0x00500aa0,InfantryClass::vf5d,Infantry.CPP,named,rtti:ra1
@@ -5818,7 +5818,7 @@ game.exe,0x00506d70,,Infantry.CPP,unknown,order
 game.exe,0x00506f30,,Infantry.CPP,unknown,calls
 game.exe,0x0050711c,,Infantry.CPP,unknown,order
 game.exe,0x00507170,,Infantry.CPP,unknown,calls
-game.exe,0x00507530,,Infantry.CPP,unknown,calls
+game.exe,0x00507530,InfantryClass::Firing_AI,Infantry.cpp,partial,m5.3; no fire sequence wait; port RA2/Infantry.cpp
 game.exe,0x005078b0,,Infantry.CPP,unknown,calls
 game.exe,0x00507b90,,Infantry.CPP,unknown,calls
 game.exe,0x00507f70,,Infantry.CPP,unknown,calls
@@ -9519,7 +9519,7 @@ game.exe,0x005d22e0,,NullMgr.CPP,unknown,near
 game.exe,0x005d2500,,Object.cpp,unknown,near
 game.exe,0x005d2530,,Object.cpp,unknown,near
 game.exe,0x005d2710,,Object.cpp,unknown,near
-game.exe,0x005d2730,AbstractClass::GetTargetDirection,Object.cpp,named,near
+game.exe,0x005d2730,ObjectClass::Direction_To,Object.cpp,reconstructed,"m5.3; DirTo, inferred name; port RA2/Techno.cpp"
 game.exe,0x005d27b0,ObjectClass::vf1a,Object.cpp,named,rtti:ra1
 game.exe,0x005d27d0,,Object.cpp,unknown,order
 game.exe,0x005d27f0,ObjectClass::AI,Object.cpp,partial,m5.1: nothing for an object at rest; port RA2/Object.cpp
@@ -9562,7 +9562,7 @@ game.exe,0x005d3890,ObjectClass::Unlimbo,Object.cpp,partial,vf35; port RA2/Objec
 game.exe,0x005d3bd0,ObjectClass::Detach,Object.cpp,reconstructed,m5.1; port RA2/Object.cpp
 game.exe,0x005d3c10,ObjectClass::vf36,Object.cpp,named,rtti:ra1
 game.exe,0x005d3cb0,ObjectClass::vf5f,Object.cpp,named,rtti:ra1
-game.exe,0x005d3d20,ObjectClass::vf56,Object.cpp,named,rtti:ra1
+game.exe,0x005d3d20,ObjectClass::Take_Damage,Object.cpp,partial,m5.3; vtable +0x158 ReceiveDamage; tag events not ported; port RA2/Object.cpp
 game.exe,0x005d4160,ObjectClass::vf47,Object.cpp,named,rtti:ra1
 game.exe,0x005d4230,ObjectClass::vf60,Object.cpp,named,rtti:ra1
 game.exe,0x005d4240,ObjectClass::vf38,Object.cpp,named,rtti:ra1
@@ -9570,7 +9570,7 @@ game.exe,0x005d4430,ObjectClass::AttachTrigger,Object.cpp,named,order
 game.exe,0x005d4470,ObjectClass::vf40,Object.cpp,named,rtti:ra1
 game.exe,0x005d44f0,,Object.cpp,unknown,order
 game.exe,0x005d4500,ObjectClass::vf5e,Object.cpp,named,rtti:ra1
-game.exe,0x005d4540,,Object.cpp,unknown,near
+game.exe,0x005d4540,ObjectClass::Health_Ratio,Object.cpp,reconstructed,m5.3; port RA2/Object.cpp
 game.exe,0x005d45b0,,Techno.CPP,unknown,near
 game.exe,0x005d4600,,Techno.CPP,unknown,calls
 game.exe,0x005d46b0,ObjectClass::GetHealthStatus,Techno.CPP,named,near yrpp
@@ -11548,7 +11548,7 @@ game.exe,0x0065c3d0,,Scenario.CPP,unknown,order
 game.exe,0x0065c420,,Scenario.CPP,unknown,order
 game.exe,0x0065c520,,Scenario.CPP,unknown,calls
 game.exe,0x0065c7d0,Read_Scenario,Scenario.CPP,partial,"port RA2/Scenario.cpp; random map generator, MessageList, fill-in 0x0065CDD0/0x0065C520 unported"
-game.exe,0x0065cdd0,Start_Scenario_Rest,Scenario.CPP,partial,order; inferred name; the waypoint start view only outside skirmish (0x00A3D298 == 0); skirmish view from 0x0049C670
+game.exe,0x0065cdd0,Start_Scenario_Rest,Scenario.CPP,partial,"m5.6: the campaign view on HomeCell, the tag lists, allow-win counts, ore twinkle (Scenario_Fill_In in RA2/Scenario.cpp); buildings +0x46C, radar, anims unported"
 game.exe,0x0065d2c0,,Scenario.CPP,unknown,order
 game.exe,0x0065d370,,Scenario.CPP,unknown,order
 game.exe,0x0065d7ea,,Scenario.CPP,unknown,order
@@ -11672,14 +11672,14 @@ game.exe,0x006686b0,,Script.cpp,unknown,near
 game.exe,0x006686e0,,Script.cpp,unknown,near
 game.exe,0x006686f0,,Script.cpp,unknown,near
 game.exe,0x00668710,,Script.cpp,unknown,near
-game.exe,0x00668730,ScriptClass::AbstractClass,Script.cpp,named,near
+game.exe,0x00668730,ScriptClass::AbstractClass,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
 game.exe,0x00668850,ScriptClass::vfd,Script.cpp,named,rtti:guess
-game.exe,0x00668870,ScriptClass::GetCurrentAction,Script.cpp,named,order
-game.exe,0x006688b0,ScriptClass::GetNextAction,Script.cpp,named,order
+game.exe,0x00668870,ScriptClass::GetCurrentAction,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
+game.exe,0x006688b0,ScriptClass::GetNextAction,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
 game.exe,0x00668900,ScriptClass::ClearMission,Script.cpp,named,order
 game.exe,0x00668910,ScriptClass::SetMission,Script.cpp,named,order
-game.exe,0x00668920,ScriptClass::HasNextMission,Script.cpp,named,order
-game.exe,0x00668940,,Script.cpp,unknown,order
+game.exe,0x00668920,ScriptClass::HasNextMission,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
+game.exe,0x00668940,ScriptClass::Is_Valid_Mission,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
 game.exe,0x00668960,ScriptClass::vf3,Script.cpp,named,rtti:guess
 game.exe,0x006689a0,ScriptClass::vf5,Script.cpp,named,rtti:guess
 game.exe,0x00668a00,ScriptClass::vf6,Script.cpp,named,rtti:guess
@@ -13274,11 +13274,11 @@ game.exe,0x006ad2b0,,TAction.CPP,unknown,near
 game.exe,0x006ad2d0,,TAction.CPP,unknown,near
 game.exe,0x006ad2f0,,TAction.CPP,unknown,near
 game.exe,0x006ad330,,TAction.CPP,unknown,near
-game.exe,0x006ad370,,TAction.CPP,unknown,near
+game.exe,0x006ad370,TActionClass,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
 game.exe,0x006ad600,TActionClass::vfa,TAction.CPP,named,rtti:ra1
 game.exe,0x006ad640,TActionClass::PrepareSaveToINI,TAction.CPP,named,order
-game.exe,0x006ad860,,TAction.CPP,unknown,order
-game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,named,path
+game.exe,0x006ad860,TActionClass::Read_INI,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
+game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...)"
 game.exe,0x006af950,,TAction.CPP,unknown,calls
 game.exe,0x006af980,,TAction.CPP,unknown,calls
 game.exe,0x006afa00,,TAction.CPP,unknown,calls
@@ -13291,7 +13291,7 @@ game.exe,0x006b00e0,,TAction.CPP,unknown,order
 game.exe,0x006b01a2,,TAction.CPP,unknown,order
 game.exe,0x006b03d0,,TAction.CPP,unknown,order
 game.exe,0x006b05fd,,TAction.CPP,unknown,order
-game.exe,0x006b0670,,TAction.CPP,unknown,calls
+game.exe,0x006b0670,Reveal_Around_Waypoint,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
 game.exe,0x006b082b,,TAction.CPP,unknown,order
 game.exe,0x006b0840,,TAction.CPP,unknown,calls
 game.exe,0x006b0a59,,TAction.CPP,unknown,order
@@ -13336,7 +13336,7 @@ game.exe,0x006b2c80,TActionClass::vf3,TAction.CPP,named,rtti:ra1
 game.exe,0x006b2cc0,TActionClass::vf5,TAction.CPP,named,rtti:ra1
 game.exe,0x006b2d40,TActionClass::vf6,TAction.CPP,named,rtti:ra1
 game.exe,0x006b2d60,TActionClass::vfd,TAction.CPP,named,rtti:ra1
-game.exe,0x006b2df0,TActionClass::GetFlags,TAction.CPP,named,order
+game.exe,0x006b2df0,TActionClass::GetFlags,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
 game.exe,0x006b2f30,,TAction.CPP,unknown,calls
 game.exe,0x006b2f50,,TAction.CPP,unknown,calls
 game.exe,0x006b2fa0,,TAction.CPP,unknown,calls
@@ -13351,7 +13351,7 @@ game.exe,0x006b3230,,TAction.CPP,unknown,calls
 game.exe,0x006b3260,PAVTActionClass::__DynamicVectorClass::vf3,TAction.CPP,named,order
 game.exe,0x006b3290,PAVTActionClass::__DynamicVectorClass::vf5,TAction.CPP,named,order
 game.exe,0x006b32b0,PAVTActionClass::__VectorClass::vf6,TAction.CPP,named,order
-game.exe,0x006b32c0,,TAction.CPP,unknown,calls
+game.exe,0x006b32c0,TriggerTimer::Stop,TAction.CPP,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006b3300,PAVTActionClass::__VectorClass::vf1,TAction.CPP,named,near
 game.exe,0x006b3340,PAVTActionClass::__VectorClass::vf2,TAction.CPP,named,near
 game.exe,0x006b33f0,PAVTActionClass::__VectorClass::vf3,TAction.CPP,named,near
@@ -13376,16 +13376,16 @@ game.exe,0x006b37b0,,Tag.cpp,unknown,near
 game.exe,0x006b37d0,,Tag.cpp,unknown,near
 game.exe,0x006b37f0,,Tag.cpp,unknown,near
 game.exe,0x006b3830,,Tag.cpp,unknown,near
-game.exe,0x006b3870,,Tag.cpp,unknown,near
+game.exe,0x006b3870,TagClass,Tag.cpp,reconstructed,"m5.6, port RA2/Tag.cpp"
 game.exe,0x006b39f0,,Tag.cpp,unknown,calls
-game.exe,0x006b3cc0,TagClass::Destroy,Team.cpp,named,calls
-game.exe,0x006b3d30,TagClass::GetInstance,Team.cpp,named,near yrpp
+game.exe,0x006b3cc0,TagClass::Destroy,Team.cpp,reconstructed,"m5.6, port RA2/Tag.cpp"
+game.exe,0x006b3d30,TagClass::GetInstance,Team.cpp,reconstructed,"m5.6, port RA2/Tag.cpp"
 game.exe,0x006b3d80,,Team.cpp,unknown,near
 game.exe,0x006b3d90,,Team.cpp,unknown,near
 game.exe,0x006b3da0,,Team.cpp,unknown,near
 game.exe,0x006b3db0,,Team.cpp,unknown,near
-game.exe,0x006b3dd0,TagClass::ContainsTrigger,Team.cpp,named,near
-game.exe,0x006b3df0,,Team.cpp,unknown,near
+game.exe,0x006b3dd0,TagClass::ContainsTrigger,Team.cpp,reconstructed,"m5.6, port RA2/Tag.cpp"
+game.exe,0x006b3df0,TagClass::Spring,Team.cpp,reconstructed,"m5.6, port RA2/Tag.cpp"
 game.exe,0x006b3f90,,Tag.cpp,unknown,near
 game.exe,0x006b3fa0,TagClass::DeleteAll,Tag.cpp,named,near
 game.exe,0x006b4040,TagClass::vfa,Tag.cpp,named,rtti:guess
@@ -13415,20 +13415,20 @@ game.exe,0x006b44a0,,Tag.cpp,unknown,near
 game.exe,0x006b44b0,,Tag.cpp,unknown,near
 game.exe,0x006b44d0,,TagType.cpp,unknown,near
 game.exe,0x006b44f0,,TagType.cpp,unknown,near
-game.exe,0x006b4570,,TagType.cpp,unknown,near
+game.exe,0x006b4570,TagTypeClass,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b46b0,,TagType.cpp,unknown,calls
 game.exe,0x006b4860,TagTypeClass::vfa,TagType.cpp,named,rtti:guess
-game.exe,0x006b4880,TagTypeClass::FindByNameOrID,TagType.cpp,named,order
-game.exe,0x006b48e0,,TagType.cpp,unknown,order
+game.exe,0x006b4880,TagTypeClass::FindByNameOrID,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
+game.exe,0x006b48e0,TagTypeClass::Read_All,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b49f0,TagTypeClass::SaveToINIList,TagType.cpp,named,order
-game.exe,0x006b4a90,TagTypeClass::vf19,TagType.cpp,named,rtti:guess
+game.exe,0x006b4a90,TagTypeClass::Read_INI,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b4b70,TagTypeClass::vf1a,TagType.cpp,named,rtti:guess
-game.exe,0x006b4c00,TagTypeClass::GetFlags,TagType.cpp,named,order
-game.exe,0x006b4c30,TagTypeClass::HasAllowWinAction,TagType.cpp,named,order
+game.exe,0x006b4c00,TagTypeClass::GetFlags,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
+game.exe,0x006b4c30,TagTypeClass::HasAllowWinAction,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b4c60,,TagType.cpp,unknown,order
 game.exe,0x006b4c90,,TagType.cpp,unknown,order
 game.exe,0x006b4cc0,,TagType.cpp,unknown,order
-game.exe,0x006b4d20,,TagType.cpp,unknown,order
+game.exe,0x006b4d20,TagTypeClass::Find_Or_Make,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b4db0,TagTypeClass::vf3,TagType.cpp,named,rtti:guess
 game.exe,0x006b4df0,TagTypeClass::vfd,TagType.cpp,named,rtti:guess
 game.exe,0x006b4e20,TagTypeClass::vf5,TagType.cpp,named,rtti:guess
@@ -13499,23 +13499,23 @@ game.exe,0x006b67d0,,Team.cpp,unknown,near
 game.exe,0x006b6800,,Team.cpp,unknown,near
 game.exe,0x006b6810,,Team.cpp,unknown,near
 game.exe,0x006b6830,,Team.cpp,unknown,near
-game.exe,0x006b6850,TaskForceClass::TaskForceClass,Team.cpp,named,near yrpp
+game.exe,0x006b6850,TaskForceClass::TaskForceClass,Team.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
 game.exe,0x006b69d0,,Team.cpp,unknown,near
 game.exe,0x006b6a1e,,Team.cpp,unknown,near
-game.exe,0x006b6b30,,Team.cpp,unknown,calls
+game.exe,0x006b6b30,Task_Force_Total,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b6b50,,Team.cpp,unknown,near
 game.exe,0x006b6ba0,,Team.cpp,unknown,near
-game.exe,0x006b6bf0,,Team.cpp,unknown,near
+game.exe,0x006b6bf0,TaskForceClass::Read_All,Team.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
 game.exe,0x006b6d10,,TaskForce.cpp,unknown,near
-game.exe,0x006b6df0,TaskForceClass::vf19,TaskForce.cpp,named,rtti:guess
+game.exe,0x006b6df0,TaskForceClass::Read_INI,TaskForce.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
 game.exe,0x006b6ed0,TaskForceClass::vf1a,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b6f70,,TaskForce.cpp,unknown,order
-game.exe,0x006b6fb0,,TaskForce.cpp,unknown,order
+game.exe,0x006b6fb0,TaskForceClass::Find_Or_Make,TaskForce.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
 game.exe,0x006b7040,TaskForceClass::vf6,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b7060,TaskForceClass::vf5,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b70d0,TaskForceClass::vf3,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b7110,TaskForceClass::vfd,TaskForce.cpp,named,rtti:guess
-game.exe,0x006b7140,,TaskForce.cpp,unknown,order
+game.exe,0x006b7140,TaskForceClass::Max_Tech_Level,TaskForce.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
 game.exe,0x006b7190,TaskForceClass::vfb,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b71a0,TaskForceClass::vfc,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b71b0,TaskForceClass::vf8,TaskForce.cpp,named,rtti:guess
@@ -13534,24 +13534,24 @@ game.exe,0x006b73b0,,TaskForce.cpp,unknown,near
 game.exe,0x006b73e0,,TaskForce.cpp,unknown,near
 game.exe,0x006b73f0,,TaskForce.cpp,unknown,near
 game.exe,0x006b7410,,TaskForce.cpp,unknown,near
-game.exe,0x006b7430,,TaskForce.cpp,unknown,near
+game.exe,0x006b7430,TeamClass,TaskForce.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b7500,,Team.cpp,unknown,near
 game.exe,0x006b7770,,Team.cpp,unknown,calls
-game.exe,0x006b79e0,TeamClass::AssignMissionTarget,Team.cpp,named,order
-game.exe,0x006b7ad0,TeamClass::vf17,Team.cpp,named,rtti:ra1
+game.exe,0x006b79e0,TeamClass::AssignMissionTarget,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b7ad0,TeamClass::AI,Team.cpp,partial,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b8860,,Team.cpp,unknown,order
 game.exe,0x006b88b0,,Team.cpp,unknown,calls
-game.exe,0x006b8bb0,,Team.cpp,unknown,calls
-game.exe,0x006b8cc0,TeamClass::AddMember,Team.cpp,named,order
-game.exe,0x006b8dc0,,Team.cpp,unknown,order
-game.exe,0x006b8fb0,TeamClass::LiberateMember,Team.cpp,named,order
-game.exe,0x006b91c0,,Team.cpp,unknown,calls
+game.exe,0x006b8bb0,Recalculate,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b8cc0,TeamClass::AddMember,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b8dc0,TeamClass::Can_Recruit,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b8fb0,TeamClass::LiberateMember,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b91c0,TeamClass::Recruit,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b9590,TeamClass::vfa,Team.cpp,named,rtti:ra1
 game.exe,0x006b9610,,Team.cpp,unknown,order
 game.exe,0x006b9aa0,,Team.cpp,unknown,order
 game.exe,0x006b9bb0,,Team.cpp,unknown,calls
 game.exe,0x006b9f40,,Team.cpp,unknown,calls
-game.exe,0x006ba1a0,,Team.cpp,unknown,order
+game.exe,0x006ba1a0,Coordinate_Move,Team.cpp,partial,"m5.6, port RA2/Team.cpp"
 game.exe,0x006ba600,,Team.cpp,unknown,order
 game.exe,0x006ba8e0,,Team.cpp,unknown,order
 game.exe,0x006ba990,,Team.cpp,unknown,order
@@ -13627,20 +13627,20 @@ game.exe,0x006be900,,Team.cpp,unknown,near
 game.exe,0x006be910,,Team.cpp,unknown,near
 game.exe,0x006be930,,Team.cpp,unknown,near
 game.exe,0x006be950,,Team.cpp,unknown,near
-game.exe,0x006be9b0,,Team.cpp,unknown,near
+game.exe,0x006be9b0,TeamTypeClass,Team.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bec78,,Team.cpp,unknown,near
-game.exe,0x006bec80,,Team.cpp,unknown,near
-game.exe,0x006bed10,TeamTypeClass::DestroyAllInstances,Teamtype.cpp,named,near
+game.exe,0x006bec80,TeamTypeClass::Create_One_Of,Team.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
+game.exe,0x006bed10,TeamTypeClass::DestroyAllInstances,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bed50,,Teamtype.cpp,unknown,near
-game.exe,0x006bf260,,Teamtype.cpp,unknown,near
+game.exe,0x006bf260,TeamTypeClass::Find,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bf2d0,TeamTypeClass::vfa,Teamtype.cpp,named,rtti:ra1
-game.exe,0x006bf330,TeamTypeClass::vf19,Teamtype.cpp,named,rtti:ra1
+game.exe,0x006bf330,TeamTypeClass::Read_INI,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bf770,TeamTypeClass::vf1a,Teamtype.cpp,named,rtti:ra1
-game.exe,0x006bfa60,TeamTypeClass::GetGroup,Teamtype.cpp,named,order
-game.exe,0x006bfa90,,Teamtype.cpp,unknown,order
+game.exe,0x006bfa60,TeamTypeClass::GetGroup,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
+game.exe,0x006bfa90,TeamTypeClass::Waypoint_Cell,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bfad0,,Teamtype.cpp,unknown,order
-game.exe,0x006bfb10,,Teamtype.cpp,unknown,order
-game.exe,0x006bfba0,,Teamtype.cpp,unknown,order
+game.exe,0x006bfb10,TeamTypeClass::Find_Or_Make,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
+game.exe,0x006bfba0,TeamTypeClass::Read_All,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bfca0,,Teamtype.cpp,unknown,order
 game.exe,0x006bfd80,TeamTypeClass::vf6,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfda0,TeamTypeClass::vf5,Teamtype.cpp,named,rtti:ra1
@@ -13649,7 +13649,7 @@ game.exe,0x006bfe70,TeamTypeClass::vfd,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006c0010,,Teamtype.cpp,unknown,order
 game.exe,0x006c0110,TeamTypeClass::FlashAllInstances,Teamtype.cpp,named,order
 game.exe,0x006c0150,TeamTypeClass::FindFirstInstance,Teamtype.cpp,named,order
-game.exe,0x006c0180,,Teamtype.cpp,unknown,order
+game.exe,0x006c0180,TeamTypeClass::Process_Task_Force,Teamtype.cpp,partial,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006c0220,,Teamtype.cpp,unknown,order
 game.exe,0x006c0250,TeamTypeClass::vfb,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006c0260,TeamTypeClass::vfc,Teamtype.cpp,named,rtti:ra1
@@ -13695,11 +13695,11 @@ game.exe,0x006c0cd0,TechnoClass::TechnoClass,Techno.CPP,partial,port RA2/Techno.
 game.exe,0x006c12c0,TechnoClass::vf20,Techno.CPP,named,rtti:ra1
 game.exe,0x006c12d0,TechnoClass::vf9b,Techno.CPP,named,rtti:ra1
 game.exe,0x006c1320,TechnoClass::vf18,Techno.CPP,named,rtti:ra1
-game.exe,0x006c1380,TechnoClass::vfae,Techno.CPP,named,rtti:ra1
+game.exe,0x006c1380,TechnoClass::Select_Weapon,Techno.CPP,partial,m5.3; ground targets only; port RA2/Techno.cpp
 game.exe,0x006c15d0,TechnoClass::vfaf,Techno.CPP,named,rtti:ra1
 game.exe,0x006c16d0,TechnoClass::vfac,Techno.CPP,named,rtti:ra1
 game.exe,0x006c16f0,TechnoClass::CombatDamage,Techno.CPP,named,order
-game.exe,0x006c1830,TechnoClass::vf2b,Techno.CPP,named,rtti:ra1
+game.exe,0x006c1830,TechnoClass::Fire_Coord,Techno.CPP,partial,m5.3; feet: body rotation instead of the locomotor matrix; port RA2/Techno.cpp
 game.exe,0x006c1a70,TechnoClass::vfb5,Techno.CPP,named,rtti:ra1
 game.exe,0x006c1c50,TechnoClass::vf9,Techno.CPP,named,rtti:ra1
 game.exe,0x006c1f10,,Techno.CPP,unknown,order
@@ -13722,10 +13722,10 @@ game.exe,0x006c4480,TechnoClass::Limbo,Techno.CPP,named,rtti:ra1
 game.exe,0x006c4610,TechnoClass::Unlimbo,Techno.CPP,partial,"vf35; port RA2/Techno.cpp; locomotor, neighbour counters unported"
 game.exe,0x006c48f0,,Techno.CPP,unknown,order
 game.exe,0x006c4a70,,Techno.CPP,unknown,order
-game.exe,0x006c4bb0,,Techno.CPP,unknown,order
+game.exe,0x006c4bb0,TechnoClass::Is_Close_Enough,Techno.CPP,partial,m5.3; inside In_Range; port RA2/Techno.cpp
 game.exe,0x006c4f50,TechnoClass::vfd3,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5070,TechnoClass::vfd5,Techno.CPP,named,rtti:ra1
-game.exe,0x006c50a0,TechnoClass::vfd4,Techno.CPP,named,rtti:ra1
+game.exe,0x006c50a0,TechnoClass::In_Range,Techno.CPP,partial,"m5.3; IsCloseEnough; elevation bonus approximated, no line of fire; port RA2/Techno.cpp"
 game.exe,0x006c51a0,TechnoClass::vfd7,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5200,TechnoClass::vfd6,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5240,TechnoClass::vf54,Techno.CPP,named,rtti:ra1
@@ -13738,7 +13738,7 @@ game.exe,0x006c7420,TechnoClass::vfe,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7430,TechnoClass::vff,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7440,TechnoClass::vf4f,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7480,TechnoClass::vf9e,Techno.CPP,named,rtti:ra1
-game.exe,0x006c74c0,TechnoClass::AI,Techno.CPP,partial,"m5.1: 16-frame target check, MissionClass::AI, AI_Targeting hook (m5.3); port RA2/Techno.cpp"
+game.exe,0x006c74c0,TechnoClass::AI,Techno.CPP,partial,"m5.1: 16-frame target check, MissionClass::AI, AI_Targeting hook; m5.3 combat part (Combat_AI); port RA2/Techno.cpp"
 game.exe,0x006c8290,TechnoClass::vfef,Techno.CPP,named,rtti:ra1
 game.exe,0x006c8300,,Techno.CPP,unknown,order
 game.exe,0x006c83f0,TechnoClass::vfeb,Techno.CPP,named,rtti:ra1
@@ -13748,17 +13748,17 @@ game.exe,0x006c8ef0,TechnoClass::vfa1,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9020,TechnoClass::vfa0,Techno.CPP,named,rtti:ra1
 game.exe,0x006c91c0,TechnoClass::Select,Techno.CPP,partial,m5.1; port RA2/Techno.cpp
 game.exe,0x006c9240,TechnoClass::vfd9,Techno.CPP,named,rtti:ra1
-game.exe,0x006c9260,TechnoClass::vfda,Techno.CPP,named,rtti:ra1
+game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only; port RA2/Techno.cpp"
 game.exe,0x006c9a90,TechnoClass::vfd2,Techno.CPP,named,rtti:ra1
-game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1; port RA2/Techno.cpp
-game.exe,0x006c9c00,TechnoClass::vfbb,Techno.CPP,named,rtti:ra1
+game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1 (also m5.3 SetTarCom); port RA2/Techno.cpp
+game.exe,0x006c9c00,TechnoClass::Get_ROF,Techno.CPP,partial,"m5.3; no BurstDelay/occupants, house ROF 1.0; port RA2/Techno.cpp"
 game.exe,0x006c9df0,,Techno.CPP,unknown,order
 game.exe,0x006ca020,,Techno.CPP,unknown,order
 game.exe,0x006ca1d0,,Techno.CPP,unknown,calls
 game.exe,0x006ca340,,Techno.CPP,unknown,calls
 game.exe,0x006ca540,TechnoClass::vfaa,Techno.CPP,named,rtti:ra1
 game.exe,0x006ca6c0,,Techno.CPP,unknown,calls
-game.exe,0x006ca890,TechnoClass::vfdd,Techno.CPP,named,rtti:ra1
+game.exe,0x006ca890,TechnoClass::Fire_At,Techno.CPP,partial,"m5.3; vtable +0x374 Fire; no lasers/EBolt/Wave, no occupants/spawners; port RA2/Techno.cpp"
 game.exe,0x006cc020,,Techno.CPP,unknown,order
 game.exe,0x006cc2a0,TechnoClass::Player_Assign_Mission,Techno.CPP,partial,"m5.1: MEGAMISSION into the OutList, no voice; port RA2/Techno.cpp"
 game.exe,0x006cc510,TechnoClass::Queue_Event,Techno.CPP,reconstructed,m5.1 (inferred name); port RA2/Techno.cpp
@@ -13771,12 +13771,12 @@ game.exe,0x006cd630,TechnoClass::vf26,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd670,TechnoClass::vfa3,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd690,TechnoClass::vf24,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd6e0,TechnoClass::vfc3,Techno.CPP,named,rtti:ra1
-game.exe,0x006cd810,TechnoClass::vf55,Techno.CPP,named,rtti:ra1
+game.exe,0x006cd810,TechnoClass::Weapon_Range,Techno.CPP,partial,m5.3; port RA2/Techno.cpp
 game.exe,0x006cd840,TechnoClass::vf77,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd880,TechnoClass::vf78,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd8b0,TechnoClass::vfe9,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd940,TechnoClass::vfde,Techno.CPP,named,rtti:ra1
-game.exe,0x006cdc40,TechnoClass::vf56,Techno.CPP,named,rtti:ra1
+game.exe,0x006cdc40,TechnoClass::Take_Damage,Techno.CPP,partial,"m5.3; house armor 1.0, no particles/retaliation/voice; port RA2/Techno.cpp"
 game.exe,0x006ced90,TechnoClass::vf37,Techno.CPP,named,rtti:ra1
 game.exe,0x006cf130,TechnoClass::NearbyLocation,Techno.CPP,named,order yrpp
 game.exe,0x006cf250,TechnoClass::vffc,Techno.CPP,named,rtti:ra1
@@ -13895,7 +13895,7 @@ game.exe,0x006d84f0,TechnoClass::vfe2,Techno.CPP,named,rtti:ra1
 game.exe,0x006d8500,TechnoClass::vfe3,Techno.CPP,named,rtti:ra1
 game.exe,0x006d8510,TechnoClass::vfe4,Techno.CPP,named,rtti:ra1
 game.exe,0x006d8520,TechnoClass::vfe5,Techno.CPP,named,rtti:ra1
-game.exe,0x006d8540,TechnoClass::vfe7,Techno.CPP,named,rtti:ra1
+game.exe,0x006d8540,TechnoClass::Get_Weapon,Techno.CPP,reconstructed,m5.3; port RA2/Techno.cpp
 game.exe,0x006d85a0,TechnoClass::vfe6,Techno.CPP,named,rtti:ra1
 game.exe,0x006d85e0,,Techno.CPP,unknown,order
 game.exe,0x006d8640,,Techno.CPP,unknown,order
@@ -14178,16 +14178,16 @@ game.exe,0x006e5da0,,Tdata.cpp,unknown,near
 game.exe,0x006e5de0,,Tdata.cpp,unknown,near
 game.exe,0x006e6050,,Tdata.cpp,unknown,near
 game.exe,0x006e68b0,,Tevent.cpp,unknown,near
-game.exe,0x006e6900,,Tevent.cpp,unknown,near
+game.exe,0x006e6900,TEventClass::Read_INI,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
 game.exe,0x006e696f,,Tevent.cpp,unknown,near
 game.exe,0x006e6970,,Tevent.cpp,unknown,near
-game.exe,0x006e6a30,TEventClass::GetAttachType,Tevent.cpp,named,near
+game.exe,0x006e6a30,TEventClass::GetAttachType,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
 game.exe,0x006e6ba0,TEventClass::vfa,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6bc0,TEventClass::vfd,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6c20,TEventClass::vf3,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6c60,TEventClass::vf5,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6cd0,TEventClass::vf6,Tevent.cpp,named,rtti:ra1
-game.exe,0x006e6cf0,,Tevent.cpp,unknown,order
+game.exe,0x006e6cf0,TEventClass::Is_Persistent_Kind,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
 game.exe,0x006e6d50,,Tevent.cpp,unknown,order
 game.exe,0x006e6d70,TEventClass::vfc,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6d80,TEventClass::vfb,Tevent.cpp,named,rtti:ra1
@@ -14413,7 +14413,7 @@ game.exe,0x006ecad0,,ToolTip.cpp,unknown,near
 game.exe,0x006ecb10,,ToolTip.cpp,unknown,near
 game.exe,0x006ecb50,,ToolTip.cpp,unknown,near
 game.exe,0x006ecb90,AbstractClass::AnnounceExpiredPointer,Trigger.cpp,partial,"m5.1: Logic, layers, selection, registered hooks; port RA2/Logic.cpp Detach_All"
-game.exe,0x006ecf10,,Trigger.cpp,unknown,near
+game.exe,0x006ecf10,Delete_Expired_Triggers,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp; called after MainLoop's wait (m5.1 merge)"
 game.exe,0x006ed030,,Trigger.cpp,unknown,near
 game.exe,0x006ed060,,Trigger.cpp,unknown,near
 game.exe,0x006ed080,,Trigger.cpp,unknown,near
@@ -14427,7 +14427,7 @@ game.exe,0x006ed1a0,,Trigger.cpp,unknown,near
 game.exe,0x006ed1d0,,Trigger.cpp,unknown,near
 game.exe,0x006ed1e0,,Trigger.cpp,unknown,near
 game.exe,0x006ed200,,Trigger.cpp,unknown,near
-game.exe,0x006ed220,,Trigger.cpp,unknown,near
+game.exe,0x006ed220,TriggerClass,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006ed49a,,Trigger.cpp,unknown,near
 game.exe,0x006ed4d0,,Trigger.cpp,unknown,near
 game.exe,0x006ed510,,Trigger.cpp,unknown,near
@@ -14436,17 +14436,17 @@ game.exe,0x006ed590,,Trigger.cpp,unknown,near
 game.exe,0x006ed5d0,TriggerClass::HasGlobalSetOrClearedEvent,Trigger.cpp,named,near
 game.exe,0x006ed620,,Trigger.cpp,unknown,near
 game.exe,0x006ed650,,Trigger.cpp,unknown,near
-game.exe,0x006ed680,,Trigger.cpp,unknown,near
-game.exe,0x006ed740,,Trigger.cpp,unknown,near
-game.exe,0x006ed830,TriggerClass::FireActions,Trigger.cpp,named,near
+game.exe,0x006ed680,TriggerClass::Reset_Timers,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
+game.exe,0x006ed740,TriggerClass::Register_Event,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
+game.exe,0x006ed830,TriggerClass::FireActions,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006ed8a0,,Trigger.cpp,unknown,near
 game.exe,0x006ed900,TriggerClass::vfa,Trigger.cpp,named,rtti:ra1
-game.exe,0x006ed990,TriggerClass::Destroy,Trigger.cpp,named,order
+game.exe,0x006ed990,TriggerClass::Destroy,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006eda00,TriggerClass::vfd,Trigger.cpp,named,rtti:ra1
 game.exe,0x006eda90,TriggerClass::vf3,Trigger.cpp,named,rtti:ra1
 game.exe,0x006edad0,TriggerClass::vf5,Trigger.cpp,named,rtti:ra1
 game.exe,0x006edb40,TriggerClass::vf6,Trigger.cpp,named,rtti:ra1
-game.exe,0x006edb60,,Trigger.cpp,unknown,order
+game.exe,0x006edb60,TriggerClass::Enable,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006edb70,,Trigger.cpp,unknown,order
 game.exe,0x006edb80,TriggerClass::vfc,Trigger.cpp,named,rtti:ra1
 game.exe,0x006edb90,TriggerClass::vfb,Trigger.cpp,named,rtti:ra1
@@ -14465,25 +14465,25 @@ game.exe,0x006ede30,,Trigtype.cpp,unknown,near
 game.exe,0x006ede60,,Trigtype.cpp,unknown,near
 game.exe,0x006ede70,,Trigtype.cpp,unknown,near
 game.exe,0x006ede90,,Trigtype.cpp,unknown,near
-game.exe,0x006edeb0,TriggerTypeClass::TriggerTypeClass,Trigtype.cpp,named,near yrpp
+game.exe,0x006edeb0,TriggerTypeClass::TriggerTypeClass,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006ee030,,Trigtype.cpp,unknown,calls
 game.exe,0x006ee180,TriggerTypeClass::HasCrossesVerticalLineEvent,Trigtype.cpp,named,order
 game.exe,0x006ee1b0,TriggerTypeClass::HasCrossesHorizontalLineEvent,Trigtype.cpp,named,order
 game.exe,0x006ee1e0,TriggerTypeClass::HasZoneEntryByEvent,Trigtype.cpp,named,order
 game.exe,0x006ee210,TriggerTypeClass::HasAllowWinAction,Trigtype.cpp,named,order
-game.exe,0x006ee240,TriggerTypeClass::HasGlobalSetOrClearedEvent,Trigtype.cpp,named,order
-game.exe,0x006ee280,TriggerTypeClass::HasLocalSetOrClearedEvent,Trigtype.cpp,named,order
+game.exe,0x006ee240,TriggerTypeClass::HasGlobalSetOrClearedEvent,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
+game.exe,0x006ee280,TriggerTypeClass::HasLocalSetOrClearedEvent,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006ee2c0,TriggerTypeClass::vfa,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006ee350,TriggerTypeClass::FindByNameOrID,Trigtype.cpp,named,order
 game.exe,0x006ee3c0,,Trigtype.cpp,unknown,order
-game.exe,0x006ee410,TriggerTypeClass::GetFlags,Trigtype.cpp,named,order
-game.exe,0x006ee470,TriggerTypeClass::vf19,Trigtype.cpp,named,rtti:ra1
+game.exe,0x006ee410,TriggerTypeClass::GetFlags,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
+game.exe,0x006ee470,TriggerTypeClass::Read_INI,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006ee7e5,,Trigtype.cpp,unknown,order
-game.exe,0x006ee7f0,,Trigtype.cpp,unknown,order
+game.exe,0x006ee7f0,TriggerTypeClass::Read_All,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006ee8c0,TriggerTypeClass::vf1a,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeaa0,TriggerTypeClass::SaveToINIList,Trigtype.cpp,named,order
 game.exe,0x006eec2e,,Trigtype.cpp,unknown,order
-game.exe,0x006eecc0,,Trigtype.cpp,unknown,order
+game.exe,0x006eecc0,TriggerTypeClass::Find_Or_Make,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006eed50,TriggerTypeClass::vfd,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eedd0,TriggerTypeClass::vf3,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eee10,TriggerTypeClass::vf5,Trigtype.cpp,named,rtti:ra1
@@ -14794,15 +14794,15 @@ game.exe,0x006fa400,UnitClass::UnitClass,Unit.CPP,partial,port RA2/Unit.cpp
 game.exe,0x006fa7c0,,Unit.CPP,unknown,calls
 game.exe,0x006faa30,,Unit.CPP,unknown,calls
 game.exe,0x006fb100,UnitClass::AI,Unit.CPP,partial,m5.1: Commence around FootClass::AI; port RA2/Unit.cpp
-game.exe,0x006fb890,,Unit.CPP,unknown,calls
+game.exe,0x006fb890,UnitClass::Rotation_AI,Unit.cpp,partial,m5.3; turret part in Firing_AI; port RA2/Unit.cpp
 game.exe,0x006fbb40,UnitClass::vfef,Unit.CPP,named,rtti:ra1
 game.exe,0x006fbbf0,UnitClass::vf11c,Unit.CPP,named,rtti:ra1
-game.exe,0x006fbc90,,Unit.CPP,unknown,calls
+game.exe,0x006fbc90,UnitClass::Firing_AI,Unit.cpp,partial,m5.3; port RA2/Unit.cpp
 game.exe,0x006fbf40,,Unit.CPP,unknown,calls
 game.exe,0x006fc1f0,UnitClass::vf5f,Unit.CPP,named,rtti:ra1
 game.exe,0x006fc940,UnitClass::Unlimbo,Unit.CPP,partial,inferred name; port RA2/Unit.cpp
 game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
-game.exe,0x006fd3a0,,Unit.CPP,unknown,calls
+game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew not made (draw kept); port RA2/Unit.cpp
 game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd610,UnitClass::vf4d,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd630,UnitClass::vf105,Unit.CPP,named,rtti:ra1
@@ -14835,7 +14835,7 @@ game.exe,0x00704aa0,,Unit.CPP,unknown,order
 game.exe,0x00704b00,UnitClass::vfb8,Unit.CPP,named,rtti:ra1
 game.exe,0x00704b10,UnitClass::vf8d,Unit.CPP,named,rtti:ra1
 game.exe,0x00704bb0,UnitClass::vfb7,Unit.CPP,named,rtti:ra1
-game.exe,0x00704c00,UnitClass::vfda,Unit.CPP,named,rtti:ra1
+game.exe,0x00704c00,UnitClass::Can_Fire,Unit.cpp,partial,m5.3; facing check; port RA2/Unit.cpp
 game.exe,0x00704ed0,UnitClass::vfdd,Unit.CPP,named,rtti:ra1
 game.exe,0x00705020,UnitClass::vf21,Unit.CPP,named,rtti:ra1
 game.exe,0x00705030,UnitClass::vfa5,Unit.CPP,named,rtti:ra1

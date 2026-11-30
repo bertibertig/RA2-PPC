@@ -194,6 +194,10 @@ public:
     unsigned OccupationFlags;       // +0x124 OCCUPY_*
     unsigned AltOccupationFlags;    // +0x128 on the bridge
     unsigned SightFlags;            // +0x12C SIGHT_*
+
+    // m5.6: the cell's tag ([CellTags]; Tag.h Cell_Tag/Cell_Replace_Tag).
+    class TagClass *CellTag;        // +0x3C
+    // m5.6 end
 };
 
 #endif

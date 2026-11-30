@@ -1,0 +1,43 @@
+# Phase 5 m5.3 combat (temporary harness RA2_COMBAT_TEST, Combat.cpp):
+# the phase4-exit skirmish (MP06T2, seed 0x01D1B1A1, Africans), but the
+# computer player's start units are put 3 cells east of the player's
+# ("fight") and every armed unit attacks the nearest enemy. The shots
+# show the tank shells (arcing, explosion anims S_CLSN16/22), the GI
+# machine gun flashes (MGUN-*) and PIFFPIFF hits, the units dying with
+# their Explosion= anims. The log has "Combat: frames a..b logic N ms"
+# every 300 frames (the logic time per frame of the fight) and
+# "Combat: <unit> -> <target>" for each assignment.
+# Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
+# This test goes away (or becomes a normal game) once m5.1's logic loop
+# runs the objects' AI.
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+env RA2_COMBAT_TEST fight
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 2000
+shot m53-s00-start.bmp
+wait 2000
+shot m53-s01-fire.bmp
+wait 3000
+shot m53-s02-fight.bmp
+wait 6000
+shot m53-s03-later.bmp
+wait 10000
+shot m53-s04-end.bmp
+key Escape
+wait 6000
+quit

@@ -23,7 +23,7 @@ public:
     // game.exe 0x0053D890 (LogicClass::AI), in the exe's order:
     //  1. 0x00A6EB18++ (a frame counter of the logic; not kept)
     //  2. the global trigger events (0x00866170 with 0x006B3DF0): m5.6
-    //     Logic_Trigger_Events_AI
+    //     Triggers_AI (Trigger.cpp)
     //  3. the scenario timers (Scen +0x7C8 ..; the mission timer and the
     //     sidebar redraw): m5.6 (in Logic_Trigger_Events_AI)
     //  4. lightning and ion storms, every 120 frames 0x0055A300, the cell
@@ -33,7 +33,7 @@ public:
     //  6. the bombs (0x004361F0), 0x005317C0, 0x0053E3D0(0, 0): not ported
     //     (empty at rest)
     //  7. every team's AI (a copy of the Teams vector 0x0086617C): m5.6
-    //     Logic_Teams_AI
+    //     Teams_AI (Team.cpp)
     //  8. 0x005DD6D0, 0x005333F0, 0x00520200 (the ion cannon/weather):
     //     not ported
     //  9. the vector 0x00AB6624 backwards (AI each; the radiation sites):
@@ -46,8 +46,8 @@ public:
     //     tactical view's AI runs in MainLoop already (port)
     // 14. the factories (the vector 0x00A35E94, AI each): m5.4
     //     Logic_Factories_AI
-    // 15. every house's AI (vtable +0x5C) in house order: m5.5
-    //     Logic_Houses_AI
+    // 15. every house's AI (vtable +0x5C) in house order: the trigger
+    //     part House_Triggers_AI (m5.6), the rest m5.5 Logic_Houses_AI
     // 16. the followed object (0x0049EC40): the view follows it: not
     //     ported
     void AI(void);
@@ -56,14 +56,12 @@ public:
 extern LogicClass Logic;  // 0x00832470
 
 // The milestone call sites of LogicClass::AI (weak empty defaults).
-void Logic_Trigger_Events_AI(void);  // m5.6
 void Logic_Tiberium_AI(void);        // Tiberium growth (unported)
-void Logic_Teams_AI(void);           // m5.6
 void Logic_Factories_AI(void);       // m5.4
 void Logic_Houses_AI(void);          // m5.5
-// m5.3 (port only): BulletClass::AI, AnimClass::AI, TechnoClass::Combat_AI
-// stand-ins, after the objects' AI, until bullets and anims are on the
-// logic list as in the exe.
+// m5.3 (port only, Combat.cpp): after the objects' AI (bullets and anims
+// are logic objects, TechnoClass::AI runs Combat_AI): the deferred
+// deletes of the dead objects and the combat test harness.
 void Logic_Combat_AI(void);
 
 // The exe's FPU mode for the game state: after the first float-to-int

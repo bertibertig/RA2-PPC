@@ -10,6 +10,7 @@
 #include <windows.h>
 
 #include "Audio.h"
+#include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
 #include "Mouse.h"
@@ -23,12 +24,17 @@
 #include "Options.h"
 #include "Session.h"
 #include "Tactical.h"
+#include "Team.h"  // m5.6
 #include "Theme.h"
+#include "Trigger.h"  // m5.6
+#include "House.h"  // m5.6
 #include "Wwmous.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
-// m5.1: 0x00A40D2C, the logic frame counter.
+// 0x00A40D2C, the game's frame counter (m5.1: MainLoop adds one per logic
+// frame; m5.6: Read_Scenario sets it to 0). Every milestone's timers and
+// the facings count it (Ftimer.h, Facing.h).
 int Frame = 0;
 
 namespace {
@@ -202,6 +208,9 @@ bool Main_Loop(void)
         Sleep(wait - used);
         RA2_PROF_END(RA2_PROF_IDLE);
     }
+    // m5.6: 0x006ECF10 after the wait, the tags and triggers that expired
+    // during the frame.
+    Delete_Expired_Triggers();
     return QuitRequested;
 }
 
@@ -232,16 +241,19 @@ void Run_Game(void)
     // Port only: the autotests' wait_log waits for this line.
     RA2LogAlways("Game loop started");
     Log_Selectable_Points();  // m5.1 test aid
+    Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
     while (!Main_Loop()) {
         frames++;
     }
     DWORD elapsed = GetTickCount() - start;
     RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
            (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
-    // m5.1: the logic's time per frame (Logic.AI + Queue_AI).
+    // m5.1: the logic's time per frame (Logic.AI + Queue_AI, with the
+    // triggers, teams and combat inside LogicClass::AI).
     RA2Log("Logic: %d frames, %lu us in all, %lu us per frame, slowest %lu us, game frame %d",
            LogicFrames, LogicMicroseconds,
            LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
+    RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
     RA2Log("unported: the game's clean-up after the loop (0x00481850, scores)");
     Theme.Stop(true);
     SessionType = 0;

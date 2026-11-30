@@ -19,6 +19,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<InfantryClass *> Infantry;
 
@@ -93,13 +94,16 @@ int Coord_Spot(CoordStruct const &coord)
 // game.exe 0x004FF640
 InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
     FootClass(house),
-    Type(type)
+    Type(type),
+    LastWarhead(0)  // m5.3
 {
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
     }
     Infantry.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 InfantryClass::~InfantryClass(void)
@@ -107,6 +111,9 @@ InfantryClass::~InfantryClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Infantry.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    Leave_Teams();  // m5.6
 }
 
 TechnoTypeClass const *InfantryClass::Techno_Type_Class(void) const
@@ -216,7 +223,7 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         MissionType mission = Mission_From_Name(tokens.Next());
         char const *token = tokens.Next();
         int dir = token != 0 ? atoi(token) : 0;
-        tokens.Next();  // the tag (TagClass: not ported)
+        Attach_Tag_Token(infantry, tokens.Next());  // m5.6: the tag
         token = tokens.Next();
         if (token != 0)
             infantry->Veterancy = atoi(token);
@@ -297,3 +304,54 @@ int InfantryClass::Mission_Area_Guard(void)
 {
     return FootClass::Mission_Area_Guard();
 }
+// m5.3 combat (Infantry.h "m5.3 combat"; docs/findings.md "Combat ...
+// (m5.3)").
+
+#include "Anim.h"
+#include "Combat.h"
+
+// game.exe 0x00507530 (partial: no fire sequence)
+void InfantryClass::Firing_AI(void)
+{
+    if (TarCom == 0)
+        return;
+    int which = Select_Weapon(TarCom);
+    int e = Can_Fire(TarCom, which, true);
+    if (e == FIRE_OK) {
+        PrimaryFacing.Set(Direction_To(TarCom));
+        Fire_At(TarCom, which);
+    }
+}
+
+// game.exe 0x004FFB70
+int InfantryClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                               TechnoClass *source, bool forced, bool no_escape)
+{
+    LastWarhead = warhead;
+    return TechnoClass::Take_Damage(damage, distance, warhead, source, forced, no_escape);
+}
+
+// game.exe 0x004FFB70's death part
+void InfantryClass::Destroyed(TechnoClass *killer)
+{
+    (void)killer;
+    CoordStruct c = Center_Coord();
+    AnimTypeClass *anim = 0;
+    int death = LastWarhead != 0 ? LastWarhead->InfDeath : 0;
+    if (Type != 0 && Type->DeathAnims.Count() > 0 && death > 0 &&
+        death - 1 < Type->DeathAnims.Count())
+        anim = Type->DeathAnims[death - 1];
+    if (anim == 0) {
+        switch (death) {
+        case 3: anim = CombatRules.InfantryExplode; break;
+        case 4: anim = CombatRules.FlamingInfantry; break;
+        case 6: anim = CombatRules.InfantryHeadPop; break;
+        case 7: anim = CombatRules.InfantryNuked; break;
+        default: break;  // 1, 2: DIE1/DIE2 sequences (not ported)
+        }
+    }
+    if (anim != 0)
+        new AnimClass(anim, c, 0, 1, 0x600, 0);
+    Combat_Remove(this);
+}
+// --- end m5.3 ---

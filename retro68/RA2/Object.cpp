@@ -302,6 +302,7 @@ void ObjectTypeClass::Load_Voxel(void)
 #include "Map.h"
 #include "Mouse.h"
 #include "Object.h"
+#include "Tag.h"  // m5.6
 #include "Scenario.h"
 #include "Theater.h"
 #include "Typelist.h"
@@ -312,6 +313,7 @@ void ObjectTypeClass::Load_Voxel(void)
 // constructor).
 ObjectClass::ObjectClass(void) :
     IsSelected(false),
+    AttachedTag(0),  // m5.6
     Next(0),
     Strength(0),
     IsDown(false),
@@ -332,6 +334,21 @@ ObjectClass::~ObjectClass(void)
         Unselect();
     Remove_From_Layer(this);
     Logic.Remove(this);
+    Attach_Tag(0);  // m5.6
+}
+
+// m5.6: game.exe 0x005D4430 (AttachTrigger)
+bool ObjectClass::Attach_Tag(TagClass *tag)
+{
+    if (AttachedTag != 0) {
+        AttachedTag->InstanceCount--;
+        AttachedTag = 0;
+    }
+    if (tag == 0)
+        return false;
+    AttachedTag = tag;
+    tag->InstanceCount++;
+    return true;
 }
 
 int ObjectClass::Height(void) const
@@ -459,6 +476,9 @@ void ObjectClass::AI(void)
 // game.exe 0x005D3BD0
 void ObjectClass::Detach(AbstractClass *target, bool all)
 {
+    // m5.6: the tag (+0x34) that goes away.
+    if (target != 0 && AttachedTag != 0 && static_cast<AbstractClass *>(AttachedTag) == target)
+        AttachedTag = 0;
     if (all && Next == target)
         Next = 0;
 }
@@ -521,4 +541,61 @@ void Unselect_All(void)
 {
     while (CurrentObjects.Count() > 0)
         CurrentObjects[0]->Unselect();
+}
+
+// ---------------------------------------------------------------------
+// m5.3 combat (Combat.h; docs/findings.md "Combat ... (m5.3)").
+
+#include "Combat.h"
+
+// game.exe 0x005D4540
+double ObjectClass::Health_Ratio(void) const
+{
+    ObjectTypeClass const *type = Class_Of();
+    if (type == 0 || type->Strength == 0)
+        return 1.0;
+    return (double)Strength / (double)type->Strength;
+}
+
+// game.exe 0x005D3D20 (ObjectClass::ReceiveDamage). The tag events
+// (0x006E0860 "attacked"/"destroyed") are not ported.
+int ObjectClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                             TechnoClass *source, bool forced, bool no_escape)
+{
+    (void)no_escape;
+    int old = Strength;
+    if (old <= 0 || damage == 0)
+        return RESULT_NONE;
+    ObjectTypeClass const *type = Class_Of();
+    if (type == 0)
+        return RESULT_NONE;
+    if (type->Immune && !forced)
+        return RESULT_NONE;
+    if (!forced)
+        damage = Modify_Damage(damage, warhead, type->Armor, distance);
+    if (damage == 0)
+        return RESULT_NONE;
+    int max = type->Strength;
+    if (damage < 0) {
+        // Healing up to the type's strength.
+        int s = old - damage;
+        Strength = s > max ? max : s;
+        return RESULT_NONE;
+    }
+    int result = RESULT_LIGHT;
+    int half = max >> 1;
+    if (old > half && old - damage <= half)
+        result = RESULT_HALF;
+    if (damage > old)
+        damage = old;
+    int red = Ftol_Int((double)max * CombatRules.ConditionRed);
+    if (old > red && old - damage <= red)
+        result = RESULT_MAJOR;
+    Strength = old - damage;
+    if (Strength == 0) {
+        Record_The_Kill(source);
+        Combat_Detach(this);
+        result = RESULT_DESTROYED;
+    }
+    return result;
 }

@@ -10,7 +10,9 @@
 #include "Facing.h"
 #include "Radio.h"
 
-class EventClass;  // m5.1
+class EventClass;        // m5.1
+class BulletClass;       // m5.3
+struct WeaponStruct;     // m5.3
 
 class TechnoClass : public RadioClass
 {
@@ -51,7 +53,7 @@ public:
     virtual void Detach(AbstractClass *target, bool all);
     // vtable +0x140 (game.exe 0x006C91C0): only the player's objects (or
     // +0x373 discovered ones; the exe checks MainWindow too); the select
-    // voice (+0x310) and the trigger event 0x21 are not ported.
+    // voice (+0x310) is not ported; the tag event 0x21 springs (m5.6).
     virtual bool Select(void);
     // vtable +0x6C / +0x70 (TechnoClass 0x006CCCE0 / 0x006CC5D0, the
     // foot and building overrides; partial): Move on a cell for an own
@@ -83,6 +85,9 @@ public:
     // it in Destination. `bool` is the exe's second argument (1 for an
     // order; Execute's IDLE passes 1 too).
     virtual void Assign_Destination(AbstractClass *target, bool = true);
+    // m5.6: a cell destination (the port's cells are no AbstractClass):
+    // the teams' scripts give one; m5.2 moves the object there.
+    virtual void Assign_Destination_Cell(CellStruct const &cell, bool = true) { (void)cell; }
     // vtable +0x40C (TechnoClass 0x006D48D0 empty; foot 0x004C8020):
     // the object to follow (MEGAMISSION's Follow).
     virtual void Assign_Follow(AbstractClass *target) {}
@@ -149,10 +154,79 @@ public:
     int Veterancy;              // [Units] veterancy (VeterancyStruct at +0x150 in the exe; percent here)
     FacingClass PrimaryFacing;  // the body
     FacingClass TurretFacing;   // the turret (or the body again)
+
+    // --- m5.3 combat (Techno.cpp "m5.3 combat"; Combat.h) ---
+    // vtable +0x39C (0x006D8540): the weapon slot (the elite ones when
+    // elite and set); 0 for -1.
+    virtual WeaponStruct const *Get_Weapon(int which) const;
+    // vtable +0x2B8 (0x006C1380): primary (0) or secondary (1) against
+    // `target` (the Verses of their warheads against its armor).
+    virtual int Select_Weapon(AbstractClass *target) const;
+    // vtable +0x154 (0x006CD810): the weapon's Range= (leptons).
+    virtual int Weapon_Range(int which) const;
+    // vtable +0x350 (0x006C50A0 -> 0x006C4BB0, IsCloseEnough): `target`
+    // within the weapon's range (MinimumRange, the arc for Arcing shots,
+    // the foundation for buildings, the elevation bonus).
+    virtual bool In_Range(AbstractClass *target, int which) const;
+    // vtable +0x368 (0x006C9260, GetFireError): why the weapon cannot fire
+    // at `target` now (FireErrorType, Combat.h).
+    virtual int Can_Fire(AbstractClass *target, int which, bool check_range) const;
+    // vtable +0x2EC (0x006C9C00): the frames until the next shot (the
+    // Burst delays, ROF with Scen.Random_Ranged(0, 2)).
+    virtual int Get_ROF(int which);
+    // vtable +0xAC (0x006C1830, the fire coordinate): the FLH of the
+    // weapon turned by the turret (or body) facing, from the render
+    // coordinate.
+    virtual CoordStruct Fire_Coord(int which) const;
+    // vtable +0x288: the facing the weapon points along (units: the
+    // turret, else the body). vtable +0x2DC: the facing a shot leaves at.
+    virtual short Weapon_Facing(void) const;
+    virtual short Firing_Facing(void) const { return Weapon_Facing(); }
+    // vtable +0x374 (0x006CA890, Fire): one shot at `target`; the bullet
+    // or 0.
+    virtual BulletClass *Fire_At(AbstractClass *target, int which);
+    // vtable +0x370 (SetTarCom, 0x006C9AF0): Assign_Target in the m5.1
+    // block above.
+    // The per-frame firing of the object's class (Unit Firing_AI
+    // 0x006FBC90 + Rotation_AI 0x006FB890, Infantry 0x00507530, Building
+    // Mission_Attack 0x00446920's firing part); m5.1's AI and missions
+    // call Combat_AI.
+    virtual void Firing_AI(void) {}
+    // TechnoClass::AI 0x006C74C0's combat part (the target check every
+    // 16 frames, the range check), then Firing_AI.
+    void Combat_AI(void);
+    // vtable +0x360 (Destroyed): the class's death (anims, removal).
+    virtual void Destroyed(TechnoClass *killer) {}
+    virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
+                            TechnoClass *source, bool forced, bool no_escape);
+    // (The target's Detach is the m5.1 block's Detach(target, all).)
+    // 0x007133A0 / 0x00713420 (VeterancyStruct, 1.0 veteran, 2.0 elite;
+    // the port keeps the [Units] percent).
+    bool Is_Veteran(void) const { return Veterancy >= 100 && Veterancy < 200; }
+    bool Is_Elite(void) const { return Veterancy >= 200; }
+    // 0x005D2730 (DirTo, inferred name): the facing from this object's
+    // centre to `target`'s.
+    short Direction_To(AbstractClass *target) const;
+
+    // (TarCom +0x228 is in the m5.1 block above.)
+    int ROFTimerStart;         // +0x244 the ROF timer (CDTimerClass)
+    int ROFTimerLeft;           // +0x24C
+    int LastROF;                // +0x250
+    int Ammo;                   // +0x254 (-1 unlimited)
+    int BurstIndex;             // +0x310
+    double ArmorBias;           // +0x120 (1.0)
+    double FirepowerBias;       // +0x128 (1.0)
+    int ROF_Left(void) const;
+    // --- end m5.3 ---
 };
+
 
 // The Scen.Random draws since the seed (the check mode tags every techno
 // with its constructor's draw).
 int Random_Draws(void);
+
+// m5.3: a dying techno's Explosion= and DestroyAnim= anims (one
+// Scen.Random() each, Techno.cpp).
+void Techno_Death_Anims(TechnoClass *techno);
 
 #endif

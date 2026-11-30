@@ -15,6 +15,10 @@ the user's exe like the cursors (make_cursors.py).
 File format (little-endian):
     "RA2VOX\\0\\0", u32 version 1, u32 set count 4
     per set (modes 1..4): u32 count, count x (f32 x, f32 y, f32 z)
+    then (m5.3, Combat.cpp) "ATAN", f32 step (0x00817DF8), u32 count 0x1001,
+    count x f32: the arc tangent table of Fast_Atan2 (0x004BA600, table
+    0x00813DF4); it is not a plain atan(i * step) (rounded or truncated, it
+    differs in most entries), so it comes from the exe as well.
 """
 
 import struct
@@ -23,6 +27,7 @@ import sys
 import pefile
 
 POINTERS, COUNTS = 0x007F9F80, 0x007F9F94
+ATAN_STEP, ATAN_TABLE, ATAN_COUNT = 0x00817DF8, 0x00813DF4, 0x1001
 EXPECTED = {1: 16, 2: 36, 3: 64, 4: 245}
 
 
@@ -44,6 +49,10 @@ def main():
                      f"{EXPECTED[mode]} (not game.exe 1.006?)")
         out.append(struct.pack("<I", count))
         out.append(read(pointer, 12 * count))
+    out.append(b"ATAN")
+    out.append(read(ATAN_STEP, 4))
+    out.append(struct.pack("<I", ATAN_COUNT))
+    out.append(read(ATAN_TABLE, 4 * ATAN_COUNT))
     with open(sys.argv[2], "wb") as f:
         f.write(b"".join(out))
 

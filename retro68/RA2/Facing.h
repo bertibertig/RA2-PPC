@@ -1,57 +1,84 @@
 // RA2 PPC, GNU General Public License version 3 (LICENSE).
 //
-// FacingClass of game.exe 1.006 (0x18 bytes: +0x00 the desired facing,
-// +0x04 the start facing of the turn (both DirStructs, a 16-bit value in
-// a dword), +0x08 the turn's frame timer, +0x14 the rate of turn).
-// Facings are 16-bit (0x0000 north-east along the map's Y axis, the exe's
-// DirType 0..255 shifted left by 8). The turning itself (Set_Desired
-// 0x004B8B10 with the timer) follows with the movement (m5.2); Current
-// (0x004B8BE0) is the exe's (m5.1: the frame CRC reads it).
+// FacingClass of game.exe 1.006 (0x18 bytes: the desired facing, the
+// start facing of the turn and its timer, the rate of turn). Facings are
+// 16-bit (0x0000 north-east along the map's Y axis, the exe's DirType
+// 0..255 shifted left by 8).
+//
+// m5.3: the turning (Current 0x004B8BE0, Set_Desired 0x004B8A30, Set
+// 0x004B8B10, Is_Rotating 0x004B8C90) is frame based: a turn of |diff|
+// at ROT per frame takes |diff| / ROT frames from the frame Set_Desired
+// ran; nothing ticks per frame. The frame is the game's Frame
+// (0x00A40D2C).
 
 #ifndef RA2_FACING_H
 #define RA2_FACING_H
 
-#include "Ftimer.h"
+// 0x00A40D2C, the game frame (Conquer.cpp; m5.1 replaced m5.3's own counter).
+extern int Frame;
 
 class FacingClass
 {
 public:
-    FacingClass(void) : Desired(0), Start(0), ROT(0) { Timer.TimeLeft = 0; }
+    FacingClass(void) : Desired(0), Start(0), TimerStart(0), TimerLeft(0), ROT(0) {}
 
-    // The exe's Set (both the desired and the start facing, no turn).
+    // game.exe 0x004B8B10: both facings at once, the timer done.
     void Set(short facing)
     {
         Desired = facing;
         Start = facing;
-        Timer.Set(0);
+        TimerStart = Frame;
+        TimerLeft = 0;
     }
-    void Set_Desired(short facing) { Desired = facing; }
+    // game.exe 0x004B8A30: a new turn from the current facing (nothing
+    // when it is the desired one already).
+    void Set_Desired(short facing)
+    {
+        if (facing == Desired)
+            return;
+        Start = Current();
+        Desired = facing;
+        if (ROT > 0) {
+            int diff = (short)(facing - Start);
+            if (diff < 0)
+                diff = -diff;
+            TimerStart = Frame;
+            TimerLeft = diff / ROT;
+        }
+    }
     // The ROT of a type (its ROT= in degrees per frame): (rot & 0xFF) << 8.
     void Set_ROT(int rot) { ROT = (short)((rot & 0xFF) << 8); }
-    // game.exe 0x004B8BE0: the desired facing once the turn is over (or
-    // without a rate of turn); during the turn the desired facing minus
-    // the step per frame times the frames left (short arithmetic, C
-    // division).
+    // The timer's time left (CDTimerClass: frames since the start against
+    // the length).
+    int Time_Left(void) const
+    {
+        int elapsed = Frame - TimerStart;
+        return elapsed >= TimerLeft ? 0 : TimerLeft - elapsed;
+    }
+    // game.exe 0x004B8BE0
     short Current(void) const
     {
-        if (ROT < 1)
+        if (ROT <= 0)
             return Desired;
-        int left = Timer.Remaining();
+        int left = Time_Left();
         if (left == 0)
             return Desired;
         short diff = (short)(Desired - Start);
-        int magnitude = diff < 0 ? -(int)diff : (int)diff;
-        short steps = (short)(magnitude / (int)ROT);
+        int adiff = diff < 0 ? -diff : diff;
+        short steps = (short)(adiff / ROT);
         if (steps < 1)
             return Desired;
-        return (short)(Desired - (short)(diff / steps) * (short)left);
+        return (short)(Desired - (diff / steps) * left);
     }
-    // The exe's DirType (0..255).
-    int Dir(void) const { return (unsigned short)Desired >> 8; }
+    // game.exe 0x004B8C90
+    bool Is_Rotating(void) const { return ROT > 0 && Time_Left() != 0; }
+    // The exe's DirType (0..255) of the current facing.
+    int Dir(void) const { return (unsigned short)Current() >> 8; }
 
     short Desired;      // +0x00
-    short Start;        // +0x04
-    CDTimerClass Timer; // +0x08 (start frame, unused, frames left)
+    short Start;        // +0x04 (DirStruct is 4 bytes)
+    int TimerStart;     // +0x08 CDTimerClass start (+0x0C unused)
+    int TimerLeft;      // +0x10 its length
     short ROT;          // +0x14
 };
 
