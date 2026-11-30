@@ -806,6 +806,21 @@ void BuildingClass::Draw_It(Point2D const &point, Rect const &clip)
     }
     if (convert == 0 || clip.Height <= 0)
         return;
+    // --- m5.4: the buildup (BState 0; 0x0043BE20 gives the stage, the
+    // shape is the type's Buildup=) while it is built or sold. ---
+    if (Build.BState == 0 && Type->Buildup != 0) {
+        int count = SHP_Get_Frame_Count(Type->Buildup) / 2;
+        int stage = Build.Stage;
+        if (stage >= count)
+            stage = count - 1;
+        if (stage < 0)
+            stage = 0;
+        Techno_Draw_Object(this, convert, Type->Buildup, stage, point, clip,
+                           Type->NormalZAdjust - TacticalClass::Adjust_For_Z(Coord.Z), 2,
+                           !Type->NoShadow, intensity);
+        return;
+    }
+    // --- end m5.4 ---
     int frame = Building_Shape_Number(this);
     int half = SHP_Get_Frame_Count(shape) / 2;
     if (frame >= half)

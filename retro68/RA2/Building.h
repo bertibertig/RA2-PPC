@@ -86,6 +86,64 @@ public:
     virtual void Destroyed(TechnoClass *killer);
     // --- end m5.3 ---
 
+    // --- m5.4 production and economy (Building.cpp "m5.4") ---
+    // The animation, mission and factory state (exe offsets); a struct
+    // of its own so the constructor initialises it.
+    struct BuildStateStruct {
+        BuildStateStruct(void);
+        int BState;            // +0x42C the anim control in use (0 buildup, 1 idle, 2 active; -1)
+        int QueueBState;       // +0x430 the next one (-1)
+        int Stage;             // +0xE0 the frame (ObjectClass's StageClass)
+        int TimerStart;        // +0xE4 its timer
+        int TimerLength;       // +0xEC
+        int Rate;              // +0xF0 frames per stage (0: stopped)
+        int Step;              // +0xF4 (1)
+        bool IsReversed;       // the buildup backwards (selling; 0x0043BE20)
+        int LastStrength;      // +0x43C the strength at the last power check
+        bool IsPrimaryFactory; // +0x32B
+        bool IsRepairing;      // +0x5C8 (inferred)
+        int RepairTimerStart;  // the repair step timer (Rules RepairRate)
+    } Build;
+    // game.exe 0x004490B0 (vtable +0x414): idle (Guard, BState 1) while a
+    // scenario is read or `initial` is not set; otherwise the buildup
+    // (BState 0, MISSION_CONSTRUCTION).
+    virtual void Enter_Idle_Mode(bool initial);
+    // game.exe 0x0043D3A0 (vf35, the production part): the house's power
+    // and tech tree to recount, the factory queues.
+    virtual bool Unlimbo(CoordStruct const &coord, int dir);
+    // game.exe 0x00443D60 (Begin_Mode, inferred name): anim control
+    // `bstate` (queued while another runs, applied by the AI).
+    void Begin_Mode(int bstate);
+    // game.exe 0x0044BD40 (UpdateAnimations, the stage part).
+    void Animation_AI(void);
+    // game.exe 0x0043C930 (vf17, the m5.4 parts AI calls): after the
+    // missions the queued anim control, the power recount on damage, the
+    // repair.
+    void Production_AI(void);
+    // game.exe 0x00445950 (vtable +0x22C, Mission_Construction): 1.
+    virtual int Mission_Construction(void);
+    // game.exe 0x00445B30 (vtable +0x230, Mission_Selling, partial: no
+    // survivors, no undeploy into a unit): 1.
+    virtual int Mission_Selling(void);
+    // vtable +0x468 (Grand_Opening, inferred name): the FreeUnit.
+    void Grand_Opening(void);
+    // game.exe 0x00449D40 / 0x00449DD0: the power the building gives
+    // (scaled by its health) and takes.
+    int Power_Output(void) const;
+    int Power_Drain(void) const;
+    // vtable +0xF8 (Exit_Object, partial): a new unit out of the factory.
+    // Port: put on the nearest free cell around the foundation (the
+    // door and the drive out need m5.2's movement). 0 failed, 1 done.
+    int Exit_Object(TechnoClass *object);
+    // game.exe 0x006D5850 (vtable +0x29C): the money a sale gives.
+    int Refund_Amount(void) const;
+    // vtable +0x188 (Sell_Back; the SELL event passes -1): MISSION_SELLING.
+    virtual void Sell_Back(int control);
+    // The repair event: toggle repairing (Rules RepairStep/RepairPercent
+    // every RepairRate minutes).
+    void Toggle_Repair(void);
+    // --- end m5.4 ---
+
 private:
     CellStruct OccupyCells[64];
 };

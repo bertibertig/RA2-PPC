@@ -82,7 +82,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     AccelerationFactor(0.03),     // m5.2-D
     Accelerates(true),            // m5.2-D
     HoverAttack(false),
-    BuildLimit(0),
+    BuildLimit(0x7FFFFFFF),  // m5.4: the exe default (0x006D9D46)
     FireAngle(0),
     PipWrap(0),
     DeploysInto(0),
@@ -168,8 +168,8 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     VoxelScaleX(0.0),
     VoxelScaleY(0.0)
 {
-    RequiredHouses = 0;
-    ForbiddenHouses = 0;
+    RequiredHouses = 0xFFFFFFFFu;   // m5.4: -1 (0x006DA4FD), "every house"
+    ForbiddenHouses = 0xFFFFFFFFu;  // m5.4: -1, "none"
     Locomotor[0] = 0;
     PaletteFile[0] = 0;
     CameoFile[0] = 0;

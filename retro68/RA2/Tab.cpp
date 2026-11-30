@@ -75,7 +75,7 @@ int Tab_Player_Credits(void)
     // m5.6: the player house's money (the exe's PlayerPtr vtable +0x18,
     // Available_Money; the harvested ore is not counted yet).
     if (PlayerPtr != 0)
-        return PlayerPtr->Balance;
+        return PlayerPtr->Available_Money();  // m5.4: vtable +0x18
     return SkirmishPrefs.Credits;
 }
 

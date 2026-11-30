@@ -282,6 +282,73 @@ private:
     T Mask;  // +0x04
 };
 
+// --- m5.4 (the sidebar's build clock, flags 0x404) ---
+// BlitTransLucent50<unsigned short> (vtable 0x0079E3EC, Blit_Copy
+// 0x00487080; ConvertClass slot 5): index 0 transparent, else half the
+// translated pixel plus half the destination, each masked with the
+// convert's half mask (+0x180).
+template<class T>
+class BlitTransLucent50 : public Blitter
+{
+public:
+    BlitTransLucent50(T const *table, T mask) : Table(table), Mask(mask) {}
+    virtual void Blit_Copy(void *dest, void const *source, int length, int, unsigned short *,
+                           unsigned short *, int, int)
+    {
+        T *to = (T *)dest;
+        unsigned char const *from = (unsigned char const *)source;
+        for (; length > 0; length--) {
+            unsigned char index = *from++;
+            if (index != 0)
+                *to = (T)(((Table[index] >> 1) & Mask) + ((*to >> 1) & Mask));
+            to++;
+        }
+    }
+    virtual void Blit_Move(void *dest, void const *source, int length, int zval,
+                           unsigned short *zbuffer, unsigned short *abuffer, int alpha_level)
+    {
+        Blit_Copy(dest, source, length, zval, zbuffer, abuffer, alpha_level, 0);
+    }
+
+private:
+    T const *Table;  // +0x04
+    T Mask;          // +0x08
+};
+
+// RLEBlitTransLucent50<unsigned short> (vtable 0x0079E110, Blit_Copy
+// 0x00489A60; RLE slot 4): the same on the RLE rows.
+template<class T>
+class RLEBlitTransLucent50 : public RLEBlitter
+{
+public:
+    RLEBlitTransLucent50(T const *table, T mask) : Table(table), Mask(mask) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip, int,
+                           unsigned short *, unsigned short *, int, int, unsigned char const *)
+    {
+        T *to = (T *)dest;
+        RLE_Skip_Lead(to, source, length, leadskip);
+        while (length > 0) {
+            unsigned char index = *source;
+            if (index == 0) {
+                int run = source[1];
+                length -= run;
+                to += run;
+                source += 2;
+            } else {
+                length--;
+                *to = (T)(((Table[index] >> 1) & Mask) + ((*to >> 1) & Mask));
+                to++;
+                source++;
+            }
+        }
+    }
+
+private:
+    T const *Table;  // +0x04
+    T Mask;          // +0x08
+};
+// --- end m5.4 ---
+
 // The lit blitters (the ...Alpha set, 16-bit only): the alpha buffer's
 // value (0..0x7F) and the blit's alpha level pick a shade through the
 // alpha lighting remap (Alpha_Lighting_Remap, game.exe 0x0041E3E0, the

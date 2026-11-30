@@ -47,6 +47,7 @@
 #include "Techno.h"
 #include "Theater.h"
 #include "Theme.h"
+#include "Tiberium.h"  // m5.4
 #include "Trigger.h"  // m5.6
 #include "Tactical.h"  // m5.6
 #include "Unit.h"
@@ -279,6 +280,10 @@ int Get_Theme(CCINIClass &ini, char const *section, char const *entry, int defva
 // the score texts are not ported)
 void ScenarioClass::Init(void)
 {
+    // m5.4: the exe's constructor (0x0065B61E) runs SpecialClass::Init
+    // 0x0068B320 once; the port's Scen has no constructor, so every clear
+    // does (the readers and the multiplayer copy set it again anyway).
+    Special = SPECIAL_INIT;
     NextScenario[0] = 0;
     AltNextScenario[0] = 0;
     HomeCell = WAYPOINT_HOME;
@@ -389,6 +394,20 @@ void ScenarioClass::Read_Waypoints(CCINIClass &ini)
 void ScenarioClass::Read_INI(CCINIClass &ini)
 {
     static char const basic[] = "Basic";
+    // m5.4: SpecialClass::Read_INI (0x0068B5A0, called first), its
+    // Tiberium bits; the exe reads them only in the campaign (or with
+    // 0x00A40D13 set, not ported). The other [SpecialFlags] are not
+    // ported.
+    if (SessionType == 0) {
+        if (ini.Get_Bool("SpecialFlags", "TiberiumGrows", (Special & SPECIAL_TGROWTH) != 0))
+            Special |= SPECIAL_TGROWTH;
+        else
+            Special &= ~(unsigned)SPECIAL_TGROWTH;
+        if (ini.Get_Bool("SpecialFlags", "TiberiumSpreads", (Special & SPECIAL_TSPREAD) != 0))
+            Special |= SPECIAL_TSPREAD;
+        else
+            Special &= ~(unsigned)SPECIAL_TSPREAD;
+    }
     ini.Get_String(basic, "NextScenario", "", NextScenario, sizeof(NextScenario));
     ini.Get_String(basic, "AltNextScenario", "", AltNextScenario, sizeof(AltNextScenario));
     IntroMovie = Get_Movie(ini, basic, "Intro", IntroMovie);
@@ -698,6 +717,10 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // (0x006E4260) first.
     int terrains = TerrainClass::Read_INI(ini);
     RA2Log("[Terrain]: %d placed", terrains);
+    // m5.4: 0x006E9FE0 and 0x006E9520, the Tiberium growth and spread
+    // heaps (after the terrain, before the units, as at 0x0065F746).
+    TiberiumClass::Init_Growth();
+    TiberiumClass::Init_Spread();
     UnitClass::Read_INI(ini);
     AircraftClass::Read_INI(ini);
     InfantryClass::Read_INI(ini);
@@ -709,11 +732,19 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     if (SessionType != 0)
         Multiplayer_Start();
     Session_Loading_Progress(0x60);
+    // m5.4: 0x0065F8CD, Scen.Special = the global Special in multiplayer.
+    // The port keeps no global Special; every multiplayer start ORs 0xC0
+    // into it (0x00598980, 0x0059C833, 0x005C755D), the Tiberium bits.
+    if (SessionType != 0)
+        Scen.Special |= SPECIAL_TGROWTH | SPECIAL_TSPREAD;
     // 0x0065F4F0: 0 around 0x0044DF40, then the count before it less one.
     int init = ScenarioLoading;
     ScenarioLoading = 0;
     RA2Log("unported: 0x0044DF40 (after the start)");
-    ScenarioLoading = init - 1;
+    // m5.4: the port's Multiplayer_Start (above; the exe's comes later)
+    // already zeroed the count, which left it at -1 for the whole game
+    // (every building placed later skipped its buildup): not below 0.
+    ScenarioLoading = init > 0 ? init - 1 : 0;
     Start_Check_Log();
 
     // Port: the load's summary.

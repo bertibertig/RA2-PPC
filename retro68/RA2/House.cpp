@@ -391,3 +391,549 @@ void HouseClass::Remove_Tracking(TechnoClass const *techno)
     if (naval != 0)
         (*naval)--;
 }
+
+// ---------------------------------------------------------------------
+// m5.4 production and economy (House.h "m5.4"; docs/findings.md
+// "Production, buildings and economy (m5.4)").
+
+#include "Aircraft.h"
+#include "Building.h"
+#include "Combat.h"
+#include "Factory.h"
+#include "Infantry.h"
+#include "Mouse.h"
+#include "Production.h"
+#include "Unit.h"
+
+HouseClass::ProductionStruct::ProductionStruct(void)
+    : AircraftFactory(0), InfantryFactory(0), UnitFactory(0), NavalFactory(0), BuildingFactory(0),
+      DefenseFactory(0), PowerOutput(0), PowerDrain(0), IsRecalcNeeded(true), IsPowerChanged(false),
+      IsRecheckTechTree(true), WasLowPower(false), CreditsSpent(0), Tiberium(0), PendingType(-1)
+{
+}
+
+// The IHouse interface's +0x18 (0x004B93B5 calls it): the balance and the
+// stored ore.
+int HouseClass::Available_Money(void) const
+{
+    return Balance + Production.Tiberium;
+}
+
+// game.exe 0x004E5280
+void HouseClass::Spend_Money(int amount)
+{
+    if (amount <= 0)
+        return;
+    int from_balance = amount;
+    if (Balance < amount) {
+        from_balance = Balance;
+        int rest = amount - Balance;
+        int take = rest < Production.Tiberium ? rest : Production.Tiberium;
+        Production.Tiberium -= take;
+    }
+    Balance -= from_balance;
+    Production.CreditsSpent += amount;
+}
+
+// game.exe 0x004F5960
+float HouseClass::Cost_Multiplier(TechnoTypeClass const *type) const
+{
+    if (Type == 0 || type == 0)
+        return 1.0f;
+    switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+        return Type->Mult[5];
+    case RTTI_UNITTYPE:
+        return Type->Mult[6];
+    case RTTI_AIRCRAFTTYPE:
+        return Type->Mult[7];
+    case RTTI_BUILDINGTYPE:
+        return ((BuildingTypeClass const *)type)->BuildCat == 5 ? Type->Mult[9] : Type->Mult[8];
+    default:
+        return 1.0f;
+    }
+}
+
+// game.exe 0x004F5A70
+float HouseClass::Build_Time_Multiplier(TechnoTypeClass const *type) const
+{
+    if (Type == 0 || type == 0)
+        return 1.0f;
+    switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+        return Type->Mult[13];
+    case RTTI_UNITTYPE:
+        return Type->Mult[14];
+    case RTTI_AIRCRAFTTYPE:
+        return Type->Mult[15];
+    case RTTI_BUILDINGTYPE:
+        return ((BuildingTypeClass const *)type)->BuildCat == 5 ? Type->Mult[17] : Type->Mult[16];
+    default:
+        return 1.0f;
+    }
+}
+
+// game.exe 0x00491D10 and the kinds' counts: the house's objects of
+// `type` out of limbo.
+int HouseClass::Owned_Count(TechnoTypeClass const *type) const
+{
+    int count = 0;
+    switch (type->What_Am_I()) {
+    case RTTI_BUILDINGTYPE:
+        for (int i = 0; i < Buildings.Count(); i++)
+            if (Buildings[i]->House == this && Buildings[i]->Type == type && !Buildings[i]->IsInLimbo)
+                count++;
+        break;
+    case RTTI_UNITTYPE:
+        for (int i = 0; i < Units.Count(); i++)
+            if (Units[i]->House == this && Units[i]->Type == type && !Units[i]->IsInLimbo)
+                count++;
+        break;
+    case RTTI_INFANTRYTYPE:
+        for (int i = 0; i < Infantry.Count(); i++)
+            if (Infantry[i]->House == this && Infantry[i]->Type == type && !Infantry[i]->IsInLimbo)
+                count++;
+        break;
+    case RTTI_AIRCRAFTTYPE:
+        for (int i = 0; i < Aircraft.Count(); i++)
+            if (Aircraft[i]->House == this && Aircraft[i]->Type == type && !Aircraft[i]->IsInLimbo)
+                count++;
+        break;
+    default:
+        break;
+    }
+    return count;
+}
+
+namespace {
+
+// A building of the house out of limbo of the type with heap index `id`.
+bool Owns_Building(HouseClass const *house, int id)
+{
+    if (id < 0 || id >= BuildingTypeClass::Array.Count())
+        return false;
+    return house->Owned_Count(BuildingTypeClass::Array[id]) > 0;
+}
+
+}  // namespace
+
+// game.exe 0x004E3660
+int HouseClass::Can_Build(TechnoTypeClass const *type, bool skip_prereq, bool include_production) const
+{
+    if (type == 0)
+        return 0;
+    if (!skip_prereq) {
+        // type +0xAA4 (a "never build" flag, not read by the port) gives 0.
+        bool overridden = false;
+        for (int i = 0; i < type->PrerequisiteOverride.Count() && !overridden; i++)
+            overridden = Owns_Building(this, type->PrerequisiteOverride[i]);
+        if (!overridden) {
+            if (type->TechLevel == -1)
+                return 0;
+            // The stolen tech flags (type +0xB4B/+0xB4C, house +0x204..)
+            // are not ported. The house type bit is HouseType +0xB8 (the
+            // country's index; the port's ArrayIndex).
+            unsigned bit = Type != 0 ? 1u << (Type->ArrayIndex & 0x1F) : 0;
+            if (type->RequiredHouses != 0xFFFFFFFFu && (type->RequiredHouses & bit) == 0)
+                return 0;
+            if (type->ForbiddenHouses != 0xFFFFFFFFu && (type->ForbiddenHouses & bit) != 0)
+                return 0;
+            // A superweapon building with its superweapon disabled
+            // (0x00A3D2C3): not ported.
+            if (type->TechLevel > TechLevel)
+                return 0;
+            // A computer house skips the prerequisites (0x004E3878: in a
+            // multiplayer game every non-human house, in a campaign one
+            // neither human nor the player's).
+            bool human = SessionType != 0 ? IsHuman : (IsHuman || IsPlayerControl);
+            if (!human)
+                return 1;
+            for (int i = 0; i < type->Prerequisite.Count(); i++) {
+                int p = type->Prerequisite[i];
+                bool ok = false;
+                if (p < 0 && p >= -6) {
+                    TypeList<int> const &group = ProductionRules.PrerequisiteGroup[-p - 1];
+                    for (int g = 0; g < group.Count() && !ok; g++)
+                        ok = Owns_Building(this, group[g]);
+                } else {
+                    // The add-on buildings (type +0xC20) count the
+                    // upgrades: not ported.
+                    ok = Owns_Building(this, p);
+                }
+                if (!ok)
+                    return 0;
+            }
+        }
+    }
+    // 0x004E3C5A: the build limit.
+    int limit = type->BuildLimit;
+    int owned = Owned_Count(type);
+    if (limit < 1)
+        return -limit <= owned ? 0 : 1;
+    if (owned < limit)
+        return 1;
+    if (include_production) {
+        FactoryClass const *factory = Factory_Of(type);
+        if (factory != 0 && factory->Count_Total(type) > 0)
+            return 1;
+    }
+    return -1;
+}
+
+// game.exe 0x004F4F30
+bool HouseClass::Limit_Reached(TechnoTypeClass const *type) const
+{
+    if (type == 0 || type->BuildLimit < 1)
+        return false;
+    int count = Owned_Count(type);
+    FactoryClass const *factory = Factory_Of(type);
+    if (factory != 0)
+        count += factory->Count_Total(type);
+    return count >= type->BuildLimit;
+}
+
+// game.exe 0x004EB980
+int HouseClass::Factory_Count(int rtti, bool naval) const
+{
+    int count = 0;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != this || b->IsInLimbo || b->Type == 0)
+            continue;
+        if (b->Type->FactoryType == rtti && b->Type->Naval == naval)
+            count++;
+    }
+    return count;
+}
+
+// game.exe 0x005D5FC0 (for this house)
+BuildingClass *HouseClass::Who_Can_Build(TechnoTypeClass const *type, bool need_power,
+                                         bool check_canbuild) const
+{
+    if (type == 0)
+        return 0;
+    int rtti = type->What_Am_I();
+    unsigned bit = Type != 0 ? 1u << (Type->ArrayIndex & 0x1F) : 0;
+    BuildingClass *found = 0;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass *b = Buildings[i];
+        if (b->House != this || b->IsInLimbo || b->Type == 0 || b->Type->FactoryType != rtti)
+            continue;
+        if (need_power && !b->IsPowered)
+            continue;
+        if (b->Mission == MISSION_SELLING)
+            continue;
+        if (check_canbuild && Can_Build(type, true, true) <= 0)
+            continue;
+        // The factory's owner bits (vtable +0x70) against the type's Owner=.
+        if ((type->Owner & bit) == 0)
+            continue;
+        // Naval units come from naval factories (the helipad link of the
+        // aircraft is not ported).
+        if (rtti == RTTI_UNITTYPE && b->Type->Naval != type->Naval)
+            continue;
+        if (b->Build.IsPrimaryFactory)
+            return b;
+        found = b;
+    }
+    return found;
+}
+
+FactoryClass *&HouseClass::Factory_Slot(TechnoTypeClass const *type)
+{
+    switch (type->What_Am_I()) {
+    case RTTI_AIRCRAFTTYPE:
+        return Production.AircraftFactory;
+    case RTTI_INFANTRYTYPE:
+        return Production.InfantryFactory;
+    case RTTI_BUILDINGTYPE:
+        return ((BuildingTypeClass const *)type)->BuildCat == 5 ? Production.DefenseFactory
+                                                                : Production.BuildingFactory;
+    case RTTI_UNITTYPE:
+    default:
+        return type->Naval ? Production.NavalFactory : Production.UnitFactory;
+    }
+}
+
+// game.exe 0x004EB580
+FactoryClass *HouseClass::Factory_Of(TechnoTypeClass const *type) const
+{
+    return const_cast<HouseClass *>(this)->Factory_Slot(type);
+}
+
+// game.exe 0x004E5E30
+int HouseClass::Begin_Production(int rtti, int id, bool naval, bool from_queue)
+{
+    TechnoTypeClass *type = Techno_Type_Of(rtti, id);
+    if (type == 0)
+        return 0;
+    // 0x004EB810: the house's "started production" flags (+0x52FC..;
+    // the AI's, m5.5).
+    if (Who_Can_Build(type, true, true) == 0 &&
+        (!from_queue || Who_Can_Build(type, false, true) == 0)) {
+        RA2Log("Request to Begin_Production of '%s' was rejected. No-one can build.", type->ID);
+        return 3;
+    }
+    FactoryClass *&slot = Factory_Slot(type);
+    if (slot == 0) {
+        slot = new FactoryClass;
+        slot->House = this;
+    }
+    FactoryClass *factory = slot;
+    if (factory->Rate != 0 && !factory->IsSuspended && type->What_Am_I() == RTTI_BUILDINGTYPE) {
+        RA2Log("Request to Begin_Production of '%s' was rejected. Cannot queue buildings.",
+               type->ID);
+        return 0;
+    }
+    bool resume = factory->IsSuspended && factory->Object != 0 &&
+                  factory->Object->Techno_Type_Class() == type;
+    if (!resume) {
+        if (!factory->Demand_Production(type, this, from_queue)) {
+            RA2Log("Request to Begin_Production of '%s' was rejected. Factory was unable to "
+                   "create the requested object.", type->ID);
+            if (factory->Queue.Count() == 0 && factory->Object == 0) {
+                slot = 0;
+                factory->House = 0;
+                delete factory;
+            }
+            return 0;
+        }
+    }
+    if (factory->Queue.Count() != 0 && !from_queue && !resume) {
+        if (this == PlayerPtr)
+            Map.Repaint_Strip(type);
+    }
+    factory->Start();
+    // The multiplayer build-off (a human's head start in the stage,
+    // 0x004E61E0) is not ported.
+    if (this == PlayerPtr)
+        Map.Factory_Link(factory, type);
+    (void)naval;
+    return 1;
+}
+
+// game.exe 0x004E63F0
+int HouseClass::Suspend_Production(int rtti, int id, bool naval)
+{
+    (void)naval;
+    TechnoTypeClass *type = Techno_Type_Of(rtti, id);
+    if (type == 0)
+        return 0;
+    FactoryClass *factory = Factory_Slot(type);
+    if (factory == 0)
+        return 0;
+    factory->Suspend(true);
+    if (this == PlayerPtr)
+        Map.Repaint_Strip(type);
+    return 1;
+}
+
+// game.exe 0x004E64F0
+int HouseClass::Abandon_Production(int rtti, int id, bool naval)
+{
+    (void)naval;
+    TechnoTypeClass *type = Techno_Type_Of(rtti, id);
+    if (type == 0)
+        return 0;
+    FactoryClass *&slot = Factory_Slot(type);
+    FactoryClass *factory = slot;
+    if (factory == 0)
+        return 0;
+    // A queued one goes first (buildings are never queued).
+    if (factory->Queue.Count() > 0 && type->What_Am_I() != RTTI_BUILDINGTYPE) {
+        if (factory->Object == 0 || factory->Object->Techno_Type_Class() != type ||
+            factory->Is_Queued(type)) {
+            if (factory->Remove_From_Queue(type)) {
+                if (this == PlayerPtr)
+                    Map.Repaint_Strip(type);
+                return 1;
+            }
+        }
+    }
+    if (factory->Object != 0 && factory->Object->Techno_Type_Class() != type)
+        return 0;
+    if (this == PlayerPtr) {
+        Map.Abandon_Link(type);
+        if (type->What_Am_I() == RTTI_BUILDINGTYPE)
+            Production.PendingType = -1;
+    }
+    factory->Abandon();
+    if (factory->Queue.Count() != 0) {
+        factory->Start_Next();
+    } else {
+        slot = 0;
+        factory->House = 0;
+        delete factory;
+    }
+    return 1;
+}
+
+// game.exe 0x004E6950
+int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
+{
+    TechnoTypeClass *type = Techno_Type_Of(rtti, -1);
+    // The exe finds the factory by kind: the event's RTTI names it.
+    FactoryClass *factory = 0;
+    switch (rtti) {
+    case RTTI_UNIT:
+    case RTTI_UNITTYPE:
+        factory = naval ? Production.NavalFactory : Production.UnitFactory;
+        break;
+    case RTTI_AIRCRAFT:
+    case RTTI_AIRCRAFTTYPE:
+        factory = Production.AircraftFactory;
+        break;
+    case RTTI_INFANTRY:
+    case RTTI_INFANTRYTYPE:
+        factory = Production.InfantryFactory;
+        break;
+    case RTTI_BUILDING:
+    case RTTI_BUILDINGTYPE:
+        // The defense factory when its object is the one done.
+        factory = Production.DefenseFactory != 0 && Production.DefenseFactory->Is_Done() &&
+                          !(Production.BuildingFactory != 0 && Production.BuildingFactory->Is_Done())
+                      ? Production.DefenseFactory
+                      : Production.BuildingFactory;
+        break;
+    default:
+        break;
+    }
+    (void)type;
+    if (factory == 0 || !factory->Is_Done() || factory->Object == 0)
+        return 0;
+    TechnoClass *object = factory->Object;
+    TechnoTypeClass const *otype = object->Techno_Type_Class();
+    int id = Techno_Type_Index(otype);
+    if (cell.X != -1 || cell.Y != -1) {
+        // A building at `cell`.
+        BuildingClass *builder = Who_Can_Build(otype, false, false);
+        if (builder == 0)
+            return 0;
+        if (!object->Unlimbo(Cell_Coord(cell), 0)) {
+            RA2Log("m5.4: %s cannot be placed at %d,%d", object->Name(), cell.X, cell.Y);
+            return 0;
+        }
+        factory->Completed();
+        LastBuiltBuilding = id;
+        Abandon_Production(otype->What_Am_I(), id, naval);
+        if (this == PlayerPtr)
+            Production.PendingType = -1;
+        RA2Log("m5.4: %s placed at %d,%d at frame %d", object->Name(), cell.X, cell.Y,
+               Production_Frame());
+        return 1;
+    }
+    BuildingClass *builder = Who_Can_Build(otype, false, false);
+    if (builder == 0 || builder->Exit_Object(object) == 0) {
+        RA2Log("Failed to exit object from factory - deleting object.");
+        return 0;
+    }
+    switch (otype->What_Am_I()) {
+    case RTTI_UNITTYPE:
+        LastBuiltUnit = id;
+        break;
+    case RTTI_INFANTRYTYPE:
+        LastBuiltInfantry = id;
+        break;
+    case RTTI_AIRCRAFTTYPE:
+        LastBuiltAircraft = id;
+        break;
+    default:
+        break;
+    }
+    factory->Completed();
+    Abandon_Production(otype->What_Am_I(), id, naval);
+    return 1;
+}
+
+// game.exe 0x004E8330
+double HouseClass::Power_Fraction(void) const
+{
+    if (Production.PowerDrain <= Production.PowerOutput || Production.PowerDrain == 0)
+        return 1.0;
+    if (Production.PowerOutput == 0)
+        return 0.0;
+    return (double)Production.PowerOutput / (double)Production.PowerDrain;
+}
+
+// game.exe 0x004F2CC0
+void HouseClass::Recalc_Power(void)
+{
+    int output = 0;
+    int drain = 0;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != this || b->IsInLimbo || !b->IsActive)
+            continue;
+        output += b->Power_Output();
+        drain += b->Power_Drain();
+    }
+    // The power outage timer (+0x1EC, the spy) is not ported.
+    Production.PowerOutput = output;
+    Production.PowerDrain = drain;
+    // 0x0044FA40 (the buildings' power anims) and the factories' rates
+    // (0x004B9EB0).
+    for (int i = 0; i < Factories.Count(); i++)
+        if (Factories[i]->House == this)
+            Factories[i]->Update_Rate();
+    bool low = Power_Fraction() < 1.0;
+    if (low != Production.WasLowPower) {
+        // 0x004F4B20: the "low power" voice and the sidebar's state.
+        Production.WasLowPower = low;
+        if (this == PlayerPtr)
+            RA2Log("m5.4: %s power %s (output %d, drain %d)", IniName, low ? "low" : "ok", output,
+                   drain);
+    }
+    Production.IsPowerChanged = true;
+}
+
+// game.exe 0x004F3170
+void HouseClass::Update_Factories_Queues(void)
+{
+    FactoryClass **slots[6] = {&Production.AircraftFactory, &Production.InfantryFactory,
+                               &Production.UnitFactory, &Production.NavalFactory,
+                               &Production.BuildingFactory, &Production.DefenseFactory};
+    for (int s = 0; s < 6; s++) {
+        FactoryClass *factory = *slots[s];
+        if (factory == 0)
+            continue;
+        for (int q = factory->Queue.Count() - 1; q >= 0; q--)
+            if (Can_Build(factory->Queue[q], false, true) == 0)
+                factory->Remove_From_Queue(factory->Queue[q]);
+        if (factory->Object == 0)
+            continue;
+        TechnoTypeClass const *type = factory->Object->Techno_Type_Class();
+        if (Can_Build(type, false, true) == 0) {
+            Abandon_Production(type->What_Am_I(), Techno_Type_Index(type), type->Naval);
+            continue;
+        }
+        if (Who_Can_Build(type, true, true) == 0) {
+            factory->Suspend(false);
+        } else if (factory->IsSuspended && !factory->IsManual) {
+            factory->Start();
+        }
+    }
+}
+
+// House AI 0x004E4110's production part
+void HouseClass::Production_AI(void)
+{
+    if (Production.IsRecalcNeeded) {
+        Production.IsRecalcNeeded = false;
+        Recalc_Power();
+    }
+    if (Production.IsRecheckTechTree && this == PlayerPtr) {
+        Production.IsRecheckTechTree = false;
+        // Every active building's vtable +0x46C (0x00441EB0): the types its
+        // factory makes into the sidebar; then the sidebar's recalc.
+        for (int i = 0; i < Buildings.Count(); i++) {
+            BuildingClass const *b = Buildings[i];
+            if (b->House != this || b->IsInLimbo || b->Type == 0 || b->Type->FactoryType == 0)
+                continue;
+            Map.Add_Buildables(b);
+        }
+        Map.Recalc();
+    } else {
+        Production.IsRecheckTechTree = false;
+    }
+}
+// --- end m5.4 ---
