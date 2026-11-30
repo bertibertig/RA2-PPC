@@ -6,6 +6,7 @@
 
 #include "Map.h"
 #include "Mouse.h"
+#include "Tag.h"  // m5.6
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -97,8 +98,8 @@ void MapClass::Read_INI(CCINIClass &ini)
         CoordStruct view = {Scen.ViewCell.X * 256 + 128, Scen.ViewCell.Y * 256 + 128, 0};
         TacticalMap->Set_Tactical_Position(view);
     }
-    if (ini.Entry_Count("CellTags") > 0)
-        RA2Log("unported: [CellTags] (%d, TagClass)", ini.Entry_Count("CellTags"));
+    // m5.6: [CellTags] (the tag of each cell).
+    Read_Cell_Tags(ini);
     Session_Loading_Progress(0x43);
     Call_Back();
 

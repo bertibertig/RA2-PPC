@@ -1,0 +1,735 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// TeamClass of game.exe 1.006 (Team.cpp; see Team.h): recruiting, the
+// script lines the campaign start needs (moves, guard, missions, jumps,
+// variables, script and team changes, sounds), the reinforcements. The
+// object side (the moves themselves, the missions' AI, transports,
+// attacks) belongs to m5.1-m5.3: the team calls Assign_Mission and
+// Assign_Destination(_Cell) and checks the distance; the combat lines log
+// and stay on their line.
+
+#include "Team.h"
+
+#include <string.h>
+
+#include <windows.h>
+
+#include "Aircraft.h"
+#include "Foot.h"
+#include "House.h"
+#include "Infantry.h"
+#include "Map.h"
+#include "Mouse.h"
+#include "Matrix3d.h"
+#include "Rules.h"
+#include "Scenario.h"
+#include "Script.h"
+#include "Session.h"
+#include "TEvent.h"
+#include "Tag.h"
+#include "Theme.h"
+#include "Type.h"
+#include "Unit.h"
+#include "Vocclass.h"
+#include "ra2_platform.h"
+
+TypeList<TeamClass *> Teams;
+
+namespace {
+
+// Rules +0x1384 [General] CloseEnough (leptons): a member that near its
+// destination has arrived (0x006BA1A0). 2.25 cells, Rules' default.
+int Close_Enough(void)
+{
+    return TriggerRules.CloseEnough > 0 ? TriggerRules.CloseEnough : 576;
+}
+
+int Distance(CoordStruct const &a, CoordStruct const &b)
+{
+    double dx = (double)(a.X - b.X);
+    double dy = (double)(a.Y - b.Y);
+    double dz = (double)(a.Z - b.Z);
+    return (int)Fast_Sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+void Log_Script_Unported(int action)
+{
+    static unsigned char logged[0x40];
+    if (action < 0 || action >= 0x40 || logged[action] != 0)
+        return;
+    logged[action] = 1;
+    RA2Log("unported: team script action %d (the object AI, m5.1-m5.3; the team stays on the line)", action);
+}
+
+// The task force line's type made for the house (the type's vtable +0x8C,
+// Create_One_Of).
+FootClass *Make_Member(TechnoTypeClass *type, HouseClass *house)
+{
+    if (type == 0 || house == 0)
+        return 0;
+    switch (type->What_Am_I()) {
+    case RTTI_UNITTYPE:
+        return new UnitClass(static_cast<UnitTypeClass *>(type), house);
+    case RTTI_INFANTRYTYPE:
+        return new InfantryClass(static_cast<InfantryTypeClass *>(type), house);
+    case RTTI_AIRCRAFTTYPE:
+        return new AircraftClass(static_cast<AircraftTypeClass *>(type), house);
+    default:
+        return 0;
+    }
+}
+
+}  // namespace
+
+TeamClass *Team_Of(FootClass const *object)
+{
+    if (object == 0)
+        return 0;
+    for (int i = 0; i < Teams.Count(); i++)
+        if (!Teams[i]->Removed && Teams[i]->Is_Member(object))
+            return Teams[i];
+    return 0;
+}
+
+// game.exe 0x006B7430
+TeamClass::TeamClass(TeamTypeClass *type, HouseClass *house, int unknown) :
+    Type(type),
+    Script(0),
+    House(house),
+    Unknown30(0),
+    HasZone(false),
+    HasTarget(false),
+    HasQueuedTarget(false),
+    Unknown44(unknown),
+    TotalObjects(0),
+    TotalThreatValue(0),
+    CreationFrame(Frame),
+    Tag(0),
+    IsTransient(false),
+    NeedsReGrouping(false),
+    GuardSlowerIsNotUnderStrength(false),
+    IsForcedActive(false),
+    IsHasBeen(false),
+    IsFullStrength(false),
+    IsUnderStrength(true),
+    IsReforming(false),
+    IsLagging(false),
+    NeedsToRecalc(true),
+    JustDisappeared(false),
+    IsMoving(false),
+    StepCompleted(true),
+    TargetNotAssigned(false),
+    IsSuspended(false),
+    Removed(false),
+    Step(0)
+{
+    Zone = No_Cell();
+    Target = No_Cell();
+    QueuedTarget = No_Cell();
+    GuardTimer.Start = Frame;
+    GuardTimer.Unused = 0;
+    GuardTimer.Left = 0;
+    SuspendTimer.Start = Frame;
+    SuspendTimer.Unused = 0;
+    SuspendTimer.Left = 0;
+    for (int i = 0; i < TaskForceClass::MAX_ENTRIES; i++)
+        CountObjects[i] = 0;
+    Teams.Add(this);
+    if (Type == 0)
+        return;
+    if (House != 0 && Type->IsBaseDefense)
+        House->BaseDefenseTeams++;  // +0x555C
+    CellStruct cell = Type->Waypoint_Cell();
+    if (!Is_No_Cell(cell)) {
+        Zone = cell;
+        HasZone = true;
+    }
+    Type->InstanceCount++;
+    // A tag of its own (not Get_Instance).
+    if (Type->Tag != 0)
+        Tag = new TagClass(Type->Tag);
+    Script = new ScriptClass(Type->Script);
+}
+
+// game.exe 0x006B7770 (the AI trigger types' success/failure count is the
+// house AI's, not ported)
+TeamClass::~TeamClass(void)
+{
+    if (House != 0 && Type != 0 && Type->IsBaseDefense)
+        House->BaseDefenseTeams--;
+    if (Type != 0) {
+        while (Members.Count() > 0)
+            Liberate_Member(Members[0], true);
+        Type->InstanceCount--;
+        if (Tag != 0) {
+            if (Tag->InstanceCount == 0)
+                Tag->Destroy();
+            Tag = 0;
+        }
+    }
+    delete Script;
+    Script = 0;
+    Teams.Remove(this);
+    if (IsTransient && Type != 0)
+        RA2Log("unported: the transient team type %s is kept (0x006B7770 deletes it)", Type->ID);
+}
+
+void TeamClass::Remove(void)
+{
+    Removed = true;
+}
+
+bool TeamClass::Is_Member(FootClass const *object) const
+{
+    for (int i = 0; i < Members.Count(); i++)
+        if (Members[i] == object)
+            return true;
+    return false;
+}
+
+// game.exe 0x006B8DC0
+bool TeamClass::Can_Recruit(FootClass const *object, int *slot) const
+{
+    if (object == 0 || Type == 0 || Type->TaskForce == 0)
+        return false;
+    TeamClass const *team = Team_Of(object);
+    if (team == this)
+        return false;
+    if (!object->IsActive || object->Strength == 0)
+        return false;
+    if (ScenarioLoading == 0 && object->IsInLimbo)
+        return false;
+    if (object->House != House)
+        return false;
+    // The radio links, the recruitable missions (0x005B3A00) and the
+    // transports' passengers are m5.1's; every mission counts here.
+    if (!object->AutocreateNo && !Type->Autocreate)
+        return false;
+    bool unload = false;
+    if (Script != 0 && Script->Get_Current_Action().Action == SCRIPT_UNLOAD)
+        unload = true;
+    if (object->What_Am_I() == RTTI_AIRCRAFT)
+        unload = true;
+    if (!(object->AutocreateYes || !Type->Autocreate || unload))
+        return false;
+    if (team != 0 && !(team->Type->Priority < Type->Priority))
+        return false;
+    TaskForceClass const *force = Type->TaskForce;
+    TechnoTypeClass const *type = object->Techno_Type_Class();
+    int i = 0;
+    for (; i < force->Count; i++)
+        if (force->Entries[i].Type == type)
+            break;
+    *slot = i;
+    if (i == force->Count)
+        return false;
+    return CountObjects[i] < force->Entries[i].Amount;
+}
+
+// game.exe 0x006B8CC0
+bool TeamClass::Add_Member(FootClass *object)
+{
+    if (object == 0)
+        return false;
+    int slot = 0;
+    if (!Can_Recruit(object, &slot))
+        return false;
+    TeamClass *old = Team_Of(object);
+    if (old != 0)
+        old->Liberate_Member(object);
+    CountObjects[slot]++;
+    Members.Insert(0, object);  // the newest first
+    MemberOrdered.Insert(0, -1);
+    object->Group = Type->Get_Group();
+    if (Tag != 0) {
+        // OnTransOnly: only the transports carry the team's tag.
+        TechnoTypeClass const *type = object->Techno_Type_Class();
+        if (!Type->OnTransOnly || (type != 0 && type->Passengers > 0))
+            object->Attach_Tag(Tag);
+    }
+    TotalObjects++;
+    // vtable +0x2A0 (the threat value) is the AI's: not counted.
+    JustDisappeared = true;
+    NeedsToRecalc = true;
+    object->AutocreateYes = Type->AreTeamMembersRecruitable;  // +0x37A
+    return true;
+}
+
+// game.exe 0x006B8FB0 (`dying`: from the member's destructor, which the
+// exe handles through AnnounceExpiredPointer)
+void TeamClass::Liberate_Member(FootClass *object, bool dying)
+{
+    int at = Members.Index_Of(object);
+    if (at < 0)
+        return;
+    if (!dying && object->AttachedTag == Tag && Tag != 0 && object->House != 0 && !object->House->IsHuman)
+        object->Attach_Tag(0);
+    if (Type != 0 && Type->TaskForce != 0) {
+        TechnoTypeClass const *type = object->Techno_Type_Class();
+        for (int i = 0; i < Type->TaskForce->Count; i++)
+            if (Type->TaskForce->Entries[i].Type == type) {
+                CountObjects[i]--;
+                break;
+            }
+    }
+    Members.Delete(at);
+    MemberOrdered.Delete(at);
+    TotalObjects--;
+    if (!dying && ScenarioLoading == 0 && object->IsActive && !object->IsInLimbo)
+        object->Enter_Idle_Mode(false);  // vtable +0x414
+    JustDisappeared = true;
+    NeedsToRecalc = true;
+}
+
+// game.exe 0x006B91C0: the nearest recruitable object of the line's type
+// (of the team's group, or any with Recruiter=; another group counts
+// 0x3200 leptons farther) joins.
+bool TeamClass::Recruit(int slot)
+{
+    if (Type == 0 || Type->TaskForce == 0 || slot < 0 || slot >= Type->TaskForce->Count)
+        return false;
+    TaskForceEntry const &entry = Type->TaskForce->Entries[slot];
+    if (CountObjects[slot] >= entry.Amount || entry.Type == 0)
+        return false;
+    CellStruct centre = HasZone ? Zone : No_Cell();
+    CellStruct waypoint = Type->Waypoint_Cell();
+    if (!Is_No_Cell(waypoint))
+        centre = waypoint;
+    CoordStruct from = Cell_Coord(centre, 0);
+    int group = Type->Get_Group();
+    FootClass *best = 0;
+    int best_distance = -1;
+    int count = 0;
+    RTTIType kind = entry.Type->What_Am_I();
+    if (kind == RTTI_UNITTYPE)
+        count = Units.Count();
+    else if (kind == RTTI_AIRCRAFTTYPE)
+        count = Aircraft.Count();
+    else if (kind == RTTI_INFANTRYTYPE)
+        count = Infantry.Count();
+    for (int i = 0; i < count; i++) {
+        FootClass *object = 0;
+        if (kind == RTTI_UNITTYPE)
+            object = Units[i];
+        else if (kind == RTTI_AIRCRAFTTYPE)
+            object = Aircraft[i];
+        else
+            object = Infantry[i];
+        if (group != -2 && object->Group != group && !Type->Recruiter)
+            continue;
+        if (object->House != House || object->Techno_Type_Class() != entry.Type)
+            continue;
+        int distance = Distance(object->Center_Coord(), from);
+        if (object->Group != group)
+            distance += 0x3200;
+        if (best_distance != -1 && distance >= best_distance)
+            continue;
+        int line = 0;
+        if (!Can_Recruit(object, &line))
+            continue;
+        best = object;
+        best_distance = distance;
+    }
+    if (best == 0)
+        return false;
+    // vtable +0x370 (the target cleared) is m5.3's.
+    return Add_Member(best);
+}
+
+// game.exe 0x006B79E0 (the members' old orders on the target are m5.2's)
+void TeamClass::Assign_Mission_Target(CellStruct const &cell)
+{
+    bool none = Is_No_Cell(cell);
+    if (!HasQueuedTarget || (HasTarget && QueuedTarget.X == Target.X && QueuedTarget.Y == Target.Y)) {
+        QueuedTarget = cell;
+        HasQueuedTarget = !none;
+    }
+    Target = cell;
+    HasTarget = !none;
+    if (HasTarget) {
+        // A target off the usable map makes the team leave it (event 0x17).
+        CellStruct c = cell;
+        TargetNotAssigned = !Map.Is_Within_Usable_Area(c, true);
+    }
+    for (int i = 0; i < MemberOrdered.Count(); i++)
+        MemberOrdered[i] = -1;
+}
+
+namespace {
+
+// game.exe 0x006B6B30: the task force's total.
+int Task_Force_Total(TeamTypeClass const *type)
+{
+    int total = 0;
+    if (type != 0 && type->TaskForce != 0)
+        for (int i = 0; i < type->TaskForce->Count; i++)
+            total += type->TaskForce->Entries[i].Amount;
+    return total;
+}
+
+// Event 0x17 (a team leaves the map) on the logic tags.
+void Spring_Team_Left(void)
+{
+    CellStruct none = No_Cell();
+    for (int i = 0; i < LogicTriggers.Count(); i++)
+        LogicTriggers[i]->Spring(TEVENT_TEAM_LEAVES_MAP, 0, none, false, 0);
+}
+
+}  // namespace
+
+// game.exe 0x006B8BB0 (Recalc, inferred name); false when the team is gone.
+static bool Recalculate(TeamClass *team)
+{
+    bool under = team->IsUnderStrength;
+    int total = Task_Force_Total(team->Type);
+    if (team->TotalObjects < 1) {
+        team->GuardSlowerIsNotUnderStrength = false;
+        team->IsUnderStrength = true;
+        team->IsFullStrength = false;
+        team->HasZone = false;
+        if (team->IsHasBeen) {
+            if (team->TargetNotAssigned)
+                Spring_Team_Left();
+            team->Remove();
+            return false;
+        }
+    } else {
+        team->IsFullStrength = team->TotalObjects == total;
+        if (team->IsFullStrength)
+            team->IsHasBeen = true;
+        if (!team->Type->Reinforce)
+            team->IsUnderStrength = !team->IsHasBeen;
+        else if (total < 3)
+            team->IsUnderStrength = team->TotalObjects < total;
+        else
+            team->IsUnderStrength = team->TotalObjects <= total / 3;
+        if (team->Type->GuardSlower)
+            team->GuardSlowerIsNotUnderStrength = !team->IsUnderStrength;
+        team->NeedsToRecalc = false;
+        team->JustDisappeared = false;
+    }
+    if (under != team->IsUnderStrength)
+        team->IsReforming = true;
+    return true;
+}
+
+namespace {
+
+// game.exe 0x006BA1A0 (Coordinate_Move, partial): every member farther
+// than CloseEnough from the target is sent there (MISSION_MOVE and the
+// destination, once per line); when all are there the line is done. The
+// gathering at the team's zone first (+0x579) is not ported.
+void Coordinate_Move(TeamClass *team)
+{
+    if (team->Members.Count() == 0)
+        return;
+    if (!team->HasQueuedTarget) {
+        team->QueuedTarget = team->Target;
+        team->HasQueuedTarget = team->HasTarget;
+    }
+    if (!team->HasQueuedTarget)
+        return;
+    CoordStruct target = Cell_Coord(team->QueuedTarget, 0);
+    target.Z = Map.Get_Cell_Floor_Height(target);
+    bool all = true;
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *member = team->Members[i];
+        if (!member->IsActive || member->Strength == 0 || (ScenarioLoading == 0 && member->IsInLimbo))
+            continue;
+        int close = Close_Enough();
+        if (Distance(member->Center_Coord(), target) > close) {
+            if (team->MemberOrdered[i] != team->Step) {
+                if (member->Mission != MISSION_MOVE)
+                    member->Assign_Mission(MISSION_MOVE);
+                member->Assign_Destination_Cell(team->QueuedTarget);
+                team->MemberOrdered[i] = team->Step;
+            }
+            all = false;
+        } else if (team->MemberOrdered[i] == team->Step) {
+            // There: the destination cleared, idle (vtable +0x410, +0x414).
+            member->Assign_Destination(0);
+            member->Enter_Idle_Mode(false);
+            team->MemberOrdered[i] = -2 - team->Step;
+        }
+    }
+    if (all && team->IsMoving)
+        team->StepCompleted = true;
+}
+
+}  // namespace
+
+// game.exe 0x006B7AD0 (vtable +0x5C; partial)
+void TeamClass::AI(void)
+{
+    if (Removed || Type == 0)
+        return;
+    if (IsSuspended) {
+        if (SuspendTimer.Remaining() != 0)
+            return;
+        IsSuspended = false;
+    }
+    if (NeedsToRecalc && !Recalculate(this))
+        return;
+    if (!IsMoving) {
+        if (IsFullStrength || IsForcedActive) {
+            IsMoving = true;
+            IsHasBeen = true;
+            IsUnderStrength = false;
+            Script->Clear_Mission();
+            StepCompleted = true;
+        }
+    } else if (IsUnderStrength) {
+        // 0x006B88B0 (the team falls back to gathering) is m5.2's.
+    }
+    // The recruits: a team not yet moving, or a reinforcing one not at
+    // full strength (a human's team once it ran: no more).
+    bool human = House != 0 && House->IsHuman;
+    if ((!IsMoving || (!IsFullStrength && Type->Reinforce)) && (!human || !IsHasBeen)) {
+        TaskForceClass const *force = Type->TaskForce;
+        for (int i = 0; force != 0 && i < force->Count; i++)
+            if (CountObjects[i] < force->Entries[i].Amount)
+                Recruit(i);
+    }
+    if (Members.Count() == 0) {
+        if (IsHasBeen
+            || (SessionType != 0 && Frame - CreationFrame > TriggerRules.DissolveUnfilledTeamDelay)) {
+            if (TargetNotAssigned)
+                Spring_Team_Left();
+            Remove();
+        }
+        return;
+    }
+    if (!IsMoving) {
+        Coordinate_Move(this);
+        return;
+    }
+    if (IsReforming || IsUnderStrength) {
+        // 0x006B9F40 (Coordinate_Regroup) is m5.2's: the team is together.
+        IsReforming = false;
+        return;
+    }
+    bool first = false;
+    if (StepCompleted) {
+        first = true;
+        StepCompleted = false;
+        Script->Next_Mission();
+        Step++;
+        // The members' archive targets (vtable SetArchiveTarget) are m5.3's.
+        if (!Script->Is_Valid_Mission()) {
+            RA2Log("Team %s: script %s done", Type->ID, Script->Type != 0 ? Script->Type->ID : "<none>");
+            Remove();
+            return;
+        }
+        Assign_Mission_Target(No_Cell());
+        HasQueuedTarget = false;
+        ScriptActionStruct line = Script->Get_Current_Action();
+        RA2Log("Team %s: frame %d line %d action %d,%d (%d members)", Type->ID, Frame, Script->CurrentMission,
+               line.Action, line.Argument, Members.Count());
+    } else if (!HasQueuedTarget) {
+        QueuedTarget = Target;
+        HasQueuedTarget = HasTarget;
+    }
+    ScriptActionStruct line = Script->Get_Current_Action();
+    switch (line.Action) {
+    case SCRIPT_MOVE_TO_WAYPOINT:
+        // 0x006BAE60
+        if (first) {
+            CellStruct cell = No_Cell();
+            if (line.Argument >= 0 && line.Argument < WAYPOINT_COUNT)
+                cell = Scen.Get_Waypoint(line.Argument);
+            Assign_Mission_Target(cell);
+        }
+        Coordinate_Move(this);
+        break;
+    case SCRIPT_MOVE_TO_CELL:
+        if (first)
+            Assign_Mission_Target(Make_Cell(line.Argument % 128, line.Argument / 128));
+        Coordinate_Move(this);
+        break;
+    case SCRIPT_GUARD:
+        if (first) {
+            GuardTimer.Start = Frame;
+            GuardTimer.Unused = line.Argument;
+            GuardTimer.Left = line.Argument * 15;
+            for (int i = 0; i < Members.Count(); i++)
+                if (Members[i]->Mission != MISSION_GUARD && Members[i]->Mission != MISSION_AREA_GUARD)
+                    Members[i]->Assign_Mission(MISSION_GUARD);
+        }
+        if (GuardTimer.Remaining() == 0)
+            StepCompleted = true;
+        break;
+    case SCRIPT_JUMP_TO_LINE:
+        Script->Set_Mission(line.Argument - 2);
+        StepCompleted = true;
+        break;
+    case SCRIPT_PLAYER_WINS:
+        RA2Log("Team %s: the player wins (unported: HouseClass::Flag_To_Win 0x004E7EE0)", Type->ID);
+        StepCompleted = true;
+        break;
+    case SCRIPT_ASSIGN_MISSION:
+        // 0x006BBBB0
+        for (int i = 0; i < Members.Count(); i++)
+            Members[i]->Assign_Mission((MissionType)line.Argument);
+        StepCompleted = true;
+        break;
+    case SCRIPT_SET_GLOBAL:
+        Set_Global_Variable(line.Argument, true);
+        StepCompleted = true;
+        break;
+    case 0x26:
+        Set_Global_Variable(line.Argument, false);
+        StepCompleted = true;
+        break;
+    case 0x27:
+        Set_Local_Variable(line.Argument, true);
+        StepCompleted = true;
+        break;
+    case 0x28:
+        Set_Local_Variable(line.Argument, false);
+        StepCompleted = true;
+        break;
+    case SCRIPT_CHANGE_SCRIPT:
+        delete Script;
+        Script = new ScriptClass(line.Argument >= 0 && line.Argument < ScriptTypes.Count() ? ScriptTypes[line.Argument]
+                                                                                          : 0);
+        Script->Clear_Mission();
+        StepCompleted = true;
+        break;
+    case SCRIPT_CHANGE_TEAM: {
+        TeamTypeClass *type = line.Argument >= 0 && line.Argument < TeamTypes.Count() ? TeamTypes[line.Argument] : 0;
+        if (type != 0) {
+            TeamClass *team = new TeamClass(type, House, 0);
+            while (Members.Count() > 0) {
+                FootClass *member = Members[0];
+                Liberate_Member(member);
+                team->Add_Member(member);
+            }
+        }
+        Remove();
+        break;
+    }
+    case SCRIPT_PLAY_SOUND:
+        VocClass::Play_Global(line.Argument, 0, 1.0f);
+        StepCompleted = true;
+        break;
+    case SCRIPT_PLAY_MUSIC:
+        Theme.Queue(line.Argument);
+        StepCompleted = true;
+        break;
+    case SCRIPT_PLAY_MOVIE:
+    case SCRIPT_PLAY_SPEECH:
+        RA2Log("unported: team script action %d (movie/speech)", line.Action);
+        StepCompleted = true;
+        break;
+    case 0x1D:
+        if (Type->House != 0)
+            Type->House->ProductionStarted = true;
+        StepCompleted = true;
+        break;
+    default:
+        Log_Script_Unported(line.Action);
+        break;
+    }
+}
+
+// game.exe 0x00639970 (partial): a team made of the task force (0x00639DA0,
+// Create_Group) put on the map at the waypoint. The exe's placement
+// (0x0063A050: the edge, the scatter around the cell) is simplified: the
+// members are put into the free cells nearest the waypoint in a spiral.
+// Drop pods and transports' unloading log.
+bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
+{
+    if (type == 0 || type->TaskForce == 0 || type->TaskForce->Count == 0)
+        return false;
+    if (type->Script == 0 || type->Script->ActionCount == 0) {
+        // A script with one line: guard (5,0).
+        if (type->Script == 0)
+            type->Script = new ScriptTypeClass(0);
+        ScriptTypeClass *script = type->Script;
+        if (script->ActionCount < ScriptTypeClass::MAX_ACTIONS) {
+            script->Actions[script->ActionCount].Action = SCRIPT_GUARD;
+            script->Actions[script->ActionCount].Argument = 0;
+            script->ActionCount++;
+        }
+    }
+    if (type->Droppod)
+        RA2Log("unported: drop pod reinforcements (team %s; placed as ground units)", type->ID);
+    HouseClass *house = type->House;
+    if (house == 0)
+        return false;
+    TeamClass *team = new TeamClass(type, house, 0);
+    team->IsForcedActive = true;
+    team->IsUnderStrength = false;
+    CellStruct cell = waypoint == -1 ? type->Waypoint_Cell() : Scen.Get_Waypoint(waypoint);
+    int made = 0;
+    int placed = 0;
+    int ring = 0;
+    int index = 0;
+    ScenarioLoading++;
+    for (int line = 0; line < type->TaskForce->Count; line++) {
+        TaskForceEntry const &entry = type->TaskForce->Entries[line];
+        for (int n = 0; n < entry.Amount; n++) {
+            FootClass *member = Make_Member(entry.Type, house);
+            if (member == 0)
+                continue;
+            made++;
+            team->Add_Member(member);
+            ScenarioLoading--;
+            bool done = false;
+            // The spiral: rings of growing size around the cell.
+            for (; !done && ring < 8; ) {
+                int side = ring * 2 + 1;
+                int cells = ring == 0 ? 1 : side * 4 - 4;
+                for (; index < cells && !done; index++) {
+                    int dx = 0;
+                    int dy = 0;
+                    if (ring > 0) {
+                        int edge = index / (side - 1);
+                        int along = index % (side - 1);
+                        switch (edge) {
+                        case 0: dx = -ring + along; dy = -ring; break;
+                        case 1: dx = ring; dy = -ring + along; break;
+                        case 2: dx = ring - along; dy = ring; break;
+                        default: dx = -ring; dy = ring - along; break;
+                        }
+                    }
+                    CellStruct at = Make_Cell(cell.X + dx, cell.Y + dy);
+                    CoordStruct coord = Cell_Coord(at, 0);
+                    if (member->Unlimbo(coord, 0))
+                        done = true;
+                }
+                if (index >= cells) {
+                    ring++;
+                    index = 0;
+                }
+            }
+            ScenarioLoading++;
+            if (done) {
+                placed++;
+            } else {
+                delete member;
+            }
+        }
+    }
+    ScenarioLoading--;
+    RA2Log("Reinforcements: team %s at (%d,%d): %d of %d placed", type->ID, cell.X, cell.Y, placed, made);
+    return placed != 0;
+}
+
+// LogicClass::AI's team part (0x0053D890): every team's AI; the removed
+// ones are deleted after the loop.
+void Teams_AI(void)
+{
+    for (int i = 0; i < Teams.Count(); i++)
+        if (!Teams[i]->Removed)
+            Teams[i]->AI();
+    for (int i = Teams.Count() - 1; i >= 0; i--)
+        if (i < Teams.Count() && Teams[i]->Removed)
+            delete Teams[i];
+}
+
+void Clear_Teams(void)
+{
+    while (Teams.Count() > 0)
+        delete Teams[Teams.Count() - 1];
+}

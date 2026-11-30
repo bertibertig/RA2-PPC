@@ -1,0 +1,27 @@
+# m5.6: the first Allied mission from the menu at 640x480: Einzelspieler,
+# Neue Kampagne, the Allied emblem (difficulty as in ra2.ini); the
+# campaign starts ALL01T: MISSION.INI's briefing, the houses of [Houses],
+# the player house of [Basic] Player, the map objects with their tags,
+# the cell tags, the view on the home waypoint, and the trigger engine
+# running each frame (the teams with their scripts). A shot of the start
+# view, ten seconds of play, a second shot; Escape (port-only) back to
+# the menu, quit.
+# Logs: "Player house:", "Read_Cell_Tags:", "Scenario fill-in: view on
+# home waypoint", "Triggers and teams: N ms over M frames".
+timeout 600
+env RA2_SEED 0x01D1B1A1
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+wait 3000
+shot m56-a01-start.bmp
+wait 10000
+shot m56-a02-later.bmp
+key Escape
+wait 4000
+quit

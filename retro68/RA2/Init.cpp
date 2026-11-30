@@ -1463,10 +1463,21 @@ int Select_Game(void)
                 static int const player[5] = {2, 2, 1, 0, 0};    // Scenario +0x610
                 static int const computer[5] = {0, 1, 1, 1, 2};  // Scenario +0x60C
                 int difficulty = Options.Difficulty;
-                RA2Log("unported: start the campaign %s (difficulty %d: %d/%d, Session.Type 0, 0x00513C0A)",
-                       CampaignClass::Get(campaign)->ID, difficulty,
-                       difficulty >= 0 && difficulty < 5 ? player[difficulty] : -1,
-                       difficulty >= 0 && difficulty < 5 ? computer[difficulty] : -1);
+                if (difficulty >= 0 && difficulty < 5) {
+                    Scen.CDifficulty = player[difficulty];
+                    Scen.Difficulty = computer[difficulty];
+                }
+                SessionType = 0;
+                // m5.6: case 1 of the start switch (0x0051452x): Init_Random,
+                // then Start_Scenario(0, campaign), whose empty name is the
+                // campaign's Scenario= (0x0065BC9B). Read_Scenario_Data sets
+                // the difficulties anew from Options.Difficulty.
+                Init_Random();
+                CampaignClass const *entry = CampaignClass::Get(campaign);
+                RA2Log("Starting the campaign %s (%s), difficulty %d", entry->ID, entry->Scenario, difficulty);
+                if (Start_Scenario(entry->Scenario, campaign))
+                    return 1;  // into Main_Game's game loop (Conquer.cpp)
+                RA2Log("Start_Scenario failed for %s", entry->Scenario);
             }
             Draw_Shell_Background(0, true);
             choice = 1;

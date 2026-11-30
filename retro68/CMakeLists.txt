@@ -115,6 +115,19 @@ set(RA2_GAME_SOURCES
     RA2/Building.cpp
     RA2/Aircraft.cpp
     RA2/House.cpp
+    # m5.6: triggers, teams, scripts
+    RA2/AITriggerType.cpp
+    RA2/Script.cpp
+    RA2/TAction.cpp
+    RA2/TEvent.cpp
+    RA2/Tag.cpp
+    RA2/TagType.cpp
+    RA2/TaskForce.cpp
+    RA2/Team.cpp
+    RA2/Teamtype.cpp
+    RA2/Trigger.cpp
+    RA2/Trigtype.cpp
+    # m5.6 end
     RA2/Bdata.cpp
     RA2/Udata.cpp
     RA2/Idata.cpp

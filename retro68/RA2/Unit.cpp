@@ -16,6 +16,7 @@
 #include "Session.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Tag.h"  // m5.6
 
 TypeList<UnitClass *> Units;
 
@@ -31,6 +32,8 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
         PrimaryFacing.Set_ROT(type->ROT);
     }
     Units.Add(this);
+    if (house != 0)
+        house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
 UnitClass::~UnitClass(void)
@@ -38,6 +41,9 @@ UnitClass::~UnitClass(void)
     if (IsDown)
         Mark(MARK_UP);
     Units.Remove(this);
+    if (House != 0)
+        House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    Leave_Teams();  // m5.6
 }
 
 TechnoTypeClass const *UnitClass::Techno_Type_Class(void) const
@@ -127,7 +133,7 @@ void UnitClass::Read_INI(CCINIClass &ini)
         CoordStruct coord = Cell_Coord(cell, 0);
         int dir = tokens.Next_Int();
         MissionType mission = Mission_From_Name(tokens.Next());
-        tokens.Next();  // the tag (TagClass: not ported)
+        Attach_Tag_Token(unit, tokens.Next());  // m5.6: the tag
         char const *token = tokens.Next();
         if (token != 0)
             unit->Veterancy = atoi(token);  // 0x00713590 (VeterancyStruct: not ported)
