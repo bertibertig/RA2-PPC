@@ -1,0 +1,35 @@
+# m5.7-ship: naval movement (ShipLocomotionClass, MovementZone=Water,
+# SpeedType=Float) on ALL01T, started as phase5-all01 (Einzelspieler,
+# Neue Kampagne, the Allied emblem). ALL01T's four DRED (BadGuy2, cells
+# (61,91), (64,91), (58,90), (67,90)) never move by themselves in the
+# opening (ra2ref: mission Attack from frame 3, no motion in 700 frames),
+# so the port-only RA2_SHIP_ORDER (ShipLocomotion.cpp) gives three of them
+# a move order at frame 30 through the MEGAMISSION event path:
+#   (61,91) -> (75,95) water, past the two other ships on its row;
+#   (64,91) -> (72,98) water;
+#   (58,90) -> (50,85) water;
+#   (67,90) -> (62,84) land: another movement zone, must stay put.
+# Run with RA2_MOVE_TRACE=1 in the environment (Foot.cpp reads it with
+# getenv) for one "MOVE f=..." line per moving foot and frame.
+# Logs: "Ship test: ...", "Move: DRED arrived at (x,y)".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_SHIP_ORDER 30:61,91:75,95;30:64,91:72,98;30:58,90:50,85;30:67,90:62,84
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+wait 3000
+shot m57-ship-start.bmp
+wait_log Move: DRED arrived at (72,98)
+wait_log Move: DRED arrived at (50,85)
+wait_log Move: DRED arrived at (75,95)
+wait 1000
+shot m57-ship-later.bmp
+key Escape
+wait 4000
+quit

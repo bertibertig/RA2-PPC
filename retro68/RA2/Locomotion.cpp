@@ -10,6 +10,7 @@
 
 #include "DriveLocomotion.h"
 #include "Foot.h"
+#include "ShipLocomotion.h"   // m5.7-ship
 #include "Tactical.h"
 #include "WalkLocomotion.h"
 #include "ra2_platform.h"
@@ -148,6 +149,8 @@ LocomotionClass *Create_Locomotor(LocomotorKind kind)
         return new DriveLocomotionClass;
     case LOCO_WALK:
         return new WalkLocomotionClass;
+    case LOCO_SHIP:     // m5.7-ship
+        return new ShipLocomotionClass;
     default:
         break;
     }
