@@ -1,0 +1,78 @@
+// RA2 PPC, GNU General Public License version 3 (LICENSE).
+//
+// The skirmish AI of game.exe 1.006 (Phase 5 m5.5): the computer house's
+// per-frame AI (HouseClass::AI 0x004E4110, House.CPP), its base plan and
+// building placement (BaseClass, Base.cpp), the AI's factories and the
+// teams it makes from the AITriggerTypes. HouseClass members are declared
+// in House.h ("m5.5"); this header holds the rules the AI reads and the
+// hooks the other files call. docs/findings.md "Skirmish AI (m5.5)".
+
+#ifndef RA2_HOUSEAI_H
+#define RA2_HOUSEAI_H
+
+class BuildingClass;
+class BuildingTypeClass;
+class CCINIClass;
+class HouseClass;
+class TeamTypeClass;
+class UnitClass;
+template <class T> class TypeList;
+
+// The rules numbers of the AI ([IQ] 0x0064D850, [AI] 0x0064C2B0 and the
+// lists of [General] 0x00647F40); the per-difficulty lists are indexed
+// by the house's IQ (+0xC8: 0 hard, 1 normal, 2 easy).
+struct AIRulesStruct
+{
+    AIRulesStruct(void);
+    int MaxIQLevels;                    // +0x109C [IQ]
+    int IQSuperWeapons;                 // +0x10A0
+    int IQProduction;                   // +0x10A4
+    int IQGuardArea;                    // +0x10A8
+    int IQRepairSell;                   // +0x10AC
+    int IQHarvester;                    // +0x10C0
+    int IQSellBack;                     // +0x10C4
+    int AIBaseSpacing;                  // +0x10C8 [AI]
+    bool CompEasyBonus;                 // +0x1427 [AI]
+    int HarvestersPerRefinery;          // +0x1414 [General]
+    double PlacementDelay;              // +0x518 [General] minutes
+    int AIRestrictReplaceTime;          // +0xBE4 [General] frames
+    int TeamDelays[3];                  // +0xE30 [General]
+    int AlliedBaseDefenseCounts[3];     // +0xB90
+    int SovietBaseDefenseCounts[3];     // +0xBAC
+    int AIPickWallDefensePercent[3];    // +0xBC8
+    int AIHateDelays[3];                // +0xE4C
+    int FillEarliestTeamProbability[3]; // +0x1058
+    int MinimumAIDefensiveTeams[3];     // +0xFF8
+    int MaximumAIDefensiveTeams[3];     // +0x1014
+    int TotalAITeamCap[3];              // +0x1030
+};
+extern AIRulesStruct AIRule;
+
+// RulesClass::Process: the numbers above (called next to
+// Read_Trigger_Rules; the exe reads them in its section readers).
+void Read_AI_Rules(CCINIClass &ini);
+
+// game.exe 0x0044B480 (the AI part of BuildingClass 0x0043C930): an AI
+// house's factory building makes what the house chose (Suggest_New_
+// Object) in its own FactoryClass (+0x41C) and puts it out when done.
+void AI_Building_Factory_AI(BuildingClass *building);
+// The factory of an AI building, 0 none; Detach and the destructor.
+void AI_Building_Factory_Removed(BuildingClass *building);
+
+// game.exe 0x006FB100 / 0x00704440 (UnitClass::AI, Mission_Guard): an AI
+// house's MCV deploys (AutoBaseBuilding, +0x13B; `hunt`: and the house
+// has no construction yard yet, +0x60).
+bool AI_House_Deploys_Base(HouseClass const *house, bool hunt);
+// game.exe 0x00702F60 (UnitClass vtable +0x210 Mission_Hunt, the MCV
+// part): -1 when the unit is no base unit of the house (FootClass's
+// Hunt follows), else the mission delay.
+int AI_MCV_Mission_Hunt(UnitClass *unit);
+// game.exe 0x004EF5A0 (from Try_To_Deploy): the base plan once the AI's
+// construction yard stands.
+void AI_Base_Deployed(HouseClass *house, BuildingClass *yard);
+
+// The skirmish AI's per-frame line for tools/compare (RA2_AI_LOG): money,
+// counts, the chosen types.
+void AI_Log_Frame(void);
+
+#endif

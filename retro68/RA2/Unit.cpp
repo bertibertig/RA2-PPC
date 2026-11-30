@@ -13,6 +13,7 @@
 #include "Mouse.h"
 #include "Objectini.h"
 #include "Rules.h"
+#include "HouseAI.h"  // m5.5
 #include "Scenario.h"
 #include "Session.h"
 #include "Type.h"
@@ -170,20 +171,7 @@ bool Is_Base_Unit(UnitTypeClass const *type)
     return false;
 }
 
-// The house test of the AI MCV (HouseClass +0x13B, and for the Hunt in AI
-// also +0x60 == 0: nothing built yet). Neither field is read by the port
-// yet (m5.5): false, logged once, so the AI's MCV stays where it is.
-bool AI_House_Deploys_Base(HouseClass const *house, bool hunt)
-{
-    static bool logged = false;
-    if (!logged) {
-        logged = true;
-        RA2Log("unported (m5.5): the AI MCV's deploy decision (HouseClass +0x13B, +0x60)");
-    }
-    (void)house;
-    (void)hunt;
-    return false;
-}
+// AI_House_Deploys_Base: m5.5 (Base.cpp, HouseAI.h).
 
 }  // namespace
 
@@ -215,6 +203,17 @@ bool UnitClass::Ready_To_Commence(void) const
     }
     return true;
 }
+
+// --- m5.5: the AI MCV's Hunt (Base.cpp AI_MCV_Mission_Hunt) ---
+// game.exe 0x00702F60 (vtable +0x210)
+int UnitClass::Mission_Hunt(void)
+{
+    int delay = AI_MCV_Mission_Hunt(this);
+    if (delay >= 0)
+        return delay;
+    return FootClass::Mission_Hunt();
+}
+// --- end m5.5 ---
 
 // game.exe 0x00704440 (partial, see Unit.h)
 int UnitClass::Mission_Guard(void)
@@ -364,6 +363,7 @@ bool UnitClass::Try_To_Deploy(void)
     Retarget(Aircraft, this, building);
     Retarget(Buildings, this, building);
     building->IsReadyToCommence = true;
+    AI_Base_Deployed(House, building);  // m5.5: the AI's base plan (0x004EF5A0)
     // The strength in proportion (0x006FE52A: ftol(ratio * Strength), >= 1).
     int strength = Ftol_Int(Health_Ratio() * (double)btype->Strength);
     building->Strength = strength > 1 ? strength : 1;
@@ -632,6 +632,13 @@ void UnitClass::Assign_Destination(AbstractClass *target, bool flag)
 // crushable wall.
 void UnitClass::Per_Cell_Process(PCPType why)
 {
+    // m5.5: 0x006FE610's start: a deploying unit (turned or at a cell's
+    // centre) goes on with Try_To_Deploy (the AI MCV's Hunt waits on it).
+    if ((why == PCP_ROTATION || why == PCP_END) && IsDeploying) {
+        Try_To_Deploy();
+        if (!IsActive)
+            return;
+    }
     if (why == PCP_END) {
         Look();
         // vtable +0x2EC (Get_ROF(1)) / 4, truncating: the guard re-scan.

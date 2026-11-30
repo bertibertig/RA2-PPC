@@ -43,7 +43,7 @@ public:
     // game.exe 0x004E2E40 (inferred name Set_IQ): the AI's skill (0 easy
     // .. 2 hard for a computer house, 1 for a human); the Rules [Easy]/
     // [Normal]/[Difficult] multipliers that go with it are not ported.
-    void Set_IQ(int iq) { IQ = iq; }
+    void Set_IQ(int iq);  // m5.5: the team delay timer (HouseAI.cpp)
     // Alliances: +0x5674 (AllyMask) a bit per allied house ArrayIndex
     // (not the house itself); Is_Ally also counts the house itself.
     bool Is_Ally(HouseClass const *house) const;
@@ -208,6 +208,84 @@ public:
     int RatioTeamInfantry;      // +0x5554 (75)
     int RatioTeamUnits;         // +0x5558 (75)
     int BaseDefenseTeams;       // +0x555C the base defense teams (TeamClass)
+
+    // --- m5.5 skirmish AI (HouseAI.cpp, Base.cpp; docs/findings.md
+    // "Skirmish AI (m5.5)") ---
+    // The computer house's AI state, in its own struct so the constructor
+    // initialises it without touching the other milestones' lines.
+    struct AngerStruct {
+        HouseClass *House;
+        int Anger;
+    };
+    // BaseNodeClass (16 bytes in the exe): a building of the base plan.
+    struct BaseNodeStruct {
+        int Type;           // building type heap index; -1 a defense slot, -2..-4 special
+        CellStruct Cell;    // 0,0 not placed yet
+        bool Rebuild;       // +8 (the multiplayer rebuild gate 0x004F64C0)
+        int Attempts;       // +0xC
+    };
+    struct AIStruct {
+        AIStruct(void);
+        bool AutoBaseBuilding;          // +0x13B
+        bool NodeLogic;                 // +0x138 (1 in the ctor)
+        bool BaseSearch;                // +0x139 the MCV's deploy-spot search
+        bool HarvesterIgnore;           // +0x189
+        int Mode;                       // +0x12C (AI_Building/Unit/... order)
+        int AIMode;                     // +0x198 0 normal, 1 broke, 3 recently attacked, 4 sell
+        int LastAttackFrame;            // +0x5408 (LATime)
+        int EnemyHouse;                 // +0x54F0 (-1)
+        TypeList<AngerStruct> AngerNodes;  // +0x54F4
+        int ExpertTimerStart;           // +0x5524
+        int ExpertTimerLength;          // +0x552C
+        int EnemyTimerStart;            // +0x5530
+        int EnemyTimerLength;           // +0x5538
+        int TeamTimerStart;             // +0x5684
+        int TeamTimerLength;            // +0x568C
+        int BuildStructure;             // +0x553C chosen type indices (-1)
+        int BuildUnit;                  // +0x5540
+        int BuildInfantry;              // +0x5544
+        int BuildAircraft;              // +0x5548
+        TypeList<BaseNodeStruct> Nodes; // +0x55F4 BaseClass nodes
+        CellStruct BaseCenter;          // +0x5640
+        bool HasBaseCenter;
+    } AIData;
+
+    // game.exe 0x004E4110 (vtable +0x5C, HouseClass::AI; the parts after
+    // m5.4's power and production, Production_AI): AutoBaseBuilding, the
+    // team delay timer (AITriggerTypes, Create_One_Of), the trigger part
+    // (House_Triggers_AI, m5.6), the Expert_AI timer and the AI's
+    // production choices. Not ported: the flag carrier, the player
+    // messages, the superweapons and the multiplayer defeat check.
+    void AI(void);
+    // game.exe 0x004E8990 (Expert_AI): the enemy, the AI mode, the money
+    // urgency; the delay to the next call 105 + Random_Ranged(1, 7).
+    int Expert_AI(void);
+    // game.exe 0x004EEBA0 (Update_Anger, inferred name): `amount` onto the
+    // anger at `house`; the enemy the angriest other house.
+    void Update_Anger(int amount, HouseClass *house);
+    // game.exe 0x004E9660 / 0x004E9C90 / 0x004EA1B0 / 0x004EA4D0: the next
+    // building (base plan), vehicle, infantry and aircraft the AI's
+    // factories build (AIData.Build*).
+    void AI_Building(void);
+    void AI_Unit(void);
+    void AI_Infantry(void);
+    void AI_Aircraft(void);
+    // game.exe 0x004E74C0 (Suggest_New_Object, inferred name): the choice
+    // of a factory building's kind (an RTTI type), -1 none.
+    int Suggest_New_Object(int rtti) const;
+    // game.exe 0x004EF890 (inferred name Plan_Base): the base plan from
+    // the house's AIBuildThis= types, the [AI] lists and the defense
+    // counts (Random_Ranged for the extra refineries and the defenses).
+    void Plan_Base(void);
+    // game.exe 0x0042C3D0 (BaseClass, inferred name Next_Buildable_Index):
+    // the first node of `type` (-1 any) not built, -1 none.
+    int Next_Buildable(int type);
+    // game.exe 0x0042C000 / 0x0042C0A0: the node's building stands.
+    bool Node_Is_Built(int index) const;
+    BuildingClass *Node_Building(int index) const;
+    void AI_Link_Anger(void);
+    void AI_Unlink_Anger(void);
+    // --- end m5.5 ---
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.

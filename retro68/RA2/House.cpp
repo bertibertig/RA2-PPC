@@ -66,6 +66,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
         for (int i = 0; i < 0x14 && type->UINameText != 0 && type->UINameText[i] != 0; i++)
             UIName[i] = type->UINameText[i];
     }
+    AI_Link_Anger();  // m5.5 (HouseAI.cpp)
     ArrayIndex = Houses.Add(this);
     Allies |= 1u << (ArrayIndex & 0x1F);
     // 0x004E25EA: Scen.Random, scaled by Rules +0xD80 (AttackDelay).
@@ -76,6 +77,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
 
 HouseClass::~HouseClass(void)
 {
+    AI_Unlink_Anger();  // m5.5
     Houses.Remove(this);
     if (PlayerPtr == this)
         PlayerPtr = 0;

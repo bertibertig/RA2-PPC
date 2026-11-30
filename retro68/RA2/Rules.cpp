@@ -7,6 +7,7 @@
 // at the exe's place.
 
 #include "Rules.h"
+#include "HouseAI.h"  // m5.5
 
 #include "Mouse.h"
 #include "Scenario.h"
@@ -254,6 +255,8 @@ void RulesClass::Process(CCINIClass &ini)
     // m5.6: the trigger and team numbers of [General] (CloseEnough, the
     // reveal radius and the rest; TriggerRules).
     Read_Trigger_Rules(ini);
+    // m5.5: the AI's numbers of [IQ], [AI] and [General] (HouseAI.cpp).
+    Read_AI_Rules(ini);
     Load_Types(ini);
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
     Crate_Rules(ini);

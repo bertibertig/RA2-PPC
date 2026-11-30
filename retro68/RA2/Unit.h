@@ -67,6 +67,10 @@ public:
     // then FootClass::Mission_Guard.
     virtual int Mission_Guard(void);
     // ---- end m5.1 ----
+    // --- m5.5: vtable +0x210 (game.exe 0x00702F60): an MCV of a
+    // computer house finds its deploy spot and deploys; else
+    // FootClass::Mission_Hunt ---
+    virtual int Mission_Hunt(void);
 
     UnitTypeClass *Type;        // +0x5AC
     UnitClass *FollowerCar;     // +0x5B0 [Units] follows (trains)

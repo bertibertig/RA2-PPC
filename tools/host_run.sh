@@ -90,6 +90,9 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         RA2/Foot.cpp|RA2/FootPath.cpp|RA2/AStar.cpp|RA2/Locomotion.cpp|RA2/DriveLocomotion.cpp|RA2/WalkLocomotion.cpp|RA2/MapZones.cpp|\
         RA2/Factory.cpp|RA2/Production.cpp|RA2/House.cpp|RA2/Tiberium.cpp)
             compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
+        # m5.5: the skirmish AI (the same rounding).
+        RA2/HouseAI.cpp|RA2/Base.cpp)
+            compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done

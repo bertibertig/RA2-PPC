@@ -3,6 +3,7 @@
 // BuildingClass of game.exe 1.006 (Building.cpp; see Building.h).
 
 #include "Building.h"
+#include "HouseAI.h"  // m5.5
 
 #include <string.h>  // m5.6
 
@@ -75,6 +76,7 @@ BuildingClass::~BuildingClass(void)
     Buildings.Remove(this);
     if (House != 0)
         House->Remove_Tracking(this);  // m5.6 (0x004EA800)
+    AI_Building_Factory_Removed(this);  // m5.5
 }
 
 TechnoTypeClass const *BuildingClass::Techno_Type_Class(void) const
@@ -230,6 +232,7 @@ void BuildingClass::AI(void)
     if (Ready_To_Commence() && Commence())
         IsReadyToCommence = false;
     Production_AI();  // m5.4: the queued anim control, power, repair
+    AI_Building_Factory_AI(this);  // m5.5: an AI house's factory (0x0044B480)
 }
 
 // game.exe 0x00445620 (partial, see Building.h). Armed: vtable +0x28C

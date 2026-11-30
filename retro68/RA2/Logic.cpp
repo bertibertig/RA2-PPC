@@ -63,7 +63,13 @@ void Logic_FPU_Leave(void)
 // The weak defaults of the milestones' call sites (Logic.h).
 RA2_WEAK void Logic_Tiberium_AI(void) {}
 RA2_WEAK void Logic_Factories_AI(void) {}
-RA2_WEAK void Logic_Houses_AI(void) {}
+// m5.5 defines it (HouseAI.cpp: HouseClass::AI with the trigger part);
+// without it the houses' trigger part alone (m5.6).
+RA2_WEAK void Logic_Houses_AI(void)
+{
+    for (int i = 0; i < Houses.Count(); i++)
+        House_Triggers_AI(Houses[i]);
+}
 RA2_WEAK void Logic_Combat_AI(void) {}
 
 // game.exe 0x0053D890
@@ -91,10 +97,8 @@ void LogicClass::AI(void)
     // loop above (the exe deletes at once) and the combat test harness.
     Logic_Combat_AI();
     Logic_Factories_AI();
-    // 15. every house's AI: its trigger part (HouseClass::AI 0x004E4B72,
-    // m5.6) here, the rest is m5.5's.
-    for (int i = 0; i < Houses.Count(); i++)
-        House_Triggers_AI(Houses[i]);
+    // 15. every house's AI in house order (m5.5 Logic_Houses_AI; its
+    // trigger part 0x004E4B72 is m5.6's House_Triggers_AI).
     Logic_Houses_AI();
 }
 
