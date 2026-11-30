@@ -153,7 +153,17 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     ZFudgeColumn(5),
     ZFudgeTunnel(10),
     ZFudgeBridge(0),
-    JumpjetHeight(0),
+    JumpjetHeight(500),  // m5.7-jumpjet: 500 as in 0x006D9B40 (was 0)
+    // ---- m5.7-jumpjet ----
+    JumpjetTurnRate(4),
+    JumpjetSpeed(14),
+    JumpjetClimb(5.0f),
+    JumpjetCrash(5.0f),
+    JumpjetAccel(2.0f),
+    JumpjetWobbles(0.15f),
+    JumpjetNoWobbles(false),
+    JumpjetDeviation(40),
+    // ---- end ----
     TurretOffset(0),
     RotCount(0),
     Remapable(false),
@@ -326,6 +336,16 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     NoShadow = ini.Get_Bool(ID, "NoShadow", NoShadow);
     JumpjetHeight = ini.Get_Int(ID, "JumpjetHeight", JumpjetHeight);
     JumpJet = ini.Get_Bool(ID, "JumpJet", JumpJet);
+    // ---- m5.7-jumpjet ----
+    JumpjetTurnRate = ini.Get_Int(ID, "JumpjetTurnRate", JumpjetTurnRate);
+    JumpjetSpeed = ini.Get_Int(ID, "JumpjetSpeed", JumpjetSpeed);
+    JumpjetClimb = (float)ini.Get_Double(ID, "JumpjetClimb", JumpjetClimb);
+    JumpjetCrash = (float)ini.Get_Double(ID, "JumpjetCrash", JumpjetCrash);
+    JumpjetAccel = (float)ini.Get_Double(ID, "JumpjetAccel", JumpjetAccel);
+    JumpjetWobbles = (float)ini.Get_Double(ID, "JumpjetWobbles", JumpjetWobbles);
+    JumpjetNoWobbles = ini.Get_Bool(ID, "JumpjetNoWobbles", JumpjetNoWobbles);
+    JumpjetDeviation = ini.Get_Int(ID, "JumpjetDeviation", JumpjetDeviation);
+    // ---- end ----
     ZFudgeCliff = ini.Get_Int(ID, "ZFudgeCliff", ZFudgeCliff);
     ZFudgeColumn = ini.Get_Int(ID, "ZFudgeColumn", ZFudgeColumn);
     ZFudgeTunnel = ini.Get_Int(ID, "ZFudgeTunnel", ZFudgeTunnel);

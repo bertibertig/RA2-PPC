@@ -15,6 +15,7 @@
 #include "Hdata.h"
 #include "House.h"
 #include "Infantry.h"
+#include "JumpjetLocomotion.h"  // m5.7-jumpjet (Move_Trace)
 #include "Locomotion.h"
 #include "Map.h"
 #include "Mouse.h"
@@ -102,6 +103,7 @@ FootClass::FootClass(HouseClass *house) :
     GuardScanTimer.Set(0);
     WasNavigating = false;
     ArrivalFrame = -100;
+    IsCrashing = false;  // m5.7-jumpjet
     Foots.Add(this);
 }
 
@@ -157,6 +159,25 @@ bool FootClass::Mark(MarkType mark)
 {
     if (mark == MARK_CHANGE)
         return true;
+    // ---- m5.7-jumpjet ----
+    // 0x004C2E60 puts the object into its cells (MapClass 0x0054AB70 /
+    // 0x0054AF70) only in the ground layer; in the air (a jumpjet) only
+    // IsDown changes (ObjectClass 0x005D4160).
+    if (In_Which_Layer() != LAYER_GROUND) {
+        if (IsInLimbo)
+            return false;
+        if (mark == MARK_UP) {
+            if (!IsDown)
+                return false;
+            IsDown = false;
+            return true;
+        }
+        if (IsDown)
+            return false;
+        IsDown = true;
+        return true;
+    }
+    // ---- end ----
     return TechnoClass::Mark(mark);
 }
 
@@ -409,6 +430,16 @@ void FootClass::Move_Trace(void)
            (unsigned short)PrimaryFacing.Desired, (unsigned short)PrimaryFacing.Start,
            PrimaryFacing.Timer.StartFrame, PrimaryFacing.Timer.TimeLeft,
            (unsigned short)TurretFacing.Desired, (int)Mission, path);
+    // ---- m5.7-jumpjet ----
+    // The flight of a jumpjet: height above the floor, locomotor state,
+    // current/target speed (leptons per frame, truncated), target height.
+    if (Locomotor != 0 && Locomotor->Kind() == LOCO_JUMPJET) {
+        JumpjetLocomotionClass const *jj = static_cast<JumpjetLocomotionClass const *>(Locomotor);
+        RA2Log("MOVEJJ f=%d %s %08lX h=%d state=%d spd=%d tgt=%d th=%d face=%d", Frame, Name(),
+               (unsigned long)UniqueID, Height(), jj->State, (int)jj->CurrentSpeed, (int)jj->TargetSpeed,
+               jj->TargetHeight, (unsigned short)jj->Facing.Current());
+    }
+    // ---- end ----
 }
 
 // game.exe 0x004C9BD0, the movement part (see Foot.h). The audio end,
@@ -450,3 +481,15 @@ void FootClass::Clear_Navigation(void)
 {
     DestinationQueue.Clear();
 }
+
+// ---- m5.7-jumpjet ----
+// The 0x117C radio message (see Foot.h): not ported.
+void FootClass::Jumpjet_Crash_Landed(void)
+{
+    static bool logged = false;
+    if (!logged) {
+        logged = true;
+        RA2Log("unported: radio 0x117C (a crashed jumpjet on the ground; UnitClass 0x00709890)");
+    }
+}
+// ---- end ----

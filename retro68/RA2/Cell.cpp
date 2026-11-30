@@ -24,6 +24,7 @@
 #include "Tiberium.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Building.h"  // m5.7-jumpjet (Height_With_Objects)
 
 namespace {
 
@@ -129,6 +130,9 @@ void CellClass::Clear(void)
     SightFlags = 0;
     InfantryOwner = -1;     // m5.2-W
     AltInfantryOwner = -1;  // m5.2-W
+    // ---- m5.7-jumpjet ----
+    Jumpjet = 0;
+    // ---- end ----
 }
 
 // game.exe 0x00473B30
@@ -874,3 +878,49 @@ CoordStruct CellClass::Center_Coord(void) const
     c.Z = Floor_Height(c.X, c.Y);
     return c;
 }
+
+// ---- m5.7-jumpjet ----
+// game.exe 0x0047CF30
+bool CellClass::Set_Jumpjet(TechnoClass *techno)
+{
+    if (techno == 0) {
+        Jumpjet = 0;
+        return true;
+    }
+    if (Jumpjet != 0 && Jumpjet != techno)
+        return false;
+    Jumpjet = techno;
+    return true;
+}
+
+// game.exe 0x0047A290
+int CellClass::Height_With_Objects(void) const
+{
+    int height = Floor_Height(0x80, 0x80);
+    if (FrontEndMenus) {
+        for (ObjectClass *o = OccupierPtr; o != 0; o = o->Next) {
+            if (o->What_Am_I() == RTTI_BUILDING) {
+                // The type's vtable +0x7C (the dimensions; Z = Height * 104).
+                BuildingTypeClass const *type = static_cast<BuildingClass *>(o)->Type;
+                return height + (type != 0 ? type->Height * CELL_HEIGHT : 0);
+            }
+        }
+    }
+    // 0x00471660 (FindTechnoNearestTo, not on the bridge, nothing
+    // excluded): any techno in the cell.
+    for (ObjectClass *o = OccupierPtr; o != 0; o = o->Next) {
+        if (o->Is_Techno())
+            return height + 0x55;
+    }
+    return height;
+}
+
+// game.exe 0x00476460
+bool CellClass::Is_Spot_Free(int spot, bool alt) const
+{
+    if (spot == 0 || spot == 1)
+        return false;
+    unsigned flags = alt ? AltOccupationFlags : OccupationFlags;
+    return (flags & 0xFF & (1u << spot)) == 0;
+}
+// ---- end ----

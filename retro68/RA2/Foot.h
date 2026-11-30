@@ -237,6 +237,20 @@ public:
     virtual int Mission_Area_Guard(void);
     // ---- end m5.1 ----
 
+    // ---- m5.7-jumpjet ----
+    // Techno +0x37D (inferred name IsCrashing): set by the crash (vtable
+    // +0x380, FootClass 0x004CD4B0, from the death of a flying object;
+    // not ported, m5.3's death path must set it); the jumpjet locomotor
+    // then drops the object (State 5).
+    bool IsCrashing;
+    // The radio message 0x117C (RadioClass vtable slot 0 on +0x08) the
+    // jumpjet locomotor sends when a crashing object reached the ground
+    // (game.exe 0x00530940). UnitClass 0x00709890 answers with
+    // Set_Height(0) and the explosion or the death weapon; not ported:
+    // the owner of the death path (m5.3) provides it. The default logs once.
+    virtual void Jumpjet_Crash_Landed(void);
+    // ---- end ----
+
     bool AutocreateNo;          // +0x379 [Units]/[Infantry]/[Aircraft] AutocreateNo
     bool AutocreateYes;         // +0x37A
 };
