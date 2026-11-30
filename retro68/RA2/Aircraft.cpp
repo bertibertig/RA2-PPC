@@ -16,17 +16,29 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#include "Locomotion.h"  // m5.7-rocket
 
 TypeList<AircraftClass *> Aircraft;
 
 // game.exe 0x00413A40
 AircraftClass::AircraftClass(AircraftTypeClass *type, HouseClass *house) :
     FootClass(house),
-    Type(type)
+    Type(type),
+    IsKamikaze(false)  // m5.7-rocket
 {
     if (type != 0) {
         Strength = type->Strength;
         PrimaryFacing.Set_ROT(type->ROT);
+        // ---- m5.7-rocket ----
+        // The locomotor of the type's CLSID (as the unit's): only the
+        // rockets' here (V3ROCKET, DMISL); the Fly locomotor of the other
+        // aircraft is the aircraft milestone's.
+        if (Locomotor_Kind(type->Locomotor) == LOCO_ROCKET) {
+            Locomotor = Create_Locomotor(LOCO_ROCKET);
+            if (Locomotor != 0)
+                Locomotor->Link_To_Object(this);
+        }
+        // ---- end ----
     }
     Aircraft.Add(this);
     if (house != 0)

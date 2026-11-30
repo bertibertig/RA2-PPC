@@ -33,6 +33,9 @@ public:
     static void Read_INI(CCINIClass &ini);
 
     AircraftTypeClass *Type;
+    // ---- m5.7-rocket ----
+    bool IsKamikaze;  // +0x5B2 a launched missile (KamikazeControl, SpawnManager.cpp)
+    // ---- end ----
 };
 
 // Every aircraft (the exe's AircraftClass vector).

@@ -59,6 +59,11 @@ extern LogicClass Logic;  // 0x00832470
 void Logic_Tiberium_AI(void);        // Tiberium growth (unported)
 void Logic_Factories_AI(void);       // m5.4
 void Logic_Houses_AI(void);          // m5.5
+// ---- m5.7-rocket ----
+// Step 6's 0x005317C0 (KamikazeControl AI, SpawnManager.cpp): the
+// launched missiles are ordered at their target cells every 30 frames.
+void Logic_Kamikaze_AI(void);
+// ---- end ----
 // m5.3 (port only, Combat.cpp): after the objects' AI (bullets and anims
 // are logic objects, TechnoClass::AI runs Combat_AI): the deferred
 // deletes of the dead objects and the combat test harness.

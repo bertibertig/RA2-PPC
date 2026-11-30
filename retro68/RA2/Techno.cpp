@@ -125,6 +125,11 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     Spawns(0),
     SpawnsNumber(0),
     Spawned(false),
+    // ---- m5.7-rocket ----
+    SpawnRegenRate(0),
+    SpawnReloadRate(0),
+    MissileSpawn(false),
+    // ---- end ----
     Explodes(false),
     Turret(false),
     TurretSpins(false),
@@ -321,6 +326,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     if (ini.Get_String(ID, "Spawns", "", buffer, sizeof(buffer)) != 0)
         Spawns = AircraftTypeClass::Find_Or_Make(buffer);
     SpawnsNumber = ini.Get_Int(ID, "SpawnsNumber", SpawnsNumber);
+    // ---- m5.7-rocket ----
+    SpawnRegenRate = ini.Get_Int(ID, "SpawnRegenRate", SpawnRegenRate);
+    SpawnReloadRate = ini.Get_Int(ID, "SpawnReloadRate", SpawnReloadRate);
+    MissileSpawn = ini.Get_Bool(ID, "MissileSpawn", MissileSpawn);
+    // ---- end ----
     ConsideredAircraft = ini.Get_Bool(ID, "ConsideredAircraft", ConsideredAircraft);
     Organic = ini.Get_Bool(ID, "Organic", Organic);
     NoShadow = ini.Get_Bool(ID, "NoShadow", NoShadow);
@@ -423,6 +433,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "TEvent.h"  // m5.6 (the select event)
 #include "Tag.h"
 #include "Target.h"
+#include "SpawnManager.h"  // m5.7-rocket
 
 int Random_Draws(void)
 {
@@ -450,7 +461,11 @@ TechnoClass::TechnoClass(HouseClass *house) :
     Ammo(-1),
     BurstIndex(0),
     ArmorBias(1.0),
-    FirepowerBias(1.0)
+    FirepowerBias(1.0),
+    // ---- m5.7-rocket ----
+    SpawnManager(0),
+    SpawnOwner(0)
+    // ---- end ----
 {
     // m5.1: into the unique ID table (the derived constructors do it in
     // the exe, 0x004FF640 and the others).
@@ -465,6 +480,15 @@ TechnoClass::~TechnoClass(void)
     // m5.1: out of the ID table; the pointers to it are announced
     // expired (AnnounceExpiredPointer, Logic.cpp).
     Unique_ID_Unregister(this);
+    // ---- m5.7-rocket ----
+    // The spawn manager goes with its owner (its nodes are removed, the
+    // missiles in flight keep flying; SpawnManager.cpp).
+    if (SpawnManager != 0) {
+        SpawnManagerClass *manager = SpawnManager;
+        SpawnManager = 0;
+        delete manager;
+    }
+    // ---- end ----
     Detach_All(this, true);
 }
 
@@ -538,6 +562,13 @@ void TechnoClass::AI(void)
     AI_Targeting();
     if (!IsActive)
         return;
+    // ---- m5.7-rocket ----
+    // The spawn manager's AI (0x00689C90, SpawnManager.cpp).
+    if (SpawnManager != 0)
+        SpawnManager->AI();
+    if (!IsActive)
+        return;
+    // ---- end ----
     // m5.3: the combat part (the range check and the class's firing:
     // Unit 0x006FBC90, Infantry 0x00507530, the building's Mission_Attack
     // part), run from the techno's AI as the exe's class AIs do.
@@ -559,6 +590,14 @@ void TechnoClass::Detach(AbstractClass *target, bool all)
         ArchiveTarget = 0;
     if (Destination == target)
         Destination = 0;
+    // ---- m5.7-rocket ----
+    // 0x006D2D10: the spawn manager lets go of `target`; the launcher of
+    // a spawn is forgotten.
+    if (SpawnManager != 0)
+        SpawnManager->Detach(target);
+    if (SpawnOwner == target)
+        SpawnOwner = 0;
+    // ---- end ----
     RadioClass::Detach(target, all);
 }
 
@@ -683,6 +722,11 @@ void TechnoClass::Assign_Target(AbstractClass *target)
         if (!object->IsActive || object->Strength == 0)
             result = 0;
     }
+    // ---- m5.7-rocket ----
+    // 0x006C9AF0: no target any more stops the spawns' attack.
+    if (SpawnManager != 0 && result == 0)
+        SpawnManager->Set_Target(0);
+    // ---- end ----
     TarCom = result;
 }
 
@@ -833,6 +877,13 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
     ObjectClass *object = (ObjectClass *)target;
     if (object->Strength <= 0 || object->IsInLimbo || !object->IsActive)
         return FIRE_ILLEGAL;
+    // ---- m5.7-rocket ----
+    // 0x006C9430: a Spawner= weapon (WeaponType +0x10D) waits while no
+    // spawn is alive (0x0068A630). The tests 0x006CF670 and vtable +0x328
+    // before it (FIRE_CANT) are not analysed.
+    if (w->WeaponType->Spawner && (SpawnManager == 0 || SpawnManager->Count_Alive() == 0))
+        return FIRE_REARM;
+    // ---- end ----
     if (ROF_Left() != 0)
         return FIRE_REARM;
     if (Ammo == 0)
@@ -910,6 +961,16 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     BulletTypeClass *p = wt->Projectile;
     if (p == 0)
         return 0;
+    // ---- m5.7-rocket ----
+    // 0x006CA890: a Spawner= weapon fires no bullet and starts no ROF; it
+    // gives the spawn manager the target (the shroud and radar parts of
+    // the exe's branch are not ported).
+    if (wt->Spawner) {
+        if (SpawnManager != 0)
+            SpawnManager->Set_Target(target);
+        return 0;
+    }
+    // ---- end ----
     ObjectClass *object = (ObjectClass *)target;
     CoordStruct tc = object->Target_Coord();
     CoordStruct fire = Fire_Coord(which);

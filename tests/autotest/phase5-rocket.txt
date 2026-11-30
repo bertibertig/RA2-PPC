@@ -1,0 +1,49 @@
+# Phase 5 m5.7 rockets (port-only harness RA2_ROCKET_TEST, RocketTest.cpp):
+# the phase5-combat skirmish (MP06T2, seed 0x01D1B1A1, Africans); after
+# the map load a V3 launcher of the player is put 4 cells east of the
+# player's MCV and a Rhino tank of the computer player 12 cells east of
+# the launcher; the launcher attacks it. Its Spawner= weapon hands the
+# target to the spawn manager, which unlimbos the V3ROCKET on the
+# launcher; the rocket locomotor tilts it (60 frames), raises it to
+# V3RocketAltitude, curves it down (LazyCurve) and detonates it at the
+# nose (V3Warhead, 200 damage).
+# RA2_ROCKET_TRACE=1 logs:
+#   "SpawnManager: frame F V3 slot 0 launches V3ROCKET ..."
+#   "Rocket: frame F V3ROCKET state S coord (x,y,z) height H pitch P speed V facing D"
+#     each flying frame
+#   "Rocket: frame F V3ROCKET explodes at (x,y,z) cell X,Y damage 200 warhead V3WH"
+#   "Rocket: frame F hit <name> <id> strength a -> b" per damaged techno
+# and the launcher rebuilds its rocket after SpawnRegenRate (400) frames
+# ("SpawnManager: ... rebuilt"), then fires again while the Rhino lives.
+# RA2_ROCKET_TEST=dred does the same with a Dreadnought (two DMISL).
+# Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+env RA2_ROCKET_TEST v3
+env RA2_ROCKET_TRACE 1
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 2000
+shot m57-r00-start.bmp
+wait_log V3ROCKET state 3
+shot m57-r01-raise.bmp
+wait_log V3ROCKET explodes
+shot m57-r02-hit.bmp
+wait 3000
+shot m57-r03-after.bmp
+key Escape
+wait 6000
+quit

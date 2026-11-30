@@ -189,6 +189,23 @@ double Fast_Atan2(double y, double x)
     return r;
 }
 
+// ---- m5.7-rocket ----
+// game.exe 0x004BA5B0
+double Fast_Atan(double x)
+{
+    Make_Tables();
+    // The full x over the float step; the sign from x stored as a float.
+    float fx = (float)x;
+    int index = Ftol_Int(x / (double)AtanStep);
+    if (index < 0)
+        index = -index;
+    double r = index < 0x1001 ? AtanTable[index] : 1.5707963705062866;  // 0x007A0F8C
+    if (fx < 0.0f)
+        r = -r;
+    return r;
+}
+// ---- end ----
+
 // game.exe 0x004BA580
 double Fast_Acos(double x)
 {

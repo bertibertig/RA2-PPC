@@ -41,6 +41,10 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     Units.Add(this);
     if (house != 0)
         house->Add_Tracking(this);  // m5.6 (0x004EA970)
+    // ---- m5.7-rocket ----
+    // TechnoClass::Init 0x006C1C50 (after the tracking): the spawn manager.
+    Init_Spawn_Manager();
+    // ---- end ----
 }
 
 UnitClass::~UnitClass(void)

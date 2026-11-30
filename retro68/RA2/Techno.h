@@ -13,6 +13,7 @@
 class EventClass;        // m5.1
 class BulletClass;       // m5.3
 struct WeaponStruct;     // m5.3
+class SpawnManagerClass;  // m5.7-rocket
 
 class TechnoClass : public RadioClass
 {
@@ -218,6 +219,19 @@ public:
     double FirepowerBias;       // +0x128 (1.0)
     int ROF_Left(void) const;
     // --- end m5.3 ---
+
+    // ---- m5.7-rocket ----
+    // +0x238: the spawn manager of a type with Spawns= (V3, Dreadnought;
+    // TechnoClass::Init 0x006C1C50 makes it, SpawnManager.cpp).
+    SpawnManagerClass *SpawnManager;
+    // +0x23C: the launcher of a spawned object (its veterancy chooses the
+    // rocket's elite warhead; Detach clears it).
+    TechnoClass *SpawnOwner;
+    // game.exe 0x006C1C50 (TechnoClass::Init, the spawn part): the spawn
+    // manager when the type has Spawns= (the derived constructors call it
+    // after the house tracking).
+    void Init_Spawn_Manager(void);
+    // ---- end ----
 };
 
 
