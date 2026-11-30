@@ -196,8 +196,10 @@ AnimClass::AnimClass(AnimTypeClass *type, CoordStruct const &coord, int delay, i
 // game.exe 0x00420A90
 AnimClass::~AnimClass(void)
 {
-    if (OwnerObject != 0)
+    if (OwnerObject != 0) {
+        OwnerObject->HasParachute = false;  // m5.7 (0x00420B0B)
         OwnerObject = 0;
+    }
     Array.Remove(this);
 }
 
@@ -290,6 +292,7 @@ void AnimClass::UnInit(void)
 void AnimClass::Set_Owner_Object(ObjectClass *object)
 {
     if (OwnerObject != 0) {
+        OwnerObject->HasParachute = false;  // m5.7 (0x004225A6)
         CoordStruct c = Center_Coord();
         bool down = InLayer != LAYER_NONE;
         if (down)
@@ -303,6 +306,7 @@ void AnimClass::Set_Owner_Object(ObjectClass *object)
         CoordStruct c = Center_Coord();
         Remove_From_Layer(this);
         OwnerObject = object;
+        object->HasParachute = true;  // m5.7 (owner +0x78)
         CoordStruct o = object->Center_Coord();
         Coord = Make_Coord(c.X - o.X, c.Y - o.Y, c.Z - o.Z);
         if (IsActive && !IsInLimbo)

@@ -446,6 +446,10 @@ void InfantryClass::Read_INI(CCINIClass &ini)
 // game.exe 0x00502D20 (partial, see Infantry.h)
 void InfantryClass::AI(void)
 {
+    // ---- m5.7-teleport ----
+    if (Chrono_Warp_AI())
+        return;
+    // ---- end ----
     if (Ready_To_Commence()) {
         if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE)
             Enter_Idle_Mode(false);
@@ -705,7 +709,7 @@ void InfantryClass::Walk_Sequence_AI(void)
     }
 }
 
-// game.exe 0x00501CE0. Not ported: the jumpjet same-cell test, the
+// game.exe 0x00501CE0 (the jumpjet same-cell test: m5.7). Not ported: the
 // enter-a-transport radio link (MISSION_ENTER keeps the path) and the
 // walk locomotor's destination queue (bridges).
 void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
@@ -713,6 +717,16 @@ void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
     bool human = House != 0 && House->Is_Human();
     if (human && Sequence >= 0x1B && Sequence <= 0x1E)
         return;  // deploying
+    // ---- m5.7-jumpjet ----
+    // 0x00501D24: jumpjet infantry ignore a target in their own cell (the
+    // centres' cells).
+    if (Type != 0 && Type->JumpJet && target != 0) {
+        CellStruct own = Coord_Cell(Center_Coord());
+        CellStruct at = Coord_Cell(target->Center_Coord());
+        if (own.X == at.X && own.Y == at.Y)
+            return;
+    }
+    // ---- end ----
     if (Locomotor != 0 && Locomotor->Is_Moving() && target != 0) {
         // The next cell's IsClearToMove (0x004834A0; the port: its land
         // speed): a re-plan from where the walker is.
@@ -724,8 +738,39 @@ void InfantryClass::Assign_Destination(AbstractClass *target, bool flag)
     // Type +0xC0D / +0xC00 (inferred: not a crawler) are not ported.
     if (human && target != 0 && NavCom == target && IsProne)
         Do_Action(DO_UP, false, false);
-    if (Mission != MISSION_ENTER && MissionQueue != MISSION_ENTER)
+    // ---- m5.7-transport ----
+    // 0x00501EB3: entering a transport opens the radio link here: HELLO,
+    // then DOCKING ("may I come in?"; DOCKING back means the transport
+    // drives here, keep the old destination). A busy unit or building is
+    // queued (QueueUpToEnter, Enter_Queue_AI asks again each frame).
+    if ((Get_Mission() == MISSION_ENTER || MissionQueue == MISSION_ENTER) && !Has_Any_Link()) {
+        TechnoClass *t = 0;
+        if (target != 0) {
+            RTTIType rtti = target->What_Am_I();
+            if (rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT || rtti == RTTI_BUILDING || rtti == RTTI_INFANTRY)
+                t = static_cast<TechnoClass *>(target);
+        }
+        if (t != 0) {
+            if (t->Has_Any_Link()) {
+                if (t->What_Am_I() == RTTI_UNIT || t->What_Am_I() == RTTI_BUILDING) {
+                    QueueUpToEnter = t;
+                    Set_Archive_Target(0);
+                    target = 0;
+                } else {
+                    Set_Archive_Target(target);
+                }
+            } else if (Transmit_Message(RADIO_HELLO, t) == RADIO_ROGER) {
+                RadioMessageType answer = Transmit_Message(RADIO_DOCKING);
+                if (answer == RADIO_DOCKING)
+                    return;
+                if (answer != RADIO_ROGER)
+                    Transmit_Message(RADIO_OVER_OUT);
+            }
+        }
+    } else {
         PathDirections[0] = PATH_END;
+    }
+    // ---- end ----
     FootClass::Assign_Destination(target, flag);
 }
 
@@ -740,6 +785,10 @@ void InfantryClass::Per_Cell_Process(PCPType why)
         // NextMission (vtable +0x1D4): the port's Assign_Mission sets the
         // mission at once.
         Look();
+        // ---- m5.7-transport ----
+        if (Per_Cell_Enter())
+            return;
+        // ---- end ----
     }
     if (IsActive)
         FootClass::Per_Cell_Process(why);
@@ -778,3 +827,178 @@ void InfantryClass::Walk_Stopped(void)
     }
 }
 // --- end m5.2 ---
+
+// m5.7: game.exe 0x005083B0
+bool InfantryClass::Spawn_Parachuted(CoordStruct const &coord)
+{
+    if (!ObjectClass::Spawn_Parachuted(coord))
+        return false;
+    if (House == 0 || !House->Is_Human())
+        Queue_Mission(MISSION_HUNT, false);
+    else
+        Queue_Mission(MISSION_GUARD, false);
+    Do_Action(0x21, true, false);
+    return true;
+}
+
+// ---------------------------------------------------------------------
+// ---- m5.7-transport (Infantry.h "m5.7-transport"; FootCargo.cpp) ----
+
+#include "Cell.h"
+#include "Team.h"
+#include "WalkLocomotion.h"
+
+// m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
+static bool LocoTraceOnce0 = false;
+
+namespace {
+
+// The exe's 8-way direction of a 16-bit facing: ((f >> 12) + 1) >> 1 & 7.
+int Scatter_Dir8(unsigned short facing)
+{
+    return (((facing >> 12) + 1) >> 1) & 7;
+}
+
+// CellClass::GetBuilding 0x004717B0 / GetAircraft 0x00473E80 / GetUnit
+// 0x00473E30: the first object of the kind in the cell (the two foot
+// kinds on the bridge deck with `alt`).
+TechnoClass *Cell_Kind(CellClass *cell, RTTIType rtti, bool alt)
+{
+    for (ObjectClass *o = alt ? cell->AltOccupierPtr : cell->OccupierPtr; o != 0; o = o->Next)
+        if (o->What_Am_I() == rtti)
+            return static_cast<TechnoClass *>(o);
+    return 0;
+}
+
+// The order 0x00500AA0 looks for the object to enter: a Doggie= (the
+// dogs) units first, everyone else buildings first.
+TechnoClass *Enter_Candidate(CellClass *cell, bool doggie, bool alt)
+{
+    TechnoClass *t;
+    if (doggie) {
+        t = Cell_Kind(cell, RTTI_UNIT, alt);
+        if (t == 0)
+            t = Cell_Kind(cell, RTTI_AIRCRAFT, alt);
+        if (t == 0)
+            t = Cell_Kind(cell, RTTI_BUILDING, false);
+    } else {
+        t = Cell_Kind(cell, RTTI_BUILDING, false);
+        if (t == 0)
+            t = Cell_Kind(cell, RTTI_AIRCRAFT, alt);
+        if (t == 0)
+            t = Cell_Kind(cell, RTTI_UNIT, alt);
+    }
+    return t;
+}
+
+} // namespace
+
+// game.exe 0x00504120 (vtable +0x15C)
+void InfantryClass::Scatter(CoordStruct const &threat, bool forced, bool nokidding)
+{
+    if (Type == 0)
+        return;
+    bool deploying = Sequence >= 0x1B && Sequence <= 0x1E;
+    if (deploying && forced && nokidding)
+        Do_Action(0x1F, false, false);  // Undeploy
+    else if (House != 0 && House->Is_Human() && deploying)
+        return;
+    if (Locomotor != 0 && Locomotor->Is_Moving())
+        forced = false;
+    if (!Control().Scatter && !forced)
+        return;
+    if (!Type->Fraidycat && TarCom != 0 && !forced)
+        return;
+    if (Sequence != -1 && Sequence != 0x1F && !DoControls[Sequence].Interrupt)
+        return;
+    if (!forced) {
+        // The player's own infantry scatters by itself only in a team
+        // (PlayerScatter= lifts that; HasAbility(SCATTER) of the
+        // veterancy is not ported: false), and only a Fraidycat= one.
+        bool player = !Rule.PlayerScatter && !nokidding && House != 0 && House->Is_Human();
+        if (player && Team_Of(this) == 0)
+            return;
+        if (!Type->Fraidycat)
+            return;
+    }
+    int start;
+    if (threat.X != 0 || threat.Y != 0 || threat.Z != 0) {
+        double y = (double)threat.Y - (double)Coord.Y;
+        double x = (double)Coord.X - (double)threat.X;
+        unsigned short dir = (unsigned short)Dir_From_Rad(Fast_ArcTan2(y, x));
+        int r = Scen.Random.Random_Ranged(0, 4);
+        start = r + Scatter_Dir8(dir) - 2;
+    } else {
+        // From the cell's centre towards the own sub-cell spot (the body
+        // facing at the centre).
+        CoordStruct c = Center_Coord();
+        int sx = c.X & 0xFF;
+        int sy = c.Y & 0xFF;
+        unsigned short dir;
+        if (sx == 0x80 && sy == 0x80)
+            dir = (unsigned short)PrimaryFacing.Current();
+        else
+            dir = (unsigned short)Dir_From_Rad(Fast_ArcTan2(128.0 - (double)sy, (double)sx - 128.0));
+        int d8 = Scatter_Dir8(dir);
+        int r = Scen.Random.Random_Ranged(0, 4);
+        start = d8 + r - 2;
+        CellStruct own = Coord_Cell(Head_To_Coord());
+        CellStruct to = Map_Nearby_Location(own, Type->SpeedType, -1, 0, OnBridge, 1, 1, false, true, false,
+                                            true, Make_Cell(0, 0), false);
+        if (to.X != 0 || to.Y != 0) {
+            Assign_Destination(Map[to], true);
+            if (Locomotor != 0)
+                Locomotor->Process();
+            RA2Log("Scatter: %s %ld to (%d,%d) frame %d", Name(), UniqueID, to.X, to.Y, Frame);
+            return;
+        }
+    }
+    Scatter_To_Neighbour(start);
+}
+
+// game.exe 0x00500AA0, the entering part (0x005014BA..0x00501773)
+bool InfantryClass::Per_Cell_Enter(void)
+{
+    if (Type == 0 || Get_Mission() != MISSION_ENTER)
+        return false;
+    CellClass *own = Map[Get_Cell()];
+    TechnoClass *here = Enter_Candidate(own, Type->Doggie, OnBridge);
+    // A cell as the destination: the object in that cell counts too.
+    TechnoClass *there = 0;
+    if (NavCom != 0 && NavCom->What_Am_I() == RTTI_CELL)
+        there = Enter_Candidate(Map[Coord_Cell(NavCom->Center_Coord())], Type->Doggie, true);
+    if (here == 0)
+        return false;
+    if (NavCom != here && TarCom != here && (there == 0 || here != there))
+        return false;
+    if (here->AttachedTag != 0)
+        here->AttachedTag->Spring(1, this, Make_Cell(0, 0), false, 0);  // TEVENT_ENTERED_BY
+    if (here->What_Am_I() == RTTI_BUILDING)
+        return false;  // not ported: Occupier=, Infiltrate=, Engineer=, the bio reactor
+    CellStruct at = here->Get_Cell();
+    CellStruct cell = Get_Cell();
+    if (at.X != cell.X || at.Y != cell.Y || here != NavCom)
+        return false;
+    if (Transmit_Message(RADIO_CAN_LOAD, here) == RADIO_ROGER) {
+        Set_Archive_Target(0);
+        OnBridge = false;
+        // vtable +0xD0 (Limbo). The port's chain lacks RadioClass::Limbo's
+        // OVER_OUT to every contact (0x00636B60) and FootClass::Limbo's
+        // movement part (0x004C9BD0); both here, with the walker's spot.
+        Transmit_To_All(RADIO_OVER_OUT);
+        if (IsDown && Locomotor != 0)
+            Locomotor->Mark_All_Occupation_Bits(0);
+        Limbo_Movement();
+        Limbo();
+        static_cast<FootClass *>(here)->Add_Passenger(this);
+        Clear_Discovered();
+        if (Loco_Trace_Once(LocoTraceOnce0)) RA2Log("Transport: %s %ld entered %s %ld (%d passengers) frame %d", Name(), UniqueID, here->Name(),
+               here->UniqueID, here->Passengers.NumPassengers, Frame);
+        return true;
+    }
+    Assign_Destination(0, true);
+    Queue_Mission(MISSION_GUARD, false);
+    Scatter(Make_Coord(0, 0, 0), true, true);
+    return true;
+}
+// ---- end ----

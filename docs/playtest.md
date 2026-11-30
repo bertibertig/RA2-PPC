@@ -394,3 +394,38 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Ingenieur) zurück.
 - [ ] Reparatur (m5.8, 2e06996): Reparieren kostet
       schrittweise Geld und hört auf, wenn das Geld fehlt.
+- [ ] Fallschirmjäger in SOV01 (m5.7, 20b8d75): kurz nach dem Start
+      fliegen vier Transportflugzeuge vom Kartenrand heran, werfen 22
+      Rekruten an Fallschirmen ab, die Rekruten landen und die Flugzeuge
+      fliegen wieder aus der Karte.
+- [ ] Luftangriff (m5.7, 501b5a3): ein Harrier greift ein Ziel an, fliegt
+      an, feuert seine Rakete und fliegt ohne Munition aus der Karte (nur
+      mit dem Test-Schalter RA2_SPAWN_TEST, bis Flugfelder gebaut werden
+      können).
+- [ ] Raketentruppe (m5.7, bc77346): hebt ab, fliegt zum Ziel, bremst ab
+      und schwebt dort (landet nicht); Schatten am Boden.
+- [ ] Kirov (m5.7, bc77346): steigt langsam auf größere Höhe, dreht träge,
+      fliegt langsam zum Ziel und schwebt dort.
+- [ ] Nighthawk/Hind (m5.7, bc77346): fliegt zum Ziel und landet dort;
+      zwei auf dieselbe Zelle → einer weicht in eine Nachbarzelle aus.
+- [ ] Schiffe (m5.7, 5749bcc): Dreadnoughts fahren auf Befehl über Wasser,
+      drehen langsam und bleiben vor Land stehen; Kielwasser hinter dem
+      Schiff (in ALL01 nur mit RA2_SHIP_ORDER).
+- [ ] Schwebefahrzeuge (m5.7, 7861dd0): Amphibien-Transporter fahren über
+      Wasser, schweben mit leichtem Auf und Ab und fahren zurück ans Ufer.
+- [ ] Chrono-Legionär (m5.7, dcf3cba): springt per Teleport zum Ziel, mit
+      Effekt an Start und Ziel; danach je nach Sprungweite kurz
+      eingefroren, Befehle in dieser Zeit werden ignoriert.
+- [ ] V3-Werfer (m5.7, 155dddc): Rakete richtet sich auf, steigt mit
+      Rauchspur, fliegt im Bogen und schlägt am Ziel ein; nach etwa 400
+      Frames neue Rakete.
+- [ ] Dreadnought-Raketen (m5.7, 1c2699a): zwei Raketen nacheinander,
+      fliegen waagerecht und stürzen steil auf das Ziel.
+- [ ] Transporter (m5.7, 575969f): Rekruten/GIs steigen in Flakpanzer
+      bzw. IFV ein (laufen hin und verschwinden); Deploy-Taste entlädt sie
+      nacheinander zum Heck hinaus.
+- [ ] Scatter-Taste X (m5.7, 575969f): Infanterie und Fahrzeuge weichen
+      auf eine freie Nachbarzelle aus.
+- [ ] Logzeilen (m5.7, 9272e16): im RA2PPC-Debug.log stehen Abwurf-,
+      Lande- und Flugzeilen nur einmal je Art, nicht pro Objekt und Frame;
+      die Logikzeit auf dem PowerBook ist nicht höher als vor m5.7.

@@ -98,7 +98,10 @@ public:
     static TurnTrackType const TurnTrack[67];
     static RawTrackType const RawTracks[14];
 
-private:
+protected:
+    // m5.7-ship: protected (was private) so that ShipLocomotionClass
+    // (ShipLocomotion.cpp), the exe's copy of this class with the same
+    // layout and tables, shares the track code.
     // game.exe 0x004A2670 (RA1 Start_Of_Move): the next track from the
     // path; true = try again next frame.
     bool Start_Of_Move(bool &out, bool retry, bool straight);

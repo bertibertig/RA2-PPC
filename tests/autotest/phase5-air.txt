@@ -1,0 +1,29 @@
+# m5.7: the paradrop of the first Soviet mission (SOV01T, as phase5-sov01):
+# the trigger "Reinforcements" (frame 150) brings Droppod= teams by
+# PDPLANE from the house's edge (Map_Pick_Cell_On_Edge, Scen.Random);
+# each plane approaches its target cell (MISSION_PARADROP_APPROACH), drops
+# its conscripts within ParadropRadius one by one (PARADROP_OVERFLY,
+# Drop_Passenger, Spawn_Parachuted), the conscripts fall under the
+# parachute anim (ObjectClass::AI) and land; the empty plane retreats to
+# the edge and leaves the map (FlyLocomotion, Combat_Remove).
+# Logs: "Paradrop: PDPLANE from", "Paradrop: PDPLANE drops", "Fall: ...
+# landed", "Fly: PDPLANE left the map".
+timeout 600
+env RA2_LOCO_TRACE 1
+env RA2_SEED 0x01D1B1A1
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 300 300
+wait_log Game loop started
+move 600 470
+wait_log Paradrop: PDPLANE from
+wait_log Paradrop: PDPLANE drops
+wait_log landed at
+wait_log Fly: PDPLANE left the map
+wait 2000
+key Escape
+wait 4000
+quit

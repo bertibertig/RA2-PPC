@@ -125,6 +125,11 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     Spawns(0),
     SpawnsNumber(0),
     Spawned(false),
+    // ---- m5.7-rocket ----
+    SpawnRegenRate(0),
+    SpawnReloadRate(0),
+    MissileSpawn(false),
+    // ---- end ----
     Explodes(false),
     Turret(false),
     TurretSpins(false),
@@ -153,7 +158,20 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     ZFudgeColumn(5),
     ZFudgeTunnel(10),
     ZFudgeBridge(0),
-    JumpjetHeight(0),
+    JumpjetHeight(500),  // m5.7-jumpjet: 500 as in 0x006D9B40 (was 0)
+    RollAngle(0.5235987755982988),  // m5.7
+    PitchSpeed(0.25),
+    PitchAngle(0.3490658503988659),
+    // ---- m5.7-jumpjet ----
+    JumpjetTurnRate(4),
+    JumpjetSpeed(14),
+    JumpjetClimb(5.0f),
+    JumpjetCrash(5.0f),
+    JumpjetAccel(2.0f),
+    JumpjetWobbles(0.15f),
+    JumpjetNoWobbles(false),
+    JumpjetDeviation(40),
+    // ---- end ----
     TurretOffset(0),
     RotCount(0),
     Remapable(false),
@@ -174,6 +192,10 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     ForbiddenHouses = 0xFFFFFFFFu;  // m5.4: -1, "none"
     Locomotor[0] = 0;
     PaletteFile[0] = 0;
+    // ---- m5.7-transport ----
+    Size = 1.0;
+    SizeLimit = 0.0;
+    // ---- end ----
     CameoFile[0] = 0;
     AltCameoFile[0] = 0;
     memset(Weapons, 0, sizeof(Weapons));
@@ -326,11 +348,42 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     if (ini.Get_String(ID, "Spawns", "", buffer, sizeof(buffer)) != 0)
         Spawns = AircraftTypeClass::Find_Or_Make(buffer);
     SpawnsNumber = ini.Get_Int(ID, "SpawnsNumber", SpawnsNumber);
+    // ---- m5.7-rocket ----
+    SpawnRegenRate = ini.Get_Int(ID, "SpawnRegenRate", SpawnRegenRate);
+    SpawnReloadRate = ini.Get_Int(ID, "SpawnReloadRate", SpawnReloadRate);
+    MissileSpawn = ini.Get_Bool(ID, "MissileSpawn", MissileSpawn);
+    // ---- end ----
     ConsideredAircraft = ini.Get_Bool(ID, "ConsideredAircraft", ConsideredAircraft);
     Organic = ini.Get_Bool(ID, "Organic", Organic);
     NoShadow = ini.Get_Bool(ID, "NoShadow", NoShadow);
     JumpjetHeight = ini.Get_Int(ID, "JumpjetHeight", JumpjetHeight);
+    // m5.7: 0x006DAF60 (after IsDropship); -1.0 keeps the default.
+    {
+        double v = ini.Get_Double(ID, "PitchAngle", -1.0);
+        if (v != -1.0)
+            PitchAngle = v * 0.017453292519943295;
+        v = ini.Get_Double(ID, "RollAngle", -1.0);
+        if (v != -1.0)
+            RollAngle = v * 0.017453292519943295;
+        PitchSpeed = ini.Get_Double(ID, "PitchSpeed", PitchSpeed);
+    }
     JumpJet = ini.Get_Bool(ID, "JumpJet", JumpJet);
+    // ---- m5.7-jumpjet ----
+    JumpjetTurnRate = ini.Get_Int(ID, "JumpjetTurnRate", JumpjetTurnRate);
+    JumpjetSpeed = ini.Get_Int(ID, "JumpjetSpeed", JumpjetSpeed);
+    JumpjetClimb = (float)ini.Get_Double(ID, "JumpjetClimb", JumpjetClimb);
+    JumpjetCrash = (float)ini.Get_Double(ID, "JumpjetCrash", JumpjetCrash);
+    JumpjetAccel = (float)ini.Get_Double(ID, "JumpjetAccel", JumpjetAccel);
+    JumpjetWobbles = (float)ini.Get_Double(ID, "JumpjetWobbles", JumpjetWobbles);
+    JumpjetNoWobbles = ini.Get_Bool(ID, "JumpjetNoWobbles", JumpjetNoWobbles);
+    JumpjetDeviation = ini.Get_Int(ID, "JumpjetDeviation", JumpjetDeviation);
+    // ---- end ----
+    // ---- m5.7-transport ----
+    // 0x006DAF60 reads Size and SizeLimit after PhysicalSize (Get_Double);
+    // Teleporter is read with m5.8's keys above.
+    Size = ini.Get_Double(ID, "Size", Size);
+    SizeLimit = ini.Get_Double(ID, "SizeLimit", SizeLimit);
+    // ---- end ----
     ZFudgeCliff = ini.Get_Int(ID, "ZFudgeCliff", ZFudgeCliff);
     ZFudgeColumn = ini.Get_Int(ID, "ZFudgeColumn", ZFudgeColumn);
     ZFudgeTunnel = ini.Get_Int(ID, "ZFudgeTunnel", ZFudgeTunnel);
@@ -421,6 +474,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Techno.h"
+#include "Foot.h"  // m5.7 (passengers)
 // m5.1
 #include "Event.h"
 #include "Logic.h"
@@ -428,6 +482,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "TEvent.h"  // m5.6 (the select event)
 #include "Tag.h"
 #include "Target.h"
+#include "SpawnManager.h"  // m5.7-rocket
 
 int Random_Draws(void)
 {
@@ -456,11 +511,27 @@ TechnoClass::TechnoClass(HouseClass *house) :
     BurstIndex(0),
     ArmorBias(1.0),
     FirepowerBias(1.0),
+    // ---- m5.7-rocket ----
+    SpawnManager(0),
+    SpawnOwner(0),
+    // ---- m5.7-teleport ----
+    BeingWarpedOut(false),
+    WarpingOut(false),
+    IsImmobilized(false),
+    ChronoState(0),
+    ChronoLockRemaining(0),
+    ChronoDestCoords(Make_Coord(0, 0, 0)),
+    // ---- end ----
     HarvStage(0),        // m5.8
     HarvStageStart(-1),
     HarvStageLength(0),
     HarvStageRate(0)
 {
+    // m5.7
+    Passengers.NumPassengers = 0;
+    Passengers.First = 0;
+    AngleRotatedForwards = 0.0f;
+    SpawnedInAir = false;
     for (int i = 0; i < 4; i++)  // m5.8
         Storage[i] = 0.0f;
     // m5.1: into the unique ID table (the derived constructors do it in
@@ -476,6 +547,15 @@ TechnoClass::~TechnoClass(void)
     // m5.1: out of the ID table; the pointers to it are announced
     // expired (AnnounceExpiredPointer, Logic.cpp).
     Unique_ID_Unregister(this);
+    // ---- m5.7-rocket ----
+    // The spawn manager goes with its owner (its nodes are removed, the
+    // missiles in flight keep flying; SpawnManager.cpp).
+    if (SpawnManager != 0) {
+        SpawnManagerClass *manager = SpawnManager;
+        SpawnManager = 0;
+        delete manager;
+    }
+    // ---- end ----
     Detach_All(this, true);
 }
 
@@ -553,6 +633,13 @@ void TechnoClass::AI(void)
     AI_Targeting();
     if (!IsActive)
         return;
+    // ---- m5.7-rocket ----
+    // The spawn manager's AI (0x00689C90, SpawnManager.cpp).
+    if (SpawnManager != 0)
+        SpawnManager->AI();
+    if (!IsActive)
+        return;
+    // ---- end ----
     // m5.3: the combat part (the range check and the class's firing:
     // Unit 0x006FBC90, Infantry 0x00507530, the building's Mission_Attack
     // part), run from the techno's AI as the exe's class AIs do.
@@ -574,6 +661,14 @@ void TechnoClass::Detach(AbstractClass *target, bool all)
         ArchiveTarget = 0;
     if (Destination == target)
         Destination = 0;
+    // ---- m5.7-rocket ----
+    // 0x006D2D10: the spawn manager lets go of `target`; the launcher of
+    // a spawn is forgotten.
+    if (SpawnManager != 0)
+        SpawnManager->Detach(target);
+    if (SpawnOwner == target)
+        SpawnOwner = 0;
+    // ---- end ----
     RadioClass::Detach(target, all);
 }
 
@@ -698,6 +793,11 @@ void TechnoClass::Assign_Target(AbstractClass *target)
         if (!object->IsActive || object->Strength == 0)
             result = 0;
     }
+    // ---- m5.7-rocket ----
+    // 0x006C9AF0: no target any more stops the spawns' attack.
+    if (SpawnManager != 0 && result == 0)
+        SpawnManager->Set_Target(0);
+    // ---- end ----
     TarCom = result;
 }
 
@@ -735,6 +835,7 @@ MissionType TechnoClass::Mission_From_Event(EventClass const &event)
 #include "Combat.h"
 #include "Matrix3d.h"
 #include "Vocclass.h"
+#include "Rules.h"  // m5.7
 
 // vtable +0x288: the turret facing for a type with Turret=, else the body.
 short TechnoClass::Weapon_Facing(void) const
@@ -771,8 +872,8 @@ int TechnoClass::Select_Weapon(AbstractClass *target) const
         return s != 0 && s->WeaponType != 0 ? 1 : 0;
     if (s == 0 || s->WeaponType == 0 || target == 0)
         return 0;
-    ObjectClass *object = (ObjectClass *)target;
-    ObjectTypeClass const *tt = object->Class_Of();
+    ObjectClass *object = Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;  // m5.7: cells
+    ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     if (tt == 0)
         return 0;
     int armor = tt->Armor;
@@ -842,17 +943,34 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
 {
     if (target == 0)
         return FIRE_ILLEGAL;
+    // ---- m5.7-teleport ----
+    // 0x006C9260: no firing while warping out (a teleport's frozen time)
+    // or held by a chrono weapon.
+    if (WarpingOut)
+        return FIRE_REARM;
+    if (BeingWarpedOut)
+        return FIRE_ILLEGAL;
+    // ---- end ----
     WeaponStruct const *w = Get_Weapon(which);
     if (w == 0 || w->WeaponType == 0 || w->WeaponType->Projectile == 0)
         return FIRE_CANT;
-    ObjectClass *object = (ObjectClass *)target;
-    if (object->Strength <= 0 || object->IsInLimbo || !object->IsActive)
+    // m5.7: a cell target (a paradrop plane's, AbstractClass +0x14 bit 0
+    // clear in the exe) has none of the object tests.
+    ObjectClass *object = Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;
+    if (object != 0 && (object->Strength <= 0 || object->IsInLimbo || !object->IsActive))
         return FIRE_ILLEGAL;
+    // ---- m5.7-rocket ----
+    // 0x006C9430: a Spawner= weapon (WeaponType +0x10D) waits while no
+    // spawn is alive (0x0068A630). The tests 0x006CF670 and vtable +0x328
+    // before it (FIRE_CANT) are not analysed.
+    if (w->WeaponType->Spawner && (SpawnManager == 0 || SpawnManager->Count_Alive() == 0))
+        return FIRE_REARM;
+    // ---- end ----
     if (ROF_Left() != 0)
         return FIRE_REARM;
     if (Ammo == 0)
         return FIRE_AMMO;
-    ObjectTypeClass const *tt = object->Class_Of();
+    ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     WarheadTypeClass const *wh = w->WeaponType->Warhead;
     if (tt != 0 && wh != 0 && tt->Armor >= 0 && tt->Armor < WarheadTypeClass::ARMOR_COUNT &&
         wh->Verses[tt->Armor] == 0.0)
@@ -925,6 +1043,16 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     BulletTypeClass *p = wt->Projectile;
     if (p == 0)
         return 0;
+    // ---- m5.7-rocket ----
+    // 0x006CA890: a Spawner= weapon fires no bullet and starts no ROF; it
+    // gives the spawn manager the target (the shroud and radar parts of
+    // the exe's branch are not ported).
+    if (wt->Spawner) {
+        if (SpawnManager != 0)
+            SpawnManager->Set_Target(target);
+        return 0;
+    }
+    // ---- end ----
     ObjectClass *object = (ObjectClass *)target;
     CoordStruct tc = object->Target_Coord();
     CoordStruct fire = Fire_Coord(which);
@@ -1106,3 +1234,42 @@ void Techno_Death_Anims(TechnoClass *techno)
     }
 }
 // --- end m5.3 ---
+
+// m5.7: game.exe 0x006DF600 (TechnoTypeClass vtable +0xBC)
+int TechnoTypeClass::Flight_Level(void) const
+{
+    return FlightLevel != -1 ? FlightLevel : Rule.FlightLevel;
+}
+
+// ---- m5.7 transports ----
+
+// game.exe 0x00468960
+void TechnoClass::PassengersClass::Add(FootClass *foot)
+{
+    if (foot == 0)
+        return;
+    foot->Limbo();
+    ObjectClass *tail = foot;
+    while (tail->Next != 0 && tail->Next->Is_Techno())
+        tail = tail->Next;
+    tail->Next = First;
+    First = foot;
+    NumPassengers = 0;
+    for (ObjectClass *o = First; o != 0; o = o->Next) {
+        NumPassengers++;
+        if (o->Next != 0 && !o->Next->Is_Techno())
+            break;
+    }
+}
+
+// game.exe 0x004689F0
+FootClass *TechnoClass::PassengersClass::Remove_First(void)
+{
+    FootClass *first = First;
+    if (first == 0)
+        return 0;
+    First = static_cast<FootClass *>(first->Next);
+    first->Next = 0;
+    NumPassengers--;
+    return first;
+}
