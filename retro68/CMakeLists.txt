@@ -114,6 +114,14 @@ set(RA2_GAME_SOURCES
     RA2/Infantry.cpp
     RA2/Building.cpp
     RA2/Aircraft.cpp
+    # ---- Phase 5 m5.1: the logic loop, events, missions ----
+    RA2/Event.cpp
+    RA2/Queue.cpp
+    RA2/Logic.cpp
+    RA2/Target.cpp
+    RA2/Radio.cpp
+    RA2/FootMission.cpp
+    # ---- end m5.1 ----
     RA2/House.cpp
     # m5.6: triggers, teams, scripts
     RA2/AITriggerType.cpp

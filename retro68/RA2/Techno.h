@@ -10,6 +10,7 @@
 #include "Facing.h"
 #include "Radio.h"
 
+class EventClass;        // m5.1
 class BulletClass;       // m5.3
 struct WeaponStruct;     // m5.3
 
@@ -36,13 +37,114 @@ public:
     // calls it for computer houses): the mission at rest (Guard).
     virtual void Enter_Idle_Mode(bool initial);
 
-    // m5.6: the destination the teams give (vtable +0x410, Assign_Destination
-    // (AbstractClass *, bool); m5.2 moves the object there). The port's
-    // cells are no AbstractClass: a cell destination comes through
-    // Assign_Destination_Cell. A 0 target clears the destination.
-    virtual void Assign_Destination(AbstractClass *target, bool = true) { (void)target; }
+    // ==== Phase 5 m5.1: logic, missions, targets, orders ====
+    // The interface the other Phase 5 milestones build on. Hooks marked
+    // "m5.N" are empty here and belong to that milestone.
+
+    // vtable +0x5C (game.exe 0x006C74C0, partial): the techno's frame.
+    // Ported: the target check every 16 frames (an invalid TarCom is
+    // dropped), MissionClass::AI, the targeting timer's call site
+    // (AI_Targeting) and the active check. The health bar ramp (+0x70),
+    // the sounds, cloaking, recoil, self-healing, the damage particles,
+    // the spawn manager and the flashing are not ported.
+    virtual void AI(void);
+    // vtable +0x28: TarCom, SuspendedTarCom, ArchiveTarget and the
+    // Destination drop `target`; then RadioClass::Detach.
+    virtual void Detach(AbstractClass *target, bool all);
+    // vtable +0x140 (game.exe 0x006C91C0): only the player's objects (or
+    // +0x373 discovered ones; the exe checks MainWindow too); the select
+    // voice (+0x310) is not ported; the tag event 0x21 springs (m5.6).
+    virtual bool Select(void);
+    // vtable +0x6C / +0x70 (TechnoClass 0x006CCCE0 / 0x006CC5D0, the
+    // foot and building overrides; partial): Move on a cell for an own
+    // foot object, Attack on an enemy object when the type has a weapon,
+    // Select on an own selectable object.
+    virtual int What_Action(CellStruct const &cell);
+    virtual int What_Action(ObjectClass *object);
+    // vtable +0x134 / +0x138 (FootClass 0x004C69F0 / 0x004C61A0, the
+    // parts for Move and Attack; the port keeps them in TechnoClass so
+    // that FootClass (m5.2) can take them over): the order as
+    // Player_Assign_Mission. The move flash anim (Rules +0xA74) is m5.3's.
+    virtual bool Active_Click_With(int action, CellStruct const &cell);
+    virtual bool Active_Click_With(int action, ObjectClass *object);
+    // vtable +0x320 (game.exe 0x006CC2A0): the player's order as a
+    // MEGAMISSION event into the OutList (the acknowledgement voice draws
+    // from the non-critical generator; not ported). Planning mode
+    // (0x00614840) is not ported.
+    virtual void Player_Assign_Mission(MissionType mission, AbstractClass *target,
+                                       AbstractClass *destination, AbstractClass *follow);
+    // vtable +0x31C (game.exe 0x006CC510): an event of `type` about this
+    // object (IDLE, SCATTER, DEPLOY, SELL, ...) into the OutList.
+    bool Queue_Event(int type);
+    // vtable +0x370 (game.exe 0x006C9AF0, partial): the target. Itself
+    // becomes its own cell; an object that is not active or has no
+    // strength is no target. The spawn manager and +0x310 are not ported.
+    virtual void Assign_Target(AbstractClass *target);
+    // vtable +0x410 (TechnoClass 0x006D48E0 is empty in the exe; the foot
+    // override 0x004C8030 is the NavCom, m5.2): the port's default keeps
+    // it in Destination. `bool` is the exe's second argument (1 for an
+    // order; Execute's IDLE passes 1 too).
+    virtual void Assign_Destination(AbstractClass *target, bool = true);
+    // m5.6: a cell destination (the port's cells are no AbstractClass):
+    // the teams' scripts give one; m5.2 moves the object there.
     virtual void Assign_Destination_Cell(CellStruct const &cell, bool = true) { (void)cell; }
-    // m5.6 end
+    // vtable +0x40C (TechnoClass 0x006D48D0 empty; foot 0x004C8020):
+    // the object to follow (MEGAMISSION's Follow).
+    virtual void Assign_Follow(AbstractClass *target) {}
+    // vtable +0x430 (TechnoClass 0x006D8EB0; foot 0x004CD9C0 adds the
+    // attack-move case, m5.2): the mission an event asks for.
+    virtual MissionType Mission_From_Event(EventClass const &event);
+    // game.exe 0x006C... (TechnoClass::SetArchiveTarget, inferred name):
+    // the place to return to (+0x1B0).
+    void Set_Archive_Target(AbstractClass *target) { ArchiveTarget = target; }
+
+    // Hooks for the other milestones (empty here):
+    // m5.2: the locomotor is moving (Locomotor vtable +0x80; units and
+    // infantry don't commence a queued mission while moving).
+    virtual bool Is_Locomotor_Moving(void) const { return false; }
+    // m5.2: 0x004C8C90 (FootClass: the navigation queue cleared; Execute
+    // calls it before a new MEGAMISSION).
+    virtual void Clear_Navigation(void) {}
+    // m5.2: IDLE's stop (the locomotor's Stop, +0x5? of +0x49C, and the
+    // path cleared).
+    virtual void Stop_Driver(void) {}
+    // m5.2: SCATTER (vtable +0x15C with the 0x00855B60 cell, 1, 0).
+    virtual void Scatter(bool forced) {}
+    // m5.3: the targeting timer ran out (TechnoClass::AI 0x006C7AC0:
+    // vtable +0x450 or the threat scan +0x344 for Move, Harvest and Guard).
+    virtual void AI_Targeting(void) {}
+    // m5.3: Mission_Attack's and Mission_Hunt's work (the default is
+    // MissionClass's 450).
+    virtual int Combat_Mission_Attack(void) { return 450; }
+    virtual int Combat_Mission_Hunt(void) { return 450; }
+    // m5.3: vtable +0x408 (TechnoClass 0x0041B440 returns 0; infantry
+    // 0x00503E00): Mission_Guard's look round when there is no target.
+    virtual bool Guard_Look(void) { return false; }
+    // m5.3: Area Guard's scan when there is no target (0x006D40C0,
+    // 0x006D9710, then vtable +0x344).
+    virtual void Area_Guard_Scan(void) {}
+    // m5.3: vtable +0x2F0 (game.exe 0x006D31E0): the guard range, the
+    // type's GuardRange= (+0x504) or twice the longer weapon range
+    // (+0x154), 0 .. 0x1000 (mode 2: 0x700 .. 0x1000). The port's
+    // default is the upper limit until the weapons are read (m5.3).
+    virtual int Guard_Range(int mode) { return mode == -1 ? -1 : 0x1000; }
+    // m5.4: SELL (BuildingClass vtable +0x188(-1)); DEPLOY's unload work is
+    // Mission_Unload (MissionClass's 450 here).
+    virtual void Sell_Back(int control) {}
+    // m5.6: TeamClass::LiberateMember (a MEGAMISSION takes the object out
+    // of its team).
+    virtual void Liberate_From_Team(void) {}
+
+    virtual int Mission_Attack(void) { return Combat_Mission_Attack(); }
+    virtual int Mission_Hunt(void) { return Combat_Mission_Hunt(); }
+
+    AbstractClass *TarCom;          // +0x228 the target
+    AbstractClass *SuspendedTarCom; // +0x22C (Execute clears it)
+    AbstractClass *ArchiveTarget;   // +0x1B0 where to return to
+    AbstractClass *Destination;     // port: Assign_Destination's default (foot NavCom +0x494)
+    bool IsTethered;                // +0x370 (inferred name: in radio contact with a building it belongs to)
+    bool IsDiscoveredByPlayer;      // +0x373 (inferred name; Select)
+    // ==== end m5.1 ====
 
     HouseClass *House;          // +0x1B4 the owner
     int Group;                  // +0x1AC [Units] group (-1)
@@ -83,8 +185,8 @@ public:
     // vtable +0x374 (0x006CA890, Fire): one shot at `target`; the bullet
     // or 0.
     virtual BulletClass *Fire_At(AbstractClass *target, int which);
-    // vtable +0x370 (SetTarCom, 0x006C9AF0): the target.
-    virtual void Assign_Target(AbstractClass *target) { TarCom = target; }
+    // vtable +0x370 (SetTarCom, 0x006C9AF0): Assign_Target in the m5.1
+    // block above.
     // The per-frame firing of the object's class (Unit Firing_AI
     // 0x006FBC90 + Rotation_AI 0x006FB890, Infantry 0x00507530, Building
     // Mission_Attack 0x00446920's firing part); m5.1's AI and missions
@@ -97,7 +199,7 @@ public:
     virtual void Destroyed(TechnoClass *killer) {}
     virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                             TechnoClass *source, bool forced, bool no_escape);
-    virtual void Detach(AbstractClass *target);
+    // (The target's Detach is the m5.1 block's Detach(target, all).)
     // 0x007133A0 / 0x00713420 (VeterancyStruct, 1.0 veteran, 2.0 elite;
     // the port keeps the [Units] percent).
     bool Is_Veteran(void) const { return Veterancy >= 100 && Veterancy < 200; }
@@ -106,8 +208,8 @@ public:
     // centre to `target`'s.
     short Direction_To(AbstractClass *target) const;
 
-    AbstractClass *TarCom;      // +0x228 the target
-    int ROFTimerStart;          // +0x244 the ROF timer (CDTimerClass)
+    // (TarCom +0x228 is in the m5.1 block above.)
+    int ROFTimerStart;         // +0x244 the ROF timer (CDTimerClass)
     int ROFTimerLeft;           // +0x24C
     int LastROF;                // +0x250
     int Ammo;                   // +0x254 (-1 unlimited)

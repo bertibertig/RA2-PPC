@@ -2892,3 +2892,192 @@ way in the port and in ra2ref (ALL01T, SOV01T at 640x480, 2026-11-30).
   (ALL01T, slowest frame 1 ms), 20 ms over 235 frames (SOV01T under
   ASan, slowest 10 ms); no per-frame allocation (teams, tags and triggers
   are made by actions only).
+
+## Logic loop, events and CRC (m5.1)
+
+Read from game.exe 1.006 (decompiled, checked against the disassembly);
+port in RA2/Conquer.cpp, Logic.cpp, Queue.cpp, Event.cpp, Mission.cpp,
+Radio.cpp, Target.cpp, FootMission.cpp and the AI blocks of the object
+classes. (V) = checked against the running reference.
+
+- MainLoop 0x0053FBD0, one frame: the frame timer (0x00839990 start,
+  0x00839998 rate in 60 Hz ticks; campaign 2, skirmish
+  Options.GameSpeed) is set at the top; GScreenClass::Input, the
+  keyboard (0x005406E0) and Render (unless paused); the layer sort
+  0x00534920 on 0x008525A8; LogicClass::AI (0x00540504, `ecx =
+  0x00832470`); the keyboard scroll; MessageList; Queue_AI (0x00540643);
+  Call_Back; then, unless 0x00A35DB1, 0x00A40C78, 0x00866250 or the
+  EXIT flag 0x00A35DB0 is set, `Frame++` (0x00540676..0x00540684) and
+  the wait for the timer (0x00540960). The port keeps that order; its
+  wait is the same "rate ticks from the frame's start".
+- LogicClass::AI 0x0053D890 (the order is in Logic.h): the trigger
+  events and scenario timers, Tiberium growth/spread (0x006E9F20 and
+  0x006E9490 draw from Scen.Random), the teams, the objects of the logic
+  list in index order (vtable +0x5C; an object that is no longer active
+  leaves the list), the factories, the houses. The port calls m5.6's
+  Triggers_AI, Teams_AI and House_Triggers_AI there and weak empty hooks
+  for the rest (Logic_Tiberium_AI, Logic_Factories_AI, Logic_Houses_AI;
+  Logic_Combat_AI is m5.3's).
+- The logic list gets an object at Unlimbo (0x005D3890) when its type
+  has IsLogic (+0x204) and it is not terrain, or terrain whose type
+  spawns ore (+0x281): the trees are not on it. (V: 42 objects, 39
+  technos and the 3 ore mines of the start.)
+- Unique IDs: AbstractClass's constructor 0x0040FFD0 takes
+  `++Scen.UniqueID` (Scen +0x214); the techno constructors register
+  (ID, pointer) in the table 0x00ABFF58 (count 0x00ABFF5C, sorted flag
+  0x00ABFF64; qsort, then a binary search). TargetClass (5 bytes: ID,
+  RTTI; ctor 0x006B54A0): a cell is RTTI 0x0B with ID x + y * 1000,
+  anything else RTTI 0x34 with its unique ID; As_Abstract 0x006B5810,
+  As_Techno 0x006B5910, As_Object 0x006B59E0, As_Building 0x006B6470.
+- EventClass: 0x6F bytes; +0 type, +1 flags (bit 0 executed), +2 house,
+  +3 frame; MEGAMISSION: whom +7, mission +0xC, target +0xE, destination
+  +0x13, follow +0x18, planning +0x1D; PLACE: rtti +7, id +0xB, flag
+  +0xF, cell +0x13. 46 types (names at 0x007D65CC). Queues: OutList 128
+  entries (0x00A32344, count/head/tail 0x00A32338..), DoList 0x4000
+  (0x0086627C, 0x00866270..), the MegaMission ring 256 (0x00A35F3C).
+  Queue_AI 0x00623770 in single player: the OutList into the DoList
+  (executed bit cleared), Execute_DoList 0x00628880 per house with
+  IsHuman/IsPlayerControl (MEGAMISSIONs collected and executed after
+  each house; runs of equal orders go through the formation spread
+  0x00629290, not ported), Clean_DoList 0x00629E80. An event queued in
+  frame N runs in frame N.
+- Execute 0x004B65C0: MEGAMISSION (checks, OVER_OUT unless tethered,
+  team liberate, Queue_Mission, the Area Guard case, archive, target,
+  destination, follow), IDLE (stop, OVER_OUT to all, no destination, no
+  target), SCATTER (+0x59C and vtable +0x15C), DEPLOY (Queue Unload),
+  SELL (building vtable +0x188), PLACE 0x004E6950 / PRODUCE 0x004E5E30 /
+  SUSPEND 0x004E63F0 / ABANDON 0x004E64F0 (m5.4), GAMESPEED (0x00A40B18),
+  EXIT (0x00A35DB0), OPTIONS (0x00A40D48).
+- ComputeFrameCRC 0x00629FA0 is only called for recordings and network
+  games, never in a skirmish: crc = rol(crc, 1) + value over the
+  infantry (X/10 + (Y/10 << 16) + the body facing in 8 bits), the units
+  (also the turret facing), the buildings (as infantry), every object of
+  the five layers and of the logic list (X/10 + What_Am_I + (Y/10 <<
+  16)), then one Random(); LogFrameCRC 0x0062CF40 keeps it in
+  0x00AB5EDC[Frame & 0xFF] and draws once more. The 8-bit facing is
+  `(((Current >> 7) + 1) >> 1) & 0xFF` of FacingClass::Current
+  0x004B8BE0. Vectors: infantry 0x00A35E4C, units 0x0086619C, buildings
+  0x00A40AFC (items, count at +0xC), layers 0x0085257C (stride 0x18),
+  logic 0x00832474.
+- The comparison therefore uses a sync hash: the same sum without the
+  draws and without anims, bullets, particles, particle systems, voxel
+  anims and waves (the port makes none yet), plus the generator's state
+  (Scen +0x218: Next1 +4, Next2 +8, Table +0xC). The reference side is
+  tools/ra2ref_crc.sh with tools/ra2ref-peek/ra2crc.c, a Win32 debugger
+  in the reference's prefix (breakpoint at 0x00540676, the state of the
+  frame after Logic and the events; the same point where the port logs
+  with RA2_CRC_LOG=1); tools/compare_crc.py compares.
+- MissionClass (+0x98 Mission, +0x9C Suspended, +0xA0 Queue, +0xA4
+  changed, +0xA8 Status, +0xAC start frame, +0xB0 timer; ctor
+  0x00594500): QueueMission 0x00594CB0, Commence 0x00594C50 (only with a
+  queued mission), ForceMission 0x00594710 (vtable +0x1D8, the port's
+  Assign_Mission), Override 0x00594D20, Restore 0x00594D80, Get_Mission
+  0x00594770; AI 0x00594790 runs the handler when its timer has run out
+  and the object has strength, and sets the timer to the result (the
+  handlers' default 450). MissionControl: 30 entries of 0x20 bytes at
+  0x00A403B0, read at the end of RulesClass::LoadTypes 0x00652270
+  (Rate default 0.016 minutes, AARate = Rate when 0); Normal_Delay =
+  (int)(Rate * 900): Guard 26, Area Guard 35 frames with the German
+  rules. (V: the reference's draws come in the same bursts)
+- The guard handlers draw: FootClass Guard 0x004C4660 answers
+  Normal_Delay + RandomRanged(0, 2); Area Guard 0x004C5900 keeps the
+  object's cell as the archive and answers Normal_Delay (twice for
+  aircraft) + RandomRanged(1, 5); UnitClass Guard 0x00704440 lets an AI
+  MCV queue Unload first (the house's +0x13B: m5.5); infantry
+  0x00506470/0x00506490 ask the deployer test 0x00507F70 first;
+  BuildingClass Guard 0x00445620: unarmed Normal_Delay * 3 +
+  RandomRanged(0, 2), armed Normal_Delay + RandomRanged(0, 2).
+  The start units get ForceMission (Guard for humans, Area Guard for the
+  AI, 0x005B8060); the map's [Units]/[Infantry] readers QueueMission and
+  Commence when ready (AI houses: Enter_Idle_Mode).
+- The AI chain: UnitClass::AI 0x006FB100 (an AI MCV queues Hunt,
+  Commence, FootClass::AI, Commence again), InfantryClass::AI 0x00502D20,
+  BuildingClass::AI 0x0043C930 (Commence around TechnoClass::AI),
+  TechnoClass::AI 0x006C74C0 (every 16 frames the target check,
+  MissionClass::AI, the targeting timer +0x148: m5.3). TerrainClass::AI
+  0x006E3F10: an animated ore mine at rest draws Random() every frame
+  and starts its animation when abs(r) % 1000000 * 1e-6 is below
+  AnimationProbability; the stage steps on its timer; at the middle
+  frame the mine spreads ore (CellClass::SpreadTiberium: a weak hook).
+- The FPU mode (found by the m5.3 combat work): _ftol 0x0077F110 loads
+  the x87 control word 0x0E7F (0x007D8964) and never restores it, so
+  after the first float-to-int conversion the game computes with 53-bit
+  precision and rounding toward zero. Main_Loop sets that mode around
+  LogicClass::AI and Queue_AI (Logic_FPU_Enter/Leave: x87 control word
+  and MXCSR on the host, FPSCR RN = 01 on the PPC) and restores the
+  previous mode for the drawing. Not covered yet: float code run outside
+  that window that feeds game state (the rules' MissionControl delays
+  are computed at load time; (int)(Rate * 900) gives the same values
+  either way for the German rules), and -frounding-math for the logic
+  files (constant folding assumes round-to-nearest).
+- Selection and orders: the window procedure's 0x00532A60 queues the
+  mouse buttons with x and y (three elements); Left_Release 0x0049BB20
+  selects (action 7), toggles (8, Shift) or passes the action to every
+  selected object (0x0049E870, Active_Click_With vtable +0x134/+0x138);
+  Object_At 0x006AA990 takes the selectable whose drawn point (the
+  AddSelectable list 0x00ABE5F8 of the last render) is nearest with a
+  squared distance below 200 pixels, else the cell's occupier; Foot
+  Active_Click_With 0x004C69F0 (Move: the flash anim, then
+  Player_Assign_Mission 0x006CC2A0: the voice from the non-critical
+  generator 0x00839218, the MEGAMISSION through 0x006233A0). The port
+  computes the drawn points on demand instead of keeping the list; the
+  band threshold (4 pixels), CoordsToCell (per level) and DecideAction
+  are simplified, documented in Display.cpp.
+- Sync hash against the reference (2026-11-30): MP06T2.MAP, seed
+  0x004FC0DF, 600 idle frames from frame 0 (tools/ra2ref_crc.sh into
+  the reference, tests/autotest/phase5-crc.txt with RA2_SEED in the
+  port, tools/compare_crc.py; per-object detail at frame 5,
+  RA2_CRC_DETAIL). Object counts agree in every frame (473: 19
+  infantry, 11 units, 38 buildings, 335 ground-layer and 70 logic
+  objects without the volatile kinds), and so do the infantry, unit,
+  building and logic lists entry for entry, except for one unit's
+  facing. The hash differs from frame 0. Recomputing it from the detail
+  lines reproduces both sides' hashes exactly and separates the causes:
+  1. Ground-layer order (frame 0): the exe's BuildingClass::Sort_Y
+     0x00445380 is ObjectClass's sum over Render_Coord (vtable +0xA8,
+     the top left corner, 0x100 below Coord X + Y), -0x10 for a gate,
+     +0x20 for a type with +0x135F. The port used Coord X + Y, so where a
+     building and a tree have the same X + Y the port put the tree
+     first. Fixed (c992e51); 92 of 93 sort groups now match.
+  2. One tie group is left: four start infantry of the computer house
+     (next to its MCV) and a tree at X + Y = 27648. Their Sort_Y really
+     ties (InfantryClass and TerrainClass inherit ObjectClass's +0x48,
+     +0xA8 and +0xB4: Coord). The layer insert 0x00534980 puts a new
+     object before the first one with a greater Sort_Y (checked in the
+     disassembly: ecx = the list entry, the argument = the new object,
+     0x005D4AE0 new < entry), and the per-frame pass 0x00534920 swaps
+     only on less. So the infantry must have been submitted while their
+     key was lower, or the tree re-submitted after them. Not found yet
+     (docs/todo.md). With this group in the reference's order and the
+     MCV facing at 0, the port's frame-0 detail gives the reference's
+     frame-0 hash 84BF00D7.
+  3. From frame 2 the computer house's MCV (start cell 38,73) turns to
+     deploy (facing 235 at frame 5): the AI deploys its base at once.
+     The port's UnitClass::AI and Mission_Guard ask the house
+     (HouseClass +0x13B, +0x60) through AI_House_Deploys_Base, m5.5's
+     stub, which answers no.
+  4. Random state: the reference draws 5 or 6 numbers a frame at rest,
+     the port 2 (the two ore mines' TerrainClass::AI draws). The extra
+     draws are the deploying MCV, the house AI and the Tiberium growth
+     (0x006E9F20, 0x006E9490), all unported here. The pre-game draws
+     differ as well (reference Next1 82 at frame 0; the port 230 draws
+     from a fresh table, 261 after the merge with m5.6): the start crates, the AI houses' setup and the
+     scenario fill-in are not ported (Scenario.cpp logs them).
+  The first diverging frame is therefore frame 0 (cause 2), then frame 2
+  (cause 3); causes 3 and 4 belong to m5.5 and to the Tiberium growth.
+- After the merge with m5.3 and m5.6 the logic frame is one place:
+  LogicClass::AI runs Triggers_AI (step 2), Teams_AI (step 7), the
+  objects' AI (bullets and anims are logic objects; TechnoClass::AI
+  ends with m5.3's Combat_AI), Logic_Combat_AI (the deferred deletes),
+  the factories hook and House_Triggers_AI per house (the trigger part
+  of HouseClass::AI 0x004E4B72) before m5.5's hook; MainLoop advances
+  the one Frame (0x00A40D2C; m5.3's CombatFrame is gone) and calls
+  Delete_Expired_Triggers (0x006ECF10) after the frame wait, as the exe
+  does. TechnoClass::Select springs the tag event 0x21 (0x006C91C0).
+- Host logic time per frame (Logic.AI + Queue_AI, -O0 host build, the
+  "Logic:" line): phase4-objects 4 us, phase4-terrain 4 us, phase4-exit
+  5 us, phase5-logic 5 us (slowest 15 to 18 us) before the merge; after
+  it (triggers, teams and combat inside) phase4-exit 7 us, phase5-logic
+  6 us, phase5-combat 18 us (slowest 517 us), phase5-all01 23 us,
+  phase5-sov01 36 us (slowest 1.8 ms). The merged sync hash is unchanged
+  (frame 0 3FE4CF65, one tie group left).

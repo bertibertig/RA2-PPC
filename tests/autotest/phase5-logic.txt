@@ -1,0 +1,58 @@
+# Phase 5 (m5.1): selection and a move order through the event queue.
+# The phase4-exit skirmish (MP06T2, 640x480, seed 0x01D1B1A1, the computer
+# player Africans); after the start a click on the player's tank right of
+# the MCV (442,143) selects it, a click on open ground orders it there:
+# Player_Assign_Mission queues a MEGAMISSION (OutList), Queue_AI moves it
+# to the DoList and executes it the same frame (the unit's mission
+# becomes Move with the cell as its destination; the driving is m5.2).
+# Then S (stop) queues IDLE for the selection, a right click clears the
+# selection, and a band box over the start group selects it again.
+# Escape returns to the menu. quit.
+# Logs: "Select: action 7", "Adding event MEGAMISSION", "Executing event
+# MEGAMISSION", "Command key: IDLE", "Executing event IDLE", "Right
+# click: selection cleared", "Band box". (A wait_log only sees lines logged
+# after it: "Adding" and "Executing" come in the same frame, so the
+# script waits for the second only.)
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 4000
+shot m51-s00-start.bmp
+click 442 143
+wait_log Select: action 7
+wait 500
+click 300 330
+wait_log Executing event MEGAMISSION
+wait 500
+key S
+wait_log Executing event IDLE
+wait 500
+down 300 300 right
+wait 100
+up 300 300 right
+wait_log Right click: selection cleared
+down 50 10
+wait 200
+move 460 280
+wait 200
+up 460 280
+wait_log Band box
+wait 1000
+shot m51-s01-band.bmp
+key Escape
+wait 6000
+quit

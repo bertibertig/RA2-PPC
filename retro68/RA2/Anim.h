@@ -55,7 +55,7 @@ public:
     // 0x00420E50 (vtable +0x10C)
     virtual void Draw_It(Point2D const &point, Rect const &clip);
     // 0x00422B20's pointer part: the owner object goes away.
-    virtual void Detach(AbstractClass *target);
+    virtual void Detach(AbstractClass *target, bool all);
 
     // game.exe 0x00421710 (vtable +0x5C): one logic frame.
     void AI(void);

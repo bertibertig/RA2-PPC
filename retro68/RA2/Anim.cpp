@@ -245,8 +245,9 @@ bool AnimClass::Mark(MarkType mark)
     return IsDown;
 }
 
-void AnimClass::Detach(AbstractClass *target)
+void AnimClass::Detach(AbstractClass *target, bool all)
 {
+    ObjectClass::Detach(target, all);  // m5.1: the object part (vtable +0x28 chain)
     if (target == OwnerObject && target != 0) {
         Remove_From_Layer(this);
         OwnerObject = 0;

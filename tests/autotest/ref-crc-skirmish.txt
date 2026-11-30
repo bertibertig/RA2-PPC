@@ -1,0 +1,16 @@
+# Reference (tools/ra2ref_crc.sh runs it with tools/ra2ref.sh run): the
+# phase4-exit skirmish at 640x480 from the main menu: Einzelspieler,
+# Gefecht, Spiel starten. The reference's ra2.ini [Skirmish] keeps
+# ScenIndex=1 (MP06T2) and Slot01=6,5,4 (the computer player, Africans)
+# from the phase 4 comparison; the seed is the reference's own
+# (GetTickCount, read by ra2crc.exe). Waits in seconds. Then nothing is
+# touched: the frames are idle (the pointer parked at the bottom right,
+# away from the edges).
+wait 5
+click 560 220          # Einzelspieler
+wait 4
+click 560 305          # Gefecht
+wait 8
+click 560 262          # Spiel starten
+wait 3
+move 600 470

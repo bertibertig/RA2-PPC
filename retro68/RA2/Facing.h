@@ -8,13 +8,14 @@
 // m5.3: the turning (Current 0x004B8BE0, Set_Desired 0x004B8A30, Set
 // 0x004B8B10, Is_Rotating 0x004B8C90) is frame based: a turn of |diff|
 // at ROT per frame takes |diff| / ROT frames from the frame Set_Desired
-// ran; nothing ticks per frame. The frame is the game's (CombatFrame
-// until m5.1's frame counter lands, Combat.h).
+// ran; nothing ticks per frame. The frame is the game's Frame
+// (0x00A40D2C).
 
 #ifndef RA2_FACING_H
 #define RA2_FACING_H
 
-extern int CombatFrame;
+// 0x00A40D2C, the game frame (Conquer.cpp; m5.1 replaced m5.3's own counter).
+extern int Frame;
 
 class FacingClass
 {
@@ -26,7 +27,7 @@ public:
     {
         Desired = facing;
         Start = facing;
-        TimerStart = CombatFrame;
+        TimerStart = Frame;
         TimerLeft = 0;
     }
     // game.exe 0x004B8A30: a new turn from the current facing (nothing
@@ -41,7 +42,7 @@ public:
             int diff = (short)(facing - Start);
             if (diff < 0)
                 diff = -diff;
-            TimerStart = CombatFrame;
+            TimerStart = Frame;
             TimerLeft = diff / ROT;
         }
     }
@@ -51,7 +52,7 @@ public:
     // the length).
     int Time_Left(void) const
     {
-        int elapsed = CombatFrame - TimerStart;
+        int elapsed = Frame - TimerStart;
         return elapsed >= TimerLeft ? 0 : TimerLeft - elapsed;
     }
     // game.exe 0x004B8BE0

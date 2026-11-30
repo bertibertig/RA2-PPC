@@ -44,6 +44,7 @@ void Foundation_Size(int foundation, int &width, int &height)
 // game.exe 0x00438CE0
 BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     TechnoClass(house),
+    IsReadyToCommence(false),
     Type(type),
     IsAllowedToSell(false),
     IsToRebuild(false),
@@ -89,11 +90,17 @@ CoordStruct BuildingClass::Fixup_Coord(CoordStruct const &coord) const
     return c;
 }
 
+// game.exe 0x00445380: ObjectClass::Sort_Y over Render_Coord (the top left
+// corner, 0x100 below Coord.X + Coord.Y), +0x20 for a type with +0x135F
+// set (not read by the port's type yet), -0x10 for a gate. The corner puts
+// a building ahead of terrain with the same X + Y in the ground layer, as
+// the reference's sync hash shows (m5.1, docs/findings.md).
 int BuildingClass::Sort_Y(void) const
 {
-    // ObjectClass::Sort_Y over Coord (the exe's own 0x00445380 is not
-    // reconstructed yet; Render_Coord moved to the corner for the drawing).
-    return Coord.Y + Coord.X;
+    int sort = ObjectClass::Sort_Y();
+    if (Type != 0 && Type->Gate)
+        sort -= 0x10;
+    return sort;
 }
 
 // game.exe 0x00453C70
@@ -207,6 +214,40 @@ void BuildingClass::Read_INI(CCINIClass &ini)
 }
 
 // ---------------------------------------------------------------------
+// Phase 5 m5.1: the building's logic.
+
+// game.exe 0x0043C930 (partial, see Building.h)
+void BuildingClass::AI(void)
+{
+    if (Ready_To_Commence() && Commence())
+        IsReadyToCommence = false;
+    TechnoClass::AI();
+    if (!IsActive)
+        return;
+    if (Ready_To_Commence() && Commence())
+        IsReadyToCommence = false;
+}
+
+// game.exe 0x00445620 (partial, see Building.h). Armed: vtable +0x28C
+// (the type has a weapon; m5.3 reads them: here the primary weapon).
+int BuildingClass::Mission_Guard(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    bool armed = type != 0 && type->Weapons[0].WeaponType != 0;
+    int delay = Control().Normal_Delay();
+    if (!armed) {
+        // +0x134F: 100 frames; Status 0 -> 1 (0x00443D60, the idle
+        // animation), the refinery/helipad radio cases: not ported.
+        return Scen.Random.Random_Ranged(0, 2) + delay * 3;
+    }
+    IsReadyToCommence = true;
+    if (TarCom != 0) {
+        Queue_Mission(MISSION_ATTACK, false);
+        Commence();
+        return 1;
+    }
+    return Scen.Random.Random_Ranged(0, 2) + delay;
+}
 // m5.3 combat (Building.h "m5.3 combat"; docs/findings.md "Combat ...
 // (m5.3)").
 

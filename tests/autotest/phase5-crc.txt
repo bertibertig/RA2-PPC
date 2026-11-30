@@ -1,0 +1,28 @@
+# Phase 5 (m5.1): the per-frame sync hash of the phase4-exit skirmish
+# (MP06T2, 640x480, the computer player Africans), idle: no input after
+# the start, about 25 s of frames. The seed comes from the reference run
+# (tools/ra2ref_crc.sh writes "# seed 0x..."): start the port with
+# RA2_SEED=<that seed> in the environment. Compare the "CRC frame" lines
+# with tools/compare_crc.py. Logs: "Init_Random: seed ...", one
+# "CRC frame N hash ..." line per frame, "Logic: N frames ...".
+timeout 900
+env RA2_AI_COUNTRY Africans
+env RA2_CRC_LOG 1
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 25000
+key Escape
+wait 6000
+quit

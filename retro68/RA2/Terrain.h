@@ -12,6 +12,7 @@
 #ifndef RA2_TERRAIN_H
 #define RA2_TERRAIN_H
 
+#include "Ftimer.h"
 #include "Object.h"
 #include "Surface.h"
 #include "Typelist.h"
@@ -66,12 +67,33 @@ public:
     // NewINIFormat 4). Returns the number of objects placed (port).
     static int Read_INI(CCINIClass &ini);
 
+    // ---- Phase 5 m5.1 ----
+    // vtable +0x5C (game.exe 0x006E3F10): ObjectClass::AI; an animated
+    // type (+0x283) at rest draws Scen.Random every frame and starts its
+    // animation when abs(r) % 1000000 * 1e-6 < AnimationProbability; the
+    // stage steps on its timer (AnimationRate). A falling tree that
+    // reaches its last frame goes away (not ported: no burning trees);
+    // an ore mine (+0x281) halfway through spreads ore
+    // (CellClass::SpreadTiberium: logged, not ported).
+    virtual void AI(void);
+    // ---- end m5.1 ----
+
     int Stage;                  // +0x98 StageClass: the animation stage
     TerrainTypeClass *Type;     // +0xB0
     unsigned char FieldB4;      // +0xB4 (0 from the constructor; not read at rest)
     unsigned char Crumbling;    // +0xB5 the falling tree's frame offset (0: standing)
     Point2D ScreenPoint;        // +0xC0 Coords_To_Screen of the Render_Coord at Unlimbo
+
+    // ---- Phase 5 m5.1: the rest of StageClass ----
+    CDTimerClass StageTimer;    // +0x9C StageClass's timer
+    int StageRate;              // +0xA8 (0: at rest)
+    int StageStep;              // +0xAC (1)
+    // ---- end m5.1 ----
 };
+
+// m5.1: an ore mine's CellClass::SpreadTiberium (weak default: logged,
+// nothing spread; the Tiberium work supplies it).
+void Terrain_Spread_Tiberium(TerrainClass *terrain);
 
 // 0x00A40944 (count 0x00A40950): every terrain object.
 extern TypeList<TerrainClass *> Terrains;

@@ -22,6 +22,7 @@
 #include "House.h"
 #include "Infantry.h"
 #include "Layer.h"
+#include "Logic.h"  // m5.1 merge: Logic_Combat_AI
 #include "Map.h"
 #include "Matrix3d.h"
 #include "Mouse.h"
@@ -34,7 +35,7 @@
 
 CellStruct const *Ring_Offsets(int radius, int &count);  // Map.cpp
 
-int CombatFrame = 0;
+// (The frame is the game's Frame, Conquer.cpp; MainLoop advances it.)
 
 /*
  * The rules values.
@@ -420,15 +421,15 @@ void Combat_Detach(AbstractClass *object)
     if (object == 0)
         return;
     for (int i = 0; i < BulletClass::Array.Count(); i++)
-        BulletClass::Array[i]->Detach(object);
+        BulletClass::Array[i]->Detach(object, true);
     for (int i = 0; i < AnimClass::Array.Count(); i++)
-        AnimClass::Array[i]->Detach(object);
+        AnimClass::Array[i]->Detach(object, true);
     for (int i = 0; i < Units.Count(); i++)
-        Units[i]->Detach(object);
+        Units[i]->Detach(object, true);
     for (int i = 0; i < Infantry.Count(); i++)
-        Infantry[i]->Detach(object);
+        Infantry[i]->Detach(object, true);
     for (int i = 0; i < Buildings.Count(); i++)
-        Buildings[i]->Detach(object);
+        Buildings[i]->Detach(object, true);
 }
 
 void Combat_Remove(ObjectClass *object)
@@ -472,8 +473,8 @@ void Combat_Flush_Deletes(void)
  *                          time per frame).
  *   RA2_COMBAT_TARGET=x,y  (with 1) the target is the object in cell x,y.
  *
- * The temporary block in Main_Loop (Conquer.cpp) calls Combat_Logic_AI
- * once per frame while the test runs; m5.1's LogicClass::AI replaces it.
+ * LogicClass::AI runs the combat objects every frame (m5.1 merge: the
+ * objects' AI, TechnoClass::AI's Combat_AI and Logic_Combat_AI).
  */
 
 static int CombatTestMode = -1;
@@ -644,47 +645,39 @@ Combat_Chop::~Combat_Chop(void)
     fesetround(Old);
 }
 
-void Combat_Logic_AI(void)
+// Logic.h's m5.3 call site in LogicClass::AI (after the objects' AI;
+// the m5.1 merge). The bullets' and anims' AI run in the logic loop
+// itself (they are logic objects, as in the exe) and the technos' combat
+// part in TechnoClass::AI (Combat_AI); left here: the test harness's
+// re-targeting, the deferred deletes and the time report. The rounding
+// is the logic's (Logic_FPU_Enter: chop, as Combat_Chop).
+void Logic_Combat_AI(void)
 {
-    Combat_Chop chop;
-    RA2_PROF_BEGIN(RA2_PROF_LOGIC);
     DWORD start = GetTickCount();
-    CombatFrame++;
-    static ObjectClass *snapshot[4096];
-    int n = Logic.Count();
-    if (n > (int)(sizeof(snapshot) / sizeof(snapshot[0])))
-        n = (int)(sizeof(snapshot) / sizeof(snapshot[0]));
-    for (int i = 0; i < n; i++)
-        snapshot[i] = Logic[i];
-    for (int i = 0; i < n; i++) {
-        ObjectClass *o = snapshot[i];
-        if (!o->IsActive || o->IsInLimbo)
-            continue;
-        switch (o->What_Am_I()) {
-        case RTTI_BULLET:
-            ((BulletClass *)o)->AI();
-            break;
-        case RTTI_ANIM:
-            ((AnimClass *)o)->AI();
-            break;
-        case RTTI_UNIT:
-        case RTTI_INFANTRY:
-        case RTTI_BUILDING: {
-            TechnoClass *t = (TechnoClass *)o;
-            t->Combat_AI();
+    if (CombatTestMode == 2 && (Frame % 16) == 0) {
+        static ObjectClass *snapshot[4096];
+        int n = Logic.Count();
+        if (n > (int)(sizeof(snapshot) / sizeof(snapshot[0])))
+            n = (int)(sizeof(snapshot) / sizeof(snapshot[0]));
+        for (int i = 0; i < n; i++)
+            snapshot[i] = Logic[i];
+        for (int i = 0; i < n; i++) {
+            ObjectClass *o = snapshot[i];
+            if (!o->IsActive || o->IsInLimbo)
+                continue;
+            RTTIType rtti = o->What_Am_I();
+            if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY)
+                continue;
             // The test re-targets the next enemy when the target is gone.
-            if (t->TarCom == 0 && CombatTestMode == 2 && t->What_Am_I() != RTTI_BUILDING &&
-                (CombatFrame % 16) == 0)
+            TechnoClass *t = (TechnoClass *)o;
+            if (t->TarCom == 0)
                 Assign_Test_Target(t, true);
-            break;
-        }
-        default:
-            break;
         }
     }
     Combat_Flush_Deletes();
-    RA2_PROF_END(RA2_PROF_LOGIC);
-    // The host's logic time per frame (the performance report).
+    if (!Combat_Test_Active())
+        return;
+    // The host's time per frame of this part (the test's report).
     static DWORD total = 0;
     static DWORD worst = 0;
     static int frames = 0;
@@ -694,7 +687,7 @@ void Combat_Logic_AI(void)
         worst = took;
     if (++frames == 300) {
         RA2LogAlways("Combat: frames %d..%d logic %lu ms total, worst %lu ms; bullets %d, anims %d",
-                     CombatFrame - 299, CombatFrame, (unsigned long)total, (unsigned long)worst,
+                     Frame - 299, Frame, (unsigned long)total, (unsigned long)worst,
                      BulletClass::Array.Count(), AnimClass::Array.Count());
         total = 0;
         worst = 0;
