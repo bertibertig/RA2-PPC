@@ -867,6 +867,35 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       only the visible ones were compared (Start Scroll, reveal).
 - [ ] PowerBook: phase5-all01/sov01, trigger time per frame.
 
+### m5.4 Production and economy
+
+- [x] FactoryClass (stages, rate, money per stage, suspend/abandon),
+      TimeToBuild, Cost_Of, Refund, Can_Build with prerequisites and
+      limits; HouseClass production (Begin_Production, Place_Object,
+      Available_Money, Spend_Money, Recalc_Power).
+- [x] Events PRODUCE, SUSPEND, ABANDON, PLACE and SELL (Sell_Back) routed;
+      Logic_Factories_AI, Logic_Tiberium_AI, Terrain_Spread_Tiberium.
+- [x] Building buildup (DemandLoadBuildup), Mission_Construction,
+      Grand_Opening, Exit_Object; MCV deploy (Mission_Unload,
+      Try_To_Deploy).
+- [x] Sidebar cameos, clock (50 % blitters), ready/hold texts, placement
+      click; power bar shares (drain/output order fixed).
+- [x] Tiberium growth/spread heaps and their Random draws.
+- [x] ra2crc PROD line; power plant stage timing and money equal to the
+      reference (V); tests/autotest/phase5-build.txt.
+- [ ] Barracks and infantry timing against the reference (ra2crc cannot
+      re-attach; needs a fresh reference session per measurement).
+- [ ] Placement foundation cursor (green/red cells).
+- [ ] Units leaving a factory drive to the exit cell with m5.2
+      Assign_Destination; harvester Mission_Harvest movement, refinery
+      dock and unloading, ore value.
+- [ ] Survivors on sell; repair (Event_Repair inferred, not checked);
+      EVA voices ("Gebäude fertig", "Einheit bereit").
+- [ ] Place_Tiberium overlay object; Tiberium frame-0 draws (pre-game
+      draws differ); AI production draws (m5.5).
+- [ ] RA2_PROD_TEST harness to remove once AI and input cover the path.
+- [ ] PowerBook: production frame time and clock redraw cost.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
