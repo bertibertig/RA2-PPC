@@ -93,7 +93,7 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done
-g++ -m32 -g "${SAN[@]}" -o "$OUT/ra2host" "${OBJS[@]}" -lm
+g++ -m32 -g -rdynamic "${SAN[@]}" -o "$OUT/ra2host" "${OBJS[@]}" -lm
 [ "$BUILD_ONLY" = 1 ] && exit 0
 
 # The game root as on the Mac: the data items os9-emu.sh deploys and the

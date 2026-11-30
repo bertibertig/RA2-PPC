@@ -67,7 +67,7 @@ sleep 4
 "$REF" run "$script" >/dev/null
 # 600 frames at the skirmish's speed and the breakpoint's cost: give it
 # up to 10 minutes.
-for _ in $(seq 600); do
+for _ in $(seq "${RA2REF_CRC_WAIT:-600}"); do
     kill -0 "$crc" 2>/dev/null || break
     sleep 1
 done

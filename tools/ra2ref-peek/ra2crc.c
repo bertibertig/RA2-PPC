@@ -18,6 +18,14 @@
  * follow its line ("obj SECTION RTTI X Y Z FACING [TURRET]").
  * Detaches after FRAMES frames (default 600). Start it before the game
  * starts (at the menu): it waits for the first hit.
+ * m5.5: with RA2CRC_TRACE=N in the environment every draw of the scenario
+ * generator (Randomizer::Random 0x00638840 and RandomRanged 0x006388A0
+ * with ECX = Scen +0x218) from the attach (the load) up to frame N is
+ * logged: "RND frame F ranged|plain [MIN MAX] chain A B C ..." (the
+ * return address, then the code addresses found on the stack);
+ * RA2CRC_TRACE_FROM=M starts the trace at frame M instead (the Random
+ * breakpoints trap every generator's draws: the game runs slowly while
+ * they are set).
  * Build: i686-w64-mingw32-gcc -O2 ra2crc.c -o ra2crc.exe
  * Layouts: docs/findings.md "Logic loop, events and CRC (m5.1)". */
 #include <windows.h>
@@ -38,6 +46,8 @@
 #define PLAYER_PTR 0x00A35DB4 /* m5.4 */
 
 static HANDLE proc;
+#define RANDOM_FN 0x00638840
+#define RANGED_FN 0x006388A0
 static FILE *out;
 
 static DWORD rd(DWORD address)
@@ -238,17 +248,103 @@ static void frame_line(int detail_frame)
     fflush(out);
 }
 
+/* m5.5: new buildings, units and infantry ("NEW frame F KIND TYPEID house
+ * H x y"; the type at +0x418 / +0x5AC / +0x5A8, its ID at +0x24, the
+ * owner +0x1B4, its ArrayIndex +0x30) and every 30 frames each house's
+ * money ("HOUSE frame F index I money M buildings B units U infantry N";
+ * Houses 0x00A3229C, count +0xC; +0x24C, +0x230, +0x228, +0x234). */
+#define HOUSES 0x00A3229C
+static DWORD seen[8192];
+static int nseen;
+
+static int was_seen(DWORD object)
+{
+    int i;
+    for (i = 0; i < nseen; i++)
+        if (seen[i] == object)
+            return 1;
+    if (nseen < 8192)
+        seen[nseen++] = object;
+    return 0;
+}
+
+static void new_objects(int frame)
+{
+    static const struct { DWORD vector; DWORD type; const char *kind; } kinds[3] = {
+        {BUILDINGS, 0x418, "bld"}, {UNITS, 0x5AC, "unit"}, {INFANTRY, 0x5A8, "inf"}};
+    int k, i, n;
+    for (k = 0; k < 3; k++) {
+        DWORD items = rd(kinds[k].vector);
+        n = (int)rd(kinds[k].vector + 0xC);
+        for (i = 0; i < n; i++) {
+            DWORD object = rd(items + i * 4);
+            char id[0x19];
+            SIZE_T got;
+            if (was_seen(object))
+                continue;
+            memset(id, 0, sizeof id);
+            ReadProcessMemory(proc, (void *)(rd(object + kinds[k].type) + 0x24), id, 0x18, &got);
+            fprintf(out, "NEW frame %d %s %s house %ld x %ld y %ld\n", frame, kinds[k].kind, id,
+                    (long)(int)rd(rd(object + 0x1B4) + 0x30), (long)((int)rd(object + 0x88) / 256),
+                    (long)((int)rd(object + 0x8C) / 256));
+        }
+    }
+    if (frame % 30 == 0) {
+        DWORD items = rd(HOUSES);
+        n = (int)rd(HOUSES + 0xC);
+        for (i = 0; i < n; i++) {
+            DWORD h = rd(items + i * 4);
+            fprintf(out, "HOUSE frame %d index %d money %ld buildings %ld units %ld infantry %ld\n", frame, i,
+                    (long)(int)rd(h + 0x24C), (long)(int)rd(h + 0x230), (long)(int)rd(h + 0x228),
+                    (long)(int)rd(h + 0x234));
+        }
+    }
+}
+
+/* m5.5 trace: one line per scenario draw. */
+static void trace_draw(DWORD fn, CONTEXT *c, int frame, int loaded)
+{
+    DWORD scen = rd(SCEN_PTR), esp = c->Esp;
+    DWORD stack[48];
+    SIZE_T got;
+    int i, shown = 0;
+    if (scen == 0 || c->Ecx != scen + 0x218)
+        return;
+    memset(stack, 0, sizeof stack);
+    ReadProcessMemory(proc, (void *)esp, stack, sizeof stack, &got);
+    if (fn == RANGED_FN)
+        fprintf(out, "RND %s %d ranged %ld %ld chain", loaded ? "frame" : "load", frame, (long)(int)stack[1],
+                (long)(int)stack[2]);
+    else
+        fprintf(out, "RND %s %d plain chain", loaded ? "frame" : "load", frame);
+    for (i = 0; i < 48 && shown < 8; i++)
+        if (stack[i] >= 0x00401000 && stack[i] < 0x007A0000) {
+            fprintf(out, " %08lX", stack[i]);
+            shown++;
+        }
+    fprintf(out, "\n");
+}
+
 int main(int argc, char **argv)
 {
-    DWORD pid = 0, address = BREAK_AT;
+    DWORD pid = 0;
+    DWORD bp[3] = {BREAK_AT, RANDOM_FN, RANGED_FN};
+    unsigned char saved[3] = {0, 0, 0};
+    int nbp = 1;
+    DWORD pending[3] = {0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
     int limit = argc > 2 ? atoi(argv[2]) : 600, detail_frame = argc > 3 ? atoi(argv[3]) : -1;
-    int hits = 0, rearm = 0;
-    unsigned char int3 = 0xCC, saved = 0;
+    int trace_to = getenv("RA2CRC_TRACE") ? atoi(getenv("RA2CRC_TRACE")) : -1;
+    int trace_from = getenv("RA2CRC_TRACE_FROM") ? atoi(getenv("RA2CRC_TRACE_FROM")) : 0;
+    int armed[3] = {1, 0, 0};
+    int hits = 0, b;
+    unsigned char int3 = 0xCC;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     PROCESSENTRY32 pe;
     SIZE_T got;
     DEBUG_EVENT ev;
 
+    if (trace_to >= 0)
+        nbp = 3;
     pe.dwSize = sizeof pe;
     for (BOOL ok = Process32First(snap, &pe); ok; ok = Process32Next(snap, &pe))
         if (_stricmp(pe.szExeFile, "game.exe") == 0)
@@ -264,9 +360,14 @@ int main(int argc, char **argv)
         DWORD status = DBG_CONTINUE;
         if (ev.dwDebugEventCode == CREATE_PROCESS_DEBUG_EVENT) {
             proc = ev.u.CreateProcessInfo.hProcess;
-            ReadProcessMemory(proc, (void *)address, &saved, 1, &got);
-            WriteProcessMemory(proc, (void *)address, &int3, 1, &got);
-            FlushInstructionCache(proc, (void *)address, 1);
+            for (b = 0; b < nbp; b++) {
+                ReadProcessMemory(proc, (void *)bp[b], &saved[b], 1, &got);
+                armed[b] = b == 0 || trace_from <= 0;
+                if (armed[b]) {
+                    WriteProcessMemory(proc, (void *)bp[b], &int3, 1, &got);
+                    FlushInstructionCache(proc, (void *)bp[b], 1);
+                }
+            }
             fprintf(out, "# attached, frame %ld\n", (long)(int)rd(FRAME));
             fflush(out);
         } else if (ev.dwDebugEventCode == EXIT_PROCESS_DEBUG_EVENT) {
@@ -276,28 +377,64 @@ int main(int argc, char **argv)
             DWORD at = (DWORD)ev.u.Exception.ExceptionRecord.ExceptionAddress;
             HANDLE thread = OpenThread(THREAD_ALL_ACCESS, FALSE, ev.dwThreadId);
             CONTEXT c;
+            int which = -1;
             c.ContextFlags = CONTEXT_FULL;
-            if (code == EXCEPTION_BREAKPOINT && at == address) {
+            for (b = 0; b < nbp; b++)
+                if (at == bp[b])
+                    which = b;
+            if (code == EXCEPTION_BREAKPOINT && which >= 0) {
                 GetThreadContext(thread, &c);
-                if (hits == 0) {
-                    char name[0x104];
-                    memset(name, 0, sizeof name);
-                    ReadProcessMemory(proc, (void *)(rd(SCEN_PTR) + 0x83C), name, sizeof name - 1, &got);
-                    fprintf(out, "# seed 0x%08lX frame %ld scenario %s\n", rd(SEED), (long)(int)rd(FRAME), name);
+                if (which == 0) {
+                    if (hits == 0) {
+                        char name[0x104];
+                        memset(name, 0, sizeof name);
+                        ReadProcessMemory(proc, (void *)(rd(SCEN_PTR) + 0x83C), name, sizeof name - 1, &got);
+                        fprintf(out, "# seed 0x%08lX frame %ld scenario %s\n", rd(SEED), (long)(int)rd(FRAME), name);
+                    }
+                    ++hits;
+                    frame_line(detail_frame);
+                    new_objects((int)rd(FRAME));
+                    /* the draw trace's window [RA2CRC_TRACE_FROM, RA2CRC_TRACE]
+                     * for the next frame (the Random breakpoints trap every
+                     * caller, the non-critical generator too: slow) */
+                    for (b = 1; b < nbp; b++) {
+                        int next = (int)rd(FRAME) + 1;
+                        int want = next >= trace_from && next <= trace_to;
+                        if (want != armed[b]) {
+                            armed[b] = want;
+                            if (pending[b] == 0) {
+                                WriteProcessMemory(proc, (void *)bp[b], want ? &int3 : &saved[b], 1, &got);
+                                FlushInstructionCache(proc, (void *)bp[b], 1);
+                            }
+                        }
+                    }
+                } else {
+                    int frame = (int)rd(FRAME);
+                    if (frame <= trace_to)
+                        trace_draw(bp[which], &c, frame, hits > 0);
                 }
-                ++hits;
-                frame_line(detail_frame);
                 /* step over the original byte, then set the breakpoint again */
-                WriteProcessMemory(proc, (void *)address, &saved, 1, &got);
-                FlushInstructionCache(proc, (void *)address, 1);
-                c.Eip = address;
+                WriteProcessMemory(proc, (void *)bp[which], &saved[which], 1, &got);
+                FlushInstructionCache(proc, (void *)bp[which], 1);
+                c.Eip = bp[which];
                 c.EFlags |= 0x100;
                 SetThreadContext(thread, &c);
-                rearm = 1;
-            } else if (code == EXCEPTION_SINGLE_STEP && rearm) {
-                WriteProcessMemory(proc, (void *)address, &int3, 1, &got);
-                FlushInstructionCache(proc, (void *)address, 1);
-                rearm = 0;
+                pending[which] = ev.dwThreadId;
+            } else if (code == EXCEPTION_SINGLE_STEP) {
+                /* every breakpoint this thread stepped over (another
+                 * thread may hit one meanwhile: one flag per breakpoint) */
+                int any = 0;
+                for (b = 0; b < nbp; b++)
+                    if (pending[b] == ev.dwThreadId) {
+                        if (armed[b]) {
+                            WriteProcessMemory(proc, (void *)bp[b], &int3, 1, &got);
+                            FlushInstructionCache(proc, (void *)bp[b], 1);
+                        }
+                        pending[b] = 0;
+                        any = 1;
+                    }
+                if (!any)
+                    status = DBG_EXCEPTION_NOT_HANDLED;
             } else if (code != EXCEPTION_BREAKPOINT)
                 status = DBG_EXCEPTION_NOT_HANDLED;
             if (thread)
@@ -307,8 +444,10 @@ int main(int argc, char **argv)
     }
     fprintf(out, "# detached after %d frames\n", hits);
     fclose(out);
-    WriteProcessMemory(proc, (void *)address, &saved, 1, &got);
-    FlushInstructionCache(proc, (void *)address, 1);
+    for (b = 0; b < nbp; b++) {
+        WriteProcessMemory(proc, (void *)bp[b], &saved[b], 1, &got);
+        FlushInstructionCache(proc, (void *)bp[b], 1);
+    }
     DebugActiveProcessStop(pid);
     return 0;
 }
