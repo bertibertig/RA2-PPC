@@ -17,6 +17,7 @@
 #include "Techno.h"
 #include "Wwendian.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 namespace {
 
@@ -345,6 +346,13 @@ void EventClass::Execute(void)
         if (index >= 0 && index < Houses.Count())
             Houses[index]->Abandon_Production((int)Get_Long(OFS_RTTI), (int)Get_Long(OFS_HEAPID),
                                               Get_Long(OFS_ISNAVAL) != 0);
+        return;
+    case EVENT_SPECIAL_PLACE:
+        // m5.9: 0x004E68D0 (HouseClass::Place_Special; id at +7, the cell
+        // at +0xB/+0xD).
+        if (index >= 0 && index < Houses.Count())
+            House_Place_Special(Houses[index], (int)Get_Long(OFS_DATA),
+                                Make_Cell(Get_Short(0x0B), Get_Short(0x0D)));
         return;
     case EVENT_OPTIONS:
         // 0x00A40D48 = 1 (the in-game options menu opens; not ported).

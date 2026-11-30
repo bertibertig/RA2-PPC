@@ -27,6 +27,7 @@
 #include "Team.h"  // m5.6
 #include "Theme.h"
 #include "Trigger.h"  // m5.6
+#include "Super.h"    // m5.9
 #include "House.h"  // m5.6
 #include "Wwmous.h"
 #include "ra2_platform.h"
@@ -191,6 +192,7 @@ bool Main_Loop(void)
     if (logic > LogicMax)
         LogicMax = logic;
     LogicFrames++;
+    Super_Test_Logic_Time(logic);  // m5.9 test harness (the burst timing)
     Call_Back();
     if (!ExitEventProcessed) {
         // 0x00540676: the reference tool reads the state here.
@@ -199,6 +201,10 @@ bool Main_Loop(void)
     } else {
         QuitRequested = true;
     }
+    // m5.9: 0x0053F840 after MainLoop: a won or lost game leaves the loop
+    // (Do_Win / Do_Lose run after it, Run_Game).
+    if (Game_End_Pending())
+        QuitRequested = true;
 
     // The frame lasts `rate` ticks of 1/60 s from its start.
     DWORD wait = ((DWORD)Frame_Rate_Ticks() * 1000 + 59) / 60;
@@ -254,7 +260,9 @@ void Run_Game(void)
            LogicFrames, LogicMicroseconds,
            LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
     RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
-    RA2Log("unported: the game's clean-up after the loop (0x00481850, scores)");
+    // m5.9: Do_Win / Do_Lose and the score screen (HouseWin.cpp).
+    Game_End_Run((unsigned long)(elapsed / 1000));
+    RA2Log("unported: the game's clean-up after the loop (0x00481850)");
     Theme.Stop(true);
     SessionType = 0;
 }

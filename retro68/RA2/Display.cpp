@@ -32,6 +32,7 @@
 #include "Zbuffer.h"
 #include "Options.h"
 #include "ra2_platform.h"
+#include "Super.h"  // m5.9
 
 namespace {
 
@@ -487,6 +488,8 @@ void Display_Mouse_Key(unsigned key, int x, int y)
         CellStruct cell = Click_Cell(client);
         if (Production_Place_Click(cell))  // m5.4: placement mode
             return;
+        if (Special_Target_Click(cell))  // m5.9: the superweapon's target
+            return;
         Left_Release(cell, object, Decide_Action(cell, object, shift));
     } else if (low == VK_RBUTTON) {
         // The right button (Right_Press/Right_Release, the left-click
@@ -499,6 +502,8 @@ void Display_Mouse_Key(unsigned key, int x, int y)
         if (!RightPressed)
             return;
         RightPressed = false;
+        if (Special_Target_Cancel())  // m5.9
+            return;
         int dx = client.X - RightPress.X;
         int dy = client.Y - RightPress.Y;
         if (dx > BandThreshold || dx < -BandThreshold || dy > BandThreshold || dy < -BandThreshold)

@@ -181,6 +181,10 @@ set(RA2_GAME_SOURCES
     # m5.8 economy completion
     RA2/UnitHarvest.cpp
     RA2/BuildingDock.cpp
+    # m5.9 superweapons, victory and defeat
+    RA2/Super.cpp
+    RA2/Ion.cpp
+    RA2/HouseWin.cpp
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never
@@ -225,7 +229,8 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # m5.2 movement: the same rounding (the movement AI runs under Combat_Chop)
     RA2/Foot.cpp RA2/FootPath.cpp RA2/AStar.cpp RA2/Locomotion.cpp RA2/DriveLocomotion.cpp
     RA2/WalkLocomotion.cpp RA2/MapZones.cpp
-    RA2/UnitHarvest.cpp RA2/BuildingDock.cpp)  # m5.8: the harvest and the credits
+    RA2/UnitHarvest.cpp RA2/BuildingDock.cpp  # m5.8: the harvest and the credits
+    RA2/Super.cpp RA2/Ion.cpp RA2/HouseWin.cpp)  # m5.9: the charge clocks, the storm, the nukes
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC

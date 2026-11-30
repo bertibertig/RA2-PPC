@@ -15,6 +15,7 @@
 #include "UICmnds.h"
 
 #include <stdio.h>
+#include "Super.h"  // m5.9
 
 // The screen globals of the sidebar (Radar.h).
 Rect SidebarRect = {0, 0, 0, 0};      // 0x00839620
@@ -700,6 +701,26 @@ void Cameo_Text(wchar_t const *text, int x, int y, TextPrintType flags)
                           0, flags);
 }
 
+// m5.9: game.exe 0x0067F800's special branch (rtti 0x1F): the super's
+// SidebarImage, the clock (Anim_Stage + 1) while it charges, the label
+// (0x0069D770).
+void Draw_Special_Cameo(int index, int x, int y, Rect const &window)
+{
+    if (PlayerPtr == 0 || index < 0 || index >= PlayerPtr->SuperList.Count())
+        return;
+    SuperClass const *super = PlayerPtr->SuperList[index];
+    Point2D point = {x, y};
+    if (super->Type->SidebarImage != 0)
+        CC_Draw_Shape(SidebarSurface, Cameo_Convert(), super->Type->SidebarImage, 0, point, window,
+                      SHAPE_0x400);
+    if (super->Is_Charging() && ClockShape != 0)
+        CC_Draw_Shape(SidebarSurface, SidebarDrawer, ClockShape, super->Anim_Stage() + 1, point, window,
+                      (ShapeFlagsType)(SHAPE_0x400 | SHAPE_TRANSLUCENT50));
+    wchar_t const *text = super->Cameo_Text();
+    if (text != 0)
+        Cameo_Text(text, x + 0x1E, y + 1, (TextPrintType)0x142);
+}
+
 }  // namespace
 
 // game.exe 0x0067F800 (the cameo part)
@@ -719,6 +740,10 @@ void Draw_Cameos(SidebarClass::StripClass *strip, bool complete)
             int x = CameoStepX * col - SidebarRect.X + strip->X;
             int y = CameoStepY * row + 1 + strip->Y;
             SidebarClass::StripClass::BuildType &b = strip->Buildables[index];
+            if (b.BuildableType == RTTI_SPECIAL) {  // m5.9
+                Draw_Special_Cameo(b.BuildableID, x, y, window);
+                continue;
+            }
             TechnoTypeClass *type = Cameo_Type(b);
             if (type == 0)
                 continue;
@@ -832,8 +857,20 @@ bool SidebarClass::StripClass::Recalc(void)
     bool changed = false;
     for (int i = 0; i < BuildableCount; i++) {
         BuildType &b = Buildables[i];
-        if (b.BuildableType == RTTI_SPECIAL)
+        if (b.BuildableType == RTTI_SPECIAL) {
+            // m5.9: a super that is gone leaves the strip.
+            bool present = PlayerPtr != 0 && b.BuildableID >= 0 &&
+                           b.BuildableID < PlayerPtr->SuperList.Count() &&
+                           PlayerPtr->SuperList[b.BuildableID]->IsPresent;
+            if (present)
+                continue;
+            for (int j = i; j < BuildableCount - 1; j++)
+                Buildables[j] = Buildables[j + 1];
+            BuildableCount--;
+            i--;
+            changed = true;
             continue;
+        }
         TechnoTypeClass *type = Cameo_Type(b);
         bool keep = type != 0 && PlayerPtr != 0 && PlayerPtr->Can_Build(type, false, true) != 0 &&
                     PlayerPtr->Who_Can_Build(type, false, false) != 0;
@@ -897,6 +934,11 @@ void SidebarClass::StripClass::Click(int index, bool right)
     if (index < 0 || index >= BuildableCount || PlayerPtr == 0)
         return;
     BuildType &b = Buildables[index];
+    if (b.BuildableType == RTTI_SPECIAL) {  // m5.9: the superweapon
+        if (!right)
+            Special_Cameo_Click(b.BuildableID);
+        return;
+    }
     TechnoTypeClass *type = Cameo_Type(b);
     if (type == 0)
         return;
@@ -980,6 +1022,26 @@ bool SidebarClass::Add(TechnoTypeClass const *type)
     if (!Tab_Button(column).Is_Enabled())
         Tab_Button(column).Enable();
     Column[column].IsToRedraw = true;
+    IsToRedraw = true;
+    IsToFullRedraw = true;
+    Flag_To_Redraw(false);
+    return true;
+}
+
+// m5.9: game.exe 0x0067C530 with rtti 0x1F: the super's cameo into the
+// strip of the defenses (1), without the new cameo's voice.
+bool SidebarClass::Add_Special(int index)
+{
+    if (!Column[1].Add(RTTI_SPECIAL, index, 0))
+        return false;
+    if (Column[ActiveStrip].BuildableCount == 0) {
+        Column[ActiveStrip].IsActive = false;
+        ActiveStrip = 1;
+        Column[1].IsActive = true;
+    }
+    if (!Tab_Button(1).Is_Enabled())
+        Tab_Button(1).Enable();
+    Column[1].IsToRedraw = true;
     IsToRedraw = true;
     IsToFullRedraw = true;
     Flag_To_Redraw(false);

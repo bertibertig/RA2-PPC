@@ -938,6 +938,53 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       economy test).
 - [ ] PowerBook: harvester frames (ore search cost) and the grid draw.
 
+### m5.9 Superweapons, victory, defeat
+
+- [x] SuperClass (0x0069C730..0x0069EF60): grant, charge (CDTimer), power
+      hold, ready voice (EVA stub), Anim_Stage clock, Cameo_Text; the
+      house's supers (constructor, Update_Supers_Power/Grant, Place_Special,
+      the AI loop); SuperWeaponTypes Action=, Warhead NukeMaker=.
+- [x] Sidebar: super cameos in the second strip, clock, ready/hold
+      labels; targeting mode (left click fires through EVENT_SPECIAL_PLACE,
+      right click cancels).
+- [x] Effects: nuke (silo missile up, NukeMaker payload down, detonation),
+      Iron Curtain (3x3, IronCurtainDuration, no damage), lightning storm
+      (Ion.cpp, deferment, clouds, strikes, debris, exe Random order),
+      Chronosphere + ChronoWarp (immediate), paradrop (the Super_Paradrop_Hook
+      for m5.7). Trigger actions WIN/LOSE, 0x21/0x22 grants, ion storm
+      start/stop/strike, 0x43..0x45; script PLAYER_WINS.
+- [x] Victory/defeat: Flag_To_Win/Lose/Die/Win_Or_Time, Blowup_All,
+      MPlayer_Defeated, the ShortGame/long defeat check, BorrowedTime
+      (SavourDelay), the main loop's end (0x0053F840), Do_Win/Do_Lose,
+      score dialog 0x108 (MPScore), back to the menu.
+- [x] Host autotests tests/autotest/phase5-super.txt (storm),
+      phase5-victory.txt; harness RA2_SUPER_TEST=nuke|curtain|storm|chrono|para,
+      RA2_SUPER_CHARGE, RA2_VICTORY_TEST=win|lose.
+- [x] Reference (V): short-game defeat by selling the yard, score dialog
+      values and flow.
+- [ ] Escape in game: the options menu (0x00623550 queues EVENT_OPTIONS,
+      0x00481850 runs the menu) is not ported; Escape still ends the game.
+- [ ] After the skirmish score the reference returns to the skirmish
+      set-up dialog, the port to the main menu.
+- [ ] Score dialog: the background picture (the reference shows the
+      side's victory/defeat art), the dark panel behind the table, the
+      rows in the house colours; time from game frames.
+- [ ] Sidebar clock: the 50 % translucent clock blit draws nothing on the
+      host (an opaque test draw shows the clock); production and super
+      cameos alike (WWLib RLEBlitTransLucent50 / SidebarDrawer).
+- [ ] Nuke: the silo's door animation and the launch delay, the radiation
+      site (RadLevel), the down missile's flight time against the reference
+      (port: Speed 10, about 2000 frames from 20000 leptons).
+- [ ] ChronoWarp: the exe's delayed warp with the Chronosphere anim and
+      Limbo_Movement for moving feet; the rules for occupied target cells.
+- [ ] Storm: lighting changes, messages, sounds (draws kept), the reveal.
+- [ ] Campaign end: the campaign score (0x0058F510), next mission, the
+      lose box (Do_Lose for SessionType 0 returns to the menu).
+- [ ] Upgrades granting supers; Yuri's superweapons (gamemd).
+- [ ] Reference: a charge time and a storm or nuke damage run (needs a
+      built Weather Controller/silo in the reference; not done).
+- [ ] PowerBook: storm and nuke burst frame times.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

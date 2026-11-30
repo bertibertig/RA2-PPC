@@ -222,6 +222,38 @@ public:
         int FundsSpeakFrame;    // +0x56C0 the speech timer (as its end frame)
     } Economy;
     // --- end m5.8 ---
+    // --- m5.9 superweapons and the end of a game (Super.cpp,
+    // HouseWin.cpp; docs/findings.md "Superweapons, victory and defeat
+    // (m5.9)") ---
+    struct VictoryStruct {
+        VictoryStruct(void) :
+            IsToWin(false), IsToLose(false), IsToDie(false), BorrowedStart(-1), BorrowedLeft(0),
+            Kills(0), Losses(0), Built(0)
+        {}
+        bool IsToWin;           // +0x13F Flag_To_Win
+        bool IsToLose;          // +0x140 Flag_To_Lose
+        bool IsToDie;           // +0x13E Flag_To_Die (Blowup_All when the time is up)
+        int BorrowedStart;      // +0x1E0 BorrowedTime (CDTimerClass start, -1 stopped)
+        int BorrowedLeft;       // +0x1E8
+        int Kills;              // port: the score's kills (the exe: +0x5310.. per kind)
+        int Losses;             // port: the score's losses (+0x5360 + +0x53B4)
+        int Built;              // port: objects tracked after frame 0 (the exe: 0x00491D90 counters)
+    } Victory;
+    // +0x19C (data +0x1A0, count +0x1AC): one SuperClass per
+    // SuperWeaponType, in type order.
+    TypeList<class SuperClass *> SuperList;
+    // game.exe 0x004E7EE0 / 0x004E80D0 / 0x004E7E80 / 0x004E82C0
+    // (Flag_To_Win, Flag_To_Lose, Flag_To_Die, the trigger's win-or-time).
+    void Flag_To_Win(bool quiet);
+    void Flag_To_Lose(bool quiet);
+    void Flag_To_Die(void);
+    void Flag_To_Win_Or_Time(void);
+    // game.exe 0x004E7DF0 (Blowup_All): every techno of the house dies.
+    void Blowup_All(void);
+    // game.exe 0x004E77F0 (MPlayer_Defeated): the house is out; the game
+    // ends when no enemies are left (or no human).
+    void MPlayer_Defeated(void);
+    // --- end m5.9 ---
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.

@@ -249,6 +249,14 @@ public:
     // the tether, OVER_OUT and unload cases).
     virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
     // --- end m5.8 ---
+    // --- m5.9 the iron curtain (Super.cpp) ---
+    struct IronCurtainStruct {
+        IronCurtainStruct(void) : Start(-1), Left(0), State(0) {}
+        int Start;              // +0x154 (CDTimerClass start, -1 stopped)
+        int Left;               // +0x15C
+        int State;              // +0x16C (the curtain's fade state; not drawn yet)
+    } IronCurtain;
+    // --- end m5.9 ---
 };
 
 

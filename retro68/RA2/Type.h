@@ -901,6 +901,7 @@ public:
     // --- m5.3 combat ---
     double ProneDamage;       // ProneDamage= (the damage factor on prone infantry, 1.0)
     // --- end m5.3 ---
+    bool NukeMaker;           // m5.9: +0x162 NukeMaker= (the nuke's carrier: the payload falls)
 };
 
 /*
@@ -1032,6 +1033,9 @@ public:
     int PreDependent;             // +0xE4 a Type value, -1
     bool ShowTimer;               // +0xE8
     bool ManualControl;           // +0xE9
+    // m5.9: +0xBC Action= (0x0046A3A0, the ActionType names); the port
+    // keeps 0 for none and 1 for any action (a targeting cursor).
+    int Action;
 };
 
 #endif
