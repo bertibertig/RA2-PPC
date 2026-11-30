@@ -98,6 +98,31 @@ public:
     bool Try_To_Deploy(void);
     bool IsDeploying;           // +0x57C (inferred name)
     // --- end m5.4 ---
+
+    // --- m5.8 economy (UnitHarvest.cpp) ---
+    // vtable +0x20C (game.exe 0x007025A0, Mission_Harvest): status 0 find
+    // ore, 1 harvest, 2 find a refinery, 3 enter it, 4 no ore found.
+    virtual int Mission_Harvest(void);
+    // game.exe 0x007013A0 (inferred name Harvesting): one bale from the
+    // cell each HarvesterLoadRate stage; false when nothing was taken.
+    bool Harvesting(void);
+    // The harvester part of Mission_Unload (0x00701580 from 0x00701BB0):
+    // turn to 0x4000, dump each tiberium into the house (credits), back
+    // to Harvest.
+    int Mission_Unload_Harvester(void);
+    // vtable +0x294 (game.exe 0x00705030).
+    virtual double Tiberium_Load(void) const;
+    // vtable +0x17C (game.exe 0x006FC1F0): the harvester dock cases.
+    virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
+    // vtable +0x414 (game.exe 0x006FD630, the harvester part).
+    virtual void Enter_Idle_Mode(bool initial);
+    // Mission_Guard's harvester part (0x00704445): true when it queued
+    // Harvest.
+    bool Guard_Harvester(void);
+    bool IsHarvesting;          // +0x5BA
+    bool IsUnloading;           // +0x5B9
+    bool NoOreFound;            // +0x328 (status 4's first pass)
+    // --- end m5.8 ---
 };
 
 // 0x0086619C (count 0x008661A8): every unit.

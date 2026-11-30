@@ -340,6 +340,10 @@ public:
     bool TurretNotExportedOnGround;  // +0x700
     double VoxelScaleX;           // +0x330 from the VXL's first section (y size)
     double VoxelScaleY;           // +0x338 (x size)
+    // --- m5.8 economy ---
+    int Storage;                  // +0x6FC Storage= (bales a harvester holds)
+    bool Teleporter;              // +0xAE0 Teleporter= (Chrono Miner)
+    // --- end m5.8 ---
 };
 
 /*
@@ -476,6 +480,18 @@ public:
     // --- m5.5 skirmish AI ---
     bool AIBuildThis;             // +0x1389 AIBuildThis= (the AI's base planner takes it)
     // --- end m5.5 ---
+    // --- m5.8 economy and factories ---
+    bool UnitRepair;              // +0x1349
+    bool DockUnload;              // +0x134D (the refinery's dock)
+    bool Cloning;                 // +0x134B
+    bool WeederBuilding;          // +0x1356 Weeder= (none in RA2)
+    bool Hospital;                // +0x135B
+    bool Armory;                  // +0x135C
+    bool OrePurifier;             // +0x1366
+    bool GDIBarracks;             // +0x1367
+    bool NODBarracks;             // +0x1368
+    int ExitCoord[3];             // +0xC54 ExitCoord= (leptons from the foundation's corner)
+    // --- end m5.8 ---
 };
 
 /*

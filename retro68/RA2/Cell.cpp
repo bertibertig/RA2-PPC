@@ -260,8 +260,9 @@ void CellClass::Recalc_Attributes(int level)
     if (IsoTileTypeIndex >= IsoTileTypeCount)
         IsoTileTypeIndex = ISOTILE_NONE;
     if (IsoTileTypeIndex == ISOTILE_NONE) {
-        LandType = LAND_CLEAR;  // the overlay's land type when there is one (not ported)
+        LandType = LAND_CLEAR;
         SlopeIndex = 0;
+        Overlay_Land_Type();  // m5.8
         return;
     }
     IsometricTileTypeClass *type = IsoTileTypes[IsoTileTypeIndex];
@@ -273,6 +274,7 @@ void CellClass::Recalc_Attributes(int level)
         SubTile = 0;
         LandType = LAND_CLEAR;
         SlopeIndex = 0;
+        Overlay_Land_Type();  // m5.8
         return;
     }
     SlopeIndex = (unsigned char)type->Ramp_Type(SubTile);
@@ -283,6 +285,27 @@ void CellClass::Recalc_Attributes(int level)
     int height = 0;
     type->Cell_Size(SubTile, &width, &height);
     Height = (signed char)((height - 30) / 15);
+    Overlay_Land_Type();  // m5.8
+}
+
+// m5.8: the overlay part of game.exe 0x00472540 (0x00472596 and
+// 0x00472AA8): a tiberium overlay makes the cell LAND_TIBERIUM (its
+// type's Land= when that is not clear); on a slope above 4 the exe drops
+// the overlay, the port keeps it and the tile's land type. Another
+// overlay gives its Land= when it is a wall (4), 9 or NoUseTileLandType.
+void CellClass::Overlay_Land_Type(void)
+{
+    if (OverlayTypeIndex < 0 || OverlayTypeIndex >= OverlayTypeClass::Array.Count())
+        return;
+    OverlayTypeClass *overlay = OverlayTypeClass::Array[OverlayTypeIndex];
+    if (TiberiumClass::From_Overlay(OverlayTypeIndex) != -1) {
+        if (SlopeIndex > 4)
+            return;
+        LandType = overlay->Land == LAND_CLEAR ? LAND_TIBERIUM : overlay->Land;
+        return;
+    }
+    if (overlay->Land == 4 || overlay->Land == 9 || overlay->NoUseTileLandType)
+        LandType = overlay->Land;
 }
 
 // game.exe 0x00479440. The light sources (LightSourceClass, the list
@@ -1054,4 +1077,46 @@ CoordStruct CellClass::Center_Coord(void) const
     c.Y = MapCoords.Y * 256 + 128;
     c.Z = Floor_Height(c.X, c.Y);
     return c;
+}
+
+// ---------------------------------------------------------------------
+// m5.8 economy: harvesting a cell (docs/findings.md "Economy ... (m5.8)").
+
+// game.exe 0x00475DB0 (the dirty rectangle of the cell is not kept: the
+// port redraws the view every frame; the radar cell update 0x00631570 is
+// the radar's)
+int CellClass::Reduce_Tiberium(int amount)
+{
+    int index = Tiberium_Type();
+    if (amount < 1 || index == -1 || index >= TiberiumClass::Array.Count())
+        return 0;
+    TiberiumClass *tiberium = TiberiumClass::Array[index];
+    // At stage 11 the exe asks the growth heap to take the cell back; its
+    // Register_Growth refuses stage 11 (0x006EA8A1), so this does nothing.
+    if (OverlayData == 11)
+        tiberium->Register_Growth(MapCoords);
+    int stage = OverlayData;
+    if (stage + 1 > amount) {
+        OverlayData = (unsigned char)(OverlayData - amount);
+        return amount;
+    }
+    OverlayTypeIndex = -1;
+    OverlayData = 0;
+    Recalc_Attributes(-1);
+    TiberiumClass::Clear_Spread_Flags(MapCoords);
+    for (int dir = 0; dir < 8; dir++) {
+        CellStruct n = Make_Cell(MapCoords.X + AdjacentX[dir], MapCoords.Y + AdjacentY[dir]);
+        if (Map.Coordinates_Legal(n) && !tiberium->Spread_Flag(n))
+            tiberium->Register_Spread(n);
+    }
+    return stage;
+}
+
+// game.exe 0x0047A230
+int CellClass::Tiberium_Value(void) const
+{
+    int index = Tiberium_Type();
+    if (index == -1 || index >= TiberiumClass::Array.Count())
+        return 0;
+    return TiberiumClass::Array[index]->Value * (OverlayData + 1);
 }

@@ -229,7 +229,6 @@ public:
         bool AutoBaseBuilding;          // +0x13B
         bool NodeLogic;                 // +0x138 (1 in the ctor)
         bool BaseSearch;                // +0x139 the MCV's deploy-spot search
-        bool HarvesterIgnore;           // +0x189
         int Mode;                       // +0x12C (AI_Building/Unit/... order)
         int AIMode;                     // +0x198 0 normal, 1 broke, 3 recently attacked, 4 sell
         int LastAttackFrame;            // +0x5408 (LATime)
@@ -286,6 +285,20 @@ public:
     void AI_Link_Anger(void);
     void AI_Unlink_Anger(void);
     // --- end m5.5 ---
+    // --- m5.8 economy (UnitHarvest.cpp; docs/findings.md "Economy ...
+    // (m5.8)") ---
+    // game.exe 0x004E5100 (Receive_Tiberium, inferred name): `amount`
+    // bales of tiberium `index` into the balance (Value x IncomeMult x
+    // amount, the x87 order of the exe) and the harvested count.
+    void Receive_Tiberium(float amount, int index);
+    struct EconomyStruct {
+        EconomyStruct(void) : Harvested(0), NoOreLeft(false), Unloads(0), FundsSpeakFrame(0) {}
+        int Harvested;          // +0x5418 the bales x 5 (the score)
+        bool NoOreLeft;         // +0x189 a harvester found no ore (the AI)
+        int Unloads;            // port: the unload count (the economy test's log)
+        int FundsSpeakFrame;    // +0x56C0 the speech timer (as its end frame)
+    } Economy;
+    // --- end m5.8 ---
 };
 
 // 0x00A3229C (count 0x00A322A8): every house, in creation order.

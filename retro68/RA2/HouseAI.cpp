@@ -331,7 +331,6 @@ HouseClass::AIStruct::AIStruct(void) :
     AutoBaseBuilding(false),
     NodeLogic(true),
     BaseSearch(false),
-    HarvesterIgnore(false),
     Mode(0),
     AIMode(0),
     LastAttackFrame(0),
@@ -512,7 +511,7 @@ void HouseClass::AI_Unit(void)
     if (AIData.BuildUnit != -1)
         return;
     UnitTypeClass *harvester = House_Harvester(this);
-    if (harvester != 0 && IQLevel2 >= AIRule.IQHarvester && !AIData.HarvesterIgnore && !Is_Human_Inline(this)) {
+    if (harvester != 0 && IQLevel2 >= AIRule.IQHarvester && !Economy.NoOreLeft && !Is_Human_Inline(this)) {
         TypeList<BuildingTypeClass *> const &refineries = Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY];
         int harvesters = Owned_Count(harvester);
         if (harvesters < AIRule.HarvestersPerRefinery * Owned_Of_List(this, refineries, 2)

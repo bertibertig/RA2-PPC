@@ -13,6 +13,7 @@
 #include "Layer.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Production.h"  // m5.8: Draw_Placement_Grid
 #include "Terrain.h"
 #include "Theater.h"
 #include "Zbuffer.h"
@@ -475,6 +476,7 @@ void TacticalClass::Draw_Tile_Layer_Buildings(Rect const &rect)
 void TacticalClass::Draw_Objects_And_Shroud(void)
 {
     RA2ProfScope zone(RA2_PROF_LAYERS);
+    Draw_Placement_Grid();      // m5.8: 0x006A5670(0)
     Draw_Object_Layers(*this);  // 0x006A93F0(1): the five layers (Objdraw.cpp)
     // The rest of mode 2 (the shroud edges, the animations, the radial
     // indicators: 0x006AB360 .. 0x006A7E80) follows here.

@@ -213,6 +213,28 @@ static void frame_line(int detail_frame)
             fprintf(out, "PROD frame %d money %d build %d inf %d unit %d\n", frame,
                     (int)rd(player + 0x24C), bf ? (int)rd(bf + 0x24) : -1,
                     inf ? (int)rd(inf + 0x24) : -1, unit ? (int)rd(unit + 0x24) : -1);
+            /* m5.8: the player's harvesters (UnitClass +0x5AC type with
+             * Harvester +0xBA6, +0x1B4 house, +0x98 mission, +0xA8 status,
+             * the four storage floats at +0x294; coordinates +0x88/+0x8C
+             * in leptons). */
+            items = rd(UNITS);
+            n = (int)rd(UNITS + 0xC);
+            for (i = 0; i < n; i++) {
+                DWORD u = rd(items + i * 4), t = rd(u + 0x5AC);
+                float load = 0;
+                int k;
+                if (t == 0 || rd(u + 0x1B4) != player || (rd(t + 0xBA4) >> 16 & 0xFF) == 0)
+                    continue;
+                for (k = 0; k < 4; k++) {
+                    DWORD bits = rd(u + 0x294 + k * 4);
+                    float f;
+                    memcpy(&f, &bits, 4);
+                    load += f;
+                }
+                fprintf(out, "HARV frame %d at %d,%d mission %d status %d load %.2f\n", frame,
+                        (int)rd(u + 0x88) / 256, (int)rd(u + 0x8C) / 256, (int)rd(u + 0x98),
+                        (int)rd(u + 0xA8), load);
+            }
         }
     }
     if (show) {
