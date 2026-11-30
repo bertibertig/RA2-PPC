@@ -655,8 +655,6 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
             script->ActionCount++;
         }
     }
-    if (type->Droppod)
-        RA2Log("unported: drop pod reinforcements (team %s; placed as ground units)", type->ID);
     HouseClass *house = type->House;
     if (house == 0)
         return false;
@@ -664,6 +662,37 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
     team->IsForcedActive = true;
     team->IsUnderStrength = false;
     CellStruct cell = waypoint == -1 ? type->Waypoint_Cell() : Scen.Get_Waypoint(waypoint);
+    // ---- m5.7: Droppod= teams come by paradrop (a PDPLANE from the
+    // house's edge, or from the TransportWaypoint with UseTransportOrigin).
+    // The members are made in limbo and linked through ObjectClass::Next
+    // (the exe's Create_Group chain).
+    if (type->Droppod) {
+        FootClass *first = 0;
+        FootClass *last = 0;
+        ScenarioLoading++;
+        for (int line = 0; line < type->TaskForce->Count; line++) {
+            TaskForceEntry const &entry = type->TaskForce->Entries[line];
+            for (int n = 0; n < entry.Amount; n++) {
+                FootClass *member = Make_Member(entry.Type, house);
+                if (member == 0)
+                    continue;
+                team->Add_Member(member);
+                if (last != 0)
+                    last->Next = member;
+                else
+                    first = member;
+                last = member;
+            }
+        }
+        ScenarioLoading--;
+        CellStruct origin;
+        origin.X = origin.Y = 0;
+        bool transport_origin = type->UseTransportOrigin && type->TransportWaypoint != -1;
+        if (transport_origin)
+            origin = Scen.Get_Waypoint(type->TransportWaypoint);
+        return Paradrop_Reinforcements(first, cell, transport_origin, origin);
+    }
+    // ---- end m5.7 ----
     int made = 0;
     int placed = 0;
     int ring = 0;

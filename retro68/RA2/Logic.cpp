@@ -66,6 +66,7 @@ RA2_WEAK void Logic_Tiberium_AI(void) {}
 RA2_WEAK void Logic_Factories_AI(void) {}
 RA2_WEAK void Logic_Houses_AI(void) {}
 RA2_WEAK void Logic_Combat_AI(void) {}
+RA2_WEAK void Logic_Kamikaze_AI(void) {}  // m5.7-rocket
 
 // game.exe 0x0053D890
 void LogicClass::AI(void)
@@ -73,6 +74,10 @@ void LogicClass::AI(void)
     // 2./3. the global trigger events and the scenario timers (m5.6).
     Triggers_AI();
     Logic_Tiberium_AI();
+    // ---- m5.7-rocket ----
+    // 6. 0x005317C0: the kamikaze missiles' orders.
+    Logic_Kamikaze_AI();
+    // ---- end ----
     // 7. every team's AI (m5.6).
     Teams_AI();
     // 8. the lightning storm (m5.9, Ion.cpp 0x00520200) and the

@@ -30,6 +30,8 @@
 #include "Externs.h"
 #include "Foot.h"
 #include "Hdata.h"
+#include "Aircraft.h"
+#include "Infantry.h"
 #include "House.h"
 #include "Logic.h"
 #include "Map.h"
@@ -45,12 +47,6 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
-
-#if defined(__GNUC__)
-#define RA2_WEAK __attribute__((weak))
-#else
-#define RA2_WEAK
-#endif
 
 TypeList<SuperClass *> Supers;  // 0x00A35D28
 int SuperTargeting = -1;        // 0x00833694
@@ -923,12 +919,37 @@ bool Bullet_Vertical_AI(BulletClass *b)
 // Paradrops: m5.7's plane
 // ===================================================================
 
-RA2_WEAK bool Super_Paradrop_Hook(HouseClass *house, CellStruct const &cell,
-                                  InfantryTypeClass *const *types, int const *counts, int kinds)
+// game.exe 0x0063A690 (the paradrop superweapon): the infantry is made in
+// limbo, linked through ObjectClass::Next, and flown in by m5.7's PDPLANE
+// (Paradrop_Reinforcements, Aircraft.cpp) from the house's edge.
+bool Super_Paradrop_Hook(HouseClass *house, CellStruct const &cell,
+                         InfantryTypeClass *const *types, int const *counts, int kinds)
 {
-    RA2LogAlways("m5.9: paradrop at %d,%d for %s (%d kinds): the plane is m5.7's (0x0063A690), not merged",
-                 cell.X, cell.Y, house != 0 ? house->IniName : "-", kinds);
-    return false;
+    if (house == 0)
+        return false;
+    FootClass *first = 0;
+    FootClass *last = 0;
+    int made = 0;
+    ScenarioLoading++;
+    for (int k = 0; k < kinds; k++) {
+        for (int n = 0; types[k] != 0 && n < counts[k]; n++) {
+            InfantryClass *member = new InfantryClass(types[k], house);
+            if (last != 0)
+                last->Next = member;
+            else
+                first = member;
+            last = member;
+            made++;
+        }
+    }
+    ScenarioLoading--;
+    if (first == 0)
+        return false;
+    CellStruct origin = Make_Cell(0, 0);
+    bool ok = Paradrop_Reinforcements(first, cell, false, origin);
+    RA2LogAlways("m5.9: paradrop of %d infantry to %d,%d for %s (frame %d)%s", made, cell.X, cell.Y,
+                 house->IniName, Frame, ok ? "" : ": no plane");
+    return ok;
 }
 
 // ===================================================================

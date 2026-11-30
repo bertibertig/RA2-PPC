@@ -950,8 +950,10 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Effects: nuke (silo missile up, NukeMaker payload down, detonation),
       Iron Curtain (3x3, IronCurtainDuration, no damage), lightning storm
       (Ion.cpp, deferment, clouds, strikes, debris, exe Random order),
-      Chronosphere + ChronoWarp (immediate), paradrop (the Super_Paradrop_Hook
-      for m5.7). Trigger actions WIN/LOSE, 0x21/0x22 grants, ion storm
+      Chronosphere + ChronoWarp (immediate), paratroopers (0x0063A690:
+      infantry in limbo flown in by m5.7's PDPLANE, Paradrop_Reinforcements;
+      host: 9 Soviet conscripts, the plane from the north edge drops at
+      frame 463). Trigger actions WIN/LOSE, 0x21/0x22 grants, ion storm
       start/stop/strike, 0x43..0x45; script PLAYER_WINS.
 - [x] Victory/defeat: Flag_To_Win/Lose/Die/Win_Or_Time, Blowup_All,
       MPlayer_Defeated, the ShortGame/long defeat check, BorrowedTime
@@ -984,6 +986,53 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Reference: a charge time and a storm or nuke damage run (needs a
       built Weather Controller/silo in the reference; not done).
 - [ ] PowerBook: storm and nuke burst frame times.
+### m5.7 Locomotors, aircraft, transports
+
+- [x] FlyLocomotionClass; AircraftClass flight, air layer and drawing in
+      flight; Pick_Cell_On_Edge; SOV01 paradrop (PDPLANE, parachutes,
+      landing) — tests/autotest/phase5-air.txt; against ra2ref: same 4
+      planes, same starts, first 19..133 frames per plane identical, 12
+      of 22 drops in the same cell and frame, fall 302 frames in both.
+- [x] AircraftClass::Mission_Attack, Good_Fire_Location, Cell_Is_Free_For;
+      CurleyShuffle — phase5-airattack (host only).
+- [x] Jumpjet, Ship, Hover, Teleport, Rocket locomotors; SpawnManager,
+      KamikazeControl — phase5-jumpjet/-ship/-hover/-teleport/-rocket.
+- [x] Ground transports (Enter, Unload, passengers) and Scatter —
+      phase5-transport.
+- [ ] PDPLANE paths after ~19 frames: the ref holds planes 1 and 4 for one
+      frame (ref 169/170) and turns planes 2 and 3 to other facings after
+      the drops start; find why (logic loop skip after a removal?, the
+      overfly target cell), then the drop cells 13..22 and the second pass.
+- [ ] Attack run against ra2ref (a skirmish airfield and Harrier/Black
+      Eagle, or a campaign mission with player aircraft); Kirov (ZEP) flight
+      and bombing; Rocketeer/Kirov flight; rocket flight (ra2trace needs
+      the rocket locomotor's State/Pitch/Speed +0x40/+0x48/+0x50).
+- [ ] Aircraft docking: return to the airfield/helipad (AircraftClass
+      Receive_Message 0x00418840, Mission_Enter 0x004193D0), rearm (Ammo,
+      ReloadRate), the airfield's radio slots; PassesLeft; Mission_Attack's
+      +0x3F0 call and +0x5BD flag; Scatter_At_Target.
+- [ ] A moving ship and a hover unit against ra2ref (needs a scenario where
+      ships move in the reference, e.g. a naval yard skirmish).
+- [ ] Not ported: Teleport states 2..5 (IPiggyback, chrono
+      reinforcements), chrono sounds, hover sink (+0xE4) and tilt, the
+      AircraftTracker (0x00839EA0; rockets can be hit by ground
+      explosions), the jumpjet crash path (IsCrashing from the death path,
+      0x117C in Unit 0x00709890), jumpjet infantry drawing, 0x0047C200 and
+      the zone test 0x0054F8F0, the edge zone lookup in Pick_Cell_On_Edge.
+- [ ] Transports: Infantry Enter_Idle_Mode 0x00503C00 (queued enter),
+      RadioClass::Limbo OVER_OUT, passengers die with the transport, the
+      enter cursor and buildings as targets (Occupier=, Engineer=), radio
+      7/0x15/0x16/0x24, enter/leave sounds, Gunner.
+- [ ] Team script action 1 (Attack Waypoint) so ALL01's dreadnoughts and
+      V3 fire as in the reference.
+- [ ] Remove the harnesses SpawnTest.cpp (RA2_SPAWN_*), RocketTest.cpp and
+      RA2_SHIP_ORDER once production and mouse orders cover these units.
+- [ ] Move_Trace reads RA2_MOVE_TRACE with getenv, so the host script's
+      `env` and the Mac's settings do not reach it (m5.2's file; RA2GetEnv
+      would).
+- [ ] Mac: Retro68 build-german-debug links without new warnings (done
+      2026-11-30); PowerBook frame cost of the paradrop and the attack run
+      not measured.
 
 ## Final polish (later)
 

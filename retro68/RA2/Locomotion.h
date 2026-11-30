@@ -152,4 +152,14 @@ public:
 // exe). The caller links it (Link_To_Object).
 LocomotionClass *Create_Locomotor(LocomotorKind kind);
 
+// ---- m5.7 (Locomotion.cpp) ----
+// Port: the event lines of the m5.7 movers (paradrops, landings, aircraft
+// leaving the map, teleports, jumpjet states, transports, Scatter) are
+// logged for every event only with RA2_LOCO_TRACE=1 (the autotests set
+// it); otherwise the first of each kind only (log writes are slow on Mac
+// OS 9). Use: `static bool once; if (Loco_Trace_Once(once)) RA2Log(...)`.
+bool Loco_Trace(void);
+bool Loco_Trace_Once(bool &once);
+// ---- end m5.7 ----
+
 #endif

@@ -13,6 +13,7 @@
 class EventClass;        // m5.1
 class BulletClass;       // m5.3
 struct WeaponStruct;     // m5.3
+class SpawnManagerClass;  // m5.7-rocket
 
 class TechnoClass : public RadioClass
 {
@@ -151,6 +152,22 @@ public:
     int LastSightRange;         // +0x1F4 the sight of the last Look
     unsigned short RandomValue; // +0x320 (the constructor's draw)
     bool IsWithinUsableArea;    // +0x32D (Unlimbo: the cell is in the map's local area)
+    // --- m5.7 aircraft and transports ---
+    // The passengers (PassengersClass at +0xF8: the count, the first; the
+    // rest are linked through ObjectClass::Next).
+    struct PassengersClass {
+        int NumPassengers;      // +0xF8
+        class FootClass *First; // +0xFC
+        // game.exe 0x00468960 (PassengersClass::Add): `foot` into limbo
+        // (only it; a chain it heads comes along unchanged), its chain in
+        // front of the passengers, the count recounted.
+        void Add(class FootClass *foot);
+        // game.exe 0x004689F0 (RemoveFirstPassenger)
+        class FootClass *Remove_First(void);
+    } Passengers;
+    float AngleRotatedForwards; // +0x240 the forward pitch of a flying object (radians)
+    bool SpawnedInAir;          // +0x32C (inferred name: an aircraft that starts at flight level)
+    // --- m5.7 end ---
     int Veterancy;              // [Units] veterancy (VeterancyStruct at +0x150 in the exe; percent here)
     FacingClass PrimaryFacing;  // the body
     FacingClass TurretFacing;   // the turret (or the body again)
@@ -219,6 +236,28 @@ public:
     int ROF_Left(void) const;
     // --- end m5.3 ---
 
+    // ---- m5.7-rocket ----
+    // +0x238: the spawn manager of a type with Spawns= (V3, Dreadnought;
+    // TechnoClass::Init 0x006C1C50 makes it, SpawnManager.cpp).
+    SpawnManagerClass *SpawnManager;
+    // +0x23C: the launcher of a spawned object (its veterancy chooses the
+    // rocket's elite warhead; Detach clears it).
+    TechnoClass *SpawnOwner;
+    // game.exe 0x006C1C50 (TechnoClass::Init, the spawn part): the spawn
+    // manager when the type has Spawns= (the derived constructors call it
+    // after the house tracking).
+    void Init_Spawn_Manager(void);
+    // ---- m5.7-teleport ----
+    // The chrono state (TeleportLocomotion.cpp; facts from YRpp's
+    // TechnoClass layout, behaviour from game.exe). vtable +0x1BC / +0x1C0
+    // (Is_Being_Warped_Out / Is_Warping_Out) return the two bytes.
+    bool BeingWarpedOut;        // +0x204 a chrono weapon or the chronosphere holds it
+    bool WarpingOut;            // +0x205 a teleport's frozen time after the jump
+    bool IsImmobilized;         // +0x210 (chrono legionnaire victim, chronosphere)
+    int ChronoState;            // +0x214 the chronosphere's state handed to the locomotor (inferred)
+    int ChronoLockRemaining;    // +0x218
+    CoordStruct ChronoDestCoords;  // +0x21C the chronosphere's target
+    // ---- end ----
     // --- m5.8 economy (UnitHarvest.cpp; docs/findings.md "Economy ...
     // (m5.8)") ---
     // StorageClass at +0x294: the bales per tiberium (4 floats).

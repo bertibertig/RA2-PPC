@@ -182,8 +182,8 @@ void Ion_Storm_AI(void);
 void Ion_Storm_Clear(void);
 
 // ---- paradrops (m5.7) ----
-// game.exe 0x0063A690 (the paradrop plane: m5.7's). The weak default
-// logs that the plane is not merged and returns false.
+// game.exe 0x0063A690: the paratroopers flown in by m5.7's PDPLANE
+// (Paradrop_Reinforcements). False when no plane could be made.
 bool Super_Paradrop_Hook(HouseClass *house, CellStruct const &cell,
                          InfantryTypeClass *const *types, int const *counts, int kinds);
 
