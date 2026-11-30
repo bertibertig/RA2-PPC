@@ -382,7 +382,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       bauen und setzen. Ein Sammler fährt heraus, sammelt Erz (alle
       19 Frames ein Ballen), fährt voll zur Raffinerie, dockt an, und
       das Geld steigt um 1000. Danach fährt er wieder zum Erz.
-- [ ] Platzierungsgitter (m5.8, 2e06996): beim Setzen
+- [ ] Platzierungsgitter (m5.8, 24a8942): beim Setzen
       eines Gebäudes liegen unter dem Mauszeiger grüne Felder; Felder
       auf Gebäuden, Wasser oder Erz sind rot, außerhalb der Bauweite
       alle rot.

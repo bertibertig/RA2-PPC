@@ -928,7 +928,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       its seed): harvester trip and dock timing side by side; barracks and
       infantry timing.
 - [ ] Placement grid: ghost building image, the exe's per-cell tests
-      (0x00471660, 0x004718B0), the flag-4 cell list.
+      (0x00471660, 0x004718B0), the flag-4 cell list; the port shows a
+      cell under infantry green, the reference red (host shot
+      m58-s04-grid-near).
 - [ ] Credits tab counting animation; low-power effects on defenses;
       EVA_LowPower repeat timer (MessageDelay); AI income bonus
       (Rules +0xFE0); refinery smoke; dock anims; survivors' scatter.
