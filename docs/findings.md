@@ -3466,7 +3466,9 @@ against ra2ref.
 
 - SuperClass (Super.CPP, 0x68 bytes, an AbstractClass): one per
   SuperWeaponType per house, made by the house constructor in type order
-  (0x004E24AD) before its Random_Ranged draw. The charge is a CDTimer
+  (0x004E24AD) before its Random_Ranged draw. Each takes a UniqueID, so
+  every later object's ID moves by seven per house (+28 in the 4-house
+  skirmish autotests; phase5-airattack/-transport updated). The charge is a CDTimer
   (+0x2C start, -1 stopped, +0x34 left) of RechargeTime minutes × 900
   frames (storm and nuke 9000, Iron Curtain 4500, paradrop 3600).
   Anim_Stage (0x0069D560) = ftol((Recharge - left) / Recharge × 54),
@@ -3547,7 +3549,12 @@ against ra2ref.
 - Host numbers (-O0, harness RA2_SUPER_CHARGE 60): storm 352 logic
   frames after the shot, 27–37 µs a frame on average, slowest 230–287 µs
   (frame 413: the defeat's Blowup_All of the base the storm destroyed);
-  Iron Curtain 33 µs, slowest 96 µs; nuke flight 30 µs, slowest 155 µs.
+  Iron Curtain 33 µs, slowest 96 µs; nuke: up 194 frames, the payload
+  appears at frame 256 and detonates at frame 1068 (600 NUKE damage,
+  Detonate 210 µs; the enemy's strength 4350 → 835), 31 µs a frame over
+  2600 frames, slowest 375 µs (the detonation frame); chrono warp of one
+  unit 87 µs; paratroopers: 9 Soviet infantry, the PDPLANE from the
+  north edge drops from frame 463, slowest 291 µs.
   The storm's lists are fixed arrays (64 anims each), no per-frame
   allocation; detailed lines only with RA2_SUPER_LOG=1 or the harness.
 - Not ported (open, docs/todo.md m5.9): Escape's in-game options menu

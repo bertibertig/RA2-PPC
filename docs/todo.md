@@ -976,7 +976,7 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       cameos alike (WWLib RLEBlitTransLucent50 / SidebarDrawer).
 - [ ] Nuke: the silo's door animation and the launch delay, the radiation
       site (RadLevel), the down missile's flight time against the reference
-      (port: Speed 10, about 2000 frames from 20000 leptons).
+      (port: the payload falls from frame 256 to 1068, 812 frames).
 - [ ] ChronoWarp: the exe's delayed warp with the Chronosphere anim and
       Limbo_Movement for moving feet; the rules for occupied target cells.
 - [ ] Storm: lighting changes, messages, sounds (draws kept), the reveal.
