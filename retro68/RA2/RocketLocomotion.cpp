@@ -341,15 +341,15 @@ bool RocketLocomotionClass::Process(void)
         Owner->Set_Coord(Make_Coord(x, y, z));
         // The aircraft tracker's cell update (0x00413600): not ported.
         if (Trace_Enabled())
-            RA2Log("Rocket: frame %d %s state %d coord (%d,%d,%d) height %d pitch %.6f speed %.4f "
-                   "facing %d",
-                   Frame, Owner->Name(), State, x, y, z, Owner->Height(), (double)Pitch, Speed,
+            RA2Log("Rocket: frame %d %s %ld state %d coord (%d,%d,%d) height %d pitch %.6f "
+                   "speed %.4f facing %d",
+                   Frame, Owner->Name(), Owner->UniqueID, State, x, y, z, Owner->Height(), (double)Pitch, Speed,
                    (int)(unsigned short)Owner->PrimaryFacing.Current());
         if (Owner->Strength <= 0)
             Explode();
     } else if (Trace_Enabled() && State != 0) {
-        RA2Log("Rocket: frame %d %s state %d on the launcher pitch %.6f", Frame, Owner->Name(),
-               State, (double)Pitch);
+        RA2Log("Rocket: frame %d %s %ld state %d on the launcher pitch %.6f", Frame,
+               Owner->Name(), Owner->UniqueID, State, (double)Pitch);
     }
     return Is_Moving();
 }
@@ -372,8 +372,8 @@ void RocketLocomotionClass::Move_To(CoordStruct to)
     Pitch = (float)((double)r.PitchInitial * HalfPi);
     DestinationCoord = to;
     if (Trace_Enabled())
-        RA2Log("Rocket: frame %d %s launched at (%d,%d,%d) to (%d,%d,%d) state %d", Frame,
-               Owner != 0 ? Owner->Name() : "-", Owner != 0 ? Owner->Coord.X : 0,
+        RA2Log("Rocket: frame %d %s %ld launched at (%d,%d,%d) to (%d,%d,%d) state %d", Frame,
+               Owner != 0 ? Owner->Name() : "-", Owner != 0 ? Owner->UniqueID : 0L, Owner != 0 ? Owner->Coord.X : 0,
                Owner != 0 ? Owner->Coord.Y : 0, Owner != 0 ? Owner->Coord.Z : 0, to.X, to.Y, to.Z,
                State);
 }
@@ -452,8 +452,8 @@ void RocketLocomotionClass::Explode(void)
     }
     Explosion_Damage(at, damage, Owner, warhead, true);
     if (trace) {
-        RA2Log("Rocket: frame %d %s explodes at (%d,%d,%d) cell %d,%d damage %d warhead %s%s",
-               Frame, Owner->Name(), at.X, at.Y, at.Z, cell.X, cell.Y, damage,
+        RA2Log("Rocket: frame %d %s %ld explodes at (%d,%d,%d) cell %d,%d damage %d warhead %s%s",
+               Frame, Owner->Name(), Owner->UniqueID, at.X, at.Y, at.Z, cell.X, cell.Y, damage,
                warhead != 0 ? warhead->ID : "-", elite ? " (elite)" : "");
         for (int i = 0; i < seen; i++)
             if (before[i].Techno->Strength != before[i].Strength)

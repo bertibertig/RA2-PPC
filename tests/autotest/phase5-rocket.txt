@@ -9,9 +9,9 @@
 # nose (V3Warhead, 200 damage).
 # RA2_ROCKET_TRACE=1 logs:
 #   "SpawnManager: frame F V3 slot 0 launches V3ROCKET ..."
-#   "Rocket: frame F V3ROCKET state S coord (x,y,z) height H pitch P speed V facing D"
+#   "Rocket: frame F V3ROCKET <id> state S coord (x,y,z) height H pitch P speed V facing D"
 #     each flying frame
-#   "Rocket: frame F V3ROCKET explodes at (x,y,z) cell X,Y damage 200 warhead V3WH"
+#   "Rocket: frame F V3ROCKET <id> explodes at (x,y,z) cell X,Y damage 200 warhead V3WH"
 #   "Rocket: frame F hit <name> <id> strength a -> b" per damaged techno
 # and the launcher rebuilds its rocket after SpawnRegenRate (400) frames
 # ("SpawnManager: ... rebuilt"), then fires again while the Rhino lives.
@@ -38,9 +38,9 @@ wait_log Game loop started
 move 600 470
 wait 2000
 shot m57-r00-start.bmp
-wait_log V3ROCKET state 3
+wait_log state 3 coord
 shot m57-r01-raise.bmp
-wait_log V3ROCKET explodes
+wait_log explodes at
 shot m57-r02-hit.bmp
 wait 3000
 shot m57-r03-after.bmp
