@@ -48,6 +48,16 @@ public:
     UnitClass *FollowerCar;     // +0x5B0 [Units] follows (trains)
     int Animation;              // +0xE0 the visceroids' start frame
     int FlagHouse;              // +0x5B4 the house whose flag it carries (-1; m5.2: halves the speed)
+
+    // --- m5.3 combat (Unit.cpp "m5.3 combat") ---
+    // vtable +0x368 (0x00704C00): TechnoClass's answer, then the facing of
+    // the turret (or body) against the target's direction.
+    virtual int Can_Fire(AbstractClass *target, int which, bool check_range) const;
+    // Firing_AI 0x006FBC90 with Rotation_AI 0x006FB890's turret part.
+    virtual void Firing_AI(void);
+    // 0x006FD3A0 (the unit's death): Explosion=, DestroyAnim=, removal.
+    virtual void Destroyed(TechnoClass *killer);
+    // --- end m5.3 ---
 };
 
 // 0x0086619C (count 0x008661A8): every unit.

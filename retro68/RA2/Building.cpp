@@ -194,3 +194,43 @@ void BuildingClass::Read_INI(CCINIClass &ini)
     }
     RA2Log("[Structures]: %d of %d entries placed", made, count);
 }
+
+// ---------------------------------------------------------------------
+// m5.3 combat (Building.h "m5.3 combat"; docs/findings.md "Combat ...
+// (m5.3)").
+
+#include "Anim.h"
+#include "Combat.h"
+
+// game.exe 0x00446920 (the firing part)
+void BuildingClass::Firing_AI(void)
+{
+    if (TarCom == 0 || Type == 0)
+        return;
+    int which = Select_Weapon(TarCom);
+    WeaponStruct const *w = Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0)
+        return;
+    if (Type->Turret) {
+        short want = Direction_To(TarCom);
+        TurretFacing.Set_Desired(want);
+        int diff = (short)(TurretFacing.Current() - want);
+        if (diff < 0)
+            diff = -diff;
+        if (diff > (8 << 8) && !w->WeaponType->OmniFire)
+            return;
+    }
+    if (Can_Fire(TarCom, which, true) == FIRE_OK)
+        Fire_At(TarCom, which);
+}
+
+// game.exe 0x0043E270 (partial): the explosion anims over the
+// foundation and the removal. The exe's survivors, rubble, debris and
+// its many Scen draws are not ported.
+void BuildingClass::Destroyed(TechnoClass *killer)
+{
+    (void)killer;
+    Techno_Death_Anims(this);
+    Combat_Remove(this);
+}
+// --- end m5.3 ---

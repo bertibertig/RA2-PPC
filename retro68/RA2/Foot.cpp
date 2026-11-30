@@ -224,7 +224,7 @@ void FootClass::Assign_Destination(AbstractClass *target, bool flag)
             if (SkipNextMoveTo) {
                 SkipNextMoveTo = false;
             } else {
-                Locomotor->Move_To(target->Target_Coord(this));
+                Locomotor->Move_To(target->Destination_Coord(this));
             }
         }
     }

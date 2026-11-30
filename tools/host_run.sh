@@ -83,6 +83,11 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         # x87 results as game.exe's (Matrix3d.h): SSE2 math, no contraction.
         RA2/Matrix3d.cpp|RA2/Motlib.cpp|RA2/Voxdraw.cpp|RA2/Voxel.cpp|RA2/Voxlib.cpp)
             compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off ;;
+        # m5.3 combat: doubles as on the PPC, rounding toward zero at run
+        # time (Combat.h Combat_Chop).
+        RA2/Combat.cpp|RA2/Anim.cpp|RA2/Bullet.cpp|RA2/Techno.cpp|RA2/Object.cpp|RA2/Unit.cpp|RA2/Infantry.cpp|RA2/Building.cpp|\
+        RA2/Foot.cpp|RA2/FootPath.cpp|RA2/AStar.cpp|RA2/Locomotion.cpp|RA2/DriveLocomotion.cpp|RA2/WalkLocomotion.cpp)
+            compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done
