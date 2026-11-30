@@ -181,6 +181,10 @@ set(RA2_GAME_SOURCES
     RA2/Combat.cpp
     RA2/Anim.cpp
     RA2/Bullet.cpp
+    # m5.7 rockets (V3, Dreadnought)
+    RA2/RocketLocomotion.cpp
+    RA2/SpawnManager.cpp
+    RA2/RocketTest.cpp
     # m5.4 production and economy
     RA2/Factory.cpp
     RA2/Production.cpp
@@ -231,7 +235,9 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # m5.7-jumpjet
     RA2/JumpjetLocomotion.cpp RA2/MapNearby.cpp
     # m5.7
-    RA2/FlyLocomotion.cpp RA2/Aircraft.cpp)
+    RA2/FlyLocomotion.cpp RA2/Aircraft.cpp
+    # m5.7 rockets
+    RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp)
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
 add_application(RA2PPC

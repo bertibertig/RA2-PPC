@@ -29,6 +29,7 @@
 #include "Team.h"
 #include "Vocclass.h"
 #include "WalkLocomotion.h"
+#include "Locomotion.h"  // m5.7-rocket
 
 TypeList<AircraftClass *> Aircraft;
 
@@ -39,7 +40,8 @@ AircraftClass::AircraftClass(AircraftTypeClass *type, HouseClass *house) :
     HasPassengers(false),
     IsLocked(false),
     PassesLeft(5),
-    Type(type)
+    Type(type),
+    IsKamikaze(false)  // m5.7-rocket
 {
     if (type != 0) {
         Strength = type->Strength;

@@ -292,6 +292,11 @@ public:
     AircraftTypeClass *Spawns;    // +0xB08
     int SpawnsNumber;             // +0xB0C
     bool Spawned;                 // +0xB04
+    // ---- m5.7-rocket ----
+    int SpawnRegenRate;           // +0xB10 frames until a lost spawn is rebuilt
+    int SpawnReloadRate;          // +0xB14 frames a returned spawn reloads
+    bool MissileSpawn;            // +0xB18 the spawn is a missile (kamikaze)
+    // ---- end ----
     bool Explodes;                // +0xAE2
     bool Turret;                  // +0xAAB
     bool TurretSpins;             // +0xAED
@@ -326,7 +331,6 @@ public:
     double RollAngle;             // +0x370 RollAngle= degrees * pi/180 (0.5236)
     double PitchSpeed;            // +0x378 PitchSpeed= (0.25)
     double PitchAngle;            // +0x380 PitchAngle= degrees * pi/180 (0.3491)
-    bool MissileSpawn;            // +0xB18 MissileSpawn=
     // vtable +0xBC (game.exe 0x006DF600): FlightLevel=, else the rules'.
     int Flight_Level(void) const;
     // --- m5.7 end ---

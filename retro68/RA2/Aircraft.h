@@ -75,6 +75,9 @@ public:
     // --- m5.7 end ---
 
     AircraftTypeClass *Type;
+    // ---- m5.7-rocket ----
+    bool IsKamikaze;  // +0x5B2 a launched missile (KamikazeControl, SpawnManager.cpp)
+    // ---- end ----
 };
 
 // m5.7: game.exe 0x00639970's drop branch (Droppod= teams): a PDPLANE of

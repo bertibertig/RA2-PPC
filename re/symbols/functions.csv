@@ -4032,7 +4032,7 @@ game.exe,0x004ba4d0,Fast_Cos,Matrix3d.cpp,reconstructed,"voxel library, file nam
 game.exe,0x004ba520,,Factory.cpp,unknown,near
 game.exe,0x004ba550,,Factory.cpp,unknown,near
 game.exe,0x004ba580,Fast_Acos,Combat.cpp,reconstructed,m5.3; port RA2/Combat.cpp
-game.exe,0x004ba5b0,,Factory.cpp,unknown,near
+game.exe,0x004ba5b0,Fast_Atan,Factory.cpp,reconstructed,m5.7; port RA2/Combat.cpp (table arc tangent)
 game.exe,0x004ba600,Fast_Atan2,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x004ba815,,Techno.CPP,unknown,near
 game.exe,0x004baa98,,Techno.CPP,unknown,near
@@ -6898,9 +6898,9 @@ game.exe,0x00531510,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00531530,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x00531550,,JumpjetLocomotion.cpp,unknown,near
 game.exe,0x005315c0,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x005316a0,KamikazeControl::Add,JumpjetLocomotion.cpp,named,near yrpp
-game.exe,0x005317c0,,JumpjetLocomotion.cpp,unknown,near
-game.exe,0x00531880,KamikazeControl::Remove,JumpjetLocomotion.cpp,named,near yrpp
+game.exe,0x005316a0,KamikazeControl::Add,JumpjetLocomotion.cpp,partial,m5.7; port RA2/SpawnManager.cpp; the non-missile branch (vtable +0x380) not analysed
+game.exe,0x005317c0,KamikazeControl::AI,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; Logic_Kamikaze_AI
+game.exe,0x00531880,KamikazeControl::Remove,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; Kamikaze_Detach (unit or target cell)
 game.exe,0x00531980,KamikazeControl::~Kamikaze,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x005319e0,KamikazeControl::Clear,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x00531a40,KamikazeControl::Save,JumpjetLocomotion.cpp,named,near
@@ -11208,21 +11208,22 @@ game.exe,0x0063da40,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0063da70,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0063da80,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0063daa0,,RocketLocomotion.cpp,unknown,near
-game.exe,0x0063dac0,,RocketLocomotion.cpp,unknown,near
-game.exe,0x0063db50,RocketLocomotionClass::vf4,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063db90,RocketLocomotionClass::vf20,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063dbb0,RocketLocomotionClass::vf5,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063dbe0,,RocketLocomotion.cpp,unknown,order
-game.exe,0x0063dcf0,,RocketLocomotion.cpp,unknown,calls
-game.exe,0x0063de10,,RocketLocomotion.cpp,unknown,order
-game.exe,0x0063de90,RocketLocomotionClass::vf10,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063e7d0,,RocketLocomotion.cpp,unknown,calls
-game.exe,0x0063ea80,RocketLocomotionClass::vf11,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063eb50,RocketLocomotionClass::vf12,RocketLocomotion.cpp,named,rtti:guess
+game.exe,0x0063dac0,RocketLocomotionClass::RocketLocomotionClass,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063db30,RocketLocomotionClass::~RocketLocomotionClass,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063db50,RocketLocomotionClass::Is_Moving,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063db90,RocketLocomotionClass::Is_Moving_Now,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063dbb0,RocketLocomotionClass::Destination,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063dbe0,RocketLocomotionClass::Nose_Coord,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp; inferred name
+game.exe,0x0063dcf0,RocketLocomotionClass::Check_Impact,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp; inferred name
+game.exe,0x0063de10,RocketLocomotionClass::Target_Pitch,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp; inferred name
+game.exe,0x0063de90,RocketLocomotionClass::Process,RocketLocomotion.cpp,partial,m5.7; port RA2/RocketLocomotion.cpp; without the AircraftTracker and the launch sound
+game.exe,0x0063e7d0,RocketLocomotionClass::Explode,RocketLocomotion.cpp,partial,m5.7; port RA2/RocketLocomotion.cpp; inferred name; without the AircraftTracker and the Bright flash
+game.exe,0x0063ea80,RocketLocomotionClass::Move_To,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063eb50,RocketLocomotionClass::Stop_Moving,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063eb60,RocketLocomotionClass::vf3,RocketLocomotion.cpp,named,rtti:guess
 game.exe,0x0063eba0,RocketLocomotionClass::vf5,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063ebf0,RocketLocomotionClass::vf1d,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063ec00,RocketLocomotionClass::vf9,RocketLocomotion.cpp,named,rtti:guess
+game.exe,0x0063ebf0,RocketLocomotionClass::In_Which_Layer,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
+game.exe,0x0063ec00,RocketLocomotionClass::Draw_Matrix,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063ed30,RocketLocomotionClass::vf9,RocketLocomotion.cpp,named,rtti:guess
 game.exe,0x0063ed40,RocketLocomotionClass::vf8,RocketLocomotion.cpp,named,rtti:guess
 game.exe,0x0063ed70,,RocketLocomotion.cpp,unknown,near
@@ -12272,19 +12273,19 @@ game.exe,0x00689650,,Techno.CPP,unknown,near
 game.exe,0x00689670,,Techno.CPP,unknown,near
 game.exe,0x00689690,,Techno.CPP,unknown,near
 game.exe,0x006896d0,,Techno.CPP,unknown,near
-game.exe,0x00689710,,Techno.CPP,unknown,calls
+game.exe,0x00689710,SpawnManagerClass::SpawnManagerClass,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp
 game.exe,0x00689910,,SpawnManager.cpp,unknown,near
 game.exe,0x00689a48,,SpawnManager.cpp,unknown,near
-game.exe,0x00689a80,,SpawnManager.cpp,unknown,calls
-game.exe,0x00689b70,SpawnManagerClass::KillNodes,SpawnManager.cpp,named,order yrpp
-game.exe,0x00689c90,SpawnManagerClass::vf17,SpawnManager.cpp,named,rtti:guess
-game.exe,0x0068a490,SpawnManagerClass::SetTarget,Techno.CPP,named,calls
-game.exe,0x0068a4b0,,Techno.CPP,unknown,order
+game.exe,0x00689a80,SpawnManagerClass::~SpawnManagerClass,SpawnManager.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; nodes not killed during the scenario clear
+game.exe,0x00689b70,SpawnManagerClass::Kill_Nodes,SpawnManager.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
+game.exe,0x00689c90,SpawnManagerClass::AI,SpawnManager.cpp,partial,m5.7; port RA2/SpawnManager.cpp; without the ion storm test
+game.exe,0x0068a490,SpawnManagerClass::Set_Target,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
+game.exe,0x0068a4b0,SpawnManagerClass::Abandon,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
 game.exe,0x0068a549,,Techno.CPP,unknown,order
-game.exe,0x0068a560,,Techno.CPP,unknown,order
-game.exe,0x0068a630,SpawnManagerClass::CountAliveSpawns,Techno.CPP,named,calls
-game.exe,0x0068a650,SpawnManagerClass::CountDockedSpawns,Techno.CPP,named,near
-game.exe,0x0068a680,,SpawnManager.cpp,unknown,near
+game.exe,0x0068a560,SpawnManagerClass::Detach,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp
+game.exe,0x0068a630,SpawnManagerClass::Count_Alive,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
+game.exe,0x0068a650,SpawnManagerClass::Count_Docked,Techno.CPP,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
+game.exe,0x0068a680,SpawnManagerClass::Count_Launching,SpawnManager.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
 game.exe,0x0068a6a0,SpawnManagerClass::vfd,SpawnManager.cpp,named,rtti:guess
 game.exe,0x0068a790,SpawnManagerClass::vf3,SpawnManager.cpp,named,rtti:guess
 game.exe,0x0068a7d0,SpawnManagerClass::vf5,SpawnManager.cpp,named,rtti:guess

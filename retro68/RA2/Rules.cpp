@@ -27,6 +27,7 @@
 #include "Trigger.h"  // m5.6
 #include "Type.h"
 #include "Vocclass.h"
+#include "RocketLocomotion.h"  // m5.7-rocket
 #include "ra2_platform.h"
 
 RulesClass Rule;
@@ -264,6 +265,11 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
     Crate_Rules(ini);
     Combat_Damage(ini);
+    // ---- m5.7-rocket ----
+    // 0x00647F40 (General) V3Rocket*/DMisl* and 0x00646C60 (Combat_Damage)
+    // the rocket warheads (RocketLocomotion.cpp), after the types.
+    Read_Rocket_Rules(ini);
+    // ---- end ----
     Radiation(ini);
     // 0x00647D40 [ElevationModel], 0x00647DE0 [WallModel]: numbers only.
     Audio_Visual(ini);
