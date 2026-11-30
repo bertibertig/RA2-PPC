@@ -90,6 +90,12 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first);
 // lines (0x35, 0x36), else Stray; 0 before the rules are read.
 int AI_Team_Stray(TeamClass const *team);
 
+// RA2_AI_LOG set: the AI's detailed lines (every production start,
+// placement, team gather point and target; HOUSE/TEAM lines every 30
+// frames). Without it only the first of each kind is logged (file writes
+// are slow on Mac OS 9).
+bool AI_Verbose(void);
+
 // The skirmish AI's per-frame line for tools/compare (RA2_AI_LOG): money,
 // counts, the chosen types.
 void AI_Log_Frame(void);

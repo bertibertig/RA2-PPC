@@ -3463,6 +3463,19 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   8863, then attack the player's GIs from frame 8866 (two killed by
   frame 10500). Logic 24 µs a frame on average, slowest 838 µs, 24633
   frames.
+- Regressions (host, 2026-11-30): phase4-exit/load/objects/terrain and
+  phase5-crc/sov01/all01/build/move/combat/logic pass; the seeded
+  phase5-crc CRC lines (seed 0x017E9022) are identical to the run before
+  the team changes for all 1466 common frames; the Retro68
+  build-german-debug compiles without new warnings.
+- Logging (PowerBook frame rate): the AI logs only the first line of a
+  kind (first placement per house, first team attack, base plan, the
+  once-only "unported" notes); every production start (AINEW), every
+  placement, gather point and target and the HOUSE/TEAM lines every 30
+  frames need RA2_AI_LOG=1. The AI's searches run as in the exe: the
+  production choices every frame (their draws are game state), the
+  placement search once per finished building, the quarry search only
+  when a team has no target.
 - Without harvesting (m5.8) the AI spends its 10000 start credits on
   power, barracks, refinery, weapons factory, harvester, second power
   plant, Tesla coil and radar (frame ~5000) and then stalls on the naval

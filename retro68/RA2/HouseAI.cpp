@@ -748,7 +748,8 @@ void Suggested_Teams(HouseClass *house, TypeList<TeamTypeClass *> &list)
                         infinite = true;
                         total = 0;
                         weights.Clear();
-                        RA2Log("Infinite weight AIT hit, clearing others");
+                        if (AI_Verbose())
+                            RA2Log("Infinite weight AIT hit, clearing others");
                     }
                 } else if (infinite) {
                     continue;
@@ -886,14 +887,19 @@ int Teams_Of(HouseClass const *house)
 
 // RA2_AI_LOG: every 30 frames a line per computer house (compare with
 // tools/ra2ref-peek/ra2crc.c's HOUSE lines).
-void AI_Log_Frame(void)
+bool AI_Verbose(void)
 {
     static int enabled = -1;
     if (enabled == -1) {
         char const *e = RA2GetEnv("RA2_AI_LOG");
         enabled = e != 0 && e[0] != 0 && e[0] != '0';
     }
-    if (!enabled || Frame % 30 != 0)
+    return enabled != 0;
+}
+
+void AI_Log_Frame(void)
+{
+    if (!AI_Verbose() || Frame % 30 != 0)
         return;
     for (int i = 0; i < Houses.Count(); i++) {
         HouseClass const *h = Houses[i];
@@ -1098,8 +1104,13 @@ void Team_Attack(TeamClass *team, int quarry, bool first)
             return;
         }
         fresh = true;
-        RA2Log("m5.5: team %s (%s) attacks %s %ld at %d,%d (frame %d)", team->Type->ID, team->House->IniName,
-               target->Name(), (long)target->UniqueID, target->Get_Cell().X, target->Get_Cell().Y, Frame);
+        // The first attack always (phase5-ai waits for it), the rest with
+        // RA2_AI_LOG.
+        static bool attacked = false;
+        if (AI_Verbose() || !attacked)
+            RA2Log("m5.5: team %s (%s) attacks %s %ld at %d,%d (frame %d)", team->Type->ID, team->House->IniName,
+                   target->Name(), (long)target->UniqueID, target->Get_Cell().X, target->Get_Cell().Y, Frame);
+        attacked = true;
     }
     CoordStruct at = target->Center_Coord();
     for (int i = 0; i < team->Members.Count(); i++) {
@@ -1184,7 +1195,8 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
             CellStruct cell;
             if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell)) {
                 team->Assign_Mission_Target(cell);
-                RA2Log("m5.5: team %s gathers at the enemy %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
+                if (AI_Verbose())
+                    RA2Log("m5.5: team %s gathers at the enemy %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
             }
         }
         Team_Coordinate_Move(team);
@@ -1207,7 +1219,8 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
             CellStruct cell;
             if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell)) {
                 team->Assign_Mission_Target(cell);
-                RA2Log("m5.5: team %s gathers at the base %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
+                if (AI_Verbose())
+                    RA2Log("m5.5: team %s gathers at the base %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
             }
         }
         Team_Coordinate_Move(team);

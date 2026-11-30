@@ -596,11 +596,18 @@ int Place_AI_Building(BuildingClass *factory_building, BuildingClass *object)
     if (!have)
         return 0;
     if (!object->Unlimbo(Cell_Coord(cell), 0)) {
-        RA2Log("m5.5: %s's %s cannot be placed at %d,%d", house->IniName, object->Name(), cell.X, cell.Y);
+        if (AI_Verbose())
+            RA2Log("m5.5: %s's %s cannot be placed at %d,%d", house->IniName, object->Name(), cell.X, cell.Y);
         return 0;
     }
     house->LastBuiltBuilding = Techno_Type_Index(type);
-    RA2Log("m5.5: AI %s places %s at %d,%d (frame %d)", house->IniName, object->Name(), cell.X, cell.Y, Frame);
+    // The house's first placement always (phase5-ai waits for it), the
+    // rest with RA2_AI_LOG.
+    static unsigned char placed[32];
+    int h = house->ArrayIndex & 31;
+    if (AI_Verbose() || placed[h] == 0)
+        RA2Log("m5.5: AI %s places %s at %d,%d (frame %d)", house->IniName, object->Name(), cell.X, cell.Y, Frame);
+    placed[h] = 1;
     return 2;
 }
 
@@ -690,7 +697,8 @@ void AI_Building_Factory_AI(BuildingClass *building)
         f.RetryLength = 0;
         AIFactories.Add(f);
         factory->Start();
-        RA2Log("AINEW frame %d %s house %d (%s)", Frame, type->ID, house->ArrayIndex, building->Type->ID);
+        if (AI_Verbose())
+            RA2Log("AINEW frame %d %s house %d (%s)", Frame, type->ID, house->ArrayIndex, building->Type->ID);
         return;
     }
     AIFactoryStruct &f = AIFactories[slot];
