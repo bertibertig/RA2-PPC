@@ -55,7 +55,7 @@ cmake --build retro68/build-german-debug
 far); the data decide the language.
 
 Host build (logic debugging, 32-bit like the original; headless, log on
-stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/`
+stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/` (the game runs there, so autotest `shot` files land in `.host-out/` too)
 (`ra2host`, `bundle/` with symlinks to the install's data items and its
 40 map packs `*.mmx` (177 multiplayer maps, as on the Mac and in ra2ref;
 checked on every run), `ra2.ini`, `RA2Fonts.dat`, `RA2Cursors.dat`, `RA2Resources.dat` and `RA2Voxel.dat`).
