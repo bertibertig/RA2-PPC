@@ -89,6 +89,7 @@ int Frame_Rate_Ticks(void)
 
 unsigned long LogicMicroseconds = 0;  // port (m5.1): the time in Logic.AI and Queue_AI
 unsigned long LogicMax = 0;           // port: the slowest logic frame
+int LogicMaxFrame = 0;                // finishing pass (skirmish-ai): its frame number
 int LogicFrames = 0;
 DWORD RenderMilliseconds = 0;  // port: the time in Render, for the frame log
 DWORD RenderMax = 0;           // port: the slowest Render (a complete redraw)
@@ -198,8 +199,10 @@ bool Main_Loop(void)
     RA2_PROF_END(RA2_PROF_LOGIC);
     logic = RA2Microseconds() - logic;
     LogicMicroseconds += logic;
-    if (logic > LogicMax)
+    if (logic > LogicMax) {
         LogicMax = logic;
+        LogicMaxFrame = Frame;  // finishing pass (skirmish-ai)
+    }
     LogicFrames++;
     Super_Test_Logic_Time(logic);  // m5.9 test harness (the burst timing)
     RA2_PROF_BEGIN(RA2_PROF_AUDIO);  // perf (Phase 5): the audio service
@@ -396,6 +399,7 @@ void Run_Game(void)
     RenderMax = 0;
     LogicMicroseconds = 0;
     LogicMax = 0;
+    LogicMaxFrame = 0;
     LogicFrames = 0;
     Map.Flag_To_Redraw(true);
     DWORD start = GetTickCount();
@@ -442,6 +446,7 @@ void Run_Game(void)
     RA2Log("Logic: %d frames, %lu us in all, %lu us per frame, slowest %lu us, game frame %d",
            LogicFrames, LogicMicroseconds,
            LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
+    RA2Log("Logic: the slowest frame was %d", LogicMaxFrame);  // finishing pass (skirmish-ai)
     RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
     // m5.9: Do_Win / Do_Lose and the score screen (HouseWin.cpp).
     Game_End_Run((unsigned long)(elapsed / 1000));
