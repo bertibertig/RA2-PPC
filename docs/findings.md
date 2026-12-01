@@ -3500,6 +3500,73 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   no longer waits for the score screen: the computer's base, built since
   m5.5, outlives the storm.
 
+## Skirmish AI: income, defenses, combat (m5.5, finishing pass)
+
+Stream "skirmish-ai", 2026-12-01. Reference: ra2ref with ra2crc.exe
+(new MIS and AIHARV lines in tools/ra2ref-peek/ra2crc.c: a techno's
+mission changes and the AI harvesters every 30 frames), seed 0x0017F21C,
+MP06T2, computer Africans, 9000 frames; recording outside the repo
+(~/.cache/ra2-ppc/ref-recordings/skirmish-ai-9000.txt). The port writes
+the same lines with RA2_AI_LOG=1 (AI_Log_Objects, Conquer.cpp before
+Frame++).
+
+- No AI income (seed 0x017E9022, AI base at 38,73) had two causes: the
+  refinery was placed across a cliff (row 68 level 0, row 70 level 4) and
+  the free harvester landed on a small low-ground zone without ore. The
+  exe's placement (0x004F03C0 with 0x004F5320) keeps the foundation on
+  flat, buildable ground within height 3 of the base centre; the port's
+  Find_Building_Spot now checks that (AI_Ground_Fits). Grand_Opening's
+  free unit (0x00443155) falls back to NearByLocation(building cell,
+  speed 2, the unit's zone there, its MovementZone). Find_Docking_Bay_Of
+  0x004CD760 compares the zones of the building's Center_Coord cell
+  (vtable +0x48) and the unit's Head_To_Coord cell (+0x4C). After the
+  fix the free harvester harvests from frame 2216 and unloads 1000
+  credits at 3722 (V host).
+- Naval buildings (BuildingType +0xADA): NearByLocation(BaseCenter,
+  speed 5, w+2, h+2), rejected beyond Rules +0xC00 cells; the port
+  dropped them on land before (NAYARD at 44,78).
+- Defense chooser 0x004F1190 (inferred Pick_Defense): BuildingType
+  IsBaseDefense (+0x138A) types with three values from 0x0045EAA0
+  (dps = Damage / (ROF * 0.025); AA projectile: dps * Verses[light],
+  ground: dps * Verses[medium] and dps * Verses[none], each capped by
+  [AI] MaximumBaseDefenseValue, Rules +0x9CC). The quadrant with the
+  least defense (from the base centre), the category with the largest
+  0.33 - share (all zero: anti-infantry), candidates by country,
+  techlevel and owned prerequisites, a weighted Random_Ranged(1, total)
+  with value + 10000 / cost; the spot by coverage and angle
+  (0x004F02E0), facing quadrant * 0x40. AIDEF lines with RA2_AI_LOG.
+- Expert_AI urgencies acted on: fire sale (IHouse +0x34 sells every
+  building, AIMode 4) with All_To_Hunt (+0x38); money (0x004E90F0
+  Raise_Money: sells node buildings from the last until the money pays
+  a refinery or a harvester, then clears the choices and inserts the
+  refinery node, or hunts when nothing is left to build).
+- FootClass had no target acquisition: Mission_Hunt 0x004C48E0 (threat
+  scan, destination, queue Attack, Commence if ready; returns
+  Normal_Delay + R(0,2)), Attack, Guard_Look and the area guard scan are
+  ported simplified (nearest enemy, armed ones at half distance; the
+  exe's threat values and zones are open).
+- Idle mode 0x006FD630: an armed unit of a house whose IQ (+0x194)
+  reaches [IQ] GuardArea and that is in no team goes to Area Guard (11),
+  else Guard (5); the reference shows 11 for the AI, 5 for the player
+  (V). Gather_Units' Move starts in the same frame (frame 26, V).
+- Same seed, port against reference (V host, 2026-12-01): MCV deploy 26;
+  power plant, barracks 382/383, refinery 654/655, war factory
+  1898/1899, free harvester 1947/1948, second harvester 3189/3190 equal
+  within a frame. Then the reference starts NAWALL walls (3144) where
+  the port builds its first NALASR (3142); the reference makes FLAKT
+  infantry (3676) and builds radar 4669, power 4994, Tesla 6939, tech
+  centre 7267; the port radar 3686, power 4283, Tesla 4609, tech
+  centre 6540. Positions differ (own ring search, simplified
+  NearByLocation in Gather_Units: AI units gather at 67,39, the
+  reference's at 77,33).
+- A whole game (tests/autotest/phase5-ai-game.txt, passive player, V
+  host): the AI builds its base, harvests (1000 credits per unload, a
+  second harvester), forms 'Soviet Infantry Easy 1' (~3680), 'Soviet
+  Armor Easy', 'Soviet Terror Drone - Easy', attacks the player's tanks
+  from 6029 and their infantry and MCV from 8042, and the player is
+  defeated at frame 11319. Host logic 71 us per frame on average,
+  slowest frame 1.4 ms (11410 frames).
+
 ## Economy: harvesting, factories, placement (m5.8)
 
 Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,

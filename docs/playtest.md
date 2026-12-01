@@ -475,3 +475,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] KI-Einnahmen (skirmish-ai, 24a7d04): Gefecht MP06T2 gegen einen
+      Computer-Gegner; die KI stellt ihre Raffinerie auf ebenen Boden, ihr
+      Sammler fährt zum Erz, liefert ab (+1000) und ihr Geld steigt.
+- [ ] KI-Verteidigung (skirmish-ai, 24a7d04): die KI baut Verteidigungs-
+      anlagen (Flak, Tesla-Spule) auf die Seite ihrer Basis, die am
+      wenigsten geschützt ist; Werften nur am Wasser.
+- [ ] KI-Angriff und Ende (skirmish-ai, 24a7d04/43fdd1e): die KI bildet
+      Teams, greift die Basis des Spielers an, ihre Einheiten bekämpfen
+      Gegner in der Nähe; ein untätiger Spieler verliert das Gefecht.
+- [ ] KI-Starteinheiten (skirmish-ai, 43fdd1e): nach dem Aufbau des
+      Bauhofs sammeln sich die KI-Einheiten bei der Basis und bewachen
+      danach den Bereich (greifen Eindringlinge an).
