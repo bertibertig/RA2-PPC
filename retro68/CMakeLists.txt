@@ -94,6 +94,7 @@ set(RA2_GAME_SOURCES
     RA2/Smudge.cpp
     RA2/Theme.cpp
     RA2/Tiberium.cpp
+    RA2/Crate.cpp  # Phase 5 finishing (skirmish-start): the crates
     RA2/Vocclass.cpp
     RA2/Matrix3d.cpp
     RA2/Motlib.cpp
@@ -264,6 +265,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     # ---- end ----
     RA2/FootCargo.cpp  # m5.7-transport
     RA2/Super.cpp RA2/Ion.cpp RA2/HouseWin.cpp  # m5.9: the charge clocks, the storm, the nukes
+    RA2/Crate.cpp  # Phase 5 finishing (skirmish-start): the crate timers
     )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 

@@ -184,8 +184,8 @@ Phase 3 and Phase 4 done 2026-11-29** (m3.1-m3.6, m4: all phase4
 scripts pass on the PowerBook, MP06T2 99.3 % against ra2ref; gate and its
 re-check below; open details in docs/todo.md "Final polish" and "Phase
 4"). Phase 5 first pass (m5.1–m5.9 and a frame-rate pass) done
-2026-11-30, milestone m5; its exit criterion (same per-frame CRC as
-ra2ref) is still open (docs/todo.md "Phase 5", docs/findings.md,
+2026-11-30, milestone m5; the frame-exact CRC moved to the final phase D
+(2026-12-01); the finishing pass for a playable game runs (docs/todo.md "Phase 5", docs/findings.md,
 docs/milestones/).
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
@@ -198,11 +198,12 @@ milestone) as in Siedler 4 PPC.
 | 2 | **Rendering core.** Palettes/`ConvertClass`, SHP shapes, the blitter templates (`BlitTrans*`, `RLEBlit*`, Z buffer variants), fonts, CSF strings, mouse cursor, Bink in the front end. | Title screen and main menu background identical to ra2ref |
 | 3 | **Front end.** Dialog manager and owner-drawn controls, all menus (single player, campaigns, skirmish setup, options, load/save, credits), sound effects and music in the menus. Reconstruction-rate gate. | Every front-end screen identical to ra2ref; navigation scripted in `tests/autotest/` |
 | 4 | **Map and display.** Map loading (INI, IsoMapPack5, overlay), theaters and isometric tiles (TMP), lighting, `Tactical`, `Radar`, `Sidebar`, objects and voxels (VXL/HVA renderer), scrolling. | A skirmish map shows identical to ra2ref, scrolling works |
-| 5 | **Simulation.** Techno/Foot/Unit/Infantry/Aircraft/Building, locomotors, pathfinding, weapons/warheads, superweapons, AI (skirmish), triggers/teams/scripts, victory. Determinism: same map, seed and input script → same per-frame CRC as the original. | A skirmish against the AI and the first Allied and Soviet missions play identically to ra2ref |
+| 5 | **Simulation.** Techno/Foot/Unit/Infantry/Aircraft/Building, locomotors, pathfinding, weapons/warheads, superweapons, AI (skirmish), triggers/teams/scripts, victory. Faithful to the exe's logic and its random draws; frame-exact identity is the final phase (D). | Playable (owner's decision 2026-12-01): a whole skirmish against an AI that works well and correctly (builds, harvests, attacks, defends, rebuilds, ends the game), and the first Allied and Soviet missions from start to victory, behaviour checked against ra2ref |
 | 6 | **Video + audio complete.** Briefings, cut scenes, EVA speech, music playlist (`theme.ini`), voices. Measure on the PowerBook. | Intro and a briefing play in sync on the PowerBook; music + effects in a busy battle within budget |
 | 7 | **Save games and full content.** Structured-storage save/load compatible with Windows saves, both campaigns, all skirmish maps and modes. | A Windows save loads on the Mac and continues identically; each campaign completed once |
 | 8 | **Performance** for the target (dirty rectangles, blitters, voxel cache, audio mixing). Decide the minimum Mac (docs/requirements.md). DingusPPC 8.6 check. | Busy time per frame within budget on the PowerBook at 800x600 (ra2-profile) |
 | 9 | **English, then Yuri's Revenge.** English data (an English install's `language.mix`); `gamemd.exe` differences as `RA2_YURI` build (new units, Yuri side, `ra2md.mix`/`langmd.mix`/`expandmd01.mix`, campaigns). | English build and the Yuri's Revenge build pass the same autotests |
+| D | **Final phase: determinism** (after 9; owner's decision 2026-12-01). Same map, seed and input script → same per-frame sync hash as ra2ref: the pre-game draws, sort ties, A* tie order, every Scen.Random draw in order (docs/todo.md items marked for the final phase). Needed for Windows-save continuation (Phase 7's exit) and multiplayer. | A skirmish against the AI and the first Allied and Soviet missions play identically to ra2ref (same per-frame CRC) |
 | 10 | **Optional: multiplayer.** LAN over UDP (Open Transport), Mac↔Mac, Windows interop if the protocol allows. IPX, modem, serial and Westwood Online out of scope; the map editor (FinalAlert) out of scope. | — |
 
 ## Phase 3 gate (2026-11-29)

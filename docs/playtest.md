@@ -475,6 +475,16 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] Kisten (Phase 5 Abschluss, skirmish-start, b2d6b84):
+      im Gefecht mit „Kisten“ an liegt zu Beginn eine Kiste auf der
+      Karte; eine Einheit, die darüberfährt oder -läuft, sammelt sie ein
+      (Geld, neue Einheit, Panzerung, Tempo, Feuerkraft, Veteran,
+      Karte aufgedeckt, Basis geheilt); danach erscheint irgendwo eine
+      neue Kiste.
+- [ ] Computergegner Startgeld (Phase 5 Abschluss, skirmish-start,
+      b2d6b84): ein schwerer (brutaler) Computergegner startet
+      mit dem Fünffachen des Startgelds und greift nach der
+      AIHateDelays-Zeit an; leicht/mittel ohne Bonus.
 - [ ] Spielmenü (Phase-5-Abschluss ui, 3193881): Escape im Gefecht öffnet
       das Menü im Sidebar-Rahmen (Fortsetzen, Spielsteuerung, Laden,
       Speichern, Löschen, Mission abbrechen); „Fortsetzen“ spielt weiter,

@@ -2502,7 +2502,7 @@ game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,named,near
 game.exe,0x00476ac0,CellClass::GetNeighbourCell,Cell.cpp,reconstructed,m5.4; port RA2/Cell.cpp
 game.exe,0x00476b20,,Cell.cpp,unknown,near
 game.exe,0x00476ba0,,Cell.cpp,unknown,near
-game.exe,0x00476cc0,CellClass::CollectCrate,Cell.cpp,named,near
+game.exe,0x00476cc0,CellClass::Collect_Crate,Cell.cpp,partial,"near; port RA2/Crate.cpp; money, unit, heal, reveal, armor, speed, firepower, veteran; other goodies fall back to money (logged)"
 game.exe,0x00477592,,Cell.cpp,unknown,near
 game.exe,0x00477823,,Cell.cpp,unknown,near
 game.exe,0x00477fd6,,Cell.cpp,unknown,near
@@ -3247,10 +3247,10 @@ game.exe,0x004938a0,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x004938d0,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493900,,EnumConnectionPoints.cpp,unknown,near
 game.exe,0x00493910,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x00493930,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x004939a0,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x00493ad0,,EnumConnectionPoints.cpp,unknown,near
-game.exe,0x00493c80,,CStream.cpp,unknown,near
+game.exe,0x00493930,MapClass::Remove_Crate_Slot,Map.cpp,reconstructed,inferred name; port RA2/Crate.cpp; slot Map+0x154
+game.exe,0x004939a0,MapClass::Place_Crate_Slot,Map.cpp,reconstructed,inferred name; port RA2/Crate.cpp; regen timer from CrateRegen
+game.exe,0x00493ad0,MapClass::Put_Crate_Overlay,Map.cpp,partial,inferred name; port RA2/Crate.cpp; IsClearToMove test simplified
+game.exe,0x00493c80,MapClass::Remove_Crate_Overlay,Map.cpp,reconstructed,inferred name; port RA2/Crate.cpp
 game.exe,0x00493df0,,CStream.cpp,unknown,near
 game.exe,0x00493e80,,CStream.cpp,unknown,near
 game.exe,0x00493f10,,CStream.cpp,unknown,near
@@ -5443,7 +5443,7 @@ game.exe,0x004eee10,,House.CPP,unknown,order
 game.exe,0x004ef303,,House.CPP,unknown,order
 game.exe,0x004ef5a0,HouseClass::Base_Deployed,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp AI_Base_Deployed
 game.exe,0x004ef600,HouseClass::First_Owned,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
-game.exe,0x004ef6f0,,House.CPP,unknown,order
+game.exe,0x004ef6f0,HouseClass::First_Ownable,House.CPP,reconstructed,inferred name; port RA2/Crate.cpp (unit crate) and Multiplayer.cpp
 game.exe,0x004ef740,HouseClass::Prerequisites_In,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004ef890,HouseClass::Plan_Base,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp; draws equal to ra2ref (V)
 game.exe,0x004f0290,,House.CPP,unknown,order
@@ -7478,12 +7478,12 @@ game.exe,0x0054dea0,,Map.cpp,unknown,order
 game.exe,0x0054dfc0,,Map.cpp,unknown,order
 game.exe,0x0054e0c0,,Map.cpp,unknown,order
 game.exe,0x0054e1e0,MapClass::Read_IsoMapPack5,Map.cpp,reconstructed,inferred name; port RA2/Map.cpp
-game.exe,0x0054e300,MapClass::vf1b,Map.cpp,named,rtti:ra1
+game.exe,0x0054e300,MapClass::Crate_AI,Map.cpp,reconstructed,port RA2/Crate.cpp Crates_AI; called from LogicClass::AI
 game.exe,0x0054e370,,Map.cpp,unknown,order
 game.exe,0x0054e3a0,MapClass::GetThreatPosed,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
-game.exe,0x0054e410,,Map.cpp,unknown,order
-game.exe,0x0054e580,,Map.cpp,unknown,order
-game.exe,0x0054e6e0,,Map.cpp,unknown,order
+game.exe,0x0054e410,MapClass::Place_Random_Crate,Map.cpp,reconstructed,name from RA1; port RA2/Crate.cpp
+game.exe,0x0054e580,MapClass::Place_Crate,Map.cpp,reconstructed,inferred name; port RA2/Crate.cpp
+game.exe,0x0054e6e0,MapClass::Remove_Crate,Map.cpp,reconstructed,name from RA1; port RA2/Crate.cpp
 game.exe,0x0054e9c2,,Map.cpp,unknown,order
 game.exe,0x0054ebc0,,Map.cpp,unknown,order
 game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
@@ -7500,7 +7500,7 @@ game.exe,0x0054fda0,,Map.cpp,unknown,order
 game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
-game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,"m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp"
+game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp
 game.exe,0x00550cf0,MapClass::Block_Clear,Map.cpp,reconstructed,m5.7; inferred name; port RA2/MapNearby.cpp
 game.exe,0x00550dd1,,Map.cpp,unknown,order
 game.exe,0x00550eb0,,Map.cpp,unknown,order
@@ -7543,7 +7543,7 @@ game.exe,0x00559d80,MapClass::vf19,Map.cpp,named,rtti:ra1
 game.exe,0x00559f10,,Map.cpp,unknown,order
 game.exe,0x00559fd0,,Map.cpp,unknown,order
 game.exe,0x0055a070,,Map.cpp,unknown,order
-game.exe,0x0055a120,,Map.cpp,unknown,order
+game.exe,0x0055a120,MapClass::Reveal_All,Map.cpp,partial,inferred name; port RA2/Crate.cpp Map_Reveal_All (reveal crate)
 game.exe,0x0055a1f0,,Map.cpp,unknown,order
 game.exe,0x0055a280,MapClass::GetCellFloorHeight,Map.cpp,partial,YRpp name; port RA2/Map.cpp
 game.exe,0x0055a300,,Map.cpp,unknown,order
@@ -11297,7 +11297,7 @@ game.exe,0x006433a0,RulesClass::Initialize,RocketLocomotion.cpp,partial,"near; p
 game.exe,0x006437f0,RulesClass::Process,RocketLocomotion.cpp,partial,"near; port RA2/Rules.cpp; all readers in order; the ones that make types ported, the numbers-only ones logged"
 game.exe,0x00643b80,RulesClass::SpecialWeapons,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references
 game.exe,0x00643e10,RulesClass::AudioVisual,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references (Audio_Visual) and the sounds (Vocclass.cpp)
-game.exe,0x006469b0,RulesClass::CrateRules,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references
+game.exe,0x006469b0,RulesClass::CrateRules,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references; crate numbers ported (RA2/Crate.cpp Read_Crate_Rules)
 game.exe,0x00646c60,RulesClass::CombatDamage,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references
 game.exe,0x00647b60,RulesClass::Radiation,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; RadSiteWarhead
 game.exe,0x00647d40,,RocketLocomotion.cpp,unknown,near
@@ -11316,7 +11316,7 @@ game.exe,0x0064c0f0,RulesClass::Read_VoxelAnims,RocketLocomotion.cpp,reconstruct
 game.exe,0x0064c1d0,RulesClass::Read_Particles,RocketLocomotion.cpp,reconstructed,near; port RA2/Rules.cpp; inferred name; Read_Heap_List
 game.exe,0x0064c240,RulesClass::Read_ParticleSystems,RocketLocomotion.cpp,reconstructed,near; port RA2/Rules.cpp; inferred name; Read_Heap_List
 game.exe,0x0064c2b0,RulesClass::AI,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the building lists
-game.exe,0x0064d490,RulesClass::Read_Powerups,Scenario.CPP,named,near
+game.exe,0x0064d490,RulesClass::Read_Powerups,Scenario.CPP,reconstructed,near; port RA2/Crate.cpp
 game.exe,0x0064d610,RulesClass::Land_Characteristics,Scenario.CPP,reconstructed,inferred name; port RA2/Rules.cpp
 game.exe,0x0064d850,,Scenario.CPP,unknown,near
 game.exe,0x0064d9e0,,Scenario.CPP,unknown,near
@@ -11567,7 +11567,7 @@ game.exe,0x0065e440,,Scenario.CPP,unknown,order
 game.exe,0x0065e590,,Scenario.CPP,unknown,order
 game.exe,0x0065e730,,Scenario.CPP,unknown,order
 game.exe,0x0065e760,Read_Scenario_INI,Scenario.CPP,reconstructed,port RA2/Scenario.cpp
-game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; spare houses, crates, AI money/timer unported; view by Center_Map 0x0049C670"
+game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,inferred name; port RA2/Scenario.cpp; start crates and computer house money/enemy timer (0x0065EA31) in RA2/Crate.cpp; spare houses unported; view by Center_Map 0x0049C670
 game.exe,0x0065eb40,Read_Scenario_Data,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp (theater, [VariableNames], Scen.Read_INI, Map.Read_INI, overlays); houses, objects, triggers unported"
 game.exe,0x0065f980,,Scenario.CPP,unknown,order
 game.exe,0x0065fbb0,Create_Multiplayer_Houses,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; WOL names, observer node, radar colours unported"

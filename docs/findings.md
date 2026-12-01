@@ -3944,6 +3944,77 @@ factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
 `env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
 its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").
 
+## Crates and the multiplayer start (m5.x, finishing pass)
+
+Stream "skirmish-start" (port RA2/Crate.cpp). (V) = verified on the host
+build against the exe's code or against ra2ref.
+
+- Crate slots: MapClass +0x154 holds 256 slots of {CDTimer regen (start,
+  unused, left), CellStruct cell}; an empty slot has cell (0,0).
+  0x004939A0 puts a crate into a slot: the regeneration timer is
+  ftol(lo + (hi - lo) * R(0, 0x7FFFFFFE) / 2^31) with lo = CrateRegen *
+  1800 and hi = CrateRegen * 450 (minutes to frames at 15 fps, so the
+  range runs "backwards"; chop mode). 0x00493930 empties a slot (the
+  timer keeps running), 0x00493AD0 puts the crate overlay (a new
+  OverlayClass, ++Scen.UniqueID, OverlayData 0xFF = random goodie),
+  0x00493C80 removes it. (V, code)
+- MapClass::Place_Random_Crate 0x0054E410: up to 1000 tries of
+  R(0, ArrayWidth-1) + ArrayX, R(0, ArrayHeight-1) + ArrayY, then the
+  nearest free cell (NearByLocation, speed 5 on water, 1 otherwise).
+  Crate_AI 0x0054E300 runs in LogicClass::AI after the objects and before
+  the factories and houses: an expired slot timer with no crate puts a
+  new random crate. (V, code)
+- Start crates (Multiplayer_Start 0x0065E8C0): max(CrateMinimum, human
+  players), capped at CrateMaximum, only with the session's crates on.
+  In the reference (MP06T2, one human, seed 0x001D890C) exactly one start
+  crate: two R(0,103) draws for the cell and one draw for the timer in
+  the RND trace. (V, ra2ref trace, recording
+  ~/.cache/ra2-ppc/ref-recordings/skirmish-start-trace40.txt)
+- [CrateRules] numbers (part of 0x006469B0): defaults CrateMinimum 1,
+  CrateMaximum 255, CrateRadius 0x280, CrateRegen 10.0, SoloCrateMoney
+  2000; Silver crate = HealBase, Wood and Water crates = Money.
+  [Powerups] (RulesClass::Read_Powerups 0x0064D490): per goodie "weight,
+  anim, water, value". rules.ini weights: Armor 10, Firepower 10,
+  HealBase 10, Money 20, Reveal 10, Speed 10, Veteran 20, Unit 20, the
+  rest 0. (V, code and rules.ini)
+- CellClass::Collect_Crate 0x00476CC0: a goodie of 0xFF draws by weight;
+  then the fallbacks to Money (Unit when the house is over the unit
+  limit, Armor/Firepower when the bias is not 1.0 or the techno has no
+  weapon, Veteran when the type is not Trainable or already elite, any
+  goodie without the Water flag on water). Then the crate is removed and
+  (crates on) a new random one placed, and the goodie applied: Money
+  (value + R(0, value) credits, SoloCrateMoney in solo games), Unit (the
+  first CrateGoodie unit type the house can own, near the cell;
+  HARV/CMIN/MCV are legitimate picks), HealBase (all of the house's
+  objects), Reveal (Map_Reveal_All 0x0055A120), Armor/Speed/Firepower/
+  Veteran (every ground-layer techno within CrateRadius, any owner). The
+  goodie anim plays at the cell's floor + 200. (V, host autotest
+  phase5-crate)
+- TechnoTypeClass::Trainable defaults to true (ctor 0x006D9B40 sets
+  +0xA9A to 1); the port had false, so veteran crates fell back to money.
+  (V, code)
+- Movers collect crates: DriveLocomotion's Start_Driver and two-cell
+  track, WalkLocomotion after the subposition. A refused move (the crate
+  put the unit into limbo, e.g. a unit crate on the destination) stops
+  the mover. Ship, Hover, Mech and Teleport locomotors do not collect
+  yet.
+- Computer house start (0x0065EA31 inside Multiplayer_Start): the enemy
+  timer at House +0x5530 starts at (Frame, AIHateDelays[difficulty]),
+  and the house gets ftol(MultiplayerAICM[difficulty] * 0.01 *
+  Available_Money) extra credits (rules.ini: hard +400%, i.e. 5x the
+  start money). (V, code)
+- Reference vs. port draws (seed 0x001D890C): the reference ends the
+  pre-game at Next1 71 and draws 5 times per idle frame (2 ore mines,
+  3 house AI). Still different in the port, all draw-order details for
+  the final phase: 4 house draws in the reference vs. 10 in the port, a
+  "ranged 0 0" facing draw after each start unit (0x005B82B7/0x005B82D6)
+  that the port lacks, 255 ore-twinkle draws vs. 272-275, one extra
+  growth draw from 0x006E9E4C. Tiberium growth and spread at frame 0
+  have the same structure in both (growth draws, then spread triplets
+  R(0,7), R(0,11), plain). Comparison method: RA2CRC_TRACE in the
+  reference and RA2_RND_TRACE in the port, grouped by caller.
+- Host logic time with crates: about 75 us per frame (MP06T2, no change
+  from before the crates).
 ## In-game menu, leave path, score return and clock (m5.9, finishing pass)
 
 Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
