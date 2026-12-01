@@ -491,6 +491,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Fall der vier Pentagon-Gebäude „Sieg“ und zurück ins Menü; ALL01
       nach Tanyas Tod „Mission gescheitert“ und zurück ins Menü
       (Punkte und nächste Mission fehlen noch).
+- [ ] Missionsfehlschlag durch Tod (Kampagne, 1c74de1): in ALL01 Tanya
+      sterben lassen; kurz darauf „Mission gescheitert“.
 - [ ] Kisten (Phase 5 Abschluss, skirmish-start, b2d6b84):
       im Gefecht mit „Kisten“ an liegt zu Beginn eine Kiste auf der
       Karte; eine Einheit, die darüberfährt oder -läuft, sammelt sie ein

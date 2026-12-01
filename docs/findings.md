@@ -4031,6 +4031,22 @@ checked against the exe's code, not against a reference run.
   cheer, 114/115 sidebar; team script actions 1 (attack waypoint), 46
   (attack enemy building), 19 (panic); reinforcements by cargo plane
   and transports (spiral placement instead); Tanya's C4 on ships.
+- (V host) The tag events of a death: ObjectClass::ReceiveDamage
+  (0x005D3D20) calls vtable +0xDC when the strength reaches 0;
+  TechnoClass's 0x006CED90 springs "attacked by anybody" (6) and 4 with
+  a killer, then for a non-unit "destroyed by anybody" (7, with a
+  killer), "destroyed by anything" (48) and 29; UnitClass's 0x00707ED0
+  springs 7, 48 and 29 itself before it (unless +0x290 ShouldReplace,
+  not ported). Each spring is followed by an IsActive/tag test. ALL01's
+  "Enable Failure" (event 48 on Tanya) needs it. The damage-level events
+  of 0x005D3D20 (0x26..0x2C) are not ported.
+- Logic time (host, RA2_FAST, 32-bit Linux, a loaded machine with other
+  streams): before this pass phase5-all01 112 us and phase5-sov01 155 us
+  per frame (531 frames each, unchanged after it: 112 / 210 us under
+  load); the plays: phase5-sov01-play 6842 frames, 227 us per frame,
+  slowest 31.7 ms (a single frame, not located: probably the path
+  searches of 29 conscripts ordered at once or the Do_Win teardown);
+  phase5-all01-play 1351 frames, 51 us per frame, slowest 0.4 ms.
 
 ## Crates and the multiplayer start (m5.x, finishing pass)
 

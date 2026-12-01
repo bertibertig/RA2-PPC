@@ -905,6 +905,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       the owner cell +0x2C, low-bridge marks 0x00568B00, zone updates
       when a bridge falls or is repaired.
 - [ ] Reinforcements by cargo plane and transports (0x0063A050).
+- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29); the
+      damage-level events 0x26..0x2C of 0x005D3D20 remain open.
+- [ ] SOV01 play: one frame of 31.7 ms on the host (locate; PowerBook).
 - [ ] Final phase (frame identity, not chased in this pass): RA2CRC_INPUT
       per-frame CRC of the plays against ra2ref; the trigger frames
       (port: SOV01 paradrop 150, "Con Yard Exists" 776, "Unlock Input 1"

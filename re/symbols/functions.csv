@@ -13784,7 +13784,7 @@ game.exe,0x006cd880,TechnoClass::vf78,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd8b0,TechnoClass::vfe9,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd940,TechnoClass::vfde,Techno.CPP,named,rtti:ra1
 game.exe,0x006cdc40,TechnoClass::Take_Damage,Techno.CPP,partial,"m5.3; house armor 1.0, no particles/retaliation/voice; port RA2/Techno.cpp"
-game.exe,0x006ced90,TechnoClass::vf37,Techno.CPP,named,rtti:ra1
+game.exe,0x006ced90,TechnoClass::Record_The_Kill,Techno.CPP,partial,"vtable +0xDC; campaign pass: the tag events of a death (6, 4, 7, 48, 29); the kill score is Score_Record_Kill; port RA2/Techno.cpp"
 game.exe,0x006cf130,TechnoClass::NearbyLocation,Techno.CPP,named,order yrpp
 game.exe,0x006cf250,TechnoClass::vffc,Techno.CPP,named,rtti:ra1
 game.exe,0x006cf300,TechnoClass::vffd,Techno.CPP,named,rtti:ra1
@@ -14864,7 +14864,7 @@ game.exe,0x00707c20,UnitClass::vf5,Unit.CPP,named,rtti:ra1
 game.exe,0x00707db0,UnitClass::vf6,Unit.CPP,named,rtti:ra1
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
 game.exe,0x00707e90,UnitClass::vfa,Unit.CPP,named,rtti:ra1
-game.exe,0x00707ed0,UnitClass::vf37,Unit.CPP,named,rtti:ra1
+game.exe,0x00707ed0,UnitClass::Record_The_Kill,Unit.CPP,partial,"vtable +0xDC; campaign pass: 7, 48, 29 before the techno part (in TechnoClass::Record_The_Kill); ShouldReplace +0x290 not ported; port RA2/Techno.cpp"
 game.exe,0x00707f50,UnitClass::vf7e,Unit.CPP,named,rtti:ra1
 game.exe,0x00707f60,,Unit.CPP,unknown,calls
 game.exe,0x007081e3,,Unit.CPP,unknown,calls
