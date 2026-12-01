@@ -34,6 +34,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 /*
  * The rules values the drawers read (RulesClass +0x1418, +0x141C [AudioVisual]
@@ -156,6 +157,7 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
         }
     }
 
+    Dirty_Note(&dest, x0, y0, w, h);  // port (render_dirty)
     unsigned short *base = (unsigned short *)dest.Lock(0, 0);
     if (base == 0)
         return;

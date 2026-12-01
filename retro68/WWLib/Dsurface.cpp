@@ -9,6 +9,7 @@
 #include "ra2_platform.h"
 
 #include <string.h>
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 IDirectDraw *DirectDrawObject = 0;       // 0x008523CC
 IDirectDrawSurface *PaletteSurface = 0;  // 0x008523D8
@@ -292,6 +293,12 @@ bool DSurface::Copy_From(Rect const &toarea, Rect const &torect, Surface &source
 {
     if (!toarea.Is_Valid() || !fromarea.Is_Valid() || !torect.Is_Valid() || !fromrect.Is_Valid())
         return false;
+    if (Dirty_Target == this) {
+        // port (render_dirty): at most the destination inside its area
+        Rect box = Intersect(Intersect(toarea, torect), Get_Rect());
+        if (box.Is_Valid())
+            Dirty_Note(this, box.X, box.Y, box.Width, box.Height);
+    }
 
     bool software = false;
     if (!source.Is_Direct_Draw() || source.Is_Locked() || trans
@@ -373,6 +380,7 @@ bool DSurface::Fill_Rect(Rect const &area, Rect const &fillrect, unsigned color)
         Rect rect = Intersect(window, moved);
         if (!rect.Is_Valid())
             return false;
+        Dirty_Note(this, rect.X, rect.Y, rect.Width, rect.Height);  // port
         RECT dest;
         dest.left = rect.X;
         dest.top = rect.Y;

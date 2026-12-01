@@ -17,6 +17,7 @@
 #include "Terrain.h"
 #include "Theater.h"
 #include "Zbuffer.h"
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 #include "ra2_copy.h"
@@ -785,6 +786,8 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
             Rect r = Intersect(TacticalRect, strips[i]);
             if (r.Width <= 0 || r.Height <= 0)
                 continue;
+            if (Dirty_Frame_Active)
+                Dirty_Restored.Add(r);  // port (render_dirty): copied to the composite below
             {
                 RA2ProfScope zone(RA2_PROF_SHROUD);
                 Draw_Shroud_Alpha(r);
@@ -818,6 +821,7 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
                     TempSurface->Copy_From(r, *TileSurface, r, false, true);
             }
             CompositeShifted = false;
+            Dirty_Present_All = true;  // port (render_dirty): the whole view moved
             LastCenter = Center;
             LastTacPos = TacPos;
             return;
@@ -828,7 +832,13 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
     LastTacPos = TacPos;
     if (mode == 1 || mode == 3) {
         RA2ProfScope zone(RA2_PROF_TCOPY);
-        TempSurface->Copy_From(TacticalRect, *TileSurface, TacticalRect, false, true);
+        // Port (Phase 8 spike, render_dirty): without a scroll or a
+        // complete redraw only the rectangles the last frame drew into and
+        // the strips drawn now go back to the terrain (Dirtyrec.h).
+        if (mode != 1 || complete || dx != 0 || dy != 0 || !Dirty_Restore(*TempSurface, *TileSurface, TacticalRect)) {
+            TempSurface->Copy_From(TacticalRect, *TileSurface, TacticalRect, false, true);
+            Dirty_Present_All = true;
+        }
     }
     if (mode == 2 || mode == 3) {
         Draw_Objects_And_Shroud();

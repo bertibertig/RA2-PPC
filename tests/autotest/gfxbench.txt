@@ -1,0 +1,6 @@
+# Phase 8 spike: run with --set gfx_bench=1; the benchmarks run at the
+# first display switch (Platform/ra2_gfxbench.c), results in the log.
+timeout 300
+wait_log gfxbench: done
+wait 2000
+quit

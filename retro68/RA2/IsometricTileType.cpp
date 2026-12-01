@@ -22,6 +22,7 @@
 #include "Mouse.h"
 #include "Mixfile.h"
 #include "ra2_platform.h"
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 IsometricTileTypeClass **IsoTileTypes;
 int IsoTileTypeCount;
@@ -365,6 +366,8 @@ void IsometricTileTypeClass::Draw(ConvertClass *convert, int subtile, Surface *s
     int r1 = bottom < 29 ? bottom : 29;
     bool cellz = usez && (cell->Flags & 2) != 0 && cell->ZData != 0;
     if (r0 < r1 && left < 60 && right > 0) {
+        Dirty_Note(surface, x + (left > 0 ? left : 0), y + r0,
+                   (right < 60 ? right : 60) - (left > 0 ? left : 0), r1 - r0);  // port (render_dirty)
         unsigned short *base = (unsigned short *)surface->Lock(0, 0);
         if (base != 0) {
             for (int r = r0; r < r1; r++) {
@@ -474,6 +477,7 @@ void IsometricTileTypeClass::Draw(ConvertClass *convert, int subtile, Surface *s
         if (eh < 1)
             return;
     }
+    Dirty_Note(surface, ex, ey, ew, eh);  // port (render_dirty)
     unsigned short *base = (unsigned short *)surface->Lock(0, 0);
     if (base == 0)
         return;

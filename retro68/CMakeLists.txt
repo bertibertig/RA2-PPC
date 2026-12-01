@@ -215,7 +215,7 @@ set(RA2_INCLUDE_OPTIONS
     "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/WWLib"
     "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/Platform"
     "-idirafter;${CMAKE_CURRENT_SOURCE_DIR}/Platform/win32-include")
-set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/ra2_autotest.c Platform/ra2_prof.c PROPERTIES
+set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/ra2_autotest.c Platform/ra2_prof.c Platform/ra2_gfxbench.c PROPERTIES
     COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu99;-Wall;-Wextra;-Wno-unused-parameter")
 # The COM interfaces of DirectDraw and DirectSound are C++.
 set_source_files_properties(Platform/ddraw.cpp Platform/dsound.cpp Platform/binkw32.cpp PROPERTIES
@@ -271,6 +271,7 @@ add_application(RA2PPC
     Platform/sdl.c
     Platform/ra2_autotest.c
     Platform/ra2_prof.c
+    Platform/ra2_gfxbench.c
     Platform/sdl2_gl_stub.c
     Platform/mac_alloc.cpp
     ${RA2_BINK_SOURCES}
@@ -287,6 +288,23 @@ target_link_sdl2_classic(RA2PPC)
 # HideMenuBar/ShowMenuBar (MenusLib, Mac OS 8.5 and later); the Display
 # Manager for display_mode=switch (DisplayLib).
 target_link_libraries(RA2PPC MenusLib DisplayLib)
+# QuickDraw 3D RAVE (Phase 8 hardware spike, Platform/ra2_gfxbench.c),
+# imported weakly as in Siedler 4 PPC: the universal import library's
+# members renamed to "<library>__weak.o", which MakePEF turns into a weak
+# import, so Macs without RAVE (and Mac OS 8.6 without QuickDraw 3D) start.
+find_library(RA2_RAVE_IMPORT QuickDraw3DRAVELib)
+set(RA2_RAVE_WEAK "${CMAKE_CURRENT_BINARY_DIR}/rave-weak/libQuickDraw3DRAVEWeak.a")
+add_custom_command(OUTPUT "${RA2_RAVE_WEAK}"
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${CMAKE_CURRENT_BINARY_DIR}/rave-weak"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rave-weak"
+    COMMAND sh -c "cd rave-weak && \"$0\" x \"$1\" && for f in *.o; do mv \"$f\" \"\${f%.o}__weak.o\"; done && \"$0\" rcs libQuickDraw3DRAVEWeak.a *__weak.o"
+            "${CMAKE_AR}" "${RA2_RAVE_IMPORT}"
+    DEPENDS "${RA2_RAVE_IMPORT}"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+    VERBATIM)
+add_custom_target(RA2RaveWeak DEPENDS "${RA2_RAVE_WEAK}")
+add_dependencies(RA2PPC RA2RaveWeak)
+target_link_libraries(RA2PPC "${RA2_RAVE_WEAK}")
 string(TOUPPER "${RA2_LANGUAGE}" RA2_LANGUAGE_UPPER)
 target_compile_definitions(RA2PPC PRIVATE RA2_LANGUAGE_${RA2_LANGUAGE_UPPER}=1)
 if(RA2_PROFILE)

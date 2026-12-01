@@ -10,7 +10,9 @@
 
 #include <windows.h>
 
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 #include "Dsurface.h"
+#include "Ownrdraw.h"  // OpenDialogs
 #include "Options.h"
 #include "Tactical.h"
 #include "Theater.h"
@@ -158,9 +160,23 @@ void GScreenClass::Render(void)
     int redraw = IsToRedraw;
     IsToRedraw = 0;
     bool complete = redraw != 0;
+    // Port (Phase 8 spike, render_dirty; Dirtyrec.h): with the option the
+    // draws after mode 1 are recorded, the next mode 1 restores only them
+    // and Blit_Display copies only them and what lies outside the view.
+    bool dirty = TacticalMap != 0 && CompositeSurface != 0 && Dirty_Mode() != 0;
+    if (!dirty)
+        Dirty_Prev.All = true;
+    Dirty_Frame_Active = dirty;
+    Dirty_Present_All = !dirty;
+    Dirty_Restored.Clear();
     if (TacticalMap != 0) {
         TacticalMap->Render(CompositeSurface, complete, 0);
         TacticalMap->Render(CompositeSurface, complete, 1);
+    }
+    if (dirty) {
+        Dirty_Cur.Clear();
+        Dirty_List = &Dirty_Cur;
+        Dirty_Target = CompositeSurface;
     }
     {
         RA2ProfScope zone(RA2_PROF_DRAWIT);
@@ -170,13 +186,68 @@ void GScreenClass::Render(void)
         TacticalMap->Render(CompositeSurface, complete, 2);
     if (WWMouse != 0)
         WWMouse->Draw_Mouse(CompositeSurface, false);
+    Dirty_Target = 0;
+    Dirty_List = 0;
     Blit_Display();
+    if (dirty && Dirty_Mode() == 2)
+        Dirty_Check_Present(*PrimarySurface, *CompositeSurface);
+    if (dirty)
+        Dirty_Prev = Dirty_Cur;
+    Dirty_Frame_Active = false;
     TempSurface = page;
+}
+
+// Port (render_dirty): the composite's changed parts to the primary, the
+// same copy DoBlit makes for the whole surface (each through the changed-
+// span compare of the primary). Only for the plain case: no shake, no
+// open dialog, the surface at the window's origin.
+static bool Blit_Dirty(void)
+{
+    if (!Dirty_Frame_Active || Dirty_Present_All || Dirty_Cur.All || ScreenShakeX != 0 || ScreenShakeY != 0 ||
+        OpenDialogs != 0 || PrimarySurface == 0)
+        return false;
+    RECT client;
+    POINT origin = {0, 0};
+    // DoBlit's destination: the window's origin, moved right of a sidebar
+    // on the left unless SidebarOnRight or ScenarioInit.
+    if (!GetClientRect(MainWindow, &client) || !ClientToScreen(MainWindow, &origin) || origin.x != 0 ||
+        origin.y != 0 || (!Options.SidebarOnRight && !ScenarioInit && SidebarSurface != 0) ||
+        CompositeSurface->Get_Width() > PrimarySurface->Get_Width() ||
+        CompositeSurface->Get_Height() > PrimarySurface->Get_Height())
+        return false;
+    Rect all = CompositeSurface->Get_Rect();
+    Rect const &v = TacticalRect;
+    // Outside the view: compared whole, as before.
+    Rect bands[4] = {Make_Rect(0, 0, all.Width, v.Y),
+                     Make_Rect(0, v.Y + v.Height, all.Width, all.Height - v.Y - v.Height),
+                     Make_Rect(0, v.Y, v.X, v.Height),
+                     Make_Rect(v.X + v.Width, v.Y, all.Width - v.X - v.Width, v.Height)};
+    for (int i = 0; i < 4; i++) {
+        Rect r = Intersect(all, bands[i]);
+        if (r.Width > 0 && r.Height > 0)
+            PrimarySurface->Copy_From(r, *CompositeSurface, r, false, true);
+    }
+    DirtyList const *lists[3] = {&Dirty_Prev, &Dirty_Restored, &Dirty_Cur};
+    for (int l = 0; l < 3; l++)
+        for (int i = 0; i < lists[l]->Count; i++) {
+            Rect r = Intersect(v, lists[l]->Rects[i]);
+            if (r.Width > 0 && r.Height > 0)
+                PrimarySurface->Copy_From(r, *CompositeSurface, r, false, true);
+        }
+    return true;
 }
 
 // game.exe 0x004E0C50
 void GScreenClass::Blit_Display(void)
 {
     RA2ProfScope zone(RA2_PROF_DOBLIT);
+    // Port (render_dirty): how many frames took the partial copy.
+    static int partial = 0, frames = 0;
+    if (Dirty_Frame_Active && ++frames % 600 == 0)
+        RA2Log("render_dirty: %d of the last 600 frames copied only their rectangles", partial), partial = 0;
+    if (Blit_Dirty()) {
+        partial++;
+        return;
+    }
     DoBlit(false, CompositeSurface, 0);
 }

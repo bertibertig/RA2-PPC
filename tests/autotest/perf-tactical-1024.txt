@@ -1,0 +1,58 @@
+# perf-tactical-800.txt at 1024x768 (Phase 8; ini with [Video] ScreenWidth=1024,
+# ScreenHeight=768): the 800x600 shell sits at (112, 84), so its clicks move by that.
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 802 304
+wait 3000
+click 802 389
+wait 4000
+click 802 389
+wait 4000
+click 532 299
+wait 1500
+click 832 304
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 832 346
+wait_log Game loop started
+move 1000 750
+wait 6000
+mark still
+wait 6000
+shot perf10-s01-still.bmp
+mark keys
+key Left 500
+key Right 1000
+key Left 500
+key Up 400
+key Down 800
+key Up 400
+key Right 500
+key Left 1000
+key Right 500
+shot perf10-s02-keys.bmp
+mark edge
+move 1023 300
+wait 2500
+move 1000 750
+wait 500
+move 0 300
+wait 2500
+move 1000 750
+wait 1000
+shot perf10-s03-edge.bmp
+mark jump
+key Left
+wait 300
+key Right
+wait 300
+key Up
+wait 300
+key Down
+wait 1000
+mark end
+key Escape
+wait 6000
+quit

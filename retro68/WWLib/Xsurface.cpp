@@ -11,6 +11,7 @@
 #include "ra2_platform.h"
 
 #include <string.h>
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 // game.exe 0x0041FDF0
 Rect Intersect(Rect const &window, Rect const &rect, int *dx, int *dy)
@@ -158,6 +159,7 @@ bool XSurface::Fill_Rect(Rect const &area, Rect const &fillrect, unsigned color)
     Rect rect = Intersect(window, moved);
     if (!rect.Is_Valid())
         return false;
+    Dirty_Note(this, rect.X, rect.Y, rect.Width, rect.Height);  // port
 
     int pitch = Get_Pitch();
     unsigned char *row = (unsigned char *)Lock(rect.X, rect.Y);
@@ -238,6 +240,13 @@ bool XSurface::Draw_Line(Rect const &area, Point2D const &start, Point2D const &
     int dy = y1 > y0 ? y1 - y0 : y0 - y1;
     int sx = x0 < x1 ? 1 : -1;
     int sy = y0 < y1 ? 1 : -1;
+    {
+        // port (render_dirty): the line's box inside the window
+        Rect box = Make_Rect(x0 < x1 ? x0 : x1, y0 < y1 ? y0 : y1, dx + 1, dy + 1);
+        box = Intersect(window, box);
+        if (box.Is_Valid())
+            Dirty_Note(this, box.X, box.Y, box.Width, box.Height);
+    }
     int pitch = Get_Pitch();
     int bpp = Get_Bytes_Per_Pixel();
     unsigned char *base = (unsigned char *)Lock(0, 0);
