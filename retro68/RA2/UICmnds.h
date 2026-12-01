@@ -83,5 +83,9 @@ void Init_UI_Art(void);                    // game.exe 0x006F44D0
 void Set_UI_Text_Color(int side);          // game.exe 0x006F45A0
 bool UI_Art_Loaded(void);                  // game.exe 0x006F4590
 unsigned char const *UI_Sidebar_Palette(void); // game.exe 0x006F45E0
+// Phase 5 finishing pass (ui): the in-game menu's frame and buttons.
+class Surface;
+void Draw_UI_Frame(Surface *surface, Rect const &window, bool open); // game.exe 0x006F4620
+ConvertClass *UI_Sidebar_Drawer(void);     // game.exe 0x006F45F0
 
 #endif

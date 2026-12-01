@@ -7,9 +7,8 @@
 // Unlimbo plainly and play their frames), the flaming guys, veins and
 // animated tiberium, the tiberium chain reaction of Start, the scorch and
 // crater smudges of Middle, the looping sound's position, the tiled
-// anims, the detail-level frame-rate test, the fog test, the
-// translucency blends (Object_Blit has no translucent slot yet: drawn
-// opaque).
+// anims, the detail-level frame-rate test, the fog test. The
+// translucency blends are Object_Blit's (m5.3 finishing).
 
 #include "Anim.h"
 
@@ -466,9 +465,9 @@ void AnimClass::Draw_It(Point2D const &point, Rect const &clip)
         bright = cell->IntensityNormal;
     int z = Center_Coord().Z;
     Point2D pt = {point.X, point.Y + t->YDrawOffset};
-    // The translucency bits (2/4/6) select blends the port's Object_Blit
-    // does not have yet: they are dropped (opaque).
-    unsigned draw = (flags & ~6u) | 0x2000;
+    // The translucency bits (2/4/6): Object_Blit's blends (m5.3
+    // finishing).
+    unsigned draw = flags | 0x2000;
     if (t->Flat) {
         Object_Draw_Shape(*TempSurface, convert, shape, frame, pt, clip, draw,
                           t->YDrawOffset + ZAdjust - TacticalClass::Adjust_For_Z(z) - 3, 0, bright);

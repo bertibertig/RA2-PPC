@@ -662,6 +662,7 @@ bool Skirmish_Dialog(void)
         SkirmishDialog = dialog;
         SetWindowLongA(dialog, DWL_USER, (LONG)&result);
         UI::FocusOnWindow(dialog);
+        RA2LogAlways("Skirmish set-up shown");  // port: autotests (Phase 5 finishing pass, ui)
         while (result != kStart && result != kBack) {
             if (UI::Updated() == 1)
                 break;

@@ -253,6 +253,11 @@ int Updated(void);
 // The number of open dialogs (0x00A40D34).
 extern int OpenDialogs;
 
+// Session +0x3080 (Phase 5 finishing pass, ui): a game is running; the
+// dialogs (the in-game menu) take the game's interface as their frame.
+// Conquer.cpp sets it where the exe calls 0x00672DE0 / 0x00672E70.
+extern bool SessionInGame;
+
 // game.exe 0x00737080 (YRpp Game::CenterWindowIn)
 void Center_Window_In(HWND window, HWND parent);
 

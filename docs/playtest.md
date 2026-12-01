@@ -493,6 +493,22 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       (Punkte und nächste Mission fehlen noch).
 - [ ] Missionsfehlschlag durch Tod (Kampagne, 1c74de1): in ALL01 Tanya
       sterben lassen; kurz darauf „Mission gescheitert“.
+- [ ] Veteranen und Schwierigkeit (m5.3-Abschluss, 0839055): Einheiten
+      mit Abschüssen werden befördert (Rangabzeichen, mehr Feuerkraft und
+      Panzerung); der Computergegner auf „Schwer“ teilt mehr aus als auf
+      „Leicht“.
+- [ ] Rauch und Partikel (m5.3-Abschluss, f096133): beschädigte
+      Fahrzeuge (gelb) qualmen grau durchscheinend, Gas-, Feuer- und
+      Funkensysteme der Waffen erscheinen, zerstörte Fahrzeuge werfen
+      Trümmer; Explosionen und Rauch sind durchscheinend gezeichnet.
+- [ ] Tesla und Prisma (m5.3-Abschluss, 5ac0ad0): Teslaspulen feuern
+      zackige Blitze, Prismatürme einen Laser in Hausfarbe; zerstörte
+      Gebäude geben Überlebende frei und rauchen/brennen nach;
+      Testskript phase5-fight läuft durch.
+- [ ] Infanterie-Tod (m5.3-Abschluss, 297a226): von Kugeln getroffene
+      Soldaten spielen ihre Sterbeanimation (Die1/Die2) zu Ende, statt
+      sofort zu verschwinden, und werden dabei nicht mehr beschossen
+      oder ausgewählt.
 - [ ] Kisten (Phase 5 Abschluss, skirmish-start, b2d6b84):
       im Gefecht mit „Kisten“ an liegt zu Beginn eine Kiste auf der
       Karte; eine Einheit, die darüberfährt oder -läuft, sammelt sie ein
@@ -503,3 +519,20 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       b2d6b84): ein schwerer (brutaler) Computergegner startet
       mit dem Fünffachen des Startgelds und greift nach der
       AIHateDelays-Zeit an; leicht/mittel ohne Bonus.
+- [ ] Spielmenü (Phase-5-Abschluss ui, 3193881): Escape im Gefecht öffnet
+      das Menü im Sidebar-Rahmen (Fortsetzen, Spielsteuerung, Laden,
+      Speichern, Löschen, Mission abbrechen); „Fortsetzen“ spielt weiter,
+      während das Menü offen ist, läuft das Spiel nicht weiter.
+- [ ] Spielsteuerung im Spiel (3193881): Spielgeschwindigkeit und
+      Scrollrate verstellen, „Zurück“ übernimmt sie (das Spiel läuft
+      danach schneller/langsamer) und sie sind nach einem Neustart noch
+      gesetzt.
+- [ ] Mission abbrechen (3193881): die Frage „Verlassen“/„Zurück“;
+      „Verlassen“ beendet das Gefecht ohne Auswertung und führt zurück in
+      die Gefechts-Einstellungen (nicht ins Hauptmenü).
+- [ ] Auswertung nach dem Gefecht (3193881): hinter der Tabelle das Bild
+      der eigenen Seite (rot für Sowjets, blau für Alliierte); „Weiter“
+      führt zurück in die Gefechts-Einstellungen.
+- [x] Bauuhr (Phase-5-Abschluss ui; PowerBook-Lauf 20261201-202758 zeigt sie):
+      beim Bauen und beim Laden einer Superwaffe liegt ein heller Schleier
+      über dem Bild, der sich im Uhrzeigersinn öffnet, dann „Bereit“.

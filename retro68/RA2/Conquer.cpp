@@ -40,6 +40,8 @@
 #include "Type.h"        // perf (Phase 5)
 #include "Unit.h"        // perf (Phase 5)
 #include "Vocclass.h"    // perf (Phase 5)
+#include "GOptions.h"    // Phase 5 finishing pass (ui): the in-game menu
+#include "Ownrdraw.h"    // Phase 5 finishing pass (ui): SessionInGame
 
 // 0x00A40D2C, the game's frame counter (m5.1: MainLoop adds one per logic
 // frame; m5.6: Read_Scenario sets it to 0). Every milestone's timers and
@@ -92,20 +94,18 @@ DWORD RenderMax = 0;           // port: the slowest Render (a complete redraw)
 bool QuitRequested = false;
 
 // game.exe 0x005406E0 (Game::KeyboardProcess, partial): the arrow keys.
-// Escape opens the options menu in the exe (0x00623550); the port, which
-// has no in-game options menu yet, ends the game there and returns to the
-// main menu (port-only, documented in docs/findings.md). The hot keys
-// (Tab 0x006818B0 and the command keys 0x00540C20) are not ported.
+// Escape (OptionsCommandClass) queues the OPTIONS event (0x00623550,
+// GOptions.cpp); the menu opens after the frame (Special_Dialog). The
+// hot keys (Tab 0x006818B0 and the command keys 0x00540C20) are not
+// ported.
 void Keyboard_Process(unsigned input)
 {
     unsigned key = input & 0xFF;
     bool release = (input & WWKEY_RLS_BIT) != 0;
     switch (key) {
     case VK_ESCAPE:
-        if (!release) {
-            RA2Log("Escape: back to the menu (port: stands in for the options menu 0x00623550)");
-            QuitRequested = true;
-        }
+        if (!release)
+            Queue_Options();
         break;
     case VK_LEFT:
         KeyScrollFlags = release ? KeyScrollFlags & ~0x100u : KeyScrollFlags | 0x100u;
@@ -243,6 +243,113 @@ bool Main_Loop(void)
     return QuitRequested;
 }
 
+// --- Phase 5 finishing pass (ui): the special dialogs ---
+// 0x007D88E0: set at the game's start; cleared when the player gave up
+// (the DESTRUCT event of a surrender), after which only a defeated player
+// gets the menu again.
+bool SurrenderAllowed = true;
+
+// game.exe 0x00481850 (inferred name Special_Dialog): the dialog the
+// OPTIONS event (or a menu) asked for, with the game paused. The menus
+// chain through SpecialDialog: 1 the menu, 5 the game controls (then the
+// menu again), 3 the leave question (2 leave: the EXIT event; 3
+// surrender: DESTRUCT and EXIT; 4 observe: DESTRUCT; 5 restart), 4 and 6
+// keyboard and sound (not ported: back to the game controls). The
+// network cases 2, 7, 8 and 9 are not reached in a campaign or skirmish.
+// ScenarioClass::PauseGame (0x0065C040) / ResumeGame (0x0065C140): the
+// port's game stands still because nothing runs the logic meanwhile;
+// their audio pause (0x00406E40/0x00406E70), the elapsed timer (Scen
+// +0x614/+0x61C) and the tool tips are not ported.
+void Special_Dialog(void)
+{
+    if (SpecialDialog == SDLG_NONE)
+        return;
+    if (SessionType != 0) {
+        if (PlayerPtr == 0 || PlayerPtr->Victory.IsToLose || PlayerPtr->Victory.IsToWin ||
+            PlayerPtr->Victory.IsToDie) {
+            SpecialDialog = SDLG_NONE;
+            return;
+        }
+        if (!SurrenderAllowed) {
+            if (!PlayerPtr->IsDefeated) {
+                SpecialDialog = SDLG_NONE;
+                return;
+            }
+            SurrenderAllowed = true;
+        }
+    }
+    // The pointer comes back (it may be hidden over the tactical view).
+    if (WWMouse != 0)
+        while (WWMouse->Get_Mouse_State() != 0)
+            WWMouse->Show_Mouse();
+    bool done = false;
+    while (SpecialDialog != SDLG_NONE && !done) {
+        switch (SpecialDialog) {
+        case SDLG_OPTIONS:
+            Game_Options_Process();
+            if (SpecialDialog == SDLG_OPTIONS)
+                done = true;
+            break;
+        case SDLG_ABORT:
+            switch (Leave_Dialog()) {
+            case 2:  // Verlassen
+                Queue_Exit();
+                break;
+            case 3: {  // surrender (network)
+                EventClass event(PlayerPtr->ArrayIndex, EVENT_DESTRUCT);
+                Queue_Out_Event(event);
+                SurrenderAllowed = false;
+                Queue_Exit();
+                break;
+            }
+            case 4: {  // observe (network)
+                EventClass event(PlayerPtr->ArrayIndex, EVENT_DESTRUCT);
+                Queue_Out_Event(event);
+                SurrenderAllowed = false;
+                break;
+            }
+            case 5:  // Neustart (campaign)
+                PlayerRestarts = true;
+                break;
+            default:
+                break;
+            }
+            done = true;
+            break;
+        case SDLG_KEYBOARD:
+            RA2Log("unported: keyboard dialog (0x005DA360)");
+            SpecialDialog = SDLG_GAME_CONTROLS;
+            break;
+        case SDLG_SOUND:
+            RA2Log("unported: sound dialog (0x00688CD0)");
+            SpecialDialog = SDLG_GAME_CONTROLS;
+            break;
+        case SDLG_GAME_CONTROLS:
+            Game_Controls_Dialog();
+            if (SpecialDialog == SDLG_GAME_CONTROLS)
+                SpecialDialog = SDLG_OPTIONS;
+            break;
+        default:
+            RA2Log("unported: special dialog %d (0x00481850)", SpecialDialog);
+            done = true;
+            break;
+        }
+        if (MainWindow == NULL)
+            done = true;
+    }
+    SpecialDialog = SDLG_NONE;
+    // After the dialogs: the window, the whole screen again (0x00672DE0
+    // and the map's complete redraw), ResumeGame.
+    if (MainWindow != NULL)
+        UpdateWindow(MainWindow);
+    Map.Flag_To_Redraw(true);
+    if (WWKeyboard != 0)
+        WWKeyboard->Clear();
+    KeyScrollFlags = 0;
+    RA2LogAlways("Special dialogs closed, back to the game at frame %d", Frame);
+}
+// --- end Phase 5 finishing pass (ui) ---
+
 // perf (Phase 5, port only): the samples of a type's weapon reports and
 // of its warheads' explosion anims, read before the battle instead of at
 // their first play (VocClass::Preload).
@@ -314,11 +421,21 @@ void Run_Game(void)
             if (Logic[i] != 0 && Logic[i]->Is_Techno())
                 Preload_Weapon_Sounds(Logic[i]->Techno_Type_Class());
         }
+        // 0x00481BF0: do { r = MainLoop(); if (r && 0x0053F840()) break;
+        // 0x00481850(); } while (!0x0053F840()); the special dialogs (the
+        // in-game menu) open between two frames.
+        SpecialDialog = SDLG_NONE;
+        SurrenderAllowed = true;
+        SessionInGame = true;  // 0x00672DE0 (Session +0x3080)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
             Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
+            Special_Dialog();
+            if (Game_End_Pending())
+                break;
         }
+        SessionInGame = false;  // 0x00672E70 (in 0x0053F840 before Do_Win / Do_Lose)
         DWORD elapsed = GetTickCount() - start;
         RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
                (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
@@ -333,9 +450,10 @@ void Run_Game(void)
             continue;  // campaign pass 2: the next mission or the replay
         break;
     }
-    RA2Log("unported: the game's clean-up after the loop (0x00481850)");
     Theme.Stop(true);
-    SessionType = 0;
+    // Phase 5 finishing pass (ui): the session type stays (0x00481BF0
+    // clears it only for recordings and the modem/network kinds), so
+    // Select_Game returns to the skirmish set-up after a skirmish.
 }
 
 } // namespace

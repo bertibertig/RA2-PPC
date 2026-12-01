@@ -46,6 +46,10 @@
 #include "Mschoice.h"  // campaign pass 2
 #include "Side.h"      // campaign pass 2
 #include "Wwmous.h"
+#include "Convert.h"  // Phase 5 finishing pass (ui): the score screen's picture
+#include "Dsurface.h"  // Phase 5 finishing pass (ui)
+#include "Shell.h"    // Phase 5 finishing pass (ui)
+#include "Video.h"    // Phase 5 finishing pass (ui)
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -441,16 +445,80 @@ INT_PTR CALLBACK Score_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARA
     return 0;
 }
 
+// --- Phase 5 finishing pass (ui): the score screen's picture ---
+// Shell.cpp's code range in the exe (0x006F2A30 / 0x006F3CD0 / 0x006F2AB0,
+// names inferred); kept here because only the score screen uses it.
+SHPStruct *ScoreScreen = 0;          // 0x00AC1104 MPASCRNS/L.SHP, MPSSCRNS/L.SHP
+bool ScoreScreenAllocated = false;   // 0x00AC1217
+unsigned char *ScorePalette = 0;     // 0x00AC116C MPASCRN.PAL / MPSSCRN.PAL
+ConvertClass *ScoreConvert = 0;      // 0x00AC1170
+bool ScoreScreenLoaded = false;      // 0x00AC1174
+
+// game.exe 0x006F2A30 (inferred name, __fastcall soviet): the picture of
+// the player's side, S at 640 pixels wide, else L, with its palette.
+void Load_Score_Screen(bool soviet)
+{
+    if (ScoreScreenLoaded)
+        return;
+    char const *name = soviet ? (VideoWidth == 640 ? "MPSSCRNS.SHP" : "MPSSCRNL.SHP")
+                              : (VideoWidth == 640 ? "MPASCRNS.SHP" : "MPASCRNL.SHP");
+    ScoreScreen = (SHPStruct *)Load_Whole_File_Ex(name, &ScoreScreenAllocated);
+    Create_Convert_From_File(soviet ? "MPSSCRN.PAL" : "MPASCRN.PAL", &ScorePalette, &ScoreConvert);
+    ScoreScreenLoaded = true;
+}
+
+// game.exe 0x006F2AB0 (inferred name)
+void Free_Score_Screen(void)
+{
+    if (!ScoreScreenLoaded)
+        return;
+    ScoreScreenLoaded = false;
+    if (ScoreScreenAllocated) {
+        operator delete(ScoreScreen);
+        ScoreScreenAllocated = false;
+    }
+    ScoreScreen = 0;
+    if (ScorePalette != 0) {
+        operator delete(ScorePalette);
+        ScorePalette = 0;
+    }
+    delete ScoreConvert;
+    ScoreConvert = 0;
+}
+
+// game.exe 0x006F3CD0 (inferred name, __fastcall surface, window): the
+// shell's frame (borders, top box, button backgrounds, column bottom,
+// status bar) with the score picture in the main screen's place.
+void Draw_Score_Screen(Surface *surface, Rect const &window)
+{
+    Draw_Shell_Frame(surface, window, false);
+    if (ScoreScreen != 0 && ScoreConvert != 0)
+        Draw_Shell_Screen(surface, window, ScoreConvert, ScoreScreen, ScoreScreen);
+}
+
+// 0x005AAA40's picture: drawn into the hidden surface and shown
+// (GScreenClass::DoBlit with the mouse) before the dialog and after it.
+void Show_Score_Screen(void)
+{
+    Rect window = Make_Rect(0, 0, VideoWidth, VideoHeight);
+    Draw_Score_Screen(HiddenSurface, window);
+    GScreenClass::DoBlit(true, HiddenSurface, 0);
+}
+// --- end of the score screen's picture ---
+
 // game.exe 0x005AAA40 (through 0x005EAB60): dialog 0x108 until its
-// button. Port only: ends with the autotest or the window.
+// button, over the side's picture (Phase 5 finishing pass, ui). Port
+// only: ends with the autotest or the window.
 void Score_Screen(void)
 {
     Fill_Scores();
-    Draw_Shell_Background(0, true);
+    Load_Score_Screen(!Scen.IsAllied);  // Phase 5 finishing pass (ui)
+    Show_Score_Screen();
     int result = 0;
     HWND dialog = UI::BeginDialog(0x108, Score_Procedure, 0);
     if (dialog == NULL) {
         RA2LogAlways("m5.9: the score dialog 0x108 failed");
+        Free_Score_Screen();  // Phase 5 finishing pass (ui)
         return;
     }
     SetWindowLongA(dialog, DWL_USER, (LONG)&result);
@@ -464,8 +532,11 @@ void Score_Screen(void)
             break;
         Sleep(1);
     }
-    if (MainWindow != NULL)
+    if (MainWindow != NULL) {
         UI::EndDialog(dialog);
+        Show_Score_Screen();  // Phase 5 finishing pass (ui)
+    }
+    Free_Score_Screen();
     RA2LogAlways("Score screen closed");
 }
 

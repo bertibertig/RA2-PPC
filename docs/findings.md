@@ -2834,6 +2834,93 @@ EBolt/LaserDraw/Wave beams, the infantry fire and death sequences,
 building destruction details, walls, bridges, cliffs (Impact_Check),
 homing missiles (ROT steering), positional sounds, the house
 multipliers, the per-type VeteranAbilities, translucent anim blits.
+(Partly done since: "Combat finishing (m5.3, finishing pass)" below.)
+
+## Combat finishing (m5.3, finishing pass)
+
+- Infantry InfDeath 1/2 (the default for most warheads) plays the
+  Die1 (0x0B) / Die2 (0x0C) sequence through Do_Action in 0x004FFB70;
+  the dead soldier stays on the map until the stage reaches the
+  sequence's frame count. The port takes him out of logic, selection
+  and targeting at once and removes him in Infantry_Dying_AI.
+
+Facts from game.exe 1.006 (static analysis; (V) = verified on the host
+in tests/autotest/phase5-fight.txt / phase5-combat.txt).
+
+Veterancy and the house's multipliers:
+
+- VeterancyStruct is a double at TechnoClass +0x118: rookie < 1.0,
+  veteran 1.0..2.0 (0x007133A0), elite >= 2.0 (0x00713420); the map's
+  percent x 0.01 (0x00713590). A kill (Record_The_Kill 0x006CED90,
+  vtable +0x94) gives the victim's Cost_Of (its house), x2 when it was
+  a veteran, x3 elite, 0 for an ally; a Trainable= killer adds victim /
+  (own cost x VeteranRatio) (0x00713360) up to VeteranCap. The transport
+  the killer sits in (+0x23C) gains too (not ported).
+- The abilities (VeteranAbilities=/EliteAbilities=, names at 0x007F9978:
+  FASTER .. CRUSHER, bytes at type +0x26C / +0x27E): an elite has an
+  ability from either list. Used: FIREPOWER (damage x VeteranCombat),
+  ROF (x VeteranROF), STRONGER (damage / VeteranArmor), FASTER
+  (Current_Speed x VeteranSpeed).
+- HouseClass::Set_IQ 0x004E2E40 fills the handicap (+0xD0 Firepower,
+  +0xD8 Groundspeed, +0xE0 Airspeed, +0xE8 Armor, +0xF0 ROF, +0xF8 Cost,
+  +0x100 BuildTime, +0x108 RepairDelay, +0x110 BuildDelay) from Rules
+  [Easy]/[Normal]/[Difficult] (0x0064DB60, 0x50 bytes each at Rules
+  +0x1198); speeds and build time x GameSpeedBias; in a multiplayer
+  session each x the country's value. In 1.006 combat reads only +0xD0
+  (Fire 0x006CABB6: house x FirepowerBias x Damage) and +0xF0 (Get_ROF
+  0x006C9D15: ROF x house + RandomRanged(0, 2)); +0xE8 has no reader
+  (an x87 scan of every load), so [Difficult] Armor= does nothing.
+- ReceiveDamage divides by the country's armour of the kind (0x004F58A0:
+  ArmorInfantryMult, ArmorUnitsMult, ArmorAircraftMult,
+  ArmorBuildingsMult, ArmorDefensesMult for BuildCat 5) x ArmorBias.
+
+Particle systems (Particle.cpp):
+
+- ParticleSystemClass (0xE8 bytes, ctor 0x0060AA70(type, coord, target,
+  owner, target coord)) is a logic object; ParticleClass (0x128 bytes,
+  ctor 0x00608440, vtable 0x007A7D5C) is in the air layer (0x0060A5B0
+  returns 3) and runs only through its system. BehavesLike= names:
+  systems 0x007EBFD8 (Smoke, Gas, Fire, Spark, Railgun), particles
+  0x007EC1B4 (Gas, Smoke, Fire, Spark, Railgun): different orders.
+- Who makes them: the warhead's Particle= at the end of
+  Explosion_Damage (0x0047F408; a Gas system is the scenario's one at
+  0x00A40D20, every cloud a particle of it); the weapon's
+  UseFireParticles/UseSparkParticles (Fire 0x006CB841: techno +0x25C /
+  +0x260, the weapon's AttachedParticleSystem=); the damage smoke in
+  ReceiveDamage (techno +0x268, below ConditionYellow on a HALF/MAJOR
+  result, a RandomRanged pick among the type's DamageParticleSystems=
+  of Smoke behaviour, height > -10; above yellow the system UnInits);
+  the building's death (0x0043EB1A, DestroyParticleSystems=, +0x278).
+  (V) frame 151 of phase5-fight: an HTNK below yellow smokes
+  (SmallGreySSys, 5..7 particles).
+- The systems' and particles' keys and defaults are those of 0x00620830
+  and 0x00621490 (ParticleCap 50, SpawnFrames 1, MaxEC 1, StateAIAdvance
+  4, Translucent25/50State 0xFF; FinalDamageState's default is read from
+  the EndStateAI byte, an exe slip).
+- The fire stream's spread across the flame comes from a 500-entry
+  short table at 0x00AF91E4 filled at run time (not in the file): the
+  port uses a wave of the same period.
+
+Debris (ReceiveDamage 0x006CE2DD, not over water, MaxDebris > 0):
+RandomRanged(MinDebris, MaxDebris - 1) pieces; first DebrisTypes= in
+turns of abs(Random) % (DebrisMaximums= + 1) VoxelAnims (0x0070C800,
+not ported: the draws are taken), the rest DebrisAnims= (RandomRanged
+pick each, 20 leptons up) or, without both lists, Rules MetallicDebris=.
+An all-zero DebrisMaximums= would loop for ever in the exe.
+
+Buildings' death (0x0043E270): after the anims a DestroyParticleSystems=
+system, Strength 0, the survivors (0x0043F8E0, the sale's routine;
++0x5B0 set by the caller suppresses them).
+
+Beams (Ebolt.cpp): IsElectricBolt= and IsLaser= are looks only; the
+shot's damage is its projectile's (InvisibleLow/High). The laser keys
+(0x00733220): IsHouseColor, LaserInnerColor, LaserOuterColor,
+LaserOuterSpread, LaserDuration (+0x118; default 0), IsBigLaser,
+DrawBoltAsLaser.
+
+Drawing: Object_Blit now blends the translucent flags (2/4/6 = 25/50/75 %
+see-through) with the 7F/3F masks, one test per pixel on the opaque
+path; anims use it too (Translucent=, Translucency=).
 
 ## Triggers, teams, scripts and the campaign start (m5.6)
 
@@ -4119,3 +4206,83 @@ build against the exe's code or against ra2ref.
   reference and RA2_RND_TRACE in the port, grouped by caller.
 - Host logic time with crates: about 75 us per frame (MP06T2, no change
   from before the crates).
+## In-game menu, leave path, score return and clock (m5.9, finishing pass)
+
+Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
+code in RA2/GOptions.cpp, RA2/GameDlg.cpp, RA2/Conquer.cpp, RA2/UICmnds.cpp,
+RA2/Ownrdraw.cpp, RA2/HouseWin.cpp). (V) = checked against ra2ref
+(640x480, MP06T2 skirmish; scripts in ~/.cache/ra2-ppc/ref-recordings/
+ui-*.txt).
+
+- Escape is OptionsCommandClass; it queues EVENT_OPTIONS (0xC) through
+  0x00623550. The event sets SpecialDialog (0x00A40D48) to 1 unless a
+  recording plays back. Special_Dialog (0x00481850) runs between Main_Loop
+  frames in 0x00481BF0: it returns at once while a win, lose or restart
+  is pending, shows the mouse and loops over the state until it is 0:
+  1 the menu (0x004DD7D0), 2 the network surrender, 3 the leave question
+  (0x004DDF20), 4 keyboard (0x005DA360), 5 game controls (0x004CF920),
+  6 sound (0x00688CD0), 7..9 network. Keyboard and sound return to 5, 5
+  returns to 1. Afterwards UpdateWindow, a complete map redraw, the
+  keyboard queue is cleared and the scroll keys are released.
+- The menu's template comes from SessionType: 0 (campaign) and 5
+  (skirmish) 0xB5, 4 0xFF, else 0xBBA. 0xB5: Fortsetzen 0x686, Spiel-
+  steuerung 0x521, Laden 0x51E, Speichern 0x51F, Loeschen 0x520, Mission
+  abbrechen 0x522; Set_Load_Buttons (0x004DDE00) enables load and delete
+  when save files exist. (V) layout and texts: 100.00 % of the pixels
+  equal at 640x480.
+- The leave question 0xB6 (0x004DDF90): 0x6C9 "GUI:Leave" answers 2, which
+  queues EVENT_EXIT (0x006236B0); 0x712 is "GUI:Restart" (5) in a
+  campaign, "GUI:Observe" (4) in a network game and hidden in a skirmish.
+  Answer 3 queues DESTRUCT (HouseClass::Flag_To_Die) and EXIT, answer 4
+  DESTRUCT alone. (V) 100.00 %.
+- Game controls: template 0xBBB in game, 0xF5 outside (FrontEndMenus
+  0x00A40958). The speed slider's position is 6 - GameSpeed; the label
+  tables are 0x7D83C0 (speed), 0x7D83DC (scroll), 0x7D83F8 (detail),
+  0x7D8404 (difficulty). The speed row is hidden in a campaign and while
+  observing. "Zurueck" applies the values (0x004CFA00) and saves the
+  settings. (V) 99.86 % (the slider thumbs: the two ini files differ),
+  99.93 % after two clicks on the speed slider.
+- In_Game (0x00672F10) is Session +0x3080, set by 0x00672DE0 when the game
+  loop starts, cleared by 0x00672E70 in 0x0053F840 before Do_Win/Do_Lose.
+  While it is set the owner-draw dialogs use the game's interface as
+  their frame (0x006F4620: BKGDSM/MD/LG with UIBKGD.PAL, then with
+  SIDEBAR.PAL the credits, top, radar, side1, the SIDE2B rows, side3,
+  addon, LSPACER clipped to width - 168, LENDCAP frame 2 and RENDCAP), the
+  column and bottom buttons SIDEBTTN.SHP (frames: pressed 1, flash 2,
+  else 0) at X = width - 0x93, row ((centre - 0xC6) / 0x2C) from SIDE2's
+  Y, the bottom buttons resting on SIDE3, the bottom controls on ADDON.
+  Button positions at 640x480: column x 553, y 239/264/289/314/339,
+  "Fortsetzen"/"Zurueck" y 414.
+- Select_Game's start choice is SessionType: 0 the main menu (0x12), 4
+  0x11, else 0x10, the skirmish set-up. The exe keeps SessionType 5 after
+  a skirmish, so EXIT and the score dialog both lead back to the
+  skirmish set-up (V). EXIT in a skirmish ends the game without a score
+  (V).
+- The score dialog (0x005AAA40) is drawn over the side's picture: 0x006F2A30
+  loads MPASCRNS.SHP / MPASCRNL.SHP (Allied, Scen +0x2239 set) or
+  MPSSCRNS.SHP / MPSSCRNL.SHP (Soviet), S at 640 pixels wide, with
+  MPASCRN.PAL / MPSSCRN.PAL; 0x006F3CD0 draws the shell frame with the
+  picture in the main screen's place into the hidden surface, DoBlit
+  shows it before and after the dialog, 0x006F2AB0 frees it. Not
+  compared with the reference (a won skirmish in ra2ref takes a whole
+  game).
+- RA2 1.006 has no pause command (no PauseCommandClass among the command
+  classes); the menu itself pauses: PauseGame 0x0065C040 / ResumeGame
+  0x0065C140 stop the elapsed-time timer and the sound. The port's menu
+  stops the game loop (no frames run) but does not pause the sound and
+  the timer.
+- Sidebar clock: the 50 % GCLOCK2 wash (SidebarDrawer, BlitTransLucent50
+  / RLEBlitTransLucent50 with the surface's half mask 0x00852FD0) draws
+  on the host at the current tip and at the m5.9 tip (dba9334), for a
+  cameo clicked with the mouse, through the production harness and on
+  the storm's cameo; the sweep opens clockwise and "Bereit" follows, as
+  in ra2ref (V, by eye: the reference's wash is the same light blue
+  cover with the opened wedge; the two runs' build times differ, so no
+  pixel share at equal progress). The "draws nothing" report was not
+  reproducible on the host. PowerBook (RGB555, run 20261201-202758,
+  phase5-build): drawn as on the host; the washed patch's mean colour is
+  identical to the host's (89,143,173; ra2ref 88,140,170), 96 % of the
+  fully covered cameo's pixels within 8 of the host (555 against 565
+  quantisation). The half mask (0x00852FD0) is built from the surface's
+  DDPIXELFORMAT, so 555 and 565 both get the right mask. The clock starts
+  as a full cover and opens clockwise.

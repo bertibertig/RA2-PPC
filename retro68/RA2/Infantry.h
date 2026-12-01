@@ -177,5 +177,8 @@ int Coord_Spot(CoordStruct const &coord);
 // infantry that wants `coord`; empty (0,0,0) when no spot is free.
 CoordStruct Find_Infantry_Subposition(CellClass *cell, CoordStruct const &coord, bool force,
                                       bool bridge);
+// m5.3 finishing: one logic frame of the dying soldiers (their Die1/Die2
+// stages, then the removal); Logic_Combat_AI calls it.
+void Infantry_Dying_AI(void);
 
 #endif

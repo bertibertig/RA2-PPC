@@ -39,6 +39,7 @@
 #include "Crate.h"      // campaign pass 2
 #include "Sidebar.h"    // campaign pass 2
 #include "Type.h"       // campaign pass 2
+#include "Particle.h"   // campaign pass 2
 
 namespace {
 
@@ -286,11 +287,18 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
             anim->IsInert = true;
         return true;
     }
-    case 88:
+    case 88: {
         // game.exe 0x006AFA00: a ParticleSystemClass (0x0060AA70) of
-        // ParticleSystemTypes[Value] at the waypoint.
-        Log_Unported(Kind, "the particle system at a waypoint: ParticleSystemClass 0x0060AA70");
+        // ParticleSystemTypes[Value] at the waypoint's cell centre on its
+        // floor (no bridge deck), no target, no owner.
+        if (Value < 0 || Value >= ParticleSystemTypeClass::Array.Count())
+            return true;
+        CoordStruct at = Cell_Coord(Waypoint_Cell(Waypoint), 0);
+        at.Z = Map.Get_Cell_Floor_Height(at);
+        CoordStruct const none = {0, 0, 0};  // 0x00ABFDD0
+        new ParticleSystemClass(ParticleSystemTypeClass::Array[Value], at, 0, 0, none);
         return true;
+    }
     case 99:
     case 116:
         // game.exe 0x006AEA1D / 0x006B0F90: the ambient sound of the
