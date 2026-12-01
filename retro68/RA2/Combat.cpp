@@ -33,6 +33,8 @@
 #include "Type.h"
 #include "Unit.h"
 #include "Particle.h"  // m5.3 finishing
+#include "Production.h"  // m5.3 finishing: Type_Create_One_Of
+#include "Ebolt.h"  // m5.3 finishing
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
@@ -643,7 +645,8 @@ static TechnoClass *Nearest_Enemy(TechnoClass *from)
 
 static void Assign_Test_Target(TechnoClass *t, bool all)
 {
-    if (!t->IsActive || t->IsInLimbo || t->What_Am_I() == RTTI_BUILDING)
+    // m5.3 finishing: in the fight (all) armed buildings take part too.
+    if (!t->IsActive || t->IsInLimbo || (t->What_Am_I() == RTTI_BUILDING && !all))
         return;
     if (!all && (t->House == 0 || !t->House->IsHuman))
         return;
@@ -735,12 +738,40 @@ void Combat_Test_Setup(void)
             }
             RA2Log("Combat test: %d of %s's units placed next to the player's at %d,%d", placed,
                    enemy->Type != 0 ? enemy->Type->ID : "?", base.X, base.Y);
+            // m5.3 finishing: RA2_COMBAT_PLACE="TYPE:dx,dy;..." makes more
+            // of the enemy's technos (buildings too: a Tesla coil, a Prism
+            // tower) at those offsets from the fight's base cell.
+            char const *place = RA2GetEnv("RA2_COMBAT_PLACE");
+            char list[512];
+            if (place != 0 && strlen(place) < sizeof(list)) {
+                strcpy(list, place);
+                for (char *item = strtok(list, ";"); item != 0; item = strtok(0, ";")) {
+                    char name[32];
+                    int dx = 0, dy = 0;
+                    if (sscanf(item, "%31[^:]:%d,%d", name, &dx, &dy) != 3)
+                        continue;
+                    TechnoTypeClass const *type = 0;
+                    if ((type = BuildingTypeClass::Find(name)) == 0 && (type = UnitTypeClass::Find(name)) == 0)
+                        type = InfantryTypeClass::Find(name);
+                    TechnoClass *t = type != 0 ? Type_Create_One_Of(type, enemy) : 0;
+                    if (t == 0)
+                        continue;
+                    CellStruct c = Make_Cell(base.X + dx, base.Y + dy);
+                    bool ok = t->Unlimbo(Cell_Coord(c), 0xC0);
+                    if (!ok)
+                        delete t;
+                    RA2Log("Combat test: placed %s at %d,%d: %s", name, c.X, c.Y, ok ? "yes" : "no");
+                }
+                enemy->Production.IsRecalcNeeded = true;
+            }
         }
     }
     for (int i = 0; i < Units.Count(); i++)
         Assign_Test_Target(Units[i], CombatTestMode == 2);
     for (int i = 0; i < Infantry.Count(); i++)
         Assign_Test_Target(Infantry[i], CombatTestMode == 2);
+    for (int i = 0; i < Buildings.Count() && CombatTestMode == 2; i++)  // m5.3 finishing
+        Assign_Test_Target(Buildings[i], true);
 }
 
 // One logic frame of the combat objects, in the logic list's order
@@ -776,7 +807,7 @@ void Logic_Combat_AI(void)
             if (!o->IsActive || o->IsInLimbo)
                 continue;
             RTTIType rtti = o->What_Am_I();
-            if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY)
+            if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY && rtti != RTTI_BUILDING)  // m5.3 finishing
                 continue;
             // The test re-targets the next enemy when the target is gone.
             TechnoClass *t = (TechnoClass *)o;
@@ -784,6 +815,7 @@ void Logic_Combat_AI(void)
                 Assign_Test_Target(t, true);
         }
     }
+    Beam_AI();  // m5.3 finishing
     Combat_Flush_Deletes();
     if (!Combat_Test_Active())
         return;

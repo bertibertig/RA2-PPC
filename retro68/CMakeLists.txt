@@ -191,6 +191,7 @@ set(RA2_GAME_SOURCES
     RA2/Anim.cpp
     RA2/Bullet.cpp
     RA2/Particle.cpp  # m5.3 finishing: particle systems
+    RA2/Ebolt.cpp  # m5.3 finishing: Tesla bolts, Prism lasers
     # m5.7 rockets (V3, Dreadnought)
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp

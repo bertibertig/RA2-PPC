@@ -905,6 +905,13 @@ public:
     bool Bright;
     bool Spawner;
     ParticleSystemTypeClass *AttachedParticleSystem;
+    // ---- m5.3 finishing (combat): the laser's look (0x00733220; Ebolt.h)
+    bool IsHouseColor;
+    unsigned char LaserInnerColor[3];
+    unsigned char LaserOuterColor[3];
+    unsigned char LaserOuterSpread[3];
+    int LaserDuration;              // +0x118
+    // ---- end ----
 };
 
 /*

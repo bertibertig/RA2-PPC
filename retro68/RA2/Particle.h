@@ -152,6 +152,9 @@ void Particle_Damage_Smoke(TechnoClass *techno, int result);
 void Particle_Weapon_Fire(TechnoClass *techno, bool fire, bool spark,
                           ParticleSystemTypeClass *type, CoordStruct const &coord,
                           ObjectClass *target);
+// game.exe 0x0043EB1A: a building's death system, one of its
+// DestroyParticleSystems= (RandomRanged).
+void Particle_Destroy_System(TechnoClass *techno);
 // Port: the counts for the logs (Logic: line).
 int Particle_Count(void);
 

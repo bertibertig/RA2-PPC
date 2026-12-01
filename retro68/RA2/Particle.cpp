@@ -877,6 +877,17 @@ void Particle_Weapon_Fire(TechnoClass *techno, bool fire, bool spark, ParticleSy
         techno->SparkParticleSystem = new ParticleSystemClass(type, coord, target, techno, ZeroCoord);
 }
 
+void Particle_Destroy_System(TechnoClass *techno)
+{
+    TechnoTypeClass const *type = techno != 0 ? techno->Techno_Type_Class() : 0;
+    if (type == 0 || type->DestroyParticleSystems.Count() == 0)
+        return;
+    int n = type->DestroyParticleSystems.Count();
+    ParticleSystemTypeClass *t = type->DestroyParticleSystems[Scen.Random.Random_Ranged(0, n - 1)];
+    if (t != 0)
+        new ParticleSystemClass(t, techno->Center_Coord(), 0, techno, ZeroCoord);
+}
+
 int Particle_Count(void)
 {
     return ParticleClass::Array.Count();

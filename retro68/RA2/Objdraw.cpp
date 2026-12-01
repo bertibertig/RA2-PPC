@@ -6,6 +6,7 @@
 // shapes, AnimClass) is listed where the exe would branch.
 
 #include "Objdraw.h"
+#include "Ebolt.h"  // m5.3 finishing
 
 #include "Building.h"
 #include "Ccini.h"
@@ -933,7 +934,8 @@ void Draw_Object_Layers(TacticalClass &tactical)
             // --- m5.3 combat: anims and bullets (0x006A93F0's non-techno
             // branch): the centre in the lepton box, then Render (an anim
             // still in its LoopDelay draws nothing, AnimClass::Draw_It). ---
-            if (object->What_Am_I() == RTTI_ANIM || object->What_Am_I() == RTTI_BULLET) {
+            if (object->What_Am_I() == RTTI_ANIM || object->What_Am_I() == RTTI_BULLET
+                || object->What_Am_I() == RTTI_PARTICLE) {  // m5.3 finishing
                 CoordStruct c = object->Center_Coord();
                 if (c.X >= x0 && c.X < x0 + wx && c.Y >= y0 && c.Y < y0 + wy)
                     Render_Object(object, true);
@@ -963,4 +965,5 @@ void Draw_Object_Layers(TacticalClass &tactical)
             }
         }
     }
+    Beam_Draw(tactical);  // m5.3 finishing: the Tesla bolts and Prism lasers
 }

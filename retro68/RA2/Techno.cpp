@@ -886,6 +886,7 @@ MissionType TechnoClass::Mission_From_Event(EventClass const &event)
 #include "Hdata.h"  // m5.3 finishing
 #include "Production.h"  // m5.3 finishing: Type_Cost_Of
 #include "Particle.h"  // m5.3 finishing
+#include "Ebolt.h"  // m5.3 finishing
 
 // vtable +0x288: the turret facing for a type with Turret=, else the body.
 short TechnoClass::Weapon_Facing(void) const
@@ -1203,6 +1204,9 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     if (wt->UseFireParticles || wt->UseSparkParticles)
         Particle_Weapon_Fire(this, wt->UseFireParticles, wt->UseSparkParticles,
                              wt->AttachedParticleSystem, fire, object);
+    // m5.3 finishing: the Tesla bolt and the Prism laser (Ebolt.h).
+    if (wt->IsLaser || wt->IsElectricBolt)
+        Beam_Fire(wt, House, fire, tc);
 
     // The muzzle flash: eight anims by the firing facing, else the first.
     int n = wt->Anim.Count();

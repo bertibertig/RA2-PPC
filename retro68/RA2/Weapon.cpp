@@ -37,8 +37,13 @@ WeaponTypeClass::WeaponTypeClass(char const *name) :
     Lobber(false),
     Bright(false),
     Spawner(false),
-    AttachedParticleSystem(0)
+    AttachedParticleSystem(0),
+    IsHouseColor(false),  // m5.3 finishing
+    LaserDuration(0)
 {
+    memset(LaserInnerColor, 0, sizeof(LaserInnerColor));  // m5.3 finishing
+    memset(LaserOuterColor, 0, sizeof(LaserOuterColor));
+    memset(LaserOuterSpread, 0, sizeof(LaserOuterSpread));
     ArrayIndex = Array.Count();
     Array.Add(this);
 }
@@ -89,6 +94,12 @@ bool WeaponTypeClass::Read_INI(CCINIClass &ini)
     if (ini.Get_String(ID, "AssaultAnim", "", buffer, sizeof(buffer)) != 0)
         AssaultAnim = AnimTypeClass::Find_Or_Make(buffer);
     IsLaser = ini.Get_Bool(ID, "IsLaser", IsLaser);
+    // m5.3 finishing: the laser keys (0x0073364A..0x007337BB).
+    IsHouseColor = ini.Get_Bool(ID, "IsHouseColor", IsHouseColor);
+    ini.Get_RGB(ID, "LaserInnerColor", LaserInnerColor, LaserInnerColor);
+    ini.Get_RGB(ID, "LaserOuterColor", LaserOuterColor, LaserOuterColor);
+    ini.Get_RGB(ID, "LaserOuterSpread", LaserOuterSpread, LaserOuterSpread);
+    LaserDuration = ini.Get_Int(ID, "LaserDuration", LaserDuration);
     UseFireParticles = ini.Get_Bool(ID, "UseFireParticles", UseFireParticles);
     UseSparkParticles = ini.Get_Bool(ID, "UseSparkParticles", UseSparkParticles);
     OmniFire = ini.Get_Bool(ID, "OmniFire", OmniFire);
