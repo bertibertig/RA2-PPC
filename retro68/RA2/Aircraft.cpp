@@ -486,8 +486,13 @@ void AircraftClass::Drop_Passenger(void)
                 if (Rule.ChuteSound != -1)
                     VocClass::Play_Global(Rule.ChuteSound, 0, 1.0f);
                 p->LastMapCoords = Coord_Cell(drop);
-                TeamClass *team = Team_Of(p);
-                if (team != 0)
+                // Campaign pass: 0x00415723 liberates the passenger from
+                // the PLANE's team (+0x4C4 of the plane; LiberateMember
+                // does nothing for another team's member): a Droppod
+                // team's paratroopers stay in their team and run its
+                // script after the landing (SOV01's Initial Paratroopers).
+                TeamClass *team = Team_Of(this);
+                if (team != 0 && team == Team_Of(p))
                     team->Liberate_Member(p);
                 PassesLeft = 5;
                 ROFTimerStart = Frame;

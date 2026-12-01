@@ -9,6 +9,7 @@
 #include "Ccini.h"
 #include "Lcwstraw.h"
 #include "Map.h"
+#include "MapBridge.h"  // campaign pass (bridges)
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Xstraw.h"
@@ -55,6 +56,17 @@ int OverlayClass::Read_INI(CCINIClass &ini)
                     // OverlayData across it.
                     cell->OverlayTypeIndex = value;
                     overlays++;
+                    // ---- campaign pass: OverlayClass's Unlimbo (vtable
+                    // +0x11C, 0x005DA970) for the bridges: not on a slope
+                    // steeper than 4; 0x18/0xED direction 0, 0x19/0xEE
+                    // direction 6 (0x004732D0 / 0x00473700). The cell's
+                    // OverlayData is kept across it, as the walls'.
+                    if ((value == 0x18 || value == 0x19 || value == 0xED || value == 0xEE) && cell->SlopeIndex <= 4) {
+                        unsigned char data = cell->OverlayData;
+                        Cell_Place_Bridge(cell, value == 0x18 || value == 0xED ? 0 : 6, true);
+                        cell->OverlayData = data;
+                    }
+                    // ---- end ----
                 }
             }
         }

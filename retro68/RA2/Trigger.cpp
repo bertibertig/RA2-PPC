@@ -4,6 +4,7 @@
 // per-frame trigger work of LogicClass::AI, the scenario's trigger set-up
 // and the m5.6 glue (rules values, the scenario's trigger state).
 
+#include "CampaignPlay.h"  // campaign pass
 #include "Trigger.h"
 
 #include <ctype.h>
@@ -202,6 +203,7 @@ bool TriggerClass::Fire_Actions(ObjectClass *object, CellStruct const &cell)
     bool any = false;
     HouseClass *house = House();
     RA2Log("Trigger fired: frame %d \"%s\" (%s)", Frame, Type->Name, Type->ID);
+    Campaign_Play_Trigger_Fired(Type->Name);  // campaign pass: the scripted player's waits
     for (TActionClass *action = Type->FirstAction; action != 0; action = action->Next) {
         TriggerScen.TriggerFires++;
         if (action->Execute(house, object, this, cell))

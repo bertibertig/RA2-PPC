@@ -34,6 +34,8 @@
 #include "Wwmous.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
+#include "ra2_trace.h"  // campaign pass (g_nRA2LogicTick)
+#include "CampaignPlay.h"  // campaign pass
 #include "Production.h"  // perf (Phase 5)
 #include "Type.h"        // perf (Phase 5)
 #include "Unit.h"        // perf (Phase 5)
@@ -206,6 +208,10 @@ bool Main_Loop(void)
         // 0x00540676: the reference tool reads the state here.
         Sync_Hash_Log();
         Frame++;
+        // Campaign pass (port only): the autotests' "tick N" waits for
+        // this, so input sent then reaches frame N's input as when
+        // ra2crc.exe sends it at frame N - 1's breakpoint (RA2CRC_INPUT).
+        g_nRA2LogicTick = (unsigned int)Frame;
     } else {
         QuitRequested = true;
     }
@@ -217,6 +223,15 @@ bool Main_Loop(void)
     // The frame lasts `rate` ticks of 1/60 s from its start.
     DWORD wait = ((DWORD)Frame_Rate_Ticks() * 1000 + 59) / 60;
     DWORD used = GetTickCount() - start;
+    // Campaign pass (port only, tests): RA2_FAST=1 runs the frames without
+    // the timer wait (long scripted playthroughs on the host).
+    static int fast = -1;
+    if (fast < 0) {
+        char const *value = RA2GetEnv("RA2_FAST");
+        fast = value != 0 && *value == '1' ? 1 : 0;
+    }
+    if (fast == 1)
+        used = wait;
     if (used < wait) {
         RA2_PROF_BEGIN(RA2_PROF_IDLE);
         Sleep(wait - used);
@@ -298,6 +313,7 @@ void Run_Game(void)
     while (!Main_Loop()) {
         frames++;
         Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
+        Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
     }
     DWORD elapsed = GetTickCount() - start;
     RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,

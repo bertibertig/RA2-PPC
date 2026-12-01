@@ -9,6 +9,7 @@
 
 #include "AStar.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,6 +19,7 @@
 #include "Infantry.h"
 #include "Map.h"
 #include "MapZones.h"
+#include "MapBridge.h"  // campaign pass (bridges)
 #include "Matrix3d.h"
 #include "Mouse.h"
 #include "Type.h"
@@ -140,26 +142,101 @@ int Threat_Posed(CellStruct const &cell, HouseClass *house)
     return 0;
 }
 
-// game.exe 0x00564F70 (MapClass::Zone_Cell, inferred name): the cell the
-// zone tables are read at; on a bridge deck the nearer bridge end (not
-// ported: no bridges).
-CellStruct Zone_Cell(CellClass *cell, bool alt)
+// ---- campaign pass: the bridges (MapBridge.cpp's ZoneConnections) ----
+// The deck walk of 0x00564F70 / 0x00565610: from a deck cell along the
+// connection's axis (south for a north-south bridge, east otherwise) to
+// the first cell without the deck bit.
+CellClass *Deck_End(CellClass *cell, int dir)
 {
-    return cell->MapCoords;
-}
-
-// game.exe 0x005500D0 (Find_Bridge_Connection): no ZoneConnections.
-int Find_Bridge_Connection(CellStruct const &cell, int maxdist, int from)
-{
-    return -1;
-}
-
-// game.exe 0x00565610 (Bridge_Exit_Cell, inferred name): a cell off a
-// bridge is itself; the bridge walk is not ported (no bridges).
-CellStruct Bridge_Exit_Cell(CellStruct const &cell, int level, int zone)
-{
+    for (int guard = 0; guard < 64 && cell != 0 && (cell->Flags & CELL_BRIDGE_DECK) != 0; guard++)
+        cell = cell->Adjacent_Cell(dir);
     return cell;
 }
+
+// The integer distance of 0x00564F70 (sqrt, then the exe's ftol).
+int Ftol_Distance(int dx, int dy)
+{
+    return (int)sqrt((double)dy * (double)dy + (double)dx * (double)dx);
+}
+
+// game.exe 0x00564F70 (MapClass::Zone_Cell, inferred name): the cell the
+// zone tables are read at; on a bridge deck (`alt`) the matching lane cell
+// at the nearer ramp (intact) or at the ramp on the deck's side (broken).
+// The fallback without a connection within two cells (0x005653C0) is not
+// ported: the cell itself.
+CellStruct Zone_Cell(CellClass *cell, bool alt)
+{
+    if (!alt || (cell->Flags & CELL_BRIDGE_DECK) == 0)
+        return cell->MapCoords;
+    int i = Find_Bridge_Connection(cell->MapCoords, 2, 0);
+    if (i == -1)
+        return cell->MapCoords;
+    ZoneConnection const &z = ZoneConnections[i];
+    short offx = 0;
+    short offy = 0;
+    if ((cell->Flags & CELL_BRIDGE_EAST_WEST) == 0)
+        offx = (short)(cell->MapCoords.X - z.From.X);
+    else
+        offy = (short)(cell->MapCoords.Y - z.From.Y);
+    CellStruct a = Make_Cell(z.From.X + offx, z.From.Y + offy);
+    CellStruct b = Make_Cell(z.To.X + offx, z.To.Y + offy);
+    if (z.Intact) {
+        int da = Ftol_Distance(a.X - cell->MapCoords.X, a.Y - cell->MapCoords.Y);
+        int db = Ftol_Distance(b.X - cell->MapCoords.X, b.Y - cell->MapCoords.Y);
+        return da < db ? a : b;
+    }
+    CellClass *end = Deck_End(cell, z.From.X != z.To.X ? 2 : 4);
+    if (end == 0 || !Cell_Is_Bridge_Ramp(end) || end->LandType == LAND_ROCK)
+        return a;
+    return b;
+}
+
+// game.exe 0x00565610 (Bridge_Exit_Cell, inferred name): off a deck the
+// cell itself; on one, the ramps at both ends of the deck (walked along
+// its axis both ways) and their side neighbours, the first in the usable
+// area whose subzone at `level` is `zone`; the empty cell without one.
+CellStruct Bridge_Exit_Cell(CellStruct const &where, int level, int zone)
+{
+    CellClass *cell = Map[where];
+    if ((cell->Flags & CELL_BRIDGE_DECK) == 0)
+        return cell->MapCoords;
+    bool eastwest = (cell->Flags & CELL_BRIDGE_EAST_WEST) != 0;
+    int fwd = eastwest ? 2 : 4;     // (0x800 ? -2 : 0) + 4
+    int back = eastwest ? 6 : 0;    // (0x800 ? -1 : 0) & 6
+    CellStruct ends[2] = {Make_Cell(0, 0), Make_Cell(0, 0)};
+    CellClass *a = cell;
+    CellClass *b = cell;
+    for (int guard = 0; guard < 64; guard++) {
+        if ((a->Flags & CELL_BRIDGE_DECK) != 0) {
+            a = a->Adjacent_Cell(fwd);
+            if ((a->Flags & CELL_BRIDGE_DECK) == 0 && Cell_Is_Bridge_Ramp(a) && a->LandType != LAND_ROCK)
+                ends[0] = a->MapCoords;
+        }
+        if ((b->Flags & CELL_BRIDGE_DECK) != 0) {
+            b = b->Adjacent_Cell(back);
+            if ((b->Flags & CELL_BRIDGE_DECK) == 0 && Cell_Is_Bridge_Ramp(b) && b->LandType != LAND_ROCK)
+                ends[1] = b->MapCoords;
+        }
+        if ((a->Flags & CELL_BRIDGE_DECK) == 0 && (b->Flags & CELL_BRIDGE_DECK) == 0)
+            break;
+    }
+    int side1 = ((eastwest ? -2 : 0) + 6) & 7;
+    int side2 = ((eastwest ? -2 : 0) + 2) & 7;
+    CellStruct cand[6];
+    for (int e = 0; e < 2; e++) {
+        cand[e * 3] = ends[e];
+        cand[e * 3 + 1] = Make_Cell(ends[e].X + Adjacent[side1].X, ends[e].Y + Adjacent[side1].Y);
+        cand[e * 3 + 2] = Make_Cell(ends[e].X + Adjacent[side2].X, ends[e].Y + Adjacent[side2].Y);
+    }
+    for (int k = 0; k < 6; k++) {
+        if (!Map.Is_Within_Usable_Area(cand[k], true))
+            continue;
+        if (ZoneCells[Map_Cell_Number(cand[k])].Zone[level] == zone)
+            return cand[k];
+    }
+    return Make_Cell(0, 0);
+}
+// ---- end ----
 
 // The tube exit of a cell (tubes are not ported: the empty cell).
 CellStruct Tube_Exit(CellStruct const &cell)

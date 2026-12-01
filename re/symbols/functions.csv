@@ -840,7 +840,7 @@ game.exe,0x00415190,AircraftClass::Mission_Paradrop_Approach,Aircraft.cpp,recons
 game.exe,0x00415210,AircraftClass::Mission_Paradrop_Overfly,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x00415300,AircraftClass::Mission_Retreat,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x004153c0,AircraftClass::vf3e,Aircraft.cpp,named,rtti:ra1
-game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,calls; port RA2/Aircraft.cpp (m5.7)
+game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,"calls; port RA2/Aircraft.cpp (m5.7); campaign pass: the passenger leaves the plane's team only (0x00415723)"
 game.exe,0x00415790,AircraftClass::vfdd,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415e70,AircraftClass::vf56,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415ff0,AircraftClass::Mission_Move,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
@@ -2468,7 +2468,7 @@ game.exe,0x004724a0,,Cdfile.cpp,unknown,near
 game.exe,0x00472540,CellClass::Recalc_Attributes,Cdfile.cpp,partial,"port RA2/Cell.cpp; the tile path; overlays, LAT, tubes, shadows unported"
 game.exe,0x00473000,CellClass::BlowUpBridge,Cdfile.cpp,named,near yrpp
 game.exe,0x004732c9,,Cdfile.cpp,unknown,near
-game.exe,0x004732d0,,Cdfile.cpp,unknown,near
+game.exe,0x004732d0,CellClass::Place_Bridge,Cell.cpp,partial,"inferred name: a high bridge overlay (0x18/0xED dir 0; 0x19/0xEE via 0x00473700 dir 6) sets the flags +0x140 on its cell and three neighbours; owner cell +0x2C not ported; campaign pass, port RA2/MapBridge.cpp"
 game.exe,0x00473700,,Cdfile.cpp,unknown,near
 game.exe,0x00473b30,CellClass::Occupy_Down,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp
 game.exe,0x00473d20,,Cdfile.cpp,unknown,near
@@ -3940,7 +3940,7 @@ game.exe,0x004b6280,,Techno.CPP,unknown,near
 game.exe,0x004b63f0,,Event.CPP,unknown,near
 game.exe,0x004b6470,EventClass::EventClass(SPECIAL_PLACE),Event.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp Event_Special_Place
 game.exe,0x004b6560,,Event.CPP,unknown,near
-game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); port RA2/Event.cpp"
+game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); campaign pass: MEGAMISSION frees the foot from its team (FootClass::Liberate_From_Team); port RA2/Event.cpp"
 game.exe,0x004b7a00,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a20,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a50,,FlyLocomotion.cpp,unknown,near
@@ -4243,7 +4243,7 @@ game.exe,0x004c61a0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (object);
 game.exe,0x004c69f0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (cell): Move without the flash anim; port RA2/Techno.cpp
 game.exe,0x004c6f10,FootClass::vf105,Foot.cpp,named,rtti:ra1
 game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,m5.2; port RA2/Foot.cpp
+game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,"m5.2; port RA2/Foot.cpp; campaign pass: the cell tag's entered-by event at PCP_END"
 game.exe,0x004c7ac0,FootClass::vf77,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b00,FootClass::vf78,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,reconstructed,"m5.8: dock cases; m5.7: transport cases (ENTERING/COME_HERE = 0x11/0x12, RUN_AWAY scatter); port RA2/UnitHarvest.cpp"
@@ -5354,7 +5354,7 @@ game.exe,0x004e63f0,HouseClass::Suspend_Production,House.CPP,reconstructed,m5.4;
 game.exe,0x004e64f0,HouseClass::Abandon_Production,House.CPP,partial,m5.4; port RA2/House.cpp
 game.exe,0x004e6849,,House.CPP,unknown,order
 game.exe,0x004e68d0,HouseClass::Place_Special,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
-game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,m5.4; port RA2/House.cpp
+game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: Abandon_Production with the event's id -1 (the queue's next starts)"
 game.exe,0x004e6f10,,House.CPP,unknown,order
 game.exe,0x004e7070,,House.CPP,unknown,order
 game.exe,0x004e7150,,House.CPP,unknown,order
@@ -7483,18 +7483,18 @@ game.exe,0x0054e580,MapClass::Place_Crate,Map.cpp,reconstructed,inferred name; p
 game.exe,0x0054e6e0,MapClass::Remove_Crate,Map.cpp,reconstructed,name from RA1; port RA2/Crate.cpp
 game.exe,0x0054e9c2,,Map.cpp,unknown,order
 game.exe,0x0054ebc0,,Map.cpp,unknown,order
-game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,"m5.2; campaign pass: the area links of intact ZoneConnections; port RA2/MapZones.cpp"
 game.exe,0x0054f240,,Map.cpp,unknown,order
 game.exe,0x0054f250,Fill_Area,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054f7c0,Map_Is_Same_Zone,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
-game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,"m5.2; campaign pass: the bridge-deck branch (ZoneConnections From/To); port RA2/MapZones.cpp"
 game.exe,0x0054fa97,,Map.cpp,unknown,order
 game.exe,0x0054fab0,Map_Cell_Number,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054faf0,,Map.cpp,unknown,order
 game.exe,0x0054fb20,MapClass::ResetZones,Map.cpp,named,order
 game.exe,0x0054fc60,MapClass::RecalculateZones,Map.cpp,named,order
-game.exe,0x0054fda0,,Map.cpp,unknown,order
-game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x0054fda0,MapClass::Build_Zone_Connections,Map.cpp,partial,"inferred name: ZoneConnections from the BridgeSet/WoodBridgeSet ramp tiles (tables 0x007E0244/0x007E0284/0x007E02C4); tunnels not ported; campaign pass, port RA2/MapBridge.cpp"
+game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,"m5.2; campaign pass: on the real ZoneConnections, port RA2/MapBridge.cpp"
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
 game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp
@@ -7605,11 +7605,11 @@ game.exe,0x00563d40,,Map.cpp,unknown,order
 game.exe,0x00563d80,Build_Subzones,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x00564290,,Map.cpp,unknown,order
 game.exe,0x00564b20,,Map.cpp,unknown,order
-game.exe,0x00564b60,,Map.cpp,unknown,order
-game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00564b60,MapClass::Link_Bridge_Subzones,Map.cpp,partial,"inferred name: subzone links per ZoneConnection, three lanes (0x007E0454); campaign pass, port RA2/MapZones.cpp"
+game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: lane offset and nearer ramp; port RA2/AStar.cpp"
 game.exe,0x005651e0,,Map.cpp,unknown,order
 game.exe,0x005653c0,,Map.cpp,unknown,order
-game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: real deck ends; port RA2/AStar.cpp"
 game.exe,0x005658c0,,Map.cpp,unknown,order
 game.exe,0x00565a50,,Map.cpp,unknown,order
 game.exe,0x00565e20,,Map.cpp,unknown,order
@@ -9644,7 +9644,7 @@ game.exe,0x005d5d90,ObjectTypeClass::vf24,Object.cpp,named,rtti:ra1
 game.exe,0x005d5df0,,Object.cpp,unknown,order
 game.exe,0x005d5e00,,Object.cpp,unknown,order
 game.exe,0x005d5f40,,Object.cpp,unknown,order
-game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,m5.4; port RA2/House.cpp
+game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: the owner bits of the type and the factory type (vtable +0x70)"
 game.exe,0x005d6150,,Object.cpp,unknown,near
 game.exe,0x005d63f0,,Object.cpp,unknown,near
 game.exe,0x005d66a0,,Object.cpp,unknown,near
@@ -13558,7 +13558,7 @@ game.exe,0x006b9610,,Team.cpp,unknown,order
 game.exe,0x006b9aa0,,Team.cpp,unknown,order
 game.exe,0x006b9bb0,,Team.cpp,unknown,calls
 game.exe,0x006b9f40,,Team.cpp,unknown,calls
-game.exe,0x006ba1a0,Coordinate_Move,Team.cpp,partial,"m5.6, port RA2/Team.cpp"
+game.exe,0x006ba1a0,TeamClass::Coordinate_Move,Team.cpp,partial,"m5.6, port RA2/Team.cpp; campaign pass: the arrival test (CloseEnough, NavCom, locomotor); the zone gathering 0x006BA600 not ported"
 game.exe,0x006ba600,,Team.cpp,unknown,order
 game.exe,0x006ba8e0,,Team.cpp,unknown,order
 game.exe,0x006ba990,,Team.cpp,unknown,order
@@ -13578,7 +13578,7 @@ game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
 game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
-game.exe,0x006bb8b0,,Team.cpp,unknown,calls
+game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,"inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY"
 game.exe,0x006bbbb0,,Team.cpp,unknown,calls
 game.exe,0x006bbee1,,Team.cpp,unknown,order
 game.exe,0x006bbf20,,Team.cpp,unknown,calls
@@ -13784,7 +13784,7 @@ game.exe,0x006cd880,TechnoClass::vf78,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd8b0,TechnoClass::vfe9,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd940,TechnoClass::vfde,Techno.CPP,named,rtti:ra1
 game.exe,0x006cdc40,TechnoClass::Take_Damage,Techno.CPP,partial,"m5.3; house armor 1.0, no particles/retaliation/voice; port RA2/Techno.cpp"
-game.exe,0x006ced90,TechnoClass::vf37,Techno.CPP,named,rtti:ra1
+game.exe,0x006ced90,TechnoClass::Record_The_Kill,Techno.CPP,partial,"vtable +0xDC; campaign pass: the tag events of a death (6, 4, 7, 48, 29); the kill score is Score_Record_Kill; port RA2/Techno.cpp"
 game.exe,0x006cf130,TechnoClass::NearbyLocation,Techno.CPP,named,order yrpp
 game.exe,0x006cf250,TechnoClass::vffc,Techno.CPP,named,rtti:ra1
 game.exe,0x006cf300,TechnoClass::vffd,Techno.CPP,named,rtti:ra1
@@ -14864,7 +14864,7 @@ game.exe,0x00707c20,UnitClass::vf5,Unit.CPP,named,rtti:ra1
 game.exe,0x00707db0,UnitClass::vf6,Unit.CPP,named,rtti:ra1
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
 game.exe,0x00707e90,UnitClass::vfa,Unit.CPP,named,rtti:ra1
-game.exe,0x00707ed0,UnitClass::vf37,Unit.CPP,named,rtti:ra1
+game.exe,0x00707ed0,UnitClass::Record_The_Kill,Unit.CPP,partial,"vtable +0xDC; campaign pass: 7, 48, 29 before the techno part (in TechnoClass::Record_The_Kill); ShouldReplace +0x290 not ported; port RA2/Techno.cpp"
 game.exe,0x00707f50,UnitClass::vf7e,Unit.CPP,named,rtti:ra1
 game.exe,0x00707f60,,Unit.CPP,unknown,calls
 game.exe,0x007081e3,,Unit.CPP,unknown,calls

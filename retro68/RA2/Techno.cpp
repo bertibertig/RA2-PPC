@@ -687,6 +687,46 @@ bool TechnoClass::Select(void)
     return true;
 }
 
+// ---- campaign pass: the tag events of a death ----
+// game.exe 0x006CED90 (TechnoClass, vtable +0xDC) with UnitClass's
+// 0x00707ED0 in front of it: ObjectClass::Take_Damage calls it when the
+// strength reaches 0. A unit springs "destroyed by anybody" (7, only with
+// a killer), "destroyed by anything" (48) and its fake (29) first (the
+// unit's +0x290 ShouldReplace test is not ported), then every techno
+// "attacked by anybody" (6) and 4 with a killer, and a non-unit 7, 48,
+// 29. Each spring may remove the tag or the object (IsActive), so both
+// are tested again before the next. The kill score and the veterancy
+// (the rest of 0x006CED90) are Score_Record_Kill's / not ported.
+void TechnoClass::Record_The_Kill(TechnoClass *source)
+{
+    bool unit = What_Am_I() == RTTI_UNIT;
+    if (unit && AttachedTag != 0) {
+        if (source != 0)
+            AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYBODY, this, No_Cell(), false, 0);
+        if (AttachedTag != 0)
+            AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING, this, No_Cell(), false, 0);
+        if (AttachedTag != 0)
+            AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING_FAKE, this, No_Cell(), false, 0);
+    }
+    if (IsActive && AttachedTag != 0 && source != 0)
+        AttachedTag->Spring(TEVENT_ATTACKED_BY_ANYBODY, this, No_Cell(), false, 0);
+    if (!IsActive)
+        return;
+    if (AttachedTag != 0 && source != 0)
+        AttachedTag->Spring(TEVENT_DISCOVERED_BY_PLAYER, this, No_Cell(), false, 0);
+    if (!IsActive || unit)
+        return;
+    if (AttachedTag != 0 && source != 0)
+        AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYBODY, this, No_Cell(), false, 0);
+    if (!IsActive)
+        return;
+    if (AttachedTag != 0)
+        AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING, this, No_Cell(), false, 0);
+    if (IsActive && AttachedTag != 0)
+        AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING_FAKE, this, No_Cell(), false, 0);
+}
+// ---- end ----
+
 // TechnoClass 0x006CCCE0 / FootClass 0x004CC650 (partial): an own foot
 // object moves to a cell on the map.
 int TechnoClass::What_Action(CellStruct const &cell)

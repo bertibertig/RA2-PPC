@@ -9,6 +9,7 @@
 // order depends on them.
 
 #include "MapZones.h"
+#include "MapBridge.h"  // campaign pass (bridges)
 
 #include <stdlib.h>
 #include <string.h>
@@ -323,8 +324,22 @@ int Build_Areas(void)
         p += len;   // the run's last cell: skipped next as filled
     }
     AreaCount = (int)(id & 0xFFFF);
-    // The bridges' and tunnels' area links (the ZoneConnections, reverse
-    // order) would follow here: the list is empty in the port.
+    // ---- campaign pass: the bridges' area links (0x0054EBD0's end): the
+    // intact ZoneConnections in reverse order, the two ramps' areas
+    // (lower << 16 | higher) when they differ. Tunnels are not ported.
+    for (int i = ZoneConnectionCount - 1; i >= 0; i--) {
+        ZoneConnection const &z = ZoneConnections[i];
+        if (!z.Intact)
+            continue;
+        unsigned a = lp[Map_Cell_Number(z.From)].Area;
+        unsigned b = lp[Map_Cell_Number(z.To)].Area;
+        if (a == b)
+            continue;
+        unsigned lo = a < b ? a : b;
+        unsigned hi = a < b ? b : a;
+        Hash_Insert(AreaLinkHash, lo << 16 | hi, 0);
+    }
+    // ---- end ----
 
     // The adjacency lists from the hash, buckets 0..255 in insertion order.
     int n = AreaCount;
@@ -591,8 +606,32 @@ void Build_Subzones(int level)
         }
     }
     SubzoneCount[level] = (int)(id & 0xFFFF);
-    // The bridges' and tunnels' links (Link_Zone_Connection 0x00564B60,
-    // forward order) would follow here: the list is empty in the port.
+    // ---- campaign pass: the bridges' links (0x00564B60 per intact
+    // ZoneConnection, forward order): the two ramps' subzones and those of
+    // the cells beside them on the lane direction both ways (From's zone
+    // << 16 | To's, as the exe, no ordering). Tunnels are not ported.
+    for (int i = 0; i < ZoneConnectionCount; i++) {
+        ZoneConnection const &z = ZoneConnections[i];
+        if (!z.Intact || z.IsTunnel != 0)
+            continue;
+        int lane = Bridge_Lane_Direction(z);
+        if (lane < 0)
+            continue;
+        static short const ax[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+        static short const ay[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+        int d1 = lane & 7;
+        int d2 = (lane - 4) & 7;
+        CellStruct from[3] = {z.From, Make_Cell(z.From.X + ax[d1], z.From.Y + ay[d1]),
+                              Make_Cell(z.From.X + ax[d2], z.From.Y + ay[d2])};
+        CellStruct to[3] = {z.To, Make_Cell(z.To.X + ax[d1], z.To.Y + ay[d1]),
+                            Make_Cell(z.To.X + ax[d2], z.To.Y + ay[d2])};
+        for (int k = 0; k < 3; k++) {
+            unsigned za = (unsigned)(unsigned short)rec[Map_Cell_Number(from[k])].Zone[level];
+            unsigned zb = (unsigned)(unsigned short)rec[Map_Cell_Number(to[k])].Zone[level];
+            Hash_Insert(hash, za << 16 | zb, 0);
+        }
+    }
+    // ---- end ----
     for (int b = 0; b < 256; b++) {
         HashBucket &bucket = hash.Buckets[b];
         for (int e = 0; e < bucket.Count; e++) {
@@ -690,12 +729,31 @@ int Map_Cell_Number(CellStruct const &cell)
 }
 
 // game.exe 0x0054F8F0. The deck branch (alt and cell flag 0x100: the
-// bridge's ZoneConnection decides between its two ends) is not ported:
-// no ZoneConnections.
-unsigned Map_Movement_Zone_Type(CellStruct const &cell, int mz, bool alt)
+// bridge's ZoneConnection decides between its two ends): campaign pass.
+unsigned Map_Movement_Zone_Type(CellStruct const &where, int mz, bool alt)
 {
     if (!ZonesBuilt || mz < 0 || mz >= MOVEMENT_ZONE_COUNT || MovementZoneZone[mz] == 0)
         return 0xFFFF;
+    CellStruct cell = where;
+    // ---- campaign pass: the deck branch. On an intact bridge the zone of
+    // its From ramp; on a broken one the ramp on the deck's side (the
+    // deck walked along the bridge's axis to a ramp tile that is no rock).
+    CellClass *c = Map[where];
+    if (alt && (c->Flags & CELL_BRIDGE_DECK) != 0) {
+        int i = Find_Bridge_Connection(where, 1, 0);
+        if (i == -1)
+            return 0xFFFFFFFFu;
+        ZoneConnection const &z = ZoneConnections[i];
+        cell = z.From;
+        if (!z.Intact) {
+            int dir = z.From.X != z.To.X ? 2 : 4;
+            for (int guard = 0; guard < 64 && (c->Flags & CELL_BRIDGE_DECK) != 0; guard++)
+                c = c->Adjacent_Cell(dir);
+            if (Cell_Is_Bridge_Ramp(c) && c->LandType != 3)
+                cell = z.To;
+        }
+    }
+    // ---- end ----
     int area = LevelAndPassability[Map_Cell_Number(cell)].Area;
     if (area >= AreaCount)
         return 0xFFFF;
@@ -765,7 +823,9 @@ void Map_Init_Zones(void)
         if (cell->Passability >= 0 && cell->Passability < 8)
             types[cell->Passability]++;
     }
-    // 0x0054FDA0: the bridges and tunnels (not ported: an empty list).
+    // 0x0054FDA0: the bridges (campaign pass, MapBridge.cpp; the tunnels
+    // are not ported).
+    Map_Build_Zone_Connections();
     Build_Areas();
     // 0x00563D40: the subzones, levels 2, 1, 0.
     for (int level = SUBZONE_LEVELS - 1; level >= 0; level--) {
@@ -780,7 +840,7 @@ void Map_Init_Zones(void)
     static bool logged = false;
     if (!logged) {
         logged = true;
-        RA2Log("unported: the ZoneConnections of bridges and tunnels (0x0054FDA0), the zone updaters "
+        RA2Log("unported: the ZoneConnections of tunnels (0x0054FDA0), the zone updaters "
                "(ResetZones 0x0054FB20, RecalculateSubZones 0x00566340)");
     }
 }

@@ -1,0 +1,20 @@
+# Campaign pass: the scripted player of phase5-all01-play.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Cells are raw map coordinates of ALL01T.
+# Input unlocks at "Unlock Input 3" (frame 825); Tanya (a member of team
+# 094F68EC until the player's order frees her) swims north off Liberty
+# Island (MovementZone AmphibiousDestroyer) past the four Dreadnoughts.
+wait_trigger Unlock Input 3 | 1500
+select TANY
+move 62 86
+wait_near TANY 62 86 0 | 1500
+log Tanya across the water
+# Objective 1: the Dreadnoughts (BadGuy2). Tanya's C4 on ships needs the
+# infantry attack (skirmish-ai/combat streams); the harness blows them up.
+destroy DRED
+wait_trigger Objective 1 Complete | 300
+# The defeat: Tanya dies ("Enable Failure", event 48), three seconds later
+# "Mission Failed" (action 2) ends the mission.
+destroy TANY
+wait_trigger Enable Failure | 60
+wait_trigger Mission Failed | 300
+log defeat trigger fired
