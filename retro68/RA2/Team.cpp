@@ -15,6 +15,8 @@
 #include <windows.h>
 
 #include "Aircraft.h"
+#include "Building.h"  // campaign pass 2
+#include "Hdata.h"     // campaign pass 2
 #include "Foot.h"
 #include "House.h"
 #include "HouseAI.h"  // m5.5
@@ -502,6 +504,172 @@ void Coordinate_Move(TeamClass *team)
 
 }  // namespace
 
+// ---- campaign pass 2: team script actions 1 and 46 ----
+namespace {
+
+// The flat distance (as HouseAI.cpp's for the AI teams).
+int Team_Flat_Distance(CoordStruct const &a, CoordStruct const &b)
+{
+    double dx = (double)(a.X - b.X);
+    double dy = (double)(a.Y - b.Y);
+    return (int)Fast_Sqrt(dx * dx + dy * dy);
+}
+
+// game.exe 0x006BB020's / 0x006BC6D0's test whether the attack goes on:
+// a member with limited ammunition (the type's Ammo above 0) that has none
+// left ends it; so does no target.
+bool Team_Can_Attack(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        TechnoTypeClass const *type = m->Techno_Type_Class();
+        if (type == 0 || type->Ammo < 1 || m->Ammo > 0)
+            return true;
+    }
+    return false;
+}
+
+// game.exe 0x006B9BB0 (Coordinate_Attack), simplified as the AI teams'
+// (HouseAI.cpp Team_Attack, m5.5): every member gets the target and
+// drives to it until in weapon range; Combat_AI fires (m5.3).
+void Team_Coordinate_Attack(TeamClass *team, AbstractClass *target, bool fresh)
+{
+    CoordStruct at = target->Center_Coord();
+    CellStruct cell = Coord_Cell(at);
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        if (!m->IsActive || m->IsInLimbo || m->Strength <= 0)
+            continue;
+        if (m->TarCom != target)
+            m->Assign_Target(target);
+        WeaponStruct const *w = m->Get_Weapon(0);
+        int range = w != 0 && w->WeaponType != 0 ? w->WeaponType->Range : 0;
+        if (Team_Flat_Distance(m->Center_Coord(), at) > range) {
+            if (fresh || team->MemberOrdered[i] != team->Step || m->NavCom == 0) {
+                if (m->Mission != MISSION_MOVE)
+                    m->Assign_Mission(MISSION_MOVE);
+                m->Assign_Destination_Cell(cell);
+                team->MemberOrdered[i] = team->Step;
+            }
+        } else if (team->MemberOrdered[i] == team->Step) {
+            m->Assign_Destination(0);
+            team->MemberOrdered[i] = -2 - team->Step;
+        }
+    }
+}
+
+// The team's current target: the first member's TarCom.
+AbstractClass *Team_Current_Target(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++)
+        if (team->Members[i]->TarCom != 0)
+            return team->Members[i]->TarCom;
+    return 0;
+}
+
+void Team_Attack_Done(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++)
+        if (team->Members[i]->TarCom != 0)
+            team->Members[i]->Assign_Target(0);
+    team->StepCompleted = true;
+}
+
+}  // namespace
+
+// game.exe 0x006BB020 (script action 1): the waypoint's cell, or the
+// object on it when there is one (CellClass 0x0047C5A0's first object),
+// becomes the target (AssignMissionTarget 0x006B79E0); the members attack
+// while any of them has ammunition.
+static void Script_Attack_Waypoint(TeamClass *team, int waypoint, bool first)
+{
+    AbstractClass *target = 0;
+    if (first) {
+        CellStruct cell = Scen.Get_Waypoint(waypoint);
+        CellClass *c = Is_No_Cell(cell) ? 0 : Map.Cell_Ptr(cell.X, cell.Y);
+        target = c;
+        if (c != 0 && c->OccupierPtr != 0)
+            target = c->OccupierPtr;
+        if (target != 0)
+            RA2Log("Team %s: attacks waypoint %d at %d,%d (frame %d)", team->Type->ID, waypoint, cell.X, cell.Y,
+                   Frame);
+    } else {
+        target = Team_Current_Target(team);
+    }
+    if (target == 0 || !Team_Can_Attack(team)) {
+        Team_Attack_Done(team);
+        return;
+    }
+    Team_Coordinate_Attack(team, target, first);
+}
+
+// game.exe 0x006BCF70 (inferred name Find_Enemy_Building): the building
+// of `type` the method picks (0 least threat, 1 most threat: MapClass
+// 0x0054B7A0 threat, not ported, taken as nearest; 2 nearest, 3
+// farthest to the leader), the enemy house's first, allies' buildings
+// skipped (unless their country is MultiplayPassive, HouseType +0x1A6);
+// with `only_enemy` nothing else.
+static BuildingClass *Find_Enemy_Building(BuildingTypeClass const *type, HouseClass *enemy, FootClass *leader,
+                                          int method, bool only_enemy)
+{
+    BuildingClass *best_enemy = 0;
+    BuildingClass *best_any = 0;
+    int enemy_value = -1;
+    int any_value = -1;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass *b = Buildings[i];
+        if (b->Type != type)
+            continue;
+        HouseClass *owner = b->House;
+        if (owner != enemy && leader->House->Is_Ally(owner) && !owner->Type->MultiplayPassive)
+            continue;
+        CoordStruct a = b->Center_Coord();
+        CoordStruct l = leader->Center_Coord();
+        double dx = a.X - l.X, dy = a.Y - l.Y, dz = a.Z - l.Z;
+        int distance = (int)Fast_Sqrt(dx * dx + dy * dy + dz * dz);  // 0x004BA410, 0x0077F110
+        int value = method == 3 ? distance : 0x7FFFFFFF - distance;
+        if (value > enemy_value && owner == enemy) {
+            enemy_value = value;
+            best_enemy = b;
+        }
+        if (value > any_value) {
+            any_value = value;
+            best_any = b;
+        }
+    }
+    if (best_enemy != 0 && any_value < enemy_value)
+        return best_enemy;
+    return only_enemy ? best_enemy : best_any;
+}
+
+// game.exe 0x006BC6D0 (script action 46): BuildingTypes[low word] of the
+// leader's enemy house by the method in the high word becomes the target;
+// the members attack it until it is gone or the ammunition is.
+static void Script_Attack_Enemy_Building(TeamClass *team, int argument, bool first)
+{
+    AbstractClass *target = first ? 0 : Team_Current_Target(team);
+    if (first && team->Members.Count() > 0) {
+        int index = argument & 0xFFFF;
+        BuildingTypeClass const *type =
+            index < BuildingTypeClass::Array.Count() ? BuildingTypeClass::Array[index] : 0;
+        FootClass *leader = team->Members[0];
+        int enemy_index = leader->House != 0 ? leader->House->AIData.EnemyHouse : -1;
+        HouseClass *enemy = enemy_index >= 0 && enemy_index < Houses.Count() ? Houses[enemy_index] : 0;
+        BuildingClass *b = type != 0 ? Find_Enemy_Building(type, enemy, leader, (argument >> 16) & 0xFFFF,
+                                                            team->Type->OnlyTargetHouseEnemy)
+                                     : 0;
+        target = b;
+        RA2Log("Team %s: attacks building %s: %s (frame %d)", team->Type->ID, type != 0 ? type->ID : "-",
+               b != 0 ? b->Name() : "none", Frame);
+    }
+    if (target == 0 || !Team_Can_Attack(team)) {
+        Team_Attack_Done(team);
+        return;
+    }
+    Team_Coordinate_Attack(team, target, first);
+}
+// ---- end ----
+
 // game.exe 0x006B7AD0 (vtable +0x5C; partial)
 void TeamClass::AI(void)
 {
@@ -712,6 +880,22 @@ void TeamClass::AI(void)
             Type->House->ProductionStarted = true;
         StepCompleted = true;
         break;
+    // ---- campaign pass 2: script actions 1, 19, 46 ----
+    case SCRIPT_ATTACK_WAYPOINT:
+        Script_Attack_Waypoint(this, line.Argument, first);
+        break;
+    case SCRIPT_PANIC:
+        // game.exe 0x006B81B2: every member's vtable +0x49C (infantry
+        // panics; the other kinds do nothing), the line done.
+        for (int i = 0; i < Members.Count(); i++)
+            if (Members[i]->What_Am_I() == RTTI_INFANTRY)
+                ((InfantryClass *)Members[i])->Panic();
+        StepCompleted = true;
+        break;
+    case 46:
+        Script_Attack_Enemy_Building(this, line.Argument, first);
+        break;
+    // ---- end ----
     default:
         // m5.5: the AI teams' actions (HouseAI.cpp)
         if (AI_Team_Script(this, line.Action, line.Argument, first))

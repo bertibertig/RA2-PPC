@@ -108,6 +108,10 @@ public:
     // scenario is read or `initial` is not set; otherwise the buildup
     // (BState 0, MISSION_CONSTRUCTION).
     virtual void Enter_Idle_Mode(bool initial);
+    // ---- campaign pass 2: vtable +0x378 (game.exe 0x00444660, partial;
+    // Building.cpp) ----
+    virtual bool Set_Owner(HouseClass *house, bool announce);
+    // ---- end ----
     // game.exe 0x0043D3A0 (vf35, the production part): the house's power
     // and tech tree to recount, the factory queues.
     virtual bool Unlimbo(CoordStruct const &coord, int dir);

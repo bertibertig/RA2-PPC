@@ -663,3 +663,26 @@ void BuildingClass::Toggle_Repair(void)
     Build.RepairTimerStart = Production_Frame();
 }
 // --- end m5.4 ---
+
+// ---- campaign pass 2: the change of owner ----
+// game.exe 0x00444660 (BuildingClass vtable +0x378), partial: the
+// primary factory flag off, both houses' power and tech tree recounted
+// (the exe adjusts the old house's +0x5414 radar/power bits, the
+// sidebar and the base nodes), then TechnoClass's part. Not ported: the
+// factory's production abandoned (+0x41C), the bomb (+0x38), the money of a captured building
+// (+0x1208), the EVA/radar announcement, the light source, the
+// occupants and docked units changing with it (0x00468A10, the radio
+// contacts' +0x378), the unit tracker, the base list (+0x50 / +0x80 /
+// +0x98 vectors) and the capture events of the AI.
+bool BuildingClass::Set_Owner(HouseClass *house, bool announce)
+{
+    if (house == House)
+        return false;
+    Build.IsPrimaryFactory = false;
+    if (House != 0)
+        House->Production.IsRecalcNeeded = true;
+    if (house != 0)
+        house->Production.IsRecalcNeeded = true;
+    return TechnoClass::Set_Owner(house, announce);
+}
+// ---- end ----

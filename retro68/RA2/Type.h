@@ -217,6 +217,12 @@ public:
     // game.exe 0x006D9B40 (the second argument, 0 everywhere, is not kept)
     explicit TechnoTypeClass(char const *name);
     virtual ~TechnoTypeClass(void);
+    // ---- campaign pass 2: 0x00A40AB8 (inferred name TechnoTypes): every
+    // techno type in creation order (the constructor adds, the destructor
+    // removes); trigger action 115 indexes it. Allocated once, never
+    // freed, so types deleted at exit find it alive. ----
+    static TypeList<TechnoTypeClass *> &All(void);
+    // ---- end ----
 
     // game.exe 0x006DAF60 (vtable +0x64)
     virtual bool Read_INI(CCINIClass &ini);

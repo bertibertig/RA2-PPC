@@ -203,11 +203,21 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     memset(EliteWeapons, 0, sizeof(EliteWeapons));
     // 0x006DA0B0..: the ObjectTypeClass flag at +0x204 is set for technos.
     IsLogic = true;
+    All().Add(this);  // campaign pass 2: 0x006DA673 (0x00A40AB8)
 }
 
 TechnoTypeClass::~TechnoTypeClass(void)
 {
+    All().Remove(this);  // campaign pass 2: 0x006DA9E9
 }
+
+// ---- campaign pass 2 ----
+TypeList<TechnoTypeClass *> &TechnoTypeClass::All(void)
+{
+    static TypeList<TechnoTypeClass *> *list = new TypeList<TechnoTypeClass *>;
+    return *list;
+}
+// ---- end ----
 
 // game.exe 0x006DAF60 (2574 lines in the decompiler). Read here, in the
 // exe's order: every field that refers to another type (so the heaps get
@@ -1322,3 +1332,47 @@ FootClass *TechnoClass::PassengersClass::Remove_First(void)
     NumPassengers--;
     return first;
 }
+
+// ---- campaign pass 2: the change of owner ----
+// game.exe 0x006CD940 (TechnoClass vtable +0x378, inferred name
+// Set_Owner), partial. Ported: the target and destination dropped, the
+// tag's death events (vtable +0xDC with no killer), the houses' tracking
+// counts, the cell marks around the change, the owner, and an object on
+// the map without a dock link gives up its orders and idles (vtable
+// +0x414). Not ported: 0x006155E0 and 0x004ED440 / 0x004ED610 (the old
+// and new house's object lists), the captured value (+0x5418) and kind
+// counts (+0x5310 / +0x5364), the house's last capture (+0x53B8), the
+// sight (0x00476B20 with +0x400), +0x372 (owned by the player: the port
+// compares House with PlayerPtr), the factory/helipad exemption of the
+// idle (BuildingType +0x1357) and vtable +0x424 / +0x420.
+bool TechnoClass::Set_Owner(HouseClass *house, bool announce)
+{
+    (void)announce;
+    if (house == House)
+        return false;
+    Assign_Target(0);
+    Assign_Destination(0, true);
+    Record_The_Kill(0);
+    if (!IsActive)
+        return false;
+    if (House != 0)
+        House->Remove_Tracking(this);
+    if (house != 0)
+        house->Add_Tracking(this);
+    bool down = IsDown && !IsInLimbo;
+    if (down)
+        Mark(MARK_UP);
+    HouseClass *old = House;
+    House = house;
+    if (down)
+        Mark(MARK_DOWN);
+    if (!IsInLimbo) {
+        Assign_Destination(0, true);
+        Assign_Target(0);
+        Enter_Idle_Mode(false);
+    }
+    RA2Log("Set_Owner: %s %ld from %s to %s frame %d", Name(), UniqueID, old != 0 ? old->Type->ID : "-",
+           house != 0 ? house->Type->ID : "-", Frame);
+    return true;
+}
+// ---- end ----

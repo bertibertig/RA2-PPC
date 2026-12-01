@@ -68,6 +68,16 @@ public:
     // (DoType); `force` interrupts an uninterruptible one, `randomstart`
     // starts at a random stage (Scen.Random); false when unchanged.
     virtual bool Do_Action(int seq, bool force = false, bool randomstart = false);
+    // ---- campaign pass 2: vtable +0x330 / +0x334 (game.exe 0x00509670 /
+    // 0x005096B0, inferred names Can_Cheer / Cheer): guarding (mission 5
+    // or 11) and standing (sequence 0, 9, 10 or 0x20) infantry cheers
+    // (DoType 0x20). ----
+    virtual bool Can_Cheer(void);
+    virtual void Cheer(void);
+    // vtable +0x49C (game.exe 0x00508820, inferred name Panic): 300
+    // frames of panic unless the type is Fearless (team script 19).
+    virtual void Panic(void);
+    // ---- end ----
     // m5.7: vtable +0xE0 (game.exe 0x005083B0): ObjectClass's, then Hunt
     // for a computer house, Guard for a human one, and the paradrop
     // sequence (0x21).

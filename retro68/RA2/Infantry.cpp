@@ -1032,3 +1032,29 @@ bool InfantryClass::Per_Cell_Enter(void)
     return true;
 }
 // ---- end ----
+
+// ---- campaign pass 2: the cheer (trigger action 113) ----
+// game.exe 0x00509670
+bool InfantryClass::Can_Cheer(void)
+{
+    int mission = Get_Mission();
+    if (mission != MISSION_GUARD && mission != MISSION_AREA_GUARD)
+        return false;
+    return Sequence == DO_READY || Sequence == 9 || Sequence == 10 || Sequence == DO_CHEER;
+}
+
+// game.exe 0x005096B0
+void InfantryClass::Cheer(void)
+{
+    if (Can_Cheer())
+        Do_Action(DO_CHEER, false, false);
+}
+
+// game.exe 0x00508820. The veteran ability FEARLESS (HasAbility 0xD) is
+// not ported (no abilities yet).
+void InfantryClass::Panic(void)
+{
+    if (Type != 0 && !Type->Fearless)
+        PanicDurationLeft = 300;
+}
+// ---- end ----
