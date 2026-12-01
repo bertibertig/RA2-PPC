@@ -6,6 +6,7 @@
 // shapes, AnimClass) is listed where the exe would branch.
 
 #include "Objdraw.h"
+#include "Ebolt.h"  // m5.3 finishing
 
 #include "Building.h"
 #include "Ccini.h"
@@ -85,6 +86,20 @@ static ZGradientStruct const ZGradients[4] = {
     {1, 1, -1, -1, -1, 1} // 3
 };
 
+// ---- m5.3 finishing (combat) ----
+// The colour `c` over `d`: level 1 keeps 3/4 of `c`, 2 half, 3 a quarter
+// (the masks clear the bits the shifts carry over from the next channel).
+static inline unsigned short Blend_Translucent(unsigned short c, unsigned short d, int level,
+                                               unsigned short mask7f, unsigned short mask3f)
+{
+    if (level == 2)
+        return (unsigned short)(((c >> 1) & mask7f) + ((d >> 1) & mask7f));
+    if (level == 1)
+        return (unsigned short)(((c >> 1) & mask7f) + ((c >> 2) & mask3f) + ((d >> 2) & mask3f));
+    return (unsigned short)(((c >> 2) & mask3f) + ((d >> 1) & mask7f) + ((d >> 2) & mask3f));
+}
+// ---- end ----
+
 void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char const *pixels,
                  int pitch, int width, int height, unsigned flags, ConvertClass *convert,
                  int zadjust, int zgradient, int brightness, bool rle)
@@ -136,6 +151,12 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
     if (colors == 0 && !darken)
         return;
     unsigned short mask = DSurface_ColorMask7F;
+    // ---- m5.3 finishing (combat): the translucent blits (flags & 6 =
+    // 2/4/6, 25/50/75 % see-through; BlitTransLucent25/50/75...) as
+    // shift-and-mask blends, one test per pixel on the opaque path.
+    int trans = darken ? 0 : (int)(flags & 6) >> 1;
+    unsigned short mask3 = DSurface_ColorMask3F;
+    // ---- end ----
 
     // Bit_Blit's Z value of the first row and its counter.
     ZGradientStruct const &g = ZGradients[zgradient & 3];
@@ -212,13 +233,17 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
                     }
                     if (darken) {
                         to[i] = (unsigned short)((to[i] >> 1) & mask);
-                    } else if (remap != 0) {
-                        unsigned short shade = 0x7F;
-                        if (arow != 0)
-                            shade = *ABuffer->Wrap(arow + i);
-                        to[i] = colors[remap[shade] | pixel];
                     } else {
-                        to[i] = colors[pixel];
+                        unsigned short c;
+                        if (remap != 0) {
+                            unsigned short shade = 0x7F;
+                            if (arow != 0)
+                                shade = *ABuffer->Wrap(arow + i);
+                            c = colors[remap[shade] | pixel];
+                        } else {
+                            c = colors[pixel];
+                        }
+                        to[i] = trans == 0 ? c : Blend_Translucent(c, to[i], trans, mask, mask3);
                     }
                 }
                 if (length <= 0)
@@ -252,12 +277,12 @@ void Object_Blit(Surface &dest, Rect const &window, int x, int y, unsigned char 
                 zbuf = ZBuffer->Wrap(zbuf + 1);
             }
             if (draw) {
-                if (darken)
+                if (darken) {
                     to[i] = (unsigned short)((to[i] >> 1) & mask);
-                else if (remap != 0)
-                    to[i] = colors[remap[abuf != 0 ? *abuf : 0x7F] | pixel];
-                else
-                    to[i] = colors[pixel];
+                } else {
+                    unsigned short c = remap != 0 ? colors[remap[abuf != 0 ? *abuf : 0x7F] | pixel] : colors[pixel];
+                    to[i] = trans == 0 ? c : Blend_Translucent(c, to[i], trans, mask, mask3);
+                }
             }
             if (abuf != 0)
                 abuf = ABuffer->Wrap(abuf + 1);
@@ -909,7 +934,8 @@ void Draw_Object_Layers(TacticalClass &tactical)
             // --- m5.3 combat: anims and bullets (0x006A93F0's non-techno
             // branch): the centre in the lepton box, then Render (an anim
             // still in its LoopDelay draws nothing, AnimClass::Draw_It). ---
-            if (object->What_Am_I() == RTTI_ANIM || object->What_Am_I() == RTTI_BULLET) {
+            if (object->What_Am_I() == RTTI_ANIM || object->What_Am_I() == RTTI_BULLET
+                || object->What_Am_I() == RTTI_PARTICLE) {  // m5.3 finishing
                 CoordStruct c = object->Center_Coord();
                 if (c.X >= x0 && c.X < x0 + wx && c.Y >= y0 && c.Y < y0 + wy)
                     Render_Object(object, true);
@@ -939,4 +965,5 @@ void Draw_Object_Layers(TacticalClass &tactical)
             }
         }
     }
+    Beam_Draw(tactical);  // m5.3 finishing: the Tesla bolts and Prism lasers
 }

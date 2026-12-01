@@ -196,6 +196,8 @@ set(RA2_GAME_SOURCES
     RA2/Combat.cpp
     RA2/Anim.cpp
     RA2/Bullet.cpp
+    RA2/Particle.cpp  # m5.3 finishing: particle systems
+    RA2/Ebolt.cpp  # m5.3 finishing: Tesla bolts, Prism lasers
     # m5.7 rockets (V3, Dreadnought)
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp
@@ -248,6 +250,7 @@ set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-c
 # m5.3 combat: the game's x87 rounds toward zero (Combat.h Combat_Chop):
 # no fused multiply-adds, no compile-time folding that assumes nearest.
 set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp RA2/Object.cpp
+    RA2/Particle.cpp  # m5.3 finishing
     RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp
     RA2/Factory.cpp RA2/Production.cpp RA2/House.cpp  # m5.4: build times, costs, power
     RA2/Tiberium.cpp  # m5.4: the Tiberium growth and spread counts

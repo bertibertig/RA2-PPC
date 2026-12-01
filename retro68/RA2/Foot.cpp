@@ -303,7 +303,9 @@ int FootClass::Current_Speed(void)
     }
     // vtable +0x338: the type's Speed (0..255).
     int speed = (int)((double)type->Speed * (double)bias * SpeedMultiplier);
-    // HasAbility(0) (veteran FASTER): veterancy follows with combat.
+    // HasAbility(0): a FASTER veteran x VeteranSpeed (m5.3 finishing).
+    if (Has_Ability(TechnoTypeClass::ABILITY_FASTER))
+        speed = (int)((double)speed * Rule.VeteranSpeed);
     speed = (int)((double)speed * SpeedPercentage);
     if (What_Am_I() == RTTI_UNIT && static_cast<UnitClass *>(this)->FlagHouse != -1)
         speed /= 2;

@@ -260,6 +260,7 @@ int BuildingClass::Mission_Guard(void)
 
 #include "Anim.h"
 #include "Combat.h"
+#include "Particle.h"  // m5.3 finishing
 
 // game.exe 0x00446920 (the firing part)
 void BuildingClass::Firing_AI(void)
@@ -284,12 +285,17 @@ void BuildingClass::Firing_AI(void)
 }
 
 // game.exe 0x0043E270 (partial): the explosion anims over the
-// foundation and the removal. The exe's survivors, rubble, debris and
-// its many Scen draws are not ported.
+// foundation, the DestroyParticleSystems= system (0x0043EB1A, m5.3
+// finishing), the survivors (0x0043F8E0 through Spawn_Survivors, m5.3
+// finishing) and the removal. The rubble (dead building types), the
+// smudges and the exe's per-cell anims and their Scen draws are not
+// ported.
 void BuildingClass::Destroyed(TechnoClass *killer)
 {
     (void)killer;
     Techno_Death_Anims(this);
+    Particle_Destroy_System(this);  // m5.3 finishing
+    Spawn_Survivors();              // m5.3 finishing
     if (House != 0)
         House->Production.IsRecalcNeeded = true;  // m5.4: the power and tech tree
     if (House != 0)

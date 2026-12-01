@@ -21,6 +21,7 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#include "Logic.h"  // m5.3 finishing
 
 TypeList<InfantryClass *> Infantry;
 
@@ -138,8 +139,13 @@ InfantryClass::InfantryClass(InfantryTypeClass *type, HouseClass *house) :
         house->Add_Tracking(this);  // m5.6 (0x004EA970)
 }
 
+// m5.3 finishing: the soldiers playing their Die1/Die2 sequence
+// (Infantry_Dying_AI).
+static TypeList<InfantryClass *> Dying;
+
 InfantryClass::~InfantryClass(void)
 {
+    Dying.Remove(this);  // m5.3 finishing
     if (IsDown) {
         // m5.2: the spot reservation (the walker's head-to spot or its own).
         if (Locomotor != 0)
@@ -406,7 +412,7 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         Attach_Tag_Token(infantry, tokens.Next());  // m5.6: the tag
         token = tokens.Next();
         if (token != 0)
-            infantry->Veterancy = atoi(token);
+            infantry->Veterancy = atoi(token) * 0.01;  // 0x00713590
         token = tokens.Next();
         if (token != 0)
             infantry->Group = atoi(token);
@@ -515,6 +521,24 @@ int InfantryClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warh
     return TechnoClass::Take_Damage(damage, distance, warhead, source, forced, no_escape);
 }
 
+// ---- m5.3 finishing (combat): the dying soldiers ----
+void Infantry_Dying_AI(void)
+{
+    for (int i = Dying.Count() - 1; i >= 0; i--) {
+        InfantryClass *inf = Dying[i];
+        inf->Pre_Movement_AI();  // the stage clock
+        int seq = inf->Sequence;
+        if (seq >= 0 && inf->Type != 0 && inf->Stage < inf->Type->Sequence[seq].CountFrames)
+            continue;
+        Dying.Delete(i);
+        // m5.2-W: the walker's spot, then off the map (Destroyed's tail).
+        if (inf->IsDown && inf->Locomotor != 0)
+            inf->Locomotor->Mark_All_Occupation_Bits(0);
+        Combat_Remove(inf);
+    }
+}
+// ---- end ----
+
 // game.exe 0x004FFB70's death part
 void InfantryClass::Destroyed(TechnoClass *killer)
 {
@@ -531,11 +555,30 @@ void InfantryClass::Destroyed(TechnoClass *killer)
         case 4: anim = CombatRules.FlamingInfantry; break;
         case 6: anim = CombatRules.InfantryHeadPop; break;
         case 7: anim = CombatRules.InfantryNuked; break;
-        default: break;  // 1, 2: DIE1/DIE2 sequences (not ported)
+        default: break;  // 1, 2: DIE1/DIE2 sequences (below)
         }
     }
     if (anim != 0)
         new AnimClass(anim, c, 0, 1, 0x600, 0);
+    // ---- m5.3 finishing (combat): InfDeath 1/2 (most bullets) play
+    // the Die1/Die2 sequence before the soldier goes (0x004FFB70's
+    // Do_Action; the exe's dead infantry waits in its AI for the end of
+    // the sequence, 0x005078B0). The port takes it out of the logic and
+    // the targeting at once and lets Infantry_Dying_AI run the stages.
+    if (anim == 0 && (death == 1 || death == 2) && Type != 0 && IsDown && !IsInLimbo) {
+        int seq = death == 2 ? 0x0C : 0x0B;  // Die2, Die1
+        if (Type->Sequence[seq].CountFrames > 0 && Dying.Count() < 256) {
+            Combat_Detach(this);
+            Unselect();
+            Logic.Remove(this);
+            IsActive = false;
+            Do_Action(seq, true, false);
+            Step = 1;
+            Dying.Add(this);
+            return;
+        }
+    }
+    // ---- end ----
     // m5.2-W: Occupation_Marking is false, so Mark(MARK_UP) leaves the
     // spot taken; free it (the walker's head-to spot) before the removal.
     if (IsDown && Locomotor != 0)
