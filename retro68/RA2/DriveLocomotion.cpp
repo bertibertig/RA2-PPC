@@ -15,6 +15,7 @@
 // (TiltX/Y/TiltRate) and the ramp matrices of Draw_Matrix.
 
 #include "DriveLocomotion.h"
+#include "Crate.h"  // Phase 5 finishing (skirmish-start)
 
 #include <stdlib.h>
 #include <string.h>
@@ -603,8 +604,8 @@ bool DriveLocomotionClass::Stop_Driver(void)
     return true;
 }
 
-// game.exe 0x004A0EE0. CellClass::Goodie_Check (0x00476CC0, the crates)
-// is not ported: true.
+// game.exe 0x004A0EE0 (with CellClass::Collect_Crate 0x00476CC0, the
+// crates: Crate.cpp).
 bool DriveLocomotionClass::Start_Driver(CoordStruct const &headto)
 {
     Stop_Driver();
@@ -612,7 +613,9 @@ bool DriveLocomotionClass::Start_Driver(CoordStruct const &headto)
         return false;
     HeadToCoord = headto;
     IsDriving = true;
-    if (!Owner->IsInLimbo) {
+    // Phase 5 finishing (skirmish-start): CellClass::Collect_Crate
+    // (Crate.cpp) on the cell driven to.
+    if (Cell_Collect_Crate(Map[Coord_Cell(headto)], Owner) && !Owner->IsInLimbo) {
         Mark_Track(headto, 1);
         return true;
     }
@@ -1029,12 +1032,20 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
         Shift_Path(foot, 1);
     } else {
         // A two-cell track: the second cell must be free too.
-        // Goodie_Check (crates) is not ported: true.
-        if (!foot->IsActive)
-            return false;
-        dest.X += AdjacentCoordX[next];
-        dest.Y += AdjacentCoordY[next];
-        int c2 = Drive_Can_Enter(foot, Map[Coord_Cell(dest)], next, dlevel);
+        // Phase 5 finishing (skirmish-start): 0x004A3F1F, the crate of
+        // the first cell (Crate.cpp); refused there, the second cell
+        // counts as MOVE_NO.
+        int c2 = MOVE_NO;
+        if (!Cell_Collect_Crate(Map[Coord_Cell(dest)], foot) && !foot->IsInLimbo) {
+            if (!foot->IsActive)
+                return false;
+        } else {
+            if (!foot->IsActive)
+                return false;
+            dest.X += AdjacentCoordX[next];
+            dest.Y += AdjacentCoordY[next];
+            c2 = Drive_Can_Enter(foot, Map[Coord_Cell(dest)], next, dlevel);
+        }
         if (!foot->IsActive)
             return false;
         switch (c2) {
