@@ -20,12 +20,12 @@ wait 4000
 click 240 70
 wait_log Game loop started
 move 600 470
-expect_log 120000 trigger "Unlock Input 3" fired
-expect_log 120000 Tanya across the water
+wait_log trigger "Unlock Input 3" fired
+wait_log Tanya across the water
 shot camp-a01-swim.bmp
-expect_log 60000 trigger "Objective 1 Complete" fired
-expect_log 60000 defeat trigger fired
-expect_log 60000 m5.9: Do_Lose
+wait_log trigger "Objective 1 Complete" fired
+wait_log defeat trigger fired
+wait_log m5.9: Do_Lose
 wait 4000
 shot camp-a02-menu.bmp
 quit

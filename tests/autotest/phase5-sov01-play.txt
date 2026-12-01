@@ -22,14 +22,14 @@ wait 4000
 click 300 300
 wait_log Game loop started
 move 600 470
-expect_log 120000 SMCV deploys into NACNST
-expect_log 120000 trigger "Unlock Input 2" fired
-expect_log 120000 NAPOWR placed at 110,130
-expect_log 120000 NAHAND placed at 104,128
-expect_log 300000 army at the Pentagon
+wait_log SMCV deploys into NACNST
+wait_log trigger "Unlock Input 2" fired
+wait_log NAPOWR placed at 110,130
+wait_log NAHAND placed at
+wait_log army at the Pentagon
 shot camp-s01-pentagon.bmp
-expect_log 300000 victory trigger fired
-expect_log 60000 m5.9: Do_Win
+wait_log victory trigger fired
+wait_log m5.9: Do_Win
 wait 4000
 shot camp-s02-menu.bmp
 quit

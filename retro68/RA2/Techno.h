@@ -214,6 +214,11 @@ public:
     void Combat_AI(void);
     // vtable +0x360 (Destroyed): the class's death (anims, removal).
     virtual void Destroyed(TechnoClass *killer) {}
+    // ---- campaign pass: vtable +0xDC, the tag events of a death ----
+    // TechnoClass 0x006CED90 / UnitClass 0x00707ED0 (partial: the tag
+    // events; the kill score is Score_Record_Kill's).
+    virtual void Record_The_Kill(TechnoClass *source);
+    // ---- end ----
     virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                             TechnoClass *source, bool forced, bool no_escape);
     // (The target's Detach is the m5.1 block's Detach(target, all).)
