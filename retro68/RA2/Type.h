@@ -1024,6 +1024,42 @@ public:
     int ArrayIndex;
     WarheadTypeClass *Warhead;
     ParticleTypeClass *NextParticle;
+    // ---- m5.3 finishing (combat): the behaviour keys of 0x00621490
+    // (Particle.h uses them). BehavesLike= names (0x007EC1B4): Gas,
+    // Smoke, Fire, Spark, Railgun.
+    enum { BEHAVES_GAS, BEHAVES_SMOKE, BEHAVES_FIRE, BEHAVES_SPARK, BEHAVES_RAILGUN };
+    enum { MAX_COLORS = 8 };
+    int NextParticleOffset[3];      // +0x264
+    int XVelocity;                  // +0x270 (1)
+    int YVelocity;                  // +0x274 (1)
+    int MinZVelocity;               // +0x278
+    int ZVelocityRange;             // +0x27C (1)
+    double ColorSpeed;              // +0x280
+    unsigned char ColorList[MAX_COLORS][3];  // +0x288 (a TypeList of RGB)
+    int ColorCount;
+    unsigned char StartColor1[3];   // +0x2A4
+    unsigned char StartColor2[3];   // +0x2A7
+    int MaxDC;                      // +0x2AC
+    int MaxEC;                      // +0x2B0 (1)
+    int Damage;                     // +0x2B8
+    int StartFrame;                 // +0x2BC
+    int NumLoopFrames;              // +0x2C0 (1)
+    int Translucency;               // +0x2C4
+    int WindEffect;                 // +0x2C8
+    float Velocity;                 // +0x2CC
+    float Deacc;                    // +0x2D0
+    int Radius;                     // +0x2D4
+    bool DeleteOnStateLimit;        // +0x2D8
+    unsigned char EndStateAI;       // +0x2D9
+    unsigned char StartStateAI;     // +0x2DA
+    unsigned char StateAIAdvance;   // +0x2DB (4)
+    unsigned char FinalDamageState; // +0x2DC
+    unsigned char Translucent25State;  // +0x2DD (0xFF)
+    unsigned char Translucent50State;  // +0x2DE (0xFF)
+    bool Normalized;                // +0x2DF
+    int BehavesLike;                // +0x2E4 (BEHAVES_GAS)
+    bool ImageLoaded;               // port: Load_Image tried (Particle.cpp)
+    // ---- end ----
 };
 
 class ParticleSystemTypeClass : public ObjectTypeClass
@@ -1037,6 +1073,24 @@ public:
     virtual bool Read_INI(CCINIClass &ini);  // part of game.exe 0x00620830
     int ArrayIndex;
     ParticleTypeClass *HoldsWhat;
+    // ---- m5.3 finishing (combat): the behaviour keys of 0x00620830.
+    // BehavesLike= names (0x007EBFD8): Smoke, Gas, Fire, Spark, Railgun.
+    enum { BEHAVES_SMOKE, BEHAVES_GAS, BEHAVES_FIRE, BEHAVES_SPARK, BEHAVES_RAILGUN };
+    bool Spawns;                    // +0x268
+    int SpawnFrames;                // +0x26C (1)
+    float Slowdown;                 // +0x270
+    int ParticleCap;                // +0x274 (50)
+    int SpawnRadius;                // +0x278
+    float SpawnCutoff;              // +0x27C
+    float SpawnTranslucencyCutoff;  // +0x280
+    int BehavesLike;                // +0x284 (-1)
+    int Lifetime;                   // +0x288 (-1)
+    float SpawnDirection[3];        // +0x28C
+    double SpawnSparkPercentage;    // +0x2C8
+    int SparkSpawnFrames;           // +0x2D0
+    int LightSize;                  // +0x2D4
+    bool OneFrameLight;             // +0x2DC
+    // ---- end ----
 };
 
 class VoxelAnimTypeClass : public ObjectTypeClass

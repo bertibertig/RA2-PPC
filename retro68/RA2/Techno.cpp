@@ -569,6 +569,10 @@ TechnoClass::TechnoClass(HouseClass *house) :
     HarvStageLength(0),
     HarvStageRate(0)
 {
+    // m5.3 finishing (combat)
+    FireParticleSystem = 0;
+    SparkParticleSystem = 0;
+    DamageParticleSystem = 0;
     // m5.7
     Passengers.NumPassengers = 0;
     Passengers.First = 0;
@@ -881,6 +885,7 @@ MissionType TechnoClass::Mission_From_Event(EventClass const &event)
 #include "House.h"  // m5.3 finishing
 #include "Hdata.h"  // m5.3 finishing
 #include "Production.h"  // m5.3 finishing: Type_Cost_Of
+#include "Particle.h"  // m5.3 finishing
 
 // vtable +0x288: the turret facing for a type with Turret=, else the body.
 short TechnoClass::Weapon_Facing(void) const
@@ -1193,6 +1198,12 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     else
         BurstIndex = 0;
 
+    // m5.3 finishing: 0x006CB841 the UseFireParticles/UseSparkParticles
+    // systems (AttachedParticleSystem=) at the fire coordinate.
+    if (wt->UseFireParticles || wt->UseSparkParticles)
+        Particle_Weapon_Fire(this, wt->UseFireParticles, wt->UseSparkParticles,
+                             wt->AttachedParticleSystem, fire, object);
+
     // The muzzle flash: eight anims by the firing facing, else the first.
     int n = wt->Anim.Count();
     if (n > 0) {
@@ -1312,8 +1323,8 @@ void Record_Experience(TechnoClass *victim, TechnoClass *killer)
 // ---- end ----
 
 // game.exe 0x006CDC40 (TechnoClass::ReceiveDamage). The death sounds,
-// the voice, debris (VoxelAnims) and death weapons are the class's
-// Destroyed; the damage particle systems are not ported.
+// the voice, debris and death weapons are the class's Destroyed; the
+// damage smoke is Particle_Damage_Smoke (m5.3 finishing).
 int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                              TechnoClass *source, bool forced, bool no_escape)
 {
@@ -1342,6 +1353,9 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
         RA2Log("Combat: frame %d %s hit by %s (%s, distance %d): strength %d -> %d", Combat_Frame(),
                Name(), source != 0 ? source->Name() : "-", warhead != 0 ? warhead->ID : "-", distance,
                before, Strength);
+    // m5.3 finishing: the damage smoke (below ConditionYellow) or its end.
+    if (result != RESULT_DESTROYED && result != RESULT_GONE && Strength > 0)
+        Particle_Damage_Smoke(this, result);
     if (result == RESULT_DESTROYED) {
         Record_Experience(this, source);  // m5.3 finishing
         Score_Record_Kill(this, source);  // m5.9
@@ -1351,8 +1365,12 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
 }
 
 // The debris and the explosion anims of a dying techno (0x006CDC40's
-// case 4 and Unit 0x006FD3A0; DebrisTypes are VoxelAnims: not ported,
-// their Scen draws are not taken).
+// case 4 and Unit 0x006FD3A0). m5.3 finishing: the debris of 0x006CE2DD
+// (not over water): RandomRanged(MinDebris, MaxDebris - 1) pieces, first
+// DebrisTypes= in turns of abs(Random) % (DebrisMaximums= + 1) (the
+// VoxelAnims themselves are not ported: the draws are taken), the rest
+// DebrisAnims= or, without either list, Rules MetallicDebris= (20
+// leptons up, one RandomRanged each).
 void Techno_Death_Anims(TechnoClass *techno)
 {
     TechnoTypeClass const *type = techno->Techno_Type_Class();
@@ -1371,6 +1389,40 @@ void Techno_Death_Anims(TechnoClass *techno)
         if (a != 0)
             new AnimClass(a, c, 0, 1, 0x600, 0);
     }
+    // ---- m5.3 finishing (combat): the debris ----
+    CellClass *cell = Map[Coord_Cell(c)];
+    if (cell == 0 || cell->LandType == LAND_WATER || type->MaxDebris <= 0)
+        return;
+    int pieces = Scen.Random.Random_Ranged(type->MinDebris, type->MaxDebris - 1);
+    int kinds = type->DebrisTypes.Count();
+    if (kinds > 0) {
+        int i = 0;
+        // Port: a pass of maximums of 0 would loop for ever in the exe.
+        for (int guard = 0; pieces > 0 && guard < 64; guard++) {
+            int max = i < type->DebrisMaximums.Count() ? type->DebrisMaximums[i] : 0;
+            int k = abs(Scen.Random.Random()) % (max + 1);
+            if (k >= pieces)
+                k = pieces;
+            pieces -= k;
+            if (++i >= kinds)
+                i = 0;
+        }
+    }
+    CoordStruct up = Make_Coord(c.X, c.Y, c.Z + 20);
+    int anims = type->DebrisAnims.Count();
+    TypeList<AnimTypeClass *> const &metal = Rule.AnimLists[RulesClass::AV_METALLIC_DEBRIS];
+    for (; pieces > 0; pieces--) {
+        AnimTypeClass *a = 0;
+        if (anims > 0)
+            a = type->DebrisAnims[Scen.Random.Random_Ranged(0, anims - 1)];
+        else if (kinds == 0 && metal.Count() > 0)
+            a = metal[Scen.Random.Random_Ranged(0, metal.Count() - 1)];
+        else
+            break;
+        if (a != 0)
+            new AnimClass(a, up, 0, 1, 0x600, 0);
+    }
+    // ---- end ----
 }
 // --- end m5.3 ---
 

@@ -32,6 +32,7 @@
 #include "Tactical.h"
 #include "Type.h"
 #include "Unit.h"
+#include "Particle.h"  // m5.3 finishing
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
@@ -79,6 +80,7 @@ void Read_Combat_Rules2(CCINIClass &ini)
     r.GameSpeedBias = ini.Get_Double("General", "GameSpeedBias", 1.0);
     r.VeteranRatio = ini.Get_Double("General", "VeteranRatio", 3.0);
     r.VeteranCap = ini.Get_Double("General", "VeteranCap", 2.0);
+    r.WindDirection = ini.Get_Int("General", "WindDirection", 1);
     RA2Log("Combat rules: difficulty firepower %g/%g/%g, ROF %g/%g/%g, VeteranRatio %g, VeteranCap %g",
            r.Difficulty[0].Firepower, r.Difficulty[1].Firepower, r.Difficulty[2].Firepower,
            r.Difficulty[0].ROF, r.Difficulty[1].ROF, r.Difficulty[2].ROF, r.VeteranRatio, r.VeteranCap);
@@ -427,6 +429,9 @@ int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
             hit = true;
         }
     }
+    // m5.3 finishing: 0x0047F408 the warhead's Particle= system.
+    if (warhead->Particle != 0)
+        Particle_Warhead_Explosion(warhead->Particle, coord);
     return hit ? 0 : 1;
 }
 
@@ -528,6 +533,8 @@ void Combat_Detach(AbstractClass *object)
         Buildings[i]->Detach(object, true);
     for (int i = 0; i < Aircraft.Count(); i++)  // m5.7
         Aircraft[i]->Detach(object, true);
+    for (int i = 0; i < ParticleSystemClass::Array.Count(); i++)  // m5.3 finishing
+        ParticleSystemClass::Array[i]->Detach(object, true);
 }
 
 void Combat_Remove(ObjectClass *object)
@@ -789,9 +796,11 @@ void Logic_Combat_AI(void)
     if (took > worst)
         worst = took;
     if (++frames == 300) {
-        RA2LogAlways("Combat: frames %d..%d logic %lu ms total, worst %lu ms; bullets %d, anims %d",
+        RA2LogAlways("Combat: frames %d..%d logic %lu ms total, worst %lu ms; bullets %d, anims %d, "
+                     "particles %d, systems %d",  // m5.3 finishing
                      Frame - 299, Frame, (unsigned long)total, (unsigned long)worst,
-                     BulletClass::Array.Count(), AnimClass::Array.Count());
+                     BulletClass::Array.Count(), AnimClass::Array.Count(),
+                     ParticleClass::Array.Count(), ParticleSystemClass::Array.Count());
         total = 0;
         worst = 0;
         frames = 0;

@@ -83,6 +83,7 @@ struct CombatRules2Struct {
     double GameSpeedBias;   // +0x1080 [General]
     double VeteranRatio;    // +0x588 [General]
     double VeteranCap;      // +0x5B8 [General]
+    int WindDirection;      // +0x6D4 [General] (a FacingType; the particles' wind)
 };
 extern CombatRules2Struct CombatRules2;
 class HouseClass;

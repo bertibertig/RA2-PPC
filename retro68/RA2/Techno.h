@@ -12,6 +12,7 @@
 
 class EventClass;        // m5.1
 class BulletClass;       // m5.3
+class ParticleSystemClass;  // m5.3 finishing
 struct WeaponStruct;     // m5.3
 class SpawnManagerClass;  // m5.7-rocket
 
@@ -173,6 +174,12 @@ public:
     // 0.01 (0x00713590); kills add victim cost / (own cost x VeteranRatio)
     // up to VeteranCap (0x00713360).
     double Veterancy;
+    // m5.3 finishing (combat, Particle.h): the systems of the weapon's
+    // UseFireParticles (+0x25C) and UseSparkParticles (+0x260) and the
+    // damage smoke (+0x268); a system clears its pointer when it ends.
+    ParticleSystemClass *FireParticleSystem;
+    ParticleSystemClass *SparkParticleSystem;
+    ParticleSystemClass *DamageParticleSystem;
     FacingClass PrimaryFacing;  // the body
     FacingClass TurretFacing;   // the turret (or the body again)
 
