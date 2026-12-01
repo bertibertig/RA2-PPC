@@ -447,6 +447,15 @@ void Coordinate_Move(TeamClass *team)
             // m5.5: as the exe, a member without a NavCom (+0x494) is sent
             // again (its move ended short or another mission took over).
             if (team->MemberOrdered[i] != team->Step || member->NavCom == 0) {
+                // finishing pass (skirmish-ai): a member already sent that
+                // cannot reach the target's zone (the walk locomotor drops
+                // such a destination without a path failure) leaves the
+                // team, as on a failed path (LiberateMember 0x006B8FB0).
+                if (team->MemberOrdered[i] == team->Step
+                    && !member->Is_Destination_Reachable(Cell_Coord(team->QueuedTarget, 0))) {
+                    team->Liberate_Member(member);
+                    return;
+                }
                 if (member->Mission != MISSION_MOVE)
                     member->Assign_Mission(MISSION_MOVE);
                 member->Assign_Destination_Cell(team->QueuedTarget);

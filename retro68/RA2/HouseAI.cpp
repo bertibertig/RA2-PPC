@@ -37,6 +37,9 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
+#include "Map.h"       // finishing pass (skirmish-ai)
+#include "MapZones.h"  // finishing pass (skirmish-ai)
+#include "Tag.h"       // finishing pass (skirmish-ai): Is_No_Cell
 
 AIRulesStruct AIRule;
 
@@ -1081,12 +1084,27 @@ bool Has_Start(HouseClass const *house)
 
 // The point AISafeDistance cells from `from` in direction `radians` (y up,
 // as the exe's atan2 of (-dy, dx)), then the nearest free cell there.
-bool Gather_Point(CoordStruct const &from, double radians, int speed, CellStruct &cell)
+bool Gather_Point(CoordStruct const &from, double radians, int speed, CellStruct &cell, FootClass const *leader)
 {
     double distance = (double)(AIRule.AISafeDistance * 256);
     CoordStruct c = from;
     c.X = from.X + Ftol_Int(cos(radians) * distance);
     c.Y = from.Y - Ftol_Int(sin(radians) * distance);
+    // finishing pass (skirmish-ai): as the exe's NearByLocation calls
+    // (0x006BDAA0, 0x006BDDB0), the cell lies in the leader's movement
+    // zone; else members whose zone test fails drop their destination
+    // on the way and the team waits for them forever.
+    TechnoTypeClass const *type = leader != 0 ? leader->Techno_Type_Class() : 0;
+    if (type != 0 && type->MovementZone != -1) {
+        int mz = type->MovementZone;
+        int zone = (int)Map_Movement_Zone_Type(leader->Get_Cell(), mz, leader->OnBridge);
+        CellStruct near = Map_Nearby_Location(Coord_Cell(c), speed < 0 ? 0 : speed, zone, mz, false, 1, 1, false,
+                                              false, false, true, Make_Cell(0, 0), false);
+        if (!Is_No_Cell(near) && !(near.X == 0 && near.Y == 0)) {
+            cell = near;
+            return true;
+        }
+    }
     return AI_Near_Free_Cell(Coord_Cell(c), speed, cell);
 }
 
@@ -1276,7 +1294,7 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
             CoordStruct own = Has_Start(house) ? house->StartCoord : leader->Center_Coord();
             double a = atan2((double)-(own.Y - enemy->StartCoord.Y), (double)(own.X - enemy->StartCoord.X));
             CellStruct cell;
-            if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell)) {
+            if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell, leader)) {
                 team->Assign_Mission_Target(cell);
                 if (AI_Verbose())
                     RA2Log("m5.5: team %s gathers at the enemy %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
@@ -1300,7 +1318,7 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
                           (double)(enemy->StartCoord.X - house->StartCoord.X));
             }
             CellStruct cell;
-            if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell)) {
+            if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell, leader)) {
                 team->Assign_Mission_Target(cell);
                 if (AI_Verbose())
                     RA2Log("m5.5: team %s gathers at the base %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
