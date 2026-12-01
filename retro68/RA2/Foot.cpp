@@ -459,6 +459,15 @@ void FootClass::Move_Trace(void)
     // ---- end ----
 }
 
+// ---- campaign pass: see Foot.h (0x004B65C0, TeamClass::LiberateMember).
+void FootClass::Liberate_From_Team(void)
+{
+    TeamClass *team = Team_Of(this);
+    if (team != 0)
+        team->Liberate_Member(this);
+}
+// ---- end ----
+
 // game.exe 0x004C9BD0, the movement part (see Foot.h). The audio end,
 // the sensors and the aircraft tracker are not ported.
 void FootClass::Limbo_Movement(void)

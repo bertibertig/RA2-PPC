@@ -94,6 +94,11 @@ public:
     virtual void Clear_Navigation(void);
     // vtable +0x174 Per_Cell_Process (game.exe 0x004C7220).
     virtual void Per_Cell_Process(PCPType why);
+    // ---- campaign pass: 0x004B65C0's MEGAMISSION (a foot with a team,
+    // any mission but UNLOAD) calls TeamClass::Liberate_Member(this, -1,
+    // 1): an order of the player takes the object out of its team.
+    virtual void Liberate_From_Team(void);
+    // ---- end ----
     // vtable +0x4BC (game.exe 0x004C9B10, inferred name Current_Speed):
     // the current maximum speed in leptons per frame (track units).
     virtual int Current_Speed(void);
