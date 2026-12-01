@@ -1,0 +1,83 @@
+# Phase 5 finishing pass (ui): the in-game options menu. The phase4-exit
+# skirmish (MP06T2, 640x480, seed 0x01D1B1A1, the computer player
+# Africans). Escape queues the OPTIONS event (0x00623550); after the frame
+# the special dialog runner (0x00481850) opens the menu 0xB5 (Spiel
+# fortsetzen, Spieloptionen, Laden, Speichern, Löschen, Mission
+# abbrechen) with the game standing still. "Spieloptionen" opens the game
+# controls 0xBBB (game speed, scroll rate, details, three boxes, Tastatur,
+# Sound, Zurück); the game speed slider is moved to "Am schnellsten" and
+# "Zurück" applies it (Options.GameSpeed 0, saved to RA2.INI) and returns
+# to the menu; "Spiel fortsetzen" returns to the game (the frame counter
+# runs on). Escape again, "Mission abbrechen" asks (0xB6: Spiel
+# fortsetzen, Verlassen); "Verlassen" queues EXIT, the game ends without a
+# score and Select_Game opens the skirmish set-up again (as ra2ref).
+# Button centres at 640x480: x 560, y 220 + 42.7 per row (DLU 122, 149,
+# 176, 203, 230, 257).
+# Logs: "In-game menu 0xB5 shown", "Game controls 0xBBB shown",
+# "GameControls: GameSpeed = 0", "Special dialogs closed",
+# "Leave question 0xB6 shown", "Processing EXIT event",
+# "Skirmish set-up shown" (Skirmish.cpp).
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 300 300
+wait 4000
+shot m5u-s00-game.bmp
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 3000
+move 300 300
+wait 1000
+shot m5u-s01-menu.bmp
+click 553 239
+wait_log Game controls 0xBBB shown
+wait 3000
+move 300 300
+wait 1000
+shot m5u-s02-controls.bmp
+click 320 150
+wait 500
+click 320 150
+wait 1000
+move 300 300
+wait 1000
+shot m5u-s03-speed.bmp
+click 553 414
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 553 414
+wait_log Special dialogs closed
+wait 3000
+shot m5u-s04-resumed.bmp
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 553 339
+wait_log Leave question 0xB6 shown
+wait 3000
+move 300 300
+wait 1000
+shot m5u-s05-leave.bmp
+click 553 239
+wait_log Processing EXIT event
+wait_log Game loop ended
+wait_log Skirmish set-up shown
+wait 4000
+move 300 300
+wait 1000
+shot m5u-s06-after.bmp
+quit
