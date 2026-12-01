@@ -1155,8 +1155,10 @@ passes (tcopy, doblit) were half the frame.
       costs on the PowerBook.
 - [x] render_dirty prototype (WWLib/Dirtyrec.h): combat 640/800/1024
       40/28/18 → 56/55/49 fps, still view at the 60 fps cap.
-- [ ] Playtest render_dirty=1, then make it the default (and drop the
-      switch's whole-view path only after the final phase D comparison).
+- [ ] Playtest render_dirty=1, then make it the default (owner's
+      decision 2026-12-01: default once the owner's playtest passes;
+      docs/playtest.md "Teilweises Neuzeichnen"). Keep the whole-view
+      path behind render_dirty=0 until the final phase D comparison.
 - [ ] Every drawer ported later (selection boxes, health bars and pips,
       mode 2's anims/radial indicators/shroud edges, tool tips, messages)
       must write through a recorded sink; run its autotest once with
