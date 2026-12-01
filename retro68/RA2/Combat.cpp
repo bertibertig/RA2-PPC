@@ -816,6 +816,7 @@ void Logic_Combat_AI(void)
         }
     }
     Beam_AI();  // m5.3 finishing
+    Infantry_Dying_AI();  // m5.3 finishing: the Die1/Die2 sequences
     Combat_Flush_Deletes();
     if (!Combat_Test_Active())
         return;
