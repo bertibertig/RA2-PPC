@@ -123,7 +123,7 @@ void AircraftClass::Read_INI(CCINIClass &ini)
         Attach_Tag_Token(aircraft, tokens.Next());  // m5.6: the tag
         char const *token = tokens.Next();
         if (token != 0)
-            aircraft->Veterancy = atoi(token);
+            aircraft->Veterancy = atoi(token) * 0.01;  // 0x00713590
         token = tokens.Next();
         if (token != 0)
             aircraft->Group = atoi(token);

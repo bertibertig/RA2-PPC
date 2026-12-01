@@ -28,6 +28,7 @@
 #include "Matrix3d.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "Session.h"  // m5.3 finishing: SessionType
 #include "Tactical.h"
 #include "Type.h"
 #include "Unit.h"
@@ -46,12 +47,89 @@ CombatRulesStruct CombatRules = {6, 0.5, 0.25, 10000, 1, 256, 10, 1.0, 1.0, 1.0,
                                  0, 0, 0, 0, 0};
 static CCINIClass const *CombatRulesIni = 0;
 
+// ---- m5.3 finishing (combat) ----
+CombatRules2Struct CombatRules2;
+
+namespace {
+
+// game.exe 0x0064DB60 (RulesClass::Read_Difficulty): defaults 1.0,
+// RepairDelay 0.02, BuildDelay 0.03, DestroyWalls yes.
+void Read_Difficulty(CCINIClass &ini, char const *section, DifficultyStruct &d)
+{
+    d.Firepower = ini.Get_Double(section, "FirePower", 1.0);
+    d.Groundspeed = ini.Get_Double(section, "Groundspeed", 1.0);
+    d.Airspeed = ini.Get_Double(section, "Airspeed", 1.0);
+    d.Armor = ini.Get_Double(section, "Armor", 1.0);
+    d.ROF = ini.Get_Double(section, "ROF", 1.0);
+    d.Cost = ini.Get_Double(section, "Cost", 1.0);
+    d.RepairDelay = ini.Get_Double(section, "RepairDelay", 0.02);
+    d.BuildDelay = ini.Get_Double(section, "BuildDelay", 0.03);
+    d.BuildSlowdown = ini.Get_Bool(section, "BuildSlowdown", false);
+    d.BuildTime = ini.Get_Double(section, "BuildTime", 1.0);
+    d.DestroyWalls = ini.Get_Bool(section, "DestroyWalls", true);
+    d.ContentScan = ini.Get_Bool(section, "ContentScan", false);
+}
+
+void Read_Combat_Rules2(CCINIClass &ini)
+{
+    CombatRules2Struct &r = CombatRules2;
+    Read_Difficulty(ini, "Easy", r.Difficulty[0]);
+    Read_Difficulty(ini, "Normal", r.Difficulty[1]);
+    Read_Difficulty(ini, "Difficult", r.Difficulty[2]);
+    r.GameSpeedBias = ini.Get_Double("General", "GameSpeedBias", 1.0);
+    r.VeteranRatio = ini.Get_Double("General", "VeteranRatio", 3.0);
+    r.VeteranCap = ini.Get_Double("General", "VeteranCap", 2.0);
+    RA2Log("Combat rules: difficulty firepower %g/%g/%g, ROF %g/%g/%g, VeteranRatio %g, VeteranCap %g",
+           r.Difficulty[0].Firepower, r.Difficulty[1].Firepower, r.Difficulty[2].Firepower,
+           r.Difficulty[0].ROF, r.Difficulty[1].ROF, r.Difficulty[2].ROF, r.VeteranRatio, r.VeteranCap);
+}
+
+}  // namespace
+
+// game.exe 0x004E2E40 (the multiplier part): the difficulty's numbers,
+// the speeds and the build time x GameSpeedBias; in a multiplayer game
+// (session type != 0) each x the country's Firepower=, Groundspeed=,
+// Airspeed=, Armor=, ROF=, Cost=, BuildTime=.
+void Assign_Handicap(HouseClass *house, int difficulty)
+{
+    Read_Combat_Rules();
+    if (difficulty < 0)
+        difficulty = 0;
+    if (difficulty > 2)
+        difficulty = 2;
+    DifficultyStruct const &d = CombatRules2.Difficulty[difficulty];
+    double bias = CombatRules2.GameSpeedBias;
+    HouseClass::HandicapStruct &h = house->Handicap;
+    HouseTypeClass const *t = house->Type;
+    if (SessionType == 0 || t == 0) {
+        h.Firepower = d.Firepower;
+        h.Groundspeed = d.Groundspeed * bias;
+        h.Airspeed = d.Airspeed * bias;
+        h.Armor = d.Armor;
+        h.ROF = d.ROF;
+        h.Cost = d.Cost;
+        h.BuildTime = d.BuildTime * bias;
+    } else {
+        h.Firepower = d.Firepower * t->Firepower;
+        h.Groundspeed = d.Groundspeed * bias * t->Groundspeed;
+        h.Airspeed = d.Airspeed * bias * t->Airspeed;
+        h.Armor = d.Armor * t->ArmorBias;
+        h.ROF = d.ROF * t->ROF;
+        h.Cost = d.Cost * t->CostBias;
+        h.BuildTime = d.BuildTime * bias * t->BuildTime;
+    }
+    h.RepairDelay = d.RepairDelay;
+    h.BuildDelay = d.BuildDelay;
+}
+// ---- end ----
+
 void Read_Combat_Rules(void)
 {
     if (RuleINI == 0 || CombatRulesIni == RuleINI)
         return;
     CombatRulesIni = RuleINI;
     CCINIClass &ini = *RuleINI;
+    Read_Combat_Rules2(ini);  // m5.3 finishing
     CombatRulesStruct &r = CombatRules;
     r.Gravity = ini.Get_Int("AudioVisual", "Gravity", r.Gravity);
     r.ConditionYellow = ini.Get_Double("AudioVisual", "ConditionYellow", r.ConditionYellow);

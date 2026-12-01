@@ -119,7 +119,7 @@ void UnitClass::Read_INI(CCINIClass &ini)
         Attach_Tag_Token(unit, tokens.Next());  // m5.6: the tag
         char const *token = tokens.Next();
         if (token != 0)
-            unit->Veterancy = atoi(token);  // 0x00713590 (VeterancyStruct: not ported)
+            unit->Veterancy = atoi(token) * 0.01;  // 0x00713590
         token = tokens.Next();
         if (token != 0)
             unit->Group = atoi(token);

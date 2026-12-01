@@ -49,6 +49,39 @@ void Read_Weapon_Art(CCINIClass &art, char const *section, char const *flh, char
 
 } // namespace
 
+// ---- m5.3 finishing (combat) ----
+// game.exe 0x00713300 (the ability index of a name, -1 for none; the
+// names at 0x007F9978): every name of the comma list sets its byte.
+static void Read_Abilities(CCINIClass &ini, char const *section, char const *entry, bool *abilities)
+{
+    static char const *const names[TechnoTypeClass::ABILITY_COUNT] = {
+        "FASTER", "STRONGER", "FIREPOWER", "SCATTER", "ROF", "SIGHT", "CLOAK", "TIBERIUM_PROOF",
+        "VEIN_PROOF", "SELF_HEAL", "EXPLODES", "RADAR_INVISIBLE", "SENSORS", "FEARLESS", "C4",
+        "TIBERIUM_HEAL", "GUARD_AREA", "CRUSHER"};
+    char buffer[512];
+    if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) == 0)
+        return;
+    for (char *token = strtok(buffer, ","); token != 0; token = strtok(0, ",")) {
+        while (*token == ' ' || *token == '\t')
+            token++;
+        for (int a = 0; a < TechnoTypeClass::ABILITY_COUNT; a++)
+            if (strcasecmp(names[a], token) == 0)
+                abilities[a] = true;
+    }
+}
+
+// A comma list of numbers (DebrisMaximums=).
+static void Read_Int_List(CCINIClass &ini, char const *section, char const *entry, TypeList<int> &list)
+{
+    char buffer[256];
+    if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) == 0)
+        return;
+    list.Clear();
+    for (char *token = strtok(buffer, ","); token != 0; token = strtok(0, ","))
+        list.Add(atoi(token));
+}
+// ---- end ----
+
 // game.exe 0x0046C520 (inferred name CCINIClass::Get_Prerequisites).
 void Read_Prerequisites(CCINIClass &ini, char const *section, char const *entry, TypeList<int> &list)
 {
@@ -203,6 +236,9 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     memset(EliteWeapons, 0, sizeof(EliteWeapons));
     // 0x006DA0B0..: the ObjectTypeClass flag at +0x204 is set for technos.
     IsLogic = true;
+    // m5.3 finishing (combat): no abilities by default.
+    memset(VeteranAbilities, 0, sizeof(VeteranAbilities));
+    memset(EliteAbilities, 0, sizeof(EliteAbilities));
 }
 
 TechnoTypeClass::~TechnoTypeClass(void)
@@ -329,6 +365,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     Owner = ini.Get_Owners(ID, "Owner", Owner);
     AIBasePlanningSide = ini.Get_Int(ID, "AIBasePlanningSide", AIBasePlanningSide);
     Trainable = ini.Get_Bool(ID, "Trainable", Trainable);
+    // ---- m5.3 finishing (combat) ----
+    Read_Abilities(ini, ID, "VeteranAbilities", VeteranAbilities);
+    Read_Abilities(ini, ID, "EliteAbilities", EliteAbilities);
+    Read_Int_List(ini, ID, "DebrisMaximums", DebrisMaximums);
+    // ---- end ----
     Crewed = ini.Get_Bool(ID, "Crewed", Crewed);
     Gunner = ini.Get_Bool(ID, "Gunner", Gunner);
     Naval = ini.Get_Bool(ID, "Naval", Naval);
@@ -837,6 +878,9 @@ MissionType TechnoClass::Mission_From_Event(EventClass const &event)
 #include "Matrix3d.h"
 #include "Vocclass.h"
 #include "Rules.h"  // m5.7
+#include "House.h"  // m5.3 finishing
+#include "Hdata.h"  // m5.3 finishing
+#include "Production.h"  // m5.3 finishing: Type_Cost_Of
 
 // vtable +0x288: the turret facing for a type with Turret=, else the body.
 short TechnoClass::Weapon_Facing(void) const
@@ -993,8 +1037,11 @@ int TechnoClass::Get_ROF(int which)
     if (BurstIndex < wt->Burst)
         return Scen.Random.Random_Ranged(3, 5);
     int r = Scen.Random.Random_Ranged(0, 2);
-    int rof = Ftol_Int((double)wt->ROF * 1.0 + (double)r);
-    if (Is_Veteran() || Is_Elite())
+    // 0x006C9D15: ROF x the house's handicap ROF (+0xF0) + the draw; a
+    // ROF veteran x VeteranROF (m5.3 finishing).
+    double house = House != 0 ? House->Handicap.ROF : 1.0;
+    int rof = Ftol_Int((double)wt->ROF * house + (double)r);
+    if (Has_Ability(TechnoTypeClass::ABILITY_ROF))
         rof = Ftol_Int((double)rof * CombatRules.VeteranROF);
     return rof;
 }
@@ -1060,8 +1107,11 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
 
     int damage = wt->Damage;
     if (damage > 0) {
-        damage = Ftol_Int(1.0 * FirepowerBias * (double)damage);
-        if (Is_Veteran() || Is_Elite())
+        // 0x006CABB6: house +0xD0 (the handicap) x FirepowerBias x damage;
+        // a FIREPOWER veteran x VeteranCombat (m5.3 finishing).
+        double house = House != 0 ? House->Handicap.Firepower : 1.0;
+        damage = Ftol_Int(house * FirepowerBias * (double)damage);
+        if (Has_Ability(TechnoTypeClass::ABILITY_FIREPOWER))
             damage = Ftol_Int((double)damage * CombatRules.VeteranCombat);
     }
     int dx = tc.X - fire.X;
@@ -1186,6 +1236,81 @@ void TechnoClass::Combat_AI(void)
     Firing_AI();
 }
 
+// ---- m5.3 finishing (combat): veterancy and the house's armor ----
+
+bool TechnoClass::Has_Ability(int ability) const
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type == 0 || ability < 0 || ability >= TechnoTypeClass::ABILITY_COUNT)
+        return false;
+    if (Is_Veteran())
+        return type->VeteranAbilities[ability];
+    if (Is_Elite())
+        return type->VeteranAbilities[ability] || type->EliteAbilities[ability];
+    return false;
+}
+
+// game.exe 0x00713360
+void TechnoClass::Add_Experience(int own_cost, int victim_cost)
+{
+    bool veteran = Is_Veteran(), elite = Is_Elite();
+    double v = (double)victim_cost / ((double)own_cost * CombatRules2.VeteranRatio) + Veterancy;
+    Veterancy = v >= CombatRules2.VeteranCap ? CombatRules2.VeteranCap : v;
+    // The promotion's sound and EVA line are not ported; the port logs it.
+    if (Is_Elite() != elite || Is_Veteran() != veteran)
+        RA2Log("Veterancy: frame %d %s promoted to %s (%.3f)", Frame, Name(), Is_Elite() ? "elite" : "veteran",
+               Veterancy);
+}
+
+// game.exe 0x004F58A0 (HouseClass, the country's armor multiplier of a
+// kind): ArmorInfantryMult, ArmorUnitsMult, ArmorAircraftMult,
+// ArmorBuildingsMult or ArmorDefensesMult (BuildCat 5); 1.0 otherwise.
+float Armor_Multiplier(HouseClass const *house, TechnoTypeClass const *type)
+{
+    if (house == 0 || house->Type == 0 || type == 0)
+        return 1.0f;
+    switch (type->What_Am_I()) {
+    case RTTI_INFANTRYTYPE:
+        return house->Type->Mult[0];
+    case RTTI_UNITTYPE:
+        return house->Type->Mult[1];
+    case RTTI_AIRCRAFTTYPE:
+        return house->Type->Mult[2];
+    case RTTI_BUILDINGTYPE:
+        return ((BuildingTypeClass const *)type)->BuildCat == 5 ? house->Type->Mult[4] : house->Type->Mult[3];
+    default:
+        return 1.0f;
+    }
+}
+
+// game.exe 0x006CED90 (TechnoClass vtable +0x94, the kill's record; the
+// experience part): the victim's Cost_Of (its house), x2 for a veteran,
+// x3 for an elite, 0 for an ally; a Trainable killer gains it against its
+// own cost (the transport it sits in, +0x23C, gains it too: not
+// ported). The trackers and the kill counts are Score_Record_Kill's.
+void Record_Experience(TechnoClass *victim, TechnoClass *killer)
+{
+    if (victim == 0 || killer == 0)
+        return;
+    TechnoTypeClass const *vt = victim->Techno_Type_Class();
+    TechnoTypeClass const *kt = killer->Techno_Type_Class();
+    if (vt == 0 || kt == 0)
+        return;
+    int value = Type_Cost_Of(vt, victim->House);
+    if (killer->House != 0 && killer->House->Is_Ally(victim->House))
+        value = 0;
+    else if (victim->Is_Veteran())
+        value *= 2;
+    else if (victim->Is_Elite())
+        value *= 3;
+    if (kt->Trainable) {
+        int own = Type_Cost_Of(kt, victim->House);
+        if (own > 0)
+            killer->Add_Experience(own, value);
+    }
+}
+// ---- end ----
+
 // game.exe 0x006CDC40 (TechnoClass::ReceiveDamage). The death sounds,
 // the voice, debris (VoxelAnims) and death weapons are the class's
 // Destroyed; the damage particle systems are not ported.
@@ -1201,8 +1326,12 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
         return RESULT_NONE;
     }
     if (damage > 0 && !forced) {
-        damage = Ftol_Int((double)damage / (1.0 * ArmorBias));
-        if (Is_Veteran() || Is_Elite())
+        // 0x006CDC79: damage / (the country's armor multiplier of the
+        // kind (0x004F58A0, a float) x ArmorBias); a STRONGER veteran
+        // / VeteranArmor (m5.3 finishing).
+        double armor = (double)Armor_Multiplier(House, Techno_Type_Class());
+        damage = Ftol_Int((double)damage / (armor * ArmorBias));
+        if (Has_Ability(TechnoTypeClass::ABILITY_STRONGER))
             damage = Ftol_Int((double)damage / CombatRules.VeteranArmor);
         if (damage < 1)
             damage = 1;
@@ -1214,6 +1343,7 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
                Name(), source != 0 ? source->Name() : "-", warhead != 0 ? warhead->ID : "-", distance,
                before, Strength);
     if (result == RESULT_DESTROYED) {
+        Record_Experience(this, source);  // m5.3 finishing
         Score_Record_Kill(this, source);  // m5.9
         Destroyed(source);
     }

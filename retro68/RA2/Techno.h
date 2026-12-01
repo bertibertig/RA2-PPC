@@ -168,7 +168,11 @@ public:
     float AngleRotatedForwards; // +0x240 the forward pitch of a flying object (radians)
     bool SpawnedInAir;          // +0x32C (inferred name: an aircraft that starts at flight level)
     // --- m5.7 end ---
-    int Veterancy;              // [Units] veterancy (VeterancyStruct at +0x150 in the exe; percent here)
+    // m5.3 finishing (combat): VeterancyStruct +0x118, a double: 0 rookie,
+    // 1.0 veteran, 2.0 elite (0x007133A0/0x00713420); [Units] percent x
+    // 0.01 (0x00713590); kills add victim cost / (own cost x VeteranRatio)
+    // up to VeteranCap (0x00713360).
+    double Veterancy;
     FacingClass PrimaryFacing;  // the body
     FacingClass TurretFacing;   // the turret (or the body again)
 
@@ -217,10 +221,16 @@ public:
     virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                             TechnoClass *source, bool forced, bool no_escape);
     // (The target's Detach is the m5.1 block's Detach(target, all).)
-    // 0x007133A0 / 0x00713420 (VeterancyStruct, 1.0 veteran, 2.0 elite;
-    // the port keeps the [Units] percent).
-    bool Is_Veteran(void) const { return Veterancy >= 100 && Veterancy < 200; }
-    bool Is_Elite(void) const { return Veterancy >= 200; }
+    // 0x007133A0 / 0x00713420 (VeterancyStruct: 1.0 <= v < 2.0 veteran,
+    // v >= 2.0 elite).
+    bool Is_Veteran(void) const { return Veterancy >= 1.0 && Veterancy < 2.0; }
+    bool Is_Elite(void) const { return Veterancy >= 2.0; }
+    // m5.3 finishing: the test the exe inlines everywhere: a veteran has
+    // the type's VeteranAbilities, an elite those and its EliteAbilities.
+    bool Has_Ability(int ability) const;
+    // 0x00713360 (VeterancyStruct::Add): + victim / (own x VeteranRatio),
+    // at most VeteranCap.
+    void Add_Experience(int own_cost, int victim_cost);
     // 0x005D2730 (DirTo, inferred name): the facing from this object's
     // centre to `target`'s.
     short Direction_To(AbstractClass *target) const;

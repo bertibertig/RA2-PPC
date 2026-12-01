@@ -406,7 +406,7 @@ void InfantryClass::Read_INI(CCINIClass &ini)
         Attach_Tag_Token(infantry, tokens.Next());  // m5.6: the tag
         token = tokens.Next();
         if (token != 0)
-            infantry->Veterancy = atoi(token);
+            infantry->Veterancy = atoi(token) * 0.01;  // 0x00713590
         token = tokens.Next();
         if (token != 0)
             infantry->Group = atoi(token);
