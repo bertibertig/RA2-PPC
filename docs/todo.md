@@ -804,20 +804,61 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       runs in every game, not only under RA2_COMBAT_TEST.
 - [ ] Combat_Remove/Combat_Detach → UnInit and Detach_All
       (AnnounceExpiredPointer, Logic.cpp).
-- [ ] Particle systems (ParticleSystemClass 0x0060AA70; damage and
-      destroy particles draw Scen.Random: a sync difference until done).
-- [ ] Infantry fire and death sequences (Do_Action DIE1/DIE2, FireUp
-      frame wait, prone).
-- [ ] Building destruction 0x0043E270 (survivors, rubble, draws), Sparky
-      fire anims, the damaged-frame anims.
-- [ ] Voxel debris (DebrisTypes, VoxelAnimClass) and DebrisAnims.
-- [ ] EBolt (Tesla), LaserDraw (Prism), Wave (sonic) weapons.
-- [ ] ROT homing missiles (course steering), cliff/wall/bridge impact
-      (Impact_Check 0x00461C10), aircraft targets.
-- [ ] Translucent anim blits (Object_Blit 25/50/75 %), the anim's own
-      convert (+0xBC), AltPalette.
-- [ ] House firepower/armor/ROF multipliers ([Difficulty] Armor/ROF of
-      the house), per-type VeteranAbilities.
+- [x] Particle systems (finishing pass, RA2/Particle.cpp): Smoke, Gas,
+      Fire, Spark behaviours with their damage, the warhead's Particle=,
+      UseFireParticles/UseSparkParticles, the damage smoke below
+      ConditionYellow, DestroyParticleSystems=; drawn in the air layer.
+- [ ] Particles, the rest: Railgun behaviour, the spark spotlight and
+      the systems' lights, gas/smoke bounces off terrain, bridges and
+      buildings, NaturalParticleSystem=, DamageSmokeOffset=, the voxel
+      anims' AttachedSystem=, EBolt sparks.
+- [x] Infantry death sequences DIE1/DIE2 (finishing pass): the soldier
+      leaves logic and targeting at once and plays Die1/Die2
+      (Infantry_Dying_AI) before he goes.
+- [ ] Infantry fire sequences (FireUp frame wait, prone fire): still
+      fire without waiting for the fire frame.
+- [ ] Path retry spike (G3 frame rate): when an MCV deploys, its new
+      building blocks a hierarchy corridor (subzones are not recalculated,
+      0x0054FB20 / 0x00566340 / 0x00565EB0 unported), and one Find_Path
+      runs 5 regular A* passes plus Find_Path_Unconfined: 30 ms on the
+      host at frame 26 in phase5-combat with RA2_SEED 1, 0x12345678,
+      0x7FFFFFFF and 0x00A40D40 (3 ms with the default seed). Port the
+      subzone update on placement before Phase 8.
+- Seed sweep (finishing pass): phase5-fight and phase5-combat pass with
+  RA2_SEED 0x01D1B1A1, 1, 0x12345678, 0x7FFFFFFF, 0x00A40D40; per seed
+  1–10 infantry deaths through Die1/Die2, 1–4 damage smoke systems,
+  6–24 particles at most, 131–212 us logic per frame on the host.
+- [x] Building destruction 0x0043E270: survivors (Spawn_Survivors) and
+      the DestroyParticleSystems= system (finishing pass).
+- [ ] Building destruction, the rest: rubble (dead building types),
+      smudges, the per-cell anims and their draws, +0x5B0 no-survivor
+      flag; Sparky fire anims, the damaged-frame anims.
+- [x] Debris draws (DebrisTypes turns, DebrisAnims=, MetallicDebris=);
+      the anims are made (finishing pass).
+- [ ] VoxelAnimClass (0x0070C800): the TIRE voxel debris pieces
+      (their draws are taken, nothing is shown).
+- [x] EBolt (Tesla) and LaserDraw (Prism) looks (RA2/Ebolt.cpp,
+      finishing pass; jag points and colours approximated).
+- [ ] Wave (sonic: the dolphin's SonicZap, its AmbientDamage along the
+      wave).
+- [ ] ROT homing missiles (course steering 0x0045F8FF.., today a perfect
+      chase), cliff/wall/bridge impact (Impact_Check 0x00461C10),
+      aircraft targets.
+- [x] Translucent blits (Object_Blit 25/50/75 %; anims and particles).
+- [ ] The anim's own convert (+0xBC), AltPalette.
+- [x] House firepower/ROF/armour multipliers (Set_IQ's handicap,
+      Armor_Multiplier) and VeteranAbilities/EliteAbilities, veterancy
+      from kills (finishing pass).
+- [ ] Veterancy: the promotion's sound/EVA and the rank pips; the
+      transport's share (+0x23C); SELF_HEAL, SENSORS, CRUSHER abilities.
+- [ ] For the final phase (frame-for-frame identity, same CRC; moved
+      out of Phase 5 by the owner): the A* tie order of the third
+      scripted move (Mark_Mode_Cells 0x004285D0, probe flood
+      0x00565EB0); the particles' exact Random order (the gas/smoke
+      drift draws, the debris VoxelAnims' own draws, the fire spread
+      table 0x00AF91E4); the order of the debris and death draws against
+      the exe's ReceiveDamage; ra2crc's VOL/HP lines on the port side
+      (Queue.cpp Sync_Hash_Log) and the fight script against ra2ref.
 - [ ] Positional sounds (PlayAt 0x00713E60) for Report=, StartSound.
 - [ ] ra2ref: the seed of a combat run (winedbg hung on attach this
       time) and per-shot Strength reads for more weapon pairs; check the
@@ -883,6 +924,36 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       only the visible ones were compared (Start Scroll, reveal).
 - [x] PowerBook: phase5-all01 passes (2026-11-30, same start view).
 - [ ] PowerBook: phase5-sov01, trigger time per frame.
+- [x] Campaign finishing pass (2026-12-01, host): paradrop teams
+      (Drop_Passenger), cell tags (event 1), team move/deploy (script
+      9), Who_Can_Build owner bits, the production queue (Place_Object
+      abandons with -1), high bridges (Cell_Place_Bridge, ZoneConnections,
+      Zone_Cell, Bridge_Exit_Cell), a player's order frees a foot from
+      its team; scripted player RA2_PLAY (CampaignPlay.cpp); autotests
+      phase5-sov01-play.txt (start to "VICTORY!", Do_Win) and
+      phase5-all01-play.txt (Objective 1, "Mission Failed", Do_Lose).
+- [ ] Merge with skirmish-ai's FootClass Attack/Hunt (24a7d04): then drop
+      the harness's `destroy` from both plays and let the conscripts and
+      Tanya (C4 on ships) do it.
+- [ ] Campaign win/lose flow: score screen and next mission (0x0058F510
+      MapSel, 0x0058F620, win movies 0x005A07F0 in Do_Win 0x0065D7F0),
+      the lose box; the port returns to the menu.
+- [ ] Trigger actions 63 (destroy bridge, BlowUpBridge 0x00473000: both
+      missions start with bridges down, the port keeps them), 14 (change
+      house: ALL01's fort), 41/88, 99, 100, 108, 113, 114/115; team
+      script actions 1, 19, 46.
+- [ ] Bridges: tunnels in ZoneConnections, the fallback 0x005653C0,
+      the owner cell +0x2C, low-bridge marks 0x00568B00, zone updates
+      when a bridge falls or is repaired.
+- [ ] Reinforcements by cargo plane and transports (0x0063A050).
+- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29); the
+      damage-level events 0x26..0x2C of 0x005D3D20 remain open.
+- [ ] SOV01 play: one frame of 31.7 ms on the host (locate; PowerBook).
+- [ ] Final phase (frame identity, not chased in this pass): RA2CRC_INPUT
+      per-frame CRC of the plays against ra2ref; the trigger frames
+      (port: SOV01 paradrop 150, "Con Yard Exists" 776, "Unlock Input 1"
+      907) and the team zone gathering (0x006BA600) unchecked against the
+      reference; ra2ref was busy for this stream.
 
 ### m5.4 Production and economy
 
@@ -1031,16 +1102,36 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       RA2_SUPER_CHARGE, RA2_VICTORY_TEST=win|lose.
 - [x] Reference (V): short-game defeat by selling the yard, score dialog
       values and flow.
-- [ ] Escape in game: the options menu (0x00623550 queues EVENT_OPTIONS,
-      0x00481850 runs the menu) is not ported; Escape still ends the game.
-- [ ] After the skirmish score the reference returns to the skirmish
-      set-up dialog, the port to the main menu.
-- [ ] Score dialog: the background picture (the reference shows the
-      side's victory/defeat art), the dark panel behind the table, the
-      rows in the house colours; time from game frames.
-- [ ] Sidebar clock: the 50 % translucent clock blit draws nothing on the
-      host (an opaque test draw shows the clock); production and super
-      cameos alike (WWLib RLEBlitTransLucent50 / SidebarDrawer).
+- [x] Escape in game: the in-game menu (finishing pass, ui, 3193881):
+      EVENT_OPTIONS, Special_Dialog 0x00481850, menu 0xB5, game controls
+      0xBBB (speed, scroll rate, detail; applied and saved), the leave
+      question 0xB6 (EXIT; DESTRUCT runs Flag_To_Die), the in-game dialog
+      frame and button art. (V) 100 % menu and leave question, 99.86 %
+      controls. tests/autotest/phase5-ingame-menu.txt.
+- [x] After the skirmish score (and after leaving) the port returns to
+      the skirmish set-up, as the reference (finishing pass, ui, 3193881).
+- [x] Score dialog: the side's picture MPASCRN/MPSSCRN behind it
+      (0x006F2A30/0x006F3CD0; finishing pass, ui, 3193881); not compared
+      with the reference.
+- [ ] Score dialog: the dark panel behind the table, the rows in the
+      house colours; time from game frames.
+- [ ] In-game menu: Laden/Speichern/Loeschen (the save dialogs and save
+      games), the keyboard (0x005DA360) and sound (0x00688CD0) dialogs,
+      the network cases (2, 7..9 of 0x00481850), "Neu starten" in a
+      campaign; PauseGame/ResumeGame (0x0065C040/0x0065C140: the sound
+      and the elapsed timer keep running while the menu is open).
+- [ ] In-game menu: the disabled buttons' colours (Laden/Loeschen without
+      saves) against the reference; PowerBook check of the frame and
+      button placement at 640x480 and 800x600.
+- [ ] Skirmish set-up after a game: the reference keeps the resolved AI
+      country (e.g. Libyen) and colour, the port shows Zufaellig/???
+      (96.26 % of the pixels equal).
+- [x] Sidebar clock on the PowerBook (RGB555): drawn (PowerBook run
+      20261201-202758, phase5-build after 29d2358): s00 fully covered after
+      PRODUCE, s01 half swept, s02 plain; the wash's mean colour equals the
+      host's (89,143,173 against ra2ref's 88,140,170). The clock starts as
+      a full light-blue cover and opens clockwise, so a building in
+      production looks like a tinted cameo, not a dial.
 - [ ] Nuke: the silo's door animation and the launch delay, the radiation
       site (RadLevel), the down missile's flight time against the reference
       (port: the payload falls from frame 256 to 1068, 812 frames).

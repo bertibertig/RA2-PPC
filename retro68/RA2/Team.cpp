@@ -19,6 +19,8 @@
 #include "House.h"
 #include "HouseAI.h"  // m5.5
 #include "Infantry.h"
+#include "Locomotion.h"  // campaign pass (Coordinate_Move)
+#include "Production.h"  // campaign pass (Building_Type_Fits)
 #include "Map.h"
 #include "Mouse.h"
 #include "Matrix3d.h"
@@ -421,10 +423,21 @@ static bool Recalculate(TeamClass *team)
 
 namespace {
 
-// game.exe 0x006BA1A0 (Coordinate_Move, partial): every member farther
-// than CloseEnough from the target is sent there (MISSION_MOVE and the
-// destination, once per line); when all are there the line is done. The
-// gathering at the team's zone first (+0x579) is not ported.
+// game.exe 0x006BA1A0 (Coordinate_Move, partial). Campaign pass: the
+// arrival part as in the exe. A member farther than Stray (Close_Enough)
+// from the target cell is sent there (Queue_Mission MOVE and Commence
+// when ready, the destination unless it has one, the destination again
+// when it has another one and is a BalloonHover type or a unit whose
+// NavCom is its own cell); near the target a moving member without a
+// NavCom (and without a TarCom) is idled, and so is a unit whose NavCom
+// is within CloseEnough while its locomotor stands. The line is done
+// when no member still has a NavCom (a unit's NavCom on its own cell
+// counts as none): infantry walk all the way to the cell (SOV01's
+// paratroopers reach the "Unlock Input 1" cell tag). Not ported: the
+// gathering at the team's zone first (0x006BA600 and the members' +0x579
+// flag; the port counts every member as gathered), the height and
+// +0x1B8 tests that keep a member going, the doubled distance of vtable
+// +0x54, the Aggressive (+0xAD) skip of members with a TarCom.
 void Coordinate_Move(TeamClass *team)
 {
     if (team->Members.Count() == 0)
@@ -437,39 +450,63 @@ void Coordinate_Move(TeamClass *team)
         return;
     CoordStruct target = Cell_Coord(team->QueuedTarget, 0);
     target.Z = Map.Get_Cell_Floor_Height(target);
+    AbstractClass *cell = Map[team->QueuedTarget];
     bool all = true;
+    bool any = false;
     for (int i = 0; i < team->Members.Count(); i++) {
         FootClass *member = team->Members[i];
         if (!member->IsActive || member->Strength == 0 || (ScenarioLoading == 0 && member->IsInLimbo))
             continue;
-        int close = Close_Enough(team);
-        if (Distance(member->Center_Coord(), target) > close) {
-            // m5.5: as the exe, a member without a NavCom (+0x494) is sent
-            // again (its move ended short or another mission took over).
-            if (team->MemberOrdered[i] != team->Step || member->NavCom == 0) {
-                // finishing pass (skirmish-ai): a member already sent that
-                // cannot reach the target's zone (the walk locomotor drops
-                // such a destination without a path failure) leaves the
-                // team, as on a failed path (LiberateMember 0x006B8FB0).
-                if (team->MemberOrdered[i] == team->Step
-                    && !member->Is_Destination_Reachable(Cell_Coord(team->QueuedTarget, 0))) {
-                    team->Liberate_Member(member);
-                    return;
-                }
-                if (member->Mission != MISSION_MOVE)
-                    member->Assign_Mission(MISSION_MOVE);
-                member->Assign_Destination_Cell(team->QueuedTarget);
-                team->MemberOrdered[i] = team->Step;
-            }
+        if (member->Get_Mission() == MISSION_UNLOAD || member->MissionQueue == MISSION_UNLOAD) {
             all = false;
-        } else if (team->MemberOrdered[i] == team->Step) {
-            // There: the destination cleared, idle (vtable +0x410, +0x414).
-            member->Assign_Destination(0);
-            member->Enter_Idle_Mode(false);
-            team->MemberOrdered[i] = -2 - team->Step;
+            continue;
         }
+        any = true;
+        bool unit = member->What_Am_I() == RTTI_UNIT;
+        int close = Close_Enough(team);
+        int distance = Distance(member->Center_Coord(), target);
+        TechnoTypeClass const *type = member->Techno_Type_Class();
+        if (distance > close) {
+            // finishing pass (skirmish-ai): a member without a NavCom that
+            // cannot reach the target's zone (the walk locomotor drops such
+            // a destination without a path failure) leaves the team, as on
+            // a failed path (LiberateMember 0x006B8FB0); else the team
+            // waits for it forever.
+            if (member->NavCom == 0 && member->Get_Mission() == MISSION_GUARD
+                && !member->Is_Destination_Reachable(target)) {
+                team->Liberate_Member(member);
+                return;
+            }
+            if (member->Get_Mission() != MISSION_MOVE) {
+                member->Queue_Mission(MISSION_MOVE, false);
+                if (member->Ready_To_Commence())
+                    member->Commence();
+            }
+            if (member->NavCom == 0)
+                member->Assign_Destination(cell);
+            AbstractClass *nav = member->NavCom;
+            if (nav != cell && ((type != 0 && type->BalloonHover) || (unit && nav == Map[member->Get_Cell()])))
+                member->Assign_Destination(cell);
+            all = false;
+            continue;
+        }
+        if (member->Get_Mission() == MISSION_MOVE) {
+            bool idle = false;
+            if (member->NavCom == 0)
+                idle = true;
+            else if (Distance(member->Center_Coord(), member->NavCom->Center_Coord()) <= Rule.CloseEnough
+                     && (member->Locomotor == 0 || !member->Locomotor->Is_Moving()))
+                idle = true;
+            if (idle && member->TarCom == 0) {
+                member->Assign_Destination(0);
+                member->Enter_Idle_Mode(false);
+            }
+        }
+        bool own_cell = unit && member->NavCom != 0 && member->NavCom == Map[member->Get_Cell()];
+        if (member->NavCom != 0 && !own_cell)
+            all = false;
     }
-    if (all && team->IsMoving)
+    if (any && all && team->IsMoving)
         team->StepCompleted = true;
 }
 
@@ -575,6 +612,45 @@ void TeamClass::AI(void)
         if (GuardTimer.Remaining() == 0)
             StepCompleted = true;
         break;
+    // ---- campaign pass: game.exe 0x006BB8B0 (script action 9, Deploy;
+    // the zone gathering not ported, as in Coordinate_Move). A unit that
+    // deploys into a building (the MCV) gets UNLOAD when the building
+    // fits at its cell (the unit lifted, Try_To_Deploy's foundation
+    // corner); the line waits while such a unit is in the team (it leaves
+    // the team as a building).
+    case SCRIPT_DEPLOY: {
+        bool done = true;
+        for (int i = 0; i < Members.Count(); i++) {
+            FootClass *member = Members[i];
+            if (!member->IsActive || member->Strength == 0 || (ScenarioLoading == 0 && member->IsInLimbo))
+                continue;
+            if (member->What_Am_I() == RTTI_UNIT && ((UnitClass *)member)->Type != 0
+                && ((UnitClass *)member)->Type->DeploysInto != 0) {
+                UnitClass *unit = (UnitClass *)member;
+                done = false;
+                if (unit->Get_Mission() == MISSION_UNLOAD)
+                    continue;
+                CellStruct cell = unit->Get_Cell();
+                cell.X -= 1;
+                cell.Y -= 1;
+                unit->Mark(MARK_UP);
+                bool fits = Building_Type_Fits(unit->Type->DeploysInto, cell);
+                unit->Mark(MARK_DOWN);
+                if (fits) {
+                    if (unit->MissionQueue != MISSION_UNLOAD)
+                        RA2Log("Team %s: %s deploys at %d,%d (frame %d)", Type->ID, unit->Name(), cell.X, cell.Y,
+                               Frame);
+                    unit->Assign_Destination(0);
+                    unit->Assign_Target(0);
+                    unit->Queue_Mission(MISSION_UNLOAD, false);
+                }
+            }
+        }
+        if (done)
+            StepCompleted = true;
+        break;
+    }
+    // ---- end ----
     case SCRIPT_JUMP_TO_LINE:
         Script->Set_Mission(line.Argument - 2);
         StepCompleted = true;

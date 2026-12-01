@@ -19,6 +19,7 @@
 #include "Wwendian.h"
 #include "ra2_platform.h"
 #include "Super.h"  // m5.9
+#include "GOptions.h"  // Phase 5 finishing pass (ui): SpecialDialog
 
 namespace {
 
@@ -364,8 +365,16 @@ void EventClass::Execute(void)
                                 Make_Cell(Get_Short(0x0B), Get_Short(0x0D)));
         return;
     case EVENT_OPTIONS:
-        // 0x00A40D48 = 1 (the in-game options menu opens; not ported).
-        RA2Log("unported: OPTIONS (the in-game menu)");
+        // Phase 5 finishing pass (ui): 0x00A40D48 = 1, the in-game menu
+        // opens after the frame (Conquer.cpp Special_Dialog); not while a
+        // recording plays back (0x00A3F600 & 2, not ported).
+        SpecialDialog = SDLG_OPTIONS;
+        return;
+    case EVENT_DESTRUCT:
+        // Phase 5 finishing pass (ui): HouseClass::Flag_To_Die (the
+        // surrender of a network game's leave question).
+        if (index >= 0 && index < Houses.Count())
+            Houses[index]->Flag_To_Die();
         return;
     case EVENT_GAMESPEED:
         // 0x00A40B18; the message for another house's change is not

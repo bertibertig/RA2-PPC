@@ -4,11 +4,15 @@
 # frame 30 every enemy object is blown up (HouseClass::Blowup_All); the
 # defeat check (ShortGame) defeats the computer player, MPlayer_Defeated
 # flags the player's win, the BorrowedTime (SavourDelay) runs out, the game
-# loop ends (0x0053F840) and Do_Win shows the score dialog 0x108; its
-# close button returns to the main menu. RA2_VICTORY_TEST=lose runs the
-# player's defeat the same way.
+# loop ends (0x0053F840) and Do_Win shows the score dialog 0x108 over the
+# side's picture (MPSSCRNS.SHP for the Russians, Phase 5 finishing pass);
+# its close button returns to the skirmish set-up, as in the reference
+# (the finishing pass: Select_Game starts from SessionType 5; it was the
+# main menu before). RA2_VICTORY_TEST=lose runs the player's defeat the
+# same way.
 # Logs: "blows up", "is defeated", "MPlayer_Defeated", "Flag_To_Win",
-# "Do_Win", "Score: ...", "Score screen shown", "Score screen closed".
+# "Do_Win", "Score: ...", "Score screen shown", "Score screen closed",
+# "Skirmish set-up shown".
 timeout 1200
 env RA2_SEED 0x01D1B1A1
 env RA2_AI_COUNTRY Africans
@@ -36,6 +40,8 @@ wait 2000
 shot m59-v01-score.bmp
 click 555 431
 wait_log Score screen closed
-wait 4000
-shot m59-v02-menu.bmp
+wait_log Skirmish set-up shown
+move 300 300
+wait 2000
+shot m59-v02-setup.bmp
 quit

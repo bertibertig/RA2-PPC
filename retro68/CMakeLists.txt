@@ -57,6 +57,9 @@ set(RA2_GAME_SOURCES
     RA2/Display.cpp
     RA2/Egos.cpp
     RA2/Gdlgsupp.cpp
+    # Phase 5 finishing pass (ui): the in-game options menu
+    RA2/GOptions.cpp
+    RA2/GameDlg.cpp
     RA2/Gscreen.cpp
     RA2/Hdata.cpp
     RA2/Init.cpp
@@ -124,6 +127,8 @@ set(RA2_GAME_SOURCES
     RA2/FlyLocomotion.cpp  # m5.7
     RA2/MapNearby.cpp
     RA2/SpawnTest.cpp  # temporary test harness (RA2_SPAWN_TEST)
+    RA2/CampaignPlay.cpp  # campaign pass: the scripted player (RA2_PLAY)
+    RA2/MapBridge.cpp  # campaign pass: bridge flags and ZoneConnections
     # ---- m5.7-hover/teleport ----
     RA2/HoverLocomotion.cpp
     RA2/TeleportLocomotion.cpp
@@ -191,6 +196,8 @@ set(RA2_GAME_SOURCES
     RA2/Combat.cpp
     RA2/Anim.cpp
     RA2/Bullet.cpp
+    RA2/Particle.cpp  # m5.3 finishing: particle systems
+    RA2/Ebolt.cpp  # m5.3 finishing: Tesla bolts, Prism lasers
     # m5.7 rockets (V3, Dreadnought)
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp
@@ -243,6 +250,7 @@ set_property(SOURCE ${RA2_VOXEL_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-c
 # m5.3 combat: the game's x87 rounds toward zero (Combat.h Combat_Chop):
 # no fused multiply-adds, no compile-time folding that assumes nearest.
 set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp RA2/Object.cpp
+    RA2/Particle.cpp  # m5.3 finishing
     RA2/Unit.cpp RA2/Infantry.cpp RA2/Building.cpp
     RA2/Factory.cpp RA2/Production.cpp RA2/House.cpp  # m5.4: build times, costs, power
     RA2/Tiberium.cpp  # m5.4: the Tiberium growth and spread counts

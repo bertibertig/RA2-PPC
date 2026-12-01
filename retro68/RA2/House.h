@@ -66,6 +66,28 @@ public:
     int ArrayIndex;             // +0x30 the house vector index
     HouseTypeClass *Type;       // +0x34
     int IQ;                     // +0xC8
+    // ---- m5.3 finishing (combat): the handicap 0x004E2E40 sets from
+    // Rules [Easy]/[Normal]/[Difficult] (index IQ; x the country's
+    // Firepower=/Groundspeed=/.. in a multiplayer game). Read by Fire
+    // (+0xD0) and Get_ROF (+0xE8 is unused by 1.006: the difficulty's
+    // Armor= has no effect); CostBias/BuildTime for production.
+    struct HandicapStruct {
+        double Firepower;       // +0xD0
+        double Groundspeed;     // +0xD8 (x GameSpeedBias)
+        double Airspeed;        // +0xE0 (x GameSpeedBias)
+        double Armor;           // +0xE8
+        double ROF;             // +0xF0
+        double Cost;            // +0xF8
+        double BuildTime;       // +0x100 (x GameSpeedBias)
+        double RepairDelay;     // +0x108
+        double BuildDelay;      // +0x110
+        HandicapStruct(void) :
+            Firepower(1.0), Groundspeed(1.0), Airspeed(1.0), Armor(1.0), ROF(1.0), Cost(1.0),
+            BuildTime(1.0), RepairDelay(0.02), BuildDelay(0.03)
+        {
+        }
+    } Handicap;
+    // ---- end ----
     int TechLevel;              // +0x11C
     unsigned Allies;            // +0x120 1 << ArrayIndex: itself and the allies made while a scenario is read
     bool IsDefeated;            // +0x13D

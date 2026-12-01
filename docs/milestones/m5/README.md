@@ -95,8 +95,9 @@ phase5-combat-800 (needs an 800x600 ra2.ini).
 - The skirmish AI earns no money: its harvester finds no reachable ore
   (zone reachability, docs/todo.md m5.5); its first buildings come from
   the start credits.
-- The sidebar build clock draws nothing since the last merges, on the
-  host and on the PowerBook (it showed on the PowerBook before).
+- (Corrected 2026-12-01: the sidebar build clock is drawn on the host
+  and the PowerBook — a light-blue 50 % cover that opens clockwise; it
+  was misread as missing.)
 - Not ported: the in-game options menu (Escape returns to the menu),
   aircraft docking and rearming, EVA speech (Phase 6), the dirty-cell
   system (a stand-in redraws changed cells).

@@ -71,6 +71,26 @@ struct CombatRulesStruct {
 extern CombatRulesStruct CombatRules;
 void Read_Combat_Rules(void);
 
+// ---- m5.3 finishing (combat) ----
+// Rules [Easy]/[Normal]/[Difficult] (0x0064DB60 into Rules +0x1198, 0x50
+// bytes each) and the [General] numbers the handicap and veterancy use.
+struct DifficultyStruct {
+    double Firepower, Groundspeed, Airspeed, Armor, ROF, Cost, BuildTime, RepairDelay, BuildDelay;
+    bool BuildSlowdown, DestroyWalls, ContentScan;
+};
+struct CombatRules2Struct {
+    DifficultyStruct Difficulty[3];
+    double GameSpeedBias;   // +0x1080 [General]
+    double VeteranRatio;    // +0x588 [General]
+    double VeteranCap;      // +0x5B8 [General]
+    int WindDirection;      // +0x6D4 [General] (a FacingType; the particles' wind)
+};
+extern CombatRules2Struct CombatRules2;
+class HouseClass;
+// game.exe 0x004E2E40's multipliers (HouseClass::Set_IQ calls it).
+void Assign_Handicap(HouseClass *house, int difficulty);
+// ---- end ----
+
 // The game frame (0x00A40D2C, the exe's Frame), m5.1's counter that
 // MainLoop advances.
 extern int Frame;  // Conquer.cpp (m5.1 merge: the one frame counter)

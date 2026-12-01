@@ -840,7 +840,7 @@ game.exe,0x00415190,AircraftClass::Mission_Paradrop_Approach,Aircraft.cpp,recons
 game.exe,0x00415210,AircraftClass::Mission_Paradrop_Overfly,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x00415300,AircraftClass::Mission_Retreat,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x004153c0,AircraftClass::vf3e,Aircraft.cpp,named,rtti:ra1
-game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,calls; port RA2/Aircraft.cpp (m5.7)
+game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,"calls; port RA2/Aircraft.cpp (m5.7); campaign pass: the passenger leaves the plane's team only (0x00415723)"
 game.exe,0x00415790,AircraftClass::vfdd,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415e70,AircraftClass::vf56,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415ff0,AircraftClass::Mission_Move,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
@@ -1679,7 +1679,7 @@ game.exe,0x0043be20,,Building.cpp,unknown,order
 game.exe,0x0043bfc0,BuildingClass::vf47,Building.cpp,named,rtti:ra1
 game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp; m5.4; port RA2/Building.cpp
 game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,m5.4; port RA2/Building.cpp
-game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,stub,m5.3; Explosion/DestroyAnim and removal only; port RA2/Building.cpp
+game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,partial,m5.3; explosions, DestroyParticleSystems, survivors (m5.3 finishing), removal; no rubble/smudges/per-cell anims; port RA2/Building.cpp
 game.exe,0x0043eba0,,Building.cpp,unknown,calls
 game.exe,0x0043ee70,BuildingClass::vf56,Building.cpp,named,rtti:ra1
 game.exe,0x0043f840,BuildingClass::vf9,Building.cpp,named,rtti:ra1
@@ -2468,7 +2468,7 @@ game.exe,0x004724a0,,Cdfile.cpp,unknown,near
 game.exe,0x00472540,CellClass::Recalc_Attributes,Cdfile.cpp,partial,"port RA2/Cell.cpp; the tile path; overlays, LAT, tubes, shadows unported"
 game.exe,0x00473000,CellClass::BlowUpBridge,Cdfile.cpp,named,near yrpp
 game.exe,0x004732c9,,Cdfile.cpp,unknown,near
-game.exe,0x004732d0,,Cdfile.cpp,unknown,near
+game.exe,0x004732d0,CellClass::Place_Bridge,Cell.cpp,partial,"inferred name: a high bridge overlay (0x18/0xED dir 0; 0x19/0xEE via 0x00473700 dir 6) sets the flags +0x140 on its cell and three neighbours; owner cell +0x2C not ported; campaign pass, port RA2/MapBridge.cpp"
 game.exe,0x00473700,,Cdfile.cpp,unknown,near
 game.exe,0x00473b30,CellClass::Occupy_Down,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp
 game.exe,0x00473d20,,Cdfile.cpp,unknown,near
@@ -2726,7 +2726,7 @@ game.exe,0x004817b0,,Conquer.CPP,unknown,near
 game.exe,0x004817e0,,Conquer.CPP,unknown,near
 game.exe,0x00481810,,Conquer.CPP,unknown,near
 game.exe,0x00481820,,Conquer.CPP,unknown,near
-game.exe,0x00481850,,Conquer.CPP,unknown,path
+game.exe,0x00481850,Special_Dialog,Conquer.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; runs SpecialDialog 0x00A40D48 between frames (cases 1,3,4,5,6; network 2,7..9 not ported); port RA2/Conquer.cpp"
 game.exe,0x00481bf0,Main_Game,Conquer.CPP,partial,path; shell background then Select_Game; port RA2/Conquer.cpp
 game.exe,0x00481f00,,Conquer.CPP,unknown,near
 game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,partial,audio service only; port Call_Back in RA2/Conquer.cpp
@@ -3940,7 +3940,7 @@ game.exe,0x004b6280,,Techno.CPP,unknown,near
 game.exe,0x004b63f0,,Event.CPP,unknown,near
 game.exe,0x004b6470,EventClass::EventClass(SPECIAL_PLACE),Event.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp Event_Special_Place
 game.exe,0x004b6560,,Event.CPP,unknown,near
-game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); port RA2/Event.cpp"
+game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); campaign pass: MEGAMISSION frees the foot from its team (FootClass::Liberate_From_Team); port RA2/Event.cpp"
 game.exe,0x004b7a00,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a20,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a50,,FlyLocomotion.cpp,unknown,near
@@ -4243,7 +4243,7 @@ game.exe,0x004c61a0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (object);
 game.exe,0x004c69f0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (cell): Move without the flash anim; port RA2/Techno.cpp
 game.exe,0x004c6f10,FootClass::vf105,Foot.cpp,named,rtti:ra1
 game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,m5.2; port RA2/Foot.cpp
+game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,"m5.2; port RA2/Foot.cpp; campaign pass: the cell tag's entered-by event at PCP_END"
 game.exe,0x004c7ac0,FootClass::vf77,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b00,FootClass::vf78,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,reconstructed,"m5.8: dock cases; m5.7: transport cases (ENTERING/COME_HERE = 0x11/0x12, RUN_AWAY scatter); port RA2/UnitHarvest.cpp"
@@ -4450,9 +4450,9 @@ game.exe,0x004cf890,,Link.cpp,unknown,near
 game.exe,0x004cf8c0,,Link.cpp,unknown,near
 game.exe,0x004cf8f0,,Link.cpp,unknown,near
 game.exe,0x004cf900,,Link.cpp,unknown,near
-game.exe,0x004cf920,,Link.cpp,unknown,near
-game.exe,0x004cfa00,,GameDlg.CPP,unknown,near
-game.exe,0x004cfc00,,GameDlg.CPP,unknown,path
+game.exe,0x004cf920,Game_Controls_Dialog,GameDlg.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; template 0xBBB in game (0xF5 outside); port RA2/GameDlg.cpp
+game.exe,0x004cfa00,Game_Controls_Apply,GameDlg.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; speed (6 - slider), scroll rate, detail, difficulty, checkboxes; port RA2/GameDlg.cpp"
+game.exe,0x004cfc00,Game_Controls_Procedure,GameDlg.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; label tables 0x7D83C0/0x7D83DC/0x7D83F8/0x7D8404; keyboard/sound buttons switch SpecialDialog; port RA2/GameDlg.cpp
 game.exe,0x004d0020,,Gauge.cpp,unknown,near
 game.exe,0x004d0030,,Gauge.cpp,unknown,near
 game.exe,0x004d0040,,Gauge.cpp,unknown,near
@@ -5181,9 +5181,12 @@ game.exe,0x004dd740,,Ini.CPP,unknown,near
 game.exe,0x004dd770,,Ini.CPP,unknown,near
 game.exe,0x004dd7a0,,Ini.CPP,unknown,near
 game.exe,0x004dd7b0,,Ini.CPP,unknown,near
-game.exe,0x004dd7d0,,Ini.CPP,unknown,near
+game.exe,0x004dd7d0,Game_Options_Process,GOptions.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name/file; in-game menu, template by SessionType (0/5 0xB5, 4 0xFF, else 0xBBA); port RA2/GOptions.cpp"
+game.exe,0x004dd8a0,Game_Options_Procedure,GOptions.cpp,partial,"Phase 5 finishing pass (ui); inferred name; resume/controls/abort done, load/save/delete dialogs logged as unported; port RA2/GOptions.cpp"
 game.exe,0x004ddab4,,Ini.CPP,unknown,near
-game.exe,0x004ddf20,,Ini.CPP,unknown,near
+game.exe,0x004dde00,Set_Load_Buttons,GOptions.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; load/delete enabled when saves exist; port RA2/GOptions.cpp
+game.exe,0x004ddf20,Leave_Dialog,GOptions.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; the leave question 0xB6; port RA2/GOptions.cpp
+game.exe,0x004ddf90,Leave_Procedure,GOptions.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name; 0x6C9 leave (2), 0x712 restart (5, campaign) / observe (4, network), hidden in a skirmish; port RA2/GOptions.cpp"
 game.exe,0x004de1e0,,Ini.CPP,unknown,near
 game.exe,0x004de200,,Ini.CPP,unknown,near
 game.exe,0x004de240,,Ini.CPP,unknown,near
@@ -5326,7 +5329,7 @@ game.exe,0x004e2da0,HouseClass::vf7,House.CPP,named,rtti:ra1
 game.exe,0x004e2de0,HouseClass::vf3,House.CPP,named,rtti:ra1
 game.exe,0x004e2df0,,House.CPP,unknown,order
 game.exe,0x004e2e30,,House.CPP,unknown,order
-game.exe,0x004e2e40,HouseClass::Set_IQ,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp; team delay timer; difficulty multipliers unported
+game.exe,0x004e2e40,HouseClass::Set_IQ,House.CPP,reconstructed,inferred name; m5.5 port RA2/HouseAI.cpp; team delay timer; m5.3 finishing: the handicap (Combat.cpp Assign_Handicap)
 game.exe,0x004e30c0,,House.CPP,unknown,calls
 game.exe,0x004e3660,HouseClass::CanBuild,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004e4094,,House.CPP,unknown,order
@@ -5354,7 +5357,7 @@ game.exe,0x004e63f0,HouseClass::Suspend_Production,House.CPP,reconstructed,m5.4;
 game.exe,0x004e64f0,HouseClass::Abandon_Production,House.CPP,partial,m5.4; port RA2/House.cpp
 game.exe,0x004e6849,,House.CPP,unknown,order
 game.exe,0x004e68d0,HouseClass::Place_Special,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
-game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,m5.4; port RA2/House.cpp
+game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: Abandon_Production with the event's id -1 (the queue's next starts)"
 game.exe,0x004e6f10,,House.CPP,unknown,order
 game.exe,0x004e7070,,House.CPP,unknown,order
 game.exe,0x004e7150,,House.CPP,unknown,order
@@ -5484,7 +5487,7 @@ game.exe,0x004f5570,,House.CPP,unknown,near
 game.exe,0x004f5800,,Techno.CPP,unknown,near
 game.exe,0x004f5840,,Techno.CPP,unknown,near
 game.exe,0x004f5880,,Techno.CPP,unknown,near
-game.exe,0x004f58a0,,Techno.CPP,unknown,calls
+game.exe,0x004f58a0,HouseClass::Armor_Multiplier,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Techno.cpp Armor_Multiplier
 game.exe,0x004f5960,HouseClass::Cost_Multiplier,Techno.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004f5a20,,Techno.CPP,unknown,near
 game.exe,0x004f5a70,HouseClass::Build_Time_Multiplier,Techno.CPP,reconstructed,m5.4; port RA2/House.cpp
@@ -7483,18 +7486,18 @@ game.exe,0x0054e580,MapClass::Place_Crate,Map.cpp,reconstructed,inferred name; p
 game.exe,0x0054e6e0,MapClass::Remove_Crate,Map.cpp,reconstructed,name from RA1; port RA2/Crate.cpp
 game.exe,0x0054e9c2,,Map.cpp,unknown,order
 game.exe,0x0054ebc0,,Map.cpp,unknown,order
-game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,"m5.2; campaign pass: the area links of intact ZoneConnections; port RA2/MapZones.cpp"
 game.exe,0x0054f240,,Map.cpp,unknown,order
 game.exe,0x0054f250,Fill_Area,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054f7c0,Map_Is_Same_Zone,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
-game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,"m5.2; campaign pass: the bridge-deck branch (ZoneConnections From/To); port RA2/MapZones.cpp"
 game.exe,0x0054fa97,,Map.cpp,unknown,order
 game.exe,0x0054fab0,Map_Cell_Number,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054faf0,,Map.cpp,unknown,order
 game.exe,0x0054fb20,MapClass::ResetZones,Map.cpp,named,order
 game.exe,0x0054fc60,MapClass::RecalculateZones,Map.cpp,named,order
-game.exe,0x0054fda0,,Map.cpp,unknown,order
-game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x0054fda0,MapClass::Build_Zone_Connections,Map.cpp,partial,"inferred name: ZoneConnections from the BridgeSet/WoodBridgeSet ramp tiles (tables 0x007E0244/0x007E0284/0x007E02C4); tunnels not ported; campaign pass, port RA2/MapBridge.cpp"
+game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,"m5.2; campaign pass: on the real ZoneConnections, port RA2/MapBridge.cpp"
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
 game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp
@@ -7605,11 +7608,11 @@ game.exe,0x00563d40,,Map.cpp,unknown,order
 game.exe,0x00563d80,Build_Subzones,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x00564290,,Map.cpp,unknown,order
 game.exe,0x00564b20,,Map.cpp,unknown,order
-game.exe,0x00564b60,,Map.cpp,unknown,order
-game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00564b60,MapClass::Link_Bridge_Subzones,Map.cpp,partial,"inferred name: subzone links per ZoneConnection, three lanes (0x007E0454); campaign pass, port RA2/MapZones.cpp"
+game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: lane offset and nearer ramp; port RA2/AStar.cpp"
 game.exe,0x005651e0,,Map.cpp,unknown,order
 game.exe,0x005653c0,,Map.cpp,unknown,order
-game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: real deck ends; port RA2/AStar.cpp"
 game.exe,0x005658c0,,Map.cpp,unknown,order
 game.exe,0x00565a50,,Map.cpp,unknown,order
 game.exe,0x00565e20,,Map.cpp,unknown,order
@@ -9644,7 +9647,7 @@ game.exe,0x005d5d90,ObjectTypeClass::vf24,Object.cpp,named,rtti:ra1
 game.exe,0x005d5df0,,Object.cpp,unknown,order
 game.exe,0x005d5e00,,Object.cpp,unknown,order
 game.exe,0x005d5f40,,Object.cpp,unknown,order
-game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,m5.4; port RA2/House.cpp
+game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: the owner bits of the type and the factory type (vtable +0x70)"
 game.exe,0x005d6150,,Object.cpp,unknown,near
 game.exe,0x005d63f0,,Object.cpp,unknown,near
 game.exe,0x005d66a0,,Object.cpp,unknown,near
@@ -10191,23 +10194,23 @@ game.exe,0x006083c0,,Parasite.cpp,unknown,near
 game.exe,0x006083f0,,Parasite.cpp,unknown,near
 game.exe,0x00608400,,Parasite.cpp,unknown,near
 game.exe,0x00608420,,Parasite.cpp,unknown,near
-game.exe,0x00608440,,Parasite.cpp,unknown,near
+game.exe,0x00608440,ParticleClass::ParticleClass,Particle.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
 game.exe,0x00608980,,ParticleSystem.cpp,unknown,near
 game.exe,0x00608b42,,ParticleSystem.cpp,unknown,near
-game.exe,0x00608bb0,,ParticleSystem.cpp,unknown,calls
+game.exe,0x00608bb0,ParticleClass::Gas_AI,Particle.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp; no terrain/building bounce
 game.exe,0x00609200,,ParticleSystem.cpp,unknown,calls
-game.exe,0x006093a0,,ParticleSystem.cpp,unknown,calls
-game.exe,0x00609540,,ParticleSystem.cpp,unknown,calls
-game.exe,0x00609970,,ParticleSystem.cpp,unknown,calls
-game.exe,0x00609c90,,ParticleSystem.cpp,unknown,calls
-game.exe,0x00609d10,ParticleClass::vf43,Particle.cpp,named,rtti:guess
-game.exe,0x0060a0e0,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060a230,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060a420,,ParticleSystem.cpp,unknown,calls
+game.exe,0x006093a0,ParticleClass::Smoke_AI,Particle.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
+game.exe,0x00609540,ParticleClass::Spark_AI,Particle.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp; no bounce
+game.exe,0x00609970,ParticleClass::Fire_AI,Particle.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
+game.exe,0x00609c90,ParticleClass::Behaviour_AI,Particle.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
+game.exe,0x00609d10,ParticleClass::Draw_It,Particle.cpp,partial,m5.3 finishing; port RA2/Particle.cpp; vtable +0x10C; no spotlight
+game.exe,0x0060a0e0,ParticleClass::Gas_Coord_AI,Particle.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp Position_AI
+game.exe,0x0060a230,ParticleClass::Smoke_Coord_AI,Particle.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp Position_AI; no bridge test
+game.exe,0x0060a420,ParticleClass::Position_AI,Particle.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
 game.exe,0x0060a530,ParticleClass::vf47,Particle.cpp,named,rtti:guess
 game.exe,0x0060a550,ParticleClass::vf40,Particle.cpp,named,rtti:guess
 game.exe,0x0060a5a0,,Particle.cpp,unknown,order
-game.exe,0x0060a5b0,ParticleClass::vf1d,Particle.cpp,named,rtti:guess
+game.exe,0x0060a5b0,ParticleClass::In_Which_Layer,Particle.cpp,reconstructed,m5.3 finishing; LAYER_AIR; port RA2/Particle.h
 game.exe,0x0060a5e0,ParticleClass::vf5,Particle.cpp,named,rtti:guess
 game.exe,0x0060a650,ParticleClass::vf6,Particle.cpp,named,rtti:guess
 game.exe,0x0060a670,ParticleClass::vf74,Particle.cpp,named,rtti:guess
@@ -10230,21 +10233,21 @@ game.exe,0x0060a9f0,,Particle.cpp,unknown,near
 game.exe,0x0060aa20,,Particle.cpp,unknown,near
 game.exe,0x0060aa30,,Particle.cpp,unknown,near
 game.exe,0x0060aa50,,Particle.cpp,unknown,near
-game.exe,0x0060aa70,,Particle.cpp,unknown,near
+game.exe,0x0060aa70,ParticleSystemClass::ParticleSystemClass,ParticleSystem.cpp,reconstructed,m5.3 finishing; port RA2/Particle.cpp
 game.exe,0x0060ad30,,ParticleSystem.cpp,unknown,near
 game.exe,0x0060ae80,,ParticleSystem.cpp,unknown,calls
 game.exe,0x0060b090,ParticleSystemClass::vf43,ParticleSystem.cpp,named,rtti:guess
-game.exe,0x0060b190,,ParticleSystem.cpp,unknown,order
+game.exe,0x0060b190,ParticleSystemClass::Spawn_Held_Particle,ParticleSystem.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
 game.exe,0x0060b240,ParticleSystemClass::SpawnParticle,ParticleSystem.cpp,named,order yrpp
-game.exe,0x0060b2d0,,ParticleSystem.cpp,unknown,calls
+game.exe,0x0060b2d0,ParticleSystemClass::Spawn_Fire_Particle,ParticleSystem.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp Spawn_Held_Particle (appended)
 game.exe,0x0060b449,,ParticleSystem.cpp,unknown,order
 game.exe,0x0060b460,,ParticleSystem.cpp,unknown,order
-game.exe,0x0060b4e0,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060b670,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060bb70,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060c050,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060c7c0,,ParticleSystem.cpp,unknown,calls
-game.exe,0x0060cb70,ParticleSystemClass::vf17,ParticleSystem.cpp,named,rtti:guess
+game.exe,0x0060b4e0,ParticleSystemClass::Gas_AI,ParticleSystem.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
+game.exe,0x0060b670,ParticleSystemClass::Spark_AI,ParticleSystem.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp; no spotlight
+game.exe,0x0060bb70,ParticleSystemClass::Smoke_AI,ParticleSystem.cpp,reconstructed,m5.3 finishing (name inferred); port RA2/Particle.cpp
+game.exe,0x0060c050,ParticleSystemClass::Railgun_AI,ParticleSystem.cpp,named,m5.3 finishing (name inferred); not ported
+game.exe,0x0060c7c0,ParticleSystemClass::Fire_AI,ParticleSystem.cpp,partial,m5.3 finishing (name inferred); port RA2/Particle.cpp; spread table 0x00AF91E4 replaced by a wave
+game.exe,0x0060cb70,ParticleSystemClass::AI,ParticleSystem.cpp,reconstructed,m5.3 finishing; vtable +0x5C; port RA2/Particle.cpp
 game.exe,0x0060cc70,ParticleSystemClass::vf11,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cc90,ParticleSystemClass::vf1d,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cca0,ParticleSystemClass::vfa,ParticleSystem.cpp,named,rtti:guess
@@ -10689,7 +10692,7 @@ game.exe,0x006205a0,,ProgressScreen.cpp,unknown,near
 game.exe,0x006205d0,,ProgressScreen.cpp,unknown,near
 game.exe,0x006205e0,,ProgressScreen.cpp,unknown,near
 game.exe,0x00620600,ParticleSystemTypeClass::ParticleSystemTypeClass,ProgressScreen.cpp,reconstructed,near; port RA2/ParticleSystemType.cpp
-game.exe,0x00620830,ParticleSystemTypeClass::Read_INI,ParticleSystemType.cpp,partial,port RA2/ParticleSystemType.cpp; vtable +0x64; the type references only
+game.exe,0x00620830,ParticleSystemTypeClass::Read_INI,ParticleSystemType.cpp,partial,port RA2/ParticleSystemType.cpp; vtable +0x64; m5.3 finishing: all but the laser/spiral/perturbation keys
 game.exe,0x00620b90,,ParticleSystemType.cpp,unknown,order
 game.exe,0x00620c60,ParticleSystemTypeClass::vfd,ParticleSystemType.cpp,named,rtti:guess
 game.exe,0x00620d00,ParticleSystemTypeClass::vf3,ParticleSystemType.cpp,named,rtti:guess
@@ -10717,7 +10720,7 @@ game.exe,0x006210f0,,ParticleSystemType.cpp,unknown,near
 game.exe,0x00621100,,ParticleSystemType.cpp,unknown,near
 game.exe,0x00621120,ParticleTypeClass::ParticleTypeClass,ParticleSystemType.cpp,reconstructed,near; port RA2/ParticleType.cpp
 game.exe,0x00621462,,ParticleType.cpp,unknown,near
-game.exe,0x00621490,ParticleTypeClass::Read_INI,ParticleType.cpp,partial,port RA2/ParticleType.cpp; vtable +0x64; the type references only
+game.exe,0x00621490,ParticleTypeClass::Read_INI,ParticleType.cpp,reconstructed,port RA2/ParticleType.cpp; vtable +0x64; m5.3 finishing: all keys
 game.exe,0x00621960,,ParticleType.cpp,unknown,order
 game.exe,0x00621a10,ParticleTypeClass::vfd,ParticleType.cpp,named,rtti:guess
 game.exe,0x00621b50,ParticleTypeClass::vf3,ParticleType.cpp,named,rtti:guess
@@ -10772,9 +10775,9 @@ game.exe,0x00623300,,Techno.CPP,unknown,near
 game.exe,0x00623320,,Techno.CPP,unknown,near
 game.exe,0x00623370,,Techno.CPP,unknown,near
 game.exe,0x006233a0,Queue_Out_Event,Techno.CPP,reconstructed,calls; m5.1 (inferred name); port RA2/Queue.cpp
-game.exe,0x00623550,,Techno.CPP,unknown,near
+game.exe,0x00623550,Queue_Options,Techno.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; OptionsCommandClass (Escape) queues EVENT_OPTIONS; port RA2/GOptions.cpp
 game.exe,0x00623600,,Techno.CPP,unknown,near
-game.exe,0x006236b0,,Techno.CPP,unknown,near
+game.exe,0x006236b0,Queue_Exit,Techno.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; queues EVENT_EXIT; port RA2/GOptions.cpp
 game.exe,0x00623770,Queue_AI,Queue.CPP,partial,"m5.1: single-player path (OutList to DoList, Execute_DoList, Clean_DoList); port RA2/Queue.cpp"
 game.exe,0x00623b00,,Queue.CPP,unknown,path
 game.exe,0x00624850,,Queue.CPP,unknown,order
@@ -11318,7 +11321,7 @@ game.exe,0x0064d610,RulesClass::Land_Characteristics,Scenario.CPP,reconstructed,
 game.exe,0x0064d850,,Scenario.CPP,unknown,near
 game.exe,0x0064d9e0,,Scenario.CPP,unknown,near
 game.exe,0x0064db10,,Scenario.CPP,unknown,near
-game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,named,near
+game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,reconstructed,near; m5.3 finishing: port RA2/Combat.cpp Read_Difficulty
 game.exe,0x0064dc90,RulesClass::Read_Movies,Scenario.CPP,named,near
 game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,reconstructed,port RA2/Rules.cpp
 game.exe,0x0064de70,,Scenario.CPP,unknown,near
@@ -11843,9 +11846,9 @@ game.exe,0x00672a10,,Session.CPP,unknown,order
 game.exe,0x00672a30,Session_Set_Side,Session.CPP,reconstructed,inferred name; random side through Audio_Random_Ranged; port RA2/Session.cpp
 game.exe,0x00672ae0,Session_Set_Color,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
 game.exe,0x00672bb0,Session_Resolve_Random_Players,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
-game.exe,0x00672de0,,Session.CPP,unknown,order
-game.exe,0x00672e70,,Session.CPP,unknown,order
-game.exe,0x00672f10,In_Game,Session.CPP,stub,order; inferred name; always false in the front end; port RA2/Ownrdraw.cpp
+game.exe,0x00672de0,Set_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; sets Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
+game.exe,0x00672e70,Clear_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; clears Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
+game.exe,0x00672f10,In_Game,Session.CPP,reconstructed,order; inferred name; Session +0x3080 (Phase 5 finishing pass (ui)); port RA2/Ownrdraw.cpp SessionInGame
 game.exe,0x00672f20,,Session.CPP,unknown,order
 game.exe,0x00672f50,,Session.CPP,unknown,order
 game.exe,0x00672f90,,Session.CPP,unknown,order
@@ -13558,7 +13561,7 @@ game.exe,0x006b9610,,Team.cpp,unknown,order
 game.exe,0x006b9aa0,,Team.cpp,unknown,order
 game.exe,0x006b9bb0,,Team.cpp,unknown,calls
 game.exe,0x006b9f40,,Team.cpp,unknown,calls
-game.exe,0x006ba1a0,Coordinate_Move,Team.cpp,partial,"m5.6, port RA2/Team.cpp"
+game.exe,0x006ba1a0,TeamClass::Coordinate_Move,Team.cpp,partial,"m5.6, port RA2/Team.cpp; campaign pass: the arrival test (CloseEnough, NavCom, locomotor); the zone gathering 0x006BA600 not ported"
 game.exe,0x006ba600,,Team.cpp,unknown,order
 game.exe,0x006ba8e0,,Team.cpp,unknown,order
 game.exe,0x006ba990,,Team.cpp,unknown,order
@@ -13578,7 +13581,7 @@ game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
 game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
-game.exe,0x006bb8b0,,Team.cpp,unknown,calls
+game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,"inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY"
 game.exe,0x006bbbb0,,Team.cpp,unknown,calls
 game.exe,0x006bbee1,,Team.cpp,unknown,order
 game.exe,0x006bbf20,,Team.cpp,unknown,calls
@@ -13784,7 +13787,7 @@ game.exe,0x006cd880,TechnoClass::vf78,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd8b0,TechnoClass::vfe9,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd940,TechnoClass::vfde,Techno.CPP,named,rtti:ra1
 game.exe,0x006cdc40,TechnoClass::Take_Damage,Techno.CPP,partial,"m5.3; house armor 1.0, no particles/retaliation/voice; port RA2/Techno.cpp"
-game.exe,0x006ced90,TechnoClass::vf37,Techno.CPP,named,rtti:ra1
+game.exe,0x006ced90,TechnoClass::Record_The_Kill,Techno.CPP,partial,"rtti:ra1; vtable +0xDC (campaign pass) or +0x94 (m5.3 finishing): to check; the tag events of a death (6, 4, 7, 48, 29); the experience (Record_Experience); the kill score is Score_Record_Kill; transport +0x23C not ported; port RA2/Techno.cpp"
 game.exe,0x006cf130,TechnoClass::NearbyLocation,Techno.CPP,named,order yrpp
 game.exe,0x006cf250,TechnoClass::vffc,Techno.CPP,named,rtti:ra1
 game.exe,0x006cf300,TechnoClass::vffd,Techno.CPP,named,rtti:ra1
@@ -14631,8 +14634,8 @@ game.exe,0x006f2750,,TextLabel.cpp,unknown,near
 game.exe,0x006f2827,,TextLabel.cpp,unknown,near
 game.exe,0x006f2830,,TextLabel.cpp,unknown,near
 game.exe,0x006f2840,,TextLabel.cpp,unknown,near
-game.exe,0x006f2a30,,TextLabel.cpp,unknown,near
-game.exe,0x006f2ab0,,TextLabel.cpp,unknown,near
+game.exe,0x006f2a30,Load_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; MPASCRNS/L or MPSSCRNS/L.SHP + MPASCRN/MPSSCRN.PAL by Scen +0x2239; port RA2/HouseWin.cpp
+game.exe,0x006f2ab0,Free_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; port RA2/HouseWin.cpp
 game.exe,0x006f2b40,,TextLabel.cpp,unknown,near
 game.exe,0x006f2c40,Load_Faction_Art,TextLabel.cpp,reconstructed,"near; inferred name; FSA/FSBC/FSS/FSBKGD SM or LG SHP, FSSCRN.PAL; port RA2/Shell.cpp"
 game.exe,0x006f2d00,Free_Faction_Art,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
@@ -14654,7 +14657,7 @@ game.exe,0x006f3a60,Draw_Shell_Map_Button,TextLabel.cpp,reconstructed,near; infe
 game.exe,0x006f3ac0,Draw_Shell_Top_Panel,TextLabel.cpp,reconstructed,near; inferred name; SDTP frame 1; port RA2/Shell.cpp
 game.exe,0x006f3b20,Draw_Shell_Main_Screen_Anim,TextLabel.cpp,stub,near; inferred name; logs unported; port RA2/Shell.cpp
 game.exe,0x006f3bf0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3cd0,,TextLabel.cpp,unknown,near
+game.exe,0x006f3cd0,Draw_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; shell frame + score picture at the main screen; port RA2/HouseWin.cpp
 game.exe,0x006f3d50,Load_Shell_Shapes,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3e30,Load_Shell_Palettes,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3e70,Calc_Shell_Layout,Shell.cpp,reconstructed,inferred name; __fastcall width height
@@ -14666,9 +14669,9 @@ game.exe,0x006f44d0,Init_UI_Art,UICmnds.cpp,reconstructed,inferred name; port RA
 game.exe,0x006f4590,UI_Art_Loaded,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f45a0,Set_UI_Text_Color,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f45e0,UI_Sidebar_Palette,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
-game.exe,0x006f45f0,,UICmnds.cpp,unknown,near
+game.exe,0x006f45f0,UI_Sidebar_Drawer,UICmnds.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; SIDEBAR.PAL drawer; port RA2/UICmnds.cpp
 game.exe,0x006f461e,,UICmnds.cpp,unknown,near
-game.exe,0x006f4620,,UICmnds.cpp,unknown,near
+game.exe,0x006f4620,Draw_UI_Frame,UICmnds.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name; the in-game dialog frame (BKGD*, sidebar pieces, LSPACER, L/RENDCAP); port RA2/UICmnds.cpp"
 game.exe,0x006f4b00,Load_UI_Shapes,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f4c89,,UICmnds.cpp,unknown,near
 game.exe,0x006f4c90,Layout_UI_Art,UICmnds.cpp,reconstructed,inferred name; copies 0x00AC10C8/10A0/1080 unused; port RA2/UICmnds.cpp
@@ -14864,7 +14867,7 @@ game.exe,0x00707c20,UnitClass::vf5,Unit.CPP,named,rtti:ra1
 game.exe,0x00707db0,UnitClass::vf6,Unit.CPP,named,rtti:ra1
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
 game.exe,0x00707e90,UnitClass::vfa,Unit.CPP,named,rtti:ra1
-game.exe,0x00707ed0,UnitClass::vf37,Unit.CPP,named,rtti:ra1
+game.exe,0x00707ed0,UnitClass::Record_The_Kill,Unit.CPP,partial,"vtable +0xDC; campaign pass: 7, 48, 29 before the techno part (in TechnoClass::Record_The_Kill); ShouldReplace +0x290 not ported; port RA2/Techno.cpp"
 game.exe,0x00707f50,UnitClass::vf7e,Unit.CPP,named,rtti:ra1
 game.exe,0x00707f60,,Unit.CPP,unknown,calls
 game.exe,0x007081e3,,Unit.CPP,unknown,calls
@@ -15099,11 +15102,11 @@ game.exe,0x007131d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713300,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713340,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713350,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00713360,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007133a0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00713360,VeterancyStruct::Add,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Techno.cpp TechnoClass::Add_Experience
+game.exe,0x007133a0,VeterancyStruct::Is_Veteran,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Techno.h
 game.exe,0x007133d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713400,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00713420,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00713420,VeterancyStruct::Is_Elite,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Techno.h
 game.exe,0x00713440,,VeinholeMonster.cpp,unknown,near
 game.exe,0x0071348e,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007134e0,,VeinholeMonster.cpp,unknown,near
@@ -15111,7 +15114,7 @@ game.exe,0x00713510,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713520,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713550,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713580,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00713590,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00713590,VeterancyStruct::Set_From_Percent,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Unit.cpp Infantry.cpp Aircraft.cpp readers
 game.exe,0x007135a0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007135c0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007135f0,,VeinholeMonster.cpp,unknown,near

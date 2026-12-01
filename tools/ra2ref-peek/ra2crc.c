@@ -26,6 +26,26 @@
  * RA2CRC_TRACE_FROM=M starts the trace at frame M instead (the Random
  * breakpoints trap every generator's draws: the game runs slowly while
  * they are set).
+ * Campaign pass: with RA2CRC_INPUT=FILE (a Windows path) the in-game
+ * input of a port autotest script is sent frame-exactly: "tick N" makes
+ * the following commands (click X Y [right], down/up X Y [right], move X
+ * Y, key NAME) wait for the breakpoint of frame N - 1, where they are
+ * posted to the game's window (SetCursorPos, WM_MOUSEMOVE, the button or
+ * key messages) while the game is stopped; the game reads them in frame
+ * N's input, as the port does after its Frame++ (g_nRA2LogicTick).
+ * Lines before the first "tick" (the menu path) are ignored.
+ * Phase 5 combat (finishing pass): RA2CRC_SEED=S writes S to 0x00A40D40
+ * at the attach: Init_Random 0x00515710 takes it instead of GetTickCount
+ * (its "fixed seed" word), so the reference plays a chosen seed and a
+ * scripted fight meets the same start positions as the port's RA2_SEED.
+ * RA2CRC_EVENTS=1 sets a breakpoint at EventClass::Execute 0x004B65C0
+ * ("EVT frame F type T house H": the frame an order ran, for the port
+ * script's "tick"). RA2CRC_VOL=1 adds one line per frame with the counts
+ * of the short-lived kinds and a hash of every techno's strength:
+ * "VOL frame F anims A bullets B parts P psys S vanims V waves W ebolts E
+ * hp H" (the port's RA2_CRC_LOG writes the same line), and
+ * RA2CRC_HP_EVERY=N every N frames one "HP frame F kind index type
+ * strength x y" line per techno with less than its type's strength.
  * Build: i686-w64-mingw32-gcc -O2 ra2crc.c -o ra2crc.exe
  * Layouts: docs/findings.md "Logic loop, events and CRC (m5.1)". */
 #include <windows.h>
@@ -46,6 +66,17 @@
 #define PLAYER_PTR 0x00A35DB4 /* m5.4 */
 
 static HANDLE proc;
+/* Phase 5 combat: the short-lived kinds' vectors (items, count at +0xC). */
+#define ANIMS 0x00A40964
+#define BULLETS 0x00A40CEC
+#define PARTICLES 0x00A35E2C
+#define PSYSTEMS 0x00AC0D64
+#define VANIMS 0x008399D4
+#define WAVES 0x00A40BEC
+#define EBOLTS 0x00853054
+#define FIXED_SEED 0x00A40D40
+#define EXECUTE_FN 0x004B65C0
+static int vol_lines, hp_every;
 #define RANDOM_FN 0x00638840
 #define RANGED_FN 0x006388A0
 static FILE *out;
@@ -139,6 +170,38 @@ static void detail(const char *section, DWORD object, int rtti, int frame, int t
     if (turret)
         fprintf(out, " %u", facing8(object + 0x2F8, frame));
     fprintf(out, "\n");
+}
+
+/* Phase 5 combat: VOL and HP lines (header). Strength +0x6C; the type
+ * (+0x418 building, +0x5AC unit, +0x5A8 infantry) has its Strength at
+ * +0xA0 and its ID at +0x24. */
+static void vol_line(int frame)
+{
+    static const DWORD vectors[3] = {0x00A35E4C, 0x0086619C, 0x00A40AFC};
+    static const DWORD types[3] = {0x5A8, 0x5AC, 0x418};
+    static const char *kinds[3] = {"inf", "unit", "bld"};
+    unsigned hp = 0;
+    int k, i, n;
+    for (k = 0; k < 3; k++) {
+        DWORD items = rd(vectors[k]);
+        n = (int)rd(vectors[k] + 0xC);
+        for (i = 0; i < n; i++) {
+            DWORD object = rd(items + i * 4), type = rd(object + types[k]);
+            int strength = (int)rd(object + 0x6C);
+            hp = add_crc(hp, (unsigned)strength);
+            if (hp_every > 0 && frame % hp_every == 0 && strength < (int)rd(type + 0xA0)) {
+                char id[0x19];
+                SIZE_T got;
+                memset(id, 0, sizeof id);
+                ReadProcessMemory(proc, (void *)(type + 0x24), id, 0x18, &got);
+                fprintf(out, "HP frame %d %s %d %s %d %ld %ld\n", frame, kinds[k], i, id, strength,
+                        (long)(int)rd(object + 0x88), (long)(int)rd(object + 0x8C));
+            }
+        }
+    }
+    fprintf(out, "VOL frame %d anims %d bullets %d parts %d psys %d vanims %d waves %d ebolts %d hp %08X\n", frame,
+            (int)rd(ANIMS + 0xC), (int)rd(BULLETS + 0xC), (int)rd(PARTICLES + 0xC), (int)rd(PSYSTEMS + 0xC),
+            (int)rd(VANIMS + 0xC), (int)rd(WAVES + 0xC), (int)rd(EBOLTS + 0xC), hp);
 }
 
 static void frame_line(int detail_frame)
@@ -237,6 +300,8 @@ static void frame_line(int detail_frame)
             }
         }
     }
+    if (vol_lines)
+        vol_line(frame);
     if (show) {
         items = rd(INFANTRY);
         n = (int)rd(INFANTRY + 0xC);
@@ -380,6 +445,119 @@ static void new_objects(int frame)
     }
 }
 
+/* Campaign pass: frame-exact input (RA2CRC_INPUT). */
+struct input_cmd {
+    int tick;
+    char what; /* c click, d down, u up, m move, k key */
+    int x, y, right;
+    unsigned key;
+};
+static struct input_cmd inputs[4096];
+static int ninputs, next_input;
+static DWORD game_pid;
+static HWND game_window;
+
+static unsigned key_code(const char *name)
+{
+    if (strcmp(name, "Escape") == 0) return VK_ESCAPE;
+    if (strcmp(name, "Return") == 0) return VK_RETURN;
+    if (strcmp(name, "Space") == 0) return VK_SPACE;
+    if (strcmp(name, "Left") == 0) return VK_LEFT;
+    if (strcmp(name, "Right") == 0) return VK_RIGHT;
+    if (strcmp(name, "Up") == 0) return VK_UP;
+    if (strcmp(name, "Down") == 0) return VK_DOWN;
+    if (strcmp(name, "Backspace") == 0) return VK_BACK;
+    if (strcmp(name, "F12") == 0) return VK_F12;
+    if (strncmp(name, "Keypad ", 7) == 0) return (unsigned)(VK_NUMPAD0 + name[7] - '0');
+    return (unsigned)(unsigned char)name[0];
+}
+
+static void read_inputs(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    char line[512], command[16], argument[480], extra[16];
+    int tick = -1;
+    if (f == NULL) {
+        fprintf(stderr, "ra2crc: input %s not found\n", path);
+        return;
+    }
+    while (fgets(line, sizeof line, f) && ninputs < 4096) {
+        struct input_cmd *c = &inputs[ninputs];
+        if (line[0] == '#' || sscanf(line, "%15s %479[^\r\n]", command, argument) < 1)
+            continue;
+        if (strcmp(command, "tick") == 0) {
+            tick = atoi(argument);
+            continue;
+        }
+        if (tick < 0)
+            continue;
+        memset(c, 0, sizeof *c);
+        c->tick = tick;
+        extra[0] = 0;
+        if ((strcmp(command, "click") == 0 || strcmp(command, "down") == 0 || strcmp(command, "up") == 0
+             || strcmp(command, "move") == 0) && sscanf(argument, "%d %d %15s", &c->x, &c->y, extra) >= 2) {
+            c->what = command[0] == 'c' ? 'c' : command[0] == 'd' ? 'd' : command[0] == 'u' ? 'u' : 'm';
+            c->right = strcmp(extra, "right") == 0;
+            ninputs++;
+        } else if (strcmp(command, "key") == 0) {
+            c->what = 'k';
+            c->key = key_code(argument);
+            ninputs++;
+        }
+    }
+    fclose(f);
+}
+
+static BOOL CALLBACK find_window(HWND hwnd, LPARAM unused)
+{
+    DWORD pid = 0;
+    (void)unused;
+    GetWindowThreadProcessId(hwnd, &pid);
+    if (pid == game_pid && IsWindowVisible(hwnd) && GetParent(hwnd) == NULL) {
+        game_window = hwnd;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static void send_inputs(int frame)
+{
+    while (next_input < ninputs && inputs[next_input].tick - 1 <= frame) {
+        struct input_cmd *c = &inputs[next_input++];
+        LPARAM xy = (LPARAM)((c->y << 16) | (c->x & 0xFFFF));
+        if (game_window == NULL)
+            EnumWindows(find_window, 0);
+        if (game_window == NULL) {
+            fprintf(out, "# input at frame %d: no game window\n", frame);
+            continue;
+        }
+        if (c->what != 'k') {
+            SetCursorPos(c->x, c->y);
+            PostMessageA(game_window, WM_MOUSEMOVE, 0, xy);
+        }
+        switch (c->what) {
+        case 'c':
+            PostMessageA(game_window, c->right ? WM_RBUTTONDOWN : WM_LBUTTONDOWN, c->right ? MK_RBUTTON : MK_LBUTTON, xy);
+            PostMessageA(game_window, c->right ? WM_RBUTTONUP : WM_LBUTTONUP, 0, xy);
+            break;
+        case 'd':
+            PostMessageA(game_window, c->right ? WM_RBUTTONDOWN : WM_LBUTTONDOWN, c->right ? MK_RBUTTON : MK_LBUTTON, xy);
+            break;
+        case 'u':
+            PostMessageA(game_window, c->right ? WM_RBUTTONUP : WM_LBUTTONUP, 0, xy);
+            break;
+        case 'k':
+            PostMessageA(game_window, WM_KEYDOWN, c->key, 0x00000001);
+            PostMessageA(game_window, WM_KEYUP, c->key, 0xC0000001);
+            break;
+        default:
+            break;
+        }
+        fprintf(out, "# input at frame %d (tick %d): %c %d %d%s key %u\n", frame, c->tick, c->what, c->x, c->y,
+                c->right ? " right" : "", c->key);
+    }
+}
+
 /* m5.5 trace: one line per scenario draw. */
 static void trace_draw(DWORD fn, CONTEXT *c, int frame, int loaded)
 {
@@ -407,14 +585,16 @@ static void trace_draw(DWORD fn, CONTEXT *c, int frame, int loaded)
 int main(int argc, char **argv)
 {
     DWORD pid = 0;
-    DWORD bp[3] = {BREAK_AT, RANDOM_FN, RANGED_FN};
-    unsigned char saved[3] = {0, 0, 0};
+    DWORD bp[4] = {BREAK_AT, RANDOM_FN, RANGED_FN, EXECUTE_FN};
+    unsigned char saved[4] = {0, 0, 0, 0};
     int nbp = 1;
-    DWORD pending[3] = {0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
+    DWORD pending[4] = {0, 0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
+    int events = getenv("RA2CRC_EVENTS") ? atoi(getenv("RA2CRC_EVENTS")) : 0;
+    DWORD fixed_seed = getenv("RA2CRC_SEED") ? strtoul(getenv("RA2CRC_SEED"), 0, 0) : 0;
     int limit = argc > 2 ? atoi(argv[2]) : 600, detail_frame = argc > 3 ? atoi(argv[3]) : -1;
     int trace_to = getenv("RA2CRC_TRACE") ? atoi(getenv("RA2CRC_TRACE")) : -1;
     int trace_from = getenv("RA2CRC_TRACE_FROM") ? atoi(getenv("RA2CRC_TRACE_FROM")) : 0;
-    int armed[3] = {1, 0, 0};
+    int armed[4] = {1, 0, 0, 0};
     int hits = 0, b;
     unsigned char int3 = 0xCC;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -422,8 +602,12 @@ int main(int argc, char **argv)
     SIZE_T got;
     DEBUG_EVENT ev;
 
-    if (trace_to >= 0)
-        nbp = 3;
+    if (trace_to >= 0 || events)
+        nbp = events ? 4 : 3;
+    vol_lines = getenv("RA2CRC_VOL") ? atoi(getenv("RA2CRC_VOL")) : 0;
+    hp_every = getenv("RA2CRC_HP_EVERY") ? atoi(getenv("RA2CRC_HP_EVERY")) : 0;
+    if (getenv("RA2CRC_INPUT"))
+        read_inputs(getenv("RA2CRC_INPUT"));
     pe.dwSize = sizeof pe;
     for (BOOL ok = Process32First(snap, &pe); ok; ok = Process32Next(snap, &pe))
         if (_stricmp(pe.szExeFile, "game.exe") == 0)
@@ -433,6 +617,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "cannot attach (pid %lu, error %lu)\n", pid, GetLastError());
         return 1;
     }
+    game_pid = pid;
     DebugSetProcessKillOnExit(FALSE);
     out = fopen(argv[1], "w");
     while (hits < limit && WaitForDebugEvent(&ev, 900000)) {
@@ -441,11 +626,15 @@ int main(int argc, char **argv)
             proc = ev.u.CreateProcessInfo.hProcess;
             for (b = 0; b < nbp; b++) {
                 ReadProcessMemory(proc, (void *)bp[b], &saved[b], 1, &got);
-                armed[b] = b == 0 || trace_from <= 0;
+                armed[b] = b == 0 || (b == 3 ? events : trace_to >= 0 && trace_from <= 0);
                 if (armed[b]) {
                     WriteProcessMemory(proc, (void *)bp[b], &int3, 1, &got);
                     FlushInstructionCache(proc, (void *)bp[b], 1);
                 }
+            }
+            if (fixed_seed != 0) {
+                WriteProcessMemory(proc, (void *)FIXED_SEED, &fixed_seed, 4, &got);
+                fprintf(out, "# fixed seed 0x%08lX written to 0x%08X\n", fixed_seed, FIXED_SEED);
             }
             fprintf(out, "# attached, frame %ld\n", (long)(int)rd(FRAME));
             fflush(out);
@@ -473,10 +662,11 @@ int main(int argc, char **argv)
                     ++hits;
                     frame_line(detail_frame);
                     new_objects((int)rd(FRAME));
+                    send_inputs((int)rd(FRAME));
                     /* the draw trace's window [RA2CRC_TRACE_FROM, RA2CRC_TRACE]
                      * for the next frame (the Random breakpoints trap every
                      * caller, the non-critical generator too: slow) */
-                    for (b = 1; b < nbp; b++) {
+                    for (b = 1; b < nbp && b < 3; b++) {
                         int next = (int)rd(FRAME) + 1;
                         int want = next >= trace_from && next <= trace_to;
                         if (want != armed[b]) {
@@ -487,6 +677,12 @@ int main(int argc, char **argv)
                             }
                         }
                     }
+                } else if (which == 3) {
+                    /* EventClass::Execute (ecx = the event: +0 type, +2 house) */
+                    unsigned char head[4] = {0, 0, 0, 0};
+                    ReadProcessMemory(proc, (void *)c.Ecx, head, 4, &got);
+                    fprintf(out, "EVT frame %d type %d house %d\n", (int)rd(FRAME), head[0], head[2]);
+                    fflush(out);
                 } else {
                     int frame = (int)rd(FRAME);
                     if (frame <= trace_to)

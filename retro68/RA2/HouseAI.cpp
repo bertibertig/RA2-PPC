@@ -394,11 +394,12 @@ void HouseClass::AI_Unlink_Anger(void)
     }
 }
 
-// game.exe 0x004E2E40 (the IQ and the team delay timer; the [Easy]/
-// [Normal]/[Difficult] multipliers are not ported).
+// game.exe 0x004E2E40 (the IQ, the handicap of Rules [Easy]/[Normal]/
+// [Difficult] (m5.3 finishing, Combat.cpp) and the team delay timer).
 void HouseClass::Set_IQ(int iq)
 {
     IQ = iq;
+    Assign_Handicap(this, iq);
     AIData.TeamTimerStart = Frame;
     AIData.TeamTimerLength = AIRule.TeamDelays[Diff(this)] + ArrayIndex * 0xAF;
 }

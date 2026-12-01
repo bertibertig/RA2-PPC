@@ -9,7 +9,8 @@
 # their shadows, the shroud edge, the sidebar with 10000 credits and the
 # command bar. Then two arrow keys scroll it up-left (more trees and a
 # cliff come into view) and the pointer at the right edge scrolls it back
-# right; Escape (port-only) returns to the main menu. quit.
+# right; Escape opens the in-game menu (0xB5, since the Phase 5 finishing
+# pass; it returned to the main menu before). quit.
 # Compare with ra2ref (docs/findings.md "Phase 4 exit comparison"): the
 # seed read from the reference with winedbg.
 # The map: every runner starts from the install's ra2.ini with [Skirmish]
