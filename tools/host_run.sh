@@ -98,6 +98,9 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
         # m5.5: the skirmish AI (the same rounding).
         RA2/HouseAI.cpp|RA2/Base.cpp)
             compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
+        # Phase 5 finishing (skirmish-start): the crate timers (the same rounding).
+        RA2/Crate.cpp)
+            compile g++ "$f" "${CXXFLAGS[@]}" -msse2 -mfpmath=sse -ffp-contract=off -frounding-math ;;
         *) compile g++ "$f" "${CXXFLAGS[@]}" ;;
     esac
 done

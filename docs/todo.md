@@ -1115,6 +1115,34 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       alloc-dealloc-mismatch, pre-existing; host ASan runs need
       ASAN_OPTIONS=alloc_dealloc_mismatch=0).
 
+### Phase 5 finishing: crates and the multiplayer start (skirmish-start)
+
+- [x] Crates (RA2/Crate.cpp): map crate slots and regeneration timers,
+      Place_Random_Crate, Crate_AI in LogicClass::AI, [CrateRules] and
+      [Powerups], the start crates of Multiplayer_Start, collecting by
+      the Drive and Walk locomotors; goodies Money, Unit, HealBase,
+      Reveal, Armor, Speed, Firepower, Veteran (tests/autotest/
+      phase5-crate.txt, test aid RA2_CRATE_AT).
+- [x] TechnoTypeClass::Trainable defaults to true (0x006D9B40).
+- [x] Computer house start: AIHateDelays enemy timer and the
+      MultiplayerAICM bonus money (0x0065EA31).
+- [ ] Goodies still falling back to money (logged once): Cloak,
+      Darkness, Explosion, Napalm, ICBM, Gas, Tiberium, Invulnerability,
+      IonStorm, Pod (all weight 0 in rules.ini, so only maps or mods
+      that give them a weight reach them; Squad is money in the exe too).
+- [ ] Crate collection in the Ship, Hover, Mech and Teleport locomotors.
+- [ ] Crate sounds and EVA lines, the goodie's message text.
+- [ ] Put_Crate_Overlay's IsClearToMove test (simplified), HealBase's
+      techno-only restriction, the Scen +0x223C flag in Collect_Crate.
+- [ ] Final phase (same CRC from frame 0; docs/findings.md "Crates and
+      the multiplayer start"): the pre-game draw order (4 house draws in
+      the reference vs. 10 in the port; the "ranged 0 0" facing draw after
+      each start unit, 0x005B82B7/0x005B82D6; ore twinkle 255 vs.
+      272-275 draws; the extra growth draw from 0x006E9E4C), the
+      ground-layer tie group (m5.1 item above), an RNG-sync debug aid
+      (RA2_RND_TRACE exists; a reference-aligned compare by caller is
+      not automated).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

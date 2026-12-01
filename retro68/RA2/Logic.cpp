@@ -3,6 +3,7 @@
 // LogicClass of game.exe 1.006 (Logic.cpp; see Logic.h). Phase 5 m5.1.
 
 #include "Logic.h"
+#include "Crate.h"  // Phase 5 finishing (skirmish-start)
 
 #include "House.h"
 #include "Object.h"
@@ -119,6 +120,12 @@ void LogicClass::AI(void)
     RA2_PROF_BEGIN(RA2_PROF_COMBAT);
     Logic_Combat_AI();
     RA2_PROF_END(RA2_PROF_COMBAT);
+    // ---- Phase 5 finishing (skirmish-start) ----
+    // 0x0053DE5C: MapClass vtable +0x6C, the crates' regeneration
+    // (Crate.cpp), after the objects and before the tactical view, the
+    // factories and the houses.
+    Crates_AI();
+    // ---- end ----
     RA2_PROF_BEGIN(RA2_PROF_FACTORY);
     Logic_Factories_AI();
     RA2_PROF_END(RA2_PROF_FACTORY);
