@@ -1047,16 +1047,34 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       RA2_SUPER_CHARGE, RA2_VICTORY_TEST=win|lose.
 - [x] Reference (V): short-game defeat by selling the yard, score dialog
       values and flow.
-- [ ] Escape in game: the options menu (0x00623550 queues EVENT_OPTIONS,
-      0x00481850 runs the menu) is not ported; Escape still ends the game.
-- [ ] After the skirmish score the reference returns to the skirmish
-      set-up dialog, the port to the main menu.
-- [ ] Score dialog: the background picture (the reference shows the
-      side's victory/defeat art), the dark panel behind the table, the
-      rows in the house colours; time from game frames.
-- [ ] Sidebar clock: the 50 % translucent clock blit draws nothing on the
-      host (an opaque test draw shows the clock); production and super
-      cameos alike (WWLib RLEBlitTransLucent50 / SidebarDrawer).
+- [x] Escape in game: the in-game menu (finishing pass, ui, 3193881):
+      EVENT_OPTIONS, Special_Dialog 0x00481850, menu 0xB5, game controls
+      0xBBB (speed, scroll rate, detail; applied and saved), the leave
+      question 0xB6 (EXIT; DESTRUCT runs Flag_To_Die), the in-game dialog
+      frame and button art. (V) 100 % menu and leave question, 99.86 %
+      controls. tests/autotest/phase5-ingame-menu.txt.
+- [x] After the skirmish score (and after leaving) the port returns to
+      the skirmish set-up, as the reference (finishing pass, ui, 3193881).
+- [x] Score dialog: the side's picture MPASCRN/MPSSCRN behind it
+      (0x006F2A30/0x006F3CD0; finishing pass, ui, 3193881); not compared
+      with the reference.
+- [ ] Score dialog: the dark panel behind the table, the rows in the
+      house colours; time from game frames.
+- [ ] In-game menu: Laden/Speichern/Loeschen (the save dialogs and save
+      games), the keyboard (0x005DA360) and sound (0x00688CD0) dialogs,
+      the network cases (2, 7..9 of 0x00481850), "Neu starten" in a
+      campaign; PauseGame/ResumeGame (0x0065C040/0x0065C140: the sound
+      and the elapsed timer keep running while the menu is open).
+- [ ] In-game menu: the disabled buttons' colours (Laden/Loeschen without
+      saves) against the reference; PowerBook check of the frame and
+      button placement at 640x480 and 800x600.
+- [ ] Skirmish set-up after a game: the reference keeps the resolved AI
+      country (e.g. Libyen) and colour, the port shows Zufaellig/???
+      (96.26 % of the pixels equal).
+- [ ] Sidebar clock on the PowerBook: on the host the 50 % clock draws at
+      the current tip and at the m5.9 tip (mouse-clicked cameo, harness,
+      storm cameo; finishing pass, ui), like ra2ref by eye. The "draws
+      nothing" report was not reproducible there; check it on the G3.
 - [ ] Nuke: the silo's door animation and the launch delay, the radiation
       site (RadLevel), the down missile's flight time against the reference
       (port: the payload falls from frame 256 to 1068, 812 frames).

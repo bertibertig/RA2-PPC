@@ -262,3 +262,76 @@ unsigned char const *UI_Sidebar_Palette(void)
 {
     return SidebarPalette;
 }
+
+// --- Phase 5 finishing pass (ui): the in-game dialog frame ---
+namespace {
+
+void Draw_UI_Shape(Surface *surface, ConvertClass *convert, SHPStruct const *shape, int frame,
+                   int x, int y, Rect const &window)
+{
+    if (surface == 0 || convert == 0 || shape == 0)
+        return;
+    Point2D point = {x, y};
+    CC_Draw_Shape(surface, convert, shape, frame, point, window, SHAPE_0x400, 0, 0, 0, 1000, 0, 0, 0, 0);
+}
+
+} // namespace
+
+// game.exe 0x006F4620 (inferred name Draw_UI_Frame, __fastcall surface,
+// window; stack open): the interface without the game under a dialog of
+// the in-game menu: cleared, the side's background picture (BKGDSM/MD/LG
+// by the screen width, UIBKGD.PAL), the sidebar column (credits, top,
+// radar, side1, the SIDE2B rows, side3, addon) and the command bar (the
+// spacer clipped left of the sidebar; open: the left end cap's frame 2
+// and the button slots, else the end cap at its closed place), all with
+// SIDEBAR.PAL. The art is loaded on first use.
+void Draw_UI_Frame(Surface *surface, Rect const &window, bool open)
+{
+    if (!UIArtLoaded)
+        Init_UI_Art();
+    if (surface == 0 || UIBackgroundRect == 0)
+        return;
+    surface->Fill(0);
+    SHPStruct const *background = UIBackgroundLarge;
+    if (ScreenRect.Width == 640)
+        background = UIBackgroundSmall;
+    else if (ScreenRect.Width == 800)
+        background = UIBackgroundMedium;
+    ConvertClass *side = SidebarPaletteDrawer;
+    Draw_UI_Shape(surface, UIBackgroundDrawer, background, 0, UIBackgroundRect->X, UIBackgroundRect->Y,
+                  window);
+    Draw_UI_Shape(surface, side, UICredits, 0, UICreditsRect->X, UICreditsRect->Y, window);
+    Draw_UI_Shape(surface, side, UITop, 0, UITopRect->X, UITopRect->Y, window);
+    Draw_UI_Shape(surface, side, UIRadar, 0, UIRadarRect->X, UIRadarRect->Y, window);
+    Draw_UI_Shape(surface, side, UISide1, 0, UISide1Rect->X, UISide1Rect->Y, window);
+    int y = UISide2Rect->Y;
+    for (int i = 0; i < UISide2Count; i++) {
+        Draw_UI_Shape(surface, side, UISide2B, 0, UISide2Rect->X, y, window);
+        y += UISide2Rect->Height;
+    }
+    Draw_UI_Shape(surface, side, UISide3, 0, UISide3Rect->X, UISide3Rect->Y, window);
+    Draw_UI_Shape(surface, side, UIAddon, 0, UIAddonRect->X, UIAddonRect->Y, window);
+    Rect spacer = Make_Rect(window.X, window.Y, ScreenRect.Width - 0xA8, window.Height);
+    Draw_UI_Shape(surface, side, UILeftSpacer, 0, UILeftSpacerRect->X, UILeftSpacerRect->Y, spacer);
+    if (open) {
+        Draw_UI_Shape(surface, side, UILeftEndCap, 2, UILeftEndCapOpenRect->X, UILeftEndCapOpenRect->Y,
+                      window);
+        int x = UIButtonBackgroundRect->X;
+        for (int i = 0; i < UIButtonSlotCount; i++) {
+            Draw_UI_Shape(surface, side, UIButtonBackground, 0, x, UIButtonBackgroundRect->Y, window);
+            x += UIButtonBackgroundRect->Width;
+        }
+    } else {
+        Draw_UI_Shape(surface, side, UILeftEndCap, 2, UILeftEndCapClosedRect->X,
+                      UILeftEndCapClosedRect->Y, window);
+    }
+    Draw_UI_Shape(surface, side, UIRightEndCap, 0, UIRightEndCapRect->X, UIRightEndCapRect->Y, window);
+}
+
+// game.exe 0x006F45F0: the sidebar palette's convert (the in-game
+// buttons' art).
+ConvertClass *UI_Sidebar_Drawer(void)
+{
+    return SidebarPaletteDrawer;
+}
+// --- end Phase 5 finishing pass (ui) ---

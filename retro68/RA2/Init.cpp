@@ -1374,7 +1374,9 @@ int Select_Game(void)
     // 0x005135FF: the menu music.
     Theme.Play(Theme.Find_Index("INTRO"));
     RA2Log("unported: Select_Game set-up (0x00513614: game resets, recording)");
-    int choice = 0x12;
+    // 0x0051379E: the main menu, or after a game of another session type
+    // its set-up (0x10, 0x11 online; Phase 5 finishing pass (ui)).
+    int choice = SessionType == 0 ? 0x12 : (SessionType == 4 ? 0x11 : 0x10);
     for (;;) {
         FrontEndMenus = true;  // 0x00513616
         if (choice == 0x12)
@@ -1496,9 +1498,20 @@ int Select_Game(void)
             choice = 1;
             break;
         case 0xB:
+        case 0x10:
             // 0x00513F7A..: Session.Type 5, the session's settings, the
             // houses' vtable +0x64 on the rules (not ported), then the
             // setup; "Zurück" goes back to the single-player menu.
+            // Phase 5 finishing pass (ui): 0x10 (case 0xB falls into it)
+            // is where Select_Game starts after a skirmish (SessionType
+            // still 5): the set-up again. Its other session kinds (modem,
+            // network, online) are not ported: the main menu.
+            if (choice == 0x10 && SessionType != 5) {
+                RA2Log("unported: Select_Game choice 0x10 for session type %d", SessionType);
+                SessionType = 0;
+                choice = 0x12;
+                break;
+            }
             SessionType = 5;
             Session_Read_MultiPlayer_Settings();
             if (Skirmish_Dialog()) {

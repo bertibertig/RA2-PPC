@@ -2726,7 +2726,7 @@ game.exe,0x004817b0,,Conquer.CPP,unknown,near
 game.exe,0x004817e0,,Conquer.CPP,unknown,near
 game.exe,0x00481810,,Conquer.CPP,unknown,near
 game.exe,0x00481820,,Conquer.CPP,unknown,near
-game.exe,0x00481850,,Conquer.CPP,unknown,path
+game.exe,0x00481850,Special_Dialog,Conquer.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; runs SpecialDialog 0x00A40D48 between frames (cases 1,3,4,5,6; network 2,7..9 not ported); port RA2/Conquer.cpp"
 game.exe,0x00481bf0,Main_Game,Conquer.CPP,partial,path; shell background then Select_Game; port RA2/Conquer.cpp
 game.exe,0x00481f00,,Conquer.CPP,unknown,near
 game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,partial,audio service only; port Call_Back in RA2/Conquer.cpp
@@ -4450,9 +4450,9 @@ game.exe,0x004cf890,,Link.cpp,unknown,near
 game.exe,0x004cf8c0,,Link.cpp,unknown,near
 game.exe,0x004cf8f0,,Link.cpp,unknown,near
 game.exe,0x004cf900,,Link.cpp,unknown,near
-game.exe,0x004cf920,,Link.cpp,unknown,near
-game.exe,0x004cfa00,,GameDlg.CPP,unknown,near
-game.exe,0x004cfc00,,GameDlg.CPP,unknown,path
+game.exe,0x004cf920,Game_Controls_Dialog,GameDlg.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; template 0xBBB in game (0xF5 outside); port RA2/GameDlg.cpp
+game.exe,0x004cfa00,Game_Controls_Apply,GameDlg.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; speed (6 - slider), scroll rate, detail, difficulty, checkboxes; port RA2/GameDlg.cpp"
+game.exe,0x004cfc00,Game_Controls_Procedure,GameDlg.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; label tables 0x7D83C0/0x7D83DC/0x7D83F8/0x7D8404; keyboard/sound buttons switch SpecialDialog; port RA2/GameDlg.cpp
 game.exe,0x004d0020,,Gauge.cpp,unknown,near
 game.exe,0x004d0030,,Gauge.cpp,unknown,near
 game.exe,0x004d0040,,Gauge.cpp,unknown,near
@@ -5181,9 +5181,12 @@ game.exe,0x004dd740,,Ini.CPP,unknown,near
 game.exe,0x004dd770,,Ini.CPP,unknown,near
 game.exe,0x004dd7a0,,Ini.CPP,unknown,near
 game.exe,0x004dd7b0,,Ini.CPP,unknown,near
-game.exe,0x004dd7d0,,Ini.CPP,unknown,near
+game.exe,0x004dd7d0,Game_Options_Process,GOptions.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name/file; in-game menu, template by SessionType (0/5 0xB5, 4 0xFF, else 0xBBA); port RA2/GOptions.cpp"
+game.exe,0x004dd8a0,Game_Options_Procedure,GOptions.cpp,partial,"Phase 5 finishing pass (ui); inferred name; resume/controls/abort done, load/save/delete dialogs logged as unported; port RA2/GOptions.cpp"
 game.exe,0x004ddab4,,Ini.CPP,unknown,near
-game.exe,0x004ddf20,,Ini.CPP,unknown,near
+game.exe,0x004dde00,Set_Load_Buttons,GOptions.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; load/delete enabled when saves exist; port RA2/GOptions.cpp
+game.exe,0x004ddf20,Leave_Dialog,GOptions.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; the leave question 0xB6; port RA2/GOptions.cpp
+game.exe,0x004ddf90,Leave_Procedure,GOptions.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name; 0x6C9 leave (2), 0x712 restart (5, campaign) / observe (4, network), hidden in a skirmish; port RA2/GOptions.cpp"
 game.exe,0x004de1e0,,Ini.CPP,unknown,near
 game.exe,0x004de200,,Ini.CPP,unknown,near
 game.exe,0x004de240,,Ini.CPP,unknown,near
@@ -10772,9 +10775,9 @@ game.exe,0x00623300,,Techno.CPP,unknown,near
 game.exe,0x00623320,,Techno.CPP,unknown,near
 game.exe,0x00623370,,Techno.CPP,unknown,near
 game.exe,0x006233a0,Queue_Out_Event,Techno.CPP,reconstructed,calls; m5.1 (inferred name); port RA2/Queue.cpp
-game.exe,0x00623550,,Techno.CPP,unknown,near
+game.exe,0x00623550,Queue_Options,Techno.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; OptionsCommandClass (Escape) queues EVENT_OPTIONS; port RA2/GOptions.cpp
 game.exe,0x00623600,,Techno.CPP,unknown,near
-game.exe,0x006236b0,,Techno.CPP,unknown,near
+game.exe,0x006236b0,Queue_Exit,Techno.CPP,reconstructed,Phase 5 finishing pass (ui); inferred name; queues EVENT_EXIT; port RA2/GOptions.cpp
 game.exe,0x00623770,Queue_AI,Queue.CPP,partial,"m5.1: single-player path (OutList to DoList, Execute_DoList, Clean_DoList); port RA2/Queue.cpp"
 game.exe,0x00623b00,,Queue.CPP,unknown,path
 game.exe,0x00624850,,Queue.CPP,unknown,order
@@ -11843,9 +11846,9 @@ game.exe,0x00672a10,,Session.CPP,unknown,order
 game.exe,0x00672a30,Session_Set_Side,Session.CPP,reconstructed,inferred name; random side through Audio_Random_Ranged; port RA2/Session.cpp
 game.exe,0x00672ae0,Session_Set_Color,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
 game.exe,0x00672bb0,Session_Resolve_Random_Players,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
-game.exe,0x00672de0,,Session.CPP,unknown,order
-game.exe,0x00672e70,,Session.CPP,unknown,order
-game.exe,0x00672f10,In_Game,Session.CPP,stub,order; inferred name; always false in the front end; port RA2/Ownrdraw.cpp
+game.exe,0x00672de0,Set_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; sets Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
+game.exe,0x00672e70,Clear_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; clears Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
+game.exe,0x00672f10,In_Game,Session.CPP,reconstructed,order; inferred name; Session +0x3080 (Phase 5 finishing pass (ui)); port RA2/Ownrdraw.cpp SessionInGame
 game.exe,0x00672f20,,Session.CPP,unknown,order
 game.exe,0x00672f50,,Session.CPP,unknown,order
 game.exe,0x00672f90,,Session.CPP,unknown,order
@@ -14631,8 +14634,8 @@ game.exe,0x006f2750,,TextLabel.cpp,unknown,near
 game.exe,0x006f2827,,TextLabel.cpp,unknown,near
 game.exe,0x006f2830,,TextLabel.cpp,unknown,near
 game.exe,0x006f2840,,TextLabel.cpp,unknown,near
-game.exe,0x006f2a30,,TextLabel.cpp,unknown,near
-game.exe,0x006f2ab0,,TextLabel.cpp,unknown,near
+game.exe,0x006f2a30,Load_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; MPASCRNS/L or MPSSCRNS/L.SHP + MPASCRN/MPSSCRN.PAL by Scen +0x2239; port RA2/HouseWin.cpp
+game.exe,0x006f2ab0,Free_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; port RA2/HouseWin.cpp
 game.exe,0x006f2b40,,TextLabel.cpp,unknown,near
 game.exe,0x006f2c40,Load_Faction_Art,TextLabel.cpp,reconstructed,"near; inferred name; FSA/FSBC/FSS/FSBKGD SM or LG SHP, FSSCRN.PAL; port RA2/Shell.cpp"
 game.exe,0x006f2d00,Free_Faction_Art,TextLabel.cpp,reconstructed,near; inferred name; port RA2/Shell.cpp
@@ -14654,7 +14657,7 @@ game.exe,0x006f3a60,Draw_Shell_Map_Button,TextLabel.cpp,reconstructed,near; infe
 game.exe,0x006f3ac0,Draw_Shell_Top_Panel,TextLabel.cpp,reconstructed,near; inferred name; SDTP frame 1; port RA2/Shell.cpp
 game.exe,0x006f3b20,Draw_Shell_Main_Screen_Anim,TextLabel.cpp,stub,near; inferred name; logs unported; port RA2/Shell.cpp
 game.exe,0x006f3bf0,,TextLabel.cpp,unknown,near
-game.exe,0x006f3cd0,,TextLabel.cpp,unknown,near
+game.exe,0x006f3cd0,Draw_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; shell frame + score picture at the main screen; port RA2/HouseWin.cpp
 game.exe,0x006f3d50,Load_Shell_Shapes,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3e30,Load_Shell_Palettes,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3e70,Calc_Shell_Layout,Shell.cpp,reconstructed,inferred name; __fastcall width height
@@ -14666,9 +14669,9 @@ game.exe,0x006f44d0,Init_UI_Art,UICmnds.cpp,reconstructed,inferred name; port RA
 game.exe,0x006f4590,UI_Art_Loaded,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f45a0,Set_UI_Text_Color,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f45e0,UI_Sidebar_Palette,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
-game.exe,0x006f45f0,,UICmnds.cpp,unknown,near
+game.exe,0x006f45f0,UI_Sidebar_Drawer,UICmnds.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name; SIDEBAR.PAL drawer; port RA2/UICmnds.cpp
 game.exe,0x006f461e,,UICmnds.cpp,unknown,near
-game.exe,0x006f4620,,UICmnds.cpp,unknown,near
+game.exe,0x006f4620,Draw_UI_Frame,UICmnds.cpp,reconstructed,"Phase 5 finishing pass (ui); inferred name; the in-game dialog frame (BKGD*, sidebar pieces, LSPACER, L/RENDCAP); port RA2/UICmnds.cpp"
 game.exe,0x006f4b00,Load_UI_Shapes,UICmnds.cpp,reconstructed,inferred name; port RA2/UICmnds.cpp
 game.exe,0x006f4c89,,UICmnds.cpp,unknown,near
 game.exe,0x006f4c90,Layout_UI_Art,UICmnds.cpp,reconstructed,inferred name; copies 0x00AC10C8/10A0/1080 unused; port RA2/UICmnds.cpp

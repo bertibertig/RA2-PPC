@@ -33,6 +33,7 @@
 #include "Audio.h"
 #include "Vocclass.h"
 #include "Wwmous.h"
+#include "UICmnds.h"  // Phase 5 finishing pass (ui): the in-game frame
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -211,11 +212,19 @@ void Log_Once(bool &done, char const *text)
     }
 }
 
+// Session +0x3080 (Phase 5 finishing pass, ui): set by 0x00672DE0 when
+// the game loop starts and after the in-game menu, cleared by 0x00672E70
+// when the game ends (Conquer.cpp Run_Game).
+} // namespace
+bool SessionInGame = false;
+namespace {
+
 // game.exe 0x00672F10 (inferred): whether a game is running (Session data
-// 0x00A3D290). Always false in the front end the port has.
+// 0x00A3D290 +0x3080): the dialogs of the in-game menu take the game's
+// interface as their frame.
 bool In_Game(void)
 {
-    return false;
+    return SessionInGame;
 }
 
 int Wide_Length(wchar_t const *text)
@@ -1166,12 +1175,22 @@ void Move_To_Custom_Rect(HWND window, RECT const &rect)
 
 // game.exe 0x005E8C50 (inferred name Place_Column_Button): a column button
 // into the button slot nearest to its template position, at the frame's
-// right edge, as large as SDBTNANM.SHP. Partial: the in-game layout.
+// right edge, as large as SDBTNANM.SHP. In a game (Phase 5 finishing
+// pass, ui): SIDEBTTN.SHP's size, 0x93 from the right edge, the row by
+// the button's centre ((centre - 0xC6) / 0x2C) from the first SIDE2 row.
 void Place_Column_Button(HWND window, int design_height)
 {
     RECT parent, self;
     GetWindowRect(GetParent(window), &parent);
     GetWindowRect(window, &self);
+    if (In_Game() && UISideButton != 0 && UISide2Rect != 0) {
+        int height = SHP_Get_Height(UISideButton);
+        int top = self.top - parent.top;
+        int centre = (self.bottom - parent.top - top) / 2 + top;
+        int y = ((centre - 0xC6) / 0x2C) * height + UISide2Rect->Y;
+        MoveWindow(window, (parent.right - parent.left) - 0x93, y, SHP_Get_Width(UISideButton), height, FALSE);
+        return;
+    }
     int offx = Frame_Offset_X(parent);
     int offy = Frame_Offset_Y(parent, design_height);
     int x = (parent.right - offx - parent.left) - 0x9C;
@@ -1204,12 +1223,18 @@ void Place_Column_Control(HWND window, int design_height)
 }
 
 // game.exe 0x005E8FA0 (inferred name Place_Bottom_Button): the bottom
-// button into the last button slot above the column's bottom. Partial:
-// the in-game layout.
+// button into the last button slot above the column's bottom; in a game
+// (Phase 5 finishing pass, ui) the SIDEBTTN.SHP button resting on SIDE3.
 void Place_Bottom_Button(HWND window)
 {
     RECT parent;
     GetWindowRect(GetParent(window), &parent);
+    if (In_Game() && UISideButton != 0 && UISide3Rect != 0) {
+        int height = SHP_Get_Height(UISideButton);
+        MoveWindow(window, (parent.right - parent.left) - 0x93, UISide3Rect->Y - height,
+                   SHP_Get_Width(UISideButton), height, FALSE);
+        return;
+    }
     int offx = Frame_Offset_X(parent);
     int x = (parent.right - offx - parent.left) - 0x9C;
     int slot = ButtonBackRect->Height;
@@ -1228,7 +1253,9 @@ void Place_Bottom_Control(HWND window)
     int width = self.right - self.left;
     int height = self.bottom - self.top;
     int margin = Column_Margin(window, width);
-    MoveWindow(window, ((parent.right - margin) - width - offx) - parent.left, SideBottomRect->Y - height,
+    // In a game the control rests on ADDON (Phase 5 finishing pass, ui).
+    int bottom = In_Game() && UIAddonRect != 0 ? UIAddonRect->Y : SideBottomRect->Y;
+    MoveWindow(window, ((parent.right - margin) - width - offx) - parent.left, bottom - height,
                width, height, FALSE);
 }
 
@@ -1394,16 +1421,17 @@ static bool Is_Main_Button(HWND parent, HWND window)
 // game.exe 0x005E7EB0 (inferred name Set_Button_Art, an EnumChildWindows
 // callback): owner-drawn buttons in the shell column use SDBTNANM.SHP
 // (1), the main buttons of Is_Main_Button MNBTTN.SHP (3; for any
-// control, as in the exe). Partial: the in-game art (2) is not selected.
+// control, as in the exe); in a game the column's and the bottom's
+// buttons take the sidebar's SIDEBTTN.SHP (2, Phase 5 finishing pass).
 BOOL CALLBACK Set_Button_Art(HWND window, LPARAM param)
 {
     OwnerDrawData *data = OwnerDraw::Find_Data(window);
     if (data == 0)
         return TRUE;
     HWND parent = GetParent(window);
-    if (data->Type == kTypeButton && (GetWindowLongA(window, GWL_STYLE) & 0xB) == 0xB && !In_Game() &&
+    if (data->Type == kTypeButton && (GetWindowLongA(window, GWL_STYLE) & 0xB) == 0xB &&
         (Is_Column_Control(parent, window) || Is_Bottom_Button(parent, window))) {
-        data->ArtStyle = 1;
+        data->ArtStyle = In_Game() ? 2 : 1;
         return TRUE;
     }
     if (Is_Main_Button(parent, window))
@@ -1636,9 +1664,11 @@ LRESULT CALLBACK Owner_Draw_Button_Proc(HWND window, UINT message, WPARAM wparam
             convert = Main_Button_Convert();
             shape = MainButton;
             frame = pressed ? 1 : (data->FlashPhase ? 2 : 0);
-        } else {
-            static bool logged = false;
-            Log_Once(logged, "unported: in-game button art (0x005F0320 style 2)");
+        } else if (data->ArtStyle == 2) {
+            // Phase 5 finishing pass (ui): the in-game buttons.
+            convert = UI_Sidebar_Drawer();
+            shape = UISideButton;
+            frame = pressed ? 1 : (data->FlashPhase ? 2 : 0);
         }
         if ((style & WS_DISABLED) != 0) {
             // 0x005F070F: outside a game session (Session+0x3080 clear,
@@ -2609,9 +2639,8 @@ void OwnerDraw::ScaleControls(HWND dialog)
 
 // game.exe 0x005FEE70: the dialog's background, drawn once into its own
 // surface (+0x10) and copied into the Alternate surface at the dialog's
-// rectangle. Partial: the in-game frame (0x006F4620), the popup
-// background (style 2, PUDLGBGN/A/S.SHP) and the plain one
-// (DBAK6440.PCX) are not ported.
+// rectangle. Partial: the popup background in game (style 2,
+// PUDLGBGA/S.SHP) and the plain one (DBAK6440.PCX) are not ported.
 void OwnerDraw::Paint(HWND dialog)
 {
     OwnerDrawData *data = Find_Data(dialog);
@@ -2636,7 +2665,7 @@ void OwnerDraw::Paint(HWND dialog)
     Rect window = Make_Rect(0, 0, client.right, client.bottom);
     if (data->ArtStyle == 1) {
         if (In_Game()) {
-            RA2Log("unported: in-game dialog frame (0x006F4620)");
+            Draw_UI_Frame(background, window, false);  // Phase 5 finishing pass (ui)
         } else if (Shell_Loaded()) {
             Draw_Shell_Frame(background, window, !data->ButtonsShown);
             Draw_Shell_Screen(background, window, data->Convert, data->ScreenSmall, data->ScreenLarge);
