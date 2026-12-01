@@ -1,0 +1,18 @@
+# Campaign pass 2: the scripted player of phase5-all01-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). As phase5-all01-play.play up to
+# "Objective 1 Complete"; then the harness blows up every object of
+# BadGuy1 House (house 1, country 14): "Enable Victory" (event 10, all
+# buildings of country 14 destroyed) enables "Mission Victory", which
+# wins 10 frames later (action 1). The player's own attack on them needs
+# FootClass Attack/Hunt (skirmish-ai); until then `destroy` stands in.
+wait_trigger Unlock Input 3 | 1500
+select TANY
+move 62 86
+wait_near TANY 62 86 0 | 1500
+log Tanya across the water
+destroy DRED
+wait_trigger Objective 1 Complete | 300
+destroy * house=1
+wait_trigger Enable Victory | 300
+wait_trigger Mission Victory | 300
+log victory trigger fired
