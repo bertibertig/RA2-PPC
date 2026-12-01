@@ -20,6 +20,7 @@
 //   select SEL               the selection: the player's objects matching
 //   move X Y                 the selection moves to cell X,Y
 //   attack X Y               the selection attacks the object at X,Y
+//   destroy SEL              blow up every match (a test shortcut)
 //   attack_all SEL           each selected object attacks the nearest
 //                            object matching SEL (enemies included)
 //   capture X Y / enter X Y  the selection enters the building at X,Y
@@ -54,6 +55,7 @@
 #include "Map.h"
 #include "Mouse.h"
 #include "Production.h"
+#include "Rules.h"
 #include "Scenario.h"
 #include "Script.h"
 #include "Team.h"
@@ -384,6 +386,19 @@ void Run_Line(char *line)
             given++;
         }
         RA2LogAlways("Campaign play: frame %d attack_all %s: %d orders, %d targets", Frame, rest, given, count);
+    } else if (strcmp(command, "destroy") == 0) {
+        // "destroy SEL": every match blown up as HouseClass::Blowup_All
+        // does (full strength, C4 warhead, no source) -- a test shortcut
+        // for what the port cannot do yet, logged as such.
+        Selector sel;
+        Parse_Selector(rest, sel, -1);
+        static TechnoClass *victims[512];
+        int count = Find(sel, victims, 512);
+        for (int i = 0; i < count; i++) {
+            int damage = victims[i]->Strength;
+            victims[i]->Take_Damage(damage, 0, Rule.C4Warhead, 0, true, true);
+        }
+        RA2LogAlways("Campaign play: frame %d destroy %s: %d objects (harness shortcut)", Frame, rest, count);
     } else if (strcmp(command, "deploy") == 0) {
         for (int i = 0; i < SelectedCount; i++)
             if (Selected[i] != 0 && Selected[i]->IsActive)

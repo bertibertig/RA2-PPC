@@ -1,0 +1,31 @@
+# Campaign pass (m5.6 finishing): ALL01 played to its first objective and
+# lost, by the scripted player phase5-all01-play.play (RA2_PLAY,
+# CampaignPlay.cpp; RA2_FAST runs the logic without the frame wait). The
+# start as phase5-all01.txt; input unlocks ("Unlock Input 3"), the player's
+# order frees Tanya from her team and she swims off Liberty Island; the
+# harness blows the four Dreadnoughts up ("Objective 1 Complete", event 11
+# of BadGuy2), then Tanya ("Enable Failure", event 48; "Mission Failed",
+# action 2): Do_Lose runs (the campaign's lose box is not ported: back to
+# the menu).
+# Logs: "Campaign play: ...", "Trigger fired: ...", "m5.9: Do_Lose".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_PLAY phase5-all01-play.play
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+expect_log 120000 trigger "Unlock Input 3" fired
+expect_log 120000 Tanya across the water
+shot camp-a01-swim.bmp
+expect_log 60000 trigger "Objective 1 Complete" fired
+expect_log 60000 defeat trigger fired
+expect_log 60000 m5.9: Do_Lose
+wait 4000
+shot camp-a02-menu.bmp
+quit
