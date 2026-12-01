@@ -804,20 +804,50 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       runs in every game, not only under RA2_COMBAT_TEST.
 - [ ] Combat_Remove/Combat_Detach → UnInit and Detach_All
       (AnnounceExpiredPointer, Logic.cpp).
-- [ ] Particle systems (ParticleSystemClass 0x0060AA70; damage and
-      destroy particles draw Scen.Random: a sync difference until done).
-- [ ] Infantry fire and death sequences (Do_Action DIE1/DIE2, FireUp
-      frame wait, prone).
-- [ ] Building destruction 0x0043E270 (survivors, rubble, draws), Sparky
-      fire anims, the damaged-frame anims.
-- [ ] Voxel debris (DebrisTypes, VoxelAnimClass) and DebrisAnims.
-- [ ] EBolt (Tesla), LaserDraw (Prism), Wave (sonic) weapons.
-- [ ] ROT homing missiles (course steering), cliff/wall/bridge impact
-      (Impact_Check 0x00461C10), aircraft targets.
-- [ ] Translucent anim blits (Object_Blit 25/50/75 %), the anim's own
-      convert (+0xBC), AltPalette.
-- [ ] House firepower/armor/ROF multipliers ([Difficulty] Armor/ROF of
-      the house), per-type VeteranAbilities.
+- [x] Particle systems (finishing pass, RA2/Particle.cpp): Smoke, Gas,
+      Fire, Spark behaviours with their damage, the warhead's Particle=,
+      UseFireParticles/UseSparkParticles, the damage smoke below
+      ConditionYellow, DestroyParticleSystems=; drawn in the air layer.
+- [ ] Particles, the rest: Railgun behaviour, the spark spotlight and
+      the systems' lights, gas/smoke bounces off terrain, bridges and
+      buildings, NaturalParticleSystem=, DamageSmokeOffset=, the voxel
+      anims' AttachedSystem=, EBolt sparks.
+- [x] Infantry death sequences DIE1/DIE2 (finishing pass): the soldier
+      leaves logic and targeting at once and plays Die1/Die2
+      (Infantry_Dying_AI) before he goes.
+- [ ] Infantry fire sequences (FireUp frame wait, prone fire): still
+      fire without waiting for the fire frame.
+- [x] Building destruction 0x0043E270: survivors (Spawn_Survivors) and
+      the DestroyParticleSystems= system (finishing pass).
+- [ ] Building destruction, the rest: rubble (dead building types),
+      smudges, the per-cell anims and their draws, +0x5B0 no-survivor
+      flag; Sparky fire anims, the damaged-frame anims.
+- [x] Debris draws (DebrisTypes turns, DebrisAnims=, MetallicDebris=);
+      the anims are made (finishing pass).
+- [ ] VoxelAnimClass (0x0070C800): the TIRE voxel debris pieces
+      (their draws are taken, nothing is shown).
+- [x] EBolt (Tesla) and LaserDraw (Prism) looks (RA2/Ebolt.cpp,
+      finishing pass; jag points and colours approximated).
+- [ ] Wave (sonic: the dolphin's SonicZap, its AmbientDamage along the
+      wave).
+- [ ] ROT homing missiles (course steering 0x0045F8FF.., today a perfect
+      chase), cliff/wall/bridge impact (Impact_Check 0x00461C10),
+      aircraft targets.
+- [x] Translucent blits (Object_Blit 25/50/75 %; anims and particles).
+- [ ] The anim's own convert (+0xBC), AltPalette.
+- [x] House firepower/ROF/armour multipliers (Set_IQ's handicap,
+      Armor_Multiplier) and VeteranAbilities/EliteAbilities, veterancy
+      from kills (finishing pass).
+- [ ] Veterancy: the promotion's sound/EVA and the rank pips; the
+      transport's share (+0x23C); SELF_HEAL, SENSORS, CRUSHER abilities.
+- [ ] For the final phase (frame-for-frame identity, same CRC; moved
+      out of Phase 5 by the owner): the A* tie order of the third
+      scripted move (Mark_Mode_Cells 0x004285D0, probe flood
+      0x00565EB0); the particles' exact Random order (the gas/smoke
+      drift draws, the debris VoxelAnims' own draws, the fire spread
+      table 0x00AF91E4); the order of the debris and death draws against
+      the exe's ReceiveDamage; ra2crc's VOL/HP lines on the port side
+      (Queue.cpp Sync_Hash_Log) and the fight script against ra2ref.
 - [ ] Positional sounds (PlayAt 0x00713E60) for Report=, StartSound.
 - [ ] ra2ref: the seed of a combat run (winedbg hung on attach this
       time) and per-shot Strength reads for more weapon pairs; check the

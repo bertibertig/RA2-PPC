@@ -475,3 +475,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] Veteranen und Schwierigkeit (m5.3-Abschluss, 0839055): Einheiten
+      mit Abschüssen werden befördert (Rangabzeichen, mehr Feuerkraft und
+      Panzerung); der Computergegner auf „Schwer“ teilt mehr aus als auf
+      „Leicht“.
+- [ ] Rauch und Partikel (m5.3-Abschluss, f096133): beschädigte
+      Fahrzeuge (gelb) qualmen grau durchscheinend, Gas-, Feuer- und
+      Funkensysteme der Waffen erscheinen, zerstörte Fahrzeuge werfen
+      Trümmer; Explosionen und Rauch sind durchscheinend gezeichnet.
+- [ ] Tesla und Prisma (m5.3-Abschluss, 5ac0ad0): Teslaspulen feuern
+      zackige Blitze, Prismatürme einen Laser in Hausfarbe; zerstörte
+      Gebäude geben Überlebende frei und rauchen/brennen nach;
+      Testskript phase5-fight läuft durch.
+- [ ] Infanterie-Tod (m5.3-Abschluss, 297a226): von Kugeln getroffene
+      Soldaten spielen ihre Sterbeanimation (Die1/Die2) zu Ende, statt
+      sofort zu verschwinden, und werden dabei nicht mehr beschossen
+      oder ausgewählt.

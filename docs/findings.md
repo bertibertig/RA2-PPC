@@ -2834,6 +2834,93 @@ EBolt/LaserDraw/Wave beams, the infantry fire and death sequences,
 building destruction details, walls, bridges, cliffs (Impact_Check),
 homing missiles (ROT steering), positional sounds, the house
 multipliers, the per-type VeteranAbilities, translucent anim blits.
+(Partly done since: "Combat finishing (m5.3, finishing pass)" below.)
+
+## Combat finishing (m5.3, finishing pass)
+
+- Infantry InfDeath 1/2 (the default for most warheads) plays the
+  Die1 (0x0B) / Die2 (0x0C) sequence through Do_Action in 0x004FFB70;
+  the dead soldier stays on the map until the stage reaches the
+  sequence's frame count. The port takes him out of logic, selection
+  and targeting at once and removes him in Infantry_Dying_AI.
+
+Facts from game.exe 1.006 (static analysis; (V) = verified on the host
+in tests/autotest/phase5-fight.txt / phase5-combat.txt).
+
+Veterancy and the house's multipliers:
+
+- VeterancyStruct is a double at TechnoClass +0x118: rookie < 1.0,
+  veteran 1.0..2.0 (0x007133A0), elite >= 2.0 (0x00713420); the map's
+  percent x 0.01 (0x00713590). A kill (Record_The_Kill 0x006CED90,
+  vtable +0x94) gives the victim's Cost_Of (its house), x2 when it was
+  a veteran, x3 elite, 0 for an ally; a Trainable= killer adds victim /
+  (own cost x VeteranRatio) (0x00713360) up to VeteranCap. The transport
+  the killer sits in (+0x23C) gains too (not ported).
+- The abilities (VeteranAbilities=/EliteAbilities=, names at 0x007F9978:
+  FASTER .. CRUSHER, bytes at type +0x26C / +0x27E): an elite has an
+  ability from either list. Used: FIREPOWER (damage x VeteranCombat),
+  ROF (x VeteranROF), STRONGER (damage / VeteranArmor), FASTER
+  (Current_Speed x VeteranSpeed).
+- HouseClass::Set_IQ 0x004E2E40 fills the handicap (+0xD0 Firepower,
+  +0xD8 Groundspeed, +0xE0 Airspeed, +0xE8 Armor, +0xF0 ROF, +0xF8 Cost,
+  +0x100 BuildTime, +0x108 RepairDelay, +0x110 BuildDelay) from Rules
+  [Easy]/[Normal]/[Difficult] (0x0064DB60, 0x50 bytes each at Rules
+  +0x1198); speeds and build time x GameSpeedBias; in a multiplayer
+  session each x the country's value. In 1.006 combat reads only +0xD0
+  (Fire 0x006CABB6: house x FirepowerBias x Damage) and +0xF0 (Get_ROF
+  0x006C9D15: ROF x house + RandomRanged(0, 2)); +0xE8 has no reader
+  (an x87 scan of every load), so [Difficult] Armor= does nothing.
+- ReceiveDamage divides by the country's armour of the kind (0x004F58A0:
+  ArmorInfantryMult, ArmorUnitsMult, ArmorAircraftMult,
+  ArmorBuildingsMult, ArmorDefensesMult for BuildCat 5) x ArmorBias.
+
+Particle systems (Particle.cpp):
+
+- ParticleSystemClass (0xE8 bytes, ctor 0x0060AA70(type, coord, target,
+  owner, target coord)) is a logic object; ParticleClass (0x128 bytes,
+  ctor 0x00608440, vtable 0x007A7D5C) is in the air layer (0x0060A5B0
+  returns 3) and runs only through its system. BehavesLike= names:
+  systems 0x007EBFD8 (Smoke, Gas, Fire, Spark, Railgun), particles
+  0x007EC1B4 (Gas, Smoke, Fire, Spark, Railgun): different orders.
+- Who makes them: the warhead's Particle= at the end of
+  Explosion_Damage (0x0047F408; a Gas system is the scenario's one at
+  0x00A40D20, every cloud a particle of it); the weapon's
+  UseFireParticles/UseSparkParticles (Fire 0x006CB841: techno +0x25C /
+  +0x260, the weapon's AttachedParticleSystem=); the damage smoke in
+  ReceiveDamage (techno +0x268, below ConditionYellow on a HALF/MAJOR
+  result, a RandomRanged pick among the type's DamageParticleSystems=
+  of Smoke behaviour, height > -10; above yellow the system UnInits);
+  the building's death (0x0043EB1A, DestroyParticleSystems=, +0x278).
+  (V) frame 151 of phase5-fight: an HTNK below yellow smokes
+  (SmallGreySSys, 5..7 particles).
+- The systems' and particles' keys and defaults are those of 0x00620830
+  and 0x00621490 (ParticleCap 50, SpawnFrames 1, MaxEC 1, StateAIAdvance
+  4, Translucent25/50State 0xFF; FinalDamageState's default is read from
+  the EndStateAI byte, an exe slip).
+- The fire stream's spread across the flame comes from a 500-entry
+  short table at 0x00AF91E4 filled at run time (not in the file): the
+  port uses a wave of the same period.
+
+Debris (ReceiveDamage 0x006CE2DD, not over water, MaxDebris > 0):
+RandomRanged(MinDebris, MaxDebris - 1) pieces; first DebrisTypes= in
+turns of abs(Random) % (DebrisMaximums= + 1) VoxelAnims (0x0070C800,
+not ported: the draws are taken), the rest DebrisAnims= (RandomRanged
+pick each, 20 leptons up) or, without both lists, Rules MetallicDebris=.
+An all-zero DebrisMaximums= would loop for ever in the exe.
+
+Buildings' death (0x0043E270): after the anims a DestroyParticleSystems=
+system, Strength 0, the survivors (0x0043F8E0, the sale's routine;
++0x5B0 set by the caller suppresses them).
+
+Beams (Ebolt.cpp): IsElectricBolt= and IsLaser= are looks only; the
+shot's damage is its projectile's (InvisibleLow/High). The laser keys
+(0x00733220): IsHouseColor, LaserInnerColor, LaserOuterColor,
+LaserOuterSpread, LaserDuration (+0x118; default 0), IsBigLaser,
+DrawBoltAsLaser.
+
+Drawing: Object_Blit now blends the translucent flags (2/4/6 = 25/50/75 %
+see-through) with the 7F/3F masks, one test per pixel on the opaque
+path; anims use it too (Translucent=, Translucency=).
 
 ## Triggers, teams, scripts and the campaign start (m5.6)
 
