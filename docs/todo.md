@@ -1071,10 +1071,12 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Skirmish set-up after a game: the reference keeps the resolved AI
       country (e.g. Libyen) and colour, the port shows Zufaellig/???
       (96.26 % of the pixels equal).
-- [ ] Sidebar clock on the PowerBook: on the host the 50 % clock draws at
-      the current tip and at the m5.9 tip (mouse-clicked cameo, harness,
-      storm cameo; finishing pass, ui), like ra2ref by eye. The "draws
-      nothing" report was not reproducible there; check it on the G3.
+- [x] Sidebar clock on the PowerBook (RGB555): drawn (PowerBook run
+      20261201-202758, phase5-build after 29d2358): s00 fully covered after
+      PRODUCE, s01 half swept, s02 plain; the wash's mean colour equals the
+      host's (89,143,173 against ra2ref's 88,140,170). The clock starts as
+      a full light-blue cover and opens clockwise, so a building in
+      production looks like a tinted cameo, not a dial.
 - [ ] Nuke: the silo's door animation and the launch delay, the radiation
       site (RadLevel), the down missile's flight time against the reference
       (port: the payload falls from frame 256 to 1068, 812 frames).

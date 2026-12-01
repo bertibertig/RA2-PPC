@@ -4192,4 +4192,10 @@ ui-*.txt).
   in ra2ref (V, by eye: the reference's wash is the same light blue
   cover with the opened wedge; the two runs' build times differ, so no
   pixel share at equal progress). The "draws nothing" report was not
-  reproducible on the host; the PowerBook was not checked in this pass.
+  reproducible on the host. PowerBook (RGB555, run 20261201-202758,
+  phase5-build): drawn as on the host; the washed patch's mean colour is
+  identical to the host's (89,143,173; ra2ref 88,140,170), 96 % of the
+  fully covered cameo's pixels within 8 of the host (555 against 565
+  quantisation). The half mask (0x00852FD0) is built from the surface's
+  DDPIXELFORMAT, so 555 and 565 both get the right mask. The clock starts
+  as a full cover and opens clockwise.
