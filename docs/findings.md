@@ -3653,6 +3653,34 @@ Frame++).
   from 6029 and their infantry and MCV from 8042, and the player is
   defeated at frame 11319. Host logic 71 us per frame on average,
   slowest frame 1.4 ms (11410 frames).
+- Teams stuck at a gather point (phase5-ai, seed 0x017E9022): the gather
+  cell (0x35/0x36) was a free cell without a zone test; members whose
+  zone could not reach it lost their destination in the walk locomotor
+  (Is_Destination_Reachable false: Assign_Destination(0), no path
+  failure, so no LiberateMember) and stood in Guard, and the team waited
+  for them forever. The gather cell now comes from NearByLocation in the
+  leader's movement zone (as 0x006BDAA0/0x006BDDB0 call it), and a member
+  without a NavCom whose target is unreachable leaves the team.
+- With skirmish-start merged (crates draw Scen.Random every frame) the
+  same seed gives other team picks; tools/ai_seeds.sh plays
+  phase5-ai-game over five fixed seeds and prints per seed what the AI
+  did (V host, see docs/todo.md for the last table). Seen: the build
+  order up to the war factory is the same for every seed (power 381,
+  barracks 653, refinery 1897, war factory 3141, or the first NALASR
+  before the war factory with 0x00347ACE); defenses vary between NALASR,
+  TESLA and NAFLAK; the first team is 'Soviet Infantry Easy 1' or '... 2'
+  or 'Soviet Armor Easy'; the first attack comes at 5600-12700. Against
+  a player whose start units guard, the easy AI's first infantry team can
+  die without a kill, and its money then stays near 0 (one or two
+  harvesters, every credit spent on defenses and units), so not every
+  seed ends in a defeat within 20 minutes.
+- Subzones after placement: a full zone rebuild (Map_Init_Zones' tables,
+  areas and subzones) after each placed or removed building costs about
+  3 ms per building on the host (MP06T2), more than the MCV deploy frame
+  it was meant to fix (0.5-1.7 ms on the host, the slowest frame, frame
+  26, over four seeds). Not kept; the incremental updaters (0x0054FB20,
+  0x00566340, 0x00565EB0) stay open. The log names the slowest frame
+  ("Logic: the slowest frame was N").
 
 ## Economy: harvesting, factories, placement (m5.8)
 

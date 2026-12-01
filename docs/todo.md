@@ -1032,6 +1032,17 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       defeated at frame 11319, host).
 - [ ] Foot threat scan with the exe's threat values, zones and
       Greatest_Threat (port: nearest enemy, armed at half distance).
+- [x] Teams no longer wait forever for members that cannot reach the
+      gather cell (gather cell in the leader's zone, unreachable members
+      leave), phase5-ai checks any team and any attack;
+      tools/ai_seeds.sh (five fixed seeds) for the AI's distribution.
+- [ ] AI economy and army: with some seeds the easy AI's money stays near
+      0 after the first defenses and it never builds a second attack
+      force (no defeat of a guarding player in 20 minutes); compare money
+      and production with ra2ref beyond frame 3200 (walls, FLAKT).
+- [ ] Incremental zone update on placement/removal (ResetZones
+      0x0054FB20, RecalculateSubZones 0x00566340, flood 0x00565EB0): a
+      full rebuild costs ~3 ms per building on the host, not kept.
 - [ ] PowerBook: AI frame time.
 - [x] AI income (fixed in the finishing pass: placement on flat ground,
       free unit spot, dock zone test; was: after the m5.8 merge, host, seed 0x017E9022: the AI's
