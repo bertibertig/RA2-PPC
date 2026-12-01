@@ -21,6 +21,10 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#include "Building.h"   // campaign pass 2
+#include "Economy.h"    // campaign pass 2
+#include "MapBridge.h"  // campaign pass 2
+#include "TEvent.h"     // campaign pass 2
 
 TypeList<InfantryClass *> Infantry;
 
@@ -259,7 +263,10 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
     for (ObjectClass *obj = alt ? cell->AltOccupierPtr : cell->OccupierPtr; obj != 0; obj = obj->Next) {
         if (obj == this)
             continue;
-        if (Mission == 7 || Mission == 8 || Mission == 9) {
+        // Campaign pass 2: vtable +0x16C (Get_Mission, 0x00594770), so a
+        // queued Enter counts while the walker has not commenced it.
+        MissionType current = Get_Mission();
+        if (current == 7 || current == 8 || current == 9) {
             // Enter, Capture, Eaten (inferred names): the target itself.
             CellClass *objcell = Map[Coord_Cell(obj->Coord)];
             if (obj == NavCom || objcell == NavCom || obj == TarCom) {
@@ -973,6 +980,29 @@ bool InfantryClass::Per_Cell_Enter(void)
         return false;
     if (here->AttachedTag != 0)
         here->AttachedTag->Spring(1, this, Make_Cell(0, 0), false, 0);  // TEVENT_ENTERED_BY
+    // ---- campaign pass 2: an engineer in a bridge repair hut
+    // (0x00500FE6..0x00501195, 0x00501429..0x0050144A) ----
+    if (here->What_Am_I() == RTTI_BUILDING && Type->Engineer
+        && static_cast<BuildingClass *>(here)->Type != 0
+        && static_cast<BuildingClass *>(here)->Type->BridgeRepairHut) {
+        CellStruct hut = here->Get_Cell();
+        // The engineer's house controlled by the player: EVA and a radar
+        // event (0x0063B5B0 type 0xE, not ported) at the hut.
+        if (House != 0 && House->IsPlayerControl)
+            EVA_Speak("EVA_BridgeRepaired");
+        // 0x0050105C: a wood or low bridge in the hut's 5x5 cells takes
+        // 0x00552570 (not ported), else 0x00555A60.
+        Map_Repair_Bridge_Near(hut);
+        // Not ported: the 0x00A35E4C list's vtable +0x28 (here, 0) and the
+        // hut's vtable +0x2B4.
+        RA2Log("Bridge hut: %s %ld repairs at %d,%d frame %d", Name(), UniqueID, hut.X, hut.Y, Frame);
+        // 0x00501429: the engineer's own tag (event 48), then UnInit.
+        if (AttachedTag != 0)
+            AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING, this, Make_Cell(0, 0), false, 0);
+        Combat_Remove(this);
+        return true;
+    }
+    // ---- end ----
     if (here->What_Am_I() == RTTI_BUILDING)
         return false;  // not ported: Occupier=, Infiltrate=, Engineer=, the bio reactor
     CellStruct at = here->Get_Cell();
