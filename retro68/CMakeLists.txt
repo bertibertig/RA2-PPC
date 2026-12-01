@@ -123,6 +123,8 @@ set(RA2_GAME_SOURCES
     RA2/FlyLocomotion.cpp  # m5.7
     RA2/MapNearby.cpp
     RA2/SpawnTest.cpp  # temporary test harness (RA2_SPAWN_TEST)
+    RA2/CampaignPlay.cpp  # campaign pass: the scripted player (RA2_PLAY)
+    RA2/MapBridge.cpp  # campaign pass: bridge flags and ZoneConnections
     # ---- m5.7-hover/teleport ----
     RA2/HoverLocomotion.cpp
     RA2/TeleportLocomotion.cpp

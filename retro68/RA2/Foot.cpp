@@ -4,6 +4,7 @@
 // glue (UpdatePathfinding, FindPath) is in FootPath.cpp.
 
 #include "Foot.h"
+#include "Tag.h"  // campaign pass
 
 #include "AStar.h"
 
@@ -262,6 +263,16 @@ void FootClass::Per_Cell_Process(PCPType why)
         }
         // TarCom in range during a hunt/attack (stop where it can shoot)
         // comes with combat (m5.3).
+        // ---- campaign pass: 0x004C7316..0x004C73A3, the cell's tag
+        // (CellClass +0x3C) springs "entered by" (event 1) unless the
+        // object is cloaked (+0x1B8 == 2, no cloaking in the port) or the
+        // cell is a bridge cell (+0x140 & 0x500) the object is not on.
+        // The spy events 0x35/0x36 and the horizontal/vertical line
+        // events 0x19/0x1A (+0x140 & 0x100000 / 0x200000) are not ported.
+        CellClass *here = Map[cell];
+        if (here != 0 && here->CellTag != 0 && ((here->Flags & 0x500) == 0 || OnBridge))
+            here->CellTag->Spring(1, this, cell, false, 0);  // TEVENT_ENTERED_BY
+        // ---- end ----
     }
     // TechnoClass::Per_Cell_Process 0x006C2B40: tags, veins; nothing a move needs.
 }

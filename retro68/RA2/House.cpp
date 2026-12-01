@@ -642,7 +642,12 @@ BuildingClass *HouseClass::Who_Can_Build(TechnoTypeClass const *type, bool need_
         if (check_canbuild && Can_Build(type, true, true) <= 0)
             continue;
         // The factory's owner bits (vtable +0x70) against the type's Owner=.
-        if ((type->Owner & bit) == 0)
+        // Campaign pass: 0x005D5FD5/0x005D6036 compare the two TYPES' owner
+        // bits (the factory building type's against the built type's), not
+        // the house's country: a campaign house (Country=Player, SOV01)
+        // has its own country index outside every Owner= list.
+        (void)bit;
+        if ((type->Owner & b->Type->Owner) == 0)
             continue;
         // Naval units come from naval factories (the helipad link of the
         // aircraft is not ported).
@@ -784,6 +789,34 @@ int HouseClass::Abandon_Production(int rtti, int id, bool naval)
     return 1;
 }
 
+// ---- campaign pass: 0x004E6950 calls Abandon_Production (0x004E64F0)
+// with the PLACE event's id, -1: no queued object is removed and the
+// factory's object is not compared; the factory resets and the queue's
+// next object starts (0x004B9D70), else the factory goes. The port passed
+// the placed type's index, which removed one queued object per finished
+// one (of 20 queued conscripts one came out).
+static void Abandon_Placed_Production(HouseClass *house, TechnoTypeClass const *type)
+{
+    FactoryClass *&slot = house->Factory_Slot(type);
+    FactoryClass *factory = slot;
+    if (factory == 0)
+        return;
+    if (house == PlayerPtr) {
+        Map.Abandon_Link(type);
+        if (type->What_Am_I() == RTTI_BUILDINGTYPE)
+            house->Production.PendingType = -1;
+    }
+    factory->Abandon();
+    if (factory->Queue.Count() != 0) {
+        factory->Start_Next();
+    } else {
+        slot = 0;
+        factory->House = 0;
+        delete factory;
+    }
+}
+// ---- end ----
+
 // game.exe 0x004E6950
 int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
 {
@@ -831,7 +864,7 @@ int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
         }
         factory->Completed();
         LastBuiltBuilding = id;
-        Abandon_Production(otype->What_Am_I(), id, naval);
+        Abandon_Placed_Production(this, otype);  // campaign pass (was Abandon_Production(.., id, ..))
         if (this == PlayerPtr)
             Production.PendingType = -1;
         RA2Log("m5.4: %s placed at %d,%d at frame %d", object->Name(), cell.X, cell.Y,
@@ -857,7 +890,7 @@ int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
         break;
     }
     factory->Completed();
-    Abandon_Production(otype->What_Am_I(), id, naval);
+    Abandon_Placed_Production(this, otype);  // campaign pass (was Abandon_Production(.., id, ..))
     return 1;
 }
 
