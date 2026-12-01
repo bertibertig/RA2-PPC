@@ -817,6 +817,17 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (Infantry_Dying_AI) before he goes.
 - [ ] Infantry fire sequences (FireUp frame wait, prone fire): still
       fire without waiting for the fire frame.
+- [ ] Path retry spike (G3 frame rate): when an MCV deploys, its new
+      building blocks a hierarchy corridor (subzones are not recalculated,
+      0x0054FB20 / 0x00566340 / 0x00565EB0 unported), and one Find_Path
+      runs 5 regular A* passes plus Find_Path_Unconfined: 30 ms on the
+      host at frame 26 in phase5-combat with RA2_SEED 1, 0x12345678,
+      0x7FFFFFFF and 0x00A40D40 (3 ms with the default seed). Port the
+      subzone update on placement before Phase 8.
+- Seed sweep (finishing pass): phase5-fight and phase5-combat pass with
+  RA2_SEED 0x01D1B1A1, 1, 0x12345678, 0x7FFFFFFF, 0x00A40D40; per seed
+  1–10 infantry deaths through Die1/Die2, 1–4 damage smoke systems,
+  6–24 particles at most, 131–212 us logic per frame on the host.
 - [x] Building destruction 0x0043E270: survivors (Spawn_Survivors) and
       the DestroyParticleSystems= system (finishing pass).
 - [ ] Building destruction, the rest: rubble (dead building types),
