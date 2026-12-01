@@ -7,9 +7,12 @@
 # army over the high bridge to the Pentagon and orders the attack; the
 # harness blows the four Pentagon buildings up (the infantry's approach is
 # another stream's), the triggers "Pentagon 1..4", "Win Condition 1" and
-# "VICTORY!" win the mission (action 1), Do_Win runs (the campaign's score
-# and next mission 0x0058F510 are not ported: back to the menu).
-# Logs: "Campaign play: ...", "Trigger fired: ...", "m5.9: Do_Win".
+# "VICTORY!" win the mission (action 1), Do_Win runs: MapSel (0x0058F510)
+# takes SOV01's first link in MAPSEL.INI, SOV02 (from MAPS02.MIX) starts.
+# Campaign pass 2: an engineer repairs the second bridge first (the
+# bridges fall at the start, action 63).
+# Logs: "Campaign play: ...", "Trigger fired: ...", "m5.9: Do_Win",
+# "Do_Win: next mission".
 timeout 1200
 env RA2_SEED 0x01D1B1A1
 env RA2_FAST 1
@@ -30,6 +33,8 @@ wait_log army at the Pentagon
 shot camp-s01-pentagon.bmp
 wait_log victory trigger fired
 wait_log m5.9: Do_Win
-wait 4000
-shot camp-s02-menu.bmp
+wait_log Do_Win: next mission sov02t.MAP
+wait_log Game loop started
+wait 3000
+shot camp-s02-sov02.bmp
 quit

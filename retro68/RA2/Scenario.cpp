@@ -343,6 +343,7 @@ void ScenarioClass::Init(void)
     Unknown22F0[0] = Unknown22F0[1] = 100;
     NukeAmbientChangeRate = 1;
     InitTime = 10000;
+    Stage = 0;  // campaign pass 2
     Official = false;
     // m5.6
     memset(UINameText, 0, sizeof(UINameText));

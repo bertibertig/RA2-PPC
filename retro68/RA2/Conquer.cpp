@@ -273,59 +273,66 @@ static void Preload_Weapon_Sounds(TechnoTypeClass const *type)
 // clean-up).
 void Run_Game(void)
 {
-    QuitRequested = false;
-    KeyScrollFlags = 0;
-    // The view: Multiplayer_Start centred it on the player's start units
-    // (DisplayClass::Center_Map 0x0049C670) during the load.
-    // The display chain's screen set-up as Set_Display_Mode (0x005434E0)
-    // ends it (the surfaces and Set_View_Dimensions ran in One_Time):
-    // the gadgets, the sidebar on, the buttons placed (m4.3).
-    Map.Init_IO();
-    Map.Activate(1);
-    Map.Reposition_Buttons();
-    RenderMilliseconds = 0;
-    RenderMax = 0;
-    LogicMicroseconds = 0;
-    LogicMax = 0;
-    LogicFrames = 0;
-    Map.Flag_To_Redraw(true);
-    DWORD start = GetTickCount();
-    int frames = 0;
-    // Port only: the autotests' wait_log waits for this line.
-    RA2LogAlways("Game loop started");
-    Log_Selectable_Points();  // m5.1 test aid
-    Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
-    Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
-    Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
-    // perf (Phase 5, port only): the buildup shapes of the buildings the
-    // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
-    // the samples of the start objects' weapon reports and their
-    // warheads' explosion anims (VocClass::Preload).
-    for (int i = 0; i < Logic.Count(); i++) {
-        if (Logic[i] != 0 && Logic[i]->What_Am_I() == RTTI_UNIT) {
-            UnitTypeClass const *type = ((UnitClass *)Logic[i])->Type;
-            if (type != 0 && type->DeploysInto != 0)
-                Building_Type_Prefetch_Buildup(type->DeploysInto);
+    // Campaign pass 2: Do_Win / Do_Lose may start the next mission or the
+    // replay (Start_Scenario inside them); the exe's loop then goes on
+    // with MainLoop. Port: the screen set-up below runs again for it.
+    for (;;) {
+        QuitRequested = false;
+        KeyScrollFlags = 0;
+        // The view: Multiplayer_Start centred it on the player's start units
+        // (DisplayClass::Center_Map 0x0049C670) during the load.
+        // The display chain's screen set-up as Set_Display_Mode (0x005434E0)
+        // ends it (the surfaces and Set_View_Dimensions ran in One_Time):
+        // the gadgets, the sidebar on, the buttons placed (m4.3).
+        Map.Init_IO();
+        Map.Activate(1);
+        Map.Reposition_Buttons();
+        RenderMilliseconds = 0;
+        RenderMax = 0;
+        LogicMicroseconds = 0;
+        LogicMax = 0;
+        LogicFrames = 0;
+        Map.Flag_To_Redraw(true);
+        DWORD start = GetTickCount();
+        int frames = 0;
+        // Port only: the autotests' wait_log waits for this line.
+        RA2LogAlways("Game loop started");
+        Log_Selectable_Points();  // m5.1 test aid
+        Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
+        Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
+        Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
+        // perf (Phase 5, port only): the buildup shapes of the buildings the
+        // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
+        // the samples of the start objects' weapon reports and their
+        // warheads' explosion anims (VocClass::Preload).
+        for (int i = 0; i < Logic.Count(); i++) {
+            if (Logic[i] != 0 && Logic[i]->What_Am_I() == RTTI_UNIT) {
+                UnitTypeClass const *type = ((UnitClass *)Logic[i])->Type;
+                if (type != 0 && type->DeploysInto != 0)
+                    Building_Type_Prefetch_Buildup(type->DeploysInto);
+            }
+            if (Logic[i] != 0 && Logic[i]->Is_Techno())
+                Preload_Weapon_Sounds(Logic[i]->Techno_Type_Class());
         }
-        if (Logic[i] != 0 && Logic[i]->Is_Techno())
-            Preload_Weapon_Sounds(Logic[i]->Techno_Type_Class());
+        while (!Main_Loop()) {
+            frames++;
+            Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
+            Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
+        }
+        DWORD elapsed = GetTickCount() - start;
+        RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
+               (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
+        // m5.1: the logic's time per frame (Logic.AI + Queue_AI, with the
+        // triggers, teams and combat inside LogicClass::AI).
+        RA2Log("Logic: %d frames, %lu us in all, %lu us per frame, slowest %lu us, game frame %d",
+               LogicFrames, LogicMicroseconds,
+               LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
+        RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
+        // m5.9: Do_Win / Do_Lose and the score screen (HouseWin.cpp).
+        if (Game_End_Run((unsigned long)(elapsed / 1000)) && MainWindow != NULL)
+            continue;  // campaign pass 2: the next mission or the replay
+        break;
     }
-    while (!Main_Loop()) {
-        frames++;
-        Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
-        Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
-    }
-    DWORD elapsed = GetTickCount() - start;
-    RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
-           (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);
-    // m5.1: the logic's time per frame (Logic.AI + Queue_AI, with the
-    // triggers, teams and combat inside LogicClass::AI).
-    RA2Log("Logic: %d frames, %lu us in all, %lu us per frame, slowest %lu us, game frame %d",
-           LogicFrames, LogicMicroseconds,
-           LogicFrames > 0 ? LogicMicroseconds / (unsigned long)LogicFrames : 0UL, LogicMax, Frame);
-    RA2Log("Triggers and teams: %d actions fired over %d frames", TriggerScen.TriggerFires, frames);  // m5.6
-    // m5.9: Do_Win / Do_Lose and the score screen (HouseWin.cpp).
-    Game_End_Run((unsigned long)(elapsed / 1000));
     RA2Log("unported: the game's clean-up after the loop (0x00481850)");
     Theme.Stop(true);
     SessionType = 0;

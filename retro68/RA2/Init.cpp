@@ -192,12 +192,49 @@ bool Init_Expansion_Mixfiles(void)
     return true;
 }
 
-// game.exe 0x00515E70. The exe's branch for running from the build server
-// (u:\mixfiles\..., every MAPS and MOVIES archive) is left out.
+// ---- campaign pass 2: every MAPS / MOVIES archive ----
+// game.exe 0x00515E70's branch for 0x00850828 == 1 (the game run without
+// discs: the whole install on disk, as the port's is). 0x004702B0 /
+// 0x00470400 / 0x00470470 (FindFirstFile / FindNextFile / FindClose over
+// the pattern, skipping attributes 0x116): the first archive found becomes
+// MapsMix / MoviesMix, the others stay mounted in a vector (0x00837468
+// for the maps, 0x008374A0 for the movies). The campaign's next mission
+// needs it (SOV02T.MAP is only in MAPS02.MIX).
+namespace {
+enum { MAX_EXTRA_MIX = 16 };
+MixFileClass *ExtraMaps[MAX_EXTRA_MIX];    // 0x00837468 (inferred)
+int ExtraMapsCount;
+MixFileClass *ExtraMovies[MAX_EXTRA_MIX];  // 0x008374A0 (inferred)
+int ExtraMoviesCount;
+
+MixFileClass *Mount_All(char const *pattern, MixFileClass **extra, int &extra_count)
+{
+    WIN32_FIND_DATAA found;
+    MixFileClass *first = 0;
+    HANDLE search = FindFirstFileA(pattern, &found);
+    if (search == INVALID_HANDLE_VALUE)
+        return 0;
+    do {
+        if ((found.dwFileAttributes & 0x116) != 0)
+            continue;
+        MixFileClass *mix = new MixFileClass(found.cFileName, &FastKey);
+        RA2Log(" %s", found.cFileName);
+        if (first == 0)
+            first = mix;
+        else if (mix != 0 && extra_count < MAX_EXTRA_MIX)
+            extra[extra_count++] = mix;
+    } while (FindNextFileA(search, &found));
+    FindClose(search);
+    return first;
+}
+}  // namespace
+// ---- end ----
+
+// game.exe 0x00515E70. The port takes the exe's branch without discs
+// (0x00850828 == 1, campaign pass 2) for the MAPS and MOVIES archives; the
+// build server's u:\mixfiles\ paths are left out.
 bool Init_Secondary_Mixfiles(void)
 {
-    char name[64];
-
     ConquerMix = Mount("CONQUER.MIX", false);
     RA2Log(" CONQUER.MIX");
     if (ConquerMix == 0)
@@ -208,10 +245,7 @@ bool Init_Secondary_Mixfiles(void)
     if (CameoMix == 0)
         return false;
 
-    int cd = Get_CD_Index();
-    sprintf(name, "MAPS%02d.MIX", cd + 1);
-    MapsMix = Mount(name, false);
-    RA2Log(" %s", name);
+    MapsMix = Mount_All("MAPS*.MIX", ExtraMaps, ExtraMapsCount);  // campaign pass 2
     if (MapsMix == 0)
         return false;
 
@@ -228,9 +262,7 @@ bool Init_Secondary_Mixfiles(void)
     MusicAllowed = true;
     Theme.Scan();
 
-    sprintf(name, "MOVIES%02d.MIX", cd + 1);
-    MoviesMix = Mount(name, false);
-    RA2Log(" %s", name);
+    MoviesMix = Mount_All("MOVIES*.MIX", ExtraMovies, ExtraMoviesCount);  // campaign pass 2
     return MoviesMix != 0;
 }
 
