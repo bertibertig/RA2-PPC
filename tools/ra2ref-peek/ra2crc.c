@@ -311,6 +311,63 @@ static void new_objects(int frame)
                     (long)((int)rd(object + 0x8C) / 256));
         }
     }
+    /* finishing pass (skirmish-ai): every techno's mission when it
+     * changes ("MIS frame F KIND TYPEID house H cell X,Y mission M queue
+     * Q status S"; +0x98 mission, +0xA0 queue, +0xA8 status), and every
+     * 30 frames the computer houses' harvesters ("AIHARV frame F house H
+     * cell X,Y mission M status S load L"). */
+    {
+        static DWORD mis_obj[4096];
+        static int mis_val[4096];
+        DWORD player = rd(PLAYER_PTR);
+        for (k = 0; k < 3; k++) {
+            DWORD items = rd(kinds[k].vector);
+            n = (int)rd(kinds[k].vector + 0xC);
+            for (i = 0; i < n; i++) {
+                DWORD object = rd(items + i * 4);
+                int mission = (int)rd(object + 0x98), slot = (int)((object >> 4) & 4095), tries;
+                for (tries = 0; tries < 4096; tries++, slot = (slot + 1) & 4095)
+                    if (mis_obj[slot] == object || mis_obj[slot] == 0)
+                        break;
+                if (tries == 4096)
+                    continue;
+                if (mis_obj[slot] == object && mis_val[slot] == mission)
+                    continue;
+                mis_obj[slot] = object;
+                mis_val[slot] = mission;
+                {
+                    char id[0x19];
+                    SIZE_T got;
+                    memset(id, 0, sizeof id);
+                    ReadProcessMemory(proc, (void *)(rd(object + kinds[k].type) + 0x24), id, 0x18, &got);
+                    fprintf(out, "MIS frame %d %s %s house %ld cell %ld,%ld mission %d queue %ld status %ld\n", frame,
+                            kinds[k].kind, id, (long)(int)rd(rd(object + 0x1B4) + 0x30),
+                            (long)((int)rd(object + 0x88) / 256), (long)((int)rd(object + 0x8C) / 256), mission,
+                            (long)(int)rd(object + 0xA0), (long)(int)rd(object + 0xA8));
+                }
+            }
+        }
+        if (frame % 30 == 0) {
+            DWORD items = rd(UNITS);
+            n = (int)rd(UNITS + 0xC);
+            for (i = 0; i < n; i++) {
+                DWORD u = rd(items + i * 4), t = rd(u + 0x5AC);
+                float load = 0;
+                int j;
+                if (t == 0 || rd(u + 0x1B4) == player || (rd(t + 0xBA4) >> 16 & 0xFF) == 0)
+                    continue;
+                for (j = 0; j < 4; j++) {
+                    DWORD bits = rd(u + 0x294 + j * 4);
+                    float f;
+                    memcpy(&f, &bits, 4);
+                    load += f;
+                }
+                fprintf(out, "AIHARV frame %d house %ld cell %d,%d mission %d status %d load %.2f\n", frame,
+                        (long)(int)rd(rd(u + 0x1B4) + 0x30), (int)rd(u + 0x88) / 256, (int)rd(u + 0x8C) / 256,
+                        (int)rd(u + 0x98), (int)rd(u + 0xA8), load);
+            }
+        }
+    }
     if (frame % 30 == 0) {
         DWORD items = rd(HOUSES);
         n = (int)rd(HOUSES + 0xC);

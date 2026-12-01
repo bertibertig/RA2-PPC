@@ -16,6 +16,7 @@
 #include "House.h"
 #include "Infantry.h"
 #include "Map.h"
+#include "MapZones.h"  // finishing pass (skirmish-ai)
 #include "Mouse.h"
 #include "Production.h"
 #include "Rules.h"
@@ -401,8 +402,15 @@ void BuildingClass::Grand_Opening(void)
     UnitClass *unit = new UnitClass(Type->FreeUnit, House);
     bool placed = unit->Unlimbo(Cell_Coord(cell), 0xC0);
     if (!placed) {
-        CellStruct near = Near_By_Location(Get_Cell(), unit);
-        if (!Is_No_Cell(near))
+        // finishing pass (skirmish-ai): 0x00443338's NearByLocation from the
+        // building's cell with speed 2 and the zone the unit's movement
+        // zone has there (the simplified search ignored the zone of a unit
+        // in limbo: the AI's free harvester landed on an isolated cell).
+        int mzone = unit->Type->MovementZone;
+        int zone = mzone == -1 ? -1 : (int)Map_Movement_Zone_Type(Get_Cell(), mzone, false);
+        CellStruct near = Map_Nearby_Location(Get_Cell(), 2, zone, mzone, false, 1, 1, false, false, false, true,
+                                              Make_Cell(0, 0), false);
+        if (!Is_No_Cell(near) && !(near.X == 0 && near.Y == 0))
             placed = unit->Unlimbo(Cell_Coord(near), 0xA0);
     }
     if (!placed) {

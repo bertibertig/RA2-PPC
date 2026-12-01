@@ -16,6 +16,7 @@ class CCINIClass;
 class HouseClass;
 class TeamTypeClass;
 class UnitClass;
+class UnitTypeClass;  // finishing pass (skirmish-ai)
 template <class T> class TypeList;
 
 // The rules numbers of the AI ([IQ] 0x0064D850, [AI] 0x0064C2B0 and the
@@ -48,6 +49,8 @@ struct AIRulesStruct
     int MinimumAIDefensiveTeams[3];     // +0xFF8
     int MaximumAIDefensiveTeams[3];     // +0x1014
     int TotalAITeamCap[3];              // +0x1030
+    // finishing pass (skirmish-ai)
+    int MaximumBaseDefenseValue;        // +0x9CC [AI] (the defense values' cap, 0x0045EAA0)
 };
 extern AIRulesStruct AIRule;
 
@@ -99,5 +102,22 @@ bool AI_Verbose(void);
 // The skirmish AI's per-frame line for tools/compare (RA2_AI_LOG): money,
 // counts, the chosen types.
 void AI_Log_Frame(void);
+
+// ---- Phase 5 finishing pass (skirmish-ai) ----
+// RA2_AI_LOG: at the reference tool's point (MainLoop 0x00540676, after
+// the frame's logic and events) the lines tools/ra2ref-peek/ra2crc.c
+// writes: "NEW frame F KIND TYPE house H x X y Y" for every new building,
+// unit and infantry, "MIS frame F KIND TYPE house H cell X,Y mission M
+// queue Q status S" when a techno's mission changes, and every 30 frames
+// "AIHARV frame F house H cell X,Y mission M status S load L" per
+// computer harvester (tools/compare_ai.py compares them).
+void AI_Log_Objects(void);
+// The AI's urgencies (Base.cpp; Expert_AI 0x004E8990 calls them):
+// IHouse +0x34 Fire_Sale, IHouse +0x38 All_To_Hunt, 0x004E90F0
+// Raise_Money.
+void AI_Fire_Sale(HouseClass *house);
+void AI_All_To_Hunt(HouseClass *house);
+void AI_Raise_Money(HouseClass *house, UnitTypeClass *harvester);
+// ---- end ----
 
 #endif

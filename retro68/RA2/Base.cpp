@@ -9,6 +9,7 @@
 
 #include <limits.h>
 #include <stdlib.h>
+#include <string.h>  // finishing pass (skirmish-ai)
 
 #include <windows.h>
 
@@ -378,6 +379,41 @@ bool Type_Adjacent(BuildingTypeClass const *type, HouseClass const *house, CellS
     return false;
 }
 
+// finishing pass (skirmish-ai): the ground under the foundation
+// (0x004F03C0's height test against the base centre, below 3 levels, and
+// the building placement test 0x004F5320: every foundation cell in the
+// usable area, of buildable land, flat, without overlay, on one level).
+// Without it the AI put a refinery across a cliff, half on the low ground
+// its harvesters could not reach.
+bool AI_Ground_Fits(HouseClass const *house, BuildingTypeClass const *type, CellStruct const &top)
+{
+    int width;
+    int height;
+    Foundation_Size(type->Foundation, width, height);
+    CellClass const *first = Map.Cell_Ptr(top.X, top.Y);
+    if (first == 0)
+        return false;
+    if (house->AIData.HasBaseCenter) {
+        CellClass const *center = Map.Cell_Ptr(house->AIData.BaseCenter.X, house->AIData.BaseCenter.Y);
+        if (center != 0 && abs(center->Level - first->Level) >= 3)
+            return false;
+    }
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            CellClass const *c = Map.Cell_Ptr(top.X + x, top.Y + y);
+            if (c == 0 || !Map.Is_Within_Usable_Area(c->MapCoords, true))
+                return false;
+            if (c->LandType < 0 || c->LandType >= RulesClass::LAND_TYPES || !Rule.LandBuildable[c->LandType])
+                return false;
+            if (c->SlopeIndex != 0 || c->Level != first->Level)
+                return false;
+            if (c->OverlayTypeIndex != -1 && !type->Wall)
+                return false;
+        }
+    }
+    return true;
+}
+
 bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellStruct &result,
                         BuildingClass const *object = 0)
 {
@@ -388,6 +424,23 @@ bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellSt
     int width;
     int height;
     Foundation_Size(type->Foundation, width, height);
+    // finishing pass (skirmish-ai): 0x004F03C0's naval branch (type
+    // +0xADA): NearByLocation for a Float (speed 5) block two cells
+    // larger than the foundation near the base, refused when it is far
+    // from the base (Rules +0xC00 cells; port: 20). The port used the
+    // land search and put the naval yard on dry land.
+    if (type->Naval) {
+        CellStruct near = Map_Nearby_Location(house->AIData.BaseCenter, 5, -1, -1, false, width + 2, height + 2,
+                                              false, false, false, true, Make_Cell(0, 0), false);
+        if (near.X == 0 && near.Y == 0)
+            return false;
+        int dx = near.X - house->AIData.BaseCenter.X;
+        int dy = near.Y - house->AIData.BaseCenter.Y;
+        if (dx * dx + dy * dy > 20 * 20)
+            return false;
+        result = Make_Cell(near.X + 1, near.Y + 1);
+        return true;
+    }
     int spacing = AIRule.AIBaseSpacing;
     CellStruct center = house->AIData.BaseCenter;
     for (int ring = 1; ring <= 24; ring++) {
@@ -414,7 +467,7 @@ bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellSt
                             ok = false;
                     }
                 }
-                if (!ok || !Building_Type_Fits(type, top))
+                if (!ok || !Building_Type_Fits(type, top) || !AI_Ground_Fits(house, type, top))
                     continue;
                 // Within the Adjacent= reach of a BaseNormal building of the
                 // house (the player's placement test).
@@ -429,6 +482,249 @@ bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellSt
     return false;
 }
 
+// ---- finishing pass (skirmish-ai): the defense chooser ----
+
+// game.exe 0x0045EAA0 (run for every IsBaseDefense type when the rules are
+// read; port: on demand): the primary weapon's Damage / (ROF * 0.025)
+// times its warhead's Verses, capped at [AI] MaximumBaseDefenseValue:
+// [0] anti-air (an AA projectile, against light armor), [1] anti-armor
+// and [2] anti-infantry (an AG projectile, against medium and none).
+// 0x00451710/60/B0 ask the building's type (its upgrades' values are not
+// ported).
+void Defense_Values(BuildingTypeClass const *type, int v[3])
+{
+    v[0] = v[1] = v[2] = 0;
+    if (type == 0 || !type->IsBaseDefense)
+        return;
+    WeaponTypeClass const *w = type->Weapons[0].WeaponType;
+    if (w == 0 || w->Warhead == 0 || w->Projectile == 0 || w->ROF == 0)
+        return;
+    int dps = Ftol_Int((double)w->Damage / ((double)w->ROF * 0.025));
+    double cap = (double)AIRule.MaximumBaseDefenseValue;
+    double const *verses = w->Warhead->Verses;
+    if (w->Projectile->AA) {
+        double x = (double)dps * verses[3];
+        v[0] = Ftol_Int(cap < x ? cap : x);
+    }
+    if (w->Projectile->AG) {
+        double x = (double)dps * verses[4];
+        v[1] = Ftol_Int(cap < x ? cap : x);
+        x = (double)dps * verses[0];
+        v[2] = Ftol_Int(cap < x ? cap : x);
+    }
+}
+
+// The 8-bit facing from the base centre to `cell` (0x004BA600, then the
+// 16-bit direction's top byte rounded).
+int Base_Facing8(HouseClass const *house, CellStruct const &cell)
+{
+    int dx = cell.X - house->AIData.BaseCenter.X;
+    int dy = cell.Y - house->AIData.BaseCenter.Y;
+    unsigned dir = (unsigned short)Dir_From_Rad(Fast_Atan2((double)-dy, (double)dx));
+    return (int)(((dir >> 7) + 1) >> 1) & 0xFF;
+}
+
+// The defense coverage of category `cat` at `cell`: the values of the
+// house's defenses within 6 cells (0x004F0FF0's map, summed here).
+int Defense_Coverage(HouseClass const *house, int cat, CellStruct const &cell)
+{
+    int sum = 0;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != house || b->IsInLimbo || b->Type == 0 || !b->Type->IsBaseDefense)
+            continue;
+        CellStruct c = b->Get_Cell();
+        int dx = c.X - cell.X;
+        int dy = c.Y - cell.Y;
+        if (dx * dx + dy * dy >= 36)
+            continue;
+        int v[3];
+        Defense_Values(b->Type, v);
+        sum += v[cat];
+    }
+    return sum;
+}
+
+struct SpotCandidate {
+    int Score;
+    CellStruct Cell;
+};
+
+int Spot_Compare(void const *a, void const *b)
+{
+    int sa = ((SpotCandidate const *)a)->Score;
+    int sb = ((SpotCandidate const *)b)->Score;
+    return sa < sb ? -1 : (sa > sb ? 1 : 0);
+}
+
+bool Spot_Fits(HouseClass *house, BuildingTypeClass const *type, CellStruct const &top, int width, int height)
+{
+    int spacing = AIRule.AIBaseSpacing;
+    if (!Map.Coordinates_Legal(top))
+        return false;
+    for (int y = -spacing; y < height + spacing; y++) {
+        for (int x = -spacing; x < width + spacing; x++) {
+            CellStruct c = Make_Cell(top.X + x, top.Y + y);
+            if (Map.Cell_Ptr(c.X, c.Y) == 0)
+                return false;
+            bool inside = x >= 0 && y >= 0 && x < width && y < height;
+            if (!inside && Building_At(c) != 0)
+                return false;
+        }
+    }
+    return Building_Type_Fits(type, top) && AI_Ground_Fits(house, type, top)
+           && Type_Adjacent(type, house, top, width, height);
+}
+
+// game.exe 0x004F03C0 with 0x004F02E0's order for a defense: the cells
+// around the base, best first by (coverage * 0x80 + the angle to the
+// chosen side) * 1000 + the ring (port: rings around BaseCenter instead
+// of the house's base cell list; the exe's step outward from the base
+// edge is not ported).
+bool Find_Defense_Spot(HouseClass *house, BuildingTypeClass const *type, int cat, int facing, CellStruct &result)
+{
+    enum { MAX_SPOTS = 1100 };
+    static SpotCandidate spots[MAX_SPOTS];
+    int count = 0;
+    int width;
+    int height;
+    Foundation_Size(type->Foundation, width, height);
+    CellStruct center = house->AIData.BaseCenter;
+    for (int ring = 2; ring <= 16 && count < MAX_SPOTS; ring++) {
+        for (int dy = -ring; dy <= ring && count < MAX_SPOTS; dy++) {
+            for (int dx = -ring; dx <= ring && count < MAX_SPOTS; dx++) {
+                if (abs(dx) != ring && abs(dy) != ring)
+                    continue;
+                CellStruct c = Make_Cell(center.X + dx, center.Y + dy);
+                if (!Map.Coordinates_Legal(c))
+                    continue;
+                int diff = abs(facing - Base_Facing8(house, c));
+                if (diff > 0x7F)
+                    diff = 0xFF - diff;
+                spots[count].Score = (Defense_Coverage(house, cat, c) * 0x80 + diff) * 1000 + ring;
+                spots[count].Cell = c;
+                count++;
+            }
+        }
+    }
+    qsort(spots, (size_t)count, sizeof spots[0], Spot_Compare);
+    for (int i = 0; i < count; i++) {
+        if (Spot_Fits(house, type, spots[i].Cell, width, height)) {
+            result = spots[i].Cell;
+            return true;
+        }
+    }
+    return false;
+}
+
+// game.exe 0x004F1190 (the defense for a -1 node; port without the wall
+// cell list of its third argument): the side of the base (one of four
+// from the base centre) whose defenses add up to the least; the category
+// (anti-air, anti-armor, anti-infantry) furthest below a third of that
+// side's total (all equal without defenses: anti-infantry); the
+// candidates (0x004F1E50/1FF0/2190): the IsBaseDefense types the house's
+// country may build with a value in that category, its tech level and
+// their prerequisites among the house's buildings (another category when
+// none); one drawn with Random_Ranged(1, total) weighted by value +
+// 10000 / cost; its place from Find_Defense_Spot.
+BuildingTypeClass *Choose_Defense(HouseClass *house, CellStruct &spot)
+{
+    int sums[4][3];
+    memset(sums, 0, sizeof sums);
+    static TypeList<BuildingTypeClass *> owned;
+    owned.Clear();
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != house || b->Type == 0)
+            continue;
+        if (!b->Type->IsBaseDefense)
+            owned.Add(b->Type);
+        CellStruct c = b->Get_Cell();
+        if (c.X == house->AIData.BaseCenter.X && c.Y == house->AIData.BaseCenter.Y)
+            continue;
+        int v[3];
+        Defense_Values(b->Type, v);
+        if (v[0] + v[1] + v[2] <= 0)
+            continue;
+        int quadrant = ((Base_Facing8(house, c) >> 5) + 1) >> 1 & 3;
+        for (int k = 0; k < 3; k++)
+            sums[quadrant][k] += v[k];
+    }
+    int side = 0;
+    int least = 999999;
+    for (int q = 0; q < 4; q++) {
+        int total = sums[q][0] + sums[q][1] + sums[q][2];
+        if (total < least) {
+            least = total;
+            side = q;
+        }
+    }
+    float need[3];
+    for (int k = 0; k < 3; k++)
+        need[k] = 0.33f - (least != 0 ? (float)sums[side][k] / (float)least : 0.0f);
+    static TypeList<BuildingTypeClass *> lists[3];
+    for (int k = 0; k < 3; k++)
+        lists[k].Clear();
+    for (int i = 0; i < BuildingTypeClass::Array.Count(); i++) {
+        BuildingTypeClass *t = BuildingTypeClass::Array[i];
+        if (!t->IsBaseDefense || !House_May_Own(house, t) || t->TechLevel > house->TechLevel
+            || !Prerequisites_In(t, owned, owned.Count()))
+            continue;
+        int v[3];
+        Defense_Values(t, v);
+        for (int k = 0; k < 3; k++)
+            if (v[k] > 0)
+                lists[k].Add(t);
+    }
+    int cat;
+    if (need[0] > need[1] && need[0] > need[2])
+        cat = 0;
+    else
+        cat = need[1] > need[2] ? 1 : 2;
+    if (lists[cat].Count() == 0) {
+        if (lists[1].Count() > 0)
+            cat = 1;
+        else if (lists[2].Count() > 0)
+            cat = 2;
+        else if (lists[0].Count() > 0)
+            cat = 0;
+        else
+            return 0;
+    }
+    BuildingTypeClass *pick = lists[cat][0];
+    if (lists[cat].Count() > 1) {
+        int total = 0;
+        for (int i = 0; i < lists[cat].Count(); i++) {
+            int v[3];
+            Defense_Values(lists[cat][i], v);
+            int cost = lists[cat][i]->Cost > 0 ? lists[cat][i]->Cost : 1;
+            total += v[cat] + 10000 / cost;
+        }
+        pick = 0;
+        if (total > 0) {
+            int r = Scen.Random.Random_Ranged(1, total);
+            int run = 0;
+            for (int i = 0; i < lists[cat].Count() && pick == 0; i++) {
+                int v[3];
+                Defense_Values(lists[cat][i], v);
+                int cost = lists[cat][i]->Cost > 0 ? lists[cat][i]->Cost : 1;
+                run += v[cat] + 10000 / cost;
+                if (r <= run)
+                    pick = lists[cat][i];
+            }
+        }
+        if (pick == 0)
+            return 0;
+    }
+    if (!Find_Defense_Spot(house, pick, cat, side * 0x40, spot))
+        return 0;
+    if (AI_Verbose())
+        RA2LogAlways("AIDEF frame %d house %d side %d category %d (%d candidates) %s at %d,%d", Frame,
+                     house->ArrayIndex, side, cat, lists[cat].Count(), pick->ID, spot.X, spot.Y);
+    return pick;
+}
+// ---- end ----
+
 }  // namespace
 
 // game.exe 0x004E9660 (see House.h)
@@ -441,7 +737,11 @@ void HouseClass::AI_Building(void)
         return;
     TypeList<BaseNode> &nodes = AIData.Nodes;
     BuildingTypeClass *type = Building_Type(nodes[index].Type);
-    if (type != 0 && type->Naval && !AIData.NodeLogic) {
+    // finishing pass (skirmish-ai): a naval node without water near the
+    // base is dropped as well (port: the exe's naval placement fails and
+    // the node would be bought again and again).
+    CellStruct water;
+    if (type != 0 && type->Naval && (!AIData.NodeLogic || !Find_Building_Spot(this, type, water))) {
         nodes.Delete(index);
         index = Next_Buildable(-1);
         if (index < 0)
@@ -459,12 +759,10 @@ void HouseClass::AI_Building(void)
         // 0x004F5D30 (a wall tower in the base's wall): not ported, the
         // slot takes a defense.
         (void)r;
-        // 0x004F1190 (the defense for the slot from the threat map,
-        // simplified): the house's first [AI] BuildDefense type, placed
-        // on the side of the enemy.
-        BuildingTypeClass *defense = First_Owned(this, Rule.AIBuildings[RulesClass::AI_BUILD_DEFENSE]);
+        // 0x004F1190 (finishing pass: Choose_Defense above).
         CellStruct spot;
-        if (defense == 0 || !Find_Building_Spot(this, defense, spot)) {
+        BuildingTypeClass *defense = Choose_Defense(this, spot);
+        if (defense == 0) {
             nodes.Delete(index);
             if (tower && index < nodes.Count())
                 nodes.Delete(index);
@@ -500,6 +798,106 @@ void HouseClass::AI_Building(void)
     // The upgrade nodes (PowersUpToLevel, 0x004E9B88): not ported.
     AIData.BuildStructure = nodes[index].Type;
 }
+
+// ---- finishing pass (skirmish-ai): the AI's urgencies ----
+
+// IHouse vtable +0x34 (Fire_Sale, RA1 HouseClass::Fire_Sale): every
+// building of the house that stands is sold; the house's mode becomes 4
+// (Expert_AI then repeats Fire_Sale and All_To_Hunt).
+void AI_Fire_Sale(HouseClass *house)
+{
+    if (house->CurrentBuildingCount <= 0)
+        return;
+    int sold = 0;
+    for (int i = Buildings.Count() - 1; i >= 0; i--) {
+        BuildingClass *b = Buildings[i];
+        if (b->House != house || !b->IsActive || b->IsInLimbo || b->Strength <= 0 || b->Mission == MISSION_SELLING)
+            continue;
+        b->Sell_Back(1);
+        sold++;
+    }
+    house->AIData.AIMode = 4;
+    static bool logged = false;
+    if (sold > 0 && (AI_Verbose() || !logged)) {
+        logged = true;
+        RA2Log("m5.5: %s sells its base (fire sale, %d buildings, frame %d)", house->IniName, sold, Frame);
+    }
+}
+
+// IHouse vtable +0x38 (All_To_Hunt): every unit, infantry and aircraft of
+// the house hunts.
+void AI_All_To_Hunt(HouseClass *house)
+{
+    for (int i = 0; i < Units.Count(); i++) {
+        UnitClass *u = Units[i];
+        if (u->House == house && !u->IsInLimbo && u->IsActive && u->Mission != MISSION_HUNT)
+            u->Assign_Mission(MISSION_HUNT);
+    }
+    for (int i = 0; i < Infantry.Count(); i++) {
+        InfantryClass *n = Infantry[i];
+        if (n->House == house && !n->IsInLimbo && n->IsActive && n->Mission != MISSION_HUNT)
+            n->Assign_Mission(MISSION_HUNT);
+    }
+    for (int i = 0; i < Aircraft.Count(); i++) {
+        AircraftClass *a = Aircraft[i];
+        if (a->House == house && !a->IsInLimbo && a->IsActive && a->Mission != MISSION_HUNT)
+            a->Assign_Mission(MISSION_HUNT);
+    }
+}
+
+// game.exe 0x004E90F0 (inferred name Raise_Money): the house cannot pay
+// the refinery it needs (or, with a refinery, the `harvester`; that one
+// becomes the chosen unit). From the last node to the first, the built node
+// buildings are sold until the money and the refunds pay the refinery;
+// then the chosen types are cleared and a refinery node goes in at the
+// next buildable place, and AI_Building runs. No node left to build: all
+// to hunt. (Port: the factories' running production is not abandoned;
+// upgrades are not ported.)
+void AI_Raise_Money(HouseClass *house, UnitTypeClass *harvester)
+{
+    BuildingTypeClass *refinery = First_Owned(house, Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY]);
+    if (refinery == 0 && harvester == 0) {
+        AI_All_To_Hunt(house);
+        return;
+    }
+    // With a refinery the harvester is what the money is for (0x004E9198).
+    int cost = harvester != 0 ? Type_Cost_Of(harvester, house) : Type_Cost_Of(refinery, house);
+    int pending = 0;
+    TypeList<BaseNode> &nodes = house->AIData.Nodes;
+    int sold = 0;
+    for (int i = nodes.Count() - 1; i >= 0; i--) {
+        if (house->Available_Money() + pending > cost)
+            break;
+        BuildingClass *b = house->Node_Building(i);
+        if (b == 0 || b->Type == refinery || b->Mission == MISSION_SELLING)
+            continue;
+        pending += b->Refund_Amount();
+        b->Sell_Back(1);
+        sold++;
+    }
+    house->AIData.BuildStructure = -1;
+    house->AIData.BuildUnit = -1;
+    house->AIData.BuildInfantry = -1;
+    house->AIData.BuildAircraft = -1;
+    if (harvester != 0) {
+        house->AIData.BuildUnit = Techno_Type_Index(harvester);
+        return;
+    }
+    int index = house->Next_Buildable(-1);
+    if (index == -1) {
+        AI_All_To_Hunt(house);
+        return;
+    }
+    if (nodes[index].Type != Techno_Type_Index(refinery))
+        nodes.Insert(index, Make_Node(Techno_Type_Index(refinery)));
+    static bool logged = false;
+    if (AI_Verbose() || !logged) {
+        logged = true;
+        RA2Log("m5.5: %s raises money for a refinery (%d buildings sold, frame %d)", house->IniName, sold, Frame);
+    }
+    house->AI_Building();
+}
+// ---- end ----
 
 // --- the AI's factories (game.exe 0x0044B480) ---
 

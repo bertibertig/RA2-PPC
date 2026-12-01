@@ -19,6 +19,7 @@
 #include "Display.h"  // m5.1
 #include "Event.h"    // m5.1
 #include "Logic.h"    // m5.1
+#include "HouseAI.h"  // finishing pass (skirmish-ai): AI_Log_Objects
 #include "Queue.h"    // m5.1
 #include "House.h"    // m5.1
 #include "Techno.h"   // m5.1
@@ -205,6 +206,7 @@ bool Main_Loop(void)
     if (!ExitEventProcessed) {
         // 0x00540676: the reference tool reads the state here.
         Sync_Hash_Log();
+        AI_Log_Objects();  // finishing pass (skirmish-ai): RA2_AI_LOG lines
         Frame++;
     } else {
         QuitRequested = true;

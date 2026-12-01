@@ -512,6 +512,8 @@ public:
     bool WaterBound;              // WaterBound= (the exe keeps only SpeedType: Float or -1)
     // --- m5.5 skirmish AI ---
     bool AIBuildThis;             // +0x1389 AIBuildThis= (the AI's base planner takes it)
+    // finishing pass (skirmish-ai)
+    bool IsBaseDefense;           // +0x138A IsBaseDefense= (the AI's defense chooser 0x004F1190)
     // --- end m5.5 ---
     // --- m5.8 economy and factories ---
     bool UnitRepair;              // +0x1349
