@@ -475,3 +475,20 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] Spielmenü (Phase-5-Abschluss ui, 3193881): Escape im Gefecht öffnet
+      das Menü im Sidebar-Rahmen (Fortsetzen, Spielsteuerung, Laden,
+      Speichern, Löschen, Mission abbrechen); „Fortsetzen“ spielt weiter,
+      während das Menü offen ist, läuft das Spiel nicht weiter.
+- [ ] Spielsteuerung im Spiel (3193881): Spielgeschwindigkeit und
+      Scrollrate verstellen, „Zurück“ übernimmt sie (das Spiel läuft
+      danach schneller/langsamer) und sie sind nach einem Neustart noch
+      gesetzt.
+- [ ] Mission abbrechen (3193881): die Frage „Verlassen“/„Zurück“;
+      „Verlassen“ beendet das Gefecht ohne Auswertung und führt zurück in
+      die Gefechts-Einstellungen (nicht ins Hauptmenü).
+- [ ] Auswertung nach dem Gefecht (3193881): hinter der Tabelle das Bild
+      der eigenen Seite (rot für Sowjets, blau für Alliierte); „Weiter“
+      führt zurück in die Gefechts-Einstellungen.
+- [ ] Bauuhr (Phase-5-Abschluss ui, noch zu prüfen auf dem PowerBook):
+      beim Bauen und beim Laden einer Superwaffe liegt ein heller Schleier
+      über dem Bild, der sich im Uhrzeigersinn öffnet, dann „Bereit“.

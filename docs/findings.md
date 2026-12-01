@@ -3943,3 +3943,78 @@ tiberium, objects (the object AI loop), combat (Logic_Combat_AI),
 factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
 `env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
 its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").
+
+## In-game menu, leave path, score return and clock (m5.9, finishing pass)
+
+Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,
+code in RA2/GOptions.cpp, RA2/GameDlg.cpp, RA2/Conquer.cpp, RA2/UICmnds.cpp,
+RA2/Ownrdraw.cpp, RA2/HouseWin.cpp). (V) = checked against ra2ref
+(640x480, MP06T2 skirmish; scripts in ~/.cache/ra2-ppc/ref-recordings/
+ui-*.txt).
+
+- Escape is OptionsCommandClass; it queues EVENT_OPTIONS (0xC) through
+  0x00623550. The event sets SpecialDialog (0x00A40D48) to 1 unless a
+  recording plays back. Special_Dialog (0x00481850) runs between Main_Loop
+  frames in 0x00481BF0: it returns at once while a win, lose or restart
+  is pending, shows the mouse and loops over the state until it is 0:
+  1 the menu (0x004DD7D0), 2 the network surrender, 3 the leave question
+  (0x004DDF20), 4 keyboard (0x005DA360), 5 game controls (0x004CF920),
+  6 sound (0x00688CD0), 7..9 network. Keyboard and sound return to 5, 5
+  returns to 1. Afterwards UpdateWindow, a complete map redraw, the
+  keyboard queue is cleared and the scroll keys are released.
+- The menu's template comes from SessionType: 0 (campaign) and 5
+  (skirmish) 0xB5, 4 0xFF, else 0xBBA. 0xB5: Fortsetzen 0x686, Spiel-
+  steuerung 0x521, Laden 0x51E, Speichern 0x51F, Loeschen 0x520, Mission
+  abbrechen 0x522; Set_Load_Buttons (0x004DDE00) enables load and delete
+  when save files exist. (V) layout and texts: 100.00 % of the pixels
+  equal at 640x480.
+- The leave question 0xB6 (0x004DDF90): 0x6C9 "GUI:Leave" answers 2, which
+  queues EVENT_EXIT (0x006236B0); 0x712 is "GUI:Restart" (5) in a
+  campaign, "GUI:Observe" (4) in a network game and hidden in a skirmish.
+  Answer 3 queues DESTRUCT (HouseClass::Flag_To_Die) and EXIT, answer 4
+  DESTRUCT alone. (V) 100.00 %.
+- Game controls: template 0xBBB in game, 0xF5 outside (FrontEndMenus
+  0x00A40958). The speed slider's position is 6 - GameSpeed; the label
+  tables are 0x7D83C0 (speed), 0x7D83DC (scroll), 0x7D83F8 (detail),
+  0x7D8404 (difficulty). The speed row is hidden in a campaign and while
+  observing. "Zurueck" applies the values (0x004CFA00) and saves the
+  settings. (V) 99.86 % (the slider thumbs: the two ini files differ),
+  99.93 % after two clicks on the speed slider.
+- In_Game (0x00672F10) is Session +0x3080, set by 0x00672DE0 when the game
+  loop starts, cleared by 0x00672E70 in 0x0053F840 before Do_Win/Do_Lose.
+  While it is set the owner-draw dialogs use the game's interface as
+  their frame (0x006F4620: BKGDSM/MD/LG with UIBKGD.PAL, then with
+  SIDEBAR.PAL the credits, top, radar, side1, the SIDE2B rows, side3,
+  addon, LSPACER clipped to width - 168, LENDCAP frame 2 and RENDCAP), the
+  column and bottom buttons SIDEBTTN.SHP (frames: pressed 1, flash 2,
+  else 0) at X = width - 0x93, row ((centre - 0xC6) / 0x2C) from SIDE2's
+  Y, the bottom buttons resting on SIDE3, the bottom controls on ADDON.
+  Button positions at 640x480: column x 553, y 239/264/289/314/339,
+  "Fortsetzen"/"Zurueck" y 414.
+- Select_Game's start choice is SessionType: 0 the main menu (0x12), 4
+  0x11, else 0x10, the skirmish set-up. The exe keeps SessionType 5 after
+  a skirmish, so EXIT and the score dialog both lead back to the
+  skirmish set-up (V). EXIT in a skirmish ends the game without a score
+  (V).
+- The score dialog (0x005AAA40) is drawn over the side's picture: 0x006F2A30
+  loads MPASCRNS.SHP / MPASCRNL.SHP (Allied, Scen +0x2239 set) or
+  MPSSCRNS.SHP / MPSSCRNL.SHP (Soviet), S at 640 pixels wide, with
+  MPASCRN.PAL / MPSSCRN.PAL; 0x006F3CD0 draws the shell frame with the
+  picture in the main screen's place into the hidden surface, DoBlit
+  shows it before and after the dialog, 0x006F2AB0 frees it. Not
+  compared with the reference (a won skirmish in ra2ref takes a whole
+  game).
+- RA2 1.006 has no pause command (no PauseCommandClass among the command
+  classes); the menu itself pauses: PauseGame 0x0065C040 / ResumeGame
+  0x0065C140 stop the elapsed-time timer and the sound. The port's menu
+  stops the game loop (no frames run) but does not pause the sound and
+  the timer.
+- Sidebar clock: the 50 % GCLOCK2 wash (SidebarDrawer, BlitTransLucent50
+  / RLEBlitTransLucent50 with the surface's half mask 0x00852FD0) draws
+  on the host at the current tip and at the m5.9 tip (dba9334), for a
+  cameo clicked with the mouse, through the production harness and on
+  the storm's cameo; the sweep opens clockwise and "Bereit" follows, as
+  in ra2ref (V, by eye: the reference's wash is the same light blue
+  cover with the opened wedge; the two runs' build times differ, so no
+  pixel share at equal progress). The "draws nothing" report was not
+  reproducible on the host; the PowerBook was not checked in this pass.
