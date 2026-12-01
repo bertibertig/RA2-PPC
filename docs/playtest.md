@@ -517,6 +517,6 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Auswertung nach dem Gefecht (3193881): hinter der Tabelle das Bild
       der eigenen Seite (rot für Sowjets, blau für Alliierte); „Weiter“
       führt zurück in die Gefechts-Einstellungen.
-- [ ] Bauuhr (Phase-5-Abschluss ui, noch zu prüfen auf dem PowerBook):
+- [x] Bauuhr (Phase-5-Abschluss ui; PowerBook-Lauf 20261201-202758 zeigt sie):
       beim Bauen und beim Laden einer Superwaffe liegt ein heller Schleier
       über dem Bild, der sich im Uhrzeigersinn öffnet, dann „Bereit“.
