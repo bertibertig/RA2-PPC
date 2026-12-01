@@ -475,3 +475,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] SOV01-Start (Kampagne, 31fc61a): nach etwa 5 s fallen Fallschirmjäger,
+      laufen zum Treffpunkt und lösen „Eingabe frei“ aus; das MCV fährt
+      selbst zum Bauplatz und baut den Bauhof auf.
+- [ ] Produktionsschlange (Kampagne, 31fc61a): mehrere Rekruten in die
+      Infanterieschlange legen; nach jedem fertigen kommt der nächste,
+      keiner verschwindet aus der Schlange.
+- [ ] Hochbrücke (Kampagne, 31fc61a): in SOV01 Infanterie über die Brücke
+      nördlich der Basis zum Pentagon schicken; sie läuft über die Brücke,
+      nicht um sie herum oder ins Wasser.
+- [ ] Tanya (ALL01, eb36a5a): nach der ersten Bewegung geht sie, wohin man
+      sie schickt, und läuft nicht zu ihrem Startpunkt zurück; sie
+      schwimmt von Liberty Island weg.
+- [ ] Sieg und Niederlage (Kampagne, 0654d64): SOV01 nach dem
+      Fall der vier Pentagon-Gebäude „Sieg“ und zurück ins Menü; ALL01
+      nach Tanyas Tod „Mission gescheitert“ und zurück ins Menü
+      (Punkte und nächste Mission fehlen noch).

@@ -883,6 +883,33 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       only the visible ones were compared (Start Scroll, reveal).
 - [x] PowerBook: phase5-all01 passes (2026-11-30, same start view).
 - [ ] PowerBook: phase5-sov01, trigger time per frame.
+- [x] Campaign finishing pass (2026-12-01, host): paradrop teams
+      (Drop_Passenger), cell tags (event 1), team move/deploy (script
+      9), Who_Can_Build owner bits, the production queue (Place_Object
+      abandons with -1), high bridges (Cell_Place_Bridge, ZoneConnections,
+      Zone_Cell, Bridge_Exit_Cell), a player's order frees a foot from
+      its team; scripted player RA2_PLAY (CampaignPlay.cpp); autotests
+      phase5-sov01-play.txt (start to "VICTORY!", Do_Win) and
+      phase5-all01-play.txt (Objective 1, "Mission Failed", Do_Lose).
+- [ ] Merge with skirmish-ai's FootClass Attack/Hunt (24a7d04): then drop
+      the harness's `destroy` from both plays and let the conscripts and
+      Tanya (C4 on ships) do it.
+- [ ] Campaign win/lose flow: score screen and next mission (0x0058F510
+      MapSel, 0x0058F620, win movies 0x005A07F0 in Do_Win 0x0065D7F0),
+      the lose box; the port returns to the menu.
+- [ ] Trigger actions 63 (destroy bridge, BlowUpBridge 0x00473000: both
+      missions start with bridges down, the port keeps them), 14 (change
+      house: ALL01's fort), 41/88, 99, 100, 108, 113, 114/115; team
+      script actions 1, 19, 46.
+- [ ] Bridges: tunnels in ZoneConnections, the fallback 0x005653C0,
+      the owner cell +0x2C, low-bridge marks 0x00568B00, zone updates
+      when a bridge falls or is repaired.
+- [ ] Reinforcements by cargo plane and transports (0x0063A050).
+- [ ] Final phase (frame identity, not chased in this pass): RA2CRC_INPUT
+      per-frame CRC of the plays against ra2ref; the trigger frames
+      (port: SOV01 paradrop 150, "Con Yard Exists" 776, "Unlock Input 1"
+      907) and the team zone gathering (0x006BA600) unchecked against the
+      reference; ra2ref was busy for this stream.
 
 ### m5.4 Production and economy
 

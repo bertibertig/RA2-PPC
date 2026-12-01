@@ -3943,3 +3943,91 @@ tiberium, objects (the object AI loop), combat (Logic_Combat_AI),
 factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
 `env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
 its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").
+
+## Campaign playthrough (m5.6, finishing pass)
+
+Goal of the pass (coordinator, 2026-12-01): ALL01 and SOV01 playable from
+start to victory and defeat; frame identity moves to the final phase.
+Verified on the host build (32-bit Linux) with the scripted player
+`RA2_PLAY` (retro68/RA2/CampaignPlay.cpp, tests/autotest/*-play.play);
+the reference (ra2ref) was not available to this stream (the shared lock
+was held by other streams all session), so the behaviours below are
+checked against the exe's code, not against a reference run.
+
+- (V host) Paratroopers: AircraftClass::Drop_Passenger (0x00415510) frees
+  the passenger only from the plane's team (0x00415723: ecx =
+  [plane+0x4C4]); the dropped infantry stays in its Droppod team and runs
+  the team's script (SOV01: guard, then waypoint 31).
+- (V host) A cell tag's "entered by" (event 1) springs in
+  FootClass::Per_Cell_Process PCP_END (0x004C7220) when the cell has a
+  tag and is no bridge cell (+0x140 & 0x500 == 0) or the object is on the
+  bridge. SOV01's "Unlock Input 1" (105,131) fires at frame 907 in the
+  port. The spy (0x35/0x36) and line (0x19/0x1A) events of the same
+  block are not ported.
+- (V host) TeamClass::Coordinate_Move (0x006BA1A0): a member farther than
+  Rule CloseEnough from the step's cell gets MOVE (or a new destination
+  when it has none); near ones idle once their NavCom is gone or within
+  CloseEnough and the locomotor stopped. The step is complete when no
+  member has a NavCom (a unit's NavCom on its own cell counts as none).
+  The zone gathering (0x006BA600, +0x579) is not ported.
+- (V host) Script action 9 (deploy, 0x006BB8B0): a member that deploys
+  into a building gets UNLOAD when the building fits at its cell - (1,1)
+  (Mark up/down around the test); the line completes when no such member
+  is left. SOV01's MCV team deploys the construction yard at 107,133
+  (frame 772).
+- (V host) HouseClass::Who_Can_Build (0x005D5FC0) compares the owner bits
+  of the type to build with those of the factory building's type (vtable
+  +0x70 on both), not with the house's own country bit: a campaign house
+  with Country=Player has its own index and could build nothing.
+- (V host) HouseClass::Place_Object (0x004E6950) calls Abandon_Production
+  with the PLACE event's id, -1: no queued object is removed, the factory
+  resets and the queue's next starts (0x004B9D70). With the placed type's
+  index the port removed one queued object per finished one.
+- (V host) 0x004B65C0's MEGAMISSION frees a foot from its team (any
+  mission but UNLOAD, TeamClass::LiberateMember(this, -1, 1)); ALL01's
+  Tanya (team 094F68EC) otherwise walked back after every order.
+- (V host) High bridges: OverlayClass's Unlimbo (0x005DA970) calls
+  0x004732D0 (0x18/0xED direction 0) or 0x00473700 (same code; 0x19/0xEE
+  direction 6) unless the cell's slope (+0x11C) is above 4. It sets on the
+  overlay's cell 0x80|0x100|0x200|0x1000|0x10000 (+0x800 for direction 0,
+  +0x400 when destroyed instead of 0x100..), on the next two cells along
+  the direction 0x100|0x1000|0x10000 (the first also 0x200), on the third
+  0x1000, on the cell against it 0x100|0x200|0x10000, and +0x2C (the
+  owner cell, not ported). 0x100 is the deck the path finder walks (level
+  + 4). The exe keeps OverlayData across it; the OverlayDataPack decides.
+- (V host) ZoneConnections (map+0x4C, 16-byte records From, To, intact,
+  tunnel), built by 0x0054FDA0 from every BridgeSet/WoodBridgeSet ramp
+  tile (16 tiles each) whose sub-tile starts a bridge (0x007E0244 by
+  tile, direction 0x007E0284: 2 east or 4 south), walking to the tile
+  whose sub-tile ends one (0x007E02C4); a cell on the way without 0x100
+  marks it broken. The intact ones link the two ramps' areas
+  (0x0054EBD0's end, reverse order, lower << 16 | higher) and, per
+  subzone level, the ramps and the cells beside them on the lane
+  direction 0x007E0454 (0x00564B60, From's zone << 16 | To's). The deck
+  branch of GetMovementZoneType (0x0054F8F0), Zone_Cell (0x00564F70),
+  Find_Bridge_Connection (0x005500D0) and Bridge_Exit_Cell (0x00565610)
+  use them. SOV01: 20 connections (the Pentagon's bridge 60,62 - 60,71);
+  ALL01: 2. Conscripts cross to the Pentagon (frame 3005 order, 35 of 45
+  near 61,48 at 5098). Not ported: tunnels, the fallback 0x005653C0,
+  destroyed bridges (action 63, BlowUpBridge 0x00473000), the low-bridge
+  marks 0x00568B00.
+- (V host) SOV01 from the start to the win: frame 150 paradrop, 776 "Con
+  Yard Exists", 907/967 "Unlock Input 1/2", base and 29 queued conscripts,
+  the army over the bridge; the four Pentagon buildings blown up by the
+  harness (the infantry's approach to a far target is not in this
+  branch) spring "Pentagon 1..4" (event 57), "Win Condition 1" (locals
+  1..4), "VICTORY!" 150 frames later, action 1, Do_Win.
+- (V host) ALL01: Tanya swims off Liberty Island (AmphibiousDestroyer) to
+  62,86 after the player's order; the Dreadnoughts blown up by the harness
+  fire "Objective 1 Complete" (event 11 of BadGuy2); Tanya's death fires
+  "Enable Failure" (event 48) and 45 frames later "Mission Failed"
+  (action 2), Do_Lose.
+- Not ported (each blocks part of a real playthrough): the campaign's
+  score and next mission (0x0058F510 MapSel, 0x0058F620, the win movies
+  0x005A07F0 in Do_Win 0x0065D7F0) and the lose box; trigger actions 14
+  (change house: ALL01's fort), 63 (bridges destroyed at the start of
+  both missions: the port keeps them, so the routes differ from the
+  original), 108 crates, 41/88 anims, 99 ambient sounds, 100 movies, 113
+  cheer, 114/115 sidebar; team script actions 1 (attack waypoint), 46
+  (attack enemy building), 19 (panic); reinforcements by cargo plane
+  and transports (spiral placement instead); Tanya's C4 on ships.

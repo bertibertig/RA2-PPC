@@ -2468,7 +2468,7 @@ game.exe,0x004724a0,,Cdfile.cpp,unknown,near
 game.exe,0x00472540,CellClass::Recalc_Attributes,Cdfile.cpp,partial,"port RA2/Cell.cpp; the tile path; overlays, LAT, tubes, shadows unported"
 game.exe,0x00473000,CellClass::BlowUpBridge,Cdfile.cpp,named,near yrpp
 game.exe,0x004732c9,,Cdfile.cpp,unknown,near
-game.exe,0x004732d0,CellClass::Place_Bridge,Cdfile.cpp,unknown,"near; inferred name: a high bridge overlay (0x18/0x19, from OverlayClass vf47 0x005DA970) sets the bridge flags +0x140 (0x80 0x100 0x200 0x400 0x800 0x1000 0x10000) and +0x2C on its cell and three neighbours; not ported (campaign pass, docs/todo.md)"
+game.exe,0x004732d0,CellClass::Place_Bridge,Cell.cpp,partial,"inferred name: a high bridge overlay (0x18/0xED dir 0; 0x19/0xEE via 0x00473700 dir 6) sets the flags +0x140 on its cell and three neighbours; owner cell +0x2C not ported; campaign pass, port RA2/MapBridge.cpp"
 game.exe,0x00473700,,Cdfile.cpp,unknown,near
 game.exe,0x00473b30,CellClass::Occupy_Down,Cdfile.cpp,reconstructed,inferred name; port RA2/Cell.cpp
 game.exe,0x00473d20,,Cdfile.cpp,unknown,near
@@ -3940,7 +3940,7 @@ game.exe,0x004b6280,,Techno.CPP,unknown,near
 game.exe,0x004b63f0,,Event.CPP,unknown,near
 game.exe,0x004b6470,EventClass::EventClass(SPECIAL_PLACE),Event.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp Event_Special_Place
 game.exe,0x004b6560,,Event.CPP,unknown,near
-game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); port RA2/Event.cpp"
+game.exe,0x004b65c0,EventClass::Execute,Event.CPP,partial,"m5.1: MEGAMISSION, IDLE, SCATTER, DEPLOY, SELL, OPTIONS, GAMESPEED, EXIT; PLACE/PRODUCE/SUSPEND/ABANDON logged (m5.4); campaign pass: MEGAMISSION frees the foot from its team (FootClass::Liberate_From_Team); port RA2/Event.cpp"
 game.exe,0x004b7a00,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a20,,FlyLocomotion.cpp,unknown,near
 game.exe,0x004b7a50,,FlyLocomotion.cpp,unknown,near
@@ -7483,18 +7483,18 @@ game.exe,0x0054e580,,Map.cpp,unknown,order
 game.exe,0x0054e6e0,,Map.cpp,unknown,order
 game.exe,0x0054e9c2,,Map.cpp,unknown,order
 game.exe,0x0054ebc0,,Map.cpp,unknown,order
-game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,"m5.2; campaign pass: the area links of intact ZoneConnections; port RA2/MapZones.cpp"
 game.exe,0x0054f240,,Map.cpp,unknown,order
 game.exe,0x0054f250,Fill_Area,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054f7c0,Map_Is_Same_Zone,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
-game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,m5.2; port RA2/MapZones.cpp
+game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,"m5.2; campaign pass: the bridge-deck branch (ZoneConnections From/To); port RA2/MapZones.cpp"
 game.exe,0x0054fa97,,Map.cpp,unknown,order
 game.exe,0x0054fab0,Map_Cell_Number,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054faf0,,Map.cpp,unknown,order
 game.exe,0x0054fb20,MapClass::ResetZones,Map.cpp,named,order
 game.exe,0x0054fc60,MapClass::RecalculateZones,Map.cpp,named,order
-game.exe,0x0054fda0,,Map.cpp,unknown,order
-game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x0054fda0,MapClass::Build_Zone_Connections,Map.cpp,partial,"inferred name: ZoneConnections from the BridgeSet/WoodBridgeSet ramp tiles (tables 0x007E0244/0x007E0284/0x007E02C4); tunnels not ported; campaign pass, port RA2/MapBridge.cpp"
+game.exe,0x005500d0,Find_Bridge_Connection,AStar.cpp,reconstructed,"m5.2; campaign pass: on the real ZoneConnections, port RA2/MapBridge.cpp"
 game.exe,0x005501a0,,Map.cpp,unknown,order
 game.exe,0x00550230,,Map.cpp,unknown,order
 game.exe,0x005502e0,MapClass::NearByLocation,Map.cpp,partial,"m5.7; port RA2/MapNearby.cpp Map_Nearby_Location (0x0047C200 test not ported); m5.8 has a simplified ring search in RA2/UnitHarvest.cpp"
@@ -7605,11 +7605,11 @@ game.exe,0x00563d40,,Map.cpp,unknown,order
 game.exe,0x00563d80,Build_Subzones,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x00564290,,Map.cpp,unknown,order
 game.exe,0x00564b20,,Map.cpp,unknown,order
-game.exe,0x00564b60,,Map.cpp,unknown,order
-game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00564b60,MapClass::Link_Bridge_Subzones,Map.cpp,partial,"inferred name: subzone links per ZoneConnection, three lanes (0x007E0454); campaign pass, port RA2/MapZones.cpp"
+game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: lane offset and nearer ramp; port RA2/AStar.cpp"
 game.exe,0x005651e0,,Map.cpp,unknown,order
 game.exe,0x005653c0,,Map.cpp,unknown,order
-game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
+game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: real deck ends; port RA2/AStar.cpp"
 game.exe,0x005658c0,,Map.cpp,unknown,order
 game.exe,0x00565a50,,Map.cpp,unknown,order
 game.exe,0x00565e20,,Map.cpp,unknown,order
