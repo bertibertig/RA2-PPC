@@ -34,6 +34,10 @@
  * key messages) while the game is stopped; the game reads them in frame
  * N's input, as the port does after its Frame++ (g_nRA2LogicTick).
  * Lines before the first "tick" (the menu path) are ignored.
+ * Campaign pass 2: with RA2CRC_TRIGGERS=1 a fourth breakpoint at
+ * 0x006ED841 (TriggerClass::FireActions past its enabled/destroyed test,
+ * EDI the trigger, +0x24 its type: ID +0x24, Name +0x64) logs every fired
+ * trigger: "TRIGGER frame F ID NAME" (the port's "Trigger fired" line).
  * Build: i686-w64-mingw32-gcc -O2 ra2crc.c -o ra2crc.exe
  * Layouts: docs/findings.md "Logic loop, events and CRC (m5.1)". */
 #include <windows.h>
@@ -56,6 +60,7 @@
 static HANDLE proc;
 #define RANDOM_FN 0x00638840
 #define RANGED_FN 0x006388A0
+#define TRIGGER_FN 0x006ED841
 static FILE *out;
 
 static DWORD rd(DWORD address)
@@ -471,14 +476,15 @@ static void trace_draw(DWORD fn, CONTEXT *c, int frame, int loaded)
 int main(int argc, char **argv)
 {
     DWORD pid = 0;
-    DWORD bp[3] = {BREAK_AT, RANDOM_FN, RANGED_FN};
-    unsigned char saved[3] = {0, 0, 0};
+    DWORD bp[4] = {BREAK_AT, RANDOM_FN, RANGED_FN, TRIGGER_FN};
+    unsigned char saved[4] = {0, 0, 0, 0};
     int nbp = 1;
-    DWORD pending[3] = {0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
+    DWORD pending[4] = {0, 0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
     int limit = argc > 2 ? atoi(argv[2]) : 600, detail_frame = argc > 3 ? atoi(argv[3]) : -1;
     int trace_to = getenv("RA2CRC_TRACE") ? atoi(getenv("RA2CRC_TRACE")) : -1;
     int trace_from = getenv("RA2CRC_TRACE_FROM") ? atoi(getenv("RA2CRC_TRACE_FROM")) : 0;
-    int armed[3] = {1, 0, 0};
+    int armed[4] = {1, 0, 0, 0};
+    int triggers = getenv("RA2CRC_TRIGGERS") != 0;
     int hits = 0, b;
     unsigned char int3 = 0xCC;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -488,6 +494,8 @@ int main(int argc, char **argv)
 
     if (trace_to >= 0)
         nbp = 3;
+    if (triggers)
+        nbp = 4;
     if (getenv("RA2CRC_INPUT"))
         read_inputs(getenv("RA2CRC_INPUT"));
     pe.dwSize = sizeof pe;
@@ -508,7 +516,7 @@ int main(int argc, char **argv)
             proc = ev.u.CreateProcessInfo.hProcess;
             for (b = 0; b < nbp; b++) {
                 ReadProcessMemory(proc, (void *)bp[b], &saved[b], 1, &got);
-                armed[b] = b == 0 || trace_from <= 0;
+                armed[b] = b == 0 || (b == 3 ? triggers : trace_to >= 0 && trace_from <= 0);
                 if (armed[b]) {
                     WriteProcessMemory(proc, (void *)bp[b], &int3, 1, &got);
                     FlushInstructionCache(proc, (void *)bp[b], 1);
@@ -544,7 +552,7 @@ int main(int argc, char **argv)
                     /* the draw trace's window [RA2CRC_TRACE_FROM, RA2CRC_TRACE]
                      * for the next frame (the Random breakpoints trap every
                      * caller, the non-critical generator too: slow) */
-                    for (b = 1; b < nbp; b++) {
+                    for (b = 1; b < nbp && b < 3; b++) {
                         int next = (int)rd(FRAME) + 1;
                         int want = next >= trace_from && next <= trace_to;
                         if (want != armed[b]) {
@@ -555,6 +563,15 @@ int main(int argc, char **argv)
                             }
                         }
                     }
+                } else if (which == 3) {
+                    char id[0x19], name[0x31];
+                    DWORD type = rd(c.Edi + 0x24);
+                    memset(id, 0, sizeof id);
+                    memset(name, 0, sizeof name);
+                    ReadProcessMemory(proc, (void *)(type + 0x24), id, sizeof id - 1, &got);
+                    ReadProcessMemory(proc, (void *)(type + 0x64), name, sizeof name - 1, &got);
+                    fprintf(out, "TRIGGER frame %ld %s %s\n", (long)(int)rd(FRAME), id, name);
+                    fflush(out);
                 } else {
                     int frame = (int)rd(FRAME);
                     if (frame <= trace_to)
