@@ -129,9 +129,11 @@ void Assign_Handicap(HouseClass *house, int difficulty)
 
 void Read_Combat_Rules(void)
 {
-    if (RuleINI == 0 || CombatRulesIni == RuleINI)
+    static int CombatRulesIniGen = -1;  // campaign pass 2: the rules caches (Externs.h)
+    if (RuleINI == 0 || (CombatRulesIni == RuleINI && CombatRulesIniGen == RulesGeneration))
         return;
     CombatRulesIni = RuleINI;
+    CombatRulesIniGen = RulesGeneration;
     CCINIClass &ini = *RuleINI;
     Read_Combat_Rules2(ini);  // m5.3 finishing
     CombatRulesStruct &r = CombatRules;

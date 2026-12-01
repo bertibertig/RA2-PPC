@@ -203,9 +203,12 @@ RulesClass::RulesClass(void) :
         Anims[i] = 0;
 }
 
+int RulesGeneration = 0;  // campaign pass 2 (Externs.h)
+
 // game.exe 0x006433A0
 void RulesClass::Initialize(CCINIClass &rules)
 {
+    RulesGeneration++;  // campaign pass 2: the rules caches (Externs.h)
     // The exe also deletes the colour schemes, the tiberiums and the
     // other heaps of objects the rules describe (not ported).
     Colors.Clear();
