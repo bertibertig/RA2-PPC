@@ -487,3 +487,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] KI-Starteinheiten (skirmish-ai, 43fdd1e): nach dem Aufbau des
       Bauhofs sammeln sich die KI-Einheiten bei der Basis und bewachen
       danach den Bereich (greifen Eindringlinge an).
+- [ ] Kisten (Phase 5 Abschluss, skirmish-start, b2d6b84):
+      im Gefecht mit „Kisten“ an liegt zu Beginn eine Kiste auf der
+      Karte; eine Einheit, die darüberfährt oder -läuft, sammelt sie ein
+      (Geld, neue Einheit, Panzerung, Tempo, Feuerkraft, Veteran,
+      Karte aufgedeckt, Basis geheilt); danach erscheint irgendwo eine
+      neue Kiste.
+- [ ] Computergegner Startgeld (Phase 5 Abschluss, skirmish-start,
+      b2d6b84): ein schwerer (brutaler) Computergegner startet
+      mit dem Fünffachen des Startgelds und greift nach der
+      AIHateDelays-Zeit an; leicht/mittel ohne Bonus.

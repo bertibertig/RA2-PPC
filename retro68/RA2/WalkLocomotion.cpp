@@ -10,6 +10,7 @@
 // where the chop is required.
 
 #include "WalkLocomotion.h"
+#include "Crate.h"  // Phase 5 finishing (skirmish-start)
 
 #include <fenv.h>
 #include <math.h>
@@ -326,8 +327,14 @@ bool WalkLocomotionClass::Set_Head_To(CoordStruct const &want)
         bool bridge = (cell->Flags & 0x100) != 0 &&
                       foot->Coord.Z > Map.Get_Cell_Floor_Height(want) + 3 * CELL_HEIGHT;
         HeadToCoord = Find_Infantry_Subposition(cell, want, force, bridge);
-        // CellClass::Collect_Crate 0x00476CC0 on the spot's cell (crates
-        // are not ported: always true).
+        // Phase 5 finishing (skirmish-start): CellClass::Collect_Crate
+        // 0x00476CC0 on the spot's cell (Crate.cpp); refused, the walker
+        // stays.
+        if (!Cell_Collect_Crate(Map[Coord_Cell(HeadToCoord)], foot) && !foot->IsInLimbo) {
+            HeadToCoord = Make_Coord(0, 0, 0);
+            if (!foot->IsActive)
+                return false;
+        }
     }
     if (!Is_Empty(HeadToCoord)) {
         foot->Mark_Occupation_Bits(HeadToCoord);
