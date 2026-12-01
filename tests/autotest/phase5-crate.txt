@@ -1,0 +1,49 @@
+# Phase 5 finishing (skirmish-start): crates. The m5.2 movement skirmish
+# (MP06T2, seed 0x00347ACE, the computer player Libyans; the first order
+# of phase5-move: the tank on (67,37) to (73,47), path +X, 5x +X+Y, 5x
+# +Y). The test aid RA2_CRATE_AT (Crate.cpp) puts crates with fixed goodies
+# on the path: money (69,38), armor (71,40), veteran (73,43), reveal
+# (73,45) and a unit crate on the destination (73,47), which puts a new
+# unit there and stops the tank one cell short. Besides those, the start
+# crate of the game (CrateMinimum 1) lies somewhere on the map.
+timeout 900
+env RA2_SEED 0x00347ACE
+env RA2_AI_COUNTRY Libyans
+env RA2_CRATE_AT 69,38,0;71,40,9;73,43,14;73,45,8;73,47,1
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+click 560 262
+expect_log 180000 Crate: start crate at
+wait_log Crate: test crate at 73,47, goodie 1
+wait_log Game loop started
+move 600 470
+wait 4000
+move 300 200
+key Left
+wait 1000
+shot crate-s00-start.bmp
+click 288 111
+wait_log Select: action 7
+wait 500
+click 168 351
+wait_log Executing event MEGAMISSION
+wait_log Crate at 69,38 contains money
+wait_log Crate at 71,40 contains Armor
+wait_log Crate at 73,43 contains Veteran
+wait_log Crate at 73,45 contains 'reveal'
+wait_log Crate at 73,47 contains a unit
+wait_log for house
+wait 2000
+shot crate-s01-done.bmp
+key Escape
+wait 6000
+quit

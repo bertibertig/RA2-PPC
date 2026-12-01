@@ -487,7 +487,17 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Tanya (ALL01, eb36a5a): nach der ersten Bewegung geht sie, wohin man
       sie schickt, und läuft nicht zu ihrem Startpunkt zurück; sie
       schwimmt von Liberty Island weg.
-- [ ] Sieg und Niederlage (Kampagne, 0654d64): SOV01 nach dem
+- [ ] Sieg und Niederlage (Kampagne, 0654d64, 1c74de1): SOV01 nach dem
       Fall der vier Pentagon-Gebäude „Sieg“ und zurück ins Menü; ALL01
       nach Tanyas Tod „Mission gescheitert“ und zurück ins Menü
       (Punkte und nächste Mission fehlen noch).
+- [ ] Kisten (Phase 5 Abschluss, skirmish-start, b2d6b84):
+      im Gefecht mit „Kisten“ an liegt zu Beginn eine Kiste auf der
+      Karte; eine Einheit, die darüberfährt oder -läuft, sammelt sie ein
+      (Geld, neue Einheit, Panzerung, Tempo, Feuerkraft, Veteran,
+      Karte aufgedeckt, Basis geheilt); danach erscheint irgendwo eine
+      neue Kiste.
+- [ ] Computergegner Startgeld (Phase 5 Abschluss, skirmish-start,
+      b2d6b84): ein schwerer (brutaler) Computergegner startet
+      mit dem Fünffachen des Startgelds und greift nach der
+      AIHateDelays-Zeit an; leicht/mittel ohne Bonus.

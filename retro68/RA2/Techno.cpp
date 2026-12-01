@@ -149,7 +149,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     NoShadow(false),
     Organic(false),
     ConsideredAircraft(false),
-    Trainable(false),
+    Trainable(true),  // Phase 5 finishing (skirmish-start): 0x006D9B40 sets +0xA9A to 1
     IsTrain(false),
     IsDropship(false),
     Nominal(false),

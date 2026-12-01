@@ -7,6 +7,7 @@
 // set (MS-OLEPS) field by field.
 
 #include "Scenario.h"
+#include "Crate.h"  // Phase 5 finishing (skirmish-start)
 #include "MapZones.h"  // m5.2
 #include "Smudge.h"
 #include "Terrain.h"
@@ -636,6 +637,9 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     Free_Houses();
     Scen.Random.Disabled = false;
     Map.Free_Cells();
+    // ---- Phase 5 finishing (skirmish-start): the map's crate slots (Crate.cpp) ----
+    Crates_Clear();
+    // ---- end ----
     RA2Log("unported: the rest of the scenario clear (0x0065D370: the base nodes, the radar events, the anims)");
     // 0x0065D44B: a new tactical view; 0x0065EBDB: its rect.
     delete TacticalMap;
@@ -1109,8 +1113,9 @@ void Multiplayer_Start(void)
     }
     Session_Loading_Progress(0x5D);
     Call_Back();
-    if (SessionCrates)
-        RA2Log("unported: the start crates (0x0054E410)");
+    // ---- Phase 5 finishing (skirmish-start): the start crates (Crate.cpp) ----
+    Place_Start_Crates();
+    // ---- end ----
     Call_Back();
     Map.Center_Map();
     HouseClass *special = 0;
@@ -1123,8 +1128,10 @@ void Multiplayer_Start(void)
         // +0x5664 = the house itself; for the computer houses the AI
         // start timer (+0x5530) and money from Rules +0xE50[IQ] (not
         // ported).
+        // ---- Phase 5 finishing (skirmish-start): 0x0065EA31 ----
         if (!house->IsHuman && !house->Type->MultiplayPassive)
-            RA2Log("unported: the computer house %d's start money and AI timer (0x0065E9C0)", i);
+            Computer_House_Start(house);
+        // ---- end ----
         house->Type->WallOwner = !house->Type->MultiplayPassive;
         if (house != special && special != 0) {
             special->Make_Ally(house);

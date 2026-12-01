@@ -7,6 +7,7 @@
 // at the exe's place.
 
 #include "Rules.h"
+#include "Crate.h"  // Phase 5 finishing (skirmish-start)
 #include "HouseAI.h"  // m5.5
 
 #include "Mouse.h"
@@ -247,9 +248,9 @@ void RulesClass::Process(CCINIClass &ini)
     if (!logged) {
         logged = true;
         RA2Log("unported: RulesClass::Process [JumpjetControls], [MultiplayerDialogSettings] (Init_Rules "
-               "reads it), [Powerups], [IQ], [Difficulty], [ElevationModel], "
+               "reads it), [IQ], [Difficulty], [ElevationModel], "
                "[WallModel], [Tiberiums] but Image=, AdvancedCommandBar, the numbers of [General], [AI], "
-               "[CrateRules], [CombatDamage], [Radiation], [SpecialWeapons], [AudioVisual] but its "
+               "[CombatDamage], [Radiation], [SpecialWeapons], [AudioVisual] but its "
                "sounds; WeaponTypeClass::CalculateSpeed, 0x0045EAA0, MissionControl");
     }
     Read_Colors(ini);
@@ -271,7 +272,9 @@ void RulesClass::Process(CCINIClass &ini)
     // 0x0064D9E0 [JumpjetControls] (numbers only).
     Rules_Read_Multiplayer_Dialog_Settings(ini);                  // 0x0064B690
     AI(ini);
-    // 0x0064D490 [Powerups] (AnimTypeClass lookups that make nothing),
+    // ---- Phase 5 finishing (skirmish-start): 0x0064D490 [Powerups] (Crate.cpp) ----
+    Read_Powerups(ini);
+    // ---- end ----
     // 0x0064D850 [IQ]: numbers only.
     Land_Characteristics(ini);
     General(ini);
@@ -280,6 +283,9 @@ void RulesClass::Process(CCINIClass &ini)
     Read_Trigger_Rules(ini);
     // m5.5: the AI's numbers of [IQ], [AI] and [General] (HouseAI.cpp).
     Read_AI_Rules(ini);
+    // ---- Phase 5 finishing (skirmish-start): MultiplayerAICM (Crate.cpp) ----
+    Read_Start_Rules(ini);
+    // ---- end ----
     Load_Types(ini);
     // 0x0064DB10 [Easy]/[Normal]/[Difficult]: numbers only.
     Crate_Rules(ini);
@@ -491,6 +497,9 @@ void RulesClass::Crate_Rules(CCINIClass &ini)
     CrateImg = Read_Ref(ini, s, "CrateImg", CrateImg);
     WaterCrateImg = Read_Ref(ini, s, "WaterCrateImg", WaterCrateImg);
     UnitCrateType = Read_Ref(ini, s, "UnitCrateType", UnitCrateType);
+    // ---- Phase 5 finishing (skirmish-start): the numbers (Crate.cpp) ----
+    Read_Crate_Rules(ini);
+    // ---- end ----
 }
 
 // game.exe 0x00646C60
