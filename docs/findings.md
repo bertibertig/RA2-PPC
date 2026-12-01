@@ -4131,9 +4131,122 @@ checked against the exe's code, not against a reference run.
   streams): before this pass phase5-all01 112 us and phase5-sov01 155 us
   per frame (531 frames each, unchanged after it: 112 / 210 us under
   load); the plays: phase5-sov01-play 6842 frames, 227 us per frame,
-  slowest 31.7 ms (a single frame, not located: probably the path
-  searches of 29 conscripts ordered at once or the Do_Win teardown);
+  slowest 31.7 ms (a single frame; located in pass 2: frame 4409, the path
+  searches of the conscripts ordered at once, see below);
   phase5-all01-play 1351 frames, 51 us per frame, slowest 0.4 ms.
+
+## Campaign pass 2: bridges, win/lose flow, actions, damage events (m5.6)
+
+Host build (32-bit Linux, RA2_FAST, seed 0x01D1B1A1) with the scripted
+player; the reference comparison through ra2ref with RA2CRC_TRIGGERS
+(tools/ra2crc, 3f663f5). Commits 980af74 .. 63c9b6e on the campaign
+branch.
+
+- (V host) Bridges fall (action 63, 0x006AFD80): 100 damage with Rule's
+  C4Warhead at the waypoint and 0x55 leptons diagonally around it, then
+  up to four hits on the deck (0x00569090: the owner's frame 0..5 -> 6,
+  9..14 -> 15 on the first hit, the next one collapses it). The
+  connections within 3 cells break (0x005501A0, 0x00566C30 unlinks the
+  subzones) and the areas are rebuilt (0x0054EBD0). Port: the collapse
+  runs at once over the span; the falling pieces and the broken ramp
+  tiles (0x005510A0, 0x00550EB0) are not ported.
+- (V host) Bridges repaired: an engineer entering a BridgeRepairHut
+  (InfantryClass's Per_Cell_Process 0x00500FE6) calls 0x00555A60; the
+  port places the recorded span's deck overlays again, restores the
+  connections (0x00550230, 0x00566F90 links the subzones) and rebuilds
+  the areas. SOV01-play repairs bridge 2 and walks over it.
+- (V host) A queued mission counts in Can_Enter_Cell and Set_Head_To:
+  the exe calls vtable +0x16C (Get_Mission 0x00594770, the queued
+  mission when there is one), not the current mission.
+- (V host) Init_Secondary_Mixfiles 0x00515E70 without discs (0x00850828
+  == 1): every MAPS*.MIX (0x007DBFA0) and MOVIES*.MIX found by
+  FindFirstFile/FindNextFile is mounted (attributes 0x116 skipped; the
+  first as MapsMix/MoviesMix, the others in the vectors 0x00837468 /
+  0x008374A0). SOV02T.MAP lives only in MAPS02.MIX.
+- (V host) Do_Win 0x0065D7F0: MapSel 0x0058F510/0x0058F900 reads
+  MAPSEL.INI ([side] stage of the won map, its first link) and
+  Start_Scenario starts the next mission; SOV01 -> SOV02 (Side Nod,
+  stage Sov01), ALL01 -> ALL02 (ALL02s.MAP, stage 3; phase5-all01-win,
+  Do_Win at frame 1433). Do_Lose 0x0065DEC0 asks TXT_TO_REPLAY ("Diesen
+  Einsatz wiederholen?", Ja/Nein); Ja restarts the mission. Run_Game
+  carries on with the started scenario. Not ported: the score screen
+  0x0058F620, the movies (0x005A07F0), the map choice screen.
+- (V host, ASan) The second Start_Scenario re-initializes the rules
+  (RulesClass::Initialize frees and re-reads the types); the port's
+  "once per rules file" caches (Combat.cpp's CombatRules with the Wake,
+  InfantryExplode, FlamingInfantry, InfantryHeadPop and InfantryNuked
+  anims; Production, Objdraw, UnitHarvest, Super) compared only the
+  RuleINI pointer and kept the freed AnimTypeClass pointers: a hover
+  unit's wake on SOV02 and ALL01's replay crashed. They re-read when
+  RulesGeneration (counted in Initialize) changes.
+- (V host) Trigger actions: 14 (change house, Set_Owner 0x006CD940 /
+  BuildingClass 0x00444660 partial), 41 (anim at a waypoint, flags 0x600,
+  IsInert), 88 (ParticleSystemClass at the waypoint cell's floor), 100
+  (returns false: nothing), 108 (Map_Place_Crate), 113 (every infantry
+  of House_By_Country(Value) cheers: Can_Cheer 0x00509670 mission 5 or
+  11 and sequence 0, 9, 10 or 0x20, Cheer 0x005096B0 Do_Action(0x20),
+  Rule CheerSound +0x1C0), 114 (sidebar tab when the column has
+  buildables, 0x0067D990), 115 (cameo flash, TechnoTypes 0x00A40AB8,
+  0x006822B0). 99/116 (ambient sounds) are logged.
+- (V host) Team script actions (jump table 0x006B8768): 1 attack
+  waypoint (0x006BB020, Coordinate_Attack 0x006B9BB0, done when no member
+  has ammo), 19 panic (vtable +0x49C on each member: PanicDurationLeft
+  300 unless Fearless), 46 attack enemy building (0x006BC6D0 with
+  0x006BCF70: type BuildingTypes[arg & 0xFFFF], method arg >> 16: 0/1
+  threat, 2 nearest, 3 farthest; TeamType +0xEF OnlyTargetHouseEnemy).
+- (V host) ReceiveDamage 0x005D3D20 springs the damage tag events: half
+  strength 0x27 (with the source) then 0x2A, red 0x28 then 0x2B, the
+  first damage from full strength 0x26, 0x29 and 0x29 with the source;
+  after the death part 6 and 0x2C with the source unless the object
+  died. The tag's IsActive is tested between springs.
+- (V ra2ref) ALL01 (no player input, 21 triggers to frame 1654): the
+  port matches the reference frame for frame to 1500 (Create Crates 15,
+  Initial Audio 75, Unlock Input 210, Start Scroll / Enable Cargo 1 450,
+  Enable Objective 1 645, Start Transports 660, Unlock Input 2/3/4
+  750/825/840, Enable Cargo 3 1200) except Mission Start 2 (ref 1, port
+  0) and Mission Start 3 (ref 46, port 45); "Transport Retreat 1/2"
+  (event 36, ref 993 and 0) never fire in the port (the transports'
+  reinforcement path 0x0063A050 is not ported).
+- (V ra2ref) SOV01 (to frame ~2360): frame-exact to 570 except Lock
+  Input and Start Ambients 2/5 (ref 1, port 0) and Panic Fat (ref 257,
+  port 256); "Iwo Jima Sound" (event 32 on 209, house Other3) fires at
+  744 in the ref and never in the port; Unlock Input 1/2 and Enable
+  Objective 1 come 23 frames early (port 907/967/1087, ref
+  930/990/1110). Recordings: ~/.cache/ra2-ppc/ref-recordings/
+  campaign-{sov01,all01}/ (compare-port.txt).
+- (V host) The 34 ms frame of phase5-sov01-play is frame 4409: the
+  player's move order of the ~50 conscripts to the Pentagon (61,48)
+  right after bridge 2 is repaired. All of it is path finding: 70
+  AStarClass::Find_Path calls in that frame, all hierarchical, none
+  failing, 81810 A* nodes (1180..1187 per search; paths of 108..115
+  steps). 50 are the first searches of the walkers; 20 are a second
+  search of the same walker in the same frame: Update_Pathfinding
+  (0x004C3000) ends with PathDelayTimer = {Frame, ?, 0} (0x004C3588),
+  so a walker whose first step is MOVE_MOVING_BLOCK (another conscript
+  starting off) searches again at once with mode 1 (WalkLocomotion's
+  blocked branch). The exe does the same, so the frame is the exe's
+  cost; nothing spreads the searches over frames. Host times (32-bit
+  Linux): -O0 36.8 ms (the coordinator's 34 ms), -O2 19.0 ms. perf
+  (cycles:u, -O2) puts the search's time in Find_Path_Regular itself
+  (cache misses on the neighbour's CellClass, ZoneCells and the visited
+  arrays), Can_Enter_Cell, MapClass::operator[], Fast_Sqrt (New_Node's
+  heuristic) and Find_Hierarchical. The port's open heaps now keep each
+  key beside its pointer (no node loads in the sifts) and the visited
+  test runs before the corridor test (both only skip a cell): the same
+  81810 nodes, the same game (trigger and play logs identical at -O0),
+  -O2 15.9 ms (-16 %), -O0 32.5 ms (-12 %). On the G3 the frame stays a
+  visible stall (estimate 0.2..0.5 s; measure on the PowerBook); a real
+  cure needs a compact per-cell table for the search (flags, level,
+  zone, visited in one array) or spreading the searches over frames,
+  which the exe does not do (owner's decision: it would change the
+  simulation).
+- Also seen: one conscript (UniqueID 1025166, 93,120 -> 94,120) searches
+  a 2-step path (201 nodes) every frame from about frame 4400 on.
+- Logic time (host, RA2_FAST, -O0, loaded machine): phase5-all01-play
+  3729 frames (lose, replay, again) 93 us per frame, slowest 0.9 ms;
+  phase5-all01-win 1433 frames to Do_Win; phase5-sov01-play to SOV02
+  (ASan build) 8266 frames, SOV02 then 1365 frames at 401 us per frame
+  (ASan), slowest 4 ms.
 
 ## Crates and the multiplayer start (m5.x, finishing pass)
 
