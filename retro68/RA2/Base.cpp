@@ -1250,6 +1250,7 @@ void Gather_Units(HouseClass *house)
         u->Assign_Destination_Cell(found, true);
         u->Set_Archive_Target(0);
         u->Queue_Mission(MISSION_MOVE, false);
+        u->Commence();  // finishing pass: the exe's unit commences it this frame (its locomotor does not move yet)
     }
     for (int i = 0; i < Infantry.Count(); i++) {
         InfantryClass *n = Infantry[i];
@@ -1258,6 +1259,7 @@ void Gather_Units(HouseClass *house)
         n->Assign_Destination_Cell(found, true);
         n->Set_Archive_Target(0);
         n->Queue_Mission(MISSION_MOVE, false);
+        n->Commence();  // finishing pass: as above
     }
 }
 

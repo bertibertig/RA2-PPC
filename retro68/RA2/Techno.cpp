@@ -484,6 +484,8 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Tag.h"
 #include "Target.h"
 #include "SpawnManager.h"  // m5.7-rocket
+#include "HouseAI.h"  // finishing pass (skirmish-ai)
+#include "Team.h"     // finishing pass (skirmish-ai)
 
 int Random_Draws(void)
 {
@@ -606,6 +608,30 @@ void TechnoClass::Look(void)
 // QueueMission; Commence starts it on the object's next AI)
 void TechnoClass::Enter_Idle_Mode(bool initial)
 {
+    // finishing pass (skirmish-ai): game.exe 0x006FD630 (UnitClass, the
+    // non-harvester part; infantry alike): an armed unit already guarding
+    // keeps its mission; else it guards the area when its house's IQ
+    // (+0x194) reaches [IQ] GuardArea and it is in no team, else Guard.
+    // The unarmed branches (mission 0x10 for the +0x52C types) are not
+    // ported. Missions 0x19, 0xB and 0x10 are never replaced.
+    RTTIType rtti = What_Am_I();
+    if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY) {
+        if (Mission == MISSION_AREA_GUARD || (int)Mission == 0x19 || (int)Mission == 0x10)
+            return;
+        WeaponStruct const *weapon = Get_Weapon(0);
+        if (weapon != 0 && weapon->WeaponType != 0) {
+            MissionType now = Get_Mission();
+            if (now == MISSION_GUARD || now == MISSION_AREA_GUARD)
+                return;
+            MissionType mission = MISSION_GUARD;
+            if (House != 0 && House->IQLevel2 >= AIRule.IQGuardArea
+                && Team_Of(static_cast<FootClass const *>(this)) == 0)
+                mission = MISSION_AREA_GUARD;
+            Queue_Mission(mission, false);
+            return;
+        }
+    }
+    // ---- end ----
     Queue_Mission(MISSION_GUARD, false);
 }
 

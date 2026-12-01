@@ -1987,7 +1987,7 @@ game.exe,0x0045e9a0,,Bdata.cpp,unknown,near
 game.exe,0x0045e9e0,,Bdata.cpp,unknown,near
 game.exe,0x0045ea20,,Techno.CPP,unknown,near
 game.exe,0x0045ea60,,Techno.CPP,unknown,near
-game.exe,0x0045eaa0,,Techno.CPP,unknown,near
+game.exe,0x0045eaa0,TechnoTypeClass::Calc_Defense_Values,Techno.CPP,partial,"inferred name; finishing pass (skirmish-ai): the three defense values, port RA2/Base.cpp Defense_Values"
 game.exe,0x0045ebd0,,Techno.CPP,unknown,near
 game.exe,0x0045ec40,,Techno.CPP,unknown,calls
 game.exe,0x0045ec50,,Techno.CPP,unknown,near
@@ -4231,7 +4231,7 @@ game.exe,0x004c4370,FootClass::vf80,Foot.cpp,named,rtti:ra1
 game.exe,0x004c44c0,FootClass::vf7e,Foot.cpp,named,rtti:ra1
 game.exe,0x004c463a,,Foot.cpp,unknown,order
 game.exe,0x004c4660,FootClass::Mission_Guard,Foot.cpp,partial,"m5.1: Guard_Look hook (m5.3), Normal_Delay + RandomRanged(0,2); port RA2/FootMission.cpp"
-game.exe,0x004c48e0,FootClass::vf84,Foot.cpp,named,rtti:ra1
+game.exe,0x004c48e0,FootClass::Mission_Hunt,Foot.cpp,partial,finishing pass (skirmish-ai): port RA2/FootMission.cpp Combat_Mission_Hunt (simplified threat scan)
 game.exe,0x004c4b60,FootClass::Stop_Driver,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c4b90,FootClass::vf122,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c00,FootClass::vfd2,Foot.cpp,named,rtti:ra1
@@ -5375,10 +5375,10 @@ game.exe,0x004e8330,HouseClass::Power_Fraction,House.CPP,reconstructed,m5.4; por
 game.exe,0x004e8380,,House.CPP,unknown,order
 game.exe,0x004e8560,,House.CPP,unknown,order
 game.exe,0x004e8640,,House.CPP,unknown,order
-game.exe,0x004e8990,HouseClass::Expert_AI,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp; urgency only logged
+game.exe,0x004e8990,HouseClass::Expert_AI,House.CPP,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; finishing pass: fire sale, all to hunt, raise money acted on"
 game.exe,0x004e8d7a,,House.CPP,unknown,order
 game.exe,0x004e8d80,HouseClass::Money_Urgency,House.CPP,partial,"inferred name; m5.5 port RA2/HouseAI.cpp, simplified"
-game.exe,0x004e90f0,HouseClass::Raise_Money,House.CPP,unknown,inferred name; m5.5: not ported
+game.exe,0x004e90f0,HouseClass::Raise_Money,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp AI_Raise_Money (no production abandon, no upgrades)"
 game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified
 game.exe,0x004e9c90,HouseClass::AI_Unit,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1b0,HouseClass::AI_Infantry,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
@@ -5444,16 +5444,16 @@ game.exe,0x004ef6f0,,House.CPP,unknown,order
 game.exe,0x004ef740,HouseClass::Prerequisites_In,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004ef890,HouseClass::Plan_Base,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp; draws equal to ra2ref (V)
 game.exe,0x004f0290,,House.CPP,unknown,order
-game.exe,0x004f02e0,,House.CPP,unknown,calls
-game.exe,0x004f03c0,,House.CPP,unknown,order
+game.exe,0x004f02e0,HouseClass::Defense_Spot_Score,House.CPP,partial,inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp Spot_Compare
+game.exe,0x004f03c0,HouseClass::Find_Defense_Spot,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp Find_Defense_Spot (ring search, own score)"
 game.exe,0x004f0e10,,House.CPP,unknown,order
 game.exe,0x004f0e20,,House.CPP,unknown,order
 game.exe,0x004f0e30,,House.CPP,unknown,order
 game.exe,0x004f0ff0,,House.CPP,unknown,calls
-game.exe,0x004f1190,HouseClass::Pick_Defense,House.CPP,unknown,inferred name; m5.5: simplified in AI_Building (first BuildDefense type)
-game.exe,0x004f1e50,,House.CPP,unknown,calls
-game.exe,0x004f1ff0,,House.CPP,unknown,calls
-game.exe,0x004f2190,,House.CPP,unknown,calls
+game.exe,0x004f1190,HouseClass::Pick_Defense,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp Choose_Defense (quadrant, category share, weighted pick)"
+game.exe,0x004f1e50,HouseClass::Anti_Air_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
+game.exe,0x004f1ff0,HouseClass::Anti_Armor_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
+game.exe,0x004f2190,HouseClass::Anti_Infantry_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
 game.exe,0x004f2350,,House.CPP,unknown,calls
 game.exe,0x004f2cc0,HouseClass::Recalc_Power,House.CPP,reconstructed,m5.4; port RA2/House.cpp
 game.exe,0x004f2e50,,House.CPP,unknown,calls
@@ -5492,7 +5492,7 @@ game.exe,0x004f5b40,HouseClass::FindIndexByName,Techno.CPP,reconstructed,YRpp na
 game.exe,0x004f5be0,,House.CPP,unknown,near
 game.exe,0x004f5d30,,House.CPP,unknown,calls
 game.exe,0x004f62b0,,House.CPP,unknown,order
-game.exe,0x004f6310,HouseClass::Gather_Units,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; NearByLocation simplified
+game.exe,0x004f6310,HouseClass::Gather_Units,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; NearByLocation simplified; finishing pass: Move commences at once
 game.exe,0x004f64b2,,House.CPP,unknown,order
 game.exe,0x004f64c0,HouseClass::Rebuild_Allowed,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004f65a0,,House.CPP,unknown,calls
@@ -14812,7 +14812,7 @@ game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew not made (draw kept); port RA2/Unit.cpp
 game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd610,UnitClass::vf4d,Unit.CPP,named,rtti:ra1
-game.exe,0x006fd630,UnitClass::Enter_Idle_Mode,Unit.CPP,partial,m5.8: harvester part; port RA2/UnitHarvest.cpp
+game.exe,0x006fd630,UnitClass::Enter_Idle_Mode,Unit.CPP,partial,m5.8: harvester part RA2/UnitHarvest.cpp; finishing pass: armed non-harvester Guard/Area Guard by IQ in RA2/Techno.cpp
 game.exe,0x006fd930,UnitClass::Deploy_Spot_Check,Unit.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; base search and scatter unported
 game.exe,0x006fdfb0,,Unit.CPP,unknown,order
 game.exe,0x006fdfc0,UnitClass::Try_To_Deploy,Unit.CPP,partial,m5.4; port RA2/Unit.cpp
