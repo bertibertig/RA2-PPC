@@ -1101,3 +1101,58 @@ void InfantryClass::Panic(void)
         PanicDurationLeft = 300;
 }
 // ---- end ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. InfantryClass::Load (game.exe 0x00508570):
+// as UnitClass's (unique ID table, FootClass's Load), fix-ups for +0x5A8
+// (Type), +0x40C and +0x410. Save (0x00508710) is FootClass's.
+
+#include "TechnoPersist.h"
+
+InfantryClass::InfantryClass(NoInitClass const &x) :
+    FootClass(x)
+{
+    Stage = 0;
+    Rate = 0;
+    Step = 1;
+    Sequence = -1;
+    PanicDurationLeft = 0;
+    IsProne = false;
+    CheckNavCell = false;
+    DeployPending = false;
+    WaterState = 2;
+    Type = 0;
+    LastWarhead = 0;
+}
+
+void InfantryClass::Persist(PersistImage &image)
+{
+    FootClass::Persist(image);
+    // ObjectClass's StageClass under the infantry's names (TechnoClass
+    // mapped the same bytes as HarvStage*; these are written last).
+    image.I32(0xE0, Stage);
+    Persist_Timer(image, 0xE4, StageTimer);
+    image.I32(0xF0, Rate);
+    image.I32(0xF4, Step);
+    image.Ptr(0x5A8, Type);
+    image.I32(0x5AC, Sequence);
+    image.I32(0x5BC, PanicDurationLeft);
+    image.Bool(0x5C3, IsProne);
+    image.Bool(0x5C4, CheckNavCell);
+    image.Bool(0x5CC, DeployPending);
+    image.I32(0x5D0, WaterState);
+    // LastWarhead is port-only (0 after a load).
+}
+
+// Port: a soldier saved while playing Die1/Die2 (inactive, no strength;
+// the exe's dead infantry waits for the sequence in its AI) goes back
+// into the port's Dying list.
+void InfantryClass::Persist_Loaded(void)
+{
+    FootClass::Persist_Loaded();
+    if (!IsActive && Strength <= 0 && IsDown && (Sequence == 0x0B || Sequence == 0x0C) &&
+        Dying.Index_Of(this) < 0 && Dying.Count() < 256)
+        Dying.Add(this);
+}
+
+PERSIST_FACTORY(InfantryClass, RTTI_INFANTRY);

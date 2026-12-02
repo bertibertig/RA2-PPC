@@ -142,6 +142,16 @@ public:
     // game.exe 0x005D57F0
     explicit ObjectTypeClass(char const *name);
     virtual ~ObjectTypeClass(void);
+    // Phase 7: the load constructor (a type of a save the port has no
+    // match for is read into one and deleted): nothing the destructor
+    // frees.
+    explicit ObjectTypeClass(NoInitClass const &x) : AbstractTypeClass(x), Image(0), ImageAllocated(false), AlphaImage(0)
+    {
+        VoxelStruct none = {0, 0};
+        MainVoxel = TurretVoxel = BarrelVoxel = none;
+        for (int i = 0; i < 15; i++)
+            ChargerTurrets[i] = ChargerBarrels[i] = none;
+    }
 
     // game.exe 0x005D7810 (vtable +0x64)
     virtual bool Read_INI(CCINIClass &ini);
@@ -220,6 +230,10 @@ public:
     // game.exe 0x006D9B40 (the second argument, 0 everywhere, is not kept)
     explicit TechnoTypeClass(char const *name);
     virtual ~TechnoTypeClass(void);
+    // Phase 7 (Techno.cpp): the load constructor; Persist_Extra = the 18
+    // vectors of Load 0x006DE260 / Save 0x006DEC10 after the image.
+    explicit TechnoTypeClass(NoInitClass const &x) : ObjectTypeClass(x) {}
+    virtual bool Persist_Extra(PersistStream &stream);
     // ---- campaign pass 2: 0x00A40AB8 (inferred name TechnoTypes): every
     // techno type in creation order (the constructor adds, the destructor
     // removes); trigger action 115 indexes it. Allocated once, never
@@ -458,6 +472,10 @@ public:
     // game.exe 0x00457AC0
     explicit BuildingTypeClass(char const *name);
     virtual ~BuildingTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h) and the
+    // vectors after the image (Persist_Extra).
+    explicit BuildingTypeClass(NoInitClass const &x);
+    virtual bool Persist_Extra(PersistStream &stream);
     virtual RTTIType What_Am_I(void) const { return RTTI_BUILDINGTYPE; }  // 0x0045ED00
     // game.exe 0x00458CE0: the shape, read from ImageName (else its 'G'
     // name) on the first call for DemandLoad=yes types.
@@ -602,6 +620,8 @@ public:
     // game.exe 0x0070A600
     explicit UnitTypeClass(char const *name);
     virtual ~UnitTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit UnitTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_UNITTYPE; }  // 0x0070B5E0
     virtual int Size_Of(void) const { return 0xC10; }
     // game.exe 0x0070AB40
@@ -672,6 +692,10 @@ public:
     // game.exe 0x00509B20
     explicit InfantryTypeClass(char const *name);
     virtual ~InfantryTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h) and the
+    // vectors after the image (Persist_Extra).
+    explicit InfantryTypeClass(NoInitClass const &x);
+    virtual bool Persist_Extra(PersistStream &stream);
     virtual RTTIType What_Am_I(void) const { return RTTI_INFANTRYTYPE; }  // 0x0050AF60
     virtual int Size_Of(void) const { return 0xC18; }
     // game.exe 0x0050A3C0
@@ -716,6 +740,8 @@ class AircraftTypeClass : public TechnoTypeClass
 public:
     explicit AircraftTypeClass(char const *name);   // game.exe 0x0041BC90
     virtual ~AircraftTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit AircraftTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_AIRCRAFTTYPE; }  // 0x0041C310
     virtual int Size_Of(void) const { return 0xBA8; }
     // game.exe 0x0041BFD0
@@ -743,6 +769,8 @@ public:
     // game.exe 0x00424E30
     explicit AnimTypeClass(char const *name);
     virtual ~AnimTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit AnimTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_ANIMTYPE; }  // 0x00426770
     virtual int Size_Of(void) const { return 0x330; }
     // game.exe 0x00425690
@@ -828,6 +856,8 @@ class OverlayTypeClass : public ObjectTypeClass
 public:
     explicit OverlayTypeClass(char const *name);   // game.exe 0x005DC5A0
     virtual ~OverlayTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit OverlayTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_OVERLAYTYPE; }  // 0x005DD260
     virtual int Size_Of(void) const { return 0x288; }
     // game.exe 0x005DCAA0
@@ -865,6 +895,8 @@ class TerrainTypeClass : public ObjectTypeClass
 public:
     explicit TerrainTypeClass(char const *name);   // game.exe 0x006E5260
     virtual ~TerrainTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit TerrainTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_TERRAINTYPE; }  // 0x006E5AB0
     virtual int Size_Of(void) const { return 0x28C; }
     // game.exe 0x006E5630
@@ -896,6 +928,8 @@ class SmudgeTypeClass : public ObjectTypeClass
 public:
     explicit SmudgeTypeClass(char const *name);    // game.exe 0x00687DA0
     virtual ~SmudgeTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit SmudgeTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_SMUDGETYPE; }  // 0x00688BF0
     virtual int Size_Of(void) const { return 0x274; }
     // game.exe 0x006881B0
@@ -926,6 +960,10 @@ class WeaponTypeClass : public AbstractTypeClass
 public:
     explicit WeaponTypeClass(char const *name);    // game.exe 0x00732EA0
     virtual ~WeaponTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h) and the
+    // vectors after the image (Persist_Extra).
+    explicit WeaponTypeClass(NoInitClass const &x);
+    virtual bool Persist_Extra(PersistStream &stream);
     virtual RTTIType What_Am_I(void) const { return RTTI_WEAPONTYPE; }  // 0x00733FE0
     virtual int Size_Of(void) const { return 0x130; }
     // game.exe 0x00733220 (partial)
@@ -974,6 +1012,10 @@ class WarheadTypeClass : public AbstractTypeClass
 public:
     explicit WarheadTypeClass(char const *name);   // game.exe 0x00720100
     virtual ~WarheadTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h) and the
+    // vectors after the image (Persist_Extra).
+    explicit WarheadTypeClass(NoInitClass const &x);
+    virtual bool Persist_Extra(PersistStream &stream);
     virtual RTTIType What_Am_I(void) const { return RTTI_WARHEADTYPE; }  // 0x00721080
     virtual int Size_Of(void) const { return 0x178; }
     // game.exe 0x007204E0 (partial)
@@ -1021,6 +1063,8 @@ class BulletTypeClass : public ObjectTypeClass
 public:
     explicit BulletTypeClass(char const *name);    // game.exe 0x004644E0
     virtual ~BulletTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit BulletTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_BULLETTYPE; }  // 0x00465160
     virtual int Size_Of(void) const { return 0x2C8; }
     // game.exe 0x00464800 (partial)
@@ -1076,6 +1120,10 @@ class ParticleTypeClass : public ObjectTypeClass
 public:
     explicit ParticleTypeClass(char const *name);  // game.exe 0x00621120
     virtual ~ParticleTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h) and the
+    // vectors after the image (Persist_Extra).
+    explicit ParticleTypeClass(NoInitClass const &x);
+    virtual bool Persist_Extra(PersistStream &stream);
     virtual RTTIType What_Am_I(void) const { return RTTI_PARTICLETYPE; }  // 0x00621E50
     virtual int Size_Of(void) const { return 0x2E8; }
     virtual bool Read_INI(CCINIClass &ini);  // part of game.exe 0x00621490
@@ -1126,6 +1174,8 @@ class ParticleSystemTypeClass : public ObjectTypeClass
 public:
     explicit ParticleSystemTypeClass(char const *name);  // game.exe 0x00620600
     virtual ~ParticleSystemTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit ParticleSystemTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_PARTICLESYSTEMTYPE; }  // 0x00620E90
     virtual int Size_Of(void) const { return 0x2E0; }
     virtual bool Read_INI(CCINIClass &ini);  // part of game.exe 0x00620830
@@ -1157,6 +1207,8 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 public:
     explicit VoxelAnimTypeClass(char const *name);  // game.exe 0x0070E1A0
     virtual ~VoxelAnimTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit VoxelAnimTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_VOXELANIMTYPE; }  // 0x0070EE10
     virtual int Size_Of(void) const { return 0x2D8; }
     virtual bool Read_INI(CCINIClass &ini);  // part of game.exe 0x0070E470
@@ -1175,6 +1227,8 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 public:
     explicit SuperWeaponTypeClass(char const *name);  // game.exe 0x0069F000
     virtual ~SuperWeaponTypeClass(void);
+    // Phase 7: the load constructor (save games, Persist.h).
+    explicit SuperWeaponTypeClass(NoInitClass const &x);
     virtual RTTIType What_Am_I(void) const { return RTTI_SUPERWEAPONTYPE; }  // 0x0069F320
     virtual int Size_Of(void) const { return 0xEC; }
     // game.exe 0x0069F450 (all but Action=, 0x0046A3A0)

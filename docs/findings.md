@@ -5589,3 +5589,163 @@ V = verified (disassembly, host log or dump), I = inferred.
   (0x006D0510), gated by Options.UnitActionLines.
 - **Colours.** In the playtest skirmish the player is DarkBlue and the AI
   Purple; no bug.
+
+## Save games: techno family (m7.2, 2026-12-02)
+
+Object records (re/formats/save.md): CLSID, u32 old address, the
+Size_Of() x86 image, then the class's extras in this order (checked by
+decoding every techno record of ALL01T.sav, SOV01T.sav and two fresh
+1.006 skirmish saves, SAVE0029/SAVE4823 from ra2ref: each record ends
+exactly where the next begins):
+
+- **RadioClass** (Load 0x00636C60 / Save 0x00636D20): u32 count, then
+  that many pointers (the contact vector; the count equals image +0xD0,
+  the vector's allocated size, normally 1).
+- **FootClass** (0x004C9D10 / 0x004C9FE0): after Radio's: the NavQueue
+  (+0x478, data +0x47C, count +0x488) and the DestinationQueue (+0x49C,
+  data +0x4A0, count +0x4AC), each u32 count + pointers; then the
+  locomotor through OleSaveToStream: 16-byte CLSID (16 zero bytes for
+  none), u32 old address, the locomotor's image (CLSIDs::Save
+  0x0053D360 / Load 0x0053D3C0), and for the IPiggyback classes a byte
+  flag plus the carried locomotor the same way.
+- **BuildingClass** (0x0044EF90 / 0x0044F2F0): after Techno's extras two
+  pointer vectors (+0x53C: data +0x540, count +0x54C; +0x554: data
+  +0x558, count +0x564), u32 count + pointers each.
+- Object, Mission, Techno, Unit, Infantry, Aircraft add no extras.
+
+Locomotor images (Size_Of / piggyback slot): Drive 0x70 / +0x68, Ship
+0x70 / +0x68 (Drive's layout), Walk 0x3C / +0x38, DropPod 0x30 / +0x2C,
+Teleport 0x4C / +0x48; Hover 0x78, Fly 0x60, Jumpjet 0x90, Mech 0x34,
+Rocket 0x58, Tunnel 0x3C (none). Base part: +0x08 owner, +0x0C LinkedTo
+(the same foot), +0x10 powered, +0x11 dirty flag, +0x14 COM reference
+count (1 in every save).
+
+Exe structures in the images: FacingClass 0x18 bytes (desired +0, start
++4, timer +8, ROT +0x14); CDTimerClass 12 bytes (start +0, an unused
+word +4 that holds heap garbage, time left +8). The Iron Curtain timer is
+at Techno +0x154; the port's IronCurtain.State had been placed at +0x16C,
+which is the unused word of the timer at +0x160 (garbage in the saves),
+so the state is not saved (open item: find its real field).
+
+Load-time side effects: Unit, Infantry, Building and Aircraft Load remove
+the object from the unique ID table (0x00ABFF58) and add it again with
+its saved ID (port: TechnoClass::Persist_Loaded). Layers and Logic are
+pointer lists saved by LayerClass (0x00534A80; Get_All's part); cell
+occupation comes back with the cells' occupier pointers and
+ObjectClass::Next (+0x30). The building's [Structures] flags sit at
++0x530 (power), +0x599 (nominal), +0x59A (rebuild), +0x59B (AI
+repairable), +0x5AC (sellable) (0x0044AB80).
+
+Plausibility over the four saves (scratch decoder, not in the repo;
+units/infantry/buildings/aircraft/locomotors): ALL01T 19/40/190/11/70,
+SOV01T 78/60/161/0/138, SAVE0029 15/19/33/0/34, SAVE4823 19/23/49/0/42.
+Every type pointer is an announced type of the right class, strength is
+at most the type's, house pointers are houses, coordinates lie in the
+map, missions -1..29, veterancy 0..2, biases 1.0, radio counts match
++0xD0, every locomotor's owner and link are its foot. Mid-game values
+look right (harvester storage 39.0/35.0 with IsHarvesting, Drive track
+numbers while driving, LastStrength = strength).
+
+Port: a NoInit constructor and Persist / Persist_Extra / Persist_Loaded
+per class, helpers in RA2/TechnoPersist.h, Locomotor_Persist in
+Locomotion.cpp. Fields the port keeps are mapped at their exe offsets;
+the rest of the image is written as zero. Test aid
+RA2/PersistTechnoTest.cpp (RA2_PERSIST_TECHNO, RA2_PERSIST_SAV;
+tests/autotest/phase7-techno-persist.txt).
+
+## Save games: map, effects and types (m7.2, agent D, 2026-12-02)
+
+Verified against ALL01T.sav, SOV01T.sav (Westwood's campaign saves) and
+SAVE0029/SAVE4823.SAV (ra2ref skirmish, start and ~5 min later); scripts
+in the scratchpad only (numbers, no game data).
+
+- **Type extras** (what each IPersistStream::Load reads after the image;
+  every count is a u32): TechnoTypeClass 0x006DE260 reads 18 vectors of
+  4-byte items in the order Dock (+0x3AC), DebrisTypes (+0x2E4),
+  DebrisAnims (+0x510), VoiceSelect, VoiceMove, VoiceAttack,
+  VoiceSpecialAttack, VoiceDie, VoiceFeedback, MoveSound, DieSound
+  (+0x3D0 .. +0x494, 0x1C apart), Explosion (+0x644), DestroyAnim
+  (+0x660), DebrisMaximums (+0x300), Prerequisite (+0x560),
+  PrerequisiteOverride (+0x57C), DamageParticleSystems (+0x68C),
+  DestroyParticleSystems (+0x6A8) (72 bytes when all are empty). Unit and
+  aircraft types add nothing; BuildingTypeClass 0x0045DD90 adds
+  DockingOffsets (+0x1404, 12-byte items); InfantryTypeClass 0x0050AB40
+  adds VoiceComment (+0xBDC, ints), DeadBodies (+0xBA4), DeathAnims
+  (+0xBC0) and the 38 sequences (0x260 bytes behind the pointer +0xB98,
+  four ints each). WeaponTypeClass: Anim (+0xD8) then Report (+0xBC);
+  WarheadTypeClass: AnimList (+0x104); ParticleTypeClass: ColorList
+  (+0x288, 3-byte items); TiberiumClass: Debris (+0xC4). Anim, bullet,
+  smudge, overlay, terrain, particle system, voxel anim and super weapon
+  types: nothing. Walking all four saves with these rules ends every list
+  exactly at the next list's count (Python walker and the port's loader
+  agree on every end offset).
+- **Types by ID**: every type of the four saves exists in the port's
+  lists except one AnimType with the ID "D" (all four saves; read into a
+  scratch object and dropped).
+- **CellClass** 0x00478CB0: extras only when the image's +0x28 (fogged
+  object vector) is set (count + pointers); none of the four saves has
+  one. The load puts the cell into the map array at y * 0x200 + x
+  (replacing the old one), zeroes +0x34 (light convert) and +0x4C,
+  swizzles +0x2C, +0x30, +0x3C, +0x40, +0xE0, +0xE4, +0xE8, +0xF8 and
+  drops overlays 0xB3 and 0xF2 (overlay -1, +0x11E = 0). In the saves the
+  cell coordinates cover the map once each (6336 / 10900 / 19900 cells),
+  the occupier pointers all name announced units, infantry, buildings
+  and terrain objects, the tag pointers name tags, +0x2C names cells
+  (bridge owner), +0x30/+0x40/+0xF8 are 0; overlay and smudge indices
+  are in their type lists' range.
+- **Tactical** 0x006AC320: no extras; after the image the dirty cell list
+  (+0xE0 count, +0xE4) is swizzled, +0xDB0 zeroed, the centre (+0xD64)
+  clamped to the map unless the scenario is starting (0x00A40D13), the
+  target (+0xD74) set to it, TacPos and the visible cells recomputed
+  (0x006A9170), +0xD7D set. Its constructor 0x006A24B0 uses
+  AbstractClass's base constructor 0x0040FF10 (no unique ID), as do the
+  spawn manager 0x00689710 and the tiberium (through 0x00410580).
+- **SpawnManagerClass** 0x0068A7D0: swizzles +0x24 owner, +0x28 type,
+  +0x68, +0x6C; after the image the SpawnControl vector: count, then
+  0x18 bytes per slot (+0x00 aircraft, swizzled; +0x04 status; +0x08
+  timer; +0x14 IsSpawnMissile). ALL01T's seven managers: Dreadnoughts
+  (2 slots, regen 80) and V3 launchers (1 slot, regen 400).
+- **TiberiumClass** 0x006E9160: the heaps (+0xF4..+0x118) are zeroed by
+  the load; LoadGame 0x00656890 calls Init_Growth 0x006E9FE0 and
+  Init_Spread 0x006E9520 after Get_All.
+- Other classes' extras seen: ParticleSystemClass 0x0060CD30 a vector of
+  particle pointers; FootClass's locomotor, HouseClass and SideClass
+  vectors belong to the other areas.
+
+## Save games: save order (m7.2, agent A, 2026-12-02)
+
+- Put_All 0x006558B0 and Get_All 0x00656B80 write and read 25 blocks in
+  a fixed order (re/formats/save.md "Block order"): the scenario, a
+  0x44-byte block, Rules, AnimTypes, the map with its cells, Tubes, the
+  globals (GasSystem, PlayerPtr, Frame, the selection, the ion storm,
+  the trigger lists, rules tables), Logic, the Tactical, 21 inline
+  object vectors, the helper vectors 0x006580C0.. (stride 0x80), the
+  super timers, more helper vectors, the veinholes, the radar events,
+  the aircraft tracker, the kamikaze and bomb lists, Bombs, RadSites,
+  the skirmish's session options (GameType 5 only: u32 0xEC + 0xEC
+  bytes), the static sounds, VoxClass's "SxoV"/"ExoV" markers and the
+  theme (+4 score, +8 pending).
+- The Scenario block stops the elapsed timer before its image (total
+  += now - start, start = -1) and starts it again after the save; the
+  scenario image keeps the RandomClass state at +0x218 (the load
+  continues the save's random sequence).
+- The exe's House load 0x004EDA60 does not read the base edge cell list
+  (+0x5610); the port rebuilds it from the cells' BaseOwners bits after
+  the load (in map order, so later AI picks may differ from a
+  Windows load until that order is traced).
+- Map +0x1158 (data +0x115C, count +0x1168) is the list of cells that
+  carry a tag (MapClass::vf19 0x00559D80 removes a tag's cells), CellStruct
+  items; SOV01T.sav holds 316.
+- SaveGame 0x006554A0's SummaryInformation: 14 properties, code page
+  1200, "SUN.EXE" as executable, empty author and last author, all three
+  times the save's; the port writes the same bytes (checked against
+  SAVE0029.SAV: equal but for the times).
+- Verified on the host: save_walk.py consumes ALL01T.sav, SOV01T.sav,
+  SAVE0029.SAV and SAVE4823.SAV to the last byte; a port save at frame
+  300 of the MP06T2 skirmish (tests/autotest/phase7-save.txt) parses to
+  the last byte when the HouseType and Side extras (agent C) are left
+  out; the in-game save dialog (phase7-save-dialog.txt) writes a save
+  through Save_Game; Load_Game reads the port save and the four Windows
+  saves through the container, the scenario re-read and Get_All up to
+  HouseTypes, where it stops with "HouseTypeClass at <pos>: class not
+  ported" (not yet in this branch). Not run in QEMU or on the PowerBook.

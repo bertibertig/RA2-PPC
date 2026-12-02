@@ -13,6 +13,8 @@
 #include "Audio.h"
 #include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "SpawnTest.h"  // m5.7 (temporary test harness, RA2_SPAWN_TEST)
+void Persist_Techno_Test_Frame(void);  // m7.2 (PersistTechnoTest.cpp, RA2_PERSIST_TECHNO)
+#include "PersistTest.h"  // Phase 7 (RA2_PERSIST_TEST, RA2_PERSIST_STATE)
 #include "SpawnManager.h"  // m5.7-rocket (Rocket_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
@@ -44,6 +46,7 @@ bool GameActive = false;  // 0x00A40380 (inferred name; m6.4)
 #include "Unit.h"        // perf (Phase 5)
 #include "Vocclass.h"    // perf (Phase 5)
 #include "Vox.h"         // m6.2
+#include "Saveload.h"    // m7.2 (Saveload_Autotest_Frame)
 #include "GOptions.h"    // Phase 5 finishing pass (ui): the in-game menu
 #include "Ownrdraw.h"    // Phase 5 finishing pass (ui): SessionInGame
 #include "PersistVector.h"  // Phase 7 m7.2 (Persist_Logic_Test)
@@ -246,6 +249,9 @@ bool Main_Loop(void)
         // this, so input sent then reaches frame N's input as when
         // ra2crc.exe sends it at frame N - 1's breakpoint (RA2CRC_INPUT).
         g_nRA2LogicTick = (unsigned int)Frame;
+        // m7.2 (port only, tests): RA2_SAVE_AT_FRAME / RA2_LOAD_AT_FRAME.
+        if (!Saveload_Autotest_Frame(Frame))
+            QuitRequested = true;
     } else {
         QuitRequested = true;
     }
@@ -465,6 +471,7 @@ void Run_Game(void)
         Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
         Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
         Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
+        Persist_Test_Setup();     // Phase 7: RA2_PERSIST_TEST / RA2_PERSIST_STATE (PersistTest.cpp)
         // perf (Phase 5, port only): the buildup shapes of the buildings the
         // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
         // the samples of the start objects' weapon reports and their
@@ -491,6 +498,7 @@ void Run_Game(void)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
+            Persist_Techno_Test_Frame();  // m7.2: RA2_PERSIST_TECHNO (PersistTechnoTest.cpp, test aid)
             Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
             Special_Dialog();
             if (Game_End_Pending())

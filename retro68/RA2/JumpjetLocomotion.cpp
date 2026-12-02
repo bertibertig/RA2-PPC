@@ -750,3 +750,32 @@ void JumpjetLocomotionClass::Set_State(int state)
                Frame);
     State = state;
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x0052FBE0 / 0x0053D360: the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void JumpjetLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.I32(0x18, TurnRate);
+    image.I32(0x1C, Speed);
+    image.Float(0x20, Climb);
+    image.Float(0x24, Crash);
+    image.I32(0x28, Height);
+    image.Float(0x2C, Accel);
+    image.Float(0x30, Wobbles);
+    image.I32(0x34, Deviation);
+    image.Bool(0x38, NoWobbles);
+    image.Coord(0x3C, DestinationCoord);
+    image.Bool(0x48, IsMoving);
+    image.I32(0x4C, State);
+    Persist_Facing(image, 0x50, Facing);
+    image.Double(0x68, CurrentSpeed);
+    image.Double(0x70, TargetSpeed);
+    image.I32(0x78, TargetHeight);
+    image.Double(0x80, WobblePhase);
+    image.Bool(0x88, Reserved);
+}
+// ---- end Phase 7 ----

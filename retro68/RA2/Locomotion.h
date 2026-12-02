@@ -134,9 +134,30 @@ public:
     virtual int Get_Track_Index(void) { return -1; }
     virtual int Get_Speed_Accum(void) { return -1; }
 
+    // ---- Phase 7 (m7.2): save games ----
+    // The locomotor's x86 image (CLSIDs::Load 0x0053D3C0 / Save
+    // 0x0053D360: u32 old address, then Size_Of bytes; fix-ups for +0x08
+    // and +0x0C). Each class maps its fields after the base's.
+    virtual void Persist(PersistImage &image);
+    // IPiggyback (Drive, Ship, Walk, DropPod, Teleport): the slot of the
+    // carried locomotor the Save writes after the image (a byte flag,
+    // then OleSaveToStream); 0 for the rest.
+    virtual LocomotionClass **Piggyback_Slot(void) { return 0; }
+    // ---- end Phase 7 ----
+
     FootClass *Owner;       // +0x08 (LinkedTo +0x0C is the same object)
     bool Powered;           // +0x10 (inferred; Power_On/Off)
 };
+
+// ---- Phase 7 (m7.2) ----
+// A foot's locomotor as FootClass::Save writes it (OleSaveToStream: the
+// 16-byte CLSID, 16 zero bytes for none; then the class's Save:
+// CLSIDs::Save's u32 + image, the piggyback flag and the carried
+// locomotor). Load makes the locomotor of the CLSID (unported kinds:
+// the stub), announces its old address and fills it; `loco` is 0 for
+// CLSID_NULL. False on a stream error or an unknown CLSID.
+bool Locomotor_Persist(PersistStream &stream, LocomotionClass *&loco);
+// ---- end Phase 7 ----
 
 // The locomotors that are not ported yet (Fly, Jumpjet, ...): never move.
 class StubLocomotionClass : public LocomotionClass

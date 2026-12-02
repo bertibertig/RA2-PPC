@@ -3,6 +3,7 @@
 // TacticalClass of game.exe 1.006 (Tactical.h).
 
 #include "Tactical.h"
+#include "Persist.h"  // Phase 7
 
 #include "Objdraw.h"
 
@@ -66,8 +67,10 @@ bool FogLogged = false;
 // rotations (identity, Rotate_X 0x00ABE4D0, Rotate_Z 0x00ABE5C8, Scale
 // 0x007A8844 / 0x00ABE4C0); the port takes the result's bits (the x86
 // oracle), the same floats.
-TacticalClass::TacticalClass(void)
+TacticalClass::TacticalClass(void) :
+    AbstractClass(NoInitClass())  // 0x0040FF10: no unique ID
 {
+    UniqueID = -1;
     TacPos.X = TacPos.Y = 0;
     LastTacPos.X = LastTacPos.Y = 0;
     DirtyCellCount = 0;
@@ -79,14 +82,94 @@ TacticalClass::TacticalClass(void)
     VisibleCell.X = VisibleCell.Y = 0;
     VisibleCellsAcross = 0;
     VisibleCellsDown = 0;
+    Init_Iso_Matrix();
+    TacticalMap = this;
+}
+
+void TacticalClass::Init_Iso_Matrix(void)
+{
     memset(&IsoMatrix, 0, sizeof(IsoMatrix));
     IsoMatrix.Row[0][0] = Float_Bits(0x408888CE);
     IsoMatrix.Row[0][1] = Float_Bits(0x410888CE);
     IsoMatrix.Row[1][0] = Float_Bits(0xC08888CE);
     IsoMatrix.Row[1][1] = Float_Bits(0x410888CE);
     IsoMatrix.Row[2][2] = 1.0f;
+}
+
+// ---- Phase 7: save games (Persist.h) ----
+
+TacticalClass::TacticalClass(NoInitClass const &x) :
+    AbstractClass(x)
+{
+    // Only the fields Persist does not fill.
+    DirtyCellCount = 0;
+    IsToRedraw = true;
+    PositionChanged = false;
+    TacPos.X = TacPos.Y = 0;
+    LastTacPos.X = LastTacPos.Y = 0;
+    Center.X = Center.Y = 0;
+    LastCenter.X = LastCenter.Y = 0;
+    Target.X = Target.Y = 0;
+    VisibleCell.X = VisibleCell.Y = 0;
+    VisibleCellsAcross = VisibleCellsDown = 0;
+    Init_Iso_Matrix();
+}
+
+namespace {
+// The singleton: a save's Tactical is read into TacticalMap.
+AbstractClass *Persist_Match_Tactical(PersistImage &)
+{
+    return TacticalMap;
+}
+} // namespace
+PERSIST_MATCH_FACTORY(TacticalClass, RTTI_TACTICALMAP, Persist_Match_Tactical);
+
+// The view position. Not kept by the port: the camera (+0xA8..+0xDC), the
+// dirty cell list (+0xE0 count, +0xE4 cells: written empty; the exe's
+// load swizzles it and zeroes +0xDB0), the frame timer (+0xDA0..) and the
+// matrix +0xDE4 (constant, made by the constructor).
+void TacticalClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.I32(0xB0, TacPos.X);
+    image.I32(0xB4, TacPos.Y);
+    image.I32(0xB8, LastTacPos.X);
+    image.I32(0xBC, LastTacPos.Y);
+    if (!image.Loading)
+        image.I32(0xE0, DirtyCellCount = 0);
+    image.I32(0xD64, Center.X);
+    image.I32(0xD68, Center.Y);
+    image.I32(0xD6C, LastCenter.X);
+    image.I32(0xD70, LastCenter.Y);
+    image.I32(0xD74, Target.X);
+    image.I32(0xD78, Target.Y);
+    image.Bool(0xD7C, IsToRedraw);
+    image.Bool(0xD7D, PositionChanged);
+    int x = VisibleCell.X, y = VisibleCell.Y;
+    image.I32(0xD80, x);
+    image.I32(0xD84, y);
+    VisibleCell.X = (short)x;
+    VisibleCell.Y = (short)y;
+    image.I32(0xD88, VisibleCellsAcross);
+    image.I32(0xD8C, VisibleCellsDown);
+}
+
+// 0x006AC320 after the image: the centre clamped to the map (unless the
+// scenario is being set up), the target on it, TacPos and the visible
+// cells again, PositionChanged.
+void TacticalClass::Persist_Loaded(void)
+{
+    DirtyCellCount = 0;
+    Point2D center = Center;
+    if (Clamp_Position(center) && !ScenarioInit)
+        Center = center;
+    Target = Center;
+    Update_Position();
+    PositionChanged = true;
     TacticalMap = this;
 }
+
+// ---- end Phase 7 ----
 
 // game.exe 0x006A27A0
 Point2D TacticalClass::Coords_To_Screen(CoordStruct const &coord)

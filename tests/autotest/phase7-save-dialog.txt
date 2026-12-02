@@ -1,0 +1,37 @@
+# Phase 7 m7.3: the save dialog. The phase5-ingame-menu skirmish (MP06T2,
+# 640x480, seed 0x01D1B1A1, the computer player Africans); Escape opens
+# the in-game menu, "Speichern" (row 4) the save dialog 0x2B4: the empty
+# slot "[LEERER SLOT]" first, the saves of the folder below, the edit
+# with the scenario's description; "Speichern" (first button) saves into
+# a new SAVExxxx.SAV, "Einsatz gespeichert." (TXT_GAME_WAS_SAVED), OK,
+# back in the menu "Spiel fortsetzen".
+# Logs: "In-game menu 0xB5 shown", "SAVING GAME", "Game loop started".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 300 300
+wait 6000
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 555 289
+wait 3000
+shot p7-save-s00-dialog.bmp
+click 555 240
+wait 6000
+shot p7-save-s01-saved.bmp
+quit

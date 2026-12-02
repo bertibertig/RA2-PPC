@@ -101,13 +101,26 @@ INT_PTR CALLBACK Game_Options_Procedure(HWND dialog, UINT message, WPARAM wparam
             *result = 0x51F;
             return 0;
         }
-        // The exe hides the menu and runs LoadOptionsClass in save mode
-        // (0x0053B1B0) with the scenario's description.
-        RA2Log("unported: save game dialog (LoadOptionsClass mode 2, 0x0053B1B0)");
+        // The menu hidden, LoadOptionsClass in save mode (0x0053B1B0)
+        // with the scenario's description, the menu back.
+        {
+            ShowWindow(dialog, SW_HIDE);
+            LoadOptionsClass options;
+            options.SaveDialog();
+            ShowWindow(dialog, SW_SHOW);
+            UpdateWindow(dialog);
+            Set_Load_Buttons(dialog);
+        }
         return 0;
-    case 0x520:  // Löschen
-        RA2Log("unported: delete game dialog (LoadOptionsClass mode 3, 0x0053B1E0)");
+    case 0x520: {  // Löschen (0x0053B1E0)
+        ShowWindow(dialog, SW_HIDE);
+        LoadOptionsClass options;
+        options.DeleteDialog();
+        ShowWindow(dialog, SW_SHOW);
+        UpdateWindow(dialog);
+        Set_Load_Buttons(dialog);
         return 0;
+    }
     case 0x521:  // Spieloptionen
         SpecialDialog = SDLG_GAME_CONTROLS;
         *result = 1;

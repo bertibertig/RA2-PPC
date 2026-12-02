@@ -64,6 +64,18 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_CELL; }  // vtable +0x2C
     virtual int Size_Of(void) const { return 0x148; }
     // ---- end m5.1 ----
+    // ---- Phase 7: save games (Persist.h; Cell.cpp) ----
+    // The load constructor (a save's cell outside the port's map is read
+    // into one and deleted). A save's cells are matched by their
+    // coordinates (+0x24) to the port's cells, which the scenario load
+    // made: Load 0x00478CB0 / Save 0x00478ED0.
+    explicit CellClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // The loaded image had a fogged-object vector (+0x28; its count and
+    // pointers follow the image). The port keeps no fogged objects.
+    bool PersistFogged;
+    // ---- end Phase 7 ----
     void Clear(void);
 
     // game.exe 0x0047A450

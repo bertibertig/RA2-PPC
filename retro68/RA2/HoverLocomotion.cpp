@@ -804,3 +804,24 @@ bool HoverLocomotionClass::Process(void)
     }
     return Is_Moving();
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x004FECC0 / 0x0053D360: the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void HoverLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.Coord(0x18, DestinationCoord);
+    image.Coord(0x24, HeadToCoord);
+    Persist_Facing(image, 0x30, Heading);
+    image.Double(0x48, TargetSpeed);
+    image.Double(0x50, CurrentSpeed);
+    image.Double(0x58, Boost);
+    image.Double(0x60, ZVelocity);
+    image.Bool(0x68, IsSpinning);
+    image.I32(0x6C, Spin);
+    image.Bool(0x70, IsPushed);
+}
+// ---- end Phase 7 ----

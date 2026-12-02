@@ -66,6 +66,11 @@ public:
     virtual ~DriveLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_DRIVE; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    virtual LocomotionClass **Piggyback_Slot(void) { return &Piggybackee; }
+    // ---- end Phase 7 ----
+
     // ILocomotion (slot numbers in Locomotion.h)
     virtual bool Is_Moving(void);                        // 0x0049FC70
     virtual CoordStruct Destination(void);               // 0x0049FD80

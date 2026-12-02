@@ -104,6 +104,11 @@ public:
     ObjectClass(void);
     virtual ~ObjectClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit ObjectClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     virtual ObjectTypeClass const *Class_Of(void) const = 0;          // vtable +0x84
     virtual TechnoTypeClass const *Techno_Type_Class(void) const { return 0; }  // +0x80
     virtual HouseClass *Owner(void) const { return 0; }

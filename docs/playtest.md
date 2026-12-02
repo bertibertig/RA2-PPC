@@ -760,3 +760,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Bewegungsbefehl erscheint kurz (etwa 1–2 s) eine grüne Linie zum
       Ziel, nach einem Angriffsbefehl eine rote; abschaltbar in den
       Spieloptionen.
+- [ ] Spiel speichern (m7.2 Speicherreihenfolge, ae7c344 und Folgecommit):
+      im Gefecht Esc → „Speichern“ → „Speichern“ → „Einsatz
+      gespeichert.“; danach zeigt die Liste im Speichern- und
+      Laden-Dialog den neuen Spielstand mit Beschreibung („Gefecht“
+      bzw. dem Missionsnamen). Laden geht noch nicht (bricht bei den
+      Häusern ab, das Spiel muss danach ins Hauptmenü zurück).

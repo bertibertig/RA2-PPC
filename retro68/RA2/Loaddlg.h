@@ -3,8 +3,8 @@
 // LoadDlg.CPP of game.exe 1.006: LoadOptionsClass, the load / save /
 // delete dialogs over the save games (*.SAV) of the game folder. So far
 // the load dialog of the front end (mode 1, dialog 0xB7): the list of
-// save games with their descriptions and dates. Loading a game, the save
-// (mode 2, 0x0053B1B0) and delete (mode 3) dialogs follow with the game.
+// save games with their descriptions and dates; Phase 7: loading a game,
+// the save (mode 2, dialog 0x2B4) and delete (mode 3, 0x2B5) dialogs.
 
 #ifndef RA2_LOADDLG_H
 #define RA2_LOADDLG_H
@@ -39,6 +39,12 @@ public:
     // game.exe 0x0053B190 (YRpp LoadOptionsClass::LoadDialog): the load
     // dialog; true when a game was loaded.
     bool LoadDialog(void);
+    // game.exe 0x0053B1B0 (mode 2): the save dialog; `description` is the
+    // default text of the edit field (0: the scenario's UIName text,
+    // Scen +0x940).
+    void SaveDialog(wchar_t const *description = 0);
+    // game.exe 0x0053B1E0 (mode 3): the delete dialog.
+    void DeleteDialog(void);
     // game.exe 0x0053C5C0 (inferred name Has_Saved_Games): whether there
     // is a save game (but SAVEGAME.NET) to load.
     bool Has_Saved_Games(void) const;
@@ -58,6 +64,15 @@ private:
     // +0x10): `entry` filled from the save game `data`; false when it is
     // none.
     bool Get_File_Entry(FileEntryClass *entry, WIN32_FIND_DATAA const &data);
+    // vtable +4 (0x0053C680 LoadMission), +8 (0x0053C760, the save),
+    // +0xC (0x0053C7D0 DeleteMission).
+    bool Load_Mission(char const *file);
+    bool Save_Mission(char const *file, wchar_t const *description);
+    bool Delete_Mission(char const *file);
+public:
+    // The save procedure 0x0053B530 / 0x0053B280 reads these.
+    wchar_t const *Description;  // +0x0C the default description (mode 2)
+private:
     void Add_File(FileEntryClass *entry);
 
     int Mode;                    // +0x04 1 load, 2 save, 3 delete

@@ -58,6 +58,11 @@ public:
     // current frame with 0 left.
     MissionClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit MissionClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // vtable +0x5C (game.exe 0x00594790): ObjectClass::AI; when active,
     // the timer run out and Strength > 0, the current mission's handler
     // and the timer set to its answer.

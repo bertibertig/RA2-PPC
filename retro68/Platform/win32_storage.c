@@ -101,12 +101,16 @@ static DWORD Chain_Length(const Compound *cf, DWORD start)
 static BOOL Load_File(LPCSTR path, unsigned char **data, DWORD *size)
 {
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    DWORD length, got = 0;
+    DWORD length, padded, got = 0;
 
     if (file == INVALID_HANDLE_VALUE)
         return FALSE;
     length = GetFileSize(file, NULL);
-    *data = (unsigned char *)malloc(length ? length : 1);
+    /* Windows writes the last sector short (ALL01T.sav: 722 643 bytes);
+       the buffer is padded with zeros to whole 4096-byte units so every
+       sector the FAT names lies inside it. */
+    padded = (length + 4095UL) & ~4095UL;
+    *data = (unsigned char *)calloc(padded ? padded : 1, 1);
     if (*data == NULL || !ReadFile(file, *data, length, &got, NULL) || got != length) {
         free(*data);
         *data = NULL;
@@ -114,7 +118,7 @@ static BOOL Load_File(LPCSTR path, unsigned char **data, DWORD *size)
         return FALSE;
     }
     CloseHandle(file);
-    *size = length;
+    *size = padded;
     return TRUE;
 }
 

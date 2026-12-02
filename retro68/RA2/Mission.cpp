@@ -281,3 +281,33 @@ int MissionClass::Mission_Patrol(void) { return 450; }
 int MissionClass::Mission_Paradrop_Approach(void) { return 450; }
 int MissionClass::Mission_Paradrop_Overfly(void) { return 450; }
 int MissionClass::Mission_Wait(void) { return 450; }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. MissionClass has no Load/Save of its own
+// (its IPersistStream slots are ObjectClass's 0x005D4760 / 0x004100C0);
+// its fields are in the image.
+
+#include "TechnoPersist.h"
+
+MissionClass::MissionClass(NoInitClass const &x) :
+    ObjectClass(x),
+    Mission(MISSION_NONE),
+    SuspendedMission(MISSION_NONE),
+    MissionQueue(MISSION_NONE),
+    IsMissionChanged(false),
+    Status(0),
+    MissionStartFrame(0)
+{
+}
+
+void MissionClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.Enum32(0x98, Mission);
+    image.Enum32(0x9C, SuspendedMission);
+    image.Enum32(0xA0, MissionQueue);
+    image.Bool(0xA4, IsMissionChanged);
+    image.I32(0xA8, Status);
+    image.I32(0xAC, MissionStartFrame);
+    Persist_Timer(image, 0xB0, Timer);
+}
