@@ -1100,15 +1100,24 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Second harvester never unloaded: the factory stayed its radio
       contact; HELLO's busy case (0x00636A50) ported (b58ced3).
 - [ ] AI attack teams stuck at the gather cell (seeds 0x017E9022,
-      0x01D1B1A1, 0x02A5C3E7: no defeat of a guarding player by frame
-      68340, money unspent): the zone tables call the cell reachable, the
-      infantry's path ends in the lowland at 52,73 (docs/findings.md
+      0x01D1B1A1, 0x00347ACE, 0x02A5C3E7 since 3b450c6: no defeat of a
+      guarding player in 20 minutes, money unspent): the zone tables call
+      the cell reachable, the infantry's path ends in the lowland at
+      52,73 (docs/findings.md
       "Seed set after the radio fix"). Find out whether the zone build
       (levels/cliffs) or the path finder is wrong on MP06T2 and compare
       with ra2ref's gather cell for the same seed.
 - [ ] Teams that can never fill ('Soviet Navy Hunters' on a land map,
       'Soviet Base Defense Infantry') are created over and over: check
       the AI trigger conditions and DissolveUnfilledTeamDelay.
+- [ ] Guard scans in the campaign: Guard_Look/Area_Guard_Scan run only
+      when SessionType != 0 (port gate). With them on, SOV01's enemy
+      infantry shoots the engineer before it reaches the bridge hut and
+      phase5-sov01-play fails (also with the conscripts clearing the hut
+      first). Campaign stream: make the plays expect defending enemies,
+      then drop the gate (FootMission.cpp Guard_Scans_Enabled). The
+      infantry look 0x00503E00 is not traced (the port scans the weapon
+      range).
 - [ ] AI economy and army: compare money and production with ra2ref
       beyond frame 3200 (walls, FLAKT).
 - [ ] Incremental zone update on placement/removal (ResetZones

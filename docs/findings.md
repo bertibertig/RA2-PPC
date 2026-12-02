@@ -3710,6 +3710,28 @@ Frame++).
   zone tables (static, built at load) and the path finder disagree there;
   open (docs/todo.md). Unfilled teams ('Soviet Navy Hunters' on a land
   map, 'Soviet Base Defense Infantry') are created again and again.
+- Guard ranges (V host): TechnoClass::Guard_Range (0x006D31E0) was a
+  stub answering 0x1000 for every mode; ported (mode 0 GuardRange= or 0;
+  else twice GuardRange= or twice the longer weapon range, 0 .. 0x1000,
+  mode 2 from 0x700). The guard look (Mission_Guard without a target)
+  now scans the weapon range: with 0x1000 SOV01's conscripts took an
+  enemy pickup 15 cells off as their target right after the move order.
+  The scans stay off in the campaign (SessionType 0): with them SOV01's
+  enemy infantry at the bridge hut shoots the engineer, the bridge stays
+  down and phase5-sov01-play fails (docs/todo.md).
+- Seed set after the guard ranges (3b450c6; V host, five games side by
+  side, 20 minutes = 70700 frames each): 0x0017F21C player defeated at
+  7577; 0x017E9022 (18 unloads by two harvesters, 5 attack lines, money
+  44), 0x01D1B1A1 (35 unloads, 6 attacks, money 13000), 0x00347ACE (24
+  unloads, no attack, money 3550), 0x02A5C3E7 (28 unloads by one
+  harvester, 3 attacks, money 13656) no defeat. Logic 59-90 us per frame
+  on average, slowest frame 1.2-1.7 ms (host, six games running). So
+  one of five seeds ends in a win within 20 minutes (two before the
+  guard ranges); the gather-cell problem above decides it.
+- Fire_At on a cell target (V host): Target_Coord is ObjectClass's
+  (vtable +0xA0); called through a cell's vtable it crashed
+  phase5-economy at frame 5074 on the merged branch. Cells aim at their
+  centre now.
 
 ## Economy: harvesting, factories, placement (m5.8)
 

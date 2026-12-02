@@ -15,7 +15,7 @@
 # them come in an order that follows the draws). Which teams, defenses and
 # targets the AI picks depends on the seed: tools/ai_seeds.sh plays this
 # game with a fixed set of seeds and prints them per seed. Not every seed
-# ends in a defeat within the limit (3 of the 5 do not; docs/findings.md
+# ends in a defeat within the limit (4 of the 5 do not; docs/findings.md
 # "Skirmish AI: income, defenses, combat").
 # Runs on the host (RA2_HOST_SCRIPT, RA2_HOST_SECONDS=1500) and on the Mac
 # (machw.py autotest; the G3 needs much longer, raise the limits there).
