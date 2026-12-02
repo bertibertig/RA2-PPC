@@ -481,9 +481,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] KI-Verteidigung (skirmish-ai, 24a7d04): die KI baut Verteidigungs-
       anlagen (Flak, Tesla-Spule) auf die Seite ihrer Basis, die am
       wenigsten geschützt ist; Werften nur am Wasser.
-- [ ] KI-Angriff und Ende (skirmish-ai, 24a7d04/43fdd1e/c87db9c): die KI bildet
+- [ ] KI-Angriff und Ende (skirmish-ai, 24a7d04/43fdd1e/c87db9c/f2e46f3): die KI bildet
       Teams, greift die Basis des Spielers an, ihre Einheiten bekämpfen
-      Gegner in der Nähe; ein untätiger Spieler verliert das Gefecht.
+      Gegner in der Nähe; ein untätiger Spieler verliert das Gefecht
+      (bekannt: nicht bei jedem Spielverlauf, manche KI-Teams bleiben an
+      ihrem Sammelpunkt stehen, docs/todo.md).
 - [ ] Zweiter Sammler (skirmish-ai, b58ced3): ein in der
       Waffenfabrik gebauter Sammler (KI und Spieler) fährt voll zur
       Raffinerie, dockt an und liefert ab; vorher blieb er am Warteplatz
