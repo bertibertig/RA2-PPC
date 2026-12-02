@@ -37,6 +37,9 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
+#include "Map.h"       // finishing pass (skirmish-ai)
+#include "MapZones.h"  // finishing pass (skirmish-ai)
+#include "Tag.h"       // finishing pass (skirmish-ai): Is_No_Cell
 
 AIRulesStruct AIRule;
 
@@ -55,7 +58,8 @@ AIRulesStruct::AIRulesStruct(void) :
     AIRestrictReplaceTime(0),
     AISafeDistance(0),
     Stray(0),
-    RelaxedStray(0)
+    RelaxedStray(0),
+    MaximumBaseDefenseValue(1000)  // finishing pass (skirmish-ai)
 {
     for (int i = 0; i < 3; i++) {
         TeamDelays[i] = 2000;
@@ -284,6 +288,11 @@ int Money_Urgency(HouseClass *house)
         return 0;
     TypeList<BuildingTypeClass *> const &refineries = Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY];
     int money = house->Available_Money();
+    // finishing pass (skirmish-ai): 0x004E8DF0, nothing while a refinery
+    // is the chosen building.
+    for (int i = 0; i < refineries.Count(); i++)
+        if (refineries[i] != 0 && house->AIData.BuildStructure == Techno_Type_Index(refineries[i]))
+            return 0;
     if (Owned_Of_List(house, refineries, 2) < 1) {
         if (refineries.Count() == 0)
             return 0;
@@ -325,6 +334,7 @@ void Read_AI_Rules(CCINIClass &ini)
     Read_Three(ini, "General", "MinimumAIDefensiveTeams", r.MinimumAIDefensiveTeams);
     Read_Three(ini, "General", "MaximumAIDefensiveTeams", r.MaximumAIDefensiveTeams);
     Read_Three(ini, "General", "TotalAITeamCap", r.TotalAITeamCap);
+    r.MaximumBaseDefenseValue = ini.Get_Int("AI", "MaximumBaseDefenseValue", r.MaximumBaseDefenseValue);
 }
 
 // game.exe 0x004E18C0's AI fields
@@ -453,11 +463,9 @@ int HouseClass::Expert_AI(void)
     }
     // 0x004F3910 (the superweapons' AI): not ported.
     if (AIData.AIMode == 4) {
-        static bool logged = false;
-        if (!logged) {
-            logged = true;
-            RA2Log("unported (m5.5): the AI's fire sale and all-to-hunt (AIMode 4)");
-        }
+        // finishing pass (skirmish-ai): IHouse +0x34 / +0x38.
+        AI_Fire_Sale(this);
+        AI_All_To_Hunt(this);
     } else {
         int money = Available_Money();
         if (AIData.AIMode == 0 && money < 25)
@@ -487,20 +495,15 @@ int HouseClass::Expert_AI(void)
             fire = factory ? 0 : 4;
         }
         int money = Money_Urgency(this);
+        // finishing pass (skirmish-ai): the urgencies acted on.
         for (int level = 4; level > 0; level--) {
             if (fire == level && CurrentBuildingCount > 0 && level == 4) {
-                static bool logged = false;
-                if (!logged) {
-                    logged = true;
-                    RA2Log("unported (m5.5): the AI's fire sale (no factory left)");
-                }
+                AI_Fire_Sale(this);
+                AI_All_To_Hunt(this);
             }
             if (money == level) {
-                static bool logged = false;
-                if (!logged) {
-                    logged = true;
-                    RA2Log("unported (m5.5): 0x004E90F0, the AI selling to raise money");
-                }
+                bool refinery = Owned_Of_List(this, Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY], 2) > 0;
+                AI_Raise_Money(this, refinery ? House_Harvester(this) : 0);
             }
         }
     }
@@ -919,7 +922,7 @@ void AI_Log_Frame(void)
         UnitClass const *u = Units[i];
         if (u->Type == 0 || !u->Type->Harvester || u->House == 0 || Is_Human_Inline(u->House) || u->IsInLimbo)
             continue;
-        RA2LogAlways("AIHARV frame %d %ld cell %d,%d mission %d queue %d status %d nav %d team %d",
+        RA2LogAlways("AIHARVX frame %d %ld cell %d,%d mission %d queue %d status %d nav %d team %d",
                      Frame, (long)u->UniqueID, u->Get_Cell().X, u->Get_Cell().Y, u->Mission,
                      u->MissionQueue, u->Status, u->NavCom != 0 ? 1 : 0, Team_Of(u) != 0 ? 1 : 0);
     }
@@ -957,6 +960,77 @@ void AI_Log_Frame(void)
                      t->QueuedTarget.X, t->QueuedTarget.Y, t->Members.Count(), far, farthest, mission, ordered, t->Step, fx, fy, nav ? 1 : 0);
     }
 }
+
+// ---- Phase 5 finishing pass (skirmish-ai): the reference tool's lines ----
+namespace {
+
+// Seen objects and their last mission, keyed by unique ID (port only:
+// an open-addressed table, no allocation per frame).
+enum { AI_LOG_SLOTS = 8192 };
+long AILogId[AI_LOG_SLOTS];
+int AILogMission[AI_LOG_SLOTS];
+
+int *AI_Log_Slot(long id, bool &fresh)
+{
+    unsigned slot = (unsigned)id * 2654435761u % AI_LOG_SLOTS;
+    for (int tries = 0; tries < AI_LOG_SLOTS; tries++, slot = (slot + 1) % AI_LOG_SLOTS) {
+        if (AILogId[slot] == id) {
+            fresh = false;
+            return &AILogMission[slot];
+        }
+        if (AILogId[slot] == 0) {
+            AILogId[slot] = id;
+            AILogMission[slot] = -99;
+            fresh = true;
+            return &AILogMission[slot];
+        }
+    }
+    return 0;
+}
+
+void AI_Log_Techno(TechnoClass const *t, char const *kind, char const *type)
+{
+    bool fresh = false;
+    int *last = AI_Log_Slot((long)t->UniqueID, fresh);
+    if (last == 0)
+        return;
+    int house = t->House != 0 ? t->House->ArrayIndex : -1;
+    if (fresh)
+        RA2LogAlways("NEW frame %d %s %s house %d x %d y %d", Frame, kind, type, house, t->Coord.X / 256,
+                     t->Coord.Y / 256);
+    if (*last == (int)t->Mission)
+        return;
+    *last = (int)t->Mission;
+    RA2LogAlways("MIS frame %d %s %s house %d cell %d,%d mission %d queue %d status %d", Frame, kind, type, house,
+                 t->Coord.X / 256, t->Coord.Y / 256, (int)t->Mission, (int)t->MissionQueue, t->Status);
+}
+
+}  // namespace
+
+void AI_Log_Objects(void)
+{
+    if (!AI_Verbose())
+        return;
+    for (int i = 0; i < Buildings.Count(); i++)
+        AI_Log_Techno(Buildings[i], "bld", Buildings[i]->Type != 0 ? Buildings[i]->Type->ID : "?");
+    for (int i = 0; i < Units.Count(); i++)
+        AI_Log_Techno(Units[i], "unit", Units[i]->Type != 0 ? Units[i]->Type->ID : "?");
+    for (int i = 0; i < Infantry.Count(); i++)
+        AI_Log_Techno(Infantry[i], "inf", Infantry[i]->Type != 0 ? Infantry[i]->Type->ID : "?");
+    if (Frame % 30 != 0)
+        return;
+    for (int i = 0; i < Units.Count(); i++) {
+        UnitClass const *u = Units[i];
+        if (u->Type == 0 || !u->Type->Harvester || u->House == 0 || u->House == PlayerPtr)
+            continue;
+        double load = 0;
+        for (int k = 0; k < 4; k++)
+            load += u->Storage[k];
+        RA2LogAlways("AIHARV frame %d house %d cell %d,%d mission %d status %d load %.2f", Frame,
+                     u->House->ArrayIndex, u->Coord.X / 256, u->Coord.Y / 256, (int)u->Mission, u->Status, load);
+    }
+}
+// ---- end ----
 
 // --- the AI teams' script actions (TeamClass::AI 0x006B7AD0's cases) ---
 
@@ -1011,12 +1085,27 @@ bool Has_Start(HouseClass const *house)
 
 // The point AISafeDistance cells from `from` in direction `radians` (y up,
 // as the exe's atan2 of (-dy, dx)), then the nearest free cell there.
-bool Gather_Point(CoordStruct const &from, double radians, int speed, CellStruct &cell)
+bool Gather_Point(CoordStruct const &from, double radians, int speed, CellStruct &cell, FootClass const *leader)
 {
     double distance = (double)(AIRule.AISafeDistance * 256);
     CoordStruct c = from;
     c.X = from.X + Ftol_Int(cos(radians) * distance);
     c.Y = from.Y - Ftol_Int(sin(radians) * distance);
+    // finishing pass (skirmish-ai): as the exe's NearByLocation calls
+    // (0x006BDAA0, 0x006BDDB0), the cell lies in the leader's movement
+    // zone; else members whose zone test fails drop their destination
+    // on the way and the team waits for them forever.
+    TechnoTypeClass const *type = leader != 0 ? leader->Techno_Type_Class() : 0;
+    if (type != 0 && type->MovementZone != -1) {
+        int mz = type->MovementZone;
+        int zone = (int)Map_Movement_Zone_Type(leader->Get_Cell(), mz, leader->OnBridge);
+        CellStruct near = Map_Nearby_Location(Coord_Cell(c), speed < 0 ? 0 : speed, zone, mz, false, 1, 1, false,
+                                              false, false, true, Make_Cell(0, 0), false);
+        if (!Is_No_Cell(near) && !(near.X == 0 && near.Y == 0)) {
+            cell = near;
+            return true;
+        }
+    }
     return AI_Near_Free_Cell(Coord_Cell(c), speed, cell);
 }
 
@@ -1206,7 +1295,7 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
             CoordStruct own = Has_Start(house) ? house->StartCoord : leader->Center_Coord();
             double a = atan2((double)-(own.Y - enemy->StartCoord.Y), (double)(own.X - enemy->StartCoord.X));
             CellStruct cell;
-            if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell)) {
+            if (Gather_Point(enemy->StartCoord, a, Leader_Speed(team), cell, leader)) {
                 team->Assign_Mission_Target(cell);
                 if (AI_Verbose())
                     RA2Log("m5.5: team %s gathers at the enemy %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);
@@ -1230,7 +1319,7 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
                           (double)(enemy->StartCoord.X - house->StartCoord.X));
             }
             CellStruct cell;
-            if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell)) {
+            if (house != 0 && Gather_Point(house->StartCoord, a, Leader_Speed(team), cell, leader)) {
                 team->Assign_Mission_Target(cell);
                 if (AI_Verbose())
                     RA2Log("m5.5: team %s gathers at the base %d,%d (frame %d)", team->Type->ID, cell.X, cell.Y, Frame);

@@ -78,8 +78,8 @@ public:
     virtual RadioMessageType Receive_Message(RadioClass *from, RadioMessageType message, long &param);
     // vtable +0x25C (game.exe 0x00636A50): a message to `to` (contact 0
     // without one; STATIC without either). OVER_OUT drops `to` from the
-    // contacts first; HELLO takes it into a free slot (the busy case,
-    // which ends contact 0, is not ported).
+    // contacts first; HELLO takes it into a free slot, or ends contact 0
+    // first when every slot is taken.
     virtual RadioMessageType Transmit_Message(RadioMessageType message, long &param, RadioClass *to);
     // vtable +0x254 (game.exe 0x00636D90): to contact 0 (STATIC without).
     RadioMessageType Transmit_Message(RadioMessageType message);

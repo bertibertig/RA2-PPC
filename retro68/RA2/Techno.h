@@ -127,9 +127,10 @@ public:
     virtual void Area_Guard_Scan(void) {}
     // m5.3: vtable +0x2F0 (game.exe 0x006D31E0): the guard range, the
     // type's GuardRange= (+0x504) or twice the longer weapon range
-    // (+0x154), 0 .. 0x1000 (mode 2: 0x700 .. 0x1000). The port's
-    // default is the upper limit until the weapons are read (m5.3).
-    virtual int Guard_Range(int mode) { return mode == -1 ? -1 : 0x1000; }
+    // (+0x154), 0 .. 0x1000 (mode 2: 0x700 .. 0x1000). Mode 0: the
+    // type's GuardRange= or 0. Finishing pass (skirmish-ai): as the exe
+    // (Techno.cpp); was the upper limit for every mode.
+    virtual int Guard_Range(int mode);
     // m5.4: SELL (BuildingClass vtable +0x188(-1)); DEPLOY's unload work is
     // Mission_Unload (MissionClass's 450 here).
     virtual void Sell_Back(int control) {}

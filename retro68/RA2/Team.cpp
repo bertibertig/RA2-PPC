@@ -470,6 +470,21 @@ void Coordinate_Move(TeamClass *team)
         int distance = Distance(member->Center_Coord(), target);
         TechnoTypeClass const *type = member->Techno_Type_Class();
         if (distance > close) {
+            // finishing pass (skirmish-ai): a member without a NavCom that
+            // cannot reach the target's zone (the walk locomotor drops such
+            // a destination without a path failure) leaves the team, as on
+            // a failed path (LiberateMember 0x006B8FB0); else the team
+            // waits for it forever. Guard (idle) or Move (the dropped
+            // destination leaves it moving without a NavCom; seed
+            // 0x017E9022: two HTNK and an HTK in MOVE, nav none). Members
+            // still under way keep their NavCom and stay (liberating those
+            // too took 6 of 8 from a team on its way, seed 0x0017F21C).
+            MissionType mission = member->Get_Mission();
+            if (member->NavCom == 0 && (mission == MISSION_GUARD || mission == MISSION_MOVE)
+                && !member->Is_Destination_Reachable(target)) {
+                team->Liberate_Member(member);
+                return;
+            }
             if (member->Get_Mission() != MISSION_MOVE) {
                 member->Queue_Mission(MISSION_MOVE, false);
                 if (member->Ready_To_Commence())

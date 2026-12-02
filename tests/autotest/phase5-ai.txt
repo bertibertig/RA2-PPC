@@ -14,6 +14,13 @@
 # "TEAM frame N ..." per running team every 30 frames. Host, seed
 # 0x017E9022: the first team (Soviet Infantry Easy 1) runs at frame 7185,
 # gathers, and attacks the player's infantry from frame 8866.
+# Finishing pass (skirmish-ai, 2026-12-01): the checks follow each other
+# (expect_log arms the limit, wait_log waits; before, each expect_log
+# replaced the previous one) and ask for any team and any attack, not a
+# particular one: which team comes first follows the random draws (the
+# crates of skirmish-start draw every frame). The AI over several seeds:
+# tools/ai_seeds.sh. The script ends with quit (Escape opens the in-game
+# menu since the ui stream).
 # Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
 timeout 2400
 env RA2_SEED 0x017E9022
@@ -34,8 +41,12 @@ click 560 262
 wait_log Game loop started
 move 600 470
 expect_log 120000 m5.5: Computer plans its base
+wait_log m5.5: Computer plans its base
 expect_log 120000 m5.5: AI Computer places NAPOWR
-expect_log 600000 Creating a new team named 'Soviet Infantry Easy 1'
-expect_log 300000 (Computer) attacks
-wait 240000
+wait_log m5.5: AI Computer places NAPOWR
+expect_log 400000 Creating a new team named
+wait_log Creating a new team named
+expect_log 600000 (Computer) attacks
+wait_log (Computer) attacks
+wait 30000
 quit

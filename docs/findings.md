@@ -3587,6 +3587,152 @@ facts only. Port: RA2/HouseAI.cpp, RA2/Base.cpp, House.h "m5.5" block.
   no longer waits for the score screen: the computer's base, built since
   m5.5, outlives the storm.
 
+## Skirmish AI: income, defenses, combat (m5.5, finishing pass)
+
+Stream "skirmish-ai", 2026-12-01. Reference: ra2ref with ra2crc.exe
+(new MIS and AIHARV lines in tools/ra2ref-peek/ra2crc.c: a techno's
+mission changes and the AI harvesters every 30 frames), seed 0x0017F21C,
+MP06T2, computer Africans, 9000 frames; recording outside the repo
+(~/.cache/ra2-ppc/ref-recordings/skirmish-ai-9000.txt). The port writes
+the same lines with RA2_AI_LOG=1 (AI_Log_Objects, Conquer.cpp before
+Frame++).
+
+- No AI income (seed 0x017E9022, AI base at 38,73) had two causes: the
+  refinery was placed across a cliff (row 68 level 0, row 70 level 4) and
+  the free harvester landed on a small low-ground zone without ore. The
+  exe's placement (0x004F03C0 with 0x004F5320) keeps the foundation on
+  flat, buildable ground within height 3 of the base centre; the port's
+  Find_Building_Spot now checks that (AI_Ground_Fits). Grand_Opening's
+  free unit (0x00443155) falls back to NearByLocation(building cell,
+  speed 2, the unit's zone there, its MovementZone). Find_Docking_Bay_Of
+  0x004CD760 compares the zones of the building's Center_Coord cell
+  (vtable +0x48) and the unit's Head_To_Coord cell (+0x4C). After the
+  fix the free harvester harvests from frame 2216 and unloads 1000
+  credits at 3722 (V host).
+- Naval buildings (BuildingType +0xADA): NearByLocation(BaseCenter,
+  speed 5, w+2, h+2), rejected beyond Rules +0xC00 cells; the port
+  dropped them on land before (NAYARD at 44,78).
+- Defense chooser 0x004F1190 (inferred Pick_Defense): BuildingType
+  IsBaseDefense (+0x138A) types with three values from 0x0045EAA0
+  (dps = Damage / (ROF * 0.025); AA projectile: dps * Verses[light],
+  ground: dps * Verses[medium] and dps * Verses[none], each capped by
+  [AI] MaximumBaseDefenseValue, Rules +0x9CC). The quadrant with the
+  least defense (from the base centre), the category with the largest
+  0.33 - share (all zero: anti-infantry), candidates by country,
+  techlevel and owned prerequisites, a weighted Random_Ranged(1, total)
+  with value + 10000 / cost; the spot by coverage and angle
+  (0x004F02E0), facing quadrant * 0x40. AIDEF lines with RA2_AI_LOG.
+- Expert_AI urgencies acted on: fire sale (IHouse +0x34 sells every
+  building, AIMode 4) with All_To_Hunt (+0x38); money (0x004E90F0
+  Raise_Money: sells node buildings from the last until the money pays
+  a refinery or a harvester, then clears the choices and inserts the
+  refinery node, or hunts when nothing is left to build).
+- FootClass had no target acquisition: Mission_Hunt 0x004C48E0 (threat
+  scan, destination, queue Attack, Commence if ready; returns
+  Normal_Delay + R(0,2)), Attack, Guard_Look and the area guard scan are
+  ported simplified (nearest enemy, armed ones at half distance; the
+  exe's threat values and zones are open).
+- Idle mode 0x006FD630: an armed unit of a house whose IQ (+0x194)
+  reaches [IQ] GuardArea and that is in no team goes to Area Guard (11),
+  else Guard (5); the reference shows 11 for the AI, 5 for the player
+  (V). Gather_Units' Move starts in the same frame (frame 26, V).
+- Same seed, port against reference (V host, 2026-12-01): MCV deploy 26;
+  power plant, barracks 382/383, refinery 654/655, war factory
+  1898/1899, free harvester 1947/1948, second harvester 3189/3190 equal
+  within a frame. Then the reference starts NAWALL walls (3144) where
+  the port builds its first NALASR (3142); the reference makes FLAKT
+  infantry (3676) and builds radar 4669, power 4994, Tesla 6939, tech
+  centre 7267; the port radar 3686, power 4283, Tesla 4609, tech
+  centre 6540. Positions differ (own ring search, simplified
+  NearByLocation in Gather_Units: AI units gather at 67,39, the
+  reference's at 77,33).
+- A whole game (tests/autotest/phase5-ai-game.txt, passive player, V
+  host): the AI builds its base, harvests (1000 credits per unload, a
+  second harvester), forms 'Soviet Infantry Easy 1' (~3680), 'Soviet
+  Armor Easy', 'Soviet Terror Drone - Easy', attacks the player's tanks
+  from 6029 and their infantry and MCV from 8042, and the player is
+  defeated at frame 11319. Host logic 71 us per frame on average,
+  slowest frame 1.4 ms (11410 frames).
+- Teams stuck at a gather point (phase5-ai, seed 0x017E9022): the gather
+  cell (0x35/0x36) was a free cell without a zone test; members whose
+  zone could not reach it lost their destination in the walk locomotor
+  (Is_Destination_Reachable false: Assign_Destination(0), no path
+  failure, so no LiberateMember) and stood in Guard, and the team waited
+  for them forever. The gather cell now comes from NearByLocation in the
+  leader's movement zone (as 0x006BDAA0/0x006BDDB0 call it), and a member
+  without a NavCom whose target is unreachable leaves the team.
+- With skirmish-start merged (crates draw Scen.Random every frame) the
+  same seed gives other team picks; tools/ai_seeds.sh plays
+  phase5-ai-game over five fixed seeds and prints per seed what the AI
+  did (V host, see docs/todo.md for the last table). Seen: the build
+  order up to the war factory is the same for every seed (power 381,
+  barracks 653, refinery 1897, war factory 3141, or the first NALASR
+  before the war factory with 0x00347ACE); defenses vary between NALASR,
+  TESLA and NAFLAK; the first team is 'Soviet Infantry Easy 1' or '... 2'
+  or 'Soviet Armor Easy'; the first attack comes at 5600-12700. Against
+  a player whose start units guard, the easy AI's first infantry team can
+  die without a kill, and its money then stays near 0 (one or two
+  harvesters, every credit spent on defenses and units), so not every
+  seed ends in a defeat within 20 minutes.
+- Subzones after placement: a full zone rebuild (Map_Init_Zones' tables,
+  areas and subzones) after each placed or removed building costs about
+  3 ms per building on the host (MP06T2), more than the MCV deploy frame
+  it was meant to fix (0.5-1.7 ms on the host, the slowest frame, frame
+  26, over four seeds). Not kept; the incremental updaters (0x0054FB20,
+  0x00566340, 0x00565EB0) stay open. The log names the slowest frame
+  ("Logic: the slowest frame was N").
+- The AI's second harvester never unloaded (V host, seed 0x0017F21C:
+  built at 3189, full at 5526, at the refinery's queueing cell 78,33 from
+  6933 on, standing in Mission_Harvest status 2 to the end). The refinery
+  was free, reachable, powered and answered CAN_LOAD, but the harvester's
+  HELLO came back NEGATIVE: its one radio slot still held the war factory
+  (contact 0 = NAWEAP since it left through the door). RadioClass::
+  Transmit_Message (0x00636A50) has a busy case for HELLO: with no free
+  slot it sends OVER_OUT to contact 0 (vtable +0x258) and offers slot 0;
+  the port had returned NEGATIVE there. Ported; it also returns ROGER or
+  NEGATIVE (10) only, as the exe does. Every factory-built harvester was
+  affected (same code for the player's, not tested); the free one from the MCV never had
+  a factory contact. Before the fix the failing seeds of tools/ai_seeds.sh
+  had one harvester unloading (18-29 unloads in 20 minutes).
+- Seed set after the radio fix and the MOVE liberation (f2e46f3; V host,
+  five games side by side, so the logic times are high): 0x0017F21C
+  player defeated at 8597 (both harvesters unload); 0x00347ACE defeated
+  at 26887 (17 unloads by two harvesters, first attack only at 22542);
+  0x017E9022, 0x01D1B1A1 and 0x02A5C3E7 no defeat by frame 68340 (runs
+  stopped there; 38/25/27 unloads, money 13800/5250/4175 unspent). In
+  those the AI's attack teams stay at line 0 or 1: their gather cell
+  (51,58 or 57,51, on the plateau north-east of the base) counts as
+  reachable in the zone tables from the base, but the infantry walk east
+  into the lowland (52,73) and stand there with the NavCom, where the
+  zone test says unreachable. Liberating such members too (NavCom on the
+  target cell and the target unreachable) took 6 of 8 members from a team
+  still on its way (seed 0x0017F21C lost its win) and was dropped. The
+  zone tables (static, built at load) and the path finder disagree there;
+  open (docs/todo.md). Unfilled teams ('Soviet Navy Hunters' on a land
+  map, 'Soviet Base Defense Infantry') are created again and again.
+- Guard ranges (V host): TechnoClass::Guard_Range (0x006D31E0) was a
+  stub answering 0x1000 for every mode; ported (mode 0 GuardRange= or 0;
+  else twice GuardRange= or twice the longer weapon range, 0 .. 0x1000,
+  mode 2 from 0x700). The guard look (Mission_Guard without a target)
+  now scans the weapon range: with 0x1000 SOV01's conscripts took an
+  enemy pickup 15 cells off as their target right after the move order.
+  The scans stay off in the campaign (SessionType 0): with them SOV01's
+  enemy infantry at the bridge hut shoots the engineer, the bridge stays
+  down and phase5-sov01-play fails (docs/todo.md).
+- Seed set after the guard ranges (3b450c6; V host, five games side by
+  side, 20 minutes = 70700 frames each): 0x0017F21C player defeated at
+  7577; 0x017E9022 (18 unloads by two harvesters, 5 attack lines, money
+  44), 0x01D1B1A1 (35 unloads, 6 attacks, money 13000), 0x00347ACE (24
+  unloads, no attack, money 3550), 0x02A5C3E7 (28 unloads by one
+  harvester, 3 attacks, money 13656) no defeat. Logic 59-90 us per frame
+  on average, slowest frame 1.2-1.7 ms (host, six games running). So
+  one of five seeds ends in a win within 20 minutes (two before the
+  guard ranges); the gather-cell problem above decides it.
+- Fire_At on a cell target (V host): Target_Coord is ObjectClass's
+  (vtable +0xA0); called through a cell's vtable it crashed
+  phase5-economy at frame 5074 on the merged branch. Cells aim at their
+  centre now.
+
 ## Economy: harvesting, factories, placement (m5.8)
 
 Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,

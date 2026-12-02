@@ -475,6 +475,29 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Debug-Log (perf, Phase 5, 4278a30): RA2PPC-Debug.log ist nach dem
       Beenden vollständig; mit `log_flush=line` in options.cfg wird jede
       Zeile sofort geschrieben.
+- [ ] KI-Einnahmen (skirmish-ai, 24a7d04): Gefecht MP06T2 gegen einen
+      Computer-Gegner; die KI stellt ihre Raffinerie auf ebenen Boden, ihr
+      Sammler fährt zum Erz, liefert ab (+1000) und ihr Geld steigt.
+- [ ] KI-Verteidigung (skirmish-ai, 24a7d04): die KI baut Verteidigungs-
+      anlagen (Flak, Tesla-Spule) auf die Seite ihrer Basis, die am
+      wenigsten geschützt ist; Werften nur am Wasser.
+- [ ] KI-Angriff und Ende (skirmish-ai, 24a7d04/43fdd1e/c87db9c/f2e46f3): die KI bildet
+      Teams, greift die Basis des Spielers an, ihre Einheiten bekämpfen
+      Gegner in der Nähe; ein untätiger Spieler verliert das Gefecht
+      (bekannt: nicht bei jedem Spielverlauf, manche KI-Teams bleiben an
+      ihrem Sammelpunkt stehen, docs/todo.md).
+- [ ] Zweiter Sammler (skirmish-ai, b58ced3): ein in der
+      Waffenfabrik gebauter Sammler (KI und Spieler) fährt voll zur
+      Raffinerie, dockt an und liefert ab; vorher blieb er am Warteplatz
+      neben der Raffinerie stehen.
+- [ ] Wachreichweite (skirmish-ai, 3b450c6/e0d7cbd): im Gefecht greifen
+      wachende Einheiten Gegner in Waffenreichweite an, im Bereich-Wachen
+      bis zur doppelten Reichweite, und laufen danach zurück; Beschuss
+      einer Bodenzelle stürzt nicht ab. In der Kampagne wachen Einheiten
+      vorerst ohne eigene Zielsuche (wie bisher).
+- [ ] KI-Starteinheiten (skirmish-ai, 43fdd1e): nach dem Aufbau des
+      Bauhofs sammeln sich die KI-Einheiten bei der Basis und bewachen
+      danach den Bereich (greifen Eindringlinge an).
 - [ ] SOV01-Start (Kampagne, 31fc61a): nach etwa 5 s fallen Fallschirmjäger,
       laufen zum Treffpunkt und lösen „Eingabe frei“ aus; das MCV fährt
       selbst zum Bauplatz und baut den Bauhof auf.

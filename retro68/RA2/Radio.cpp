@@ -77,12 +77,23 @@ RadioMessageType RadioClass::Transmit_Message(RadioMessageType message, long &pa
         if (Contacts[i] == to)
             return RADIO_ROGER;
     }
-    if (free == -1)
-        return RADIO_NEGATIVE;
+    // finishing pass (skirmish-ai): the busy case. With every slot taken
+    // the exe ends contact 0 (OVER_OUT through vtable +0x258) and offers
+    // that slot. Without it a harvester that left the war factory kept
+    // the factory as contact 0 and never got a refinery's ROGER (the AI's
+    // second harvester stood at the queueing cell for good).
+    if (free == -1) {
+        if (ContactCount <= 0)
+            return RADIO_NEGATIVE;
+        Transmit_Message(RADIO_OVER_OUT, Contacts[0]);
+        free = 0;
+    }
     RadioMessageType answer = to->Receive_Message(this, message, param);
-    if (answer == RADIO_ROGER)
+    if (answer == RADIO_ROGER) {
         Contacts[free] = to;
-    return answer;
+        return RADIO_ROGER;
+    }
+    return RADIO_NEGATIVE;
 }
 
 // game.exe 0x00636D90 (param 0x00A40BE0, the exe's scratch long)

@@ -1068,20 +1068,64 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (boxed in by the simplified placement, or the m5.2 path finder).
 - [ ] Placement search 0x004F3xxx exact (port: ring search around
       BaseCenter); PlacementDelay retry path.
-- [ ] Defense chooser 0x004F1190 (port: first BuildDefense type), wall
-      nodes, upgrade nodes, rebuild of lost nodes checked.
-- [ ] Raise_Money 0x004E90F0, Fire_Sale, All_To_Hunt, repair/sell if
-      cheap, superweapon AI, Expert_AI urgencies acted on.
+- [x] Defense chooser 0x004F1190 with the defense values 0x0045EAA0
+      (finishing pass, skirmish-ai).
+- [ ] Walls: the reference builds NAWALL from frame 3144 (where the port
+      builds its first NALASR); AIPickWallDefensePercent's reader not
+      found yet. Upgrade nodes; rebuild of lost nodes checked.
+- [x] Raise_Money 0x004E90F0, Fire_Sale, All_To_Hunt, Expert_AI
+      urgencies acted on (finishing pass; production abandon and upgrades
+      not ported).
+- [ ] Repair/sell if cheap (IQRepairSell), superweapon AI (IQSuperWeapons).
+- [ ] The AI's FLAKT infantry (reference 3676, 4004, 4168): the port
+      makes none in the first 9000 frames.
 - [ ] Trigger conditions 2, 3, 5, 6, 7; team movement zone test
       0x0041E130; task force prerequisites 0x004F3630; [Easy]/[Normal]/
       [Difficult] multipliers in Set_IQ.
-- [ ] First divergence at rest (frame 26): the AI's start units go to
-      Mission_Move in the reference (13 R(0,2)), in the port they stay
-      in area guard (m5.1/m5.2 start mission).
-- [ ] Build order against the reference beyond the refinery (needs a
-      longer ra2ref run with the same seed).
+- [x] Frame 26: the AI's start units go to Mission_Move and back to
+      Area Guard (idle mode 0x006FD630 by IQ), as the reference. Their
+      gather cell differs (NearByLocation simplified in Gather_Units).
+- [x] Build order against the reference (seed 0x0017F21C, 9000 frames):
+      equal to the frame through the second harvester (3190); afterwards
+      walls and FLAKT are missing and radar/power/Tesla/tech come earlier
+      (docs/findings.md "Skirmish AI: income, defenses, combat").
+- [x] A whole game: tests/autotest/phase5-ai-game.txt (passive player
+      defeated at frame 11319, host).
+- [ ] Foot threat scan with the exe's threat values, zones and
+      Greatest_Threat (port: nearest enemy, armed at half distance).
+- [x] Teams no longer wait forever for members that cannot reach the
+      gather cell (gather cell in the leader's zone, unreachable members
+      leave), phase5-ai checks any team and any attack;
+      tools/ai_seeds.sh (five fixed seeds) for the AI's distribution.
+- [x] Second harvester never unloaded: the factory stayed its radio
+      contact; HELLO's busy case (0x00636A50) ported (b58ced3).
+- [ ] AI attack teams stuck at the gather cell (seeds 0x017E9022,
+      0x01D1B1A1, 0x00347ACE, 0x02A5C3E7 since 3b450c6: no defeat of a
+      guarding player in 20 minutes, money unspent): the zone tables call
+      the cell reachable, the infantry's path ends in the lowland at
+      52,73 (docs/findings.md
+      "Seed set after the radio fix"). Find out whether the zone build
+      (levels/cliffs) or the path finder is wrong on MP06T2 and compare
+      with ra2ref's gather cell for the same seed.
+- [ ] Teams that can never fill ('Soviet Navy Hunters' on a land map,
+      'Soviet Base Defense Infantry') are created over and over: check
+      the AI trigger conditions and DissolveUnfilledTeamDelay.
+- [ ] Guard scans in the campaign: Guard_Look/Area_Guard_Scan run only
+      when SessionType != 0 (port gate). With them on, SOV01's enemy
+      infantry shoots the engineer before it reaches the bridge hut and
+      phase5-sov01-play fails (also with the conscripts clearing the hut
+      first). Campaign stream: make the plays expect defending enemies,
+      then drop the gate (FootMission.cpp Guard_Scans_Enabled). The
+      infantry look 0x00503E00 is not traced (the port scans the weapon
+      range).
+- [ ] AI economy and army: compare money and production with ra2ref
+      beyond frame 3200 (walls, FLAKT).
+- [ ] Incremental zone update on placement/removal (ResetZones
+      0x0054FB20, RecalculateSubZones 0x00566340, flood 0x00565EB0): a
+      full rebuild costs ~3 ms per building on the host, not kept.
 - [ ] PowerBook: AI frame time.
-- [ ] AI income (after the m5.8 merge, host, seed 0x017E9022): the AI's
+- [x] AI income (fixed in the finishing pass: placement on flat ground,
+      free unit spot, dock zone test; was: after the m5.8 merge, host, seed 0x017E9022: the AI's
       factory-built harvester fills at 45,89 (frame 5319) and stays in
       Mission_Harvest status 2 without a dock: Find_Docking_Bay_Of fails
       on Map_Zone_Reachable(45,89 -> refinery 42,68) although it drove

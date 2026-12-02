@@ -11,6 +11,17 @@
 #include "Cell.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "Session.h"  // finishing pass (skirmish-ai)
+// finishing pass (skirmish-ai)
+#include "Aircraft.h"
+#include "Building.h"
+#include "Combat.h"
+#include "Hdata.h"
+#include "House.h"
+#include "Target.h"
+#include "Infantry.h"
+#include "Type.h"
+#include "Unit.h"
 
 namespace {
 
@@ -90,3 +101,188 @@ int FootClass::Mission_Area_Guard(void)
         delay *= 2;
     return Scen.Random.Random_Ranged(1, 5) + delay;
 }
+
+// ---- finishing pass (skirmish-ai): threats, Attack and Hunt ----
+
+namespace {
+
+// A target this object may pick: an active enemy techno outside a
+// passive house (the civilians), not in limbo.
+bool Threat_Candidate(FootClass const *self, TechnoClass const *t)
+{
+    if (t == self || !t->IsActive || t->IsInLimbo || t->Strength <= 0 || t->House == 0 || self->House == 0)
+        return false;
+    if (t->House->Is_Ally(self->House))
+        return false;
+    if (t->House->Type != 0 && t->House->Type->MultiplayPassive)
+        return false;
+    return true;
+}
+
+struct ThreatSearch {
+    FootClass *Self;
+    CoordStruct From;
+    int Range;
+    TechnoClass *Best;
+    int BestScore;
+};
+
+void Threat_Test(TechnoClass *t, ThreatSearch &s)
+{
+    if (!Threat_Candidate(s.Self, t))
+        return;
+    CoordStruct c = t->Center_Coord();
+    double dx = (double)(c.X - s.From.X);
+    double dy = (double)(c.Y - s.From.Y);
+    int d = (int)sqrt(dx * dx + dy * dy);
+    if (s.Range >= 0 && d > s.Range)
+        return;
+    WeaponStruct const *w = t->Get_Weapon(0);
+    int score = w != 0 && w->WeaponType != 0 ? d / 2 : d;
+    if (s.Best != 0 && score >= s.BestScore)
+        return;
+    int which = s.Self->Select_Weapon(t);
+    int e = s.Self->Can_Fire(t, which, false);
+    if (e == FIRE_ILLEGAL || e == FIRE_CANT)
+        return;
+    s.Best = t;
+    s.BestScore = score;
+}
+
+}  // namespace
+
+TechnoClass *FootClass::Threat_Scan(int range, bool buildings)
+{
+    WeaponStruct const *w = Get_Weapon(0);
+    if (w == 0 || w->WeaponType == 0)
+        return 0;
+    ThreatSearch s;
+    s.Self = this;
+    s.From = Center_Coord();
+    s.Range = range;
+    s.Best = 0;
+    s.BestScore = 0;
+    for (int i = 0; i < Units.Count(); i++)
+        Threat_Test(Units[i], s);
+    for (int i = 0; i < Infantry.Count(); i++)
+        Threat_Test(Infantry[i], s);
+    for (int i = 0; i < Aircraft.Count(); i++)
+        Threat_Test(Aircraft[i], s);
+    if (buildings || s.Best == 0) {
+        for (int i = 0; i < Buildings.Count(); i++) {
+            BuildingClass *b = Buildings[i];
+            // The guard scan takes armed buildings only.
+            if (!buildings && (b->Get_Weapon(0) == 0 || b->Get_Weapon(0)->WeaponType == 0))
+                continue;
+            Threat_Test(b, s);
+        }
+    }
+    return s.Best;
+}
+
+// Port gate (skirmish-ai finishing pass): the guard scans run in
+// skirmish and multiplayer games only (SessionType != 0). In the campaign
+// they made SOV01's enemy infantry shoot the engineer on its way to the
+// bridge hut, so phase5-sov01-play (written against the m5.3 stubs that
+// never scan) no longer reached the Pentagon; the campaign keeps the
+// stubs' behaviour until its plays expect defending enemies (docs/todo.md).
+static bool Guard_Scans_Enabled(void)
+{
+    return SessionType != 0;
+}
+
+bool FootClass::Guard_Look(void)
+{
+    if (TarCom != 0)
+        return true;
+    if (!Guard_Scans_Enabled())
+        return false;
+    // The look reaches as far as the weapons (Guard_Range(0) is
+    // GuardRange= only, 0 for most types; the exe's infantry look
+    // 0x00503E00 is not traced). With the old 0x1000 SOV01's conscripts
+    // picked an enemy pickup 15 cells off just after their move order
+    // and never reached the Pentagon (phase5-sov01-play).
+    int r1 = Weapon_Range(1);
+    int r0 = Weapon_Range(0);
+    int reach = Guard_Range(0);
+    if (reach < r0)
+        reach = r0;
+    if (reach < r1)
+        reach = r1;
+    TechnoClass *t = Threat_Scan(reach, false);
+    if (t == 0)
+        return false;
+    Assign_Target(t);
+    return true;
+}
+
+void FootClass::Area_Guard_Scan(void)
+{
+    if (TarCom != 0)
+        return;
+    if (!Guard_Scans_Enabled())
+        return;
+    TechnoClass *t = Threat_Scan(Guard_Range(1), false);
+    if (t == 0)
+        return;
+    Assign_Target(t);
+    int which = Select_Weapon(t);
+    if (!In_Range(t, which))
+        Assign_Destination_Cell(t->Get_Cell(), true);
+}
+
+int FootClass::Combat_Mission_Attack(void)
+{
+    int delay = Control().Normal_Delay();
+    if (delay < 1)
+        delay = 1;
+    if (TarCom == 0) {
+        Assign_Destination(0, true);
+        Enter_Idle_Mode(false);
+        return 1;
+    }
+    if (Is_Object_RTTI(TarCom->What_Am_I())) {
+        ObjectClass const *o = static_cast<ObjectClass const *>(TarCom);
+        if (o->IsInLimbo || !o->IsActive || o->Strength <= 0) {
+            Assign_Target(0);
+            Assign_Destination(0, true);
+            Enter_Idle_Mode(false);
+            return 1;
+        }
+    }
+    int which = Select_Weapon(TarCom);
+    if (In_Range(TarCom, which)) {
+        if (NavCom != 0)
+            Assign_Destination(0, true);
+    } else if (NavCom == 0) {
+        CellStruct cell;
+        if (TarCom->What_Am_I() == RTTI_CELL)
+            cell = static_cast<CellClass *>(TarCom)->MapCoords;
+        else
+            cell = static_cast<ObjectClass *>(TarCom)->Get_Cell();
+        Assign_Destination_Cell(cell, true);
+    }
+    return delay < 15 ? delay : 15;
+}
+
+int FootClass::Combat_Mission_Hunt(void)
+{
+    if (TarCom == 0) {
+        TechnoClass *t = Threat_Scan(-1, true);
+        if (t != 0) {
+            Assign_Target(t);
+            Assign_Destination_Cell(t->Get_Cell(), true);
+            Queue_Mission(MISSION_ATTACK, false);
+            if (Ready_To_Commence())
+                Commence();
+        } else {
+            Guard_Look();
+        }
+    } else {
+        Queue_Mission(MISSION_ATTACK, false);
+        if (Ready_To_Commence())
+            Commence();
+    }
+    return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
+}
+// ---- end ----

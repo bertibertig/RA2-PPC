@@ -254,6 +254,27 @@ public:
     virtual int Mission_Area_Guard(void);
     // ---- end m5.1 ----
 
+    // ---- finishing pass (skirmish-ai, FootMission.cpp) ----
+    // TechnoClass vtable +0x36C (Greatest_Threat) / +0x344 (the threat
+    // scan), simplified: the enemy techno within `range` leptons (-1: the
+    // whole map) this object can fire at, the nearest first with armed
+    // targets counted at half their distance; buildings only when
+    // `buildings`. The exe's threat values (ThreatPosed, cost, the zone
+    // test) are not ported.
+    TechnoClass *Threat_Scan(int range, bool buildings);
+    // vtable +0x408 / Area Guard's scan: a threat within the guard range
+    // becomes the target (Combat_AI fires when it is in range).
+    virtual bool Guard_Look(void);
+    virtual void Area_Guard_Scan(void);
+    // vtable +0x1F8 (Attack): drive towards the target until a weapon
+    // reaches it, then stop and let Combat_AI fire; no target: idle.
+    virtual int Combat_Mission_Attack(void);
+    // vtable +0x210 (game.exe 0x004C48E0, Hunt): without a target the
+    // greatest threat on the map (Threat_Scan), then Attack; none: the
+    // look round. Normal_Delay + Random_Ranged(0, 2).
+    virtual int Combat_Mission_Hunt(void);
+    // ---- end ----
+
     // ---- m5.7-jumpjet ----
     // Techno +0x37D (inferred name IsCrashing): set by the crash (vtable
     // +0x380, FootClass 0x004CD4B0, from the death of a flying object;

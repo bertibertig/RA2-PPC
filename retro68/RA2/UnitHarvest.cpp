@@ -416,15 +416,18 @@ BuildingClass *FootClass::Find_Docking_Bay_Of(BuildingTypeClass const *type, boo
         return 0;
     BuildingClass *found = 0;
     TechnoTypeClass const *mytype = Techno_Type_Class();
-    CellStruct own = Get_Cell();
     for (int i = 0; i < Buildings.Count(); i++) {
         BuildingClass *b = Buildings[i];
         if (b == 0 || b->House != House || b->IsInLimbo || b->Type != type)
             continue;
         if (!ignore_busy && !Radio_Has_Free_Slot(b, this))
             continue;
+        // finishing pass (skirmish-ai): 0x004CD806 tests the building's
+        // Center_Coord cell against the unit's vtable +0x4C coordinate
+        // (Head_To_Coord), not the corner cell and the unit's own cell.
         if (What_Am_I() != RTTI_AIRCRAFT && mytype != 0 &&
-            !Map_Zone_Reachable(own, b->Get_Cell(), mytype->MovementZone, OnBridge))
+            !Map_Zone_Reachable(Coord_Cell(Head_To_Coord()), Coord_Cell(Building_Center(b)),
+                                mytype->MovementZone, false))
             continue;
         if (Transmit_Message((RadioMessageType)RADIO_CAN_LOAD, b) != RADIO_ROGER)
             continue;
