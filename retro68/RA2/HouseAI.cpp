@@ -10,6 +10,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -939,6 +940,9 @@ void AI_Log_Frame(void)
         int ordered = 0;
         int fx = 0, fy = 0;
         bool nav = false;
+        char const *ftype = "-";
+        int fqueue = -1;
+        char tar[32] = "none";
         for (int m = 0; m < t->Members.Count(); m++) {
             CoordStruct c = t->Members[m]->Center_Coord();
             double dx = (double)(c.X - target.X);
@@ -953,11 +957,21 @@ void AI_Log_Frame(void)
                 fx = t->Members[m]->Get_Cell().X;
                 fy = t->Members[m]->Get_Cell().Y;
                 nav = t->Members[m]->NavCom != 0;
+                FootClass const *fm = t->Members[m];
+                ftype = fm->Techno_Type_Class() != 0 ? fm->Techno_Type_Class()->ID : "?";
+                fqueue = (int)fm->MissionQueue;
+                if (fm->TarCom != 0) {
+                    CellStruct tc = Coord_Cell(fm->TarCom->Center_Coord());
+                    sprintf(tar, "%d@%d,%d", (int)fm->TarCom->What_Am_I(), tc.X, tc.Y);
+                } else {
+                    strcpy(tar, "none");
+                }
             }
         }
-        RA2LogAlways("TEAM frame %d %s line %d action %d target %d,%d members %d far %d farthest %d mission %d ordered %d step %d at %d,%d nav %d",
+        RA2LogAlways("TEAM frame %d %s line %d action %d target %d,%d members %d far %d farthest %d mission %d ordered %d step %d at %d,%d nav %d type %s queue %d tarcom %s",
                      Frame, t->Type->ID, t->Script->CurrentMission, t->Script->Get_Current_Action().Action,
-                     t->QueuedTarget.X, t->QueuedTarget.Y, t->Members.Count(), far, farthest, mission, ordered, t->Step, fx, fy, nav ? 1 : 0);
+                     t->QueuedTarget.X, t->QueuedTarget.Y, t->Members.Count(), far, farthest, mission, ordered, t->Step, fx, fy, nav ? 1 : 0,
+                     ftype, fqueue, tar);
     }
 }
 

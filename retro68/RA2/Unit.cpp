@@ -487,7 +487,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellC
         return MOVE_NO;
     if (facing == 8)
         return MOVE_NO;     // a tube: none
-    if (Check_Level(cell, facing, level, from, flag) == MOVE_NO)
+    if (Check_Level(cell, facing, level, alt, from) == MOVE_NO)
         return MOVE_NO;
     if (level == cell->Level + 4 && bridge) {
         occupation = cell->AltOccupationFlags & 0xFF;

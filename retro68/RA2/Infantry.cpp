@@ -226,7 +226,7 @@ int Combat_Damage(TechnoClass const *techno)
 } // namespace
 
 // game.exe 0x00503190 (m5.2). Not ported (no such objects yet): tubes
-// (none on the RA2 maps), the bridge deck level test of Check_Level, the
+// (none on the RA2 maps), the
 // parasite victim, the special missions' type flags (InfantryType +0xC10,
 // +0xC11, +0xC14), ArchiveTarget, the building kinds (invisible, laser
 // fence, gate, +0x135A), cloaked enemies, a disguised enemy (vtable +0xC4)
@@ -244,7 +244,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
         return MOVE_NO;  // into a tube: there are none (TubeIndex -1)
     if (level - cell->Level > 4)
         return MOVE_OK;
-    if (Check_Level(cell, facing, level, from, flag) == MOVE_NO)
+    if (Check_Level(cell, facing, level, alt, from) == MOVE_NO)
         return MOVE_NO;
     if (level != -1 && bridge && level == cell->Level + 4) {
         infantry_owner = cell->AltInfantryOwner;

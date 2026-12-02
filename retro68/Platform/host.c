@@ -21,6 +21,7 @@
  *                   as the screen would show it, cursor.c),
  *                   env <name> <value> (RA2GetEnv, ra2_platform.h),
  *                   wait_log <text>, expect_log <ms> <text>,
+ *                   fail_log <text> (a later line with it: result=fail),
  *                   timeout <s> (from the start; result=timeout), quit;
  *                   the window closes at its end, after the line
  *                   "host script: result=pass|fail|timeout" (exit code
@@ -77,6 +78,11 @@ static int RecentHas(const char *text)
 static char gExpectLog[96];
 static DWORD gExpectUntil;
 
+/* fail_log: a text that ends the script with result=fail when a log line
+   has it (e.g. the frame limit of a game the AI should have won). */
+static char gFailLog[96];
+static int gFailSeen;
+
 static void WriteLog(const char *format, va_list arguments)
 {
     char line[1024];
@@ -86,6 +92,8 @@ static void WriteLog(const char *format, va_list arguments)
         gWaitLog[0] = 0;
     if (gExpectLog[0] != 0 && !ScriptLine(line) && strstr(line, gExpectLog) != NULL)
         gExpectLog[0] = 0;
+    if (gFailLog[0] != 0 && !ScriptLine(line) && strstr(line, gFailLog) != NULL)
+        gFailSeen = 1;
     /* A ring: the newest RECENT_LINES lines. */
     strncpy(gRecent[gRecentCount % RECENT_LINES], line, sizeof(gRecent[0]) - 1);
     gRecent[gRecentCount % RECENT_LINES][sizeof(gRecent[0]) - 1] = 0;
@@ -218,6 +226,13 @@ static void ScriptStep(void)
         gKeyUp = 0;
     }
     if (gScript != NULL && RA2MainWindow()) {
+        if (gFailSeen) {
+            RA2LogAlways("host script: FAIL fail_log: a line with '%s'", gFailLog);
+            gFailSeen = 0;
+            gExpectLog[0] = 0;
+            ScriptFinish("fail");
+            return;
+        }
         if (gScriptTimeout != 0 && (long)(GetTickCount() - gScriptTimeout) >= 0) {
             ScriptFinish("timeout");
             return;
@@ -263,6 +278,9 @@ static void ScriptStep(void)
             strncpy(gExpectLog, text, sizeof(gExpectLog) - 1);
             gExpectLog[sizeof(gExpectLog) - 1] = 0;
             gExpectUntil = GetTickCount() + (DWORD)ms;
+        } else if (strcmp(command, "fail_log") == 0) {
+            strncpy(gFailLog, argument, sizeof(gFailLog) - 1);
+            gFailLog[sizeof(gFailLog) - 1] = 0;
         } else if (strcmp(command, "timeout") == 0) {
             gScriptTimeout = gStartTick + (DWORD)atoi(argument) * 1000;
         } else if (strcmp(command, "quit") == 0) {

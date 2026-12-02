@@ -4257,7 +4257,7 @@ game.exe,0x004c8420,FootClass::vfdb,Foot.cpp,named,rtti:ra1
 game.exe,0x004c8460,FootClass::vfa,Foot.cpp,named,rtti:ra1
 game.exe,0x004c86d0,FootClass::vf12a,Foot.cpp,named,rtti:ra1
 game.exe,0x004c86e0,FootClass::Can_Enter_Cell,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
-game.exe,0x004c8730,FootClass::Check_Level,Foot.cpp,stub,m5.2; port RA2/Foot.cpp
+game.exe,0x004c8730,FootClass::Check_Level,Foot.cpp,reconstructed,"m5.2; skirmish AI pass: bridge decks (0x100/0x200), height steps; port RA2/Foot.cpp"
 game.exe,0x004c8940,FootClass::vf25,Foot.cpp,named,rtti:ra1
 game.exe,0x004c8a40,FootClass::vf62,Foot.cpp,named,rtti:ra1
 game.exe,0x004c8ac0,FootClass::vf11f,Foot.cpp,named,rtti:ra1

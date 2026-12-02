@@ -70,8 +70,10 @@ public:
     virtual MoveType Can_Enter_Cell(CellClass *cell, int facing = -1, int level = -1,
                                     CellClass *from = 0, bool flag = true);
     // vtable +0x198 (game.exe 0x004C8730, inferred name Check_Level): the
-    // level/bridge test of Can_Enter_Cell.
-    virtual MoveType Check_Level(CellClass *cell, int facing, int level, CellClass *from, bool flag);
+    // level/bridge test of Can_Enter_Cell. `level` (the mover's level, -1
+    // none) may become a bridge deck's level; `alt` is set when the step
+    // goes down four levels onto a deck.
+    virtual MoveType Check_Level(CellClass *cell, int facing, int &level, bool &alt, CellClass *from);
     // vtable +0x19C (game.exe 0x004CA160): the coordinate (Mark up/down
     // around it while the object is down).
     virtual void Set_Coord(CoordStruct const &coord);
