@@ -10972,7 +10972,7 @@ game.exe,0x00636810,,Radio.cpp,unknown,near
 game.exe,0x00636830,,Radio.cpp,unknown,near
 game.exe,0x006368c0,,Radio.cpp,unknown,near
 game.exe,0x00636900,RadioClass::vf5f,Radio.cpp,named,rtti:ra1
-game.exe,0x00636a50,RadioClass::Transmit_Message,Radio.cpp,partial,m5.1; port RA2/Radio.cpp
+game.exe,0x00636a50,RadioClass::Transmit_Message,Radio.cpp,reconstructed,"m5.1; busy HELLO case (OVER_OUT to contact 0) skirmish-ai finishing pass; port RA2/Radio.cpp"
 game.exe,0x00636b60,RadioClass::vf34,Radio.cpp,named,rtti:ra1
 game.exe,0x00636b80,RadioClass::vf96,Radio.cpp,named,rtti:ra1
 game.exe,0x00636ba0,RadioClass::Detach,Radio.cpp,reconstructed,m5.1; port RA2/Radio.cpp

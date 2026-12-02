@@ -3681,6 +3681,20 @@ Frame++).
   26, over four seeds). Not kept; the incremental updaters (0x0054FB20,
   0x00566340, 0x00565EB0) stay open. The log names the slowest frame
   ("Logic: the slowest frame was N").
+- The AI's second harvester never unloaded (V host, seed 0x0017F21C:
+  built at 3189, full at 5526, at the refinery's queueing cell 78,33 from
+  6933 on, standing in Mission_Harvest status 2 to the end). The refinery
+  was free, reachable, powered and answered CAN_LOAD, but the harvester's
+  HELLO came back NEGATIVE: its one radio slot still held the war factory
+  (contact 0 = NAWEAP since it left through the door). RadioClass::
+  Transmit_Message (0x00636A50) has a busy case for HELLO: with no free
+  slot it sends OVER_OUT to contact 0 (vtable +0x258) and offers slot 0;
+  the port had returned NEGATIVE there. Ported; it also returns ROGER or
+  NEGATIVE (10) only, as the exe does. Every factory-built harvester was
+  affected (same code for the player's, not tested); the free one from the MCV never had
+  a factory contact. Before the fix the failing seeds of tools/ai_seeds.sh
+  had one harvester unloading (18-29 unloads in 20 minutes); see
+  docs/todo.md for the seed table after it.
 
 ## Economy: harvesting, factories, placement (m5.8)
 

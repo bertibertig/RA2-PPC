@@ -484,6 +484,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] KI-Angriff und Ende (skirmish-ai, 24a7d04/43fdd1e/c87db9c): die KI bildet
       Teams, greift die Basis des Spielers an, ihre Einheiten bekämpfen
       Gegner in der Nähe; ein untätiger Spieler verliert das Gefecht.
+- [ ] Zweiter Sammler (skirmish-ai, noch nicht committet): ein in der
+      Waffenfabrik gebauter Sammler (KI und Spieler) fährt voll zur
+      Raffinerie, dockt an und liefert ab; vorher blieb er am Warteplatz
+      neben der Raffinerie stehen.
 - [ ] KI-Starteinheiten (skirmish-ai, 43fdd1e): nach dem Aufbau des
       Bauhofs sammeln sich die KI-Einheiten bei der Basis und bewachen
       danach den Bereich (greifen Eindringlinge an).
