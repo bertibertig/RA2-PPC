@@ -764,8 +764,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       im Gefecht Esc → „Speichern“ → „Speichern“ → „Einsatz
       gespeichert.“; danach zeigt die Liste im Speichern- und
       Laden-Dialog den neuen Spielstand mit Beschreibung („Gefecht“
-      bzw. dem Missionsnamen). Laden geht noch nicht (bricht bei den
-      Häusern ab, das Spiel muss danach ins Hauptmenü zurück).
+      bzw. dem Missionsnamen).
+- [ ] Spiel laden (Phase 7, noch nicht committet): einen eben
+      gespeicherten Stand über Esc → „Laden“ wählen; Einheiten,
+      Gebäude, Geld und die Bauleiste (Symbole, laufende Produktion)
+      sind wie beim Speichern, das Spiel läuft weiter.
+- [ ] Windows-Spielstand laden (Phase 7, noch nicht committet): eine
+      unter Windows gespeicherte .SAV-Datei (Gefecht und Kampagne,
+      etwa ALL01T.sav) in den Spielordner legen, über „Laden“ öffnen;
+      Lage wie unter Windows, das Spiel läuft weiter.
 - [ ] Gefechtsmodi (m7.4, be3aa32): im Gefecht-Setup unter „Karte
       wählen“ stehen genau „Schlacht“ und „Jeder gegen jeden“; mit
       „Jeder gegen jeden“ startet das Gefecht, und alle Computergegner

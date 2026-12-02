@@ -25,6 +25,8 @@ class BuildingClass;    // m5.4
 class FactoryClass;     // m5.4
 class TechnoTypeClass;  // m5.4
 
+class PersistImage;
+
 class SidebarClass : public PowerClass
 {
 public:
@@ -166,6 +168,11 @@ public:
     // building's factory makes that the player can build, into the
     // sidebar.
     void Add_Buildables(BuildingClass const *building);
+    // Phase 7: the strips' cameos in the Map image of a save (the exe's
+    // MouseClass image, 0x4F3C bytes; the columns at +0x1540, stride
+    // 0xE64, the cameos at strip +0x54, stride 0x30). Both directions;
+    // the factory pointers are swizzled.
+    void Persist_Strips(PersistImage &image);
     // game.exe 0x0067E1C0: every strip's Recalc, the tabs.
     void Recalc(void);
     // game.exe 0x0067C370: the cameo of `type` linked to `factory`.

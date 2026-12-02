@@ -1,0 +1,35 @@
+# Phase 7 exit check: a Windows save (written by game.exe 1.006 in the
+# ra2ref reference) loads in the port and the game plays on. Starts the
+# MP06T2 skirmish as phase7-save.txt does, then at frame 100 loads the
+# save named by RA2_LOAD_FILE (set outside, e.g. REF_SAVE0029.SAV, a
+# read-only link in the bundle to the reference's save; saves never
+# enter the repository) and plays 1500 more frames.
+# Run: RA2_LOAD_FILE=REF_SAVE0029.SAV RA2_LOAD_AT_FRAME=100
+#      RA2_HOST_SCRIPT=../tests/autotest/phase7-load-windows.txt
+#      tools/host_run.sh
+timeout 600
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+expect_log 120000 Saveload: load of
+wait_log Saveload: load of
+fail_log FAILED
+wait 4000
+shot p7-loadwin-s00-loaded.bmp
+wait 60000
+shot p7-loadwin-s01-played.bmp
+quit

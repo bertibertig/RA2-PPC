@@ -643,6 +643,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 #include "Stringtable.h"
 #include "Type.h"
 #include "Vocclass.h"  // m6.3
+#include "Persist.h"   // Phase 7
 
 namespace {
 
@@ -1267,3 +1268,55 @@ void SidebarClass::Flash_Cameo(TechnoTypeClass const *type, int frames)
     field_4EDC = Production_Frame() + 1 + frames;
 }
 // ---- end ----
+
+// Phase 7 (save games): the strips of the Map image (MouseClass::Load/Save
+// 0x0059FC80 write the whole object; the exe keeps its cameos there). On
+// load the strips take the save's cameos and get redrawn; the gadgets and
+// shapes stay the port's.
+void SidebarClass::Persist_Strips(PersistImage &image)
+{
+    for (int i = 0; i < STRIP_COUNT; i++) {
+        StripClass &strip = Column[i];
+        int base = 0x1540 + i * 0xE64;
+        image.Bool(base + 0x39, strip.IsBuilding);
+        image.I32(base + 0x40, strip.TopIndex);
+        image.I32(base + 0x50, strip.BuildableCount);
+        if (strip.BuildableCount < 0 || strip.BuildableCount > StripClass::MAX_BUILDABLES)
+            strip.BuildableCount = 0;
+        for (int j = 0; j < StripClass::MAX_BUILDABLES; j++) {
+            StripClass::BuildType &b = strip.Buildables[j];
+            int at = base + 0x54 + j * 0x30;
+            if (image.Loading && j >= strip.BuildableCount) {
+                b.BuildableID = -1;
+                b.BuildableType = 0;
+                b.BuildCat = 0;
+                b.Factory = 0;
+                b.State = 0;
+                b.Progress = 0;
+                b.FlashUntil = 0;
+                continue;
+            }
+            image.I32(at + 0x00, b.BuildableID);
+            image.I32(at + 0x04, b.BuildableType);
+            image.I32(at + 0x08, b.BuildCat);
+            image.Ptr(at + 0x0C, b.Factory);
+            image.I32(at + 0x10, b.State);
+            image.I32(at + 0x14, b.Progress);
+            image.I32(at + 0x2C, b.FlashUntil);
+        }
+        if (strip.TopIndex < 0 || strip.TopIndex >= StripClass::MAX_BUILDABLES)
+            strip.TopIndex = 0;
+        if (image.Loading) {
+            strip.Slid = 0;
+            strip.IsScrolling = false;
+            strip.IsToRedraw = true;
+        }
+    }
+    image.I32(0x4ED8, ActiveStrip);
+    if (ActiveStrip < 0 || ActiveStrip >= STRIP_COUNT)
+        ActiveStrip = 0;
+    if (image.Loading) {
+        IsToRedraw = true;
+        IsToFullRedraw = true;
+    }
+}

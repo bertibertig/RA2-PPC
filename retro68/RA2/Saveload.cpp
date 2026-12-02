@@ -587,6 +587,7 @@ bool Map_Block(PersistStream &stream)
     PersistImage image(data, 0x4F3C, stream.Loading);
     if (stream.Loading) {
         stream.Read(data, 0x4F3C);
+        Map.Persist_Strips(image);  // the sidebar's cameos
         if (image.Get32(0xF0) != (unsigned)Map.MapSize.Width || image.Get32(0xF4) != (unsigned)Map.MapSize.Height)
             Persist_Log("Get_All: the save's map size %ux%u, the scenario's %dx%d", image.Get32(0xF0),
                         image.Get32(0xF4), Map.MapSize.Width, Map.MapSize.Height);
@@ -604,6 +605,7 @@ bool Map_Block(PersistStream &stream)
         image.I32(0x128, Map.ArrayWidth);
         image.I32(0x12C, Map.ArrayHeight);
         image.I32(0x13C, Map.CellArraySize);
+        Map.Persist_Strips(image);
         stream.Write(data, 0x4F3C);
     }
     MapWidth = (int)image.Get32(0xF0);
@@ -1258,6 +1260,7 @@ bool Saveload_Autotest_Frame(int frame)
         if (file == 0)
             file = "RA2TEST.SAV";
         static wchar_t const text[] = {'A', 'u', 't', 'o', 't', 'e', 's', 't', 0};
+        save_at = -1;  // once (a load may bring the frame back)
         bool ok = Save_Game(file, text);
         RA2LogAlways("Saveload: save to %s at frame %d %s", file, frame, ok ? "done" : "FAILED");
     }
@@ -1265,6 +1268,7 @@ bool Saveload_Autotest_Frame(int frame)
         char const *file = RA2GetEnv("RA2_LOAD_FILE");
         if (file == 0)
             file = "RA2TEST.SAV";
+        load_at = -1;  // once (the save's frame may lie before it)
         bool ok = Load_Game(file);
         RA2LogAlways("Saveload: load of %s at frame %d %s", file, frame, ok ? "done" : "FAILED");
         // A failed load leaves the game state undefined (Saveload.h): the
