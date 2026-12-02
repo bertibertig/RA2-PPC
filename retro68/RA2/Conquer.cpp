@@ -44,6 +44,7 @@ bool GameActive = false;  // 0x00A40380 (inferred name; m6.4)
 #include "Unit.h"        // perf (Phase 5)
 #include "Vocclass.h"    // perf (Phase 5)
 #include "Vox.h"         // m6.2
+#include "Saveload.h"    // m7.2 (Saveload_Autotest_Frame)
 #include "GOptions.h"    // Phase 5 finishing pass (ui): the in-game menu
 #include "Ownrdraw.h"    // Phase 5 finishing pass (ui): SessionInGame
 
@@ -243,6 +244,9 @@ bool Main_Loop(void)
         // this, so input sent then reaches frame N's input as when
         // ra2crc.exe sends it at frame N - 1's breakpoint (RA2CRC_INPUT).
         g_nRA2LogicTick = (unsigned int)Frame;
+        // m7.2 (port only, tests): RA2_SAVE_AT_FRAME / RA2_LOAD_AT_FRAME.
+        if (!Saveload_Autotest_Frame(Frame))
+            QuitRequested = true;
     } else {
         QuitRequested = true;
     }

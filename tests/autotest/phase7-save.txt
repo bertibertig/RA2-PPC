@@ -1,0 +1,38 @@
+# Phase 7 m7.2 (save order): the port's Put_All and Get_All in a skirmish.
+# MP06T2, 640x480, the computer player Africans (easy), seed 0x0017F21C
+# (the start of phase5-ai-game.txt). At frame 300 the game saves to
+# RA2TEST.SAV in the bundle (RA2_SAVE_AT_FRAME, Saveload_Autotest_Frame);
+# tools/save_walk.py must consume it to the last byte (until the class
+# agents of m7.2 add their extras, the port writes the vectors of classes
+# that do not persist yet empty). At frame 400 the game loads it again
+# (RA2_LOAD_AT_FRAME): with classes not ported yet Get_All stops with a
+# "class not ported" line naming the class and the stream position, and
+# "Saveload: load ... FAILED"; once every class is ported it says "done".
+# Host only for now (RA2_HOST_SCRIPT, RA2_HOST_SECONDS=300).
+timeout 300
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+env RA2_SAVE_AT_FRAME 300
+env RA2_LOAD_AT_FRAME 400
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+expect_log 120000 Saveload: save to
+wait_log Saveload: save to
+fail_log save to RA2TEST.SAV at frame 300 FAILED
+expect_log 120000 Saveload: load of
+wait_log Saveload: load of
+wait 3000
+quit

@@ -22,6 +22,7 @@
 #include "Logic.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Persist.h"
 #include "Rules.h"
 #include "Scenario.h"
 #include "Shape.h"
@@ -317,4 +318,61 @@ void Ion_Storm_AI(void)
             }
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 7 (save games, called by Saveload.cpp's globals block): the storm's
+// part of Put_All, game.exe 0x0051F3F0, and its load mirror, in the exe's
+// order: 0x00A51934 active (1 byte), the duration timer 0x007DDB10 /
+// 0x007DDB14, 0x00A51938 deferment, 0x00A51944 the end flag (1 byte), a
+// second timer 0x007DDB18/0x007DDB1C and 0x00A5193C (not kept by the port:
+// written as zero), 0x00A51878 the cell, 0x00A51940 the house, then the
+// anim lists 0x00A5190C (strikes), 0x00A51884 (clouds), 0x00A518CC
+// (bolts) as u32 count + pointers. The port's lists hold LIST_MAX anims;
+// more in a save are dropped (logged).
+static bool Persist_Storm_List(PersistStream &stream, AnimList &list)
+{
+    int count = list.Count;
+    if (!stream.I32(count) || count < 0)
+        return false;
+    if (stream.Loading)
+        list.Count = 0;
+    for (int i = 0; i < count; i++) {
+        unsigned id = stream.Loading ? 0 : Swizzle_Id(list.Item[i]);
+        if (!stream.U32(id))
+            return false;
+        if (!stream.Loading)
+            continue;
+        if (list.Count < LIST_MAX) {
+            list.Item[list.Count] = (AnimClass *)(size_t)id;
+            Swizzle_Request((void **)&list.Item[list.Count]);
+            list.Count++;
+        } else {
+            Persist_Log("storm: anim list over %d entries, the rest dropped", (int)LIST_MAX);
+        }
+    }
+    return true;
+}
+
+bool Ion_Storm_Persist(PersistStream &stream)
+{
+    Register();
+    int zero = 0;
+    stream.Bool(StormActive);
+    stream.I32(StormStart);
+    stream.I32(StormDuration);
+    stream.I32(StormDeferment);
+    stream.Bool(StormEnding);
+    stream.I32(zero);
+    zero = 0;
+    stream.I32(zero);
+    zero = 0;
+    stream.I32(zero);
+    stream.I16(StormCell.X);
+    stream.I16(StormCell.Y);
+    stream.Ptr(StormHouse);
+    if (!Persist_Storm_List(stream, Strikes) || !Persist_Storm_List(stream, Clouds) ||
+        !Persist_Storm_List(stream, Bolts))
+        return false;
+    return !stream.Failed;
 }

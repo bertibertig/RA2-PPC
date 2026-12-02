@@ -807,7 +807,7 @@ game.exe,0x00413310,AircraftTrackerClass::Remove,Aircraft.cpp,named,near
 game.exe,0x00413400,,Aircraft.cpp,unknown,near
 game.exe,0x004134e0,AircraftTrackerClass::Get,Aircraft.cpp,named,near
 game.exe,0x00413540,AircraftTrackerClass::Clear,Aircraft.cpp,named,near
-game.exe,0x00413590,,Aircraft.cpp,unknown,near
+game.exe,0x00413590,AircraftTrackerClass::Save,Aircraft.cpp,partial,"inferred name; 400 lists, the port writes them empty"
 game.exe,0x00413600,AircraftTrackerClass::Update,Aircraft.cpp,named,near
 game.exe,0x00413770,,Aircraft.cpp,unknown,near
 game.exe,0x004137b0,,Aircraft.cpp,unknown,near
@@ -1580,7 +1580,7 @@ game.exe,0x00436680,BombListClass::AddDetector,Techno.CPP,named,calls
 game.exe,0x004366d0,BombListClass::RemoveDetector,Techno.CPP,named,calls
 game.exe,0x00436710,,Techno.CPP,unknown,near
 game.exe,0x00436750,BombListClass::PointerGotInvalid,Techno.CPP,named,near
-game.exe,0x004367c0,,Techno.CPP,unknown,near
+game.exe,0x004367c0,BombListClass::Save,Techno.CPP,partial,"inferred name; the port writes it empty"
 game.exe,0x00436860,,Bomb.cpp,unknown,near
 game.exe,0x004369d0,BombClass::vfc,Bomb.cpp,named,rtti:guess
 game.exe,0x004369e0,BombClass::vfb,Bomb.cpp,named,rtti:guess
@@ -3914,7 +3914,7 @@ game.exe,0x004b5a70,,EMPulse.cpp,unknown,near
 game.exe,0x004b5ab0,,EMPulse.cpp,unknown,near
 game.exe,0x004b5b40,,Techno.CPP,unknown,near
 game.exe,0x004b5c50,,Techno.CPP,unknown,near
-game.exe,0x004b5c70,,Techno.CPP,unknown,near
+game.exe,0x004b5c70,,Techno.CPP,partial,"0x44 bytes at 0x00855A90 in the save; the port writes zeros"
 game.exe,0x004b5c90,,Techno.CPP,unknown,near
 game.exe,0x004b5cc0,,Techno.CPP,unknown,near
 game.exe,0x004b5ce0,,Techno.CPP,unknown,near
@@ -6502,7 +6502,7 @@ game.exe,0x0051f1f0,,Ion.cpp,unknown,near
 game.exe,0x0051f250,,Ion.cpp,unknown,near
 game.exe,0x0051f290,,Ion.cpp,unknown,near
 game.exe,0x0051f2f0,,Ion.cpp,unknown,near
-game.exe,0x0051f3f0,,Ion.cpp,unknown,near
+game.exe,0x0051f3f0,Ion_Storm_Save_Load,Ion.cpp,reconstructed,"inferred name; port RA2/Ion.cpp Ion_Storm_Persist; second timer written zero"
 game.exe,0x0051f5e0,,Ion.cpp,unknown,near
 game.exe,0x0051f930,IonStorm::Start,Ion.cpp,partial,"m5.9: reveal, house alerts, lighting not ported; inferred name; port RA2/Ion.cpp"
 game.exe,0x0051fbb0,IonStorm::Stop,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
@@ -6909,7 +6909,7 @@ game.exe,0x005317c0,KamikazeControl::AI,JumpjetLocomotion.cpp,reconstructed,m5.7
 game.exe,0x00531880,KamikazeControl::Remove,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; Kamikaze_Detach (unit or target cell)
 game.exe,0x00531980,KamikazeControl::~Kamikaze,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x005319e0,KamikazeControl::Clear,JumpjetLocomotion.cpp,named,near yrpp
-game.exe,0x00531a40,KamikazeControl::Save,JumpjetLocomotion.cpp,named,near
+game.exe,0x00531a40,KamikazeControl::Save,JumpjetLocomotion.cpp,partial,"inferred name; the port writes it empty"
 game.exe,0x00531aa0,KamikazeControl::Load,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x00531b80,PAUKamikazeControl::__DynamicVectorClass::vf3,JumpjetLocomotion.cpp,named,near
 game.exe,0x00531bb0,PAUKamikazeControl::__DynamicVectorClass::vf5,JumpjetLocomotion.cpp,named,near
@@ -8372,8 +8372,8 @@ game.exe,0x0059f250,MouseClass::Override_Mouse_Shape,Mouse.cpp,reconstructed,pla
 game.exe,0x0059f390,MouseClass::AI,Mouse.cpp,reconstructed,playtest-fixes-1; pointer animation then ScrollClass::AI; port RA2/Mouse.cpp
 game.exe,0x0059f4f0,MouseClass::One_Time,Mouse.cpp,reconstructed,playtest-fixes-1; MOUSE.SHP into 0x00A70F64; port RA2/Mouse.cpp
 game.exe,0x0059f510,MouseClass::vf7,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f530,MouseClass::vf1e,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059fc80,MouseClass::vf1f,Mouse.cpp,named,rtti:ra1
+game.exe,0x0059f530,MouseClass::vf1e,Mouse.cpp,partial,"rtti:ra1; inferred name (vf1e); port RA2/Saveload.cpp Map_Block"
+game.exe,0x0059fc80,MouseClass::vf1f,Mouse.cpp,partial,"rtti:ra1; inferred name (vf1f, chain Display/Radar/Map); port RA2/Saveload.cpp Map_Block; radar lists and map arrays not kept"
 game.exe,0x0059fef0,,Mouse.cpp,unknown,order
 game.exe,0x0059ff20,,Mouse.cpp,unknown,order
 game.exe,0x0059ff40,,Mouse.cpp,unknown,order
@@ -11158,7 +11158,7 @@ game.exe,0x0063bfa0,,Restate.cpp,unknown,near
 game.exe,0x0063c070,,Restate.cpp,unknown,near
 game.exe,0x0063c080,,Restate.cpp,unknown,near
 game.exe,0x0063c270,,Restate.cpp,unknown,near
-game.exe,0x0063c310,,Restate.cpp,unknown,near
+game.exe,0x0063c310,RadarEventClass::Save_All,Restate.cpp,partial,"inferred name; the port writes it empty"
 game.exe,0x0063c380,,Restate.cpp,unknown,near
 game.exe,0x0063c640,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0063c6c0,,RocketLocomotion.cpp,unknown,near
@@ -11324,8 +11324,8 @@ game.exe,0x0064db10,,Scenario.CPP,unknown,near
 game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,reconstructed,near; m5.3 finishing: port RA2/Combat.cpp Read_Difficulty
 game.exe,0x0064dc90,Read_Movies,Scenario.CPP,reconstructed,"m6.1: ART.INI [Movies] values (31 chars) into the list, no duplicates; Ghidra's RulesClass::Read_Movies (ECX = ART.INI 0x008397F0); port RA2/Movie.cpp"
 game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,reconstructed,port RA2/Rules.cpp
-game.exe,0x0064de70,,Scenario.CPP,unknown,near
-game.exe,0x0064e6b0,,Scenario.CPP,unknown,near
+game.exe,0x0064de70,RulesClass::Save,Scenario.CPP,partial,"inferred name; port RA2/Saveload.cpp Rules_Block: zero image, empty lists (rules from RULES.INI)"
+game.exe,0x0064e6b0,RulesClass::Load,Scenario.CPP,partial,"inferred name; the port skips it (rules from RULES.INI)"
 game.exe,0x00651290,,Scenario.CPP,unknown,near
 game.exe,0x00652270,RulesClass::LoadTypesFromINI,Scenario.CPP,partial,near; m5.1: MissionControl read at the end (Mission_Control_Read_INI); port RA2/Rules.cpp
 game.exe,0x00652570,,Scenario.CPP,unknown,near
@@ -11445,50 +11445,50 @@ game.exe,0x00654c40,,Scenario.CPP,unknown,near
 game.exe,0x00654da4,,Scenario.CPP,unknown,near
 game.exe,0x0065521b,,Scenario.CPP,unknown,near
 game.exe,0x00655457,,Scenario.CPP,unknown,near
-game.exe,0x006554a0,ScenarioClass::SaveGame,Scenario.CPP,named,near
-game.exe,0x006558b0,,Scenario.CPP,unknown,near
-game.exe,0x00656890,ScenarioClass::LoadGame,Scenario.CPP,named,near
-game.exe,0x00656b80,,Scenario.CPP,unknown,near
-game.exe,0x00657a60,,Scenario.CPP,unknown,near
-game.exe,0x00657c40,,Scenario.CPP,unknown,near
+game.exe,0x006554a0,ScenarioClass::SaveGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Save_Game: info streams, SummaryInformation, CONTENTS; m7.2"
+game.exe,0x006558b0,Put_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp (All, the exe's block order); m7.2"
+game.exe,0x00656890,ScenarioClass::LoadGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Load_Game: scenario re-read, Get_All; radar/sidebar/TextLabel refresh not ported; m7.2"
+game.exe,0x00656b80,Get_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp; stops with a log at the first class the port does not persist; m7.2"
+game.exe,0x00657a60,Save_Globals,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp Globals_Block; land speeds, crate/mission tables not kept"
+game.exe,0x00657c40,Load_Globals,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp Globals_Block"
 game.exe,0x00657fa0,SavegameInformation::ReadFromFile,Scenario.CPP,reconstructed,near; compound file read by RA2StgReadStream (Platform/win32_storage.c); port RA2/Scenario.cpp
 game.exe,0x00658050,,Scenario.CPP,unknown,near
 game.exe,0x00658060,,Scenario.CPP,unknown,near
 game.exe,0x00658070,,Scenario.CPP,unknown,near
-game.exe,0x006580c0,,Scenario.CPP,unknown,near
-game.exe,0x00658140,,Scenario.CPP,unknown,near
-game.exe,0x006581c0,,Scenario.CPP,unknown,near
-game.exe,0x00658240,,Scenario.CPP,unknown,near
-game.exe,0x006582c0,,Scenario.CPP,unknown,near
-game.exe,0x00658340,,Scenario.CPP,unknown,near
-game.exe,0x006583c0,,Scenario.CPP,unknown,near
-game.exe,0x00658440,,Scenario.CPP,unknown,near
-game.exe,0x006584c0,,Scenario.CPP,unknown,near
-game.exe,0x00658540,,Scenario.CPP,unknown,near
-game.exe,0x006585c0,,Scenario.CPP,unknown,near
-game.exe,0x00658640,,Scenario.CPP,unknown,near
-game.exe,0x006586c0,,Scenario.CPP,unknown,near
-game.exe,0x00658740,,Scenario.CPP,unknown,near
-game.exe,0x006587c0,,Scenario.CPP,unknown,near
-game.exe,0x00658840,,Scenario.CPP,unknown,near
-game.exe,0x006588c0,,Scenario.CPP,unknown,near
-game.exe,0x00658940,,Scenario.CPP,unknown,near
-game.exe,0x006589c0,,Scenario.CPP,unknown,near
-game.exe,0x00658a40,,Scenario.CPP,unknown,near
-game.exe,0x00658ac0,,Scenario.CPP,unknown,near
-game.exe,0x00658b40,,Scenario.CPP,unknown,near
-game.exe,0x00658bc0,,Scenario.CPP,unknown,near
-game.exe,0x00658c40,,Scenario.CPP,unknown,near
-game.exe,0x00658cc0,,Scenario.CPP,unknown,near
-game.exe,0x00658d40,,Scenario.CPP,unknown,near
-game.exe,0x00658dc0,,Scenario.CPP,unknown,near
-game.exe,0x00658e40,,Scenario.CPP,unknown,near
-game.exe,0x00658ec0,,Scenario.CPP,unknown,near
-game.exe,0x00658f40,,Scenario.CPP,unknown,near
-game.exe,0x00658fc0,,Scenario.CPP,unknown,near
-game.exe,0x00659040,,Scenario.CPP,unknown,near
-game.exe,0x006590c0,,Scenario.CPP,unknown,near
-game.exe,0x00659140,,Scenario.CPP,unknown,near
+game.exe,0x006580c0,Save_Vector_TActions,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658140,Save_Vector_TEvents,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006581c0,Save_Vector_Factories,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658240,Save_Vector_VoxelAnimTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006582c0,Save_Vector_VoxelAnims,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658340,Save_Vector_WarheadTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006583c0,Save_Vector_WeaponTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658440,Save_Vector_ParticleTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006584c0,Save_Vector_Particles,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658540,Save_Vector_ParticleSystemTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006585c0,Save_Vector_ParticleSystems,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658640,Save_Vector_BulletTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006586c0,Save_Vector_Bullets,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658740,Save_Vector_WaypointPaths,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006587c0,Save_Vector_SmudgeTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658840,Save_Vector_OverlayTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006588c0,Save_Vector_LightSources,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658940,Save_Vector_BuildingLights,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006589c0,Save_Vector_Sides,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658a40,Save_Vector_Tiberiums,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658ac0,Save_Vector_EMPulses,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658b40,Save_Vector_SuperWeaponTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658bc0,Save_Vector_Supers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658c40,Save_Vector_TerrainTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658cc0,Save_Vector_Terrains,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658d40,Save_Vector_FoggedObjects,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658dc0,Save_Vector_AlphaShapes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658e40,Save_Vector_Waves,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658ec0,Save_Vector_CaptureManagers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658f40,Save_Vector_Parasites,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00658fc0,Save_Vector_Temporals,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x00659040,Save_Vector_SpawnManagers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
+game.exe,0x006590c0,Save_Vector_Bombs,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp All() (no port list)"
+game.exe,0x00659140,Save_Vector_RadSites,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp All() (no port list)"
 game.exe,0x006591c0,,Scenario.CPP,unknown,near
 game.exe,0x00659240,SavegameInformation::SavegameInformation,Scenario.CPP,reconstructed,near; port RA2/Scenario.cpp
 game.exe,0x006592b0,,Scenario.CPP,unknown,near
@@ -11575,8 +11575,8 @@ game.exe,0x0065fff0,Start_Waypoints,Scenario.CPP,partial,inferred name; port RA2
 game.exe,0x00660239,,Scenario.CPP,unknown,order
 game.exe,0x00660320,,Scenario.CPP,unknown,calls
 game.exe,0x00660b60,Scatter_Unlimbo,Scenario.CPP,reconstructed,inferred name; port RA2/Scenario.cpp
-game.exe,0x00660f60,,Scenario.CPP,unknown,order
-game.exe,0x006610c0,,Scenario.CPP,unknown,path
+game.exe,0x00660f60,ScenarioClass::Save,Scenario.CPP,reconstructed,"order; inferred name; port RA2/Saveload.cpp Scenario_Block; 3 type lists written empty"
+game.exe,0x006610c0,ScenarioClass::Load,Scenario.CPP,reconstructed,"path; inferred name; port RA2/Saveload.cpp Scenario_Block"
 game.exe,0x006612c0,,Scenario.CPP,unknown,order
 game.exe,0x00661310,,Scenario.CPP,unknown,order
 game.exe,0x006613b0,,Scenario.CPP,unknown,order
@@ -11836,8 +11836,8 @@ game.exe,0x00672140,,Session.CPP,unknown,order
 game.exe,0x00672160,Session_Loading_Progress,Session.CPP,reconstructed,inferred name (SessionClass); port RA2/Session.cpp
 game.exe,0x00672440,,Session.CPP,unknown,order
 game.exe,0x00672810,Session_Reset_AI_Players,Session.CPP,reconstructed,inferred name; __fastcall 0x00A3D2B0; port RA2/Session.cpp
-game.exe,0x00672830,,Session.CPP,unknown,order
-game.exe,0x00672880,,Session.CPP,unknown,order
+game.exe,0x00672830,SessionClass::Save,Session.CPP,partial,"order; inferred name; skirmish only; the port writes 0xEC zero bytes"
+game.exe,0x00672880,SessionClass::Load,Session.CPP,partial,"order; inferred name; the port skips it"
 game.exe,0x006728d0,,Session.CPP,unknown,order
 game.exe,0x00672940,,Session.CPP,unknown,order
 game.exe,0x00672980,,Session.CPP,unknown,order
@@ -14255,8 +14255,8 @@ game.exe,0x006e8150,ThemeClass::GetLength,Theme.cpp,reconstructed,"m6.4; port RA
 game.exe,0x006e8180,,Tiberium.cpp,unknown,near
 game.exe,0x006e81a0,ThemeClass::Stop,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e82d0,ThemeClass::Still_Playing,Theme.cpp,reconstructed,port RA2/Theme.cpp
-game.exe,0x006e8310,,Tiberium.cpp,unknown,near
-game.exe,0x006e8340,,Tiberium.cpp,unknown,near
+game.exe,0x006e8310,ThemeClass::Save,Tiberium.cpp,reconstructed,"inferred name; port RA2/Saveload.cpp Theme_Block"
+game.exe,0x006e8340,ThemeClass::Load,Tiberium.cpp,reconstructed,"inferred name; plays the saved theme; port RA2/Saveload.cpp Theme_Block"
 game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,reconstructed,"port RA2/Theme.cpp; side and mission checks m6.4"
 game.exe,0x006e8510,ThemeClass::Find_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8570,ThemeClass::GetID,Tiberium.cpp,named,near
@@ -15066,7 +15066,7 @@ game.exe,0x00711c70,VeinholeMonsterClass::DeleteVeinholeGrowthData,VeinholeMonst
 game.exe,0x00711c90,,VeinholeMonster.cpp,unknown,order
 game.exe,0x00711d20,VeinholeMonsterClass::Recalculate,VeinholeMonster.cpp,named,calls
 game.exe,0x00711e60,,VeinholeMonster.cpp,unknown,order
-game.exe,0x00712150,,VeinholeMonster.cpp,unknown,order
+game.exe,0x00712150,VeinholeMonsterClass::Save_All,VeinholeMonster.cpp,partial,"order; inferred name; the port writes 0 monsters + the zero surface"
 game.exe,0x007122d0,VeinholeMonsterClass::Save,VeinholeMonster.cpp,named,rtti:guess
 game.exe,0x007122f0,VeinholeMonsterClass::vf21,VeinholeMonster.cpp,named,rtti:guess
 game.exe,0x00712300,VeinholeMonsterClass::RemoveFrom,VeinholeMonster.cpp,named,order
@@ -15149,7 +15149,7 @@ game.exe,0x00714940,VocClass::FindIndex,Vocclass.cpp,reconstructed,port RA2/Vocc
 game.exe,0x00714990,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a00,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a30,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714a90,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00714a90,Static_Sounds_Save,VeinholeMonster.cpp,partial,"inferred name; the port writes it empty"
 game.exe,0x00714b80,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714d30,PAVVocClass::__DynamicVectorClass::vf3,VeinholeMonster.cpp,named,near
 game.exe,0x00714d60,PAVVocClass::__DynamicVectorClass::vf5,VeinholeMonster.cpp,named,near
@@ -15206,8 +15206,8 @@ game.exe,0x00716640,VoxClass::Index_Of,Vox.cpp (inferred),reconstructed,inferred
 game.exe,0x00716690,VoxClass::Is_Idle,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
 game.exe,0x007166c0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x0071677b,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716790,VoxClass::Save,Vox.cpp (inferred),unknown,inferred: the queues into a save stream ('SxoV'..'ExoV'); not ported (no save games yet)
-game.exe,0x007167d0,VoxClass::Load,Vox.cpp (inferred),unknown,inferred: the queues from a save stream; not ported (no save games yet)
+game.exe,0x00716790,VoxClass::Save,Vox.cpp (inferred),reconstructed,"inferred: the queues into a save stream ('SxoV'..'ExoV'); not ported (no save games yet); inferred name; markers SxoV/ExoV; port RA2/Saveload.cpp Vox_Block"
+game.exe,0x007167d0,VoxClass::Load,Vox.cpp (inferred),reconstructed,"inferred: the queues from a save stream; not ported (no save games yet); inferred name; port RA2/Saveload.cpp Vox_Block"
 game.exe,0x007168c0,VoxClass::Set_Side,Vox.cpp (inferred),reconstructed,"inferred name; 0x00AD0958, Init_Side_Art; port RA2/Vox.cpp (m6.2)"
 game.exe,0x007168d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007168e0,,VeinholeMonster.cpp,unknown,near
