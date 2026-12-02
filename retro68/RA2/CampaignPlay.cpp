@@ -45,6 +45,8 @@
 
 #include "Aircraft.h"
 #include "Building.h"
+#include "Ccfile.h"
+#include "Ccini.h"
 #include "Cell.h"
 #include "Event.h"
 #include "Externs.h"
@@ -562,4 +564,40 @@ void Campaign_Play_Frame(void)
         }
         Run_Line(line);
     }
+}
+
+// Port-only test switch (Phase 7 m7.4): RA2_START_MISSION names a
+// MAPSEL.INI stage (ALL01..ALL12 in [GDI], Sov01..Sov12 in [Nod]); the
+// campaign start (Init.cpp, Select_Game choice 8) starts its Scenario=
+// through the same Start_Scenario call instead of the campaign's first
+// map. The faction chosen in the menu must match the stage's side
+// (Do_Win's MapSel looks the won map up in the player's side). The
+// mission number (Scen +0x834, THEME.INI Scenario= locks) becomes the
+// stage's number, as after winning the missions before it.
+char const *Campaign_Play_Start_Mission(void)
+{
+    char const *name = RA2GetEnv("RA2_START_MISSION");
+    if (name == 0 || *name == 0)
+        return 0;
+    static char scenario[0x104];
+    scenario[0] = 0;
+    CCFileClass file("MAPSEL.INI");
+    CCINIClass ini;
+    if (!file.Is_Available() || ini.Load(file, false, false) == 0) {
+        RA2LogAlways("RA2_START_MISSION: no MAPSEL.INI");
+        return 0;
+    }
+    ini.Get_String(name, "Scenario", "", scenario, sizeof(scenario));
+    if (scenario[0] == 0) {
+        RA2LogAlways("RA2_START_MISSION: no stage %s in MAPSEL.INI", name);
+        return 0;
+    }
+    int number = 0;
+    for (char const *p = name; *p != 0; p++)
+        if (*p >= '0' && *p <= '9')
+            number = number * 10 + (*p - '0');
+    if (number > 0)
+        Scen.MissionNumber = number;
+    RA2LogAlways("RA2_START_MISSION: %s starts %s (mission number %d)", name, scenario, (int)Scen.MissionNumber);
+    return scenario;
 }

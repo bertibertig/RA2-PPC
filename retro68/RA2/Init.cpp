@@ -26,6 +26,7 @@
 #include "Audio.h"
 #include "Bitfont.h"
 #include "Campaign.h"
+#include "CampaignPlay.h"  // Phase 7 m7.4: RA2_START_MISSION
 #include "Convert.h"
 #include "Dialog.h"
 #include "Dsurface.h"
@@ -1516,7 +1517,11 @@ int Select_Game(void)
                 Init_Random();
                 CampaignClass const *entry = CampaignClass::Get(campaign);
                 RA2Log("Starting the campaign %s (%s), difficulty %d", entry->ID, entry->Scenario, difficulty);
-                if (Start_Scenario(entry->Scenario, true, campaign))
+                // Port-only test switch RA2_START_MISSION (CampaignPlay.cpp).
+                char const *first = Campaign_Play_Start_Mission();
+                if (first == 0)
+                    first = entry->Scenario;
+                if (Start_Scenario(first, true, campaign))
                     return 1;  // into Main_Game's game loop (Conquer.cpp)
                 RA2Log("Start_Scenario failed for %s", entry->Scenario);
             }
