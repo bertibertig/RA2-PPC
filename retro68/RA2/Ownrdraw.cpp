@@ -1975,10 +1975,10 @@ LRESULT CALLBACK Static_Control_Proc(HWND window, UINT message, WPARAM wparam, L
                 color = DisabledTextColor;
             OwnerDraw::DrawWideText(AlternateSurface, data->Text, &area, data->Font, color, flags, data->TextFlags, 0,
                                     data->Shown, data->Fade);
-            if (data->Sound != -1) {
-                static bool logged = false;
-                Log_Once(logged, "unported: typewriter sound (0x005F2B50)");
-            }
+            // m6.3: 0x005F325C, the typewriter's sound (+0x90) with every
+            // drawn step, global, centre pan.
+            if (data->Sound != -1)
+                VocClass::Play_Global(data->Sound, 0x2000, 1.0f);
             if (effect == 1) {
                 int end = Wide_Length(data->Text) + 1 + data->Fade;
                 if (data->Shown < end) {

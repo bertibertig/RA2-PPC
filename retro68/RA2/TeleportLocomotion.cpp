@@ -31,6 +31,7 @@
 #include "Techno.h"
 #include "Type.h"
 #include "Unit.h"
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 #include "Locomotion.h"  // m5.7 (Loco_Trace_Once)
 
@@ -62,7 +63,6 @@ void Unported_Once(bool &done, char const *what)
     }
 }
 
-bool LoggedSound = false;
 bool LoggedNearby = false;
 bool LoggedChrono = false;
 
@@ -315,14 +315,26 @@ void TeleportLocomotionClass::Teleport(void)
     }
     // not ported: ParasiteClass::ExitUnit (Foot +0x580, no parasites yet).
     foot->Mark(MARK_UP);
-    // not ported: ChronoOutSound (type +0x4FC, else Rules +0x214) and
-    // ChronoInSound (type +0x4F8, else Rules +0x210) via VocClass::PlayAt.
-    Unported_Once(LoggedSound, "ChronoOutSound/ChronoInSound (VocClass::PlayAt)");
+    // m6.3: 0x006E1100, ChronoOutSound= (type +0x4FC, else Rules +0x214)
+    // where the unit leaves.
+    TechnoTypeClass const *sound_type = foot->Techno_Type_Class();
+    int sound = sound_type != 0 ? sound_type->ChronoOutSound : -1;
+    if (sound == -1)
+        sound = Rules_Sound(0x214);
+    if (sound != -1)
+        VocClass::Play_At(sound, foot->Coord);
     foot->Set_Coord(Target);
     foot->OnBridge = Is_Bridge(Map[Coord_Cell(Target)]);
     foot->Set_Coord(Target);
     foot->Set_Height(0);
     foot->Mark(MARK_DOWN);
+    // m6.3: 0x006E11DE, ChronoInSound= (type +0x4F8, else Rules +0x210)
+    // where it arrives.
+    sound = sound_type != 0 ? sound_type->ChronoInSound : -1;
+    if (sound == -1)
+        sound = Rules_Sound(0x210);
+    if (sound != -1)
+        VocClass::Play_At(sound, foot->Coord);
     foot->Per_Cell_Process(PCP_END);
     Stop_Moving();
     // not ported: CellClass::CollectCrate (no crates).

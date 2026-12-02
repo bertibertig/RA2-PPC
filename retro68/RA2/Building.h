@@ -7,6 +7,7 @@
 #ifndef RA2_BUILDING_H
 #define RA2_BUILDING_H
 
+#include "Audio.h"  // m6.3
 #include "Techno.h"
 #include "Typelist.h"
 
@@ -69,6 +70,8 @@ public:
     virtual int Mission_Area_Guard(void) { return Mission_Guard(); }
 
     bool IsReadyToCommence;     // +0x5AD (inferred name)
+    // m6.3: +0x570, the buildup and packup sound (0x00445950, 0x00445B30).
+    AudioController BuildSound;
     // ---- end m5.1 ----
 
     BuildingTypeClass *Type;    // +0x418

@@ -9,6 +9,8 @@
 #include "House.h"
 #include "Production.h"
 #include "Type.h"
+#include "Techno.h"    // m6.3 (Techno_Is_Players)
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 
 TypeList<FactoryClass *> Factories;
@@ -100,7 +102,10 @@ bool FactoryClass::Demand_Production(TechnoTypeClass const *type, HouseClass *ho
         return Object != 0;
     }
     if (Queue.Count() >= ProductionRules.MaximumQueuedObjects || house->Limit_Reached(type)) {
-        // The player hears the "can't build" sound (not ported).
+        // m6.3: 0x004B950B, the player's house hears ScoldSound= (Rules
+        // +0x620; global, centre pan).
+        if (Techno_Is_Players(house))
+            Play_Rules_Sound(0x620, 0x2000, 1.0f);
         return false;
     }
     Queue.Add(type);

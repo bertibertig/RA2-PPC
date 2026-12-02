@@ -240,6 +240,12 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     // m5.3 finishing (combat): no abilities by default.
     memset(VeteranAbilities, 0, sizeof(VeteranAbilities));
     memset(EliteAbilities, 0, sizeof(EliteAbilities));
+    // m6.3: the single sounds start at -1 (0x006D9EE9..0x006D9F5B).
+    AuxSound1 = AuxSound2 = CreateSound = DamageSound = -1;
+    ImpactWaterSound = ImpactLandSound = CrashingSound = SinkingSound = -1;
+    VoiceFalling = VoiceCrashing = VoiceSinking = VoiceEnter = VoiceCapture = -1;
+    TurretRotateSound = EnterTransportSound = LeaveTransportSound = -1;
+    DeploySound = UndeploySound = ChronoInSound = ChronoOutSound = -1;
     All().Add(this);  // campaign pass 2: 0x006DA673 (0x00A40AB8)
 }
 
@@ -260,8 +266,8 @@ TypeList<TechnoTypeClass *> &TechnoTypeClass::All(void)
 // exe's order: every field that refers to another type (so the heaps get
 // the exe's order), what placing and drawing a techno at rest needs, the
 // production basics (cost, tech level, owners, prerequisites, build limit)
-// and the weapon slots. Skipped (logged once by RulesClass): the voices
-// and sounds but the first few, the locomotor physics (acceleration,
+// and the weapon slots, the voices and sounds (m6.3). Skipped (logged once
+// by RulesClass): the locomotor physics (acceleration,
 // weight, sizes), the VHP scan, debris maximums, the smoke offsets, the
 // veteran/elite abilities, the AI coefficients, Category, the
 // FiringSyncFrame/BurstDelay tables and the custom palette's ConvertClass
@@ -298,6 +304,37 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     MaxDebris = ini.Get_Int(ID, "MaxDebris", MaxDebris);
     MinDebris = ini.Get_Int(ID, "MinDebris", MinDebris);
     Read_Type_List(ini, ID, "DebrisTypes", DebrisTypes);
+    // m6.3: the voices and sounds, in the exe's order (0x006DB8E7..
+    // 0x006DC2D4; they make no heap objects, so their place among the
+    // other keys does not matter).
+    Read_Sound_List(ini, ID, "VoiceMove", VoiceMove);
+    Read_Sound_List(ini, ID, "VoiceSelect", VoiceSelect);
+    Read_Sound_List(ini, ID, "VoiceAttack", VoiceAttack);
+    Read_Sound_List(ini, ID, "VoiceSpecialAttack", VoiceSpecialAttack);
+    Read_Sound_List(ini, ID, "VoiceDie", VoiceDie);
+    Read_Sound_List(ini, ID, "VoiceFeedback", VoiceFeedback);
+    AuxSound1 = Read_Sound(ini, ID, "AuxSound1", AuxSound1);
+    AuxSound2 = Read_Sound(ini, ID, "AuxSound2", AuxSound2);
+    CreateSound = Read_Sound(ini, ID, "CreateSound", CreateSound);
+    DamageSound = Read_Sound(ini, ID, "DamageSound", DamageSound);
+    ImpactWaterSound = Read_Sound(ini, ID, "ImpactWaterSound", ImpactWaterSound);
+    ImpactLandSound = Read_Sound(ini, ID, "ImpactLandSound", ImpactLandSound);
+    CrashingSound = Read_Sound(ini, ID, "CrashingSound", CrashingSound);
+    SinkingSound = Read_Sound(ini, ID, "SinkingSound", SinkingSound);
+    VoiceFalling = Read_Sound(ini, ID, "VoiceFalling", VoiceFalling);
+    VoiceCrashing = Read_Sound(ini, ID, "VoiceCrashing", VoiceCrashing);
+    VoiceSinking = Read_Sound(ini, ID, "VoiceSinking", VoiceSinking);
+    VoiceEnter = Read_Sound(ini, ID, "VoiceEnter", VoiceEnter);
+    VoiceCapture = Read_Sound(ini, ID, "VoiceCapture", VoiceCapture);
+    TurretRotateSound = Read_Sound(ini, ID, "TurretRotateSound", TurretRotateSound);
+    EnterTransportSound = Read_Sound(ini, ID, "EnterTransportSound", EnterTransportSound);
+    LeaveTransportSound = Read_Sound(ini, ID, "LeaveTransportSound", LeaveTransportSound);
+    Read_Sound_List(ini, ID, "MoveSound", MoveSound);
+    Read_Sound_List(ini, ID, "DieSound", DieSound);
+    DeploySound = Read_Sound(ini, ID, "DeploySound", DeploySound);
+    UndeploySound = Read_Sound(ini, ID, "UndeploySound", UndeploySound);
+    ChronoInSound = Read_Sound(ini, ID, "ChronoInSound", ChronoInSound);
+    ChronoOutSound = Read_Sound(ini, ID, "ChronoOutSound", ChronoOutSound);
     Read_Type_List(ini, ID, "DebrisAnims", DebrisAnims);
     HasTurretTooltips = ini.Get_Bool(ID, "HasTurretTooltips", HasTurretTooltips);
     TurretCount = ini.Get_Int(ID, "TurretCount", TurretCount);
@@ -539,6 +576,9 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "SpawnManager.h"  // m5.7-rocket
 #include "HouseAI.h"  // finishing pass (skirmish-ai)
 #include "Team.h"     // finishing pass (skirmish-ai)
+#include "Audio.h"     // m6.3
+#include "Vocclass.h"  // m6.3
+#include "Economy.h"  // m6.3 (EVA_Speak)
 
 int Random_Draws(void)
 {
@@ -559,6 +599,7 @@ TechnoClass::TechnoClass(HouseClass *house) :
     RandomValue(0),
     IsWithinUsableArea(false),
     Veterancy(0),
+    LastRank(-1),  // m6.3
     // m5.3 combat (TarCom: the m5.1 block above)
     ROFTimerStart(0),
     ROFTimerLeft(0),
@@ -734,6 +775,18 @@ void TechnoClass::AI(void)
         if (object->IsInLimbo || !object->IsActive || object->Strength <= 0)
             Assign_Target(0);
     }
+    // m6.3: 0x006C75C6, the promotion: a new rank (0x00713440) of the
+    // player's techno plays UpgradeEliteSound= / UpgradeVeteranSound= at
+    // it and EVA_UnitPromoted; elite also starts the flash (+0xD8, Rules
+    // +0xAA8; not ported). Crate promotions come through here too.
+    int rank = Veterancy >= 2.0 ? 0 : (Veterancy >= 1.0 ? 1 : 2);
+    if (rank != LastRank) {
+        if (LastRank != -1 && rank < 2 && Techno_Is_Players(House)) {
+            VocClass::Play_At(Rules_Sound(rank == 0 ? 0x224 : 0x220), Coord);
+            EVA_Speak("EVA_UnitPromoted");
+        }
+        LastRank = rank;
+    }
     MissionClass::AI();
     // m5.8: the stage clock of non-buildings (0x006C7E40, after the
     // missions; the exe steps it later in the same function).
@@ -793,8 +846,56 @@ bool TechnoClass::Select(void)
     // cell; m5.6's TagClass::Spring).
     if (AttachedTag != 0)
         AttachedTag->Spring(TEVENT_SELECTED_BY_PLAYER, this, No_Cell(), false, 0);
+    // m6.3: 0x006C9262, the select voice for the player's own objects.
+    if (Techno_Is_Players(House) && AllowVoice)
+        Response_Select();
     return true;
 }
+
+// ---- m6.3: the response voices ----
+// game.exe 0x004F52B0 (HouseClass::IsControlledByCurrentPlayer): outside
+// a network game a human or player-controlled house (+0x134 / +0x135);
+// in one (0x00A3D298 set, not ported) the house is PlayerPtr.
+bool Techno_Is_Players(HouseClass const *house)
+{
+    return house != 0 && (house->IsHuman || house->IsPlayerControl);
+}
+
+namespace {
+
+void Response_Voice(TypeList<int> const &list)
+{
+    if (!AllowVoice || list.Count() <= 0)
+        return;
+    VocClass::Play_Global(list[Audio_Random() % (unsigned)list.Count()], 0x2000, 1.0f);
+}
+
+} // namespace
+
+// game.exe 0x006D3FA0
+void TechnoClass::Response_Select(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0)
+        Response_Voice(type->VoiceSelect);
+}
+
+// game.exe 0x006D4000
+void TechnoClass::Response_Move(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0)
+        Response_Voice(type->VoiceMove);
+}
+
+// game.exe 0x006D4060
+void TechnoClass::Response_Attack(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0)
+        Response_Voice(type->VoiceAttack);
+}
+// ---- m6.3 end ----
 
 // ---- campaign pass: the tag events of a death ----
 // game.exe 0x006CED90 (TechnoClass, vtable +0xDC) with UnitClass's
@@ -908,13 +1009,40 @@ bool TechnoClass::Active_Click_With(int action, ObjectClass *object)
 }
 
 // game.exe 0x006CC2A0 (the attack-move switch 0x006F6670 and the planning
-// mode are not ported; the voice not either). The event goes in through
-// 0x006233A0.
+// mode are not ported). The event goes in through 0x006233A0.
 void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass *target,
                                         AbstractClass *destination, AbstractClass *follow)
 {
     if (PlayerPtr == 0)
         return;
+    // m6.3: 0x006CC37B, the acknowledgement voice: attack, move; enter
+    // (VoiceEnter=, else move); capture (VoiceCapture=, else VoiceEnter=,
+    // else move); any other mission VoiceSpecialAttack= when it has one.
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (AllowVoice && type != 0) {
+        int voice = -1;
+        if (mission == MISSION_ATTACK) {
+            Response_Attack();
+        } else if (mission == MISSION_MOVE) {
+            Response_Move();
+        } else if (mission == MISSION_ENTER) {
+            if (type->VoiceEnter != -1)
+                voice = type->VoiceEnter;
+            else
+                Response_Move();
+        } else if (mission == MISSION_CAPTURE) {
+            if (type->VoiceCapture != -1)
+                voice = type->VoiceCapture;
+            else if (type->VoiceEnter != -1)
+                voice = type->VoiceEnter;
+            else
+                Response_Move();
+        } else if (type->VoiceSpecialAttack.Count() > 0) {
+            voice = type->VoiceSpecialAttack[Audio_Random() % (unsigned)type->VoiceSpecialAttack.Count()];
+        }
+        if (voice != -1)
+            VocClass::Play_Global(voice, 0x2000, 1.0f);
+    }
     EventClass event(PlayerPtr->ArrayIndex, TargetClass(this), mission, TargetClass(target),
                      TargetClass(destination), TargetClass(follow));
     Queue_Out_Event(event);
@@ -1332,8 +1460,10 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
         }
         anim->Set_Owner_Object(this);
     }
+    // m6.3: 0x006CBA1A, the report at the fire coordinate (the exe plays it
+    // just before the muzzle anim; RandomValue +0x320 picks, no draw).
     if (wt->Report.Count() > 0)
-        VocClass::Play_Global(wt->Report[(unsigned short)RandomValue % wt->Report.Count()], 0, 1.0f);
+        VocClass::Play_At(wt->Report[(unsigned short)RandomValue % wt->Report.Count()], fire);
     if (Ammo > 0)
         Ammo--;
     if (Combat_Test_Active())
@@ -1380,7 +1510,7 @@ void TechnoClass::Add_Experience(int own_cost, int victim_cost)
     bool veteran = Is_Veteran(), elite = Is_Elite();
     double v = (double)victim_cost / ((double)own_cost * CombatRules2.VeteranRatio) + Veterancy;
     Veterancy = v >= CombatRules2.VeteranCap ? CombatRules2.VeteranCap : v;
-    // The promotion's sound and EVA line are not ported; the port logs it.
+    // The promotion's sound and EVA line come from TechnoClass::AI (m6.3).
     if (Is_Elite() != elite || Is_Veteran() != veteran)
         RA2Log("Veterancy: frame %d %s promoted to %s (%.3f)", Frame, Name(), Is_Elite() ? "elite" : "veteran",
                Veterancy);
@@ -1469,6 +1599,39 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
     // m5.3 finishing: the damage smoke (below ConditionYellow) or its end.
     if (result != RESULT_DESTROYED && result != RESULT_GONE && Strength > 0)
         Particle_Damage_Smoke(this, result);
+    // m6.3: the sounds of 0x006CDC40 (jump table 0x006CED7C), all picks
+    // from the audio generator: a plain hit plays DamageSound= as a kept
+    // sound at the location, twice as in the exe (0x006CE7BC, 0x006CE805);
+    // crossing half strength one of the player's VoiceFeedback= at 30 %
+    // (0x006CE6F1); the death the player's VoiceDie= and DieSound= at the
+    // location (0x006CE17D, before the debris).
+    TechnoTypeClass const *sound_type = Techno_Type_Class();
+    if (sound_type != 0) {
+        if (result == RESULT_LIGHT) {
+            if (sound_type->DamageSound != -1)
+                VocClass::Play_At_Pos(sound_type->DamageSound, Coord, 0);
+            if (sound_type->DamageSound != -1)
+                VocClass::Play_At_Pos(sound_type->DamageSound, Coord, 0);
+        } else if (result == RESULT_HALF) {
+            int n = sound_type->VoiceFeedback.Count();
+            if (n > 0 && Audio_Random_Ranged(0, 99) < 30 && Techno_Is_Players(House))
+                VocClass::Play_At(sound_type->VoiceFeedback[Audio_Random() % (unsigned)n], Center_Coord());
+        }
+        // 0x0043F36E (BuildingClass 0x0043EE70): a building crossing half
+        // or ConditionRed without DamageSound= plays Rules
+        // BuildingDamageSound= as a kept sound.
+        if ((result == RESULT_HALF || result == RESULT_MAJOR) && What_Am_I() == RTTI_BUILDING &&
+            sound_type->DamageSound == -1)
+            VocClass::Play_At_Pos(Rules_Sound(0x634), Coord, 0);
+        if (result == RESULT_DESTROYED) {
+            int n = sound_type->VoiceDie.Count();
+            if (n > 0 && Techno_Is_Players(House))
+                VocClass::Play_At(sound_type->VoiceDie[Audio_Random() % (unsigned)n], Coord);
+            n = sound_type->DieSound.Count();
+            if (n > 0)
+                VocClass::Play_At(sound_type->DieSound[Audio_Random() % (unsigned)n], Coord);
+        }
+    }
     if (result == RESULT_DESTROYED) {
         Record_Experience(this, source);  // m5.3 finishing
         Score_Record_Kill(this, source);  // m5.9

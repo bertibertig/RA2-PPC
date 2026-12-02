@@ -38,6 +38,7 @@
 #include "Rules.h"
 #include "Scenario.h"
 #include "Type.h"
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 
 // m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
@@ -181,16 +182,25 @@ bool FootClass::Scatter_To_Neighbour(int start)
 void FootClass::Add_Passenger(FootClass *foot)
 {
     Passengers.Add(foot);
-    // not ported: EnterTransportSound (+0x4E8) at the transport; the
-    // gunner (Gunner= with one passenger: vtable +0x460, the IFV's weapon).
+    // m6.3: 0x004CCEB1, EnterTransportSound= (+0x4E8) as a kept sound at
+    // the transport.
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0 && type->EnterTransportSound != -1)
+        VocClass::Play_At_Pos(type->EnterTransportSound, Coord, 0);
+    // not ported: the gunner (Gunner= with one passenger: vtable +0x460,
+    // the IFV's weapon).
 }
 
 // game.exe 0x004CCFC0
 FootClass *FootClass::Remove_First_Passenger(void)
 {
     FootClass *foot = Passengers.Remove_First();
+    // m6.3: 0x004CD009, LeaveTransportSound= (+0x4EC) as a kept sound.
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0 && type->LeaveTransportSound != -1)
+        VocClass::Play_At_Pos(type->LeaveTransportSound, Coord, 0);
     // not ported: the gunner's weapon reset (Gunner= and no passenger
-    // left: vtable +0x464); LeaveTransportSound (+0x4EC).
+    // left: vtable +0x464).
     return foot;
 }
 

@@ -12,6 +12,7 @@
 #ifndef RA2_ANIM_H
 #define RA2_ANIM_H
 
+#include "Audio.h"
 #include "Object.h"
 #include "Typelist.h"
 
@@ -84,6 +85,10 @@ public:
     unsigned AnimFlags;         // +0x170 the draw flags (0x600)
     unsigned char RemainingIterations;  // +0x175 (0xFF: for ever)
     bool IsInert;               // +0x178
+    // m6.3: the start sound's controller (+0x180; AI follows the anim with
+    // it, a looping sound starts again) and the stop sound's (+0x194).
+    AudioController StartSoundController;
+    AudioController StopSoundController;
     bool UnableToContinue;      // +0x17B
     bool SkipProcessOnce;       // +0x17C (1: the first AI does nothing)
     bool Invisible;             // +0x17D

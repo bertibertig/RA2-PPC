@@ -48,6 +48,20 @@ int Read_Sound(CCINIClass &ini, char const *section, char const *entry, int defv
     return index == -1 ? defvalue : index;
 }
 
+// m6.3: see Type.h (the parse of Weapon.cpp's Report=).
+void Read_Sound_List(CCINIClass &ini, char const *section, char const *entry, TypeList<int> &list)
+{
+    char buffer[0x200];
+    if (ini.Get_String(section, entry, "", buffer, sizeof(buffer)) == 0)
+        return;
+    list.Clear();
+    for (char *name = strtok(buffer, ","); name != 0; name = strtok(0, ",")) {
+        int index = VocClass::Find_Index(name);
+        if (index != -1)
+            list.Add(index);
+    }
+}
+
 // _makepath(0, 0, name, extension) + MixFileClass::Retrieve (0x005956C0).
 SHPStruct const *Retrieve_Shape(char const *name, char const *extension)
 {

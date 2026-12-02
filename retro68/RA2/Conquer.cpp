@@ -384,10 +384,25 @@ void Special_Dialog(void)
 // perf (Phase 5, port only): the samples of a type's weapon reports and
 // of its warheads' explosion anims, read before the battle instead of at
 // their first play (VocClass::Preload).
+static void Preload_List(TypeList<int> const &list)
+{
+    for (int i = 0; i < list.Count(); i++)
+        VocClass::Preload(list[i]);
+}
+
 static void Preload_Weapon_Sounds(TechnoTypeClass const *type)
 {
     if (type == 0)
         return;
+    // m6.3: the type's voices, move and death sounds too (the battle's
+    // most frequent sounds besides the reports).
+    Preload_List(type->VoiceSelect);
+    Preload_List(type->VoiceMove);
+    Preload_List(type->VoiceAttack);
+    Preload_List(type->VoiceDie);
+    Preload_List(type->VoiceFeedback);
+    Preload_List(type->MoveSound);
+    Preload_List(type->DieSound);
     TechnoTypeClass *t = const_cast<TechnoTypeClass *>(type);
     for (int w = 0; w < TechnoTypeClass::MAX_WEAPONS; w++) {
         WeaponTypeClass *weapon = t->Weapons[w].WeaponType;
@@ -469,6 +484,7 @@ void Run_Game(void)
         }
         SessionInGame = false;  // 0x00672E70 (in 0x0053F840 before Do_Win / Do_Lose)
         VoxClass::Reset();      // m6.2: 0x00672E70 stops EVA and empties its queues
+        VocClass::Clear_Positional();  // m6.3: 0x00672EAD, the kept sounds end
         DWORD elapsed = GetTickCount() - start;
         RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
                (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);

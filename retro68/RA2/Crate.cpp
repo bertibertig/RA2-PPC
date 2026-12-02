@@ -31,6 +31,7 @@
 #include "Techno.h"
 #include "Type.h"
 #include "Unit.h"
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 
 CrateRulesStruct CrateRules = {1, 255, 0x280, 10.0, 2000, CRATE_HEAL_BASE, CRATE_MONEY, CRATE_MONEY};
@@ -575,6 +576,10 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
     double value = Powerups[goodie].Value;
     int radius = CrateRules.CrateRadius;
     bool keep_going = true;
+    // m6.3: the goodies' sounds play at the crate cell's centre on its
+    // floor (0x004706C0), whoever picks the crate up.
+    CoordStruct sound_at = Cell_Coord(where, 0);
+    sound_at.Z = Map.Get_Cell_Floor_Height(sound_at);
 
     switch (goodie) {
     case CRATE_UNIT: {
@@ -618,6 +623,7 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
         at.Z = Map.Get_Cell_Floor_Height(at);
         if (unit->Unlimbo(at, 0)) {
             RA2Log("Crate: %s for house %d at %d,%d", type->ID, house->ArrayIndex, where.X, where.Y);
+            VocClass::Play_At(Rules_Sound(0x1F0), sound_at);  // m6.3: 0x00477709 CrateUnitSound
             return false;  // the unit stands in the cell (the player hears the crate sound)
         }
         CellStruct near = Map_Nearby_Location(where, type->SpeedType, -1, 0, false, 1, 1, false, false, false,
@@ -626,6 +632,7 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
             CoordStruct to = Cell_Coord(near, 0);
             if (unit->Unlimbo(to, 0)) {
                 RA2Log("Crate: %s for house %d at %d,%d", type->ID, house->ArrayIndex, near.X, near.Y);
+                VocClass::Play_At(Rules_Sound(0x1F0), sound_at);  // m6.3
                 return false;
             }
         }
@@ -643,6 +650,7 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
         HouseClass *to = house->IsPlayerControl && SessionType == 0 ? PlayerPtr : house;
         to->Give_Money(amount);
         RA2Log("Crate: %d credits for house %d", amount, to->ArrayIndex);
+        VocClass::Play_At(Rules_Sound(0x1DC), sound_at);  // m6.3: 0x00477823 CrateMoneySound
         break;
     }
     case CRATE_HEAL_BASE:
@@ -663,11 +671,13 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
             int damage = t->Strength - type->Strength;
             t->Take_Damage(damage, 0, Rule.C4Warhead, 0, true, false);
         }
+        VocClass::Play_At(Rules_Sound(0x638), sound_at);  // m6.3: 0x00477EC5 HealCrateSound
         break;
     case CRATE_REVEAL:
         RA2Log("Crate at %d,%d contains 'reveal'", where.X, where.Y);
         if (Is_Player(house))
             Map_Reveal_All();
+        VocClass::Play_At(Rules_Sound(0x1E0), sound_at);  // m6.3: 0x00477300 CrateRevealSound
         break;
     case CRATE_DARKNESS:
         RA2Log("Crate at %d,%d contains 'shroud'", where.X, where.Y);
@@ -713,20 +723,25 @@ bool Cell_Collect_Crate(CellClass *cell, TechnoClass *techno)
                     break;
                 // Per level: veteran -> elite, then rookie -> veteran,
                 // then a negative value -> rookie (0x007133A0.., 1.0
-                // veteran, 2.0 elite; the port keeps percent).
+                // veteran, 2.0 elite; m6.3: was percent, which made every
+                // crate promotion elite).
                 for (int level = 0; (double)level < value; level++) {
-                    if (t->Veterancy >= 100 && t->Veterancy < 200)
-                        t->Veterancy = 200;
-                    if (t->Veterancy >= 0 && t->Veterancy < 100)
-                        t->Veterancy = 100;
-                    if (t->Veterancy < 0)
-                        t->Veterancy = 0;
+                    if (t->Veterancy >= 1.0 && t->Veterancy < 2.0)
+                        t->Veterancy = 2.0;
+                    if (t->Veterancy >= 0.0 && t->Veterancy < 1.0)
+                        t->Veterancy = 1.0;
+                    if (t->Veterancy < 0.0)
+                        t->Veterancy = 0.0;
                 }
                 break;
             }
             }
         }
-        // The EVA line and the crate sound for the player (not ported).
+        // m6.3: the crate sound (0x004785A3 CrateFireSound, 0x004781E1
+        // CrateArmourSound, 0x004783D0 CrateSpeedSound, 0x00477E3C
+        // CratePromoteSound); the EVA lines are m6.2's.
+        VocClass::Play_At(Rules_Sound(goodie == CRATE_ARMOR ? 0x1E8 : goodie == CRATE_SPEED ? 0x1EC
+                                      : goodie == CRATE_FIREPOWER ? 0x1E4 : 0x1F4), sound_at);
         break;
     }
     case CRATE_CLOAK:

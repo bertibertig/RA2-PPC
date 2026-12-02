@@ -481,10 +481,9 @@ void AircraftClass::Drop_Passenger(void)
         if (spot.X != 0 || spot.Y != 0 || spot.Z != 0) {
             CoordStruct drop = Make_Coord(spot.X, spot.Y, at.Z);
             if (p->Spawn_Parachuted(drop)) {
-                // ChuteSound at the plane (VocClass::PlayAt; the port plays
-                // it without position).
+                // m6.3: 0x004156A5, ChuteSound at the plane.
                 if (Rule.ChuteSound != -1)
-                    VocClass::Play_Global(Rule.ChuteSound, 0, 1.0f);
+                    VocClass::Play_At(Rule.ChuteSound, Coord);
                 p->LastMapCoords = Coord_Cell(drop);
                 // Campaign pass: 0x00415723 liberates the passenger from
                 // the PLANE's team (+0x4C4 of the plane; LiberateMember

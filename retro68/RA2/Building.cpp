@@ -21,6 +21,7 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#include "Vocclass.h"  // m6.3
 
 TypeList<BuildingClass *> Buildings;
 
@@ -299,6 +300,10 @@ void BuildingClass::Firing_AI(void)
 void BuildingClass::Destroyed(TechnoClass *killer)
 {
     (void)killer;
+    // m6.3: 0x0043E390, Rules BuildingDieSound= as a kept sound when the
+    // type has no DieSound= (TechnoClass plays that one).
+    if (Type != 0 && Type->DieSound.Count() == 0)
+        VocClass::Play_At_Pos(Rules_Sound(0x608), Coord, 0);
     Techno_Death_Anims(this);
     Particle_Destroy_System(this);  // m5.3 finishing
     Spawn_Survivors();              // m5.3 finishing
@@ -530,8 +535,11 @@ int BuildingClass::Mission_Construction(void)
         // Port (inferred): the deployed MCV's building comes with +0x5AD
         // set (0x006FDFC0); the buildup must run first.
         IsReadyToCommence = false;
-        // The construction sound (type +0xC04 or Rules +0x5E8, VocClass
-        // PlayAt) is not ported.
+        // m6.3: 0x00445A44, BuildupSound= else Rules Construction= at the
+        // building, kept in +0x570.
+        int sound = Type != 0 && Type->BuildupSound != -1 ? Type->BuildupSound : Rules_Sound(0x5E8);
+        if (sound != -1)
+            VocClass::Play_At(sound, Coord, &BuildSound);
         Mark(MARK_CHANGE);
         Status = 1;
         RA2Log("m5.4: %s %ld buildup starts at frame %d (%d frames, rate %d)", Name(), UniqueID,
@@ -539,12 +547,14 @@ int BuildingClass::Mission_Construction(void)
         return 1;
     }
     if (Status == 1) {
+        VocClass::Update_At(Coord, &BuildSound);  // m6.3: 0x00445997
         Mark(MARK_CHANGE);
         if (IsReadyToCommence) {
             // The radio messages (vtable +0x254 0xC, 3) are not ported.
             Begin_Mode(1);
             Grand_Opening();
             Queue_Mission(MISSION_GUARD, false);
+            BuildSound.End_Looping();  // m6.3: 0x00445A1F
             RA2Log("m5.4: %s %ld built at frame %d", Name(), UniqueID, Production_Frame());
         }
     }
@@ -569,10 +579,22 @@ int BuildingClass::Mission_Selling(void)
         Build.TimerLength = rate;
         Build.IsReversed = true;
         IsReadyToCommence = frames <= 0;
+        // m6.3: 0x00446472, the player's SellSound= and the type's
+        // PackupSound= (kept in +0x570) at the building. The exe plays
+        // them when its undeploy anim starts (after the refund); the
+        // port's order runs the anim first, so they come here. The exe's
+        // second test (vtable +0x7C) is not ported.
+        if (Techno_Is_Players(House)) {
+            VocClass::Play_At(Rules_Sound(0x5C4), Coord);
+            if (Type != 0 && Type->PackupSound != -1)
+                VocClass::Play_At(Type->PackupSound, Coord, &BuildSound);
+        }
         Status = 1;
         Mark(MARK_CHANGE);
         return 1;
     }
+    if (Status == 1)
+        VocClass::Update_At(Coord, &BuildSound);  // m6.3: 0x00445B90
     if (Status == 1 && IsReadyToCommence) {
         // m5.8: the contacts released, the survivors (0x0044622F).
         Transmit_To_All(RADIO_OVER_OUT);
@@ -591,6 +613,7 @@ int BuildingClass::Mission_Selling(void)
         if (House != 0 && House == PlayerPtr && Type != 0 && Type->UndeploysInto == 0)
             EVA_Speak("EVA_StructureSold");
         Status = 2;
+        BuildSound.End_Looping();  // m6.3: 0x00446076
         Combat_Remove(this);
     }
     return 1;

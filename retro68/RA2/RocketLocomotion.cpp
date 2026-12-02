@@ -25,6 +25,7 @@
 #include "Mouse.h"
 #include "Matrix3d.h"
 #include "Type.h"
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 
 RocketRulesStruct RocketRules[2] = {
@@ -236,12 +237,15 @@ bool RocketLocomotionClass::Process(void)
         State = 3;
         // vtable +0x2C8 at the empty cell: AircraftTrackerClass::Add (not
         // ported). The take-off smoke (the anim class's 0x0063E028:
-        // "V3TAKOFF", delay 2, z -10) and the launch sound (the type's
-        // AuxSound1 +0x4B0, VocClass 0x00713E60; not ported).
+        // "V3TAKOFF", delay 2, z -10) and the launch sound (m6.3:
+        // 0x0063E05D, the type's AuxSound1= at the rocket).
         {
             AnimTypeClass *smoke = AnimTypeClass::Find("V3TAKOFF");
             if (smoke != 0)
                 new AnimClass(smoke, Owner->Coord, 2, 1, 0x600, -10);
+            TechnoTypeClass const *type = Owner->Techno_Type_Class();
+            if (type != 0)
+                VocClass::Play_At(type->AuxSound1, Owner->Coord);
         }
         break;
 

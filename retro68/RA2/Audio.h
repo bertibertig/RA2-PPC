@@ -205,6 +205,36 @@ extern MixFileClass *AudioMix;    // 0x00831444 AUDIO.MIX
 // The event system (Audioevt.cpp).
 struct AudioEventTypeClass;
 struct AudioEventClass;
+
+// game.exe 0x00405BF0..0x00406320 (YRpp's name AudioController): the
+// handle the game keeps on an event it may change or end later (a looping
+// sound, a sound that follows its object). 0x10 bytes; valid only while
+// the event still has the serial it had when it was set. The magic is the
+// address 0x00830FAC in the exe.
+class AudioController
+{
+public:
+    AudioController(void);                 // game.exe 0x00405BF0
+    ~AudioController(void);                // game.exe 0x00405C10
+    void Init(void);                       // game.exe 0x00405BF0
+    void Destroy(void);                    // game.exe 0x00405C10
+    void Stop(void);                       // game.exe 0x00405D50: at once
+    void End(void);                        // game.exe 0x00405FE0: with the decay sample
+    void End_Looping(void);                // game.exe 0x00406070: End for a sound that loops for ever
+    void Set_Event(AudioEventClass *event, AudioEventTypeClass *type);  // game.exe 0x00406100
+    AudioEventClass *Get_Event(void);      // game.exe 0x00406140
+    AudioEventTypeClass *Get_Event_Type(void) const;  // game.exe 0x00406180
+
+    AudioEventClass *Event;      // +0x00
+    int Serial;                  // +0x04
+    AudioEventTypeClass *Type;   // +0x08
+    void const *Magic;           // +0x0C
+
+private:
+    bool Is_Valid_Event(void) const;
+    AudioController(AudioController const &);
+    AudioController &operator=(AudioController const &);
+};
 bool Audio_Events_Init(AudioDeviceClass *device, AudioIDXData *index);  // game.exe 0x00403EB0
 void Audio_Events_Shutdown(void);                     // game.exe 0x00403F80
 AudioEventTypeClass *Audio_Event_Type(char const *name);  // game.exe 0x004063C0
@@ -214,6 +244,16 @@ void Audio_Event_Type_Set_Min_Volume(AudioEventTypeClass *type, float volume);  
 void Audio_Event_Type_Set_Priority(AudioEventTypeClass *type, int priority);  // game.exe 0x00406550
 void Audio_Event_Type_Set_Limit(AudioEventTypeClass *type, int limit);  // game.exe 0x004065E0
 void Audio_Event_Type_Set_Range(AudioEventTypeClass *type, int range);  // game.exe 0x004065F0
+void Audio_Event_Type_Set_Attack(AudioEventTypeClass *type, int count);  // game.exe 0x00406530
+void Audio_Event_Type_Set_Decay(AudioEventTypeClass *type, int count);  // game.exe 0x00406540
+void Audio_Event_Type_Set_Loop(AudioEventTypeClass *type, int count);  // game.exe 0x00406650
+void Audio_Event_Type_Set_Delay(AudioEventTypeClass *type, int low, int high);  // game.exe 0x00406610
+void Audio_Event_Type_Set_Frequency_Shift(AudioEventTypeClass *type, int low, int high);  // game.exe 0x00406620
+void Audio_Event_Type_Set_Volume_Shift(AudioEventTypeClass *type, int shift);  // game.exe 0x00406630
+bool Audio_Event_Type_Is_Looping(AudioEventTypeClass const *type);  // game.exe 0x00406660
+int Audio_Event_Type_Range(AudioEventTypeClass const *type);  // game.exe 0x00405110
+float Audio_Event_Type_Min_Volume(AudioEventTypeClass const *type);  // game.exe 0x00405120
+unsigned Audio_Event_Type_Flags(AudioEventTypeClass const *type);  // game.exe 0x00405140
 bool Audio_Event_Type_Valid(AudioEventTypeClass const *type);
 char const *Audio_Event_Type_Name(AudioEventTypeClass const *type);  // game.exe 0x00405150
 // Port only (perf, Phase 5): reads every sample of the type into the
@@ -226,6 +266,11 @@ void Audio_Event_Type_Set_Control(AudioEventTypeClass *type, unsigned control); 
 void Audio_Event_Type_Set_Type(AudioEventTypeClass *type, unsigned flags);  // game.exe 0x004065D0
 AudioEventClass *Audio_Event_Create(AudioEventTypeClass *type);  // game.exe 0x00405170
 void Audio_Event_Stop(AudioEventClass *event);        // game.exe 0x00405300
+void Audio_Event_Skip_Attack(AudioEventClass *event); // game.exe 0x004052F0
+void Audio_Event_Pause(AudioEventClass *event);       // game.exe 0x004053F0
+void Audio_Event_Resume(AudioEventClass *event);      // game.exe 0x00405440
+AudioEventTypeClass *Audio_Event_Get_Type(AudioEventClass const *event);  // game.exe 0x00406320
+void Audio_Events_Counts(int *alive, int *peak);      // port debugging aid
 void Audio_Event_Set_Volume(AudioEventClass *event, int volume);  // 0x004061E0's store
 void Audio_Event_Set_Pan(AudioEventClass *event, int pan);  // 0x00406280's store
 void Audio_Events_AI(void);                           // game.exe 0x004041B0
@@ -277,5 +322,8 @@ void Audio_Service(void);
 // The Randomizer the audio choices draw from (0x00839218, game.exe
 // 0x006388A0 RandomRanged; not the scenario's).
 int Audio_Random_Ranged(int low, int high);
+// game.exe 0x00638840 on the same Randomizer (Random()); the port's
+// stand-in draws from the same generator as Audio_Random_Ranged.
+unsigned Audio_Random(void);
 
 #endif
