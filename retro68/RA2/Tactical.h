@@ -11,9 +11,9 @@
 // that come into view), then the objects and the shroud onto the
 // composite surface.
 //
-// Standalone for now (the exe derives it from AbstractClass with the COM
-// interfaces; the first 0x24 bytes). Offsets of the exe's object in the
-// comments.
+// Phase 7: an AbstractClass as in the exe (the COM interfaces are the
+// first 0x24 bytes there; the save games persist it as "Tactical").
+// Offsets of the exe's object in the comments.
 //
 // Screen coordinates: a lepton coordinate (x, y, z) is at
 //   sx = (x * 30 - y * 30) / 256,  sy = (x * 15 + y * 15) / 256 - Adjust_For_Z(z)
@@ -28,11 +28,21 @@
 #include "Matrix3d.h"
 #include "Surface.h"
 
-class TacticalClass
+class TacticalClass : public AbstractClass
 {
 public:
-    // game.exe 0x006A24B0
+    // game.exe 0x006A24B0 (AbstractClass's base constructor 0x0040FF10:
+    // no unique ID)
     TacticalClass(void);
+    // ---- Phase 7: save games (Persist.h; Tactical.cpp) ----
+    virtual RTTIType What_Am_I(void) const { return RTTI_TACTICALMAP; }
+    virtual int Size_Of(void) const { return 0xE18; }
+    // Load 0x006AC320 / Save 0x006AC400 (nothing after the image). The
+    // singleton is loaded into TacticalMap (Persist_Load_Into).
+    explicit TacticalClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
 
     // game.exe 0x006A27A0 (YRpp CoordsToScreen): the screen point of a
     // lepton coordinate.
@@ -128,6 +138,8 @@ private:
     // game.exe 0x006A9170 (inferred name Update_Position): TacPos and the
     // visible cells from Center.
     void Update_Position(void);
+    // The constructor's projection matrix (port helper, Phase 7).
+    void Init_Iso_Matrix(void);
 };
 
 extern TacticalClass *TacticalMap;  // 0x0083996C

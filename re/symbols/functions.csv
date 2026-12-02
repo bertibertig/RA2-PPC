@@ -874,8 +874,8 @@ game.exe,0x0041a500,AircraftClass::vf1d,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a530,AircraftClass::vf46,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a6c0,,Aircraft.cpp,unknown,order
 game.exe,0x0041a840,AircraftClass::Read_INI,Aircraft.cpp,partial,inferred name; port RA2/Aircraft.cpp
-game.exe,0x0041ab80,AircraftClass::vf5,Aircraft.cpp,named,rtti:ra1
-game.exe,0x0041ad10,AircraftClass::vf6,Aircraft.cpp,named,rtti:ra1
+game.exe,0x0041ab80,AircraftClass::Load,Aircraft.cpp,partial,"m7.2; +0x5B4 not ported; port RA2/Aircraft.cpp"
+game.exe,0x0041ad10,AircraftClass::Save,Aircraft.cpp,reconstructed,"m7.2; port RA2/Aircraft.cpp"
 game.exe,0x0041ad30,AircraftClass::vf7a,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041ad60,AircraftClass::vfd,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041adb0,AircraftClass::vfa,Aircraft.cpp,named,rtti:ra1
@@ -984,8 +984,8 @@ game.exe,0x0041bf90,AircraftTypeClass::vf20,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041bfa0,AircraftTypeClass::vf1f,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041bfd0,AircraftTypeClass::Read_INI,Aadata.cpp,reconstructed,rtti:ra1; port RA2/Aadata.cpp; vtable +0x64
 game.exe,0x0041c110,AircraftTypeClass::vfd,Aadata.cpp,named,rtti:ra1
-game.exe,0x0041c180,AircraftTypeClass::vf5,Aadata.cpp,named,rtti:ra1
-game.exe,0x0041c1f0,AircraftTypeClass::vf6,Aadata.cpp,named,rtti:ra1
+game.exe,0x0041c180,AircraftTypeClass::Load,Aadata.cpp,partial,"no extras of its own; port RA2/Aadata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x0041c1f0,AircraftTypeClass::Save,Aadata.cpp,reconstructed,port RA2/Aadata.cpp
 game.exe,0x0041c210,AircraftTypeClass::vf3,Aadata.cpp,named,rtti:ra1
 game.exe,0x0041c250,AircraftTypeClass::Find_Or_Make,Aadata.cpp,reconstructed,near; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x0041c2e0,ObjectTypeClass::Fixup_Coord,Object.cpp,reconstructed,inferred name (vtable +0x6C); port RA2/Object.cpp
@@ -1207,8 +1207,8 @@ game.exe,0x004253c0,AnimTypeClass::vf18,Adata.cpp,named,rtti:ra1
 game.exe,0x00425490,AnimTypeClass::Load_Image,Adata.cpp,reconstructed,rtti:ra1; port RA2/Adata.cpp; vtable +0xA0
 game.exe,0x00425640,,Adata.cpp,unknown,order
 game.exe,0x00425690,AnimTypeClass::Read_INI,Adata.cpp,partial,rtti:ra1; port RA2/Adata.cpp; vtable +0x64 (ART.INI); the drawing part
-game.exe,0x00426140,AnimTypeClass::vf5,Adata.cpp,named,rtti:ra1
-game.exe,0x004262a0,AnimTypeClass::vf6,Adata.cpp,named,rtti:ra1
+game.exe,0x00426140,AnimTypeClass::Load,Adata.cpp,partial,"port RA2/Adata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x004262a0,AnimTypeClass::Save,Adata.cpp,reconstructed,port RA2/Adata.cpp
 game.exe,0x004262c0,AnimTypeClass::vf3,Adata.cpp,named,rtti:ra1
 game.exe,0x00426300,AnimTypeClass::vfd,Adata.cpp,named,rtti:ra1
 game.exe,0x004264a0,AnimTypeClass::Find_Or_Make,Adata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
@@ -1789,8 +1789,8 @@ game.exe,0x0044ebf0,BuildingClass::vfb5,Building.cpp,named,rtti:ra1
 game.exe,0x0044ed60,,Building.cpp,unknown,calls
 game.exe,0x0044eed0,BuildingClass::vf3a,Building.cpp,named,rtti:ra1
 game.exe,0x0044ef30,BuildingClass::vf3b,Building.cpp,named,rtti:ra1
-game.exe,0x0044ef90,BuildingClass::vf5,Building.cpp,named,rtti:ra1
-game.exe,0x0044f2f0,BuildingClass::vf6,Building.cpp,named,rtti:ra1
+game.exe,0x0044ef90,BuildingClass::Load,Building.cpp,partial,"m7.2; two vectors +0x53C/+0x554 read and dropped, light/anim pointers not kept; port RA2/Building.cpp"
+game.exe,0x0044f2f0,BuildingClass::Save,Building.cpp,partial,"m7.2; vectors written empty; port RA2/Building.cpp"
 game.exe,0x0044f3b0,BuildingClass::vf7a,Building.cpp,named,rtti:ra1
 game.exe,0x0044f3c0,BuildingClass::vfd,Building.cpp,named,rtti:ra1
 game.exe,0x0044f600,BuildingClass::vf19,Building.cpp,named,rtti:ra1
@@ -1972,8 +1972,8 @@ game.exe,0x0045d830,BuildingTypeClass::Fixup_Coord,Bdata.cpp,reconstructed,infer
 game.exe,0x0045d880,BuildingTypeClass::CanPlaceHere,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045d8b0,BuildingTypeClass::vf1f,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045d8f0,BuildingTypeClass::vfd,Bdata.cpp,named,rtti:ra1
-game.exe,0x0045dd90,BuildingTypeClass::vf5,Bdata.cpp,named,rtti:ra1
-game.exe,0x0045e020,BuildingTypeClass::vf6,Bdata.cpp,named,rtti:ra1
+game.exe,0x0045dd90,BuildingTypeClass::Load,Bdata.cpp,partial,"DockingOffsets after TechnoType; port RA2/Bdata.cpp Persist_Extra; types re-created from the INI files, matched by ID"
+game.exe,0x0045e020,BuildingTypeClass::Save,Bdata.cpp,reconstructed,port RA2/Bdata.cpp Persist_Extra
 game.exe,0x0045e0a0,BuildingTypeClass::vf3,Bdata.cpp,named,rtti:ra1
 game.exe,0x0045e0e0,BuildingTypeClass::Find_Or_Make,Bdata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x0045e170,,Bdata.cpp,unknown,order
@@ -2089,8 +2089,8 @@ game.exe,0x00464d50,,Bbdata.cpp,unknown,order
 game.exe,0x00464e00,BulletTypeClass::vf1b,Bbdata.cpp,named,rtti:ra1
 game.exe,0x00464e70,BulletTypeClass::vfd,Bbdata.cpp,named,rtti:ra1
 game.exe,0x00464f52,,Bbdata.cpp,unknown,order
-game.exe,0x00464fb0,BulletTypeClass::vf5,Bbdata.cpp,named,rtti:ra1
-game.exe,0x00465040,BulletTypeClass::vf6,Bbdata.cpp,named,rtti:ra1
+game.exe,0x00464fb0,BulletTypeClass::Load,Bbdata.cpp,partial,"port RA2/Bbdata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x00465040,BulletTypeClass::Save,Bbdata.cpp,reconstructed,port RA2/Bbdata.cpp
 game.exe,0x00465060,BulletTypeClass::vf3,Bbdata.cpp,named,rtti:ra1
 game.exe,0x004650a0,BulletTypeClass::Find_Or_Make,Bbdata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00465130,BulletTypeClass::vfa,Bbdata.cpp,named,rtti:ra1
@@ -2516,8 +2516,8 @@ game.exe,0x00478950,CellClass::Can_Tiberium_Spread,Cell.cpp,reconstructed,m5.4; 
 game.exe,0x004789d0,CellClass::Grow_Tiberium,Cell.cpp,reconstructed,m5.4; port RA2/Cell.cpp
 game.exe,0x00478a40,CellClass::SpreadTiberium,Cell.cpp,reconstructed,m5.4; port RA2/Cell.cpp
 game.exe,0x00478ba0,CellClass::CanTiberiumGerminate,Cell.cpp,reconstructed,m5.4; port RA2/Cell.cpp
-game.exe,0x00478cb0,CellClass::vf5,Cell.cpp,named,rtti:ra1
-game.exe,0x00478ed0,CellClass::vf6,Cell.cpp,named,rtti:ra1
+game.exe,0x00478cb0,CellClass::Load,Cell.cpp,reconstructed,IPersistStream::Load; port RA2/Cell.cpp Persist/Persist_Extra (matched by coordinates)
+game.exe,0x00478ed0,CellClass::Save,Cell.cpp,reconstructed,IPersistStream::Save; port RA2/Cell.cpp Persist/Persist_Extra
 game.exe,0x00478f40,Cell_Setup_Passability,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x004790f0,,Cell.cpp,unknown,near
 game.exe,0x00479310,,Cell.cpp,unknown,near
@@ -3510,8 +3510,8 @@ game.exe,0x0049f640,DriveLocomotionClass::DriveLocomotionClass,DriveLocomotion.c
 game.exe,0x0049f6e0,DriveLocomotionClass::~DriveLocomotionClass,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x0049f710,DriveLocomotionClass::vf6,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049f820,DriveLocomotionClass::vf0,DriveLocomotion.cpp,named,rtti:guess
-game.exe,0x0049f880,DriveLocomotionClass::vf5,DriveLocomotion.cpp,named,rtti:guess
-game.exe,0x0049f900,DriveLocomotionClass::vf6,DriveLocomotion.cpp,named,rtti:guess
+game.exe,0x0049f880,DriveLocomotionClass::Load,DriveLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist"
+game.exe,0x0049f900,DriveLocomotionClass::Save,DriveLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist"
 game.exe,0x0049f9e0,DriveLocomotionClass::vf3,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049fa30,DriveLocomotionClass::vf4,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049fa70,DriveLocomotionClass::vf5,DriveLocomotion.cpp,named,rtti:guess
@@ -3621,8 +3621,8 @@ game.exe,0x004a5ad0,DropPodLocomotionClass::vf5,DropPodLocomotion.cpp,named,rtti
 game.exe,0x004a5b00,DropPodLocomotionClass::vf10,DropPodLocomotion.cpp,named,rtti:guess
 game.exe,0x004a5fc0,DropPodLocomotionClass::vf11,DropPodLocomotion.cpp,named,rtti:guess
 game.exe,0x004a6180,DropPodLocomotionClass::vf3,DropPodLocomotion.cpp,named,rtti:guess
-game.exe,0x004a61c0,DropPodLocomotionClass::vf5,DropPodLocomotion.cpp,named,rtti:guess
-game.exe,0x004a6240,DropPodLocomotionClass::vf6,DropPodLocomotion.cpp,named,rtti:guess
+game.exe,0x004a61c0,DropPodLocomotionClass::Load,DropPodLocomotion.cpp,partial,"m7.2; stub locomotor, base fields only (RA2/Locomotion.cpp)"
+game.exe,0x004a6240,DropPodLocomotionClass::Save,DropPodLocomotion.cpp,partial,"m7.2; stub locomotor, base fields only (RA2/Locomotion.cpp)"
 game.exe,0x004a6320,DropPodLocomotionClass::vf12,DropPodLocomotion.cpp,named,rtti:guess
 game.exe,0x004a6330,DropPodLocomotionClass::vf3,DropPodLocomotion.cpp,named,rtti:guess
 game.exe,0x004a6380,DropPodLocomotionClass::vf4,DropPodLocomotion.cpp,named,rtti:guess
@@ -4126,7 +4126,7 @@ game.exe,0x004bf3c0,FlyLocomotionClass::Do_Turn,FlyLocomotion.cpp,reconstructed,
 game.exe,0x004bf3e0,FlyLocomotionClass::Is_Moving,FlyLocomotion.cpp,reconstructed,port RA2/FlyLocomotion.cpp (m5.7)
 game.exe,0x004bf400,FlyLocomotionClass::vf3,FlyLocomotion.cpp,named,rtti:guess
 game.exe,0x004bf410,FlyLocomotionClass::Destination,FlyLocomotion.cpp,reconstructed,port RA2/FlyLocomotion.cpp (m5.7)
-game.exe,0x004bf440,FlyLocomotionClass::vf5,FlyLocomotion.cpp,named,rtti:guess
+game.exe,0x004bf440,FlyLocomotionClass::Load,FlyLocomotion.cpp,reconstructed,"m7.2; Save is CLSIDs::Save; port RA2/FlyLocomotion.cpp Persist"
 game.exe,0x004bf470,FlyLocomotionClass::In_Which_Layer,FlyLocomotion.cpp,reconstructed,rtti:guess; port RA2/FlyLocomotion.cpp (m5.7)
 game.exe,0x004bf4a0,FlyLocomotionClass::vf17,FlyLocomotion.cpp,named,rtti:guess
 game.exe,0x004bf510,FlyLocomotionClass::vf18,FlyLocomotion.cpp,named,rtti:guess
@@ -4279,8 +4279,8 @@ game.exe,0x004c9a40,,Foot.cpp,unknown,order
 game.exe,0x004c9b10,FootClass::Current_Speed,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c9bc0,FootClass::vf43,Foot.cpp,named,rtti:ra1
 game.exe,0x004c9bd0,FootClass::vf34,Foot.cpp,named,rtti:ra1
-game.exe,0x004c9d10,FootClass::vf5,Foot.cpp,named,rtti:ra1
-game.exe,0x004c9fe0,FootClass::vf6,Foot.cpp,named,rtti:ra1
+game.exe,0x004c9d10,FootClass::Load,Foot.cpp,partial,"m7.2; NavQueue/DestinationQueue + locomotor (OleLoadFromStream); team links not ported; port RA2/Foot.cpp"
+game.exe,0x004c9fe0,FootClass::Save,Foot.cpp,reconstructed,"m7.2; port RA2/Foot.cpp FootClass::Persist_Extra"
 game.exe,0x004ca130,FootClass::In_Which_Layer,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004ca160,FootClass::Set_Coord,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004ca1a0,,Foot.cpp,unknown,order
@@ -5752,7 +5752,7 @@ game.exe,0x004fea20,HoverLocomotionClass::Push,HoverLocomotion.cpp,reconstructed
 game.exe,0x004febd0,HoverLocomotionClass::Shove,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fec30,HoverLocomotionClass::Start_Spin,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fec80,HoverLocomotionClass::vf3,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fecc0,HoverLocomotionClass::vf5,HoverLocomotion.cpp,named,rtti:guess
+game.exe,0x004fecc0,HoverLocomotionClass::Load,HoverLocomotion.cpp,reconstructed,"m7.2; port RA2/HoverLocomotion.cpp Persist"
 game.exe,0x004fed10,HoverLocomotionClass::vf1d,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004fedd0,HoverLocomotionClass::Mark_All_Occupation_Bits,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fee20,HoverLocomotionClass::Is_Moving_Here,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
@@ -5836,8 +5836,8 @@ game.exe,0x005083b0,InfantryClass::vf38,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508410,InfantryClass::Mark_Occupation_Bits,Infantry.CPP,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x005084a0,InfantryClass::Clear_Occupation_Bits,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508530,InfantryClass::vfae,Infantry.CPP,named,rtti:ra1
-game.exe,0x00508570,InfantryClass::vf5,Infantry.CPP,named,rtti:ra1
-game.exe,0x00508710,InfantryClass::vf6,Infantry.CPP,named,rtti:ra1
+game.exe,0x00508570,InfantryClass::Load,Infantry.CPP,reconstructed,"m7.2; unique ID table, Dying list; port RA2/Infantry.cpp"
+game.exe,0x00508710,InfantryClass::Save,Infantry.CPP,reconstructed,"m7.2; port RA2/Infantry.cpp"
 game.exe,0x00508730,InfantryClass::Walk_Blocked,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508750,InfantryClass::Walk_Stopped,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508770,InfantryClass::Ready_To_Commence,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
@@ -5907,8 +5907,8 @@ game.exe,0x0050a990,InfantryTypeClass::vf28,Idata.cpp,named,rtti:ra1
 game.exe,0x0050a9a0,InfantryTypeClass::vf29,Idata.cpp,named,rtti:ra1
 game.exe,0x0050a9b0,InfantryTypeClass::Fixup_Coord,Idata.cpp,reconstructed,inferred name; port RA2/Infantry.cpp
 game.exe,0x0050aa20,InfantryTypeClass::vfd,Idata.cpp,named,rtti:ra1
-game.exe,0x0050ab40,InfantryTypeClass::vf5,Idata.cpp,named,rtti:ra1
-game.exe,0x0050ad80,InfantryTypeClass::vf6,Idata.cpp,named,rtti:ra1
+game.exe,0x0050ab40,InfantryTypeClass::Load,Idata.cpp,partial,"VoiceComment, DeadBodies, DeathAnims, 0x260 sequence bytes; port RA2/Idata.cpp Persist_Extra; types re-created from the INI files, matched by ID"
+game.exe,0x0050ad80,InfantryTypeClass::Save,Idata.cpp,reconstructed,port RA2/Idata.cpp Persist_Extra
 game.exe,0x0050ae90,InfantryTypeClass::vf3,Idata.cpp,named,rtti:ra1
 game.exe,0x0050aed0,InfantryTypeClass::Find_Or_Make,Idata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x0050af60,InfantryTypeClass::vfb,Idata.cpp,named,rtti:ra1
@@ -6873,7 +6873,7 @@ game.exe,0x0052f960,JumpjetLocomotionClass::Stop_Moving,JumpjetLocomotion.cpp,re
 game.exe,0x0052fa8a,,JumpjetLocomotion.cpp,unknown,order
 game.exe,0x0052fb70,JumpjetLocomotionClass::Do_Turn,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fba0,JumpjetLocomotionClass::vf3,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052fbe0,JumpjetLocomotionClass::vf5,JumpjetLocomotion.cpp,named,rtti:guess
+game.exe,0x0052fbe0,JumpjetLocomotionClass::Load,JumpjetLocomotion.cpp,reconstructed,"m7.2; port RA2/JumpjetLocomotion.cpp Persist"
 game.exe,0x0052fc10,JumpjetLocomotionClass::In_Which_Layer,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fca0,JumpjetLocomotionClass::Process_Grounded,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; aircraft tracker list not ported
 game.exe,0x0052fd50,JumpjetLocomotionClass::Process_Ascending,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; factory radio 0x117B not ported
@@ -7239,20 +7239,20 @@ game.exe,0x0053b0c0,,Slider.cpp,unknown,near
 game.exe,0x0053b0e0,LoadOptionsClass::LoadOptionsClass,Slider.cpp,reconstructed,near; port RA2/Loaddlg.cpp
 game.exe,0x0053b130,LoadOptionsClass::~LoadOptionsClass,Slider.cpp,reconstructed,near; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053b190,LoadOptionsClass::LoadDialog,LoadDlg.CPP,reconstructed,near; port RA2/Loaddlg.cpp
-game.exe,0x0053b1b0,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b1e0,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b280,,LoadDlg.CPP,unknown,near
+game.exe,0x0053b1b0,LoadOptionsClass::SaveDialog,LoadDlg.CPP,reconstructed,near; inferred name; mode 2; port RA2/Loaddlg.cpp
+game.exe,0x0053b1e0,LoadOptionsClass::DeleteDialog,LoadDlg.CPP,reconstructed,near; inferred name; mode 3; port RA2/Loaddlg.cpp
+game.exe,0x0053b280,Save_Dialog_Command,LoadDlg.CPP,reconstructed,near; inferred name; WM_COMMAND of dialog 0x2B4; port RA2/Loaddlg.cpp
 game.exe,0x0053b3d0,Load_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0xB7; port RA2/Loaddlg.cpp
-game.exe,0x0053b530,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b650,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b770,LoadOptionsClass::Process,LoadDlg.CPP,partial,path; inferred name; mode 1 (load) only; loading the save not ported; port RA2/Loaddlg.cpp
+game.exe,0x0053b530,Save_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0x2B4; port RA2/Loaddlg.cpp
+game.exe,0x0053b650,Delete_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0x2B5; port RA2/Loaddlg.cpp
+game.exe,0x0053b770,LoadOptionsClass::Process,LoadDlg.CPP,reconstructed,path; inferred name; modes 1 load / 2 save / 3 delete; port RA2/Loaddlg.cpp
 game.exe,0x0053c010,LoadOptionsClass::Clear_Files,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053c040,LoadOptionsClass::Fill_List,LoadDlg.CPP,partial,path; inferred name; the save mode's new entry not ported; port RA2/Loaddlg.cpp
 game.exe,0x0053c5c0,LoadOptionsClass::Has_Saved_Games,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053c650,Compare_Entries,LoadDlg.CPP,reconstructed,order; inferred name; qsort newest first; port RA2/Loaddlg.cpp
-game.exe,0x0053c680,LoadOptionsClass::LoadMission,LoadDlg.CPP,named,path yrpp
-game.exe,0x0053c760,LoadOptionsClass::vf2,LoadDlg.CPP,named,path
-game.exe,0x0053c7d0,LoadOptionsClass::DeleteMission,LoadDlg.CPP,named,rtti:ra1
+game.exe,0x0053c680,LoadOptionsClass::LoadMission,LoadDlg.CPP,reconstructed,path yrpp; port RA2/Loaddlg.cpp (Load_Mission)
+game.exe,0x0053c760,LoadOptionsClass::SaveMission,LoadDlg.CPP,reconstructed,path; vtable slot 2; calls ScenarioClass::SaveGame 0x006554A0; port RA2/Loaddlg.cpp (Save_Mission)
+game.exe,0x0053c7d0,LoadOptionsClass::DeleteMission,LoadDlg.CPP,reconstructed,rtti:ra1; DeleteFileA; port RA2/Loaddlg.cpp (Delete_Mission)
 game.exe,0x0053c7f0,LoadOptionsClass::GetFileEntry,LoadDlg.CPP,reconstructed,rtti:ra1; vtable +0x10; port RA2/Loaddlg.cpp (Get_File_Entry)
 game.exe,0x0053c970,LoadOptionsClass::GetUIString_Load,LoadDlg.CPP,reconstructed,"path; GUI:LoadMissionMenu, inlined in RA2/Loaddlg.cpp"
 game.exe,0x0053c990,LoadOptionsClass::GetUIString_Save,LoadDlg.CPP,named,path
@@ -7297,8 +7297,8 @@ game.exe,0x0053d240,CLSIDs::Is_Ion_Sensitive,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d250,CLSIDs::AddRef,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d270,CLSIDs::Release,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d2b0,CLSIDs::QueryInterface,Locomotion.cpp,named,rtti:guess
-game.exe,0x0053d360,CLSIDs::Save,Locomotion.cpp,named,rtti:guess
-game.exe,0x0053d3c0,CLSIDs::Load,Locomotion.cpp,named,order
+game.exe,0x0053d360,CLSIDs::Save,Locomotion.cpp,reconstructed,"m7.2 locomotor base Save; port RA2/Locomotion.cpp Locomotor_Persist"
+game.exe,0x0053d3c0,CLSIDs::Load,Locomotion.cpp,reconstructed,"m7.2 locomotor base Load (u32 id + image, fix-ups +0x08/+0x0C); port RA2/Locomotion.cpp Locomotor_Persist"
 game.exe,0x0053d440,CLSIDs::GetSizeMax,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d470,CLSIDs::Push,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d480,CLSIDs::Shove,Locomotion.cpp,named,rtti:guess
@@ -8099,7 +8099,7 @@ game.exe,0x00591980,MechLocomotionClass::vf1e,MechLocomotion.cpp,named,rtti:gues
 game.exe,0x005919a0,,MechLocomotion.cpp,unknown,order
 game.exe,0x00592f70,,MechLocomotion.cpp,unknown,order
 game.exe,0x00593120,MechLocomotionClass::vf3,MechLocomotion.cpp,named,rtti:guess
-game.exe,0x00593160,MechLocomotionClass::vf5,MechLocomotion.cpp,named,rtti:guess
+game.exe,0x00593160,MechLocomotionClass::Load,MechLocomotion.cpp,partial,"m7.2; stub locomotor, base fields only (RA2/Locomotion.cpp)"
 game.exe,0x00593190,MechLocomotionClass::vf1d,MechLocomotion.cpp,named,rtti:guess
 game.exe,0x005931a0,MechLocomotionClass::vf20,MechLocomotion.cpp,named,rtti:guess
 game.exe,0x00593210,MechLocomotionClass::vf27,MechLocomotion.cpp,named,rtti:guess
@@ -9582,7 +9582,7 @@ game.exe,0x005d4540,ObjectClass::Health_Ratio,Object.cpp,reconstructed,m5.3; por
 game.exe,0x005d45b0,,Techno.CPP,unknown,near
 game.exe,0x005d4600,,Techno.CPP,unknown,calls
 game.exe,0x005d46b0,ObjectClass::GetHealthStatus,Techno.CPP,named,near yrpp
-game.exe,0x005d4760,ObjectClass::vf5,Object.cpp,named,rtti:ra1
+game.exe,0x005d4760,ObjectClass::Load,Object.cpp,reconstructed,"m7.2 IPersistStream Load; port RA2/Object.cpp ObjectClass::Persist"
 game.exe,0x005d47d0,ObjectClass::GetCellLevel,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x005d4800,ObjectClass::vf6e,Object.cpp,named,rtti:ra1
 game.exe,0x005d4810,ObjectClass::vf6c,Object.cpp,named,rtti:ra1
@@ -9657,8 +9657,8 @@ game.exe,0x005d7630,ObjectTypeClass::Load_Image,Object.cpp,reconstructed,"near; 
 game.exe,0x005d7810,ObjectTypeClass::Read_INI,Object.cpp,reconstructed,rtti:ra1; port RA2/Object.cpp; vtable +0x64
 game.exe,0x005d7bd0,Theater_Name,Object.cpp,reconstructed,order; port RA2/Object.cpp; inferred name; the NewTheater letter rule
 game.exe,0x005d7c20,Generic_Name,Object.cpp,reconstructed,order; port RA2/Object.cpp; inferred name; second letter 'G' (Type.h)
-game.exe,0x005d7c30,ObjectTypeClass::vf5,Object.cpp,named,rtti:ra1
-game.exe,0x005d7e60,ObjectTypeClass::vf6,Object.cpp,named,rtti:ra1
+game.exe,0x005d7c30,ObjectTypeClass::Load,Object.cpp,partial,"nothing after the image; types re-created from the INI files, matched by ID (Type.h load constructor)"
+game.exe,0x005d7e60,ObjectTypeClass::Save,Object.cpp,reconstructed,image only (AbstractTypeClass::Persist)
 game.exe,0x005d7e80,ObjectTypeClass::vf7,Object.cpp,named,rtti:ra1
 game.exe,0x005d7eb3,,Object.cpp,unknown,order
 game.exe,0x005d7ef0,,Object.cpp,unknown,order
@@ -9769,8 +9769,8 @@ game.exe,0x005dc960,OverlayTypeClass::Init,Odata.cpp,reconstructed,order; port R
 game.exe,0x005dcaa0,OverlayTypeClass::Read_INI,Odata.cpp,reconstructed,rtti:ra1; port RA2/Odata.cpp; vtable +0x64
 game.exe,0x005dcd50,OverlayTypeClass::vf1b,Odata.cpp,named,rtti:ra1
 game.exe,0x005dcd70,OverlayTypeClass::vfd,Odata.cpp,named,rtti:ra1
-game.exe,0x005dce10,OverlayTypeClass::vf5,Odata.cpp,named,rtti:ra1
-game.exe,0x005dcf10,OverlayTypeClass::vf6,Odata.cpp,named,rtti:ra1
+game.exe,0x005dce10,OverlayTypeClass::Load,Odata.cpp,partial,"port RA2/Odata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x005dcf10,OverlayTypeClass::Save,Odata.cpp,reconstructed,port RA2/Odata.cpp
 game.exe,0x005dcf30,OverlayTypeClass::vf3,Odata.cpp,named,rtti:ra1
 game.exe,0x005dcf70,OverlayTypeClass::Find_Or_Make,Odata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x005dd000,,Odata.cpp,unknown,order
@@ -10696,8 +10696,8 @@ game.exe,0x00620830,ParticleSystemTypeClass::Read_INI,ParticleSystemType.cpp,par
 game.exe,0x00620b90,,ParticleSystemType.cpp,unknown,order
 game.exe,0x00620c60,ParticleSystemTypeClass::vfd,ParticleSystemType.cpp,named,rtti:guess
 game.exe,0x00620d00,ParticleSystemTypeClass::vf3,ParticleSystemType.cpp,named,rtti:guess
-game.exe,0x00620d40,ParticleSystemTypeClass::vf5,ParticleSystemType.cpp,named,rtti:guess
-game.exe,0x00620d90,ParticleSystemTypeClass::vf6,ParticleSystemType.cpp,named,rtti:guess
+game.exe,0x00620d40,ParticleSystemTypeClass::Load,ParticleSystemType.cpp,partial,"port RA2/ParticleSystemType.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x00620d90,ParticleSystemTypeClass::Save,ParticleSystemType.cpp,reconstructed,port RA2/ParticleSystemType.cpp
 game.exe,0x00620db0,,ParticleSystemType.cpp,unknown,order
 game.exe,0x00620df0,ParticleSystemTypeClass::Find_Or_Make,ParticleSystemType.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00620e80,ParticleSystemTypeClass::vfc,ParticleSystemType.cpp,named,rtti:guess
@@ -10724,8 +10724,8 @@ game.exe,0x00621490,ParticleTypeClass::Read_INI,ParticleType.cpp,reconstructed,p
 game.exe,0x00621960,,ParticleType.cpp,unknown,order
 game.exe,0x00621a10,ParticleTypeClass::vfd,ParticleType.cpp,named,rtti:guess
 game.exe,0x00621b50,ParticleTypeClass::vf3,ParticleType.cpp,named,rtti:guess
-game.exe,0x00621b90,ParticleTypeClass::vf5,ParticleType.cpp,named,rtti:guess
-game.exe,0x00621cd0,ParticleTypeClass::vf6,ParticleType.cpp,named,rtti:guess
+game.exe,0x00621b90,ParticleTypeClass::Load,ParticleType.cpp,partial,"ColorList (3-byte items); port RA2/ParticleType.cpp Persist_Extra; types re-created from the INI files, matched by ID"
+game.exe,0x00621cd0,ParticleTypeClass::Save,ParticleType.cpp,reconstructed,port RA2/ParticleType.cpp Persist_Extra
 game.exe,0x00621d50,ParticleTypeClass::Find_Or_Make,ParticleType.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00621de0,ParticleTypeClass::vfa,ParticleType.cpp,named,rtti:guess
 game.exe,0x00621e00,,ParticleType.cpp,unknown,order
@@ -10977,8 +10977,8 @@ game.exe,0x00636b60,RadioClass::vf34,Radio.cpp,named,rtti:ra1
 game.exe,0x00636b80,RadioClass::vf96,Radio.cpp,named,rtti:ra1
 game.exe,0x00636ba0,RadioClass::Detach,Radio.cpp,reconstructed,m5.1; port RA2/Radio.cpp
 game.exe,0x00636bf0,RadioClass::vfd,Radio.cpp,named,rtti:ra1
-game.exe,0x00636c60,RadioClass::vf5,Radio.cpp,named,rtti:ra1
-game.exe,0x00636d20,RadioClass::vf6,Radio.cpp,named,rtti:ra1
+game.exe,0x00636c60,RadioClass::Load,Radio.cpp,reconstructed,"m7.2; contacts vector after the image; port RA2/Radio.cpp Persist/Persist_Extra"
+game.exe,0x00636d20,RadioClass::Save,Radio.cpp,reconstructed,"m7.2; port RA2/Radio.cpp Persist/Persist_Extra"
 game.exe,0x00636d90,RadioClass::vf95,Radio.cpp,named,rtti:ra1
 game.exe,0x00636dc0,RadioClass::vf98,Radio.cpp,named,rtti:ra1
 game.exe,0x00636e10,,Radio.cpp,unknown,order
@@ -11227,7 +11227,7 @@ game.exe,0x0063e7d0,RocketLocomotionClass::Explode,RocketLocomotion.cpp,partial,
 game.exe,0x0063ea80,RocketLocomotionClass::Move_To,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063eb50,RocketLocomotionClass::Stop_Moving,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063eb60,RocketLocomotionClass::vf3,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063eba0,RocketLocomotionClass::vf5,RocketLocomotion.cpp,named,rtti:guess
+game.exe,0x0063eba0,RocketLocomotionClass::Load,RocketLocomotion.cpp,reconstructed,"m7.2; port RA2/RocketLocomotion.cpp Persist"
 game.exe,0x0063ebf0,RocketLocomotionClass::In_Which_Layer,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063ec00,RocketLocomotionClass::Draw_Matrix,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063ed30,RocketLocomotionClass::vf9,RocketLocomotion.cpp,named,rtti:guess
@@ -11954,8 +11954,8 @@ game.exe,0x00675600,ShipLocomotionClass::ShipLocomotionClass,ShipLocomotion.cpp,
 game.exe,0x006756a0,ShipLocomotionClass::~ShipLocomotionClass,ShipLocomotion.cpp,reconstructed,m5.7; port RA2/ShipLocomotion.cpp
 game.exe,0x006756d0,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006757e0,ShipLocomotionClass::vf0,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675840,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x006758c0,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
+game.exe,0x00675840,ShipLocomotionClass::Load,ShipLocomotion.cpp,reconstructed,"m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist"
+game.exe,0x006758c0,ShipLocomotionClass::Save,ShipLocomotion.cpp,reconstructed,"m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist"
 game.exe,0x006759a0,ShipLocomotionClass::vf3,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006759f0,ShipLocomotionClass::vf4,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x00675a30,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
@@ -12248,8 +12248,8 @@ game.exe,0x006880a0,SmudgeTypeClass::vf23,Sdata.cpp,named,rtti:ra1
 game.exe,0x006880d0,SmudgeTypeClass::vf28,Sdata.cpp,partial,rtti:ra1; no alpha/Z blitter yet; port RA2/Sdata.cpp
 game.exe,0x006881b0,SmudgeTypeClass::Read_INI,Sdata.cpp,reconstructed,rtti:ra1; port RA2/Sdata.cpp; vtable +0x64
 game.exe,0x006882b0,SmudgeTypeClass::vfd,Sdata.cpp,named,rtti:ra1
-game.exe,0x00688310,SmudgeTypeClass::vf5,Sdata.cpp,named,rtti:ra1
-game.exe,0x00688370,SmudgeTypeClass::vf6,Sdata.cpp,named,rtti:ra1
+game.exe,0x00688310,SmudgeTypeClass::Load,Sdata.cpp,partial,"port RA2/Sdata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x00688370,SmudgeTypeClass::Save,Sdata.cpp,reconstructed,port RA2/Sdata.cpp
 game.exe,0x00688390,SmudgeTypeClass::vf3,Sdata.cpp,named,rtti:ra1
 game.exe,0x006883d0,SmudgeTypeClass::Find_Or_Make,Sdata.cpp,reconstructed,near; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00688460,,Sdata.cpp,unknown,near
@@ -12294,8 +12294,8 @@ game.exe,0x0068a650,SpawnManagerClass::Count_Docked,Techno.CPP,reconstructed,m5.
 game.exe,0x0068a680,SpawnManagerClass::Count_Launching,SpawnManager.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; inferred name
 game.exe,0x0068a6a0,SpawnManagerClass::vfd,SpawnManager.cpp,named,rtti:guess
 game.exe,0x0068a790,SpawnManagerClass::vf3,SpawnManager.cpp,named,rtti:guess
-game.exe,0x0068a7d0,SpawnManagerClass::vf5,SpawnManager.cpp,named,rtti:guess
-game.exe,0x0068a970,SpawnManagerClass::vf6,SpawnManager.cpp,named,rtti:guess
+game.exe,0x0068a7d0,SpawnManagerClass::Load,SpawnManager.cpp,reconstructed,SpawnControl vector (0x18-byte items); port RA2/SpawnManager.cpp
+game.exe,0x0068a970,SpawnManagerClass::Save,SpawnManager.cpp,reconstructed,port RA2/SpawnManager.cpp
 game.exe,0x0068a9e0,SpawnManagerClass::vfc,SpawnManager.cpp,named,rtti:guess
 game.exe,0x0068a9f0,SpawnManagerClass::vfb,SpawnManager.cpp,named,rtti:guess
 game.exe,0x0068aa00,SpawnManagerClass::vf8,SpawnManager.cpp,named,rtti:guess
@@ -13034,8 +13034,8 @@ game.exe,0x0069efa0,,SuperWeaponType.cpp,unknown,near
 game.exe,0x0069efc0,,SuperWeaponType.cpp,unknown,near
 game.exe,0x0069f000,SuperWeaponTypeClass::SuperWeaponTypeClass,SuperWeaponType.cpp,reconstructed,near; port RA2/SuperWeaponType.cpp
 game.exe,0x0069f1f0,SuperWeaponTypeClass::vf3,SuperWeaponType.cpp,named,rtti:guess
-game.exe,0x0069f230,SuperWeaponTypeClass::vf5,SuperWeaponType.cpp,named,rtti:guess
-game.exe,0x0069f300,SuperWeaponTypeClass::vf6,SuperWeaponType.cpp,named,rtti:guess
+game.exe,0x0069f230,SuperWeaponTypeClass::Load,SuperWeaponType.cpp,partial,"port RA2/SuperWeaponType.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x0069f300,SuperWeaponTypeClass::Save,SuperWeaponType.cpp,reconstructed,port RA2/SuperWeaponType.cpp
 game.exe,0x0069f320,SuperWeaponTypeClass::vfb,SuperWeaponType.cpp,named,rtti:guess
 game.exe,0x0069f330,SuperWeaponTypeClass::vfc,SuperWeaponType.cpp,named,rtti:guess
 game.exe,0x0069f340,SuperWeaponTypeClass::vfd,SuperWeaponType.cpp,named,rtti:guess
@@ -13234,8 +13234,8 @@ game.exe,0x006ab9b1,,Tactical.CPP,unknown,order
 game.exe,0x006abe0e,,Tactical.CPP,unknown,order
 game.exe,0x006ac160,Tactical::vf18,Tactical.CPP,named,order
 game.exe,0x006ac2e0,Tactical::vf3,Tactical.CPP,named,order
-game.exe,0x006ac320,Tactical::vf5,Tactical.CPP,named,order
-game.exe,0x006ac400,Tactical::vf6,Tactical.CPP,named,order
+game.exe,0x006ac320,TacticalClass::Load,Tactical.CPP,reconstructed,port RA2/Tactical.cpp Persist/Persist_Loaded
+game.exe,0x006ac400,TacticalClass::Save,Tactical.CPP,reconstructed,port RA2/Tactical.cpp Persist
 game.exe,0x006ac420,,Tactical.CPP,unknown,calls
 game.exe,0x006ac7a0,,Tactical.CPP,unknown,near
 game.exe,0x006ac7b0,,Tactical.CPP,unknown,near
@@ -13862,8 +13862,8 @@ game.exe,0x006d6230,TechnoClass::vfed,Techno.CPP,named,rtti:ra1
 game.exe,0x006d65b0,,Techno.CPP,unknown,order
 game.exe,0x006d6750,,Techno.CPP,unknown,order
 game.exe,0x006d6780,TechnoClass::vf9d,Techno.CPP,named,rtti:ra1
-game.exe,0x006d6850,TechnoClass::vf5,Techno.CPP,named,rtti:ra1
-game.exe,0x006d6a80,TechnoClass::vf6,Techno.CPP,named,rtti:ra1
+game.exe,0x006d6850,TechnoClass::Load,Techno.CPP,partial,"m7.2; unique ID table in Persist_Loaded; +0x108 vector not ported; port RA2/Techno.cpp"
+game.exe,0x006d6a80,TechnoClass::Save,Techno.CPP,reconstructed,"m7.2; port RA2/Techno.cpp TechnoClass::Persist"
 game.exe,0x006d6aa0,TechnoClass::vfd,Techno.CPP,named,rtti:ra1
 game.exe,0x006d6de0,TechnoClass::vf9a,Techno.CPP,named,rtti:ra1
 game.exe,0x006d6df0,TechnoClass::vf6f,Techno.CPP,named,rtti:ra1
@@ -13977,8 +13977,8 @@ game.exe,0x006daf20,,Techno.CPP,unknown,order
 game.exe,0x006daf60,TechnoTypeClass::Read_INI,Techno.CPP,partial,"rtti:ra1; port RA2/Techno.cpp; vtable +0x64; type references, drawing, placing, prerequisites; voices, veteran abilities and the rest skipped (Techno.cpp)"
 game.exe,0x006de0e0,TechnoTypeClass::vf2a,Techno.CPP,named,rtti:ra1
 game.exe,0x006de220,TechnoTypeClass::vf1d,Techno.CPP,named,rtti:ra1
-game.exe,0x006de260,TechnoTypeClass::vf5,Techno.CPP,named,rtti:ra1
-game.exe,0x006dec10,TechnoTypeClass::vf6,Techno.CPP,named,rtti:ra1
+game.exe,0x006de260,TechnoTypeClass::Load,Techno.CPP,partial,"18 vectors after the image (port RA2/Techno.cpp Persist_Extra, dropped on load); types re-created from the INI files, matched by ID"
+game.exe,0x006dec10,TechnoTypeClass::Save,Techno.CPP,reconstructed,port RA2/Techno.cpp Persist_Extra
 game.exe,0x006deee0,TechnoTypeClass::vf7,Techno.CPP,named,rtti:ra1
 game.exe,0x006defd0,TechnoTypeClass::vfd,Techno.CPP,named,rtti:ra1
 game.exe,0x006df5c0,TechnoTypeClass::GetWeapon,Techno.CPP,named,order
@@ -14029,8 +14029,8 @@ game.exe,0x006e0de0,TeleportLocomotionClass::Do_Turn,TeleportLocomotion.cpp,reco
 game.exe,0x006e0e10,TeleportLocomotionClass::Process,TeleportLocomotion.cpp,partial,m5.7; port RA2/TeleportLocomotion.cpp (states 2..5 not ported)
 game.exe,0x006e16f0,TeleportLocomotionClass::Timer_Check,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006e1730,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e1770,TeleportLocomotionClass::vf5,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e1810,TeleportLocomotionClass::vf6,TeleportLocomotion.cpp,named,rtti:guess
+game.exe,0x006e1770,TeleportLocomotionClass::Load,TeleportLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist"
+game.exe,0x006e1810,TeleportLocomotionClass::Save,TeleportLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist"
 game.exe,0x006e18f0,TeleportLocomotionClass::vf1d,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1900,TeleportLocomotionClass::vf0,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1960,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rtti:guess
@@ -14162,8 +14162,8 @@ game.exe,0x006e5620,,Tdata.cpp,unknown,order
 game.exe,0x006e5630,TerrainTypeClass::Read_INI,Tdata.cpp,reconstructed,rtti:ra1; port RA2/Tdata.cpp; vtable +0x64
 game.exe,0x006e5850,TerrainTypeClass::Fixup_Coord,Tdata.cpp,reconstructed,rtti:ra1 vf1b; inferred name; port RA2/Terrain.cpp TerrainClass::Fixup_Coord
 game.exe,0x006e58c0,TerrainTypeClass::vfd,Tdata.cpp,named,rtti:ra1
-game.exe,0x006e5950,TerrainTypeClass::vf5,Tdata.cpp,named,rtti:ra1
-game.exe,0x006e59c0,TerrainTypeClass::vf6,Tdata.cpp,named,rtti:ra1
+game.exe,0x006e5950,TerrainTypeClass::Load,Tdata.cpp,partial,"port RA2/Tdata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x006e59c0,TerrainTypeClass::Save,Tdata.cpp,reconstructed,port RA2/Tdata.cpp
 game.exe,0x006e59e0,TerrainTypeClass::vf3,Tdata.cpp,named,rtti:ra1
 game.exe,0x006e5a20,TerrainTypeClass::Find_Or_Make,Tdata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x006e5ab0,TerrainTypeClass::vfb,Tdata.cpp,named,rtti:ra1
@@ -14287,9 +14287,9 @@ game.exe,0x006e8d30,TiberiumClass::Read_INI,Tiberium.cpp,reconstructed,inferred 
 game.exe,0x006e8ff0,TiberiumClass::Read_All,Tiberium.cpp,reconstructed,inferred name; port RA2/Tiberium.cpp
 game.exe,0x006e90a0,TiberiumClass::vfd,Tiberium.cpp,named,rtti:guess
 game.exe,0x006e9120,TiberiumClass::vf3,Tiberium.cpp,named,rtti:guess
-game.exe,0x006e9160,TiberiumClass::vf5,Tiberium.cpp,named,rtti:guess
+game.exe,0x006e9160,TiberiumClass::Load,Tiberium.cpp,partial,timers + Debris vector; heaps rebuilt by LoadGame (Init_Growth/Init_Spread); port RA2/Tiberium.cpp
 game.exe,0x006e9380,TiberiumClass::vf7,Tiberium.cpp,named,rtti:guess
-game.exe,0x006e93b0,TiberiumClass::vf6,Tiberium.cpp,named,rtti:guess
+game.exe,0x006e93b0,TiberiumClass::Save,Tiberium.cpp,reconstructed,port RA2/Tiberium.cpp
 game.exe,0x006e9420,TiberiumClass::vfa,Tiberium.cpp,named,rtti:guess
 game.exe,0x006e9490,,Tiberium.cpp,unknown,order
 game.exe,0x006e9520,TiberiumClass::Init_Spread,Tiberium.cpp,reconstructed,m5.4; port RA2/Tiberium.cpp
@@ -14564,7 +14564,7 @@ game.exe,0x006f1200,TunnelLocomotionClass::vf8,TunnelLocomotion.cpp,named,rtti:g
 game.exe,0x006f1230,TunnelLocomotionClass::vf7,TunnelLocomotion.cpp,named,rtti:guess
 game.exe,0x006f1280,TunnelLocomotionClass::vf13,TunnelLocomotion.cpp,named,rtti:guess
 game.exe,0x006f12b0,TunnelLocomotionClass::vf3,TunnelLocomotion.cpp,named,rtti:guess
-game.exe,0x006f12f0,TunnelLocomotionClass::vf5,TunnelLocomotion.cpp,named,rtti:guess
+game.exe,0x006f12f0,TunnelLocomotionClass::Load,TunnelLocomotion.cpp,partial,"m7.2; stub locomotor, base fields only (RA2/Locomotion.cpp)"
 game.exe,0x006f1340,TunnelLocomotionClass::vf1d,TunnelLocomotion.cpp,named,rtti:guess
 game.exe,0x006f1360,TunnelLocomotionClass::vf23,TunnelLocomotion.cpp,named,rtti:guess
 game.exe,0x006f1380,TunnelLocomotionClass::vf26,TunnelLocomotion.cpp,named,rtti:guess
@@ -14863,8 +14863,8 @@ game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1
 game.exe,0x00707980,UnitClass::Mark_Occupation_Bits,Unit.CPP,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x007079e0,UnitClass::Clear_Occupation_Bits,Unit.cpp,reconstructed,m5.2; port RA2/Unit.cpp
 game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1; port RA2/Unit.cpp
-game.exe,0x00707c20,UnitClass::vf5,Unit.CPP,named,rtti:ra1
-game.exe,0x00707db0,UnitClass::vf6,Unit.CPP,named,rtti:ra1
+game.exe,0x00707c20,UnitClass::Load,Unit.CPP,reconstructed,"m7.2; unique ID table re-add; port RA2/Unit.cpp UnitClass::Persist"
+game.exe,0x00707db0,UnitClass::Save,Unit.CPP,reconstructed,"m7.2; port RA2/Unit.cpp"
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
 game.exe,0x00707e90,UnitClass::vfa,Unit.CPP,named,rtti:ra1
 game.exe,0x00707ed0,UnitClass::Record_The_Kill,Unit.CPP,partial,"vtable +0xDC; campaign pass: 7, 48, 29 before the techno part (in TechnoClass::Record_The_Kill); ShouldReplace +0x290 not ported; port RA2/Techno.cpp"
@@ -14932,8 +14932,8 @@ game.exe,0x0070b320,UnitTypeClass::Fixup_Coord,Udata.cpp,reconstructed,inferred 
 game.exe,0x0070b390,UnitTypeClass::vf2d,Udata.cpp,named,rtti:ra1
 game.exe,0x0070b3a0,UnitTypeClass::vf3,Udata.cpp,named,rtti:ra1
 game.exe,0x0070b3e0,UnitTypeClass::vfd,Udata.cpp,named,rtti:ra1
-game.exe,0x0070b480,UnitTypeClass::vf5,Udata.cpp,named,rtti:ra1
-game.exe,0x0070b520,UnitTypeClass::vf6,Udata.cpp,named,rtti:ra1
+game.exe,0x0070b480,UnitTypeClass::Load,Udata.cpp,partial,"no extras of its own; port RA2/Udata.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x0070b520,UnitTypeClass::Save,Udata.cpp,reconstructed,port RA2/Udata.cpp
 game.exe,0x0070b540,UnitTypeClass::Find_Or_Make,Udata.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x0070b5d0,UnitTypeClass::vfc,Udata.cpp,named,rtti:ra1
 game.exe,0x0070b5e0,UnitTypeClass::vfb,Udata.cpp,named,rtti:ra1
@@ -15006,8 +15006,8 @@ game.exe,0x0070ea40,,VoxelAnimType.cpp,unknown,order
 game.exe,0x0070ea60,,VoxelAnimType.cpp,unknown,order
 game.exe,0x0070eab0,VoxelAnimTypeClass::vfd,VoxelAnimType.cpp,named,rtti:guess
 game.exe,0x0070ebf0,VoxelAnimTypeClass::vf3,VoxelAnimType.cpp,named,rtti:guess
-game.exe,0x0070ec30,VoxelAnimTypeClass::vf5,VoxelAnimType.cpp,named,rtti:guess
-game.exe,0x0070ecf0,VoxelAnimTypeClass::vf6,VoxelAnimType.cpp,named,rtti:guess
+game.exe,0x0070ec30,VoxelAnimTypeClass::Load,VoxelAnimType.cpp,partial,"port RA2/VoxelAnimType.cpp; types re-created from the INI files, matched by ID"
+game.exe,0x0070ecf0,VoxelAnimTypeClass::Save,VoxelAnimType.cpp,reconstructed,port RA2/VoxelAnimType.cpp
 game.exe,0x0070ed10,VoxelAnimTypeClass::vfa,VoxelAnimType.cpp,named,rtti:guess
 game.exe,0x0070ed80,VoxelAnimTypeClass::Find_Or_Make,VoxelAnimType.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x0070ee10,VoxelAnimTypeClass::vfb,VoxelAnimType.cpp,named,rtti:guess
@@ -15396,8 +15396,8 @@ game.exe,0x0071e1a0,WalkLocomotionClass::Force_Immediate_Destination,WalkLocomot
 game.exe,0x0071e220,WalkLocomotionClass::Movement_AI,WalkLocomotion.cpp,partial,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071f590,WalkLocomotionClass::Set_Head_To,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071f900,WalkLocomotionClass::vf3,WalkLocomotion.cpp,named,rtti:guess
-game.exe,0x0071f940,WalkLocomotionClass::vf5,WalkLocomotion.cpp,named,rtti:guess
-game.exe,0x0071f9c0,WalkLocomotionClass::vf6,WalkLocomotion.cpp,named,rtti:guess
+game.exe,0x0071f940,WalkLocomotionClass::Load,WalkLocomotion.cpp,partial,"m7.2; piggyback slot not ported; port RA2/WalkLocomotion.cpp Persist"
+game.exe,0x0071f9c0,WalkLocomotionClass::Save,WalkLocomotion.cpp,partial,"m7.2; piggyback flag written 0; port RA2/WalkLocomotion.cpp Persist"
 game.exe,0x0071faa0,WalkLocomotionClass::vf1d,WalkLocomotion.cpp,named,rtti:guess
 game.exe,0x0071fab0,WalkLocomotionClass::vf0,WalkLocomotion.cpp,named,rtti:guess
 game.exe,0x0071fb10,WalkLocomotionClass::vf3,WalkLocomotion.cpp,named,rtti:guess
@@ -15436,8 +15436,8 @@ game.exe,0x0072043b,,Warhead.cpp,unknown,near
 game.exe,0x007204e0,WarheadTypeClass::Read_INI,Warhead.cpp,partial,"rtti:ra1; port RA2/Warhead.cpp; vtable +0x64; Verses, the flags, the anim list"
 game.exe,0x00720bd0,WarheadTypeClass::vfd,Warhead.cpp,named,rtti:ra1
 game.exe,0x00720d70,WarheadTypeClass::vf3,Warhead.cpp,named,rtti:ra1
-game.exe,0x00720db0,WarheadTypeClass::vf5,Warhead.cpp,named,rtti:ra1
-game.exe,0x00720ec0,WarheadTypeClass::vf6,Warhead.cpp,named,rtti:ra1
+game.exe,0x00720db0,WarheadTypeClass::Load,Warhead.cpp,partial,"AnimList vector; port RA2/Warhead.cpp Persist_Extra; types re-created from the INI files, matched by ID"
+game.exe,0x00720ec0,WarheadTypeClass::Save,Warhead.cpp,reconstructed,port RA2/Warhead.cpp Persist_Extra
 game.exe,0x00720f30,WarheadTypeClass::Find_Or_Make,Warhead.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00720fc0,WarheadTypeClass::vfa,Warhead.cpp,named,rtti:ra1
 game.exe,0x00721020,,Warhead.cpp,unknown,order
@@ -16009,8 +16009,8 @@ game.exe,0x00733a90,,Weapon.cpp,unknown,order
 game.exe,0x00733ab0,WeaponTypeClass::vfd,Weapon.cpp,named,rtti:ra1
 game.exe,0x00733c50,WeaponTypeClass::vf3,Weapon.cpp,named,rtti:ra1
 game.exe,0x00733c8b,,Weapon.cpp,unknown,order
-game.exe,0x00733c90,WeaponTypeClass::vf5,Weapon.cpp,named,rtti:ra1
-game.exe,0x00733df0,WeaponTypeClass::vf6,Weapon.cpp,named,rtti:ra1
+game.exe,0x00733c90,WeaponTypeClass::Load,Weapon.cpp,partial,"Anim, Report vectors; port RA2/Weapon.cpp Persist_Extra; types re-created from the INI files, matched by ID"
+game.exe,0x00733df0,WeaponTypeClass::Save,Weapon.cpp,reconstructed,port RA2/Weapon.cpp Persist_Extra
 game.exe,0x00733ea0,WeaponTypeClass::Find_Or_Make,Weapon.cpp,reconstructed,order; port RA2/Type.h; RA2_TYPE_HEAP
 game.exe,0x00733f30,,Weapon.cpp,unknown,order
 game.exe,0x00733f70,,Weapon.cpp,unknown,order

@@ -122,3 +122,61 @@ void RadioClass::Transmit_To_All(RadioMessageType message)
         }
     }
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. RadioClass::Load (game.exe 0x00636C60) /
+// Save (0x00636D20): after the image the contact vector (a VectorClass
+// at +0xC8: data +0xCC, size +0xD0) as u32 size and one u32 pointer per
+// slot; the slots get fix-up requests.
+
+#include "Persist.h"
+
+RadioClass::RadioClass(NoInitClass const &x) :
+    MissionClass(x),
+    ContactCount(1)
+{
+    for (int i = 0; i < MAX_CONTACTS; i++)
+        Contacts[i] = 0;
+}
+
+void RadioClass::Persist(PersistImage &image)
+{
+    MissionClass::Persist(image);
+    // +0xD0: the vector's size (the extras repeat it; Load takes those).
+    if (!image.Loading)
+        image.Put32(0xD0, (unsigned)ContactCount);
+}
+
+bool RadioClass::Persist_Extra(PersistStream &stream)
+{
+    int count = ContactCount;
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        if (count < 0 || count > 0x100) {
+            Persist_Log("RadioClass: %d contact slots", count);
+            stream.Failed = true;
+            return false;
+        }
+        ContactCount = count < MAX_CONTACTS ? count : (int)MAX_CONTACTS;
+        for (int i = 0; i < count; i++) {
+            if (i < MAX_CONTACTS) {
+                if (!stream.Ptr(Contacts[i]))
+                    return false;
+            } else {
+                // More slots than the port keeps (the exe grows the vector
+                // for transports): read and dropped.
+                unsigned id = 0;
+                if (!stream.U32(id))
+                    return false;
+                if (id != 0)
+                    Persist_Log("RadioClass: contact %d dropped", i);
+            }
+        }
+        return true;
+    }
+    for (int i = 0; i < count; i++)
+        if (!stream.Ptr(Contacts[i]))
+            return false;
+    return true;
+}

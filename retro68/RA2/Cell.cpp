@@ -25,6 +25,8 @@
 #include "Tiberium.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 // m5.4: Tiberium growth and spread.
 #include "Building.h"
 #include "Rules.h"
@@ -139,7 +141,120 @@ void CellClass::Clear(void)
     // ---- m5.7-jumpjet ----
     Jumpjet = 0;
     // ---- end ----
+    PersistFogged = false;  // Phase 7
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+
+CellClass::CellClass(NoInitClass const &x) :
+    AbstractClass(x),
+    PersistFogged(false)
+{
+    MapCoords.X = -1;
+    MapCoords.Y = -1;
+}
+
+namespace {
+
+// The cell of a save's image: the port's cell at its coordinates (+0x24,
+// +0x26), 0 for one outside the port's map (logged once).
+AbstractClass *Persist_Match_Cell(PersistImage &image)
+{
+    short x = (short)image.Get16(0x24);
+    short y = (short)image.Get16(0x26);
+    CellClass *cell = Map.Cell_Ptr(x, y);
+    if (cell == 0) {
+        static bool logged = false;
+        if (!logged)
+            Persist_Log("cell (%d,%d) of the save is not on the port's map (further ones not logged)", x, y);
+        logged = true;
+    }
+    return cell;
+}
+
+} // namespace
+
+PERSIST_MATCH_FACTORY(CellClass, RTTI_CELL, Persist_Match_Cell);
+
+// The image of Load 0x00478CB0 / Save 0x00478ED0. Loaded: the run-time
+// state (overlay and its stage or ore, smudge, the tag, the objects and
+// their occupation bits, the infantry spots' owners, the AI base bits,
+// the land type, shroud and fog). Written only: the static map data the
+// scenario load already gave the port's cells (tile, height, ramp, tube,
+// passability; the exe zeroes +0x34 and +0x4C after its load) and the
+// light (a cache the port recomputes: +0x104..+0x114). Not kept by the
+// port: +0x2C bridge owner cell, +0x30, +0x40 rubble building type, +0x50
+// wall owner, +0x5C..+0xD8 (cloak/sensor bits, redraw rectangle), +0xF0
+// radiation level and +0xF8 its RadSite, +0x130..+0x13C.
+void CellClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    if (image.Loading) {
+        PersistFogged = image.Get32(0x28) != 0;
+    } else {
+        image.Cell(0x24, MapCoords);
+        image.I32(0x38, IsoTileTypeIndex);
+        image.I32(0x4C, Passability);
+        image.I32(0x104, Intensity);
+        image.I16(0x108, Ambient);
+        image.I16(0x10A, IntensityNormal);
+        image.I16(0x10C, IntensityTerrain);
+        image.I16(0x10E, IntensityObject);
+        image.I16(0x110, TintRed);
+        image.I16(0x112, TintGreen);
+        image.I16(0x114, TintBlue);
+        image.I16(0x116, TubeIndex);
+        image.U8(0x118, Unknown118);
+        image.U8(0x119, IsIceGrowthAllowed);
+        image.U8(0x11A, SubTile);
+        image.I8(0x11B, Level);
+        image.U8(0x11C, SlopeIndex);
+        image.I8(0x11D, Height);
+    }
+    image.Ptr(0x3C, CellTag);
+    image.I32(0x44, OverlayTypeIndex);
+    image.I32(0x48, SmudgeTypeIndex);
+    image.I32(0x54, InfantryOwner);
+    image.I32(0x58, AltInfantryOwner);
+    image.U32(0xDC, BaseOwners);
+    image.Ptr(0xE0, Jumpjet);
+    image.Ptr(0xE4, OccupierPtr);
+    image.Ptr(0xE8, AltOccupierPtr);
+    image.I32(0xEC, LandType);
+    image.U8(0x11E, OverlayData);
+    image.U8(0x11F, SmudgeData);
+    image.I8(0x120, ShroudMask);
+    image.I8(0x121, FogMask);
+    image.U8(0x122, TerrainAround);
+    image.U32(0x124, OccupationFlags);
+    image.U32(0x128, AltOccupationFlags);
+    image.U32(0x12C, SightFlags);
+    // +0x140: the port keeps the low 23 bits (Clear keeps the upper ones
+    // in the exe).
+    unsigned flags = Flags & 0x007FFFFF;
+    image.U32(0x140, flags);
+    if (image.Loading) {
+        Flags = flags & 0x007FFFFF;
+        // 0x00478E8F: the overlays 0xB3 and 0xF2 do not survive a load.
+        if (OverlayTypeIndex == 0xB3 || OverlayTypeIndex == 0xF2) {
+            OverlayTypeIndex = -1;
+            OverlayData = 0;
+        }
+    }
+}
+
+// The fogged objects (+0x28; only when the image's pointer is set): u32
+// count, then the FoggedObjectClass pointers. Dropped on load; the port
+// writes none (the pointer stays 0).
+bool CellClass::Persist_Extra(PersistStream &stream)
+{
+    if (!stream.Loading || !PersistFogged)
+        return true;
+    PersistFogged = false;
+    return Persist_Unkept_List(stream, 4);
+}
+
+// ---- end Phase 7 ----
 
 // game.exe 0x00473B30
 void CellClass::Occupy_Down(ObjectClass *object)

@@ -31,6 +31,10 @@ public:
     virtual ~WalkLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_WALK; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // Slot 4 (0x0071DEA0)
     virtual bool Is_Moving(void) { return IsMoving; }
     // Slot 5 (0x0071DF10): the destination while moving, else empty.

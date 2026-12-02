@@ -110,6 +110,7 @@ set(RA2_GAME_SOURCES
     RA2/Abstract.cpp
     RA2/Persist.cpp
     RA2/Saveload.cpp
+    RA2/PersistTest.cpp  # Phase 7 test harness (RA2_PERSIST_TEST, RA2_PERSIST_STATE)
     RA2/AbsType.cpp
     RA2/Object.cpp
     RA2/Objdraw.cpp
@@ -207,6 +208,7 @@ set(RA2_GAME_SOURCES
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp
     RA2/RocketTest.cpp
+    RA2/PersistTechnoTest.cpp  # m7.2 techno save/load test (RA2_PERSIST_TEST)
     # m5.4 production and economy
     RA2/Factory.cpp
     RA2/Production.cpp

@@ -215,7 +215,7 @@ LoadProgressManager::~LoadProgressManager(void)
     // 0x006F2510 / 0x006F26D0: the loading palettes freed.
     delete Convert;
     Convert = 0;
-    delete[] Palette;
+    operator delete(Palette);
     Palette = 0;
     delete LoadMix;
     LoadMix = 0;
@@ -237,7 +237,7 @@ void LoadProgressManager::Load_Art(void)
     }
     delete Convert;
     Convert = 0;
-    delete[] Palette;
+    operator delete(Palette);
     Palette = 0;
     Create_Convert_From_File(SinglePlayerChoice != 0 ? "MPLSOBS.PAL" : "MPLS.PAL", &Palette, &Convert);
 }

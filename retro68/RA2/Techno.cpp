@@ -262,6 +262,43 @@ TypeList<TechnoTypeClass *> &TechnoTypeClass::All(void)
 }
 // ---- end ----
 
+// ---- Phase 7 (agent D): TechnoTypeClass's part of the save games ----
+#include "PersistList.h"
+
+// Load 0x006DE260 / Save 0x006DEC10: after the image (ObjectTypeClass's
+// Load 0x005D7C30 / Save 0x005D7E60 add nothing) 18 vectors, each a u32
+// count and 4-byte items, in this order: Dock (+0x3AC), DebrisTypes
+// (+0x2E4), DebrisAnims (+0x510), VoiceSelect (+0x3D0), VoiceMove,
+// VoiceAttack, VoiceSpecialAttack, VoiceDie, VoiceFeedback, MoveSound,
+// DieSound (+0x3EC .. +0x494), Explosion (+0x644), DestroyAnim (+0x660),
+// DebrisMaximums (+0x300), Prerequisite (+0x560), PrerequisiteOverride
+// (+0x57C), DamageParticleSystems (+0x68C), DestroyParticleSystems
+// (+0x6A8). Rules data the port reads from the INI files: dropped on load,
+// the port's lists on save.
+bool TechnoTypeClass::Persist_Extra(PersistStream &stream)
+{
+    Persist_Type_Ptr_List(stream, Dock);
+    Persist_Type_Ptr_List(stream, DebrisTypes);
+    Persist_Type_Ptr_List(stream, DebrisAnims);
+    Persist_Type_Int_List(stream, VoiceSelect);
+    Persist_Type_Int_List(stream, VoiceMove);
+    Persist_Type_Int_List(stream, VoiceAttack);
+    Persist_Type_Int_List(stream, VoiceSpecialAttack);
+    Persist_Type_Int_List(stream, VoiceDie);
+    Persist_Type_Int_List(stream, VoiceFeedback);
+    Persist_Type_Int_List(stream, MoveSound);
+    Persist_Type_Int_List(stream, DieSound);
+    Persist_Type_Ptr_List(stream, Explosion);
+    Persist_Type_Ptr_List(stream, DestroyAnim);
+    Persist_Type_Int_List(stream, DebrisMaximums);
+    Persist_Type_Int_List(stream, Prerequisite);
+    Persist_Type_Int_List(stream, PrerequisiteOverride);
+    Persist_Type_Ptr_List(stream, DamageParticleSystems);
+    Persist_Type_Ptr_List(stream, DestroyParticleSystems);
+    return !stream.Failed;
+}
+// ---- end Phase 7 (agent D) ----
+
 // game.exe 0x006DAF60 (2574 lines in the decompiler). Read here, in the
 // exe's order: every field that refers to another type (so the heaps get
 // the exe's order), what placing and drawing a techno at rest needs, the
@@ -1795,3 +1832,132 @@ bool TechnoClass::Set_Owner(HouseClass *house, bool announce)
     return true;
 }
 // ---- end ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. TechnoClass::Load (game.exe 0x006D6850) /
+// Save (0x006D6A80, RadioClass's only): no extras of its own. Load
+// requests fix-ups for +0x1B4 (House), +0x25C..+0x278 (the particle
+// systems), +0x1B0, +0x3F8, +0x228, +0x22C, +0x230, +0x384, +0x238,
+// +0x234, +0x23C, +0x40C, +0x410, +0x208, +0x20C, +0xFC, +0x27C and
+// +0x108 (an object with +0x108 set goes into the vector 0x00AC0BF8;
+// neither is ported), clears +0x408 and sets +0x3EC = 1, +0x3F0 = 0.
+// The unique ID table entry is the derived classes' Load
+// (Persist_Loaded). Verified against four Windows saves (ALL01T,
+// SOV01T, SAVE0029, SAVE4823; docs/findings.md "Save games: techno
+// family").
+
+#include "TechnoPersist.h"
+
+TechnoClass::TechnoClass(NoInitClass const &x) :
+    RadioClass(x)
+{
+    TarCom = 0;
+    SuspendedTarCom = 0;
+    ArchiveTarget = 0;
+    Destination = 0;
+    IsTethered = false;
+    IsDiscoveredByPlayer = false;
+    House = 0;
+    Group = -1;
+    LastSightRange = 0;
+    RandomValue = 0;
+    IsWithinUsableArea = false;
+    Passengers.NumPassengers = 0;
+    Passengers.First = 0;
+    AngleRotatedForwards = 0.0f;
+    SpawnedInAir = false;
+    Veterancy = 0.0;
+    LastRank = -1;
+    FireParticleSystem = 0;
+    SparkParticleSystem = 0;
+    DamageParticleSystem = 0;
+    ROFTimerStart = 0;
+    ROFTimerLeft = 0;
+    LastROF = 0;
+    Ammo = -1;
+    BurstIndex = 0;
+    ArmorBias = 1.0;
+    FirepowerBias = 1.0;
+    SpawnManager = 0;
+    SpawnOwner = 0;
+    BeingWarpedOut = false;
+    WarpingOut = false;
+    IsImmobilized = false;
+    ChronoState = 0;
+    ChronoLockRemaining = 0;
+    ChronoDestCoords = Make_Coord(0, 0, 0);
+    for (int i = 0; i < 4; i++)
+        Storage[i] = 0.0f;
+    HarvStage = 0;
+    HarvStageStart = -1;
+    HarvStageLength = 0;
+    HarvStageRate = 0;
+}
+
+void TechnoClass::Persist(PersistImage &image)
+{
+    RadioClass::Persist(image);
+    // ObjectClass's StageClass (+0xE0 stage, +0xE4 timer, +0xF0 rate);
+    // infantry and buildings map their own names for it after this.
+    image.I32(0xE0, HarvStage);
+    image.I32(0xE4, HarvStageStart);
+    image.I32(0xEC, HarvStageLength);
+    image.I32(0xF0, HarvStageRate);
+    // PassengersClass (+0xF8 the count, +0xFC the first).
+    image.I32(0xF8, Passengers.NumPassengers);
+    image.Ptr(0xFC, Passengers.First);
+    image.I32(0x110, LastRank);
+    image.Double(0x118, Veterancy);
+    image.Double(0x120, ArmorBias);
+    image.Double(0x128, FirepowerBias);
+    // The iron curtain timer (+0x154); the port's State (Techno.h says
+    // +0x16C) is not saved: +0x16C is the unused word of the timer at
+    // +0x160 (heap garbage in the Windows saves).
+    image.I32(0x154, IronCurtain.Start);
+    image.I32(0x15C, IronCurtain.Left);
+    image.I32(0x1AC, Group);
+    image.Ptr(0x1B0, ArchiveTarget);
+    image.Ptr(0x1B4, House);
+    image.I32(0x1F4, LastSightRange);
+    image.Bool(0x204, BeingWarpedOut);
+    image.Bool(0x205, WarpingOut);
+    image.Bool(0x210, IsImmobilized);
+    image.I32(0x214, ChronoState);
+    image.I32(0x218, ChronoLockRemaining);
+    image.Coord(0x21C, ChronoDestCoords);
+    image.Ptr(0x228, TarCom);
+    image.Ptr(0x22C, SuspendedTarCom);
+    image.Ptr(0x238, SpawnManager);
+    image.Ptr(0x23C, SpawnOwner);
+    image.Float(0x240, AngleRotatedForwards);
+    image.I32(0x244, ROFTimerStart);
+    image.I32(0x24C, ROFTimerLeft);
+    image.I32(0x250, LastROF);
+    image.I32(0x254, Ammo);
+    image.Ptr(0x25C, FireParticleSystem);
+    image.Ptr(0x260, SparkParticleSystem);
+    image.Ptr(0x268, DamageParticleSystem);
+    for (int i = 0; i < 4; i++)
+        image.Float(0x294 + 4 * i, Storage[i]);
+    // +0x2C8 is the barrel facing (not kept), +0x2E0 the body, +0x2F8
+    // the turret.
+    Persist_Facing(image, 0x2E0, PrimaryFacing);
+    Persist_Facing(image, 0x2F8, TurretFacing);
+    image.I32(0x310, BurstIndex);
+    image.U16(0x320, RandomValue);
+    image.Bool(0x32C, SpawnedInAir);
+    image.Bool(0x32D, IsWithinUsableArea);
+    image.Bool(0x370, IsTethered);
+    image.Bool(0x373, IsDiscoveredByPlayer);
+    // Destination (port-only: the exe's TechnoClass keeps none; feet use
+    // NavCom) stays 0.
+}
+
+// The derived classes' Load (Unit 0x00707C20, Infantry 0x00508570,
+// Building 0x0044EF90, Aircraft 0x0041AB80): the object leaves the
+// unique ID table and goes back in with its saved ID.
+void TechnoClass::Persist_Loaded(void)
+{
+    Unique_ID_Unregister(this);
+    Unique_ID_Register(this);
+}

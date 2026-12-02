@@ -16,6 +16,8 @@
 #include "Rules.h"
 #include "Shape.h"
 #include "ra2_platform.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 TypeList<BuildingTypeClass *> BuildingTypeClass::Array;  // 0x00A35CDC
 
@@ -241,6 +243,38 @@ BuildingTypeClass::~BuildingTypeClass(void)
         delete[] (char *)Buildup;
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+BuildingTypeClass::BuildingTypeClass(NoInitClass const &x) :
+    TechnoTypeClass(x),
+    Buildup(0),
+    BuildupAllocated(false)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(BuildingTypeClass, RTTI_BUILDINGTYPE, BuildingTypeClass::Array);
+
+// Load 0x0045DD90 / Save 0x0045E020: after TechnoTypeClass's vectors the
+// DockingOffsets (VectorClass<CoordStruct> +0x1404: u32 count, 12 bytes
+// each). Art data: dropped on load, the port's offsets on save.
+bool BuildingTypeClass::Persist_Extra(PersistStream &stream)
+{
+    if (!TechnoTypeClass::Persist_Extra(stream))
+        return false;
+    if (stream.Loading)
+        return Persist_Unkept_List(stream, 12);
+    int count = NumberOfDocks < 0 ? 0 : (NumberOfDocks > MAX_DOCKS ? MAX_DOCKS : NumberOfDocks);
+    stream.I32(count);
+    for (int i = 0; i < count; i++)
+        for (int j = 0; j < 3; j++)
+            stream.I32(DockingOffsets[i][j]);
+    return !stream.Failed;
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x00459A00. Read in the exe's order: the rules keys of what
 // placing, powering and producing a building needs, then the art part

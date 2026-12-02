@@ -68,6 +68,12 @@ public:
     // slot, empty.
     RadioClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit RadioClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
+
     // vtable +0x28 (game.exe 0x00636BA0): ObjectClass::Detach, then the
     // contact slots that hold `target` (with `all`).
     virtual void Detach(AbstractClass *target, bool all);

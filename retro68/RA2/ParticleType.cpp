@@ -12,6 +12,8 @@
 #include <strings.h>
 
 #include "Ccini.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 TypeList<ParticleTypeClass *> ParticleTypeClass::Array;  // 0x00A35E04
 
@@ -60,6 +62,33 @@ ParticleTypeClass::~ParticleTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+ParticleTypeClass::ParticleTypeClass(NoInitClass const &x) :
+    ObjectTypeClass(x),
+    ColorCount(0)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(ParticleTypeClass, RTTI_PARTICLETYPE, ParticleTypeClass::Array);
+
+// Load 0x00621B90 / Save 0x00621CD0: ColorList (+0x288, 3-byte RGB
+// items). Rules data: dropped on load.
+bool ParticleTypeClass::Persist_Extra(PersistStream &stream)
+{
+    if (stream.Loading)
+        return Persist_Unkept_List(stream, 3);
+    int count = ColorCount;
+    stream.I32(count);
+    for (int i = 0; i < count; i++)
+        stream.Write(ColorList[i], 3);
+    return !stream.Failed;
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x00621490, the keys in the exe's order. ColorList= is a list
 // of "(r,g,b)" triples; FinalDamageState='s default is the EndStateAI

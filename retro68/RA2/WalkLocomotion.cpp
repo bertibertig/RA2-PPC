@@ -594,3 +594,20 @@ void WalkLocomotionClass::Movement_AI(bool retry)
         return;
     }
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x0071F940 / 0x0071F9C0: the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void WalkLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.Coord(0x1C, DestinationCoord);
+    image.Coord(0x28, HeadToCoord);
+    image.Bool(0x34, IsMoving);
+    image.Bool(0x35, IsInProcess);
+    image.Bool(0x36, IsReallyMoving);
+    // +0x38 Piggybackee is not ported (the flag is written 0; a carried one is dropped on load).
+}
+// ---- end Phase 7 ----

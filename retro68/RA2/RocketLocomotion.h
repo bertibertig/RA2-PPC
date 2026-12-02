@@ -78,6 +78,10 @@ public:
     virtual ~RocketLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_ROCKET; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // Slot 4 (0x0063DB50): a target point is set.
     virtual bool Is_Moving(void);
     // Slot 5 (0x0063DBB0)

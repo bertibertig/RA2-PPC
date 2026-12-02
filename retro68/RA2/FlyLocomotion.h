@@ -42,6 +42,10 @@ public:
     virtual ~FlyLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_FLY; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // Slot 3 (0x004BC190): AirportBound when the owner is an aircraft of
     // an AirportBound= type.
     virtual void Link_To_Object(FootClass *object);

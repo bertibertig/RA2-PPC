@@ -62,6 +62,10 @@ public:
     virtual ~JumpjetLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_JUMPJET; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // Slot 3 (0x0052F230): the type's Jumpjet* values.
     virtual void Link_To_Object(FootClass *object);
     // Slot 4 (0x0052F350)

@@ -11,6 +11,8 @@
 
 #include "Ccini.h"
 #include "Externs.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 TypeList<InfantryTypeClass *> InfantryTypeClass::Array;  // 0x00A40354
 
@@ -74,6 +76,44 @@ InfantryTypeClass::~InfantryTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+InfantryTypeClass::InfantryTypeClass(NoInitClass const &x) :
+    TechnoTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(InfantryTypeClass, RTTI_INFANTRYTYPE, InfantryTypeClass::Array);
+
+// Load 0x0050AB40 / Save 0x0050AD80: after TechnoTypeClass's vectors
+// VoiceComment (+0xBDC, sound indices; the port does not read it),
+// DeadBodies (+0xBA4), DeathAnims (+0xBC0), then the 38 sequences
+// (0x260 bytes the pointer +0xB98 holds: start, count, facing multiplier,
+// facing; 4 x int each). Art and rules data: dropped on load.
+typedef char Persist_Sequence_Size[DO_COUNT * 16 == 0x260 ? 1 : -1];
+
+bool InfantryTypeClass::Persist_Extra(PersistStream &stream)
+{
+    if (!TechnoTypeClass::Persist_Extra(stream))
+        return false;
+    Persist_Unkept_List(stream, 4);
+    Persist_Type_Ptr_List(stream, DeadBodies);
+    Persist_Type_Ptr_List(stream, DeathAnims);
+    if (stream.Loading)
+        return stream.Skip(0x260);
+    for (int i = 0; i < DO_COUNT; i++) {
+        stream.I32(Sequence[i].StartFrame);
+        stream.I32(Sequence[i].CountFrames);
+        stream.I32(Sequence[i].FacingMultiplier);
+        stream.I32(Sequence[i].Facing);
+    }
+    return !stream.Failed;
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x0050A3C0. Skipped: Pip= (the pip colour), VoiceComment and
 // the water sounds.

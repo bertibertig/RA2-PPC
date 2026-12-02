@@ -220,6 +220,8 @@ struct PersistClassEntry {
 // tools/save_classes.py lists them).
 PersistClassEntry const *Persist_Class_By_CLSID(PersistCLSID const &clsid);
 PersistClassEntry const *Persist_Class_By_RTTI(RTTIType rtti);
+// By the exe's class name (the locomotors, which have no RTTI).
+PersistClassEntry const *Persist_Class_By_Name(char const *name);
 // Registers the factories of a ported class (each class file does it with
 // a static initializer: PERSIST_FACTORY or PERSIST_TYPE_FACTORY).
 void Persist_Register_Factory(RTTIType rtti, PersistCreateFunc create, PersistMatchFunc match);

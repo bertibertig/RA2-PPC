@@ -26,14 +26,15 @@
 //     side is here, the aircraft do not move yet.
 //
 // Not ported: the ion storm test of the launch, the radar and shroud
-// parts of the launcher's Fire, IPersistStream (save games, Phase 7).
+// parts of the launcher's Fire. Phase 7: an AbstractClass as in the exe
+// (save games: Load 0x0068A7D0 / Save 0x0068A970).
 
 #ifndef RA2_SPAWNMANAGER_H
 #define RA2_SPAWNMANAGER_H
 
+#include "Abstract.h"
 #include "Ftimer.h"
 
-class AbstractClass;
 class AircraftClass;
 class AircraftTypeClass;
 class CellClass;
@@ -65,9 +66,17 @@ struct SpawnNodeStruct {
     bool IsSpawnMissile;  // +0x14 the type is the V3 or Dreadnought rocket
 };
 
-class SpawnManagerClass
+class SpawnManagerClass : public AbstractClass
 {
 public:
+    // ---- Phase 7: save games (Persist.h; SpawnManager.cpp) ----
+    virtual RTTIType What_Am_I(void) const { return RTTI_SPAWNMANAGER; }
+    virtual int Size_Of(void) const { return 0x74; }
+    explicit SpawnManagerClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // The SpawnControl vector (+0x38): u32 count, 0x18 bytes each.
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
     enum { MAX_SPAWNS = 8 };
 
     // game.exe 0x00689710 (owner, type, count, regen, reload)
@@ -85,6 +94,7 @@ public:
     void Abandon(void);
     // game.exe 0x0068A560 (the AbstractClass Detach of the manager)
     void Detach(AbstractClass *object);
+    using AbstractClass::Detach;  // Phase 7: the base's (target, all) stays visible
     // game.exe 0x0068A630: the slots not dead.
     int Count_Alive(void) const;
     // game.exe 0x0068A650: the slots idle or reloading (on the launcher).

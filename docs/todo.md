@@ -1463,15 +1463,59 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 
 ### m7.2 Object persistence
 
-- [ ] Techno family: Object, Mission, Radio, Techno, Foot, Unit,
-      Infantry, Building, Aircraft, locomotors.
+- [x] Techno family: Object, Mission, Radio, Techno, Foot, Unit,
+      Infantry, Building, Aircraft, locomotors (NoInit constructors,
+      Persist / Persist_Extra / Persist_Loaded, Locomotor_Persist; the
+      four sample saves decode exactly; host round trip and Windows-save
+      check in tests/autotest/phase7-techno-persist.txt; findings
+      "Save games: techno family"). Open:
+  - [ ] Building: the two pointer vectors (+0x53C, +0x554) are read and
+        dropped, saved empty; the pointers +0x41C, +0x438, +0x440,
+        +0x444, +0x4D4, the anims +0x454.., +0x49C, +0x4C0 and the light
+        +0x478 are not kept (the port's Spotlight is not saved).
+  - [ ] Foot: the team links (+0x4C4..) and other unmapped fields;
+        Aircraft +0x5B4; Techno's +0x108 vector (0x00AC0BF8).
+  - [ ] TechnoClass IronCurtain.State: its real exe field (+0x16C is a
+        timer's unused word); GuardScanTimer is reset on load.
+  - [ ] Walk's piggyback slot (+0x38) is not ported (a carried
+        locomotor is dropped on load); Mech, Tunnel and DropPod are
+        stubs that keep only the base fields.
+  - [ ] With Get_All (agent A): selection lists (CurrentObjects), the
+        base-area edge list, Swizzle_Process before Persist_Loaded.
+  - [ ] RA2StgReadStream (win32_storage.c) finds no CONTENTS in
+        ALL01T.sav, which is 722643 bytes (its last sector is short);
+        padded to whole sectors it loads. Accept a short last sector.
 - [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
       task forces, scripts, triggers, tags, actions, events, AI triggers,
       waypoint paths.
-- [ ] Map and effects: Cell, Overlay, Smudge, Terrain, Tiberium,
-      Tactical, LightSource, Anim, Bullet, Particle(System), VoxelAnim,
-      Wave, spawn manager, parasite, temporal, radsite.
-- [ ] Types: match by ID, read/write the type classes' extras.
+- [x] Map (agent D): CellClass (matched by coordinates; run-time
+      fields, fogged-object vector consumed), Tactical (singleton, the
+      view position), TiberiumClass (now an AbstractTypeClass: timers,
+      Debris vector), SpawnManagerClass (now an AbstractClass: slots).
+      Verified: the four sample saves' lists load into the port with
+      every list ending at the next count; host round trip of cells,
+      Tactical and tiberium timers identical (`RA2_PERSIST_TEST`,
+      `RA2_PERSIST_STATE`, RA2/PersistTest.cpp).
+- [ ] Map and effects still open: Terrain, Anim, Bullet, Particle,
+      ParticleSystem (port classes derive from ObjectClass: need agent
+      B's `ObjectClass(NoInitClass)` and ObjectClass::Persist first);
+      LightSource (18/36 in the campaign saves), Parasite (4 in ALL01T),
+      FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
+      EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
+      CaptureManager have no port class (none but LightSource, Parasite
+      and ParticleSystem appear in the four samples). Cell fields the
+      port lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
+      radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects do
+      not appear (cells hold them).
+- [ ] LoadGame must call TiberiumClass::Init_Growth / Init_Spread after
+      Get_All (0x00656890) and recompute the passability/zones (the
+      exe's cell load zeroes +0x4C).
+- [x] Types (agent D): every type class matched by ID, load constructors
+      safe for scratch objects, the exe's extras both directions
+      (TechnoType's 18 vectors, BuildingType DockingOffsets, InfantryType
+      lists + sequences, Weapon, Warhead, ParticleType, Tiberium).
+      Unmatched in all four samples: AnimType "D". IsometricTileType is
+      not an AbstractClass in the port and appears in no save.
 
 ### m7.3 Save/load in the game
 

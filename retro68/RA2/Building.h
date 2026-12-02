@@ -21,6 +21,13 @@ public:
     BuildingClass(BuildingTypeClass *type, HouseClass *house);
     virtual ~BuildingClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit BuildingClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     virtual RTTIType What_Am_I(void) const { return RTTI_BUILDING; }
     virtual int Size_Of(void) const { return 0x5E0; }
     virtual TechnoTypeClass const *Techno_Type_Class(void) const;

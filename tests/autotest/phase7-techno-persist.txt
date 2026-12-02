@@ -1,0 +1,36 @@
+# Phase 7 (m7.2): save/load of the techno family (RA2/PersistTechnoTest.cpp).
+# The phase-5 skirmish (MP06T2, seed 0x0017F21C, the AI Africans); at frame
+# 3000 (the AI's base, harvesters and first infantry exist) every unit,
+# infantry, building and aircraft goes through save -> load into a fresh
+# NoInit object -> save, and both records must be the same bytes.
+# Windows saves: run with RA2_PERSIST_SAV="<a.sav>;<b.sav>" in the
+# environment (the paths stay out of the repository; on the host they are
+# relative to the bundle, .host-out/bundle, so link the saves there); their
+# techno records are loaded and written back, see the file's comment.
+# 2026-12-02: 73 objects round trip; ALL01T, SOV01T and the ra2ref
+# skirmish saves SAVE0029/SAVE4823: 0 record failures, 0 differing bytes
+# (ALL01T.sav padded to whole 512-byte sectors, docs/todo.md).
+# Host: RA2_HOST_SCRIPT=tests/autotest/phase7-techno-persist.txt
+#       RA2_HOST_SECONDS=900 tools/host_run.sh
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+env RA2_PERSIST_TECHNO 3000
+fail_log Persist test: FAILED
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+expect_log 600000 Persist test: done
+wait_log Persist test: done
+quit

@@ -689,3 +689,154 @@ void Foot_Attack_Obstacle(FootClass *foot, CellClass *cell)
     foot->Assign_Destination(0, true);        // vtable +0x410
 }
 // ---- end ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. FootClass::Load (game.exe 0x004C9D10) /
+// Save (0x004C9FE0): after TechnoClass's part two pointer vectors (the
+// NavQueue +0x478 and the DestinationQueue +0x49C: u32 count + items),
+// then the locomotor through OleSaveToStream (Locomotor_Persist,
+// Locomotion.cpp). Load clears +0x490, +0x434 and +0x438 and requests
+// fix-ups for +0x494, +0x498, +0x4C4, +0x4C8, +0x4CC, +0x4B8, +0x4BC,
+// +0x580 and +0x588 (the last seven are not kept by the port: team
+// links and the like, agent docs).
+
+#include "TechnoPersist.h"
+
+FootClass::FootClass(NoInitClass const &x) :
+    TechnoClass(x)
+{
+    Locomotor = 0;
+    PlanningPathIdx = -1;
+    WaypointNearbyDelta = Make_Cell(0, 0);
+    WaypointCell = Make_Cell(0, 0);
+    ThreatAvoidanceCoefficient = 0.0;
+    WalkedFramesSoFar = 0;
+    IsMoveSoundPlaying = false;
+    MoveSoundDelay = 0;
+    CurrentMapCoords = Make_Cell(0, 0);
+    LastMapCoords = Make_Cell(0, 0);
+    LastFlightMapCoords = Make_Cell(0, 0);
+    TubeCoord = Make_Coord(0, 0, 0);
+    SpeedPercentage = 0.0;
+    SpeedMultiplier = 1.0;
+    Unknown490 = 0;
+    NavCom = 0;
+    LastDestination = 0;
+    for (int i = 0; i < PATH_LENGTH; i++)
+        PathDirections[i] = PATH_END;
+    PathWaitTimes = 10;
+    Coord568 = Make_Coord(0, 0, 0);
+    TubeIndex = -1;
+    TubeFaceIndex = 0;
+    WaypointIndex = 0;
+    ShouldScatter = false;
+    IsScanLimited = false;
+    IsInitiated = false;
+    ShouldScan = false;
+    IsDeploying = false;
+    Unknown57C = false;
+    IsFiring = false;
+    Unknown57E = false;
+    SkipNextMoveTo = false;
+    TurretRotating = false;
+    Unknown59A = false;
+    Unknown59C = false;
+    InIdleMode = false;
+    Unknown59E = false;
+    IsCrushing = false;
+    MarksOccupation = true;
+    IsWaitingBlockagePath = false;
+    IsSinking = false;
+    WasNavigating = false;
+    ArrivalFrame = -100;
+    IsCrashing = false;
+    QueueUpToEnter = 0;
+    AutocreateNo = true;
+    AutocreateYes = true;
+}
+
+void FootClass::Persist(PersistImage &image)
+{
+    TechnoClass::Persist(image);
+    image.Bool(0x325, IsSinking);
+    image.Bool(0x379, AutocreateNo);
+    image.Bool(0x37A, AutocreateYes);
+    image.Ptr(0x3F8, QueueUpToEnter);
+    image.I32(0x418, PlanningPathIdx);
+    image.Cell(0x41C, WaypointNearbyDelta);
+    image.Cell(0x420, WaypointCell);
+    image.Double(0x428, ThreatAvoidanceCoefficient);
+    image.I32(0x430, WalkedFramesSoFar);
+    image.Cell(0x450, CurrentMapCoords);
+    image.Cell(0x454, LastMapCoords);
+    image.Cell(0x458, LastFlightMapCoords);
+    image.Coord(0x45C, TubeCoord);
+    image.Double(0x468, SpeedPercentage);
+    image.Double(0x470, SpeedMultiplier);
+    image.Ptr(0x494, NavCom);
+    image.Ptr(0x498, LastDestination);
+    for (int i = 0; i < PATH_LENGTH; i++)
+        image.I32(0x4D0 + 4 * i, PathDirections[i]);
+    Persist_Timer(image, 0x530, PathDelayTimer);
+    image.I32(0x53C, PathWaitTimes);
+    Persist_Timer(image, 0x540, Timer540);
+    Persist_Timer(image, 0x54C, SightTimer);
+    Persist_Timer(image, 0x558, BlockagePathTimer);
+    image.Coord(0x568, Coord568);
+    image.I8(0x574, TubeIndex);
+    image.I8(0x575, TubeFaceIndex);
+    image.I8(0x576, WaypointIndex);
+    image.Bool(0x577, ShouldScatter);
+    image.Bool(0x578, IsScanLimited);
+    image.Bool(0x579, IsInitiated);
+    image.Bool(0x57A, ShouldScan);
+    image.Bool(0x57B, IsDeploying);
+    image.Bool(0x57C, Unknown57C);
+    image.Bool(0x57D, IsFiring);
+    image.Bool(0x57E, Unknown57E);
+    image.Bool(0x598, SkipNextMoveTo);
+    image.Bool(0x599, TurretRotating);
+    image.Bool(0x59A, Unknown59A);
+    image.Bool(0x59C, Unknown59C);
+    image.Bool(0x59D, InIdleMode);
+    image.Bool(0x59E, Unknown59E);
+    image.Bool(0x59F, IsCrushing);
+    image.Bool(0x5A0, MarksOccupation);
+    image.Bool(0x5A1, IsWaitingBlockagePath);
+    if (image.Loading) {
+        // Load's own clears: the move sound (+0x434/+0x438) and +0x490.
+        IsMoveSoundPlaying = false;
+        MoveSoundDelay = 0;
+        Unknown490 = 0;
+        // Port-only state: no exe field (GuardScanTimer's Techno.h note
+        // +0x244 is the ROF timer's place; it restarts expired).
+        GuardScanTimer.Set(0);
+        WasNavigating = false;
+        ArrivalFrame = -100;
+        IsCrashing = false;
+    }
+}
+
+bool FootClass::Persist_Extra(PersistStream &stream)
+{
+    if (!TechnoClass::Persist_Extra(stream))
+        return false;
+    if (!Persist_Pointer_Vector(stream, NavQueue))
+        return false;
+    if (!Persist_Pointer_Vector(stream, DestinationQueue))
+        return false;
+    if (stream.Loading) {
+        delete Locomotor;
+        Locomotor = 0;
+    }
+    return Locomotor_Persist(stream, Locomotor);
+}
+
+// Port-only: Foots is the port's list of every foot object (the exe has
+// none; Get_All fills the class lists).
+void FootClass::Persist_Loaded(void)
+{
+    TechnoClass::Persist_Loaded();
+    if (Foots.Index_Of(this) < 0)
+        Foots.Add(this);
+}
