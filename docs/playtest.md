@@ -796,8 +796,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       weiter los) und die Missionsauslöser (z. B. die nächste
       Funkmeldung in ALL01) laufen weiter wie vor dem Speichern.
       Bäume und Animationen fehlen noch nach dem Laden (andere Klassen).
-- [ ] Bäume, Animationen und Effekte im Spielstand (m7.2 Agent J, noch
-      nicht committet): mitten in einem Gefecht mit Explosionen und
+- [ ] Bäume, Animationen und Effekte im Spielstand (m7.2 Agent J,
+      b552cb4): mitten in einem Gefecht mit Explosionen und
       fliegenden Geschossen speichern und wieder laden; ALL01T.sav und
       eine eigene Kampagnen-Speicherung laden: die Bäume stehen wie
       beim Speichern (keine doppelten, keine fehlenden, auch gefällte
