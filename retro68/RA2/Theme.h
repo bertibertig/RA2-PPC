@@ -40,6 +40,8 @@ public:
     int Get_Random_Index(int last);             // game.exe 0x006E7D80
     bool Is_Available(int index) const;         // game.exe 0x006E8440
     void Set_Volume(int volume);                // game.exe 0x006E8590 (0..255)
+    int Get_Length(int index) const;            // game.exe 0x006E8150 (seconds)
+    char const *Get_UI_Name(int index) const;   // game.exe 0x006E7CB0
 
     int Current;                // +0x00 the theme playing (-1 none)
     int Score;                  // +0x04 0x00A35D7C the theme asked for

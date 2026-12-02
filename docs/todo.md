@@ -1432,8 +1432,13 @@ music + effects in a busy battle within budget.
 
 ### m6.4 Music in the game
 
-- [ ] Theme side and scenario checks (Is_Available), the in-game play
-      list after the scenario theme, the score screen's music and sound.
+- [x] Theme side and mission checks (Is_Available, Side=, Scen +0x834),
+      MainLoop's in-game music (random theme, Options' in-game music),
+      the sound controls dialog 0x00688CD0 (tests/autotest/
+      phase6-sound-dialog.txt).
+- [ ] Scen +0x834: +1 in Do_Win, 1 in the restart 0x0065E590 (HouseWin,
+      after the m6.1 merge); 0x00A40380 held clear in Play_Movie by index.
+- [ ] The score screen's music and sound (AudioController, after m6.3).
 
 ### m6.5 PowerBook
 

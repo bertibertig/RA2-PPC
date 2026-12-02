@@ -2298,7 +2298,7 @@ game.exe,0x0046a970,CCINIClass::Get_LandType,Object.cpp,reconstructed,near; port
 game.exe,0x0046a9d0,,Object.cpp,unknown,near
 game.exe,0x0046aa00,Get_House_Type,Object.cpp,reconstructed,"inferred name; INI entry -> house type index (Find_Index, new type when missing); port RA2/Session.cpp"
 game.exe,0x0046aab0,Put_House_Type,Object.cpp,reconstructed,inferred name; house type index -> INI entry; port RA2/Skirmish.cpp
-game.exe,0x0046ab30,,Object.cpp,unknown,near
+game.exe,0x0046ab30,Read_Side_Index,Theme.cpp,reconstructed,"inferred name; INI side name -> SideClass index (new side if unknown); m6.4; port RA2/Theme.cpp Read_Side"
 game.exe,0x0046ac10,,Object.cpp,unknown,near
 game.exe,0x0046ac60,,Object.cpp,unknown,near
 game.exe,0x0046acb0,,Object.cpp,unknown,near
@@ -7375,7 +7375,7 @@ game.exe,0x0053f460,,Logic.cpp,unknown,near
 game.exe,0x0053f656,,Logic.cpp,unknown,near
 game.exe,0x0053f780,,Logic.cpp,unknown,near
 game.exe,0x0053f840,Main_Loop_End_Test,MainLoop.CPP,partial,m5.9: win/lose/restart; inferred name; port RA2/Conquer.cpp + port RA2/HouseWin.cpp
-game.exe,0x0053fbd0,Game::MainLoop,MainLoop.CPP,partial,"near; input, scrolling, view, Render; logic Phase 5; near; input, mouse keys, command keys S/X/D, scrolling, view, Render, LogicClass::AI, Queue_AI, Call_Back, Frame++, frame timer wait; m5.1; port RA2/Conquer.cpp"
+game.exe,0x0053fbd0,Game::MainLoop,MainLoop.CPP,partial,"near; input, scrolling, view, Render; logic Phase 5; near; input, mouse keys, command keys S/X/D, scrolling, view, Render, LogicClass::AI, Queue_AI, Call_Back, Frame++, frame timer wait; m5.1; in-game music check m6.4; port RA2/Conquer.cpp"
 game.exe,0x005406e0,Game::KeyboardProcess,MainLoop.CPP,partial,near; arrow keys; Escape port-only back to menu; port RA2/Conquer.cpp
 game.exe,0x00540960,,MainLoop.CPP,unknown,near
 game.exe,0x00540c10,,MainLoop.CPP,unknown,near
@@ -12261,8 +12261,8 @@ game.exe,0x00688c00,SmudgeTypeClass::vfc,Sdata.cpp,named,rtti:ra1
 game.exe,0x00688c10,SmudgeTypeClass::vf10,Sdata.cpp,named,rtti:ra1
 game.exe,0x00688c20,SmudgeTypeClass::~SmudgeTypeClass,Sdata.cpp,reconstructed,rtti:ra1; port RA2/Sdata.cpp
 game.exe,0x00688cb0,,Sdata.cpp,unknown,near
-game.exe,0x00688cd0,,Sdata.cpp,unknown,near
-game.exe,0x00688da0,,Sdata.cpp,unknown,near
+game.exe,0x00688cd0,Sound_Controls_Dialog,Sounddlg.cpp,reconstructed,"inferred name/file; dialog 0xB8 in a game, 0xD6 else; m6.4; port RA2/Sounddlg.cpp"
+game.exe,0x00688da0,Sound_Controls_Procedure,Sounddlg.cpp,reconstructed,"inferred name; volumes, music list, play/stop, shuffle/repeat; m6.4; port RA2/Sounddlg.cpp"
 game.exe,0x0068917a,,Sdata.cpp,unknown,near
 game.exe,0x006894a0,,Techno.CPP,unknown,near
 game.exe,0x006894d0,,Techno.CPP,unknown,near
@@ -14239,25 +14239,25 @@ game.exe,0x006e76f0,,Textbtn.cpp,unknown,near
 game.exe,0x006e7700,,Textbtn.cpp,unknown,near
 game.exe,0x006e7720,,Textbtn.cpp,unknown,near
 game.exe,0x006e776f,,Textbtn.cpp,unknown,near
-game.exe,0x006e7780,ThemeClass::Fill,Theme.cpp,partial,port RA2/Theme.cpp; Side= not read
+game.exe,0x006e7780,ThemeClass::Fill,Theme.cpp,reconstructed,"port RA2/Theme.cpp; Side= m6.4"
 game.exe,0x006e7890,ThemeClass::Init,Theme.cpp,partial,port RA2/Theme.cpp; stream name/settings 0x00407FA0/0x00407A70/0x00407A80 not ported
 game.exe,0x006e7a70,ThemeClass::Clear,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7af0,ThemeClass::Scan,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7c40,ThemeClass::Get_Name,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7c60,,Textbtn.cpp,unknown,near
 game.exe,0x006e7ca5,,Textbtn.cpp,unknown,near
-game.exe,0x006e7cb0,ThemeClass::GetUIName,Textbtn.cpp,named,near
+game.exe,0x006e7cb0,ThemeClass::GetUIName,Theme.cpp,reconstructed,"m6.4; port RA2/Theme.cpp (the label, looked up by the caller)"
 game.exe,0x006e7cd0,ThemeClass::AI,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7d80,ThemeClass::Get_Random_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp; Randomizer 0x00839218 stand-in
 game.exe,0x006e7e20,ThemeClass::Queue,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7eb0,ThemeClass::Play,Theme.cpp,reconstructed,port RA2/Theme.cpp; PlaySong
-game.exe,0x006e8150,ThemeClass::GetLength,Tiberium.cpp,named,near
+game.exe,0x006e8150,ThemeClass::GetLength,Theme.cpp,reconstructed,"m6.4; port RA2/Theme.cpp"
 game.exe,0x006e8180,,Tiberium.cpp,unknown,near
 game.exe,0x006e81a0,ThemeClass::Stop,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e82d0,ThemeClass::Still_Playing,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8310,,Tiberium.cpp,unknown,near
 game.exe,0x006e8340,,Tiberium.cpp,unknown,near
-game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,partial,port RA2/Theme.cpp; side and scenario checks not ported
+game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,reconstructed,"port RA2/Theme.cpp; side and mission checks m6.4"
 game.exe,0x006e8510,ThemeClass::Find_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8570,ThemeClass::GetID,Tiberium.cpp,named,near
 game.exe,0x006e8590,ThemeClass::Set_Volume,Theme.cpp,reconstructed,port RA2/Theme.cpp

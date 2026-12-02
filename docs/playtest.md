@@ -660,3 +660,9 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       PowerBook spielen – die KI baut ihre Basis, sammelt Erz, greift nach
       4–6 Minuten mit Panzern und dem Eisernen Vorhang an; ALL01 und SOV01
       bis zum Sieg, Auswertung und Start der nächsten Mission.
+- [ ] m6.4 Musik im Spiel (noch nicht committet): Gefecht starten – nach
+      dem Laden spielt sofort Musik (zufälliger Titel); Esc →
+      Spieloptionen → Sound zeigt Lautstärken, die Titelliste der eigenen
+      Seite („01 - Grinder [2:28]“ …), Zufällig/Wiederholen schließen sich
+      aus; Titel wählen + Wiedergabe wechselt mit Ausblenden, Stop
+      schaltet die Musik bis zur nächsten Wiedergabe ab.

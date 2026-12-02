@@ -5,6 +5,7 @@
 // Game::KeyboardProcess 0x005406E0).
 
 #include "Externs.h"
+#include "Sounddlg.h"
 
 #include <stdlib.h>
 #include <windows.h>
@@ -35,6 +36,8 @@
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 #include "ra2_trace.h"  // campaign pass (g_nRA2LogicTick)
+
+bool GameActive = false;  // 0x00A40380 (inferred name; m6.4)
 #include "CampaignPlay.h"  // campaign pass
 #include "Production.h"  // perf (Phase 5)
 #include "Type.h"        // perf (Phase 5)
@@ -151,6 +154,20 @@ bool Main_Loop(void)
     Process_Windows_Messages();
     if (MainWindow == NULL)
         return true;
+    // m6.4 (0x0053FC69): the in-game music. With Options' in-game music
+    // off the theme stops and stays off (-3); with it on and nothing
+    // asked for, the theme AI picks a random one (-2).
+    if (GameActive && Audio_Is_Available()) {
+        int score = Theme.Score != -1 ? Theme.Score : Theme.Pending;
+        if (!Options.InGameMusic) {
+            if (score != -3) {
+                Theme.Stop(true);
+                Theme.Queue(-3);
+            }
+        } else if (score == -1) {
+            Theme.Queue(-2);
+        }
+    }
     unsigned input = 0;
     if (WWKeyboard != 0 && WWKeyboard->Check() != 0)
         input = WWKeyboard->Get();
@@ -334,7 +351,7 @@ void Special_Dialog(void)
             SpecialDialog = SDLG_GAME_CONTROLS;
             break;
         case SDLG_SOUND:
-            RA2Log("unported: sound dialog (0x00688CD0)");
+            Sound_Controls_Dialog();  // m6.4
             SpecialDialog = SDLG_GAME_CONTROLS;
             break;
         case SDLG_GAME_CONTROLS:
@@ -441,6 +458,7 @@ void Run_Game(void)
         SpecialDialog = SDLG_NONE;
         SurrenderAllowed = true;
         SessionInGame = true;  // 0x00672DE0 (Session +0x3080)
+        GameActive = true;     // m6.4: Start_Scenario's 0x00A40380 = 1 (port: here)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
@@ -465,6 +483,7 @@ void Run_Game(void)
             continue;  // campaign pass 2: the next mission or the replay
         break;
     }
+    GameActive = false;  // m6.4: 0x00481BF0 after the game loop
     Theme.Stop(true);
     // Phase 5 finishing pass (ui): the session type stays (0x00481BF0
     // clears it only for recordings and the modem/network kinds), so

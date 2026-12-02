@@ -248,6 +248,14 @@ bool SavegameInformation::ReadFromFile(char const *name)
 // ScenarioClass: the scenario start and load (milestone m4.1).
 
 ScenarioClass Scen;
+
+namespace {
+// m6.4: the part of the constructor 0x0065B4F0 the port needs before the
+// first scenario (Scen is a plain global here).
+struct ScenarioConstructor {
+    ScenarioConstructor(void) { Scen.MissionNumber = 1; }
+} ScenarioConstructorInstance;
+}
 int NewINIFormat;
 
 namespace {

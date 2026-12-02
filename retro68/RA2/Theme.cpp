@@ -12,6 +12,11 @@
 #include "Audio.h"
 #include "Ccfile.h"
 #include "Ccini.h"
+#include "Hdata.h"
+#include "House.h"
+#include "Scenario.h"
+#include "Session.h"
+#include "Side.h"
 #include "ra2_platform.h"
 
 ThemeClass Theme;            // 0x00A35D78
@@ -44,6 +49,24 @@ void Wav_Path(char *path, char const *name)
 
 char ThemePath[260];  // 0x00AC0858
 
+// game.exe 0x0046AB30 (__cdecl ini section, key, default): the index of
+// the side named by the key; an unknown name makes a new SideClass, whose
+// index is then searched in the side heap (-1 if it is not there).
+int Read_Side(CCINIClass &ini, char const *section, char const *key, int defvalue)
+{
+    char name[0x80];
+    if (ini.Get_String(section, key, "", name, sizeof(name)) == 0)
+        return defvalue;
+    int index = SideClass::Find_Index(name);
+    if (index != -1)
+        return index;
+    SideClass *side = new SideClass(name);
+    for (int i = 0; i < SideClass::Array.Count(); i++)
+        if (SideClass::Array[i] == side)
+            return i;
+    return -1;
+}
+
 } // namespace
 
 ThemeClass::ThemeClass(void)
@@ -71,7 +94,8 @@ void ThemeClass::Clear(void)
 }
 
 // game.exe 0x006E7780: one section ('$' and '#' before the sound name
-// skipped). Partial: Side= (0x0046AB30, a side name) is not read yet.
+// skipped). Side= is a side name (0x0046AB30: SideClass::Find_Index,
+// else a new SideClass of that name).
 bool ThemeClass::Fill(ThemeControl &theme, CCINIClass &ini)
 {
     if (ini.Find_Section(theme.Name) == 0)
@@ -85,6 +109,7 @@ bool ThemeClass::Fill(ThemeControl &theme, CCINIClass &ini)
     theme.Scenario = ini.Get_Int(theme.Name, "Scenario", theme.Scenario);
     theme.Normal = ini.Get_Bool(theme.Name, "Normal", theme.Normal);
     theme.Repeat = ini.Get_Bool(theme.Name, "Repeat", theme.Repeat);
+    theme.Side = Read_Side(ini, theme.Name, "Side", theme.Side);
     if (theme.Normal)
         ini.Get_String(theme.Name, "Name", "", theme.UIName, sizeof(theme.UIName));
     return true;
@@ -183,8 +208,10 @@ bool ThemeClass::Still_Playing(void)
     return Audio_Stream_Is_Playing(Stream);
 }
 
-// game.exe 0x006E8440. Partial: the side (0x00A35DB4) and scenario
-// (0x00A3D290 + 0x834) checks need the scenario; the front end has none.
+// game.exe 0x006E8440: -3 (off) and -2 (random) always; a theme when its
+// WAV exists, it is in the normal list, it belongs to the player's side
+// (or to any side) and, outside a multiplayer session, the campaign has
+// reached its Scenario= mission.
 bool ThemeClass::Is_Available(int index) const
 {
     if (index == -3 || index == -2)
@@ -192,7 +219,30 @@ bool ThemeClass::Is_Available(int index) const
     if ((unsigned)index >= (unsigned)Count)
         return false;
     ThemeControl const *theme = Themes[index];
-    return theme->Available && theme->Normal;
+    if (!theme->Available || !theme->Normal)
+        return false;
+    if (PlayerPtr != 0 && theme->Side != -1 && PlayerPtr->Type->Side != theme->Side)
+        return false;
+    if (SessionType == 0 && Scen.MissionNumber < theme->Scenario)
+        return false;
+    return true;
+}
+
+// game.exe 0x006E8150: the length in whole seconds (ftol).
+int ThemeClass::Get_Length(int index) const
+{
+    if ((unsigned)index < (unsigned)Count)
+        return (int)Themes[index]->Length;
+    return 0;
+}
+
+// game.exe 0x006E7CB0: the theme's UI name (the exe keeps the CSF text,
+// the port its label; Sounddlg.cpp looks it up).
+char const *ThemeClass::Get_UI_Name(int index) const
+{
+    if ((unsigned)index < (unsigned)Count)
+        return Themes[index]->UIName;
+    return 0;
 }
 
 // game.exe 0x006E7D80: the same theme again when it (or the options)

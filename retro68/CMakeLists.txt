@@ -61,6 +61,7 @@ set(RA2_GAME_SOURCES
     # Phase 5 finishing pass (ui): the in-game options menu
     RA2/GOptions.cpp
     RA2/GameDlg.cpp
+    RA2/Sounddlg.cpp
     RA2/Gscreen.cpp
     RA2/Hdata.cpp
     RA2/Init.cpp

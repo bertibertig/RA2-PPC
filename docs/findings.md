@@ -5029,3 +5029,31 @@ ui-*.txt).
     than 1024 (`machw.py restore-display` by hand).
 - Retro68's libretro implements unlink/rename as "return -1", so
   remove() does nothing on the Mac; the file is deleted with HDelete.
+
+## Music in the game (m6.4, 2026-12-02)
+
+- ThemeClass::Is_Available 0x006E8440: -3/-2 always; a theme needs its
+  WAV (+0x28A) and Normal (+0x288); its Side= (+0x28C, read by 0x0046AB30:
+  side name → SideClass index, an unknown name makes a new side) must be
+  -1 or the player's HouseType Side (+0xBC); outside a session (Session
+  type 0) Scen +0x834 (the campaign's mission number: 1 from the
+  constructor 0x0065B4F0 and the restart 0x0065E590, +1 in Do_Win
+  0x0065D7F0) must reach Scenario= (+0x280).
+- MainLoop 0x0053FC69: while 0x00A40380 (a scenario runs: Start_Scenario
+  and Load set it, the end of 0x00481BF0, Load and the restart clear it,
+  Play_Movie by index 0x005A07F0 holds it clear) and audio exists: with
+  Options +0x39 (in-game music) off the theme stops and -3 is queued;
+  on, and neither Score nor Pending set, -2 (random) is queued. A
+  skirmish's Start_Scenario stops the LOADING theme (Scen.Theme -1), so
+  this is how its music starts (host: "Theme::AI(Next song = 1)" one
+  second into the game).
+- Sound controls 0x00688CD0 (dialog 0xB8 while 0x00A40958, else 0xD6;
+  procedure 0x00688DA0): the three volumes (0..10, ftol(v*10+0.5)), and
+  in a game the shuffle 0x533 / repeat 0x534 boxes (each clears the
+  other), the list 0x530 of the available themes as "%02d - %s [%d:%02d]"
+  (0x007F42C8, numbered 1.. over the available ones, item data = theme
+  index), play 0x531 (Options +0x39 on; Stop(fade) + Queue when another
+  theme), stop 0x535 (Stop(fade), Queue(-3), +0x39 off), back 0x686
+  (volumes without feedback; a zero score volume queues the theme and
+  stops it). Afterwards the runner 0x00481850 always goes to the game
+  controls (5).

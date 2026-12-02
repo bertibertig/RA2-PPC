@@ -107,6 +107,10 @@ public:
     int CDifficulty;                // +0x610 the computer's (2 - Difficulty)
     int ElapsedTimeStart;           // +0x614 (-1 until Start_Scenario sets it)
     CellStruct Waypoints[WAYPOINT_COUNT];  // +0x632
+    // m6.4: the campaign's mission number (inferred name): 1 from the
+    // constructor 0x0065B4F0 and from the restart 0x0065E590, +1 in
+    // Do_Win 0x0065D7F0; THEME.INI's Scenario= compares with it.
+    int MissionNumber;              // +0x834
     int Theater;                    // +0x838 TheaterType
     char FileName[0x104];           // +0x83C upper-cased scenario name
     int IntroMovie;                 // +0x9BC [Basic] Intro (movie index, -1)

@@ -96,6 +96,10 @@ void Shell_Focus_Redraw(bool force);               // game.exe 0x00517370 (infer
 void Options_Dialog(void);                         // game.exe 0x00542460 (inferred name, MainOpt.cpp)
 int Select_Game(void);                             // game.exe 0x005135F0 (inferred name), 0 = quit
 void Start_Menu_TV(HWND dialog);                   // game.exe 0x005115F0 (inferred name)
+// 0x00A40380 (inferred name): a scenario runs (Start_Scenario and
+// Load_Game set it; the end of the game loop, the restart and Load clear
+// it; Play_Movie by index holds it clear). MainLoop's music check reads it.
+extern bool GameActive;
 extern bool FrontEndMenus;                         // 0x00A40958 (inferred name; Mschoice.cpp)
 
 // The title screen Init_Game shows while it loads (Init.cpp).

@@ -1,0 +1,55 @@
+# Phase 6 m6.4: the in-game sound controls (0x00688CD0, dialog 0xB8).
+# The phase4-exit skirmish (MP06T2, 640x480, seed 0x01D1B1A1, the
+# computer player Africans). Escape, "Spieloptionen", "Sound": the music
+# list (the themes the player's side may hear, "%02d - name [m:ss]"),
+# play/stop, shuffle/repeat and the three volumes. The second theme in
+# the list is played, then "Zurück" twice and "Spiel fortsetzen".
+# Logs: "Sound controls 0xB8 shown", "Theme::QueueSong", "Sound controls
+# closed: 1", "Special dialogs closed".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+wait 4000
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 3000
+click 553 239
+wait_log Game controls 0xBBB shown
+wait 3000
+click 553 239
+wait_log Sound controls 0xB8 shown
+wait 3000
+move 300 300
+wait 1000
+shot m6-s01-sound.bmp
+click 220 186
+wait 1000
+click 106 360
+wait_log Theme::QueueSong
+wait 3000
+shot m6-s02-played.bmp
+click 553 414
+wait_log Sound controls closed: 1
+wait 2000
+click 553 414
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 553 414
+wait_log Special dialogs closed
+wait 8000
+shot m6-s03-resumed.bmp
+quit
