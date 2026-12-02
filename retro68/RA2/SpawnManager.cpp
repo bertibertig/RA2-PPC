@@ -18,6 +18,8 @@
 #include "Techno.h"
 #include "Type.h"
 #include "ra2_platform.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 namespace {
 
@@ -193,6 +195,7 @@ void SpawnManagerClass::Make_Spawn(SpawnNodeStruct &node)
 // game.exe 0x00689710
 SpawnManagerClass::SpawnManagerClass(TechnoClass *owner, AircraftTypeClass *type, int count,
                                      int regen, int reload) :
+    AbstractClass(NoInitClass()),  // Phase 7: 0x0040FF10, no unique ID
     Owner(owner),
     SpawnType(type),
     Count(count),
@@ -226,6 +229,85 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass *owner, AircraftTypeClass *type
 }
 
 // game.exe 0x00689A80
+// ---- Phase 7: save games (Persist.h) ----
+
+SpawnManagerClass::SpawnManagerClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Owner(0),
+    SpawnType(0),
+    Count(0),
+    RegenRate(0),
+    ReloadRate(0),
+    NodeCount(0),
+    Target(0),
+    NewTarget(0),
+    Status(SPAWNMAN_IDLE)
+{
+    for (int i = 0; i < MAX_SPAWNS; i++) {
+        Nodes[i].Unit = 0;
+        Nodes[i].Status = SPAWN_DEAD;
+        Nodes[i].IsSpawnMissile = false;
+    }
+}
+
+PERSIST_FACTORY(SpawnManagerClass, RTTI_SPAWNMANAGER);
+
+// Load 0x0068A7D0 / Save 0x0068A970: the image (the SpawnControl vector
+// +0x38 holds pointers; its items follow in Persist_Extra).
+void SpawnManagerClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Owner);
+    image.Ptr(0x28, SpawnType);
+    image.I32(0x2C, Count);
+    image.I32(0x30, RegenRate);
+    image.I32(0x34, ReloadRate);
+    if (!image.Loading)
+        image.I32(0x48, NodeCount);
+    Persist_Timer(image, 0x50, UpdateTimer);
+    Persist_Timer(image, 0x5C, SpawnTimer);
+    image.Ptr(0x68, Target);
+    image.Ptr(0x6C, NewTarget);
+    image.I32(0x70, Status);
+}
+
+// The slots: u32 count, then each SpawnControl (0x18 bytes: +0x00 the
+// aircraft, +0x04 status, +0x08 the timer, +0x14 IsSpawnMissile).
+bool SpawnManagerClass::Persist_Extra(PersistStream &stream)
+{
+    int count = NodeCount;
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        if (count < 0 || count > 0x100) {
+            Persist_Log("SpawnManager: %d slots", count);
+            stream.Failed = true;
+            return false;
+        }
+        NodeCount = count < MAX_SPAWNS ? count : MAX_SPAWNS;
+        if (count > MAX_SPAWNS)
+            Persist_Log("SpawnManager: %d slots, the port keeps %d", count, (int)MAX_SPAWNS);
+    }
+    for (int i = 0; i < count; i++) {
+        if (i >= MAX_SPAWNS) {
+            stream.Skip(0x18);
+            continue;
+        }
+        SpawnNodeStruct &node = Nodes[i];
+        unsigned char missile[4] = {node.IsSpawnMissile ? (unsigned char)1 : (unsigned char)0, 0, 0, 0};
+        stream.Ptr(node.Unit);
+        stream.I32(node.Status);
+        stream.I32(node.Timer.StartFrame);
+        stream.I32(node.Timer.Unused);
+        stream.I32(node.Timer.TimeLeft);
+        stream.Bytes(missile, 4);
+        node.IsSpawnMissile = missile[0] != 0;
+    }
+    return !stream.Failed;
+}
+
+// ---- end Phase 7 ----
+
 SpawnManagerClass::~SpawnManagerClass(void)
 {
     // The exe kills the nodes while the game runs; the scenario's clear

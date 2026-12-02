@@ -10,6 +10,7 @@
 #ifndef RA2_TIBERIUM_H
 #define RA2_TIBERIUM_H
 
+#include "Abstract.h"
 #include "Cell.h"
 #include "Ftimer.h"
 #include "Typelist.h"
@@ -49,12 +50,26 @@ struct TiberiumHeap
 };
 // ---- end m5.4 ----
 
-class TiberiumClass
+// Phase 7: an AbstractTypeClass as in the exe (the save games persist
+// the tiberiums; RTTI_TIBERIUM, Size_Of 0x128).
+class TiberiumClass : public AbstractTypeClass
 {
 public:
     // game.exe 0x006E89A0 (the constructor; m5.4: the growth and spread
     // fields, both timers running from the current frame with 0 left).
     explicit TiberiumClass(char const *name);
+    // ---- Phase 7: save games (Persist.h) ----
+    virtual RTTIType What_Am_I(void) const { return RTTI_TIBERIUM; }
+    virtual int Size_Of(void) const { return 0x128; }
+    // The load constructor (a scratch object for a save's tiberium the
+    // port has no match for): no heaps, in no list.
+    explicit TiberiumClass(NoInitClass const &x);
+    // Load 0x006E9160 / Save 0x006E93B0: the timers (the run-time state;
+    // the heaps are rebuilt by Init_Growth/Init_Spread after the load, as
+    // LoadGame 0x00656890 does) and the Debris vector (+0xC4).
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
     // game.exe 0x006E8D30 (vf19, Read_INI; Spread=, SpreadPercentage=,
     // Growth=, GrowthPercentage= (m5.4) and Image=): Image= picks the
     // first overlay type of the images (OverlayTypes index 102 for 0/1
@@ -111,7 +126,7 @@ public:
     static int Map_Cell_Index(CellStruct const &cell);
     // ---- end m5.4 ----
 
-    char ID[0x18];             // +0x24 (AbstractTypeClass)
+    // ID +0x24: AbstractTypeClass (Phase 7; was a char[0x18] here).
     int ArrayIndex;            // +0x98
     OverlayTypeClass *Image;   // +0xE0 the first overlay type of the images
     int ImageCount;            // +0xE4 (12) the stages (OverlayData 0..11)
