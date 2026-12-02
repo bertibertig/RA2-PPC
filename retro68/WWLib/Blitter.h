@@ -478,6 +478,38 @@ private:
     unsigned short Mask;  // +0x04
 };
 
+// RLEBlitTransXlatAlphaZRead<unsigned short> (0x0079E008): as
+// RLEBlitTransXlatAlphaZReadWrite without storing the Z value. Blit_Copy
+// 0x0048B0C0 (Phase 7 m7.4).
+class RLEBlitTransXlatAlphaZRead : public RLEBlitter
+{
+public:
+    RLEBlitTransXlatAlphaZRead(unsigned short const *colors, unsigned short const *remap)
+        : Colors(colors), Remap(remap) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip,
+                           int zbase, unsigned short *zbuffer, unsigned short *abuffer,
+                           int alpha_level, int, unsigned char const *zadjust);
+
+private:
+    unsigned short const *Colors;  // +0x04
+    unsigned short const *Remap;   // +0x08
+};
+
+// RLEBlitTransDarkenZRead<unsigned short> (0x0079E0E0): as
+// RLEBlitTransDarkenZReadWrite without storing the Z value. Blit_Copy
+// 0x00489D90 (Phase 7 m7.4).
+class RLEBlitTransDarkenZRead : public RLEBlitter
+{
+public:
+    explicit RLEBlitTransDarkenZRead(unsigned short mask) : Mask(mask) {}
+    virtual void Blit_Copy(void *dest, unsigned char const *source, int length, int leadskip,
+                           int zbase, unsigned short *zbuffer, unsigned short *abuffer,
+                           int alpha_level, int, unsigned char const *zadjust);
+
+private:
+    unsigned short Mask;  // +0x04
+};
+
 // game.exe 0x004350C0 (name inferred): draw the format 3 rows of `source`
 // (a surface over the raw SHP frame data; Lock(0, 0) gives the first row)
 // clipped like Bit_Blit (without the overlap check): `sourcerect` selects

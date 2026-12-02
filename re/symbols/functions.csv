@@ -2916,7 +2916,7 @@ game.exe,0x00489a60,G::__RLEBlitTransLucent50::vf1,Convert.cpp,named,near
 game.exe,0x00489b00,G::__RLEBlitTransLucent25::vf1,Convert.cpp,named,near
 game.exe,0x00489ba0,G::__RLEBlitTransXlatZRead::vf1,Convert.cpp,named,near
 game.exe,0x00489c80,G::__RLEBlitTransZRemapXlatZRead::vf1,Convert.cpp,named,near
-game.exe,0x00489d90,G::__RLEBlitTransDarkenZRead::vf1,Convert.cpp,named,near
+game.exe,0x00489d90,G::__RLEBlitTransDarkenZRead::vf1,Convert.cpp,reconstructed,"near; port WWLib/Blitters.cpp RLEBlitTransDarkenZRead (RLE 8, Phase 7 m7.4)"
 game.exe,0x00489e60,G::__RLEBlitTransLucent75ZRead::vf1,Convert.cpp,named,near
 game.exe,0x00489e79,,Convert.cpp,unknown,near
 game.exe,0x00489f70,G::__RLEBlitTransLucent50ZRead::vf1,Convert.cpp,named,near
@@ -2940,7 +2940,7 @@ game.exe,0x0048adc8,,Convert.cpp,unknown,near
 game.exe,0x0048ae60,G::__RLEBlitTransLucent50Alpha::vf1,Convert.cpp,named,near
 game.exe,0x0048af90,G::__RLEBlitTransLucent25Alpha::vf1,Convert.cpp,named,near
 game.exe,0x0048b056,,Convert.cpp,unknown,near
-game.exe,0x0048b0c0,G::__RLEBlitTransXlatAlphaZRead::vf1,Convert.cpp,named,near
+game.exe,0x0048b0c0,G::__RLEBlitTransXlatAlphaZRead::vf1,Convert.cpp,reconstructed,"near; port WWLib/Blitters.cpp RLEBlitTransXlatAlphaZRead (RLE 26, Phase 7 m7.4)"
 game.exe,0x0048b240,G::__RLEBlitTransZRemapXlatAlphaZRead::vf1,Convert.cpp,named,near
 game.exe,0x0048b3f0,G::__RLEBlitTransLucent75AlphaZRead::vf1,coopcamp.cpp,named,near
 game.exe,0x0048b570,,coopcamp.cpp,unknown,near
