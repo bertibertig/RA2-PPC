@@ -3,6 +3,7 @@
 // SidebarClass of game.exe 1.006 (Sidebar.h), Sidebar.CPP.
 
 #include "Sidebar.h"
+#include "Wwmous.h"
 
 #include "Convert.h"
 #include "Dsurface.h"
@@ -610,7 +611,15 @@ void SidebarClass::Blit_Sidebar(bool forced)
     int x = Options.SidebarOnRight ? TacticalRect.Width : 0;
     Rect from = SidebarSurface->Get_Rect();
     Rect to = Make_Rect(x, 0, from.Width, from.Height);
+    // 0x0067D581: the pointer goes into the sidebar surface for the copy
+    // (Draw_Mouse with the sidebar's offset), so the copy does not wipe it
+    // off the screen. Port: it is taken out again right after the copy,
+    // as DoBlit does for the tactical view; the exe leaves it in.
+    if (WWMouse != 0)
+        WWMouse->Draw_Mouse(SidebarSurface, true);
     PrimarySurface->Copy_From(to, *SidebarSurface, from, false, true);
+    if (WWMouse != 0)
+        WWMouse->Erase_Mouse(SidebarSurface, true);
     IsToBlitTop = false;
     SidebarNeedsBlit = false;
 }

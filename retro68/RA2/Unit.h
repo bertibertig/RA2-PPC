@@ -96,6 +96,16 @@ public:
     // cell (-1, -1) from the unit's, the unit removed. True while the
     // deploy goes on or once it is done.
     bool Try_To_Deploy(void);
+    // game.exe 0x00703BD0 (vtable +0x70, What_Action on an object;
+    // partial): ACTION_SELF stays for a deployer whose building fits
+    // (ACTION_NODEPLOY when not) and for a transport with passengers;
+    // another unit's ACTION_SELF is nothing. The rest is TechnoClass's.
+    virtual int What_Action(ObjectClass *object);
+    virtual int What_Action(CellStruct const &cell) { return TechnoClass::What_Action(cell); }
+    // game.exe 0x006FD5A0 (vtable +0x138): no order on the unit itself
+    // for NOMOVE/ATTACK, else FootClass's (the port's TechnoClass).
+    virtual bool Active_Click_With(int action, ObjectClass *object);
+    virtual bool Active_Click_With(int action, CellStruct const &cell) { return TechnoClass::Active_Click_With(action, cell); }
     bool IsDeploying;           // +0x57C (inferred name)
     // --- end m5.4 ---
 

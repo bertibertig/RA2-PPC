@@ -309,7 +309,10 @@ void Special_Dialog(void)
             SurrenderAllowed = true;
         }
     }
-    // The pointer comes back (it may be hidden over the tactical view).
+    // 0x004818BD: the Windows pointer for the dialogs (Release_Mouse),
+    // then it comes back (it may be hidden over the tactical view).
+    if (WWMouse != 0)
+        WWMouse->Release_Mouse();
     if (WWMouse != 0)
         while (WWMouse->Get_Mouse_State() != 0)
             WWMouse->Show_Mouse();
@@ -374,6 +377,10 @@ void Special_Dialog(void)
     if (MainWindow != NULL)
         UpdateWindow(MainWindow);
     Map.Flag_To_Redraw(true);
+    // 0x00481B92: the game's own pointer again (Capture_Mouse); the hide
+    // before it for Session +0x2306 (a network game) is not ported.
+    if (WWMouse != 0)
+        WWMouse->Capture_Mouse();
     if (WWKeyboard != 0)
         WWKeyboard->Clear();
     KeyScrollFlags = 0;
@@ -474,6 +481,10 @@ void Run_Game(void)
         SpecialDialog = SDLG_NONE;
         SurrenderAllowed = true;
         SessionInGame = true;  // 0x00672DE0 (Session +0x3080)
+        // 0x00672E45: the game draws its pointer itself from now on
+        // (MOUSE.SHP through MouseClass), the Windows pointer goes.
+        if (WWMouse != 0 && !WWMouse->Is_Captured())
+            WWMouse->Capture_Mouse();
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
@@ -485,6 +496,12 @@ void Run_Game(void)
         SessionInGame = false;  // 0x00672E70 (in 0x0053F840 before Do_Win / Do_Lose)
         VoxClass::Reset();      // m6.2: 0x00672E70 stops EVA and empties its queues
         VocClass::Clear_Positional();  // m6.3: 0x00672EAD, the kept sounds end
+        // 0x00672EDD: the Windows pointer again (Release_Mouse); the exe
+        // then hides it (+0x0C) for the score screen, which the port does
+        // not, since its screens after the game show no pointer of their own.
+        Map.Set_Default_Mouse(MOUSE_NORMAL, false);
+        if (WWMouse != 0 && WWMouse->Is_Captured())
+            WWMouse->Release_Mouse();
         DWORD elapsed = GetTickCount() - start;
         RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
                (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);

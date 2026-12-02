@@ -15,15 +15,19 @@
 #include "Convert.h"
 #include "Dsurface.h"
 #include "Externs.h"
+#include "Foot.h"
 #include "House.h"
 #include "Infantry.h"
 #include "Layer.h"
 #include "LightConvert.h"
 #include "Map.h"
 #include "Matrix3d.h"
+#include "Mixfile.h"
 #include "Mouse.h"
 #include "Rules.h"
 #include "Shape.h"
+#include "Options.h"
+#include "Production.h"  // Palette_Drawer (NormalDrawer 0x008323C4)
 #include "Tactical.h"
 #include "Terrain.h"
 #include "Type.h"
@@ -886,6 +890,240 @@ bool Render_Object(ObjectClass *object, bool force)
     return true;
 }
 
+/*
+ * The selected objects' health bars (Phase 6 playtest fixes).
+ */
+
+namespace {
+
+// game.exe 0x005D5E00 (inferred name Init_Pip_Shapes): PIPBRD.SHP
+// 0x00A72FE0 and PIPS.SHP 0x00A72FE4 (PIPS2.SHP and TALKBUBL.SHP, the
+// other two, are not used yet). The exe reads them whole; the port keeps
+// the MIX's own copy.
+SHPStruct const *PipBoardShape = 0;
+SHPStruct const *PipsShape = 0;
+
+void Load_Pip_Shapes(void)
+{
+    static bool loaded = false;
+    if (loaded)
+        return;
+    loaded = true;
+    PipBoardShape = (SHPStruct const *)MixFileClass::Retrieve("PIPBRD.SHP");
+    PipsShape = (SHPStruct const *)MixFileClass::Retrieve("PIPS.SHP");
+    if (PipBoardShape == 0 || PipsShape == 0)
+        RA2Log("Health bars: PIPBRD.SHP %p, PIPS.SHP %p", (void const *)PipBoardShape,
+               (void const *)PipsShape);
+}
+
+void Draw_Pip(SHPStruct const *shape, int frame, int x, int y, unsigned flags)
+{
+    ConvertClass *drawer = Palette_Drawer();
+    if (TempSurface == 0 || drawer == 0 || shape == 0)
+        return;
+    Point2D at;
+    at.X = x;
+    at.Y = y;
+    CC_Draw_Shape(TempSurface, drawer, shape, frame, at, TacticalRect, flags, 0, 0, 0, 1000);
+}
+
+// max(1, ftol(ratio * count)), at most `count` (0x006C4037 / 0x006C4348).
+int Filled_Pips(TechnoClass const *techno, int count)
+{
+    int filled = (int)(techno->Health_Ratio() * (double)count);
+    if (filled < 1)
+        filled = 1;
+    return filled < count ? filled : count;
+}
+
+// game.exe 0x006C3F00 (TechnoClass vtable +0x3E0, inferred name
+// Draw_Health_Bar; partial): `point` is the object's Center_Coord in
+// view coordinates. A building gets a diagonal row of pips along its
+// foundation's top edge (PIPS.SHP frame 1 green, 2 yellow, 4 red, 0
+// empty); the others PIPBRD.SHP's board (frame 1 infantry, 0 the rest,
+// only when selected) and 8 or 17 small pips (PIPS.SHP 15 green, 16
+// yellow, 17 red). The passenger/ammo pips (vtable +0x3E4) are not
+// ported.
+void Draw_Health_Bar(TechnoClass *techno, Point2D const &point)
+{
+    Load_Pip_Shapes();
+    double ratio = techno->Health_Ratio();
+    if (techno->What_Am_I() == RTTI_BUILDING) {
+        BuildingClass *building = static_cast<BuildingClass *>(techno);
+        if (building->Type == 0)
+            return;
+        // The type's dimension (BuildingTypeClass vtable +0x7C,
+        // 0x0045D8B0): the foundation in leptons and Height levels.
+        int fw = 1;
+        int fh = 1;
+        Foundation_Size(building->Type->Foundation, fw, fh);
+        int dx = fw * 256;
+        int dy = fh * 256;
+        int dz = building->Type->Height * CELL_HEIGHT;
+        CoordStruct c;
+        c.X = -(dx - dx / 2);
+        c.Y = dy - dy / 2;
+        c.Z = dz;
+        Point2D top = TacticalClass::Coords_To_Screen(c);
+        c.Y = -c.Y;
+        Point2D far = TacticalClass::Coords_To_Screen(c);
+        int count = (top.Y - far.Y) / 2;
+        if (count <= 0)
+            return;
+        int filled = Filled_Pips(techno, count);
+        int frame = 1;
+        if (ratio <= Rule.ConditionRed && techno->Strength > 0)
+            frame = 4;
+        else if (ratio <= Rule.ConditionYellow)
+            frame = 2;
+        for (int i = 0; i < count; i++)
+            Draw_Pip(PipsShape, i < filled ? frame : 0, point.X + top.X + 3 + count * 4 - i * 4,
+                     point.Y + top.Y - count * 2 + 4 + i * 2, SHAPE_CENTER | SHAPE_0x400);
+        return;
+    }
+    bool infantry = techno->What_Am_I() == RTTI_INFANTRY;
+    if (techno->IsSelected) {
+        if (infantry)
+            Draw_Pip(PipBoardShape, 1, point.X + 11, point.Y - 25, SHAPE_CENTER | SHAPE_0x400 | SHAPE_ALPHA);
+        else
+            Draw_Pip(PipBoardShape, 0, point.X + 1, point.Y - 26, SHAPE_CENTER | SHAPE_0x400 | SHAPE_ALPHA);
+    }
+    int count = infantry ? 8 : 17;
+    int x0 = infantry ? -5 : -15;
+    int y0 = infantry ? -24 : -25;
+    int filled = Filled_Pips(techno, count);
+    int frame = 15;
+    if (ratio <= Rule.ConditionYellow)
+        frame = 16;
+    if (ratio <= Rule.ConditionRed)
+        frame = 17;
+    for (int i = 0; i < filled; i++)
+        Draw_Pip(PipsShape, frame, point.X + x0 + i * 2, point.Y + y0, SHAPE_CENTER | SHAPE_0x400);
+}
+
+}  // namespace
+
+// game.exe 0x006A93F0's second pass (0x006A9C9B..): every techno drawn
+// this frame whose Center_Coord lies in the view (the same margins as the
+// layer pass) gets its extras (vtable +0x108, TechnoClass 0x006C2C40;
+// partial: the health bar of a selected object, 0x006C3863). The
+// building's selection box (+0x104, 0x006C3B30), the veterancy and
+// primary-factory marks, the mouse-over bar and the talk bubble are not
+// ported.
+static void Draw_Object_Extras(TacticalClass &tactical)
+{
+    for (int layer = 0; layer < LAYER_COUNT; layer++) {
+        for (int i = 0; i < Layers[layer].Count(); i++) {
+            ObjectClass *object = Layers[layer][i];
+            if (object == 0 || object->IsInLimbo || !object->Is_Techno() || !object->IsSelected)
+                continue;
+            Point2D screen = TacticalClass::Coords_To_Screen(object->Center_Coord());
+            screen.X -= tactical.TacPos.X;
+            screen.Y -= tactical.TacPos.Y;
+            if (screen.X <= -0x169 || screen.X > TacticalView.Width + 0x168 ||
+                screen.Y <= -0xB5 || screen.Y > TacticalView.Height + 0xB4)
+                continue;
+            Draw_Health_Bar(static_cast<TechnoClass *>(object), screen);
+        }
+    }
+}
+
+/*
+ * The action lines (Phase 6 playtest fixes).
+ */
+
+// 0x00AC0178 / 0x00AC0180 (a frame timer: start, duration).
+static int ActionLineStart = -1;
+static int ActionLineDuration = 0;
+
+// game.exe 0x006D7990 (TacticalClass::StartDrawActionLineTimer): 25
+// frames from now.
+void Start_Action_Line_Timer(void)
+{
+    ActionLineStart = Frame;
+    ActionLineDuration = 0x19;
+}
+
+namespace {
+
+// The colour of palette index `index` through the game's PALETTE.PAL
+// drawer (0x008323C4 +0x174; the exe takes it apart into R, G, B with the
+// pixel format's shifts and puts it together again, which gives the same
+// pixel).
+unsigned Drawer_Color(int index)
+{
+    ConvertClass *drawer = Palette_Drawer();
+    if (drawer == 0 || drawer->Get_Palette_Data() == 0)
+        return 0;
+    if (drawer->Get_Bytes_Per_Pixel() == 1)
+        return ((unsigned char const *)drawer->Get_Palette_Data())[index];
+    return ((unsigned short const *)drawer->Get_Palette_Data())[index];
+}
+
+// game.exe 0x006D0510 (TechnoClass::DrawActionLineSegment; the black
+// shadow copy and the dashed variant, both off at this caller, are not
+// ported): a 3x3 dot at both ends and the line between them, in the
+// view's coordinates on the composite surface, clipped to the view.
+void Draw_Action_Line_Segment(CoordStruct const &from, CoordStruct const &to, unsigned color)
+{
+    if (TempSurface == 0 || TacticalMap == 0)
+        return;
+    Point2D a;
+    Point2D b;
+    TacticalMap->Coords_To_Client(from, a);
+    TacticalMap->Coords_To_Client(to, b);
+    Rect dot = Make_Rect(a.X - 1, a.Y - 1, 3, 3);
+    TempSurface->Fill_Rect(TacticalRect, dot, color);
+    dot = Make_Rect(b.X - 1, b.Y - 1, 3, 3);
+    TempSurface->Fill_Rect(TacticalRect, dot, color);
+    TempSurface->Draw_Line(TacticalRect, a, b, color);
+}
+
+// game.exe 0x004CA8B0 (FootClass vtable +0x3CC, Draw_Action_Lines; the
+// argument `force` 0 from the tactical draw): while the timer runs, a
+// line from the object to its target (palette index 8) or, without one,
+// to the last queued navigation target or the NavCom (index 3). The
+// bridge height of a bridge cell destination is not ported.
+void Draw_Action_Lines(FootClass *foot)
+{
+    if (foot->TarCom == 0 && foot->Destination == 0)
+        return;
+    if (ActionLineStart == -1 || Frame - ActionLineStart >= ActionLineDuration)
+        return;
+    if (foot->TarCom != 0) {
+        Draw_Action_Line_Segment(foot->Center_Coord(), foot->TarCom->Center_Coord(),
+                                 Drawer_Color(8));
+        return;
+    }
+    AbstractClass *to = foot->NavQueue.Count() > 0 ? foot->NavQueue[foot->NavQueue.Count() - 1]
+                                                   : foot->Destination;
+    if (to == 0)
+        return;
+    Draw_Action_Line_Segment(foot->Coord, to->Center_Coord(), Drawer_Color(3));
+}
+
+}  // namespace
+
+// game.exe 0x006A45A0's loop after the layers (0x006A4F1D..): the
+// player's selected technos draw their action lines (vtable +0x3CC) when
+// Options.UnitActionLines (0x007F7110) is on; the buildings' (0x00453BE0)
+// draw nothing yet in the port, the followed object (0x00468150) is not
+// ported.
+void Draw_All_Action_Lines(void)
+{
+    if (!Options.UnitActionLines || PlayerPtr == 0)
+        return;
+    for (int i = 0; i < CurrentObjects.Count(); i++) {
+        ObjectClass *object = CurrentObjects[i];
+        if (object == 0 || object->IsInLimbo || object->Owner() != PlayerPtr)
+            continue;
+        RTTIType rtti = object->What_Am_I();
+        if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY && rtti != RTTI_AIRCRAFT)
+            continue;
+        Draw_Action_Lines(static_cast<FootClass *>(object));
+    }
+}
+
 // game.exe 0x006A93F0 (argument 1)
 void Draw_Object_Layers(TacticalClass &tactical)
 {
@@ -968,4 +1206,5 @@ void Draw_Object_Layers(TacticalClass &tactical)
         }
     }
     Beam_Draw(tactical);  // m5.3 finishing: the Tesla bolts and Prism lasers
+    Draw_Object_Extras(tactical);  // the selected objects' health bars
 }

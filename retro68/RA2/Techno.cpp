@@ -951,12 +951,20 @@ int TechnoClass::What_Action(CellStruct const &cell)
     return ACTION_MOVE;
 }
 
-// TechnoClass 0x006CC5D0 (partial): an enemy object is attacked when the
-// type has a weapon; an own selectable one is selected.
+// TechnoClass 0x006CC5D0 (partial): the object itself, when it is the
+// only one selected and the player's, is ACTION_SELF (0x006CC7D4; the
+// subclasses decide what that does: UnitClass deploys or unloads); an
+// enemy object is attacked when the type has a weapon; an own selectable
+// one is selected.
 int TechnoClass::What_Action(ObjectClass *object)
 {
     if (object == 0)
         return ACTION_NONE;
+    // Port: only units take it so far; the infantry deployers (0x00505390)
+    // and the buildings' own cases (0x004438A0) are not ported.
+    if (object == this && CurrentObjects.Count() == 1 && House != 0 && House == PlayerPtr
+        && What_Am_I() == RTTI_UNIT)
+        return ACTION_SELF;
     HouseClass *owner = object->Owner();
     if (owner != 0 && House != 0 && !House->Is_Ally(owner) && House == PlayerPtr) {
         TechnoTypeClass const *type = Techno_Type_Class();
@@ -996,6 +1004,9 @@ bool TechnoClass::Active_Click_With(int action, ObjectClass *object)
     if (object == 0)
         return false;
     switch (action) {
+    case ACTION_SELF:  // 0x004C6560: the unload (deploy) mission
+        Player_Assign_Mission(MISSION_UNLOAD, 0, 0, 0);
+        return true;
     case ACTION_ATTACK:
         Player_Assign_Mission(MISSION_ATTACK, object, 0, 0);
         return true;

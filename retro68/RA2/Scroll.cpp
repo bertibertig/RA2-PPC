@@ -8,6 +8,7 @@
 
 #include "Ccini.h"
 #include "Dsurface.h"
+#include "Display.h"
 #include "Externs.h"
 #include "Options.h"
 #include "Theater.h"
@@ -59,6 +60,11 @@ double Scroll_Multiplier(void)
 // game.exe 0x00669630 / 0x0066A290 (partial)
 void ScrollClass::AI(unsigned &input, Point2D const &mouse)
 {
+    // 0x0066A290: the pointer shape over the map first (not while a
+    // button is held: Display.cpp keeps the band and the drag), then the
+    // edge scroll, whose arrows override it.
+    if (!ScenarioInit)
+        Display_Mouse_Over(mouse);
     if (AutoScroll && !ScenarioInit)
         Edge_Scroll(mouse);
     TabClass::AI(input, mouse);
@@ -67,8 +73,8 @@ void ScrollClass::AI(unsigned &input, Point2D const &mouse)
 // game.exe 0x00669EC0. The exe computes the direction with atan2
 // (0x004BA600) toward one of the nine points the pointer snaps to; the
 // eight around the centre give exactly the eight directions, which the
-// port takes directly. The scroll cursors (vtable +0x4C, shapes dir + 1
-// and the "cannot scroll" ones dir + 9) are not ported.
+// port takes directly. The pointer shows the scroll arrow (vtable +0x4C:
+// dir + 1, or dir + 9 "cannot scroll" at the map's edge).
 void ScrollClass::Edge_Scroll(Point2D const &mouse)
 {
     if (Scrolling)
@@ -113,8 +119,9 @@ void ScrollClass::Edge_Scroll(Point2D const &mouse)
     }
     int one = 1;
     if (!Scroll_Map(dir, one, false)) {
-        // The "cannot scroll" cursor (dir + 9).
+        Override_Mouse_Shape(dir + 9, false);  // 0x0066A15D
     } else {
+        Override_Mouse_Shape(dir + 1, false);  // 0x0066A172
         int distance = (int)((double)ScrollDistances[speed] * Scroll_Multiplier());
         Scroll_Map(dir, distance, true);
         if (Step_Due()) {

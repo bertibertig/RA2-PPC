@@ -478,6 +478,7 @@ void TacticalClass::Draw_Objects_And_Shroud(void)
     RA2ProfScope zone(RA2_PROF_LAYERS);
     Draw_Placement_Grid();      // m5.8: 0x006A5670(0)
     Draw_Object_Layers(*this);  // 0x006A93F0(1): the five layers (Objdraw.cpp)
+    Draw_All_Action_Lines();    // 0x006A4F1D..: the selection's action lines
     // The rest of mode 2 (the shroud edges, the animations, the radial
     // indicators: 0x006AB360 .. 0x006A7E80) follows here.
     Log_Once(ObjectsLogged, "unported: TacticalClass mode 2: animations, radial indicators and "

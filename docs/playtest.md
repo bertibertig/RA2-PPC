@@ -742,3 +742,21 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Großes Gefecht mit Ton auf dem PowerBook (m6.5, a7274e6): Skirmish mit Musik, EVA und vielen Schüssen läuft
       flüssig (~35 fps gemessen); kurze Hänger nur, wenn sehr viele
       Geräusche gleichzeitig beginnen. Kein Knacksen im Ton.
+- [ ] Mauszeiger im Gefecht (playtest-fixes-1, 66be138): im
+      Gefecht der animierte Spielzeiger statt des Windows-Pfeils; über
+      eigenen Einheiten Auswahl, über freiem Gelände mit ausgewählter
+      Einheit die grünen Bewegungspfeile, über Gegnern das Fadenkreuz,
+      über dem ausgewählten MBF der Aufbauen-Zeiger (bzw. „geht nicht“,
+      wenn der Platz nicht reicht), am Bildrand die Scrollpfeile, über
+      der Seitenleiste der normale Pfeil; nach dem Spielmenü wieder der
+      Spielzeiger.
+- [ ] MBF aufbauen (playtest-fixes-1, 66be138): MBF anklicken,
+      dann noch einmal auf das MBF klicken → es baut sich zum Bauhof auf.
+- [ ] Auswahlanzeige (playtest-fixes-1, 66be138): ausgewählte
+      Einheiten zeigen über sich den Lebensbalken (grün/gelb/rot),
+      Gebäude die schrägen Pips am Fundament; nach Bewegen und Scrollen
+      bleiben die Einheiten ausgewählt.
+- [ ] Befehlslinien (playtest-fixes-1, 66be138): nach einem
+      Bewegungsbefehl erscheint kurz (etwa 1–2 s) eine grüne Linie zum
+      Ziel, nach einem Angriffsbefehl eine rote; abschaltbar in den
+      Spieloptionen.
