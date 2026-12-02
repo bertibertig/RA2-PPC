@@ -327,7 +327,7 @@ BOOL RA2StgWriteFile(LPCSTR path, int count, const char *const *names, const uns
                      const DWORD *sizes)
 {
     DWORD bigSectors = 0, miniSectors = 0, miniStreamSectors, miniFatSectors, dirSectors, fatSectors;
-    DWORD total, next, s, i;
+    DWORD total, next, i;
     DWORD *fat = NULL, *miniFat = NULL;
     unsigned char *file = NULL, *dir;
     int *sorted = NULL;
