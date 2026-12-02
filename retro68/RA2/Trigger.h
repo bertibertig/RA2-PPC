@@ -108,6 +108,13 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_TRIGGERTYPE; }
     virtual int Size_Of(void) const { return 0xB4; }
 
+    // ---- Phase 7: save games (Trigtype.cpp; Load 0x006EEE10, Save 0x006EEEA0, no extras).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit TriggerTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x006EE470 (vtable +0x64): [Triggers], [Events], [Actions].
     virtual bool Read_INI(CCINIClass &ini);
 
@@ -150,6 +157,13 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_TRIGGER; }
     virtual int Size_Of(void) const { return 0x44; }
+
+    // ---- Phase 7: save games (Trigger.cpp; Load 0x006EDAD0, Save
+    // 0x006EDB40, no extras).
+    explicit TriggerClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);  // into Triggers
+    // ---- end Phase 7 ----
 
     // game.exe 0x006ED740 (ret 0x14): the event happened; true when the
     // trigger's events are all met now.

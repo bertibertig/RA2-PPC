@@ -11,6 +11,7 @@
 #ifndef RA2_HOUSE_H
 #define RA2_HOUSE_H
 
+#include "Abstract.h"
 #include "Coord.h"
 #include "Typelist.h"
 
@@ -20,15 +21,40 @@ class FactoryClass;       // m5.4
 class TechnoTypeClass;    // m5.4
 class CCINIClass;
 class TechnoClass;
+class WaypointPathClass;  // Phase 7
 
-class HouseClass
+class HouseClass : public AbstractClass
 {
 public:
     // game.exe 0x004E18C0: a house of `type`, appended to Houses (its
     // ArrayIndex), allied with itself; the side from the type; the first
-    // AI timer from Random_Ranged(450, 1800) * Rules AttackDelay.
+    // AI timer from Random_Ranged(450, 1800) * Rules AttackDelay. An
+    // AbstractClass in the exe (it takes a UniqueID; Phase 7).
     explicit HouseClass(HouseTypeClass *type);
-    ~HouseClass(void);
+    virtual ~HouseClass(void);
+    virtual RTTIType What_Am_I(void) const { return RTTI_HOUSE; }  // 0x004F6B80
+    virtual int Size_Of(void) const { return 0x15F90; }  // 0x004EE890
+
+    // ---- Phase 7: save games (House.cpp; Load 0x004EDA60, Save
+    // 0x004EE440). The load constructor (FUN_004E1680): no house list,
+    // no anger nodes, no supers, no random draw.
+    explicit HouseClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // After the image: BaseClass (+0x55F0, Save 0x0042C8E0: its 0x78 raw
+    // bytes, the nodes, two cell vectors), 12 CounterClasses
+    // (+0x5420..+0x54D0, count + ints), the supers (+0x19C), the related
+    // tags (+0x38), the anger nodes (+0x54F4, 8 bytes each), the scout
+    // nodes (+0x550C, 8 bytes), five building vectors (+0x50 .. +0xB0)
+    // and a flag for the COM object at +0x56CC.
+    virtual bool Persist_Extra(PersistStream &stream);
+    // Into Houses at its ArrayIndex; PlayerPtr; the port's caches.
+    virtual void Persist_Loaded(void);
+    // +0x158: the planning paths of the waypoint mode (12 slots, made on
+    // demand by 0x004EE8A0, zeroed by the constructor 0x004E26E2, deleted
+    // by the destructor 0x004E3100). The port only carries them through
+    // a save (WaypointPath.h).
+    WaypointPathClass *PlanningPaths[12];
+    // ---- end Phase 7 ----
 
     // game.exe 0x004F52F0 (IsControlledByHuman, YRpp name).
     bool Is_Human(void) const { return IsHuman; }

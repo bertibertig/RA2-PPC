@@ -3,6 +3,7 @@
 // TriggerTypeClass of game.exe 1.006 (Trigtype.cpp; see Trigger.h).
 
 #include "Trigger.h"
+#include "Persist.h"  // Phase 7
 
 #include <string.h>
 
@@ -200,3 +201,32 @@ void TriggerTypeClass::Clear_All(void)
     while (TriggerTypes.Count() > 0)
         delete TriggerTypes[TriggerTypes.Count() - 1];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TriggerTypeClass::TriggerTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1),
+    Easy(true),
+    Normal(true),
+    Hard(true),
+    Enabled(true),
+    Field8(false),
+    House(0),
+    Linked(0),
+    FirstEvent(0),
+    FirstAction(0)
+{
+}
+
+// game.exe 0x006EEE10 / 0x006EEEA0: static (the ID only). The pointers
+// (+0xA4 country, +0xA8 linked type, +0xAC first event, +0xB0 first
+// action) lead to objects the port re-creates with the scenario.
+void TriggerTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+}
+
+PERSIST_TYPE_FACTORY(TriggerTypeClass, RTTI_TRIGGERTYPE, TriggerTypes);

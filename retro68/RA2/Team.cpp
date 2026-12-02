@@ -9,6 +9,7 @@
 // and stay on their line.
 
 #include "Team.h"
+#include "Persist.h"  // Phase 7
 
 #include <string.h>
 
@@ -105,6 +106,10 @@ TeamClass *Team_Of(FootClass const *object)
 
 // game.exe 0x006B7430
 TeamClass::TeamClass(TeamTypeClass *type, HouseClass *house, int unknown) :
+    PersistZone(0),  // Phase 7
+    PersistTarget(0),
+    PersistQueued(0),
+    PersistFirstMember(0),
     Type(type),
     Script(0),
     House(house),
@@ -1408,3 +1413,190 @@ void Clear_Teams(void)
     while (Teams.Count() > 0)
         delete Teams[Teams.Count() - 1];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+// game.exe 0x006BAAE0's load constructor.
+TeamClass::TeamClass(NoInitClass const &x) :
+    AbstractClass(x),
+    PersistZone(0),
+    PersistTarget(0),
+    PersistQueued(0),
+    PersistFirstMember(0),
+    Type(0),
+    Script(0),
+    House(0),
+    Unknown30(0),
+    HasZone(false),
+    HasTarget(false),
+    HasQueuedTarget(false),
+    Unknown44(0),
+    TotalObjects(0),
+    TotalThreatValue(0),
+    CreationFrame(0),
+    Tag(0),
+    IsTransient(false),
+    NeedsReGrouping(false),
+    GuardSlowerIsNotUnderStrength(false),
+    IsForcedActive(false),
+    IsHasBeen(false),
+    IsFullStrength(false),
+    IsUnderStrength(true),
+    IsReforming(false),
+    IsLagging(false),
+    NeedsToRecalc(true),
+    JustDisappeared(false),
+    IsMoving(false),
+    StepCompleted(true),
+    TargetNotAssigned(false),
+    IsSuspended(false),
+    Removed(false),
+    Step(0)
+{
+    Zone = No_Cell();
+    Target = No_Cell();
+    QueuedTarget = No_Cell();
+    GuardTimer.Clear();
+    SuspendTimer.Clear();
+    for (int i = 0; i < TaskForceClass::MAX_ENTRIES; i++)
+        CountObjects[i] = 0;
+}
+
+// game.exe 0x006BAAE0 / 0x006BABD0. Load swizzles +0x24 type, +0x28 script,
+// +0x2C house, +0x30 (a house), +0x34 the zone object, +0x38 (a member),
+// +0x3C / +0x40 the targets, +0x44, +0x54 the first member, +0x70 tag.
+// The port keeps the zone and the targets as cells and +0x30/+0x38/+0x44
+// not at all (0 in every port team; not used by the port).
+void TeamClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Type);
+    image.Ptr(0x28, Script);
+    image.Ptr(0x2C, House);
+    if (!image.Loading) {
+        PersistZone = HasZone ? (AbstractClass *)Map[Zone] : 0;
+        PersistTarget = HasTarget ? (AbstractClass *)Map[Target] : 0;
+        PersistQueued = HasQueuedTarget ? (AbstractClass *)Map[QueuedTarget] : 0;
+        PersistFirstMember = Members.Count() > 0 ? Members[0] : 0;
+    }
+    image.Ptr(0x34, PersistZone);
+    image.Ptr(0x3C, PersistTarget);
+    image.Ptr(0x40, PersistQueued);
+    image.I32(0x48, TotalObjects);
+    image.I32(0x4C, TotalThreatValue);
+    image.I32(0x50, CreationFrame);
+    image.Ptr(0x54, PersistFirstMember);
+    image.I32(0x58, GuardTimer.Start);  // CDTimerClass: start, -, left
+    image.I32(0x5C, GuardTimer.Unused);
+    image.I32(0x60, GuardTimer.Left);
+    image.I32(0x64, SuspendTimer.Start);
+    image.I32(0x68, SuspendTimer.Unused);
+    image.I32(0x6C, SuspendTimer.Left);
+    image.Ptr(0x70, Tag);
+    image.Bool(0x74, IsTransient);
+    image.Bool(0x75, NeedsReGrouping);
+    image.Bool(0x76, GuardSlowerIsNotUnderStrength);
+    image.Bool(0x77, IsForcedActive);
+    image.Bool(0x78, IsHasBeen);
+    image.Bool(0x79, IsFullStrength);
+    image.Bool(0x7A, IsUnderStrength);
+    image.Bool(0x7B, IsReforming);
+    image.Bool(0x7C, IsLagging);
+    image.Bool(0x7D, NeedsToRecalc);
+    image.Bool(0x7E, JustDisappeared);
+    image.Bool(0x7F, IsMoving);
+    image.Bool(0x80, StepCompleted);
+    image.Bool(0x81, TargetNotAssigned);
+    image.Bool(0x82, IsSuspended);
+    for (int i = 0; i < TaskForceClass::MAX_ENTRIES; i++)
+        image.I32(0x84 + 4 * i, CountObjects[i]);
+}
+
+namespace {
+
+// The members' links read by Team_Persist_Member (FootClass +0x4C4/+0x4C8),
+// in heap nodes so the swizzle slots stay put.
+struct TeamMemberLink {
+    FootClass *Foot;
+    TeamClass *Team;
+    FootClass *Next;
+    TeamMemberLink *Link;
+};
+TeamMemberLink *TeamMemberLinks = 0;
+
+FootClass *Next_Team_Member(FootClass const *foot)
+{
+    for (TeamMemberLink const *l = TeamMemberLinks; l != 0; l = l->Link)
+        if (l->Foot == foot)
+            return l->Next;
+    return 0;
+}
+
+CellStruct Persist_Cell_Of(AbstractClass const *object)
+{
+    return Coord_Cell(object->Center_Coord());
+}
+
+}  // namespace
+
+void Team_Persist_Member(PersistImage &image, FootClass *foot)
+{
+    if (!image.Loading) {
+        TeamClass *team = Team_Of(foot);
+        FootClass *next = 0;
+        if (team != 0) {
+            int at = team->Members.Index_Of(foot);
+            if (at >= 0 && at + 1 < team->Members.Count())
+                next = team->Members[at + 1];
+        }
+        image.Put32(0x4C4, Swizzle_Id(team));
+        image.Put32(0x4C8, Swizzle_Id(next));
+        return;
+    }
+    if (image.Get32(0x4C4) == 0)
+        return;
+    TeamMemberLink *link = new TeamMemberLink;
+    link->Foot = foot;
+    link->Team = 0;
+    link->Next = 0;
+    link->Link = TeamMemberLinks;
+    TeamMemberLinks = link;
+    image.Ptr(0x4C4, link->Team);
+    image.Ptr(0x4C8, link->Next);
+}
+
+void Team_Persist_Links_Clear(void)
+{
+    while (TeamMemberLinks != 0) {
+        TeamMemberLink *next = TeamMemberLinks->Link;
+        delete TeamMemberLinks;
+        TeamMemberLinks = next;
+    }
+}
+
+void TeamClass::Persist_Loaded(void)
+{
+    if (Teams.Index_Of(this) < 0)
+        Teams.Add(this);
+    HasZone = PersistZone != 0;
+    Zone = HasZone ? Persist_Cell_Of(PersistZone) : No_Cell();
+    HasTarget = PersistTarget != 0;
+    Target = HasTarget ? Persist_Cell_Of(PersistTarget) : No_Cell();
+    HasQueuedTarget = PersistQueued != 0;
+    QueuedTarget = HasQueuedTarget ? Persist_Cell_Of(PersistQueued) : No_Cell();
+    // The exe's chain, the newest member first (as Members).
+    Members.Clear();
+    MemberOrdered.Clear();
+    int guard = 0;
+    for (FootClass *foot = PersistFirstMember; foot != 0 && guard < 0x10000;
+         foot = Next_Team_Member(foot), guard++) {
+        Members.Add(foot);
+        MemberOrdered.Add(-1);
+    }
+    PersistZone = PersistTarget = PersistQueued = 0;
+    PersistFirstMember = 0;
+}
+
+PERSIST_FACTORY(TeamClass, RTTI_TEAM);

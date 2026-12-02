@@ -3,6 +3,7 @@
 // SideClass of game.exe 1.006 (Side.cpp; see Side.h).
 
 #include "Side.h"
+#include "Persist.h"  // Phase 7
 
 #include <string.h>
 
@@ -57,3 +58,34 @@ void Rules_Read_Sides(CCINIClass &ini)
             HouseTypeClass::Get(side->Houses[k])->Side = side->ArrayIndex;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+#include "PersistVector.h"
+
+SideClass::SideClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1)
+{
+}
+
+// game.exe 0x0067B040 / 0x0067B160: static (the ID only).
+void SideClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+}
+
+// The house type indices (+0x98: data +0x9C, count +0xA8): count + ints;
+// read and dropped (the port's list comes from rules), written from it.
+bool SideClass::Persist_Extra(PersistStream &stream)
+{
+    if (stream.Loading) {
+        Persist_Skip_Vector(stream, 4);
+        return !stream.Failed;
+    }
+    return Persist_Int_Vector(stream, Houses);
+}
+
+PERSIST_TYPE_FACTORY(SideClass, RTTI_SIDE, SideClass::Array);

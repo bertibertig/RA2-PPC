@@ -27,6 +27,14 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_AITRIGGERTYPE; }
     virtual int Size_Of(void) const { return 0x110; }
 
+    // ---- Phase 7: save games (AITriggerType.cpp; Load 0x0041C7B0, Save 0x0041C830, no extras; the
+    // running game changes the enable flag and the weight).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit AITriggerTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x0041D7E0 (vtable +0x64): the [AITriggerTypes] line of the
     // ID; false when it is missing or short.
     virtual bool Read_INI(CCINIClass &ini);

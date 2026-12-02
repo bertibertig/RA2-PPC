@@ -217,6 +217,9 @@ set(RA2_GAME_SOURCES
     RA2/Super.cpp
     RA2/Ion.cpp
     RA2/HouseWin.cpp
+    # Phase 7 m7.2: the houses' planning paths (saved by Put_All)
+    RA2/WaypointPath.cpp
+    RA2/PersistLogicTest.cpp  # port only: RA2_PERSIST_LOGIC round trip
 )
 
 # Quoted includes only for game headers (-iquote), so Mac headers never

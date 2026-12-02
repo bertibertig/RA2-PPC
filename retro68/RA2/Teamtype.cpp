@@ -3,6 +3,7 @@
 // TeamTypeClass of game.exe 1.006 (TeamType.cpp; see Team.h).
 
 #include "Team.h"
+#include "Persist.h"  // Phase 7
 
 #include <string.h>
 
@@ -261,3 +262,32 @@ CellStruct TeamTypeClass::Waypoint_Cell(void) const
         return No_Cell();
     return Scen.Get_Waypoint(Waypoint);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TeamTypeClass::TeamTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1),
+    House(0),
+    InstanceCount(0),
+    Script(0),
+    TaskForce(0)
+{
+}
+
+// game.exe 0x006BFDA0 / 0x006BFD80: the running game changes the instance
+// count (+0xD4); the house (+0xC0, swizzled) is a HouseClass, re-created
+// by the load. The rest is static (the scenario's INI). A scratch object
+// (an unmatched ID) requests no fix-up: it is deleted before the
+// swizzle manager runs.
+void TeamTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+    image.I32(0xD4, InstanceCount);
+    if (!image.Loading || TeamTypes.Index_Of(this) >= 0)
+        image.Ptr(0xC0, House);
+}
+
+PERSIST_TYPE_FACTORY(TeamTypeClass, RTTI_TEAMTYPE, TeamTypes);

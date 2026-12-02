@@ -6,6 +6,7 @@
 
 #include "CampaignPlay.h"  // campaign pass
 #include "Trigger.h"
+#include "Persist.h"  // Phase 7
 
 #include <ctype.h>
 #include <string.h>
@@ -537,3 +538,42 @@ void Read_Trigger_Rules(CCINIClass &ini)
     TriggerRules.OreTwinkleChance = ini.Get_Int("AudioVisual", "OreTwinkleChance", TriggerRules.OreTwinkleChance);
     TriggerRules.CloseEnough = ini.Get_Lepton("General", "CloseEnough", TriggerRules.CloseEnough);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TriggerClass::TriggerClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Type(0),
+    Next(0),
+    Destroyed(false),
+    Occurred(0),
+    Enabled(true)
+{
+    Timer.Clear();
+}
+
+// game.exe 0x006EDAD0 / 0x006EDB40: type (+0x24) and the tag's next trigger
+// (+0x28) swizzled; the timer (CDTimerClass +0x30), the events met
+// (+0x3C), enabled (+0x40).
+void TriggerClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Type);
+    image.Ptr(0x28, Next);
+    image.Bool(0x2C, Destroyed);
+    image.I32(0x30, Timer.Start);
+    image.I32(0x34, Timer.Unused);
+    image.I32(0x38, Timer.Left);
+    image.U32(0x3C, Occurred);
+    image.Bool(0x40, Enabled);
+}
+
+void TriggerClass::Persist_Loaded(void)
+{
+    if (Triggers.Index_Of(this) < 0)
+        Triggers.Add(this);
+}
+
+PERSIST_FACTORY(TriggerClass, RTTI_TRIGGER);

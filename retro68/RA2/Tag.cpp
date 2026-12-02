@@ -4,6 +4,7 @@
 // DisplayClass::Read_INI / CellClass.
 
 #include "Tag.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdlib.h>
 
@@ -309,3 +310,41 @@ void Read_Cell_Tags(CCINIClass &ini)
     }
     RA2Log("Read_Cell_Tags: %d of %d cells tagged", tagged, count);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TagClass::TagClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Type(0),
+    FirstTrigger(0),
+    InstanceCount(0),
+    DefaultCell(No_Cell()),
+    Destroyed(false),
+    IsExecuting(false)
+{
+}
+
+// game.exe 0x006B4160 / 0x006B41D0: type (+0x24) and the first trigger
+// (+0x28) swizzled, the instance count, the default cell, the flags.
+void TagClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Type);
+    image.Ptr(0x28, FirstTrigger);
+    image.I32(0x2C, InstanceCount);
+    image.Cell(0x30, DefaultCell);
+    image.Bool(0x34, Destroyed);
+    image.Bool(0x35, IsExecuting);
+}
+
+// Into Tags. The logic and map lists (0x00866164, 0x0086623C) are saved by
+// the globals block (0x00657A60), the houses' lists by HouseClass.
+void TagClass::Persist_Loaded(void)
+{
+    if (Tags.Index_Of(this) < 0)
+        Tags.Add(this);
+}
+
+PERSIST_FACTORY(TagClass, RTTI_TAG);

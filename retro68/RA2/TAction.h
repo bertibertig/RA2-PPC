@@ -10,6 +10,7 @@
 #define RA2_TACTION_H
 
 #include "Abstract.h"
+#include "Typelist.h"
 #include "Cell.h"
 
 class HouseClass;
@@ -100,6 +101,14 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_ACTION; }
     virtual int Size_Of(void) const { return 0x78; }
 
+    // ---- Phase 7: save games (TAction.cpp; Load 0x006B2CC0, Save
+    // 0x006B2D40, no extras). The actions belong to the trigger types the
+    // port re-creates from the scenario; a save's action is matched by
+    // its ArrayIndex (+0x24, the index in TActions) and kind.
+    explicit TActionClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x006AD860 (inferred name Read_INI): eight tokens of the
     // [Actions] line.
     void Read_INI(TriggerTokens &tokens);
@@ -126,5 +135,9 @@ public:
     char Text[0x20];             // +0x54 (parameter type 4: a CSF label, 31 characters)
     int Value;                   // +0x74
 };
+
+// 0x00ABFD8C (count 0x00ABFD98): every action, in creation order (the
+// constructor sets ArrayIndex; Phase 7 matches a save's actions by it).
+extern TypeList<TActionClass *> TActions;
 
 #endif

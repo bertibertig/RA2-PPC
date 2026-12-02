@@ -10,22 +10,36 @@
 #ifndef RA2_FACTORY_H
 #define RA2_FACTORY_H
 
+#include "Abstract.h"
 #include "Typelist.h"
 
 class HouseClass;
 class TechnoClass;
 class TechnoTypeClass;
 
-class FactoryClass
+class FactoryClass : public AbstractClass
 {
 public:
     enum { STEP_COUNT = 54 };   // 0x36: a finished object
 
     // game.exe 0x004B90A0: suspended, no object, appended to Factories.
+    // An AbstractClass in the exe (it takes a UniqueID; Phase 7).
     FactoryClass(void);
     // game.exe 0x004B9F40 (vf8): the object abandoned when the game is
     // not being cleared (0x00A40958), out of Factories.
-    ~FactoryClass(void);
+    virtual ~FactoryClass(void);
+    virtual RTTIType What_Am_I(void) const { return RTTI_FACTORY; }  // 0x004B9F20
+    virtual int Size_Of(void) const { return 0x70; }                // 0x004B9F30
+    using AbstractClass::Detach;
+
+    // ---- Phase 7: save games (Factory.cpp; Load 0x004B9A40, Save
+    // 0x004B9B90). The extras are the queue (count + type pointers).
+    explicit FactoryClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // Into Factories (the exe's object was listed by its creation).
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
 
     // game.exe 0x004B9300: one logic frame (the stage and the money).
     void AI(void);

@@ -1,0 +1,22 @@
+# Phase 7 m7.2: the round trip of phase7-persist-all01 in SOV01 (the
+# start of phase5-sov01) at frame 600; the mission plays on to frame 1200.
+# Host only (RA2_HOST_SCRIPT, RA2_HOST_SECONDS=600, RA2_FAST=1).
+timeout 600
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_PERSIST_LOGIC 600
+env RA2_MAX_FRAME 1200
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 300 300
+wait_log Game loop started
+move 600 470
+expect_log 300000 Persist test: frame
+fail_log ROUND TRIP DIFFERS
+wait_log Persist test: frame
+expect_log 300000 Frame limit 1200 reached
+wait_log Frame limit 1200 reached
+quit

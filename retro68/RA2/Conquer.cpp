@@ -46,6 +46,7 @@ bool GameActive = false;  // 0x00A40380 (inferred name; m6.4)
 #include "Vox.h"         // m6.2
 #include "GOptions.h"    // Phase 5 finishing pass (ui): the in-game menu
 #include "Ownrdraw.h"    // Phase 5 finishing pass (ui): SessionInGame
+#include "PersistVector.h"  // Phase 7 m7.2 (Persist_Logic_Test)
 
 // 0x00A40D2C, the game's frame counter (m5.1: MainLoop adds one per logic
 // frame; m5.6: Read_Scenario sets it to 0). Every milestone's timers and
@@ -239,6 +240,8 @@ bool Main_Loop(void)
         }
         if (max_frame > 0 && Frame == max_frame)
             RA2LogAlways("Frame limit %d reached", max_frame);
+        // Port only (Phase 7 m7.2 test aid): RA2_PERSIST_LOGIC=N.
+        Persist_Logic_Test(Frame);
         // Campaign pass (port only): the autotests' "tick N" waits for
         // this, so input sent then reaches frame N's input as when
         // ra2crc.exe sends it at frame N - 1's breakpoint (RA2CRC_INPUT).

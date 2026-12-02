@@ -14,6 +14,7 @@
 // hook.
 
 #include "Super.h"
+#include "Persist.h"  // Phase 7
 
 #include <math.h>
 #include <stdlib.h>
@@ -1212,3 +1213,69 @@ void Super_Test_AI(void)
     RA2LogAlways("m5.9 test: fired %s at %d,%d frame %d (enemy strength %d)", super->Type->ID, cell.X,
                  cell.Y, Frame, TestStrength);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+// game.exe 0x0069E9F0's load constructor (AbstractClass, the vtables).
+SuperClass::SuperClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Type(0),
+    Owner(0),
+    TimerStart(-1),
+    TimerLeft(0),
+    BlinkState(false),
+    CanHold(true),
+    Anim(0),
+    AnimInList(false),
+    IsPresent(false),
+    IsOneTime(false),
+    IsReady(false),
+    IsSuspended(false),
+    CameoStage(-1),
+    ChargeDrainState(-1)
+{
+    ChargeDrainTimer[0] = ChargeDrainTimer[1] = 0;
+    ChronoCell = Make_Cell(0, 0);
+}
+
+// game.exe 0x0069E9F0 / 0x0069EAD0: the image only. Load swizzles the
+// type (+0x24), the owner (+0x28) and the anim (+0x50) and clears the
+// charge drain timer (+0x40, +0x44); a super with an anim joins the
+// list 0x00AC0BFC (the port finds the anims through Supers).
+void SuperClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Type);
+    image.Ptr(0x28, Owner);
+    image.I32(0x2C, TimerStart);  // CDTimerClass: start, -, left
+    image.I32(0x34, TimerLeft);
+    image.Bool(0x3C, BlinkState);
+    if (image.Loading) {
+        ChargeDrainTimer[0] = 0;
+        ChargeDrainTimer[1] = 0;
+    } else {
+        image.I32(0x40, ChargeDrainTimer[0]);
+        image.I32(0x44, ChargeDrainTimer[1]);
+    }
+    image.Bool(0x48, CanHold);
+    image.Cell(0x4A, ChronoCell);
+    image.Ptr(0x50, Anim);
+    image.Bool(0x54, AnimInList);
+    image.Bool(0x55, IsPresent);
+    image.Bool(0x56, IsOneTime);
+    image.Bool(0x57, IsReady);
+    image.Bool(0x58, IsSuspended);
+    image.I32(0x5C, CameoStage);
+    image.I32(0x60, ChargeDrainState);
+}
+
+void SuperClass::Persist_Loaded(void)
+{
+    if (Supers.Index_Of(this) < 0)
+        Supers.Add(this);
+    Register_Detach_Hook(Super_Detach);
+}
+
+PERSIST_FACTORY(SuperClass, RTTI_SUPER);
