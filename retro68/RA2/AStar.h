@@ -78,6 +78,10 @@ public:
     int PassCount[3];       // +0xC74
 
 private:
+    // perf (combat): Find_Path's body; Find_Path adds the RA2_PATH_STATS
+    // frame statistics (port only, AStar.cpp).
+    PathType *Find_Path_Search(CellStruct const *start, CellStruct const *end, FootClass *foot, int *dirs,
+                               int maxsteps, int mz, int mode);
     // game.exe 0x00427E90 (Clear_Data, inferred name).
     void Clear_Data(void);
     // m5.8 (port only, AStar.cpp): one search without the hierarchy,

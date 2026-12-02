@@ -25,6 +25,9 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
+#include "Externs.h"  // perf (combat): Frame (RA2_PATH_STATS)
+
+extern unsigned long AStarStatNodes;  // perf (combat): RA2_PATH_STATS
 
 AStarClass AStar;
 
@@ -571,6 +574,7 @@ AStarNode *AStarClass::New_Node(AStarNode *parent, CellClass **cellptr, CellStru
     // (the search then fails like a full heap).
     if (NodeCount >= NODE_POOL || CellRecCount >= CELL_POOL)
         return 0;
+    AStarStatNodes++;  // perf (combat): RA2_PATH_STATS
     AStarNode *q = &NodePool[NodeCount++];
     AStarCellRec *r = &CellRecPool[CellRecCount++];
     r->CellPtr = cellptr;
@@ -1365,9 +1369,65 @@ void AStarClass::Adjust_Hierarchy(FootClass *foot)
         Block_Next_Edge(z.Zone[level], level);
 }
 
-// game.exe 0x0042A1D0
+// ---- perf (combat, Phase 5 finishing): the path statistics ----
+// Port only. RA2_PATH_STATS=1 logs one line per frame with searches:
+// "Path stats: frame F searches S nodes N us T sum C" (C: a checksum of
+// the answers, lengths and directions, to show a speed change keeps the
+// searches' results). Off, it costs one test per search.
+namespace {
+int StatsOn = -1;
+int StatsFrame = -1;
+unsigned long StatsSearches = 0;
+unsigned long StatsNodes = 0;
+unsigned long StatsMicros = 0;
+unsigned long StatsSum = 0;
+
+void Stats_Flush(void)
+{
+    if (StatsSearches != 0)
+        RA2Log("Path stats: frame %d searches %lu nodes %lu us %lu sum %08lX", StatsFrame, StatsSearches,
+               StatsNodes, StatsMicros, StatsSum);
+    StatsSearches = 0;
+    StatsNodes = 0;
+    StatsMicros = 0;
+    StatsSum = 0;
+}
+}  // namespace
+unsigned long AStarStatNodes = 0;  // New_Node's count (all searches)
+
 PathType *AStarClass::Find_Path(CellStruct const *start, CellStruct const *end, FootClass *foot, int *dirs,
                                 int maxsteps, int mz, int mode)
+{
+    if (StatsOn < 0) {
+        char const *value = RA2GetEnv("RA2_PATH_STATS");
+        StatsOn = value != 0 && *value != 0 && *value != '0' ? 1 : 0;
+    }
+    if (StatsOn == 0)
+        return Find_Path_Search(start, end, foot, dirs, maxsteps, mz, mode);
+    if (Frame != StatsFrame) {
+        Stats_Flush();
+        StatsFrame = Frame;
+    }
+    unsigned long nodes = AStarStatNodes;
+    unsigned long t0 = RA2Microseconds();
+    PathType *path = Find_Path_Search(start, end, foot, dirs, maxsteps, mz, mode);
+    StatsMicros += RA2Microseconds() - t0;
+    StatsNodes += AStarStatNodes - nodes;
+    StatsSearches++;
+    unsigned long sum = StatsSum * 31u + 7u;
+    if (path != 0) {
+        sum = sum * 31u + (unsigned long)path->Length;
+        for (int i = 0; i < path->Length && path->Command != 0; i++)
+            sum = sum * 31u + (unsigned long)(path->Command[i] + 2);
+    }
+    StatsSum = sum;
+    return path;
+}
+// ---- end ----
+
+// game.exe 0x0042A1D0
+PathType *AStarClass::Find_Path_Search(CellStruct const *start, CellStruct const *end, FootClass *foot,
+                                       int *dirs, int maxsteps, int mz, int mode)
 {
     IsSearching = true;
     Clear_Data();
