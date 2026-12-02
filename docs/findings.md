@@ -3809,6 +3809,102 @@ Frame++).
   groups smaller and one at a time (open). The slowest logic frame stays
   below 1.3 ms on the host (frame 26, the start units' first paths).
 
+### Skirmish AI attack pass (m5.5, 2026-12-02)
+
+- Reference, seed 0x017E9022 (recording `ai-gather-017E9022.txt`, NEW/MIS
+  lines): the AI makes one team about every 3500 frames (TeamDelays
+  easy): Base Defense Infantry (~3676; 4 E2 + 4 FLAKT that stay at the
+  refinery), Terror Drone (~7176; attacks 7920-8193), Infantry Easy 2
+  (~10676; 3 SHK, moving from 13486) and at 14176 'Soviet Iron Curtain
+  Unit Easy' (trigger condition 5, weight 5000: two start HTNK, at 57,51
+  at 14767, attack from 14801). The SHK reach 57,51 at 15034; the MCV
+  dies and the player is defeated at ~16320. Build order: POWR 382, HAND
+  654, REFN 1898, WEAP 3142, RADR 3738, POWR 4065, NAYARD production
+  4066 (never placed), TECH 5905, 14 NAWALL 5907-6562, POWR 6889, IRON
+  9298, TESLA 11344, NALASR 11841, more walls. Its money stays low and it
+  builds no tanks.
+- First divergences in the port and their fixes:
+  - Script action 11 (TeamClass 0x006BBBB0, inferred name
+    TMission_Guard) never completes in the exe; the port ended the line,
+    so 'Soviet Base Defense Infantry' was made 2-4 times a game. Ported
+    as Script_Assign_Mission (Team.cpp): a member that is not initiated
+    and farther than Stray from the team centre moves there, within Stray
+    it is initiated; a gathered member without TarCom and NavCom moves
+    back when farther than 2 x Stray (not in Area Guard), else it gets
+    the line's mission (Guard keeps an Unload).
+  - The team centre (+0x34, 0x006B9610) is recomputed every frame in the
+    exe; the port only set it from a waypoint (No_Cell otherwise, members
+    PATHFAILed to 0,0). Team_Centre: the mean of the initiated living
+    members, else of all living members.
+  - UseMinDefenseRule ([General]): while the house has fewer base
+    defense teams (+0x555C) than MinimumAIDefensiveTeams, only defensive
+    triggers are valid (Is_Valid 0x0041C990).
+  - Trigger conditions 2/3 (the enemy's power output - drain < 100 / <
+    0), 5/6 (0x0041D330 / 0x0041D3E0: the own Iron Curtain /
+    Chronosphere present and charged to AIMinorSuperReadyPercent, 0.7)
+    and 7 (0x0041CEF0: the last house of side "Civilian" owns N).
+  - Script action 0x37: the leader's house fires its Iron Curtain at the
+    leader's cell when ready, waits while it is nearly ready, else skips.
+  - Team leader (0x006BE010): the highest LeadershipRating (TechnoType
+    +0x544, default 5) among living members that are initiated or
+    aircraft, else the first member.
+  - Blocker scatter (CellClass::ScatterContent 0x00476920, partial):
+    Start_Of_Move's MOVE_TEMP branch outside CloseEnough scatters the own
+    foot occupiers of the blocked cell (forced). With the persistent base
+    defense team its infantry stood on the harvesters' way at 44,78
+    (unloads fell to 5+4); with the scatter 12+11 again by frame 30000.
+  - AI_Building's power branch (0x004E9660): for a non-Allied house the
+    exe builds its list from the house's building objects (house +0x68:
+    items +0x6C, count +0x78; 0x004F1190 calls Get_Cell, vtable +0x1A0,
+    on the same entries) and hands it to 0x004EF740, which compares the
+    entries with building types. Nothing matches, so NodAdvancedPower
+    (NANRCT, Prerequisite=NATECH,NACNST) is never chosen and NAPOWR is
+    built, as the reference does after NATECH. The port used the owned
+    types and built NANRCT. The `house +0x15F88` term subtracted from
+    the power output is not identified (port: 0).
+- Threat evaluation checked, not ported: Greatest_Threat 0x006C6530,
+  Evaluate_Object 0x006C5570, value 0x006D7550 = distance x
+  TargetDistanceCoefficient (-10) + effectiveness terms + 100000; with
+  the team's coordinate the distance in leptons dominates, so the port's
+  "nearest target" is a fair approximation for attack teams.
+- Walls: AI_Building draws Random(0,99) < AIPickWallDefensePercent[IQ]
+  (easy 10) for a defense node, then 0x004F5D30 plans ConcreteWalls
+  around the last ProtectWithWall building. The port keeps the draw but
+  cannot place walls as overlays yet; the slot takes a defense, so the
+  port builds NALASR/TESLA right after the war factory where the
+  reference builds walls after the tech center and no defense before
+  ~11300. This delays the port's NATECH (9932 vs 5905) and NAIRON
+  (13016 vs 9298) on seed 0x017E9022: the remaining build-order
+  divergence.
+- Port, seed 0x017E9022 after this pass: Base Defense first and only
+  once, then Drone, Armor/Easy 2; the IC team is made at 17679 (two
+  HTNK), the Iron Curtain fires at 57,51 at 18259 and the team attacks
+  at 71,41 from 19211, but it loses the fight (the player loses one
+  unit). The reference's IC group wins the same fight: the guard
+  strength of the player's units against HTNK + SHK remains open.
+- Harvester livelock (seed 0x01D1B1A1, from frame ~31000): the AI's two
+  harvesters circle its NAPOWR at 34,69 in opposite directions, meet
+  head-on, both re-path around the other side and meet again forever
+  (RA2_MOVE_TRACE: cycle of ~420 frames, money 14 from then on). The
+  exe's handling of two moving own units blocking each other
+  (MOVE_MOVING_BLOCK / BlockagePathDelay) is to be compared.
+- Seed table (tools/ai_seeds.sh, host, 70700 frames; player's defeat
+  frame or "no"; logic average / slowest):
+
+  | Seed | Before (f903ca7) | d413a62 | + power plant | Logic (last) |
+  |---|---|---|---|---|
+  | 0x0017F21C | 16179 | 20355 | 20116 | 123 us / 1379 us (parallel load) |
+  | 0x017E9022 | no | 57129 | no | 39 us / 1213 us |
+  | 0x01D1B1A1 | no | 24181 | no (harvester livelock) | 26 us / 1409 us |
+  | 0x00347ACE | 25296 | 11750 | 12094 | 49 us / 1018 us |
+  | 0x02A5C3E7 | 39806 | 55162 | 64957 | 31 us / 874 us |
+
+  The outcome per seed follows the random draws and single fights: the
+  power plant fix (faithful to the exe and the reference) moved two
+  seeds from a late win to no win. The slowest logic frame stays below
+  1.5 ms on the host (frame 26 or a team start), the average 26-50 us
+  (123 us with other host runs in parallel).
+
 ## Economy: harvesting, factories, placement (m5.8)
 
 Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,

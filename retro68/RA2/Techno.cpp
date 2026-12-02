@@ -129,6 +129,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     Passengers(0),
     Sight(0),
     SensorsSight(0),
+    LeadershipRating(5),
     NavalTargeting(0),
     LandTargeting(0),
     Cost(0),
@@ -272,6 +273,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 
     char buffer[0x80];
     LandTargeting = ini.Get_Int(ID, "LandTargeting", LandTargeting);
+    LeadershipRating = ini.Get_Int(ID, "LeadershipRating", LeadershipRating);
     NavalTargeting = ini.Get_Int(ID, "NavalTargeting", NavalTargeting);
     SpeedType = ini.Get_SpeedType(ID, "SpeedType", SpeedType);
     WalkRate = ini.Get_Int(ID, "WalkRate", WalkRate);

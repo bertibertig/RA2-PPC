@@ -266,6 +266,7 @@ public:
     int Passengers;               // +0x52C
     int Sight;                    // +0x530
     int SensorsSight;             // +0x538
+    int LeadershipRating;         // +0x544 (5; the team leader, AI attack pass)
     int NavalTargeting;           // +0x548
     int LandTargeting;            // +0x54C
     int Cost;                     // +0x550

@@ -1012,13 +1012,13 @@ game.exe,0x0041c770,AITriggerTypeClass::vf3,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c7b0,AITriggerTypeClass::vf5,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c830,AITriggerTypeClass::vf6,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c850,AITriggerTypeClass::vfd,AITriggerType.cpp,named,rtti:guess
-game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; conditions 2,3,5,6,7 not ported; skirmish AI pass: zone test and prerequisites"
+game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; skirmish AI passes: zone test, prerequisites, UseMinDefenseRule, conditions 2/3 (enemy power), 5/6 (super nearly ready), 7 (Civilian house owns)"
 game.exe,0x0041cd50,,AITriggerType.cpp,unknown,order
-game.exe,0x0041cef0,,AITriggerType.cpp,unknown,order
+game.exe,0x0041cef0,AITriggerTypeClass::Neutral_Owns,AITriggerType.cpp,reconstructed,"inferred name; condition 7, last house of side Civilian; port RA2/HouseAI.cpp Neutral_Owns"
 game.exe,0x0041d0f0,AITriggerTypeClass::Compare_Owned,AITriggerType.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x0041d31d,,AITriggerType.cpp,unknown,order
-game.exe,0x0041d330,,AITriggerType.cpp,unknown,order
-game.exe,0x0041d3e0,,AITriggerType.cpp,unknown,order
+game.exe,0x0041d330,AITriggerTypeClass::Iron_Curtain_Ready,AITriggerType.cpp,reconstructed,"inferred name; condition 5, AIMinorSuperReadyPercent; port RA2/HouseAI.cpp Super_Nearly_Ready"
+game.exe,0x0041d3e0,AITriggerTypeClass::Chronosphere_Ready,AITriggerType.cpp,reconstructed,"inferred name; condition 6; port RA2/HouseAI.cpp Super_Nearly_Ready"
 game.exe,0x0041d490,AITriggerTypeClass::HouseCredits,AITriggerType.cpp,named,order
 game.exe,0x0041d540,AITriggerTypeClass::Read_All,AITriggerType.cpp,reconstructed,"m5.6, port RA2/AITriggerType.cpp"
 game.exe,0x0041d6f0,AITriggerTypeClass::SaveToINIList,AITriggerType.cpp,named,order
@@ -2498,7 +2498,7 @@ game.exe,0x004763d0,,Cell.cpp,unknown,near
 game.exe,0x00476460,CellClass::Is_Spot_Free,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
 game.exe,0x004767a0,CellClass::Tile_Variant,Cell.cpp,reconstructed,inferred name; port RA2/Cell.cpp; pattern 0x00850AA8 from the non-critical random 0x00839218 (first draws after Init_Random)
-game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,named,near
+game.exe,0x00476920,CellClass::ScatterContent,Cell.cpp,partial,"near; port RA2/DriveLocomotion.cpp Drive_Scatter_Cell (foot occupiers scatter, forced); infantry path in WalkLocomotion.cpp"
 game.exe,0x00476ac0,CellClass::GetNeighbourCell,Cell.cpp,reconstructed,m5.4; port RA2/Cell.cpp
 game.exe,0x00476b20,,Cell.cpp,unknown,near
 game.exe,0x00476ba0,,Cell.cpp,unknown,near
@@ -5382,7 +5382,7 @@ game.exe,0x004e8990,HouseClass::Expert_AI,House.CPP,partial,"inferred name; m5.5
 game.exe,0x004e8d7a,,House.CPP,unknown,order
 game.exe,0x004e8d80,HouseClass::Money_Urgency,House.CPP,partial,"inferred name; m5.5 port RA2/HouseAI.cpp, simplified"
 game.exe,0x004e90f0,HouseClass::Raise_Money,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp AI_Raise_Money (no production abandon, no upgrades)"
-game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified
+game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,"inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified; power plant choice as the exe (building objects compared with types); house +0x15F88 term, upgrades and walls not ported"
 game.exe,0x004e9c90,HouseClass::AI_Unit,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1b0,HouseClass::AI_Infantry,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1d3,,House.CPP,unknown,order
@@ -13557,7 +13557,7 @@ game.exe,0x006b8dc0,TeamClass::Can_Recruit,Team.cpp,reconstructed,"m5.6, port RA
 game.exe,0x006b8fb0,TeamClass::LiberateMember,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b91c0,TeamClass::Recruit,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b9590,TeamClass::vfa,Team.cpp,named,rtti:ra1
-game.exe,0x006b9610,,Team.cpp,unknown,order
+game.exe,0x006b9610,TeamClass::Calc_Center,Team.cpp,partial,"inferred name; port RA2/Team.cpp Team_Centre (mean of initiated living members, every frame)"
 game.exe,0x006b9aa0,,Team.cpp,unknown,order
 game.exe,0x006b9bb0,,Team.cpp,unknown,calls
 game.exe,0x006b9f40,,Team.cpp,unknown,calls
@@ -13582,7 +13582,7 @@ game.exe,0x006bb420,,Team.cpp,unknown,order
 game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
 game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,"inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY"
-game.exe,0x006bbbb0,,Team.cpp,unknown,calls
+game.exe,0x006bbbb0,TeamClass::TMission_Guard,Team.cpp,reconstructed,"inferred name; script action 11 (assign mission), never completes; port RA2/Team.cpp Script_Assign_Mission"
 game.exe,0x006bbee1,,Team.cpp,unknown,order
 game.exe,0x006bbf20,,Team.cpp,unknown,calls
 game.exe,0x006bc040,,Team.cpp,unknown,order
@@ -13616,7 +13616,7 @@ game.exe,0x006bdaa0,TeamClass::TMission_Gather_At_Enemy,Team.cpp,partial,inferre
 game.exe,0x006bdd47,,Team.cpp,unknown,order
 game.exe,0x006bdd80,,Team.cpp,unknown,calls
 game.exe,0x006bddb0,TeamClass::TMission_Gather_At_Base,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; the R(0,255) draw without an enemy"
-game.exe,0x006be010,,Team.cpp,unknown,calls
+game.exe,0x006be010,TeamClass::Fetch_A_Leader,Team.cpp,reconstructed,"inferred name; highest LeadershipRating among initiated or aircraft members; port RA2/HouseAI.cpp Team_Leader"
 game.exe,0x006be1c0,,Team.cpp,unknown,calls
 game.exe,0x006be440,,Team.cpp,unknown,calls
 game.exe,0x006be6a0,,Team.cpp,unknown,order
