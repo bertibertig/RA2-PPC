@@ -1,0 +1,20 @@
+# Phase 7 m7.4: the scripted player of phase7-sov04-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov04s.MAP.
+# Objective: after the mission timer ("_Allied Feint Attack") and
+# "Allied Fleet Arrival" (200 s later), country 15 destroyed ("Win
+# Timer", then "Win"). The player's forces attack country 15 (real
+# combat); the harness stand-in `destroy` removes the rest (docs/todo.md
+# Phase 7 m7.4).
+wait_trigger Allied Fleet Arrival | 40000
+after 300
+select *
+attack_all * country=15
+after 2400
+destroy * country=15
+after 60
+destroy * country=15
+after 60
+destroy * country=15
+wait_trigger Win Timer | 900
+wait_trigger Win | 900
+log victory trigger fired

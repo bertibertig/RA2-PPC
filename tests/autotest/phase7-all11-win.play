@@ -1,0 +1,22 @@
+# Phase 7 m7.4: the scripted player of phase7-all11-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map ALL11t.MAP.
+# Objective (trigger "Win (Nukes KIA)", tag on all three): the three
+# nuclear silos NAMISL at 184,202, 186,196 and 192,194 destroyed. The
+# player's forces attack them (real combat) for 3000 frames; the harness
+# stand-in `destroy` removes those still standing (the log says how many;
+# docs/todo.md Phase 7 m7.4). Then "Win (Play Movie)" (action 117, the
+# in-game movie), "Win (Nukes All Finished)" sets local 34, "Win (Cheer)",
+# "Win (Game Over)".
+# The silos' trigger is enabled only after "Heeeere's Cuuuba" (ScenTime
+# 1860/1260/960 by difficulty, or a Chronosphere built) sets local 0.
+wait_trigger Win (Nukes KIA) Enabler | 40000
+select *
+attack_all NAMISL
+after 3000
+destroy NAMISL
+wait_trigger Win (Nukes KIA) | 900
+wait_trigger Win (Play Movie) | 900
+wait_trigger Win (Nukes All Finished) | 900
+wait_trigger Win (Cheer) | 900
+wait_trigger Win (Game Over) | 900
+log victory trigger fired

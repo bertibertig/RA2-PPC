@@ -1,0 +1,10 @@
+# Phase 7 m7.4: the scripted player of phase7-sov08-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov08u.MAP.
+# Objective (trigger "WHDestroyed"): CAWASH01 at 98,14 destroyed.
+# The player's forces attack it (real combat, no stand-in).
+after 30
+select *
+attack 98 14
+wait_trigger WHDestroyed | 6000
+wait_trigger WhiteHouseTaken2 | 900
+log victory trigger fired

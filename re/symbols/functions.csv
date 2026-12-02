@@ -1677,7 +1677,7 @@ game.exe,0x0043b7e0,BuildingClass::vfaa,Building.cpp,named,rtti:ra1
 game.exe,0x0043bbd0,BuildingClass::vf11d,Building.cpp,named,rtti:ra1
 game.exe,0x0043be20,,Building.cpp,unknown,order
 game.exe,0x0043bfc0,BuildingClass::vf47,Building.cpp,named,rtti:ra1
-game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp; m5.4; port RA2/Building.cpp
+game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp; m5.4; port RA2/Building.cpp; Phase 7 m7.4: the C4 part (C4_AI)
 game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,"m5.4; AI base pass: base area mark 0x004510D0 unless vtable +0x7C; port RA2/Building.cpp"
 game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,partial,m5.3; explosions, DestroyParticleSystems, survivors (m5.3 finishing), removal; no rubble/smudges/per-cell anims; port RA2/Building.cpp
 game.exe,0x0043eba0,,Building.cpp,unknown,calls
@@ -1734,7 +1734,7 @@ game.exe,0x00449930,,Building.cpp,unknown,calls
 game.exe,0x004499d0,BuildingClass::vf8f,Building.cpp,named,rtti:ra1
 game.exe,0x00449d40,BuildingClass::Power_Output,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00449dd0,BuildingClass::Power_Drain,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
-game.exe,0x00449e40,BuildingClass::vfa,Building.cpp,named,rtti:ra1
+game.exe,0x00449e40,BuildingClass::Detach,Building.cpp,partial,"rtti:ra1; name inferred (vtable +0xA8); Phase 7 m7.4: the C4 planter part; port RA2/Building.cpp"
 game.exe,0x00449fb0,BuildingClass::Crew_Type,Building.cpp,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x0044a080,BuildingClass::vf36,Building.cpp,named,rtti:ra1
 game.exe,0x0044a400,BuildingClass::Find_Exit_Cell,Building.cpp,partial,m5.8: naval factory not ported; port RA2/BuildingDock.cpp
@@ -4235,7 +4235,7 @@ game.exe,0x004c48e0,FootClass::Mission_Hunt,Foot.cpp,partial,finishing pass (ski
 game.exe,0x004c4b60,FootClass::Stop_Driver,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c4b90,FootClass::vf122,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c00,FootClass::vfd2,Foot.cpp,named,rtti:ra1
-game.exe,0x004c4c30,FootClass::vf130,Foot.cpp,named,rtti:ra1
+game.exe,0x004c4c30,FootClass::Approach_Target,Foot.cpp,partial,"rtti:ra1; name inferred (YRpp order); Phase 7 m7.4: only the NearByLocation fallback for buildings, in Combat_Mission_Attack (port RA2/FootMission.cpp); the ring search is not ported"
 game.exe,0x004c5900,FootClass::Mission_Area_Guard,Foot.cpp,partial,"m5.1: archive cell, Area_Guard_Scan hook (m5.3), delay + RandomRanged(1,5); port RA2/FootMission.cpp"
 game.exe,0x004c5e40,FootClass::Unlimbo,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c6000,FootClass::vf56,Foot.cpp,named,rtti:ra1
@@ -5788,13 +5788,13 @@ game.exe,0x004ff980,,Infantry.CPP,unknown,calls
 game.exe,0x004ffb70,InfantryClass::Take_Damage,Infantry.cpp,partial,"m5.3; death anims by InfDeath, no DIE1/DIE2 sequences, no prone; port RA2/Infantry.cpp"
 game.exe,0x00500350,InfantryClass::Shape_Number,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
-game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7-transport: the enter part (CAN_LOAD, into the transport; port RA2/Infantry.cpp Per_Cell_Enter); campaign pass 2: the engineer in the bridge repair hut (0x00500FE6); other buildings not ported"
+game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7-transport: the enter part (CAN_LOAD, into the transport; port RA2/Infantry.cpp Per_Cell_Enter); campaign pass 2: the engineer in the bridge repair hut (0x00500FE6); other buildings not ported; Phase 7 m7.4: the capture part (engineer, Per_Cell_Capture) and the C4 part (Per_Cell_Sabotage)"
 game.exe,0x00501cb0,InfantryClass::vfa,Infantry.CPP,named,rtti:ra1
 game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7: jumpjet same-cell test; m5.7-transport: the enter radio part (HELLO, DOCKING, QueueUpToEnter)"
 game.exe,0x00502470,InfantryClass::vfdc,Infantry.CPP,named,rtti:ra1
 game.exe,0x005025c0,,Infantry.CPP,unknown,calls
 game.exe,0x00502d20,InfantryClass::AI,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
-game.exe,0x00503190,InfantryClass::Can_Enter_Cell,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp
+game.exe,0x00503190,InfantryClass::Can_Enter_Cell,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp; Phase 7 m7.4: Sabotage (C4) and the engineer guard missions enter the target
 game.exe,0x00503a60,InfantryClass::vfda,Infantry.CPP,named,rtti:ra1
 game.exe,0x00503c00,InfantryClass::vf105,Infantry.CPP,named,rtti:ra1
 game.exe,0x00503e00,InfantryClass::vf102,Infantry.CPP,named,rtti:ra1
@@ -13548,7 +13548,7 @@ game.exe,0x006b7430,TeamClass,TaskForce.cpp,reconstructed,"m5.6, port RA2/Team.c
 game.exe,0x006b7500,,Team.cpp,unknown,near
 game.exe,0x006b7770,,Team.cpp,unknown,calls
 game.exe,0x006b79e0,TeamClass::AssignMissionTarget,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
-game.exe,0x006b7ad0,TeamClass::AI,Team.cpp,partial,"m5.6, port RA2/Team.cpp"
+game.exe,0x006b7ad0,TeamClass::AI,Team.cpp,partial,"m5.6, port RA2/Team.cpp; Phase 7 m7.4: script action 20 (change house, 0x006B7FEC)"
 game.exe,0x006b8860,,Team.cpp,unknown,order
 game.exe,0x006b88b0,,Team.cpp,unknown,calls
 game.exe,0x006b8bb0,Recalculate,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
@@ -13556,7 +13556,7 @@ game.exe,0x006b8cc0,TeamClass::AddMember,Team.cpp,reconstructed,"m5.6, port RA2/
 game.exe,0x006b8dc0,TeamClass::Can_Recruit,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b8fb0,TeamClass::LiberateMember,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
 game.exe,0x006b91c0,TeamClass::Recruit,Team.cpp,reconstructed,"m5.6, port RA2/Team.cpp"
-game.exe,0x006b9590,TeamClass::vfa,Team.cpp,named,rtti:ra1
+game.exe,0x006b9590,TeamClass::Detach,Team.cpp,partial,"rtti:ra1; name inferred (vtable +0x28); Phase 7 m7.4: only the tag part (+0x70), in ~TagClass (port RA2/Tag.cpp)"
 game.exe,0x006b9610,TeamClass::Calc_Center,Team.cpp,partial,"inferred name; port RA2/Team.cpp Team_Centre (mean of initiated living members, every frame)"
 game.exe,0x006b9aa0,,Team.cpp,unknown,order
 game.exe,0x006b9bb0,,Team.cpp,unknown,calls
