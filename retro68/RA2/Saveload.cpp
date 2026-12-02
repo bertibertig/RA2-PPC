@@ -386,7 +386,8 @@ bool Skip_Unported_Record(PersistStream &stream, unsigned start)
     if (start + 16 > stream.Size)
         return false;
     PersistCLSID clsid;
-    memcpy(clsid.Bytes, stream.Data + start, 16);
+    if (!stream.Peek(start, clsid.Bytes, 16))
+        return false;
     PersistClassEntry const *entry = Persist_Class_By_CLSID(clsid);
     if (entry == 0)
         return false;
@@ -542,7 +543,8 @@ bool Rules_Block(PersistStream &stream)
     if (stream.Loading) {
         if (stream.Position + 0x14C0 > stream.Size)
             return Fail(stream, "image");
-        unsigned char const *p = stream.Data + stream.Position + 0xD4;
+        unsigned char p[4] = {0, 0, 0, 0};
+        stream.Peek(stream.Position + 0xD4, p, 4);
         RuleVeinholeBytes = (int)(p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned)p[3] << 24));
         Persist_Log("Get_All: the rules image skipped (the port keeps RULES.INI's)");
     }
@@ -1113,7 +1115,10 @@ bool Save_Game(char const *file, wchar_t const *description)
     info.PlayTime = info.StartTime;
     info.LastSaveTime = info.StartTime;
 
+    // The state is packed block by block as Put_All writes it (the
+    // exe's CStreamClass over CONTENTS), never held whole.
     PersistStream state(false);
+    state.Begin_Packed();
     Swizzle_Reset();
     bool ok = Put_All(state);
     if (!ok || state.Failed) {
@@ -1122,7 +1127,7 @@ bool Save_Game(char const *file, wchar_t const *description)
     }
     unsigned char *contents = 0;
     unsigned contents_size = 0;
-    if (!Saveload_Pack_Contents(state, &contents, &contents_size))
+    if (!state.Finish_Packed(&contents, &contents_size))
         return false;
 
     static wchar_t const app[] = {'S', 'U', 'N', '.', 'E', 'X', 'E', 0};
@@ -1185,19 +1190,22 @@ bool Load_Game(char const *file)
         RA2LogAlways("Load_Game: %s has no CONTENTS", file);
         return false;
     }
+    // Unpacked one 64 KB block at a time while Get_All reads (the Mac's
+    // heap has no room for a whole 5..11 MB state); `contents` stays
+    // until the stream is done.
     PersistStream state(true);
-    bool ok = Saveload_Unpack_Contents(contents, contents_size, state);
-    free(contents);
-    if (!ok || state.Size < 0x2460) {
-        RA2LogAlways("Load_Game: %s: CONTENTS does not unpack", file);
-        return false;
-    }
+    bool ok = state.Open_Packed(contents, contents_size);
+    unsigned char b[4] = {0, 0, 0, 0};
     // The scenario the save was made in: Scen +0x83C of the image.
     char name[0x105];
-    memcpy(name, state.Data + 0x83C, 0x104);
+    memset(name, 0, sizeof(name));
+    if (!ok || state.Size < 0x2460 || !state.Peek(0x83C, name, 0x104) || !state.Peek(0x224C, b, 4)) {
+        RA2LogAlways("Load_Game: %s: CONTENTS does not unpack", file);
+        free(contents);
+        return false;
+    }
     name[0x104] = 0;
-    int index = (int)(state.Data[0x224C] | (state.Data[0x224D] << 8) | (state.Data[0x224E] << 16) |
-                      ((unsigned)state.Data[0x224F] << 24));
+    int index = (int)(b[0] | (b[1] << 8) | (b[2] << 16) | ((unsigned)b[3] << 24));
     Persist_Log("Load_Game: %s, scenario %s, game type %d, %u bytes of state", file, name, info.GameType,
                 state.Size);
 
@@ -1218,11 +1226,14 @@ bool Load_Game(char const *file)
             Factories[i]->Abandon();
     if (!Read_Scenario(name)) {
         RA2LogAlways("Load_Game: the scenario %s does not load", name);
+        free(contents);
         return false;
     }
     Remove_Dynamic_Objects();
     Swizzle_Reset();
-    if (!Get_All(state)) {
+    ok = Get_All(state);
+    free(contents);
+    if (!ok) {
         RA2LogAlways("LOADING GAME [%s] FAILED", file);
         return false;
     }
