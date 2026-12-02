@@ -1,0 +1,26 @@
+# Phase 7 m7.4: the scripted player of phase7-all02-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Cells are raw map coordinates of ALL02s.
+# Objective 1: an engineer captures the chapel CACOLO01 (57,81; tag
+# "American Captures 1st", event 1 ENTERED_BY): "txt objective 1
+# complete", the French base changes to the player (action 36) and
+# "Player Wins" is enabled (events 11: every object of Confederation and
+# Russians destroyed).
+# Objective 2: the player's units attack the nearest Confederation and
+# Russian objects (real combat); the harness then blows up what is left
+# of both houses (Russians answer with paradrops, which the player's
+# units fight off; stand-in: a scripted army that wins the base battle is
+# an open item, docs/todo.md m7.4).
+after 30
+select ENGINEER
+capture 57 81
+wait_trigger American Captures 1st | 6000
+wait_trigger txt objective 1 complete | 300
+after 60
+select E1,JUMPJET,MTNK,HTK
+attack_all * house=7
+after 900
+destroy * house=7
+destroy * house=8
+wait_trigger Player Wins | 3000
+wait_trigger Player Wins - End | 600
+log victory trigger fired

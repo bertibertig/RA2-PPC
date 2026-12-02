@@ -1,0 +1,13 @@
+# Phase 7 m7.4: the scripted player of phase7-all04-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Cells are raw map coordinates of ALL04u.
+# The objective: the psychic amplifier NAPSYA (43,82, tag
+# "AmplifierDestroyed", event 48). The player's destroyers attack it
+# (real combat).
+# Then "PlayerWin3 (Siren)" and "PlayerWin4 (DeclareWin)" (action 1).
+after 30
+select DEST
+attack_all NAPSYA
+wait_trigger AmplifierDestroyed | 9000
+wait_trigger PlayerWin3 (Siren) | 2400
+wait_trigger PlayerWin4 (DeclareWin) | 300
+log victory trigger fired
