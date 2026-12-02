@@ -38,6 +38,15 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_SUPER; }
     virtual int Size_Of(void) const { return 0x68; }
 
+    // ---- Phase 7: save games (Super.cpp; Load 0x0069E9F0, Save
+    // 0x0069EAD0, no extras). Load swizzles +0x24, +0x28, +0x50 and
+    // clears the charge drain timer (+0x40, +0x44).
+    explicit SuperClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // Into Supers (the exe's object was listed by its creation).
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     // game.exe 0x0069CCF0 (Grant): present; the charge starts (or, with
     // ManualControl, waits). False when it was present already.
     bool Grant(bool one_time, bool announce, bool onhold);

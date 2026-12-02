@@ -3,6 +3,7 @@
 // TEventClass of game.exe 1.006 (TEvent.cpp; see TEvent.h).
 
 #include "TEvent.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdlib.h>
 
@@ -26,10 +27,12 @@ TEventClass::TEventClass(void) :
     TeamType(0),
     Value(0)
 {
+    ArrayIndex = TEvents.Add(this);  // Phase 7: 0x006E5DE0 lists it
 }
 
 TEventClass::~TEventClass(void)
 {
+    TEvents.Remove(this);
 }
 
 // game.exe 0x006E6900
@@ -318,3 +321,49 @@ bool TEventClass::Check(TEventType event, HouseClass *house, ObjectClass *object
         return true;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TypeList<TEventClass *> TEvents;
+
+TEventClass::TEventClass(NoInitClass const &x) :
+    AbstractClass(x),
+    ArrayIndex(-1),
+    Next(0),
+    Kind(TEVENT_NONE),
+    TeamType(0),
+    Value(0)
+{
+}
+
+// game.exe 0x006E6C60 / 0x006E6CD0: static, as the actions.
+void TEventClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    if (image.Loading)
+        return;
+    image.I32(0x24, ArrayIndex);
+    image.Ptr(0x28, Next);
+    image.Enum32(0x2C, Kind);
+    image.Ptr(0x30, TeamType);
+    image.I32(0x34, Value);
+}
+
+namespace {
+
+AbstractClass *Persist_Match_TEvent(PersistImage &image)
+{
+    int index = (int)image.Get32(0x24);
+    int kind = (int)image.Get32(0x2C);
+    if (index >= 0 && index < TEvents.Count() && TEvents[index]->ArrayIndex == index
+        && (int)TEvents[index]->Kind == kind)
+        return TEvents[index];
+    Persist_Log("TEventClass %d (kind %d) not in the port's events (%d)", index, kind, TEvents.Count());
+    return 0;
+}
+
+}  // namespace
+
+PERSIST_MATCH_FACTORY(TEventClass, RTTI_EVENT, Persist_Match_TEvent);

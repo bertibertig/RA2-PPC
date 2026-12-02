@@ -39,6 +39,13 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_TAGTYPE; }
     virtual int Size_Of(void) const { return 0xA4; }
 
+    // ---- Phase 7: save games (TagType.cpp; Load 0x006B4E20, Save 0x006B4E80, no extras).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit TagTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x006B4A90 (vtable +0x64)
     virtual bool Read_INI(CCINIClass &ini);
 
@@ -73,6 +80,13 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_TAG; }
     virtual int Size_Of(void) const { return 0x38; }
+
+    // ---- Phase 7: save games (Tag.cpp; Load 0x006B4160, Save 0x006B41D0,
+    // no extras).
+    explicit TagClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);  // into Tags
+    // ---- end Phase 7 ----
 
     // game.exe 0x006B3DF0 (ret 0x14): the event happened to `object` (in
     // `cell`); each trigger registers it and fires when complete. True

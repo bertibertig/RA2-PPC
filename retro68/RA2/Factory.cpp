@@ -7,6 +7,8 @@
 #include "Building.h"
 #include "Combat.h"
 #include "House.h"
+#include "Persist.h"        // Phase 7
+#include "PersistVector.h"
 #include "Production.h"
 #include "Type.h"
 #include "Techno.h"    // m6.3 (Techno_Is_Players)
@@ -274,3 +276,52 @@ void FactoryClass::Detach(TechnoClass *object)
     if (Object == object)
         Object = 0;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games.
+
+// game.exe 0x004B9A40's load constructor (the queue empty, the vtables).
+FactoryClass::FactoryClass(NoInitClass const &x) :
+    AbstractClass(x), Stage(0), TimerStart(-1), TimerLength(0), Rate(0), Step(1), Object(0),
+    IsBlocked(false), IsDifferent(false), Balance(0), SpecialItem(-1), House(0), IsSuspended(true),
+    IsManual(false)
+{
+}
+
+// game.exe 0x004B9A40 / 0x004B9B90 (the image): the stage, the stage timer
+// (CDTimerClass +0x28: start, -, left), the rate, the object in
+// production (+0x54) and the house (+0x68), both swizzled by the exe.
+void FactoryClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.I32(0x24, Stage);
+    image.I32(0x28, TimerStart);
+    image.I32(0x30, TimerLength);
+    image.I32(0x34, Rate);
+    image.I32(0x38, Step);
+    image.Ptr(0x54, Object);
+    image.Bool(0x58, IsBlocked);
+    image.Bool(0x59, IsDifferent);
+    image.I32(0x5C, Balance);
+    image.I32(0x64, SpecialItem);
+    image.Ptr(0x68, House);
+    image.Bool(0x6C, IsSuspended);
+    image.Bool(0x6D, IsManual);
+}
+
+// The queue (+0x3C, data +0x40, count +0x4C): count + type pointers.
+bool FactoryClass::Persist_Extra(PersistStream &stream)
+{
+    return Persist_Pointer_Vector(stream, Queue);
+}
+
+void FactoryClass::Persist_Loaded(void)
+{
+    for (int i = Queue.Count() - 1; i >= 0; i--)
+        if (Queue[i] == 0)
+            Queue.Delete(i);
+    if (Factories.Index_Of(this) < 0)
+        Factories.Add(this);
+}
+
+PERSIST_FACTORY(FactoryClass, RTTI_FACTORY);

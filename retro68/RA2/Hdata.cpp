@@ -3,6 +3,7 @@
 // HouseTypeClass of game.exe 1.006 (Hdata.cpp; see Hdata.h).
 
 #include "Hdata.h"
+#include "Persist.h"  // Phase 7
 
 #include <string.h>
 
@@ -159,3 +160,41 @@ void Read_House_Types(CCINIClass &ini)
     for (int i = 0; i < HouseTypeClass::Count(); i++)
         HouseTypeClass::Get(i)->Read_INI(ini);
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+#include "PersistVector.h"
+
+HouseTypeClass::HouseTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1),
+    Side(-1),
+    Color(0)
+{
+    ParentCountry[0] = 0;
+}
+
+// game.exe 0x004F9F60 / 0x004FA150: the colour (+0xC0) is set by the game's
+// set-up (Assign_Color_And_Money); the rest is the INI's.
+void HouseTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+    image.I32(0xC0, Color);
+}
+
+// The three veteran vectors (+0x14C, +0x168, +0x184; count + type
+// pointers each), static: read and dropped, written from the port's lists.
+bool HouseTypeClass::Persist_Extra(PersistStream &stream)
+{
+    if (stream.Loading) {
+        for (int i = 0; i < 3; i++)
+            Persist_Skip_Vector(stream, 4);
+        return !stream.Failed;
+    }
+    return Persist_Pointer_Vector(stream, VeteranInfantry) && Persist_Pointer_Vector(stream, VeteranUnits)
+           && Persist_Pointer_Vector(stream, VeteranAircraft);
+}
+
+PERSIST_TYPE_FACTORY(HouseTypeClass, RTTI_HOUSETYPE, HouseTypeClass::Array);

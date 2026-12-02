@@ -48,6 +48,13 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_TASKFORCE; }
     virtual int Size_Of(void) const { return 0xD4; }
 
+    // ---- Phase 7: save games (TaskForce.cpp; Load 0x006B7060, Save 0x006B7040, no extras).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit TaskForceClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x006B6DF0 (vtable +0x64): keys "0".."5" "count,type"
     // (0x004B4860: an infantry, vehicle or aircraft type, in that order;
     // a line with no such type is overwritten by the next), Group=.
@@ -78,6 +85,14 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_TEAMTYPE; }
     virtual int Size_Of(void) const { return 0xF0; }
+
+    // ---- Phase 7: save games (Teamtype.cpp; Load 0x006BFDA0, Save 0x006BFD80, no extras; the
+    // running game changes the instance count and the house).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit TeamTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
 
     // game.exe 0x006BF330 (vtable +0x64)
     virtual bool Read_INI(CCINIClass &ini);
@@ -152,6 +167,22 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_TEAM; }
     virtual int Size_Of(void) const { return 0x9C; }
+
+    // ---- Phase 7: save games (Team.cpp; Load 0x006BAAE0, Save
+    // 0x006BABD0, no extras). Load swizzles +0x24..+0x44, +0x54, +0x70.
+    explicit TeamClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // Into Teams; the members from the exe's chain (FirstMember +0x54,
+    // FootClass +0x4C8: Team_Persist_Member); the cells of the zone and
+    // the targets.
+    virtual void Persist_Loaded(void);
+    // The exe's pointers the port keeps as cells or a list (valid between
+    // Persist and Persist_Loaded only).
+    AbstractClass *PersistZone;     // +0x34
+    AbstractClass *PersistTarget;   // +0x3C
+    AbstractClass *PersistQueued;   // +0x40
+    FootClass *PersistFirstMember;  // +0x54
+    // ---- end Phase 7 ----
 
     // game.exe 0x006B7AD0 (vtable +0x5C; partial: see Team.cpp).
     void AI(void);
@@ -231,6 +262,17 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint);
 // over a copy of the list; the removed teams are then deleted.
 void Teams_AI(void);
 void Clear_Teams(void);
+
+// ---- Phase 7: the member chain of the exe's teams: FootClass +0x4C4
+// (the team) and +0x4C8 (the next member, FirstMember +0x54 the newest).
+// FootClass::Persist calls this for both directions (save: the team of
+// the foot and the next one in its Members; load: the links are kept
+// until the teams' Persist_Loaded walk them).
+class PersistImage;
+void Team_Persist_Member(PersistImage &image, FootClass *foot);
+// The kept links freed (after every Persist_Loaded of a load).
+void Team_Persist_Links_Clear(void);
+// ---- end Phase 7 ----
 
 // --- m5.5: the AI's script actions (HouseAI.cpp) move the team with
 // Coordinate_Move (0x006BA1A0) ---

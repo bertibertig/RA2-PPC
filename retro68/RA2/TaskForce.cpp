@@ -3,6 +3,7 @@
 // TaskForceClass of game.exe 1.006 (TaskForce.cpp; see Team.h).
 
 #include "Team.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdio.h>
 #include <string.h>
@@ -136,3 +137,28 @@ int TaskForceClass::Max_Tech_Level(void) const
     }
     return level;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TaskForceClass::TaskForceClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    Group(-1),
+    Count(0),
+    IsGlobal(false)
+{
+    for (int i = 0; i < MAX_ENTRIES; i++) {
+        Entries[i].Amount = 0;
+        Entries[i].Type = 0;
+    }
+}
+
+// game.exe 0x006B7060 / 0x006B7040: static (the ID only; Load swizzles the
+// six entries' types at +0xA8 + i * 8).
+void TaskForceClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+}
+
+PERSIST_TYPE_FACTORY(TaskForceClass, RTTI_TASKFORCE, TaskForces);

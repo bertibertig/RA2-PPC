@@ -5,6 +5,7 @@
 // and name it; Execute's result then is the exe's (1 for most).
 
 #include "TAction.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdlib.h>
 #include <string.h>
@@ -155,10 +156,12 @@ TActionClass::TActionClass(void) :
     for (int i = 0; i < 4; i++)
         Data[i] = 0;
     memset(Text, 0, sizeof(Text));
+    ArrayIndex = TActions.Add(this);  // Phase 7: 0x006AD370 lists it
 }
 
 TActionClass::~TActionClass(void)
 {
+    TActions.Remove(this);
 }
 
 // game.exe 0x006AD860
@@ -698,3 +701,65 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         return true;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TypeList<TActionClass *> TActions;
+
+TActionClass::TActionClass(NoInitClass const &x) :
+    AbstractClass(x),
+    ArrayIndex(-1),
+    Next(0),
+    Kind(TACTION_NONE),
+    TeamType(0),
+    Waypoint(0),
+    Value2(0),
+    TagType(0),
+    TriggerType(0),
+    Value(0)
+{
+    for (int i = 0; i < 4; i++)
+        Data[i] = 0;
+    memset(Text, 0, sizeof(Text));
+}
+
+// game.exe 0x006B2CC0 / 0x006B2D40. An action is static (its trigger type
+// reads it from the scenario); load takes nothing but the unique ID, save
+// writes the fields (the match reads ArrayIndex and Kind).
+void TActionClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    if (image.Loading)
+        return;
+    image.I32(0x24, ArrayIndex);
+    image.Ptr(0x28, Next);
+    image.Enum32(0x2C, Kind);
+    image.Ptr(0x30, TeamType);
+    for (int i = 0; i < 4; i++)
+        image.I32(0x34 + 4 * i, Data[i]);
+    image.I32(0x44, Waypoint);
+    image.I32(0x48, Value2);
+    image.Ptr(0x4C, TagType);
+    image.Ptr(0x50, TriggerType);
+    image.Bytes(0x54, Text, 0x20);
+    image.I32(0x74, Value);
+}
+
+namespace {
+
+AbstractClass *Persist_Match_TAction(PersistImage &image)
+{
+    int index = (int)image.Get32(0x24);
+    int kind = (int)image.Get32(0x2C);
+    if (index >= 0 && index < TActions.Count() && TActions[index]->ArrayIndex == index
+        && (int)TActions[index]->Kind == kind)
+        return TActions[index];
+    Persist_Log("TActionClass %d (kind %d) not in the port's actions (%d)", index, kind, TActions.Count());
+    return 0;
+}
+
+}  // namespace
+
+PERSIST_MATCH_FACTORY(TActionClass, RTTI_ACTION, Persist_Match_TAction);

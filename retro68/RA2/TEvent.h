@@ -10,6 +10,7 @@
 #define RA2_TEVENT_H
 
 #include "Abstract.h"
+#include "Typelist.h"
 
 class HouseClass;
 class ObjectClass;
@@ -102,6 +103,13 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_EVENT; }
     virtual int Size_Of(void) const { return 0x38; }
 
+    // ---- Phase 7: save games (TEvent.cpp; Load 0x006E6C60, Save
+    // 0x006E6CD0, no extras). Matched by ArrayIndex (+0x24) and kind, as
+    // the actions.
+    explicit TEventClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x006E6900 (inferred name Read_INI): three tokens of the
     // [Events] line: kind, parameter type (0 a number, 1 a team type
     // name), value.
@@ -128,5 +136,8 @@ public:
     TeamTypeClass *TeamType;     // +0x30 (parameter type 1)
     int Value;                   // +0x34
 };
+
+// 0x00AC080C (count 0x00AC0818): every event, in creation order.
+extern TypeList<TEventClass *> TEvents;
 
 #endif

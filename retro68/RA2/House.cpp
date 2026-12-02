@@ -14,6 +14,8 @@
 #include "Hdata.h"
 #include "Super.h"  // m5.9
 #include "Options.h"
+#include "Persist.h"      // Phase 7
+#include "PersistVector.h"
 #include "Rules.h"
 #include "Scenario.h"
 #include "Session.h"
@@ -22,6 +24,7 @@
 #include "Techno.h"
 #include "Trigger.h"
 #include "Type.h"
+#include "WaypointPath.h"  // Phase 7
 #include "ra2_platform.h"
 
 TypeList<HouseClass *> Houses;
@@ -56,6 +59,7 @@ HouseClass::HouseClass(HouseTypeClass *type) :
     IsObserver(false)
 {
     StartCoord = Make_Coord(0, 0, 0);
+    memset(PlanningPaths, 0, sizeof(PlanningPaths));  // Phase 7: 0x004E26E2
     Init_Trigger_Fields();  // m5.6
     // The ID is the house type's name until the set-up names it.
     memset(IniName, 0, sizeof(IniName));
@@ -80,6 +84,11 @@ HouseClass::HouseClass(HouseTypeClass *type) :
 HouseClass::~HouseClass(void)
 {
     AI_Unlink_Anger();  // m5.5
+    // Phase 7: 0x004E3100 deletes the planning paths.
+    for (int i = 0; i < 12; i++) {
+        delete PlanningPaths[i];
+        PlanningPaths[i] = 0;
+    }
     House_Free_Supers(this);  // m5.9
     Houses.Remove(this);
     if (PlayerPtr == this)
@@ -1022,3 +1031,325 @@ void HouseClass::Production_AI(void)
     }
 }
 // --- end m5.4 ---
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic"; re/formats/save.md).
+
+// game.exe 0x004E1680 (the load constructor: the vectors empty, the
+// vtables; nothing registered, no anger nodes, no supers, no random draw).
+HouseClass::HouseClass(NoInitClass const &x) :
+    AbstractClass(x),
+    ArrayIndex(-1),
+    Type(0),
+    IQ(2),
+    TechLevel(1),
+    Allies(0),
+    IsDefeated(false),
+    StartCredits(0),
+    Side(-1),
+    IsHuman(false),
+    IsPlayerControl(false),
+    Balance(0),
+    AITimerStart(0),
+    AITimerLength(0),
+    AllyMask(0),
+    ColorSchemeIndex(0),
+    Color(-1),
+    IsObserver(false)
+{
+    StartCoord = Make_Coord(0, 0, 0);
+    memset(PlanningPaths, 0, sizeof(PlanningPaths));
+    Init_Trigger_Fields();
+    memset(IniName, 0, sizeof(IniName));
+    memset(UIName, 0, sizeof(UIName));
+}
+
+// game.exe 0x004EDA60 / 0x004EE440 (the image part): the fields the port
+// keeps, at the exe's offsets. The pointer vectors in the image (+0x38
+// tags, +0x50.. buildings, +0x19C supers, +0x54F4 anger, +0x550C scouts,
+// the BaseClass vectors) are rebuilt from the extras (Persist_Extra),
+// as the exe's Load does; the 12 CounterClasses at +0x5420.. are not
+// kept (the port counts the objects when asked).
+void HouseClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.I32(0x30, ArrayIndex);
+    image.Ptr(0x34, Type);
+    image.I32(0xC8, IQ);
+    image.Double(0xD0, Handicap.Firepower);
+    image.Double(0xD8, Handicap.Groundspeed);
+    image.Double(0xE0, Handicap.Airspeed);
+    image.Double(0xE8, Handicap.Armor);
+    image.Double(0xF0, Handicap.ROF);
+    image.Double(0xF8, Handicap.Cost);
+    image.Double(0x100, Handicap.BuildTime);
+    image.Double(0x108, Handicap.RepairDelay);
+    image.Double(0x110, Handicap.BuildDelay);
+    image.I32(0x118, IQLevel);
+    image.I32(0x11C, TechLevel);
+    image.U32(0x120, Allies);
+    image.I32(0x124, StartCredits);
+    image.I32(0x128, Edge);
+    image.I32(0x12C, AIData.Mode);
+    image.I32(0x130, Side);
+    image.Bool(0x134, IsHuman);
+    image.Bool(0x135, IsPlayerControl);
+    image.Bool(0x136, ProductionStarted);
+    image.Bool(0x137, AutocreateAllowed);
+    image.Bool(0x138, AIData.NodeLogic);
+    image.Bool(0x139, AIData.BaseSearch);
+    image.Bool(0x13A, AITriggersActive);
+    image.Bool(0x13B, AIData.AutoBaseBuilding);
+    image.Bool(0x13C, IsDiscovered);
+    image.Bool(0x13D, IsDefeated);
+    image.Bool(0x13E, Victory.IsToDie);
+    image.Bool(0x13F, Victory.IsToWin);
+    image.Bool(0x140, Victory.IsToLose);
+    image.Bool(0x141, CiviliansEvacuated);
+    image.Bool(0x144, Production.IsRecheckTechTree);
+    for (int i = 0; i < 12; i++)
+        image.Ptr(0x158 + 4 * i, PlanningPaths[i]);
+    image.Bool(0x188, IsMapRevealed);
+    image.Bool(0x189, Economy.NoOreLeft);
+    image.Bool(0x18B, IsThieved);
+    image.I32(0x194, IQLevel2);
+    image.I32(0x198, AIData.AIMode);
+    image.I32(0x1B4, LastBuiltBuilding);
+    image.I32(0x1B8, LastBuiltInfantry);
+    image.I32(0x1BC, LastBuiltUnit);
+    image.I32(0x1C0, LastBuiltAircraft);
+    image.I32(0x1C4, AllowWinBlockers);
+    image.I32(0x1E0, Victory.BorrowedStart);  // CDTimerClass: start, -, left
+    image.I32(0x1E8, Victory.BorrowedLeft);
+    image.I32(0x21C, Production.CreditsSpent);
+    image.I32(0x228, CurrentUnitCount);
+    image.I32(0x22C, CurrentNavalCount);
+    image.I32(0x230, CurrentBuildingCount);
+    image.I32(0x234, CurrentInfantryCount);
+    image.I32(0x238, CurrentAircraftCount);
+    image.I32(0x24C, Balance);
+    image.I32(0x52D0, Production.PowerOutput);
+    image.I32(0x52D4, Production.PowerDrain);
+    image.Ptr(0x52D8, Production.AircraftFactory);
+    image.Ptr(0x52DC, Production.InfantryFactory);
+    image.Ptr(0x52E0, Production.UnitFactory);
+    image.Ptr(0x52E4, Production.NavalFactory);
+    image.Ptr(0x52E8, Production.BuildingFactory);
+    image.Ptr(0x52F8, Production.DefenseFactory);
+    image.I32(0x5360, DestroyedUnits);
+    image.I32(0x53B4, DestroyedBuildings);
+    image.Coord(0x53BC, StartCoord);
+    image.I32(0x5408, AIData.LastAttackFrame);
+    image.I32(0x5418, Economy.Harvested);
+    image.I32(0x54E0, AITimerStart);
+    image.I32(0x54E8, AITimerLength);
+    image.I32(0x54F0, AIData.EnemyHouse);
+    image.I32(0x5524, AIData.ExpertTimerStart);
+    image.I32(0x552C, AIData.ExpertTimerLength);
+    image.I32(0x5530, AIData.EnemyTimerStart);
+    image.I32(0x5538, AIData.EnemyTimerLength);
+    image.I32(0x553C, AIData.BuildStructure);
+    image.I32(0x5540, AIData.BuildUnit);
+    image.I32(0x5544, AIData.BuildInfantry);
+    image.I32(0x5548, AIData.BuildAircraft);
+    image.I32(0x554C, RatioAITriggerTeam);
+    image.I32(0x5550, RatioTeamAircraft);
+    image.I32(0x5554, RatioTeamInfantry);
+    image.I32(0x5558, RatioTeamUnits);
+    image.I32(0x555C, BaseDefenseTeams);
+    // BaseClass +0x55F0: Center +0x50 (the extras repeat its 0x78 bytes;
+    // the exe's BaseClass::Load takes those) and the owner +0x74.
+    image.Cell(0x5640, AIData.BaseCenter);
+    if (!image.Loading)
+        image.Put32(0x5664, Swizzle_Id(this));
+    image.Bool(0x5668, Production.IsRecalcNeeded);
+    image.Bool(0x5669, Production.IsPowerChanged);
+    image.U32(0x5674, AllyMask);
+    image.I32(0x5684, AIData.TeamTimerStart);
+    image.I32(0x568C, AIData.TeamTimerLength);
+    // +0x56C0 a CDTimerClass (start, -, left); the port keeps its end frame.
+    if (image.Loading) {
+        int start = (int)image.Get32(0x56C0);
+        int left = (int)image.Get32(0x56C8);
+        Economy.FundsSpeakFrame = start == -1 ? Frame + left : start + left;
+    } else {
+        image.Put32(0x56C0, (unsigned)Economy.FundsSpeakFrame);
+        image.Put32(0x56C8, 0);
+    }
+    image.Bytes(0x15EE0, IniName, 0x15);
+    IniName[0x14] = 0;
+    image.WString(0x15F16, UIName, 0x15);
+    UIName[0x14] = 0;
+    image.I32(0x15F40, ColorSchemeIndex);
+}
+
+// game.exe 0x004EDA60 / 0x004EE440 (the extras, in the exe's order).
+bool HouseClass::Persist_Extra(PersistStream &stream)
+{
+    // BaseClass::Save 0x0042C8E0 / Load 0x0042C6A0: the object's 0x78
+    // bytes (vtable, the vectors' headers, PercentBuilt +0x1C, Center
+    // +0x50, Owner +0x74), then the nodes (16 bytes: type, cell, the
+    // rebuild flag at +8, the attempts at +0xC), Cells_24 (the base area's
+    // border cells, the port's BaseCells) and Cells_38 (not kept).
+    unsigned char base[0x78];
+    memset(base, 0, sizeof(base));
+    if (!stream.Loading) {
+        base[0x50] = (unsigned char)AIData.BaseCenter.X;
+        base[0x51] = (unsigned char)((unsigned short)AIData.BaseCenter.X >> 8);
+        base[0x52] = (unsigned char)AIData.BaseCenter.Y;
+        base[0x53] = (unsigned char)((unsigned short)AIData.BaseCenter.Y >> 8);
+        unsigned id = Swizzle_Id(this);
+        for (int i = 0; i < 4; i++)
+            base[0x74 + i] = (unsigned char)(id >> (8 * i));
+    }
+    if (!stream.Bytes(base, sizeof(base)))
+        return false;
+    if (stream.Loading) {
+        AIData.BaseCenter.X = (short)(base[0x50] | (base[0x51] << 8));
+        AIData.BaseCenter.Y = (short)(base[0x52] | (base[0x53] << 8));
+    }
+    int count = AIData.Nodes.Count();
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        AIData.Nodes.Clear();
+        if (count < 0 || count > 0x10000) {
+            stream.Failed = true;
+            return false;
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        BaseNodeStruct node;
+        memset(&node, 0, sizeof(node));
+        if (!stream.Loading)
+            node = AIData.Nodes[i];
+        unsigned char rebuild = node.Rebuild ? 1 : 0;
+        unsigned char pad[3] = {0, 0, 0};
+        stream.I32(node.Type);
+        stream.I16(node.Cell.X);
+        stream.I16(node.Cell.Y);
+        stream.U8(rebuild);
+        stream.Bytes(pad, 3);
+        stream.I32(node.Attempts);
+        if (stream.Failed)
+            return false;
+        if (stream.Loading) {
+            node.Rebuild = rebuild != 0;
+            AIData.Nodes.Add(node);
+        }
+    }
+    count = AIData.BaseCells.Count();
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        AIData.BaseCells.Clear();
+        if (count < 0 || count > 0x100000) {
+            stream.Failed = true;
+            return false;
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        CellStruct cell;
+        cell.X = 0;
+        cell.Y = 0;
+        if (!stream.Loading)
+            cell = AIData.BaseCells[i];
+        if (!stream.I16(cell.X) || !stream.I16(cell.Y))
+            return false;
+        if (stream.Loading)
+            AIData.BaseCells.Add(cell);
+    }
+    Persist_Skip_Vector(stream, 4);  // Cells_38
+    // The 12 CounterClasses (Save 0x00491DB0 / Load 0x00491E10: count +
+    // count ints): owned, active and factory-produced types per kind.
+    for (int i = 0; i < 12; i++)
+        Persist_Skip_Vector(stream, 4);
+    if (stream.Failed)
+        return false;
+    // +0x19C the supers (the SuperClass objects follow in their own list).
+    if (!Persist_Pointer_Vector(stream, SuperList))
+        return false;
+    // +0x38 the related tags (the port's House_Triggers list).
+    if (!Persist_Pointer_Vector(stream, House_Triggers(this)))
+        return false;
+    // +0x54F4 the anger nodes (house, anger).
+    count = AIData.AngerNodes.Count();
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        AIData.AngerNodes.Clear();
+        if (count < 0 || count > 0x1000) {
+            stream.Failed = true;
+            return false;
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        unsigned id = stream.Loading ? 0 : Swizzle_Id(AIData.AngerNodes[i].House);
+        int anger = stream.Loading ? 0 : AIData.AngerNodes[i].Anger;
+        if (!stream.U32(id) || !stream.I32(anger))
+            return false;
+        if (stream.Loading) {
+            AngerStruct node;
+            node.House = (HouseClass *)(size_t)id;
+            node.Anger = anger;
+            AIData.AngerNodes.Add(node);
+        }
+    }
+    if (stream.Loading)
+        for (int i = 0; i < count; i++)
+            Swizzle_Request((void **)(void *)&AIData.AngerNodes[i].House);
+    // +0x550C the scout nodes (house, bool; not used by the exe's AI).
+    Persist_Skip_Vector(stream, 8);
+    // +0x50 conyards, +0x68 buildings, +0x80 repair bays, +0x98 grinders,
+    // +0xB0 absorbers (the port walks Buildings instead).
+    for (int i = 0; i < 5; i++)
+        Persist_Skip_Vector(stream, 4);
+    // +0x56CC: an optional COM object (OleSaveToStream); 0 in every save
+    // seen. Not ported: a save with one fails to load.
+    unsigned flag = 0;
+    if (!stream.U32(flag))
+        return false;
+    if (stream.Loading && flag != 0) {
+        Persist_Log("house %s: the object at +0x56CC is not ported", IniName);
+        stream.Failed = true;
+        return false;
+    }
+    return !stream.Failed;
+}
+
+// The exe's Load-time state (the object was in Houses since its COM
+// creation) and the port's caches.
+void HouseClass::Persist_Loaded(void)
+{
+    if (Houses.Index_Of(this) < 0) {
+        int at = Houses.Count();
+        for (int i = 0; i < Houses.Count(); i++)
+            if (Houses[i]->ArrayIndex > ArrayIndex) {
+                at = i;
+                break;
+            }
+        Houses.Insert(at, this);
+    }
+    if (IsPlayerControl)
+        PlayerPtr = this;
+    IsObserver = ObserverPtr == this;
+    Color = -1;
+    for (int i = 0; i < 8; i++)
+        if (SessionSchemes[i] == ColorSchemeIndex)
+            Color = i;
+    for (int i = AIData.AngerNodes.Count() - 1; i >= 0; i--)
+        if (AIData.AngerNodes[i].House == 0)
+            AIData.AngerNodes.Delete(i);
+    for (int i = SuperList.Count() - 1; i >= 0; i--)
+        if (SuperList[i] == 0)
+            SuperList.Delete(i);
+    TypeList<TagClass *> &tags = House_Triggers(this);
+    for (int i = tags.Count() - 1; i >= 0; i--)
+        if (tags[i] == 0)
+            tags.Delete(i);
+    AIData.HasBaseCenter = AIData.BaseCenter.X != 0 || AIData.BaseCenter.Y != 0;
+    Production.WasLowPower = Power_Fraction() < 1.0;
+}
+
+PERSIST_FACTORY(HouseClass, RTTI_HOUSE);

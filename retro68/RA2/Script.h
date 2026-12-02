@@ -65,6 +65,13 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_SCRIPTTYPE; }
     virtual int Size_Of(void) const { return 0x234; }
 
+    // ---- Phase 7: save games (Script.cpp; Load 0x00669100, Save 0x00669150, no extras).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit ScriptTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // game.exe 0x00668C10 (vtable +0x64): keys "0".."49", sscanf "%d,%d".
     virtual bool Read_INI(CCINIClass &ini);
 
@@ -92,6 +99,13 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_SCRIPT; }
     virtual int Size_Of(void) const { return 0x30; }
+
+    // ---- Phase 7: save games (Script.cpp; Load 0x006689A0, Save
+    // 0x00668A00, no extras).
+    explicit ScriptClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);  // into Scripts
+    // ---- end Phase 7 ----
 
     // game.exe 0x00668870 (GetCurrentAction): the current line (action -1
     // before the first). 0x006688B0 (GetNextAction): the line after it.

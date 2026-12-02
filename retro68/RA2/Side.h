@@ -21,6 +21,15 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_SIDE; }  // 0x0067B1E0
     virtual int Size_Of(void) const { return 0xB4; }              // 0x0067B1D0
 
+    // ---- Phase 7: save games (Side.cpp; Load 0x0067B040, Save 0x0067B160;
+    // the extras: the house type indices, count + ints).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit SideClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
+
     int ArrayIndex;
     TypeList<int> Houses;   // +0x98 the house type heap indices
 

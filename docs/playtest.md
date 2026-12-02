@@ -782,3 +782,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       verdeckt und nicht unsichtbar.
 - [ ] Karte EB2 (m7.4, 8818e52): kurz nach dem Start explodieren an
       acht Stellen der Karte Sprengsätze (Rauch und Schaden).
+- [ ] Häuser und Szenario-Logik im Spielstand (m7.2 Agent C, noch nicht
+      committet): einen Spielstand mitten im Gefecht (die KI hat Basis
+      und erste Teams) und einen in ALL01 laden: Geld, Superwaffen-
+      Ladung, Bauschleifen der Fabriken, die Teams der KI (ziehen
+      weiter los) und die Missionsauslöser (z. B. die nächste
+      Funkmeldung in ALL01) laufen weiter wie vor dem Speichern.
+      Bäume und Animationen fehlen noch nach dem Laden (andere Klassen).

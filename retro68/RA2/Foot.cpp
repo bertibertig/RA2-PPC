@@ -775,6 +775,9 @@ void FootClass::Persist(PersistImage &image)
     image.Double(0x470, SpeedMultiplier);
     image.Ptr(0x494, NavCom);
     image.Ptr(0x498, LastDestination);
+    // +0x4C4 the team, +0x4C8 the next member (Team.cpp keeps the chain
+    // until the teams' Persist_Loaded rebuild their member lists).
+    Team_Persist_Member(image, this);
     for (int i = 0; i < PATH_LENGTH; i++)
         image.I32(0x4D0 + 4 * i, PathDirections[i]);
     Persist_Timer(image, 0x530, PathDelayTimer);

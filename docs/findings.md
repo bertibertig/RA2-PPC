@@ -5729,10 +5729,9 @@ in the scratchpad only (numbers, no game data).
   += now - start, start = -1) and starts it again after the save; the
   scenario image keeps the RandomClass state at +0x218 (the load
   continues the save's random sequence).
-- The exe's House load 0x004EDA60 does not read the base edge cell list
-  (+0x5610); the port rebuilds it from the cells' BaseOwners bits after
-  the load (in map order, so later AI picks may differ from a
-  Windows load until that order is traced).
+- The base edge cell list (+0x5610) is read by BaseClass::Load
+  0x0042C6A0 (called from the House load), not by 0x004EDA60 itself; the
+  port loads it with the house's extras and keeps the save's order.
 - Map +0x1158 (data +0x115C, count +0x1168) is the list of cells that
   carry a tag (MapClass::vf19 0x00559D80 removes a tag's cells), CellStruct
   items; SOV01T.sav holds 316.
@@ -5798,3 +5797,85 @@ in the scratchpad only (numbers, no game data).
   country and colour in the first AI row), check box glyphs, slider
   thumbs and the pointer-dependent status line. Choosing a map again
   empties the AI rows in both.
+
+## Save games: houses and scenario logic (m7.2, agent C, 2026-12-02)
+
+- HouseClass (0x15F90 bytes, ctor 0x004E18C0) and FactoryClass (0x70,
+  ctor 0x004B90A0) call AbstractClass's constructor 0x0040FFD0: both
+  take a unique ID. The port's classes now derive from AbstractClass
+  (What_Am_I 0x004F6B80 / 0x004B9F20, Size_Of 0x004EE890 / 0x004B9F30),
+  which moves the port's unique ID numbering closer to the exe's.
+- HouseClass Load 0x004EDA60 / Save 0x004EE440, the extras after the
+  image in this order: BaseClass (+0x55F0; Save 0x0042C8E0, Load
+  0x0042C6A0): its 0x78 raw bytes (== the image's +0x55F0..+0x5667),
+  the nodes (count + 16 bytes: type index, x, y as i16, a rebuild byte,
+  3 pad, attempts), the cell vectors at BaseClass +0x20 (house +0x5610,
+  the port's AIData.BaseCells, the base edge cells) and +0x38 (count + 4
+  bytes each); 12 CounterClasses (+0x5420..+0x54D0: count + ints); the
+  supers (+0x19C, count + pointers); the related tags (+0x38); the anger
+  nodes (+0x54F4, 8 bytes {house, value}); the scout nodes (+0x550C, 8
+  bytes); five building vectors (+0x50, +0x68, +0x80, +0x98, +0xB0:
+  count + pointers); a u32 flag for the COM object at +0x56CC (0 in all
+  four sample saves). Consumed exactly in ALL01T.sav, SOV01T.sav,
+  SAVE0029.SAV and SAVE4823.SAV (300..3156 bytes of extras per house).
+  BaseClass::Load 0x0042C6A0 does read the +0x5610 vector (it adds the
+  items to BaseClass +0x20), so the edge list is in the save; the port
+  loads it and keeps it (the earlier rebuild after the load is gone).
+- HouseClass +0x158: 12 WaypointPathClass pointers (the planning paths
+  of the waypoint mode, made on demand by 0x004EE8A0, zeroed by the
+  constructor at 0x004E26E2, deleted by the destructor at 0x004E3100).
+  Every sample save has 12, all owned by the player house, all empty.
+  WaypointPathClass: 0x40 bytes, vtable 0x007AEF28, constructors
+  0x00724B10 / 0x00724BF0 (AbstractClass 0x0040FF10: unique ID -1;
+  +0x24 = -1; a vector of 12-byte items at +0x28), list 0x00B25590
+  (Put_All 0x0065651A), Load 0x00725050 / Save 0x00725170 (extras:
+  count + 12-byte items). Port: RA2/WaypointPath.cpp (carried only).
+- HouseTypeClass Load 0x004F9F60 / Save 0x004FA150: extras = three
+  vectors (+0x14C, +0x168, +0x184: count + type pointers: the veteran
+  infantry, units, aircraft); the runtime field is the colour +0xC0.
+  +0x94 is not an ArrayIndex. The exe has a house type "<none>" the port
+  lacks (every save logs it as not in the port's types).
+- SideClass Load 0x0067B040 / Save 0x0067B160: extras = the house type
+  indices (+0x98 vector: count + ints).
+- FactoryClass extras: the queue (+0x3C, data +0x40, count +0x4C: count
+  + type pointers). Load swizzles +0x54 (the object in production, in
+  limbo) and +0x68 (the house).
+- SuperClass: no extras; Load swizzles +0x24 type, +0x28 owner, +0x50
+  anim, clears the charge drain timer (+0x40, +0x44) and puts a super
+  with an anim into the list 0x00AC0BFC.
+- TeamClass (0x9C, no extras): Load swizzles +0x24 type, +0x28 script,
+  +0x2C house, +0x30, +0x34 (the zone: an object, in SAVE4823 an
+  infantry; the port keeps a cell), +0x38, +0x3C / +0x40 (the targets),
+  +0x44, +0x54 (the first member) and +0x70 (tag). The members chain
+  through FootClass +0x4C4 (team) and +0x4C8 (next member); the port's
+  Team_Persist_Member (called by FootClass::Persist) keeps the links
+  until the teams' Persist_Loaded rebuild Members.
+- TActionClass / TEventClass: the constructors (0x006AD370, 0x006E5DE0)
+  put each object into the vectors 0x00ABFD88 / 0x00AC0808 and set
+  ArrayIndex (+0x24) to its index; saves hold them in that order. The
+  port keeps TActions / TEvents lists and matches a record by ArrayIndex
+  and kind (+0x2C): every action and event of the four sample saves
+  matched (ALL01 435/132, SOV01 380/138, the MP02T2 skirmishes 26/4).
+- Types (matched by ID +0x24) and the fields the running game changes:
+  TeamTypeClass instance count +0xD4 and house +0xC0 (a HouseClass; 49
+  non-null in ALL01T); AITriggerTypeClass enable flag +0xA4 and weight
+  +0xB8 (double; +0xC0 / +0xC8 the min/max weights); TaskForce,
+  ScriptType, TriggerType, TagType: static. Triggers (0x44): type, next
+  trigger, destroyed, the timer +0x30 (start, -, left), the events met
+  +0x3C, enabled +0x40. Tags (0x38): type, first trigger, instance
+  count, default cell +0x30, two flags. Scripts (0x30): type +0x24,
+  +0x28, current line +0x2C.
+- CampaignClass is not in Put_All (no reference to its vector 0x00A35D60
+  on the save path): campaigns are not saved.
+- Verified on the host: the round trip (RA2_PERSIST_LOGIC: every house
+  and logic object saved, loaded back into itself, saved again) is byte
+  identical in the MP06T2 skirmish at frame 5000 (421 objects: 4 houses,
+  a factory, 28 supers, a team with 8 members), ALL01 (1597 objects) and
+  SOV01 (1604 objects, 37 teams with 58 members) at frame 600; the
+  skirmish's per-frame CRC log to frame 6000 equals a run without the
+  round trip. The records of these classes cut from the four Windows
+  saves (RA2_PERSIST_LOGIC_RECORDS) load with every record consumed to
+  its last byte. Through Get_All (RA2_LOAD_AT_FRAME / RA2_LOAD_FILE) the
+  port's own save and all four Windows saves load completely and the
+  game plays on (SAVE4823: harvesters, new AI teams and buildings).
+  Not run in QEMU or on the PowerBook.

@@ -70,6 +70,7 @@
 #include "Tactical.h"
 #include "Tag.h"
 #include "Team.h"
+#include "WaypointPath.h"
 #include "Terrain.h"
 #include "Theme.h"
 #include "Tiberium.h"
@@ -800,39 +801,6 @@ void Remove_Dynamic_Objects(void)
     Persist_Log("Load_Game: the scenario's dynamic objects removed");
 }
 
-// Port only: the AI houses' base edge cells (HouseClass +0x5610, the
-// port's AIData.BaseCells) are not in the save (the exe's House load
-// 0x004EDA60 does not read them); rebuilt from the loaded cells' base
-// area bits (CellClass +0xDC): a marked cell with some but not all of its
-// eight neighbours marked (Base.cpp's update rule). The order is the
-// map's iteration order, not the order the game built them in.
-void Rebuild_Base_Cells(void)
-{
-    static int const dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
-    static int const dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
-    for (int h = 0; h < Houses.Count(); h++)
-        Houses[h]->AIData.BaseCells.Clear();
-    Map.Iterator_Reset();
-    for (CellClass *cell = Map.Iterator_Next(); cell != 0; cell = Map.Iterator_Next()) {
-        if (cell->BaseOwners == 0)
-            continue;
-        for (int h = 0; h < Houses.Count(); h++) {
-            HouseClass *house = Houses[h];
-            unsigned bit = 1u << (house->ArrayIndex & 31);
-            if ((cell->BaseOwners & bit) == 0)
-                continue;
-            int marked = 0;
-            for (int d = 0; d < 8; d++) {
-                CellClass const *n = Map.Cell_Ptr(cell->MapCoords.X + dx[d], cell->MapCoords.Y + dy[d]);
-                if (n != 0 && (n->BaseOwners & bit) != 0)
-                    marked++;
-            }
-            if (marked > 0 && marked < 8)
-                house->AIData.BaseCells.Add(cell->MapCoords);
-        }
-    }
-}
-
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -873,8 +841,8 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "TriggerTypes", TriggerTypes);
     ok = ok && Objects(stream, "Triggers", Triggers);
     ok = ok && Objects(stream, "AITriggerTypes", AITriggerTypes);
-    ok = ok && Objects_Unlisted(stream, "TActions 0x00ABFD88");
-    ok = ok && Objects_Unlisted(stream, "TEvents 0x00AC0808");
+    ok = ok && Objects(stream, "TActions 0x00ABFD88", TActions);  // matched by index (TAction.cpp)
+    ok = ok && Objects(stream, "TEvents 0x00AC0808", TEvents);
     ok = ok && Objects(stream, "Factories", Factories);
     ok = ok && Objects(stream, "VoxelAnimTypes", VoxelAnimTypeClass::Array);
     ok = ok && Objects_Unlisted(stream, "VoxelAnims 0x008399D0");
@@ -886,7 +854,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "ParticleSystems", ParticleSystemClass::Array);
     ok = ok && Objects(stream, "BulletTypes", BulletTypeClass::Array);
     ok = ok && Objects(stream, "Bullets", BulletClass::Array);
-    ok = ok && Objects_Unlisted(stream, "WaypointPaths 0x00B25590");
+    ok = ok && Objects(stream, "WaypointPaths 0x00B25590", WaypointPaths);
     ok = ok && Objects(stream, "SmudgeTypes", SmudgeTypeClass::Array);
     ok = ok && Objects(stream, "OverlayTypes", OverlayTypeClass::Array);
     ok = ok && Objects_Unlisted(stream, "LightSources 0x00A6E818");
@@ -959,6 +927,7 @@ bool Get_All(PersistStream &stream)
     if (!ok) {
         Pendings_Free();
         Loaded.Clear();
+        Team_Persist_Links_Clear();
         Swizzle_Reset();
         return false;
     }
@@ -969,6 +938,7 @@ bool Get_All(PersistStream &stream)
     Pendings_Resolve();
     for (int i = 0; i < Loaded.Count(); i++)
         Loaded[i]->Persist_Loaded();
+    Team_Persist_Links_Clear();  // the member chain read by FootClass (Team.cpp)
     Persist_Log("Get_All: %d objects loaded", Loaded.Count());
     Loaded.Clear();
     Swizzle_Reset();
@@ -1260,7 +1230,8 @@ bool Load_Game(char const *file)
     // (not ported), 0x00A40D04 (the in-game sidebar blit, not ported),
     // GameActive 0x00A40380, 0x006F30F0 (TextLabel, not ported).
     Map_Init_Zones();
-    Rebuild_Base_Cells();
+    // The AI's base edge cells (House +0x5610) come from the save
+    // (BaseClass load 0x0042C6A0, vector at Base +0x20).
     TiberiumClass::Init_Growth();
     TiberiumClass::Init_Spread();
     GameActive = true;

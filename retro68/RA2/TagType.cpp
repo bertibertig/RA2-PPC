@@ -3,6 +3,7 @@
 // TagTypeClass of game.exe 1.006 (TagType.cpp; see Tag.h).
 
 #include "Tag.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdlib.h>
 #include <string.h>
@@ -119,3 +120,24 @@ void TagTypeClass::Clear_All(void)
     while (TagTypes.Count() > 0)
         delete TagTypes[TagTypes.Count() - 1];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+TagTypeClass::TagTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1),
+    Persistence(TAG_VOLATILE),
+    FirstTrigger(0)
+{
+}
+
+// game.exe 0x006B4E20 / 0x006B4E80: static (the ID only; Load swizzles the
+// first trigger type +0xA0).
+void TagTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+}
+
+PERSIST_TYPE_FACTORY(TagTypeClass, RTTI_TAGTYPE, TagTypes);

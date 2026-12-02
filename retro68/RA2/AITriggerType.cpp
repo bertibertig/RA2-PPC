@@ -4,6 +4,7 @@
 // read only. The house AI that picks teams by them is not m5.6's.
 
 #include "AITriggerType.h"
+#include "Persist.h"  // Phase 7
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -235,3 +236,29 @@ void AITriggerTypeClass::Clear_All(void)
     while (AITriggerTypes.Count() > 0)
         delete AITriggerTypes[AITriggerTypes.Count() - 1];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+AITriggerTypeClass::AITriggerTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    IsEnabled(false),
+    Weight(0.0),
+    ConditionObject(0),
+    Team1(0),
+    Team2(0)
+{
+}
+
+// game.exe 0x0041C7B0 / 0x0041C830: the running game changes the enable
+// flag (+0xA4, map actions) and the weight (+0xB8, the AI's success
+// and failure); the rest is static.
+void AITriggerTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+    image.Bool(0xA4, IsEnabled);
+    image.Double(0xB8, Weight);
+}
+
+PERSIST_TYPE_FACTORY(AITriggerTypeClass, RTTI_AITRIGGERTYPE, AITriggerTypes);

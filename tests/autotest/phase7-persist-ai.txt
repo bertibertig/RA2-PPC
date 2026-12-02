@@ -1,0 +1,36 @@
+# Phase 7 m7.2: save/load round trip of the houses and the scenario logic
+# (RA2_PERSIST_LOGIC, RA2/PersistLogicTest.cpp) in the skirmish of
+# phase5-ai-game (MP06T2, Africans, seed 0x0017F21C) at frame 5000: the
+# AI has its base, factories, supers and its first team with a script
+# (first team about frame 4000). Every house, factory, super, team,
+# script, trigger, tag, action, event and type of the logic is saved in
+# the exe's record format, loaded back into itself and saved again; both
+# streams must be identical. The game then plays on to frame 6000.
+# Host only (RA2_HOST_SCRIPT, RA2_HOST_SECONDS=900, RA2_FAST=1).
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+env RA2_FAST 1
+env RA2_PERSIST_LOGIC 5000
+env RA2_MAX_FRAME 6000
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+expect_log 600000 Persist test: frame
+fail_log ROUND TRIP DIFFERS
+wait_log Persist test: frame
+expect_log 600000 Frame limit 6000 reached
+wait_log Frame limit 6000 reached
+quit

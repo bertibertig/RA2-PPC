@@ -25,6 +25,15 @@ public:
     virtual RTTIType What_Am_I(void) const { return RTTI_HOUSETYPE; }  // 0x004FA3E0
     virtual int Size_Of(void) const { return 0x1B0; }                  // 0x004FA3F0
 
+    // ---- Phase 7: save games (Hdata.cpp; Load 0x004F9F60, Save 0x004FA150;
+    // the extras: the three veteran type vectors, count + pointers each).
+    // Re-created from the INI files and matched by ID (+0x24); the load
+    // constructor only builds a scratch object for an unmatched record.
+    explicit HouseTypeClass(NoInitClass const &x);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
+
     // game.exe 0x004F9550 (vtable +0x64), all of it.
     virtual bool Read_INI(CCINIClass &ini);
 

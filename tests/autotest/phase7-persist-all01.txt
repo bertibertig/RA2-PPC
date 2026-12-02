@@ -1,0 +1,26 @@
+# Phase 7 m7.2: save/load round trip of the houses and the scenario logic
+# (RA2_PERSIST_LOGIC, RA2/PersistLogicTest.cpp) in ALL01 (the start of
+# phase5-all01) at frame 600: the mission's triggers, tags, actions,
+# events, teams and scripts. Saved in the exe's record format, loaded back
+# into the same objects and saved again; both streams must be identical.
+# The mission then plays on to frame 1200.
+# Host only (RA2_HOST_SCRIPT, RA2_HOST_SECONDS=600, RA2_FAST=1).
+timeout 600
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_PERSIST_LOGIC 600
+env RA2_MAX_FRAME 1200
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+expect_log 300000 Persist test: frame
+fail_log ROUND TRIP DIFFERS
+wait_log Persist test: frame
+expect_log 300000 Frame limit 1200 reached
+wait_log Frame limit 1200 reached
+quit

@@ -4,6 +4,7 @@
 // Script.h).
 
 #include "Script.h"
+#include "Persist.h"  // Phase 7
 
 #include <stdio.h>
 #include <string.h>
@@ -146,3 +147,54 @@ bool ScriptClass::Is_Valid_Mission(void) const
 {
     return Type != 0 && (unsigned)CurrentMission < (unsigned)Type->ActionCount;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7: save games (docs/findings.md "Save games: houses and scenario
+// logic").
+
+// The load constructors: nothing listed.
+ScriptTypeClass::ScriptTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    ArrayIndex(-1),
+    IsGlobal(false),
+    ActionCount(0)
+{
+    for (int i = 0; i < MAX_ACTIONS; i++) {
+        Actions[i].Action = -1;
+        Actions[i].Argument = 0;
+    }
+}
+
+// game.exe 0x00669100 / 0x00669150: a script type is static (the ID only).
+void ScriptTypeClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+}
+
+PERSIST_TYPE_FACTORY(ScriptTypeClass, RTTI_SCRIPTTYPE, ScriptTypes);
+
+ScriptClass::ScriptClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Type(0),
+    Unknown28(0),
+    CurrentMission(-1)
+{
+}
+
+// game.exe 0x006689A0 / 0x00668A00: the type (+0x24, swizzled), +0x28 and
+// the current line (+0x2C).
+void ScriptClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Type);
+    image.I32(0x28, Unknown28);
+    image.I32(0x2C, CurrentMission);
+}
+
+void ScriptClass::Persist_Loaded(void)
+{
+    if (Scripts.Index_Of(this) < 0)
+        Scripts.Add(this);
+}
+
+PERSIST_FACTORY(ScriptClass, RTTI_SCRIPT);
