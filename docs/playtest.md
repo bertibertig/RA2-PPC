@@ -760,3 +760,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Bewegungsbefehl erscheint kurz (etwa 1–2 s) eine grüne Linie zum
       Ziel, nach einem Angriffsbefehl eine rote; abschaltbar in den
       Spieloptionen.
+- [ ] Gefechtsmodi (m7.4, be3aa32): im Gefecht-Setup unter „Karte
+      wählen“ stehen genau „Schlacht“ und „Jeder gegen jeden“; mit
+      „Jeder gegen jeden“ startet das Gefecht, und alle Computergegner
+      greifen auch einander an.
+- [ ] Gefechtseinstellungen (m7.4, be3aa32): Startgeld, Einheiten,
+      Kisten, Superwaffen und kurzes Spiel aus dem Setup gelten im Spiel;
+      der Spielgeschwindigkeits-Regler ändert das Tempo merklich.
+- [ ] Alle Gefechtskarten (m7.4, be3aa32): einige Karten aus jeder
+      Landschaft (gemäßigt, Schnee, Stadt) und einige der
+      Zusatzkarten (*.mmx, etwa „Tower“, „PowdrKeg“) mit voller
+      Spielerzahl starten; jeder Computer baut seine Basis.
+- [ ] Geschosse und Rauch (m7.4, eaf6268): auf Karten wie MP03T4
+      sind Geschosse und abgedunkelte Effekte hinter Gebäuden richtig
+      verdeckt und nicht unsichtbar.
+- [ ] Karte EB2 (m7.4, 8818e52): kurz nach dem Start explodieren an
+      acht Stellen der Karte Sprengsätze (Rauch und Schaden).

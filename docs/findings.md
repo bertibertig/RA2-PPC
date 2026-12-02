@@ -5589,3 +5589,52 @@ V = verified (disassembly, host log or dump), I = inferred.
   (0x006D0510), gated by Options.UnitActionLines.
 - **Colours.** In the playtest skirmish the player is DarkBlue and the AI
   Purple; no bug.
+
+## Skirmish maps and modes (Phase 7 m7.4, 2026-12-02)
+
+- **Map list.** The map list (0x00670C50) reads MISSIONS.PKT, the other
+  *.PKT files, then the *.MMX packs: 177 entries in the German 1.006
+  install. A map is offered in a skirmish when its game-mode list holds
+  a mode whose vtable +0x30 (Allows skirmish) returns true: 71 maps (the
+  MP maps of MISSIONS.PKT but MP21S2 and MP10S4, the tournament maps
+  TN01T2, TN04T2, TN02s4, and all 40 *.mmx maps). The MW and DU variants
+  (Megawealth, Duel) and the campaign entries never appear.
+- **Modes.** MPMODES.INI: Battle 1 (MPBattle.ini), FreeForAll 2
+  (MPFreeForAll.ini), Cooperative 3, Unholy 4, ManBattle 5..8
+  (Megawealth, Duel, MeatGrind, NavalWar). Only Battle ("Schlacht") and
+  FreeForAll ("Jeder gegen jeden") allow a skirmish; the map dialog of
+  ra2ref lists exactly those two. FreeForAll's vtable differs from
+  Battle's only in network player and team numbering (0x005A70C0,
+  0x005A7110, 0x005A7150). Both override INIs hold only
+  `[MultiplayerDialogSettings] AlliesAllowed=yes`.
+- **Rules override.** RulesClass::Initialize 0x006433A0 processes
+  RULES.INI, then LANGRULE.INI, then, when SessionType != 0 and a game
+  mode is set, the mode's INI from MPGameModeClass::Rules_INI 0x005B7840
+  (loaded once and cached at mode +0x38).
+- **Set-up flags.** The skirmish set-up's start (0x006829F0) writes
+  crates 0x00A3D2C1, short game 0x00A3D2C2, superweapons 0x00A3D2C3,
+  build off ally 0x00A3D2C4, MCV repacks 0x00A3D340, bases 0x00A3D2C0 = 1
+  and the speed slider into Options.GameSpeed 0x00A40B18. Readers: build
+  off ally only in the placement check 0x004991D0 (no effect in a
+  skirmish without allies; the reference greys the check box out); MCV
+  repacks in the construction yard's undeploy (0x0043FFE0, 0x00440140,
+  0x00445B30, 0x0044A930), not ported.
+- **RLE Z read blitters.** Slot 8 RLEBlitTransDarkenZRead (0x00489D90,
+  vtable 0x0079E0E0) and slot 26 RLEBlitTransXlatAlphaZRead (0x0048B0C0,
+  vtable 0x0079E008) are the ZReadWrite loops without the Z store.
+  Shapes drawn with flags 0x2E00/0x2E01 use them (bullets; anims draw
+  with 0x2000); 17 of the 71 maps reached them in 6000 frames.
+- **Trigger action 42** (0x006B1810): the weapon type with index Value
+  (TAction +0x74) explodes at the waypoint: Combat_Anim for the weapon's
+  Damage (+0xA4) and Warhead (+0xAC), an AnimClass with flags 0x2600 and
+  Z -15 (0x0047FCC0), a screen flash (0x0047F600, not ported), then
+  Explosion_Damage(coord, damage, 0, warhead, 1). EB2 uses it eight times
+  at the start (waypoints 26..33).
+- **0x00833968**, set by the map loader for maps wider than 0x3F cells,
+  is never read in game.exe.
+- **Set-up screens against ra2ref** (640x480, compare_screens.py): map
+  dialog 99.44 % (Battle) / 99.39 % (FreeForAll), set-up 96.11 % /
+  96.06 %. The differences are the reference's RA2.INI slot state (last
+  country and colour in the first AI row), check box glyphs, slider
+  thumbs and the pointer-dependent status line. Choosing a map again
+  empties the AI rows in both.

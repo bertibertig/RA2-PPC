@@ -60,7 +60,7 @@ for map in "${MAPS[@]}"; do
     placed=$(grep -c "AI Computer places" "$log")
     units=$(grep -o "Start units: .*budget [0-9]*" "$log" | head -1 | grep -o "[0-9]*$")
     unported=$(grep -o "unported: .*" "$log" | sort -u | wc -l)
-    error=$(grep -m1 -E "FAIL|Error|error:|ASSERT|Segmentation|Aborted|core dumped" "$log" | sed 's/^ *[0-9]* //' | cut -c1-100)
+    error=$(grep -m1 -E "host script: FAIL|[^H]FAIL[^:]|Error|error:|ASSERT|Segmentation|Aborted|core dumped" "$log" | sed 's/^ *[0-9]* //' | cut -c1-100)
     line="$map ${players:-?} ${theater:-?} $result starts=$starts bases=$bases placed=$placed budget=${units:-?} unported=$unported ${error}"
     echo "$line"
     echo "$line" >> "$OUT/summary.txt"

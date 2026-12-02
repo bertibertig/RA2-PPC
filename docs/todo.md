@@ -418,7 +418,7 @@ Still open for Phase 8 (not blocking):
         rectangles instead of the whole view (tcopy 5.5 ms), skip the
         sidebar compare when nothing in it changed (doblit 6.6 ms).
   - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
-  - [ ] Skirmish game speed slider → Options.GameSpeed path unverified
+  - [x] Skirmish game speed slider → Options.GameSpeed (0x006829F0; m7.4, be3aa32)
         (Frame_Rate_Ticks reads Options.GameSpeed).
   - [x] Other autotests should upload the install's ra2.ini
         (`machw.py autotest --put`), the Mac copy keeps the last map.
@@ -1594,6 +1594,163 @@ action lines (docs/findings.md "Playtest fixes 1").
       What_Action SELF (0x00505390, 0x004438A0); the tool tips.
 - [ ] Compare the pointer shapes with ra2ref side by side and check the
       pointer on the PowerBook (Process_Mouse over the sidebar).
+
+## Phase 7
+
+### m7.4 Skirmish maps and modes (branch of agent F, 2026-12-02)
+
+Host build; facts in docs/findings.md "Skirmish maps and modes (m7.4)".
+
+- [x] Test driver (port only, Skirmish.cpp): RA2_SKIRMISH_MAP=<file|index>
+      fills the set-up as a player would and starts (RA2_SKIRMISH_MODE,
+      _PLAYERS, _AI easy|normal|hard, _OPTIONS credits/units/speed/short/
+      super/ally/mcv/crates); "list" logs the map list.
+      tools/skirmish_maps.sh runs every skirmish map with its most players
+      to frame RA2_MAP_FRAMES (default 6000) and prints one line per map;
+      tests/autotest/phase7-map.txt is its script; tools/host_run.sh
+      --run-only runs a series on its own build while the sources change.
+- [x] All 71 skirmish maps (of 177 in the list; MISSIONS.PKT's 28
+      standard maps, the 3 tournament maps, the 40 *.mmx packs; the
+      Megawealth/Duel/Naval maps and the campaign entries have no
+      skirmish mode) load and start with their most players (2..8, the
+      rest easy computer players) and run 6000 frames on the host: every
+      computer player plans its base and builds (table below). 2026-12-02.
+- [x] Modes: the skirmish offers exactly Battle ("Schlacht", ID 1) and
+      FreeForAll ("Jeder gegen jeden", ID 2) (vtable +0x30; the map
+      dialog in ra2ref lists the same two). The mode's rules override
+      (MPBattle.ini / MPFreeForAll.ini, MPMODES.INI third field) is read
+      after LANGRULE.INI as in 0x006433A0 (be3aa32). One game per mode on
+      the host: phase7-mode-battle (MP05T4, 4 players, all options on)
+      and phase7-mode-ffa (MP17T6, 6 players, 5000 credits, 5 units, all
+      options off): settings taken, override read, computer players
+      build and attack.
+- [x] Set-up flags as 0x006829F0: build off ally (0x00A3D2C4), MCV
+      repacks (0x00A3D340), bases, the speed slider into
+      Options.GameSpeed (closes the Phase 3 item "game speed slider").
+- [x] Set-up and map dialog against ra2ref at 640x480
+      (phase7-setup.txt / ref-phase7-setup.txt, ref-phase7-ffa.txt):
+      map dialog 99.4 % (both modes; the scroll bar column differs),
+      set-up 96.1 % (the reference's AI row has RA2.INI's last country and
+      colour, check box glyphs and slider thumbs are off by a pixel, the
+      status line text depends on the pointer).
+- [x] RLE Z read blitters 8 and 26 (shape flags 0x2E01/0x2E00, anims and
+      bullets on 17 maps; eaf6268). Trigger action 42, a weapon exploding
+      at a waypoint (EB2, 8818e52). 0x00833968 (large map) is never read.
+- [ ] MCV repacks: the construction yard's undeploy into an MCV
+      (0x0043FFE0, 0x00440140, Mission_Selling 0x00445B30's undeploy
+      part, 0x0044A930) is not ported at all; the flag is kept for it.
+- [ ] Build off ally (0x004991D0, BuildingType +0x1204) has no effect in a
+      skirmish (no allies; the check box is disabled in the reference);
+      the placement check does not read the flag yet.
+- [ ] Ambient sounds of buildings and terrain objects (trigger action 99
+      on an object, 8 maps; the m6.3 item "Object ambient sounds").
+- [ ] Voxels on ramps drawn flat (0x00718D60, 5 maps; the m4 item
+      "Ramps: the slope matrices").
+- [ ] PATHFAIL lines on 22 maps (paths that fail at the start or in the
+      AI's gathering; m5.2 / AI placement items), no game stops on them.
+- [ ] A whole game per map (6000 frames only checks start and the AI's
+      base); the AI's attacks were checked on MP05T4 and MP17T6 (and
+      MP06T2, phase5-ai-game).
+- [ ] Random maps (RandMap, "Karte erstellen"): 1.006 ships no *.MPR
+      templates; the generator is not ported.
+- [x] QEMU smoke check of two maps (table below); PowerBook not used (owner's
+      decision 2026-12-02).
+
+Map table (host, 2026-12-02, seed from the clock, easy computer players,
+all players the map has, 6000 frames; "AI bases" = computer players that
+deployed their MCV and planned the base / computer players; "AI
+buildings" = buildings the computers placed by frame 6000; TA = trigger
+action):
+
+| # | Map | Pl. | Theater | Loads/6000 frames | AI bases | AI buildings | Triggers fired | PATHFAIL | Open / notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | MP02T2.MAP | 2 | Temperate | yes | 1/1 | 8 | 4 | 0 | TA 99 on an object: no sound (open) |
+| 1 | MP06T2.MAP | 2 | Temperate | yes | 1/1 | 8 | 3 | 8 | - |
+| 2 | MP11T2.MAP | 2 | Temperate | yes | 1/1 | 9 | 4 | 3 | - |
+| 3 | MP08T2.MAP | 2 | Temperate | yes | 1/1 | 8 | 4 | 0 | voxel on a ramp drawn flat (open) |
+| 5 | MP14T2.MAP | 2 | Temperate | yes | 1/1 | 9 | 5 | 0 | TA 99 on an object: no sound (open) |
+| 6 | MP29U2.MAP | 2 | Urban | yes | 1/1 | 10 | 3 | 0 | - |
+| 7 | MP31S2.MAP | 2 | Snow | yes | 1/1 | 9 | 4 | 0 | TA 99 on an object: no sound (open) |
+| 8 | MP18S3.MAP | 3 | Snow | yes | 2/2 | 18 | 2 | 0 | - |
+| 9 | MP09T3.MAP | 3 | Temperate | yes | 2/2 | 15 | 4 | 1 | - |
+| 10 | MP01T4.MAP | 4 | Temperate | yes | 3/3 | 30 | 5 | 0 | chrono stand-in |
+| 11 | MP03T4.MAP | 4 | Temperate | yes | 3/3 | 26 | 4 | 0 | TA 99 on an object: no sound (open); Z-read RLE anims (fixed eaf6268) |
+| 12 | MP05T4.MAP | 4 | Temperate | yes | 3/3 | 26 | 4 | 0 | - |
+| 14 | MP12S4.MAP | 4 | Snow | yes | 3/3 | 24 | 4 | 0 | - |
+| 15 | MP13S4.MAP | 4 | Snow | yes | 3/3 | 28 | 4 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 16 | MP19T4.MAP | 4 | Temperate | yes | 3/3 | 24 | 4 | 0 | voxel on a ramp drawn flat (open) |
+| 17 | MP15S4.MAP | 4 | Snow | yes | 3/3 | 24 | 3 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 18 | MP16S4.MAP | 4 | Snow | yes | 3/3 | 23 | 5 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 19 | MP23T4.MAP | 4 | Temperate | yes | 3/3 | 21 | 7 | 1 | - |
+| 20 | MP33U4.MAP | 4 | Urban | yes | 3/3 | 24 | 4 | 7 | - |
+| 21 | MP34U4.MAP | 4 | Urban | yes | 3/3 | 26 | 7 | 0 | - |
+| 22 | MP17T6.MAP | 6 | Temperate | yes | 5/5 | 46 | 7 | 0 | TA 99 on an object: no sound (open) |
+| 23 | MP20T6.MAP | 6 | Temperate | yes | 5/5 | 46 | 10 | 0 | - |
+| 24 | MP25T6.MAP | 6 | Temperate | yes | 5/5 | 43 | 4 | 0 | - |
+| 25 | MP26S6.MAP | 6 | Snow | yes | 5/5 | 40 | 3 | 12 | Z-read RLE anims (fixed eaf6268) |
+| 26 | MP30S6.MAP | 6 | Snow | yes | 5/5 | 37 | 4 | 0 | voxel on a ramp drawn flat (open) |
+| 27 | MP22S8.MAP | 8 | Snow | yes | 7/7 | 60 | 5 | 1 | chrono stand-in |
+| 28 | MP27T8.MAP | 8 | Temperate | yes | 7/7 | 58 | 7 | 0 | - |
+| 29 | MP32S8.MAP | 8 | Snow | yes | 7/7 | 67 | 2 | 7 | Z-read RLE anims (fixed eaf6268) |
+| 131 | TN01T2.MAP | 2 | Temperate | yes | 1/1 | 7 | 0 | 1 | voxel on a ramp drawn flat (open) |
+| 133 | TN04T2.MAP | 2 | Temperate | yes | 1/1 | 9 | 0 | 0 | - |
+| 135 | TN02s4.MAP | 4 | Snow | yes | 3/3 | 25 | 0 | 0 | - |
+| 137 | AMAZON01.MAP | 4 | Temperate | yes | 3/3 | 23 | 8 | 0 | - |
+| 138 | Arena.MAP | 4 | Urban | yes | 3/3 | 27 | 15 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 139 | Barrel.MAP | 2 | Urban | yes | 1/1 | 8 | 4 | 0 | - |
+| 140 | BayOPigs.MAP | 6 | Urban | yes | 5/5 | 42 | 0 | 0 | - |
+| 141 | Bermuda.MAP | 6 | Urban | yes | 5/5 | 35 | 6 | 16 | - |
+| 142 | Break.MAP | 3 | Snow | yes | 2/2 | 16 | 3 | 0 | - |
+| 143 | Carville.MAP | 4 | Snow | yes | 3/3 | 25 | 1 | 7 | - |
+| 144 | Deadman.MAP | 2 | Temperate | yes | 1/1 | 8 | 4 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 145 | Death.MAP | 8 | Temperate | yes | 7/7 | 65 | 1 | 1 | - |
+| 146 | Disaster.MAP | 4 | Snow | yes | 3/3 | 25 | 6 | 0 | - |
+| 147 | Dustbowl.MAP | 2 | Temperate | yes | 1/1 | 8 | 3 | 0 | - |
+| 148 | EB1.MAP | 4 | Urban | yes | 3/3 | 21 | 1 | 0 | - |
+| 149 | EB2.MAP | 4 | Temperate | yes | 3/3 | 21 | 2 | 0 | TA 99 on an object: no sound (open); TA 42 explosions (fixed 8818e52) |
+| 150 | EB3.MAP | 2 | Snow | yes | 1/1 | 8 | 6 | 2 | Z-read RLE anims (fixed eaf6268) |
+| 151 | EB4.MAP | 4 | Temperate | yes | 3/3 | 23 | 3 | 0 | - |
+| 152 | EB5.MAP | 4 | Temperate | yes | 3/3 | 27 | 2 | 7 | - |
+| 153 | GoldSt.MAP | 6 | Urban | yes | 5/5 | 42 | 6 | 0 | Z-read RLE anims (fixed eaf6268); chrono stand-in |
+| 154 | Grinder.MAP | 2 | Temperate | yes | 1/1 | 8 | 7 | 1 | - |
+| 155 | HailMary.MAP | 2 | Urban | yes | 1/1 | 8 | 8 | 1 | - |
+| 156 | Hills.MAP | 4 | Temperate | yes | 3/3 | 23 | 3 | 0 | - |
+| 157 | Invasion.MAP | 4 | Urban | yes | 3/3 | 23 | 4 | 0 | - |
+| 158 | Kaliforn.MAP | 6 | Urban | yes | 5/5 | 46 | 5 | 26 | Z-read RLE anims (fixed eaf6268) |
+| 159 | Killer.MAP | 3 | Temperate | yes | 2/2 | 17 | 4 | 0 | voxel on a ramp drawn flat (open); Z-read RLE anims (fixed eaf6268) |
+| 160 | Lostlake.MAP | 4 | Temperate | yes | 3/3 | 28 | 5 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 161 | NewHghts.MAP | 2 | Temperate | yes | 1/1 | 8 | 3 | 0 | - |
+| 162 | Oceansid.MAP | 4 | Urban | yes | 3/3 | 25 | 0 | 0 | - |
+| 163 | Pacific.MAP | 4 | Temperate | yes | 3/3 | 27 | 6 | 0 | - |
+| 164 | Potomac.MAP | 6 | Urban | yes | 5/5 | 41 | 3 | 0 | - |
+| 165 | PowdrKeg.MAP | 8 | Urban | yes | 7/7 | 61 | 8 | 0 | TA 99 on an object: no sound (open) |
+| 166 | Rockets.MAP | 4 | Urban | yes | 3/3 | 25 | 4 | 0 | - |
+| 167 | Roulette.MAP | 8 | Snow | yes | 7/7 | 58 | 7 | 7 | Z-read RLE anims (fixed eaf6268) |
+| 168 | Round.MAP | 4 | Snow | yes | 3/3 | 27 | 4 | 458 | Z-read RLE anims (fixed eaf6268) |
+| 169 | Seaofiso.MAP | 4 | Temperate | yes | 3/3 | 26 | 6 | 1 | - |
+| 170 | Shrapnel.MAP | 4 | Snow | yes | 3/3 | 25 | 1 | 0 | - |
+| 171 | Tanyas.MAP | 4 | Temperate | yes | 3/3 | 25 | 2 | 12 | TA 99 on an object: no sound (open); Z-read RLE anims (fixed eaf6268) |
+| 172 | Tower.MAP | 4 | Snow | yes | 3/3 | 26 | 5 | 7 | - |
+| 173 | Tsunami.MAP | 4 | Temperate | yes | 3/3 | 27 | 10 | 0 | Z-read RLE anims (fixed eaf6268) |
+| 174 | Valley.MAP | 4 | Temperate | yes | 3/3 | 28 | 8 | 0 | - |
+| 175 | Xmas.MAP | 2 | Snow | yes | 1/1 | 7 | 3 | 0 | - |
+| 176 | YuriPlot.MAP | 3 | Temperate | yes | 2/2 | 19 | 5 | 0 | - |
+
+Modes (host, one game each, seed 0x0017F21C, easy computer players):
+
+| Mode | Script | Map, players | Settings | Override read | AI bases | First AI attack |
+|---|---|---|---|---|---|---|
+| Battle (1) "Schlacht" | phase7-mode-battle.txt | MP05T4, 4 | 10000 credits, 10 units, short, super, ally, mcv, crates on | MPBattle.ini | 3/3 | frame 8659 (pass) |
+| FreeForAll (2) "Jeder gegen jeden" | phase7-mode-ffa.txt | MP17T6, 6 | 5000 credits, 5 units, all options off | MPFreeForAll.ini | 5/5 | frame 10283 (pass) |
+
+QEMU smoke check (Mac OS 9.2.2, German debug build, os9-emu,
+tests/autotest/phase7-qemu-map.txt with the map line rewritten; 300
+frames, easy computer players, all options on):
+
+| Map | Players | Theater | Result | AI bases | Game loop |
+|---|---|---|---|---|---|
+| MP29U2.MAP | 2 | Urban | pass | 1/1 | 302 frames in 5788 ms |
+| MP12S4.MAP | 4 | Snow | pass | 3/3 | 302 frames in 5666 ms |
 
 ## Final polish (later)
 
