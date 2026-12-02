@@ -1068,19 +1068,25 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
             float *dst = ground ? Distances : AltDistances;
             if (vis[idx] == SearchID && (double)dst[idx] < (double)cur->G + Revisit)
                 continue;
+            // perf (combat, G3): a visited cell is only of use as the
+            // blocked goal below, and the step cost only for a cell that
+            // can be entered; Can_Enter_Cell and Step_Cost have no side
+            // effects, so skipping them leaves the search as the exe's.
+            if (vis[idx] == SearchID && nbrptr != goalptr)
+                continue;
             int mc = foot->Can_Enter_Cell(nbr, d, CurLevel, curcell, IsAlt);
             if (istrain && mc < MOVE_NO)
                 mc = MOVE_OK;
-            float step;
-            if (d != 8) {
-                step = (float)((double)Step_Cost(curptr, nbrptr, !ground, mc, foot) * (double)PathCostFactor +
-                               (double)DirectionEpsilon[d]);
-            } else {
-                step = (float)Cheb(curcell->MapCoords, nbr->MapCoords);
-            }
             if (mc < MOVE_NO) {
                 if (vis[idx] == SearchID)
                     continue;
+                float step;
+                if (d != 8) {
+                    step = (float)((double)Step_Cost(curptr, nbrptr, !ground, mc, foot) * (double)PathCostFactor +
+                                   (double)DirectionEpsilon[d]);
+                } else {
+                    step = (float)Cheb(curcell->MapCoords, nbr->MapCoords);
+                }
                 AStarNode *n = New_Node(cur, nbrptr, goal, step);
                 if (n == 0)
                     continue;
