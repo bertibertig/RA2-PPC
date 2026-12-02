@@ -1310,6 +1310,12 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (~31 cycles per pixel).
 - [ ] 800x600 is render-bound (tactical 33 ms, blit 15 ms): below 30 fps
       in every scene. 60 fps (skirmish GameSpeed=1) not reachable.
+- [ ] Display restore (c24b8f9): verify on the PowerBook that a clean quit,
+      a crash (exception handler) and a forced quit followed by
+      `machw.py restore-display` all leave 1024x768 and delete
+      RA2Display.saved (HDelete).
+- [ ] win32_file.c DeleteFile/MoveFile use remove()/rename(), which are
+      no-ops in Retro68's libretro (return -1): use HDelete/HRename on the Mac.
 - [ ] LdPrgMgr.cpp:218 delete[] of a new'd Palette (ASan
       alloc-dealloc-mismatch, pre-existing; host ASan runs need
       ASAN_OPTIONS=alloc_dealloc_mismatch=0).

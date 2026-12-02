@@ -615,3 +615,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Spiel – oben links steht „FPS nn nnMS“ (gelb auf schwarz), Befehl-F
       blendet ihn wieder aus, ohne Reste. Mit und ohne Zähler läuft das
       Spiel gleich schnell (PowerBook Gefecht: 37,6 / 37,8 fps).
+- [ ] Bildschirmauflösung nach dem Spiel (c24b8f9): Spiel normal beenden, über
+      das Menü verlassen und (Test) mit Befehl-Wahl-Esc abbrechen – danach
+      steht das PowerBook wieder auf 1024x768. Nach einem Absturz oder
+      Sofort-Beenden stellt der nächste Start (oder `tools/machw.py
+      restore-display`) die Desktop-Auflösung wieder her.
