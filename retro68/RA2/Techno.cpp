@@ -1183,8 +1183,13 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
         return 0;
     }
     // ---- end ----
+    // finishing pass (skirmish-ai): a cell target (a team's attack on a
+    // cell, a force-fire) has no Target_Coord (ObjectClass vtable +0xA0);
+    // the call through the cell's shorter vtable crashed (phase5-economy,
+    // host, frame 5074). Port: the cell's centre.
     ObjectClass *object = (ObjectClass *)target;
-    CoordStruct tc = object->Target_Coord();
+    bool is_object = Is_Object_RTTI(target->What_Am_I());
+    CoordStruct tc = is_object ? object->Target_Coord() : target->Center_Coord();
     CoordStruct fire = Fire_Coord(which);
 
     int damage = wt->Damage;
@@ -1305,7 +1310,7 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
         Ammo--;
     if (Combat_Test_Active())
         RA2Log("Combat: frame %d %s fires %s at %s (damage %d, speed %d, next in %d)",
-               Combat_Frame(), Name(), wt->ID, object->Name(), damage, speed, rof);
+               Combat_Frame(), Name(), wt->ID, is_object ? object->Name() : "a cell", damage, speed, rof);
     return bullet;
 }
 
