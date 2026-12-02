@@ -11,6 +11,7 @@
 #include "Cell.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "ra2_platform.h"  // Phase 7 m7.4: RA2GetEnv
 #include "Session.h"  // finishing pass (skirmish-ai)
 // finishing pass (skirmish-ai)
 #include "Aircraft.h"
@@ -186,9 +187,16 @@ TechnoClass *FootClass::Threat_Scan(int range, bool buildings)
 // bridge hut, so phase5-sov01-play (written against the m5.3 stubs that
 // never scan) no longer reached the Pentagon; the campaign keeps the
 // stubs' behaviour until its plays expect defending enemies (docs/todo.md).
+// Phase 7 m7.4: RA2_CAMPAIGN_GUARD_SCANS=1 turns them on in the campaign
+// too (the exe's behaviour) while the campaign plays are checked.
 static bool Guard_Scans_Enabled(void)
 {
-    return SessionType != 0;
+    static int campaign = -1;
+    if (campaign < 0) {
+        char const *v = RA2GetEnv("RA2_CAMPAIGN_GUARD_SCANS");
+        campaign = v != 0 && *v == '1' ? 1 : 0;
+    }
+    return SessionType != 0 || campaign == 1;
 }
 
 bool FootClass::Guard_Look(void)
