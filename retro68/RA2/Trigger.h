@@ -253,7 +253,7 @@ struct TriggerScenarioStruct
 {
     TriggerTimer MissionTimer;       // Scen +0x7C8
     char MissionTimerText[0x20];     // Scen +0x7D4 (the CSF label of the timer)
-    bool LocalValues[50];            // Scen +0x1A3A + i * 0x29 + 0x28 (the names are not read: [VariableNames] only names globals)
+    bool LocalValues[50];            // Scen +0x1A3A + i * 0x29 (the map's [VariableNames] values, 0x00661770)
     bool CrateTouched;               // Scen +0x223C (event 0x32)
     bool Flag222D;                   // Scen +0x222D (cleared with the others)
     bool VariableChanged;            // Scen +0x222E (events 0x1B, 0x1C, 0x24, 0x25)

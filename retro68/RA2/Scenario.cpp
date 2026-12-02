@@ -599,6 +599,34 @@ void Scenario_Fill_In(void)
 }  // namespace
 
 // game.exe 0x0065EB40 (inferred name Read_Scenario_Data; partial)
+// ---- campaign pass 3: the variables ----
+// game.exe 0x00661770 (ScenarioClass::Read_Local_Variables, inferred name):
+// the map's [VariableNames] entries "index=name,value": the name (first
+// comma token, Scen +0x1A12 + index * 0x29, not kept by the port) and,
+// when a second token exists, the initial value (atoi != 0, +0x1A3A). The
+// values keep what Clear_Scenario_Triggers left (0) otherwise.
+static void Read_Local_Variables(CCINIClass &ini)
+{
+    int count = ini.Entry_Count("VariableNames");
+    if (count > VARIABLE_COUNT)
+        count = VARIABLE_COUNT;
+    for (int n = 0; n < count; n++) {
+        char const *key = ini.Get_Entry("VariableNames", n);
+        if (key == 0)
+            continue;
+        int i = atoi(key);
+        char buffer[0x80];
+        ini.Get_String("VariableNames", key, "", buffer, sizeof(buffer));
+        if (i < 0 || i >= VARIABLE_COUNT)
+            continue;  // the exe writes out of bounds
+        strtok(buffer, ",");
+        char *value = strtok(0, ",");
+        if (value != 0)
+            TriggerScen.LocalValues[i] = atoi(value) != 0;
+    }
+}
+// ---- end ----
+
 static bool Read_Scenario_Data(CCINIClass &ini)
 {
     // 0x0065D370 (Clear_Scenario, partial): the map's cells freed; the
@@ -680,20 +708,28 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     Rule.Initialize(*RuleINI);
     Session_Loading_Progress(0x1F);
     Session_Loading_Progress(0x23);
-    for (int i = 0; i < VARIABLE_COUNT; i++) {
-        char key[16];
-        wsprintfA(key, "%d", i);
-        char value[0x40];
-        if (ini.Get_String("VariableNames", key, "", value, sizeof(value)) == 0)
-            continue;
-        char *comma = strchr(value, ',');
-        if (comma != 0) {
-            *comma = 0;
-            Scen.Variables[i].Value = atoi(comma + 1) != 0;
+    // ---- campaign pass 3: the variables ----
+    // game.exe 0x0065F385: the global variables' names come from the
+    // rules' [VariableNames] (RuleINI, 0x008396D0), the whole entry, no
+    // value. The map's [VariableNames] are its local variables, name and
+    // initial value (0x00661770, below): ALL01's "Transport 2" starts set,
+    // so "Transport Retreat 2" (event 36) fires on the first house AI.
+    if (RuleINI != 0) {
+        int count = RuleINI->Entry_Count("VariableNames");
+        if (count > VARIABLE_COUNT)
+            count = VARIABLE_COUNT;
+        for (int n = 0; n < count; n++) {
+            char const *key = RuleINI->Get_Entry("VariableNames", n);
+            if (key == 0)
+                continue;
+            int i = atoi(key);
+            if (i < 0 || i >= VARIABLE_COUNT)
+                continue;
+            RuleINI->Get_String("VariableNames", key, "", Scen.Variables[i].Name, sizeof(Scen.Variables[i].Name));
         }
-        strncpy(Scen.Variables[i].Name, value, sizeof(Scen.Variables[i].Name) - 1);
-        Scen.Variables[i].Name[sizeof(Scen.Variables[i].Name) - 1] = 0;
     }
+    Read_Local_Variables(ini);
+    // ---- end ----
     // 0x006437F0: the map's own rules overrides.
     Rule.Process(ini);
     Session_Loading_Progress(0x2D);
