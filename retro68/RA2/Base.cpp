@@ -781,12 +781,15 @@ void HouseClass::AI_Building(void)
         if (Side == 0) {
             plant = Rule.GDIPowerPlant;
         } else {
+            // The exe fills its list from the house's building
+            // objects (house +0x68/+0x6C, count +0x78) and hands it to
+            // 0x004EF740, which compares the entries with building
+            // types: no entry ever matches, so the advanced plant is
+            // only chosen when it has no prerequisites at all (the
+            // reference builds NAPOWR after NATECH, seed 0x017E9022).
             static TypeList<BuildingTypeClass *> owned;
             owned.Clear();
-            for (int i = Buildings.Count() - 1; i >= 0; i--)
-                if (Buildings[i]->House == this && Buildings[i]->Type != 0)
-                    owned.Add(Buildings[i]->Type);
-            plant = Rule.NodAdvancedPower != 0 && Prerequisites_In(Rule.NodAdvancedPower, owned, owned.Count())
+            plant = Rule.NodAdvancedPower != 0 && Prerequisites_In(Rule.NodAdvancedPower, owned, 0)
                         ? Rule.NodAdvancedPower
                         : Rule.NodRegularPower;
         }

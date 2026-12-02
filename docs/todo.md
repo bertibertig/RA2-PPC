@@ -1087,9 +1087,11 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Repair/sell if cheap (IQRepairSell), superweapon AI (IQSuperWeapons).
 - [ ] The AI's FLAKT infantry (reference 3676, 4004, 4168): the port
       makes none in the first 9000 frames.
-- [ ] Trigger conditions 2, 3, 5, 6, 7; [Easy]/[Normal]/[Difficult]
-      multipliers in Set_IQ (zone test 0x0041E130 and prerequisites
-      0x004F3630 done in the skirmish AI pass).
+- [x] Trigger conditions 2, 3, 5, 6, 7 and UseMinDefenseRule (AI
+      attack pass, d413a62).
+- [ ] [Easy]/[Normal]/[Difficult] multipliers in Set_IQ (zone test
+      0x0041E130 and prerequisites 0x004F3630 done in the skirmish AI
+      pass).
 - [x] Frame 26: the AI's start units go to Mission_Move and back to
       Area Guard (idle mode 0x006FD630 by IQ), as the reference. Their
       gather cell differs (NearByLocation simplified in Gather_Units).
@@ -1117,17 +1119,31 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Teams that can never fill ('Soviet Navy Hunters' on a land map):
       the trigger's zone test 0x0041E130 and task force prerequisites
       0x004F3630 ported, TeamType MovementZone via 0x0056A900.
-- [ ] Skirmish AI loses its fights where the reference wins (seeds
-      0x017E9022, 0x01D1B1A1): its teams come one at a time and die at
-      the player's guard units (reference, 0x017E9022: an HTNK x2 + SHK
-      x2 group kills the MCV, defeat at frame ~16320). Compare the
-      player's guard response and the AI's team sizes/timing with
-      ra2ref; 'Soviet Base Defense Infantry' is still made 2-4 times a
-      game (DissolveUnfilledTeamDelay, team Max).
+- [x] AI attack pass (d413a62 and the power plant commit; docs/findings.md
+      "Skirmish AI attack pass"): script action 11 never completes
+      (0x006BBBB0), team centre every frame, team leader by
+      LeadershipRating, action 0x37 (Iron Curtain), blocker scatter
+      (0x00476920, partial), the exe's power plant choice. 'Soviet Base
+      Defense Infantry' is made once; the Iron Curtain team forms and
+      fires. Seeds: 5 of 5 win with d413a62, 3 of 5 after the
+      (faithful) power plant fix.
+- [ ] Skirmish AI loses its fights where the reference wins (seed
+      0x017E9022: the IC team, 2 HTNK, loses at 71,41 at ~19300; in the
+      reference the same group kills the MCV): compare the player's
+      guard response (Guard_Look, threat values) with ra2ref.
+- [ ] AI harvester livelock (seed 0x01D1B1A1 from frame ~31000): the two
+      harvesters circle a power plant in opposite directions and re-path
+      around each other forever; compare the exe's MOVE_MOVING_BLOCK /
+      BlockagePathDelay handling of two moving own units.
+- [ ] AI build order: the defense slot after the war factory builds
+      NALASR/TESLA where the reference builds walls after NATECH (wall
+      planning 0x004F5D30, walls as overlays), which delays NATECH and
+      NAIRON by ~4000 frames; NAYARD node (0x004F2350); the `house
+      +0x15F88` term of the power check.
 - [ ] Walls, rest of DamageWall: the zone updates (ResetZones
       0x0054FB20, RecalculateSubZones 0x00566340), the neighbours' wall
       frames 0x00475960, +0x122 counts for walls; Scatter (0x00476920)
-      of a blocking own unit in Start_Of_Move; the AI's NAWALL building
+      at the jump-track site of Start_Of_Move; the AI's NAWALL building
       (29 by frame 16000 in ra2ref, seed 0x017E9022).
 - [ ] Guard scans in the campaign: Guard_Look/Area_Guard_Scan run only
       when SessionType != 0 (port gate). With them on, SOV01's enemy

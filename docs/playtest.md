@@ -632,3 +632,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       sich nordöstlich ihrer Basis und ziehen dann weiter zum Spieler, statt
       dort stehen zu bleiben. Panzer schießen eine Mauer im Weg kaputt
       und fahren danach weiter. Keine Marine-Trupps auf der Landkarte.
+- [ ] KI-Angriffe, zweite Runde (d413a62, Kraftwerk: noch nicht
+      committet): Gefecht auf „Insel des Krieges“ gegen einen leichten
+      sowjetischen Computergegner, selbst nichts tun. Die KI stellt nur
+      einmal einen Infanterietrupp an ihre Raffinerie, der dort stehen
+      bleibt. Nach dem Eisernen Vorhang (ab etwa 5 Minuten) zieht ein Trupp
+      aus zwei Nashorn-Panzern los, der Vorhang leuchtet auf ihnen, und
+      sie greifen den Spieler an. KI-Soldaten, die den KI-Sammlern im
+      Weg stehen, gehen zur Seite. Nach dem Technologiezentrum baut die KI
+      normale Kraftwerke, keine Atomreaktoren.
