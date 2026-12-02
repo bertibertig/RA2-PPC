@@ -1316,6 +1316,19 @@ void SidebarClass::Persist_Strips(PersistImage &image)
     if (ActiveStrip < 0 || ActiveStrip >= STRIP_COUNT)
         ActiveStrip = 0;
     if (image.Loading) {
+        // The tabs as Recalc (0x0067E1C0) leaves them: a strip with cameos
+        // has its tab enabled (its icon drawn), the active one is on.
+        for (int i = 0; i < STRIP_COUNT; i++) {
+            if (Column[i].BuildableCount > 0) {
+                if (!Tab_Button(i).Is_Enabled())
+                    Tab_Button(i).Enable();
+            } else if (Tab_Button(i).Is_Enabled() && i != ActiveStrip) {
+                Tab_Button(i).Disable();
+            }
+            if (i != ActiveStrip)
+                Tab_Button(i).Turn_Off();
+        }
+        Tab_Button(ActiveStrip).Turn_On();
         IsToRedraw = true;
         IsToFullRedraw = true;
     }

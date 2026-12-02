@@ -1455,11 +1455,29 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 - [x] LZO1X compressor (WWLib/Lzo.cpp, round trip over a whole save),
       compound file writer (`RA2StgWriteFile`, win32_storage.c),
       CONTENTS block pack/unpack (Saveload.cpp).
-- [ ] Put_All 0x006558B0 / Get_All 0x00656B80 in exe order with every
+- [x] Put_All 0x006558B0 / Get_All 0x00656B80 in exe order with every
       non-object block (Scenario 0x00660F60, 0x004B5C70, 0x0064DE70,
       the map 0x0059FC80, globals 0x00657A60, layers, the tail);
       SaveGame/LoadGame with SavegameInformation and the summary
       property set; exact structured walker.
+
+### Phase 7 exit checks (lead, 2026-12-02)
+
+- [x] Windows saves load on the host and play on
+      (tests/autotest/phase7-load-windows.txt, RA2_LOAD_FILE): SAVE0029
+      and SAVE4823 (skirmish, 22016/22046 objects, 3700 frames on),
+      ALL01T and SOV01T (9832/14395 objects, 1900 frames on); the
+      sidebar shows the save's cameos (2642729).
+- [x] Port save → load mid-skirmish on the host (phase7-save.txt),
+      in-game save through the dialog (phase7-save-dialog.txt).
+- [ ] The same in QEMU (Mac OS 9.2.2).
+- [x] Same state check after a Windows load: SAVE4823.SAV loaded in
+      ra2ref (in-game "Laden", first frame) and on the host: the same
+      units, buildings, infantry, 9200 credits, sidebar cameos and tabs;
+      differences only in the terrain tiles' shading (not load related)
+      and the super weapon countdowns (ShowTimer list, not ported).
+- [ ] Super weapon countdowns on screen (Super.cpp ShowTimer list
+      0x00A35DB8, the "Atombombe 06:17" lines; not load related).
 
 ### m7.2 Object persistence
 
@@ -1541,11 +1559,9 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       tools/save_walk.py is an exact structured parser (the four samples
       to the last byte). Host test tests/autotest/phase7-save.txt
       (RA2_SAVE_AT_FRAME / RA2_LOAD_AT_FRAME). Open:
-  - [ ] A port save parses in save_walk.py except the HouseType and Side
-        extras (agent C's classes write them); Houses and Factories are
-        written empty until HouseClass/FactoryClass derive from
-        AbstractClass. Get_All stops at HouseTypes (class not ported)
-        for port and Windows saves.
+  - [x] With agent C's classes a port save parses in save_walk.py to
+        the last byte (phase7-save.txt's RA2TEST.SAV), and port and
+        Windows saves load through Get_All (0ded9f9).
   - [ ] Get_All skips records of classes the port does not persist
         (Terrain, Anim, ParticleSystem, Particle, LightSource, Parasite,
         Bullet, TAction, TEvent, WaypointPath, Wave, FoggedObject, ...;
