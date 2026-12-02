@@ -163,6 +163,19 @@ public:
     bool IsLoading;                 // +0x22FC (Read_Scenario sets it while it loads)
     int InitTime;                   // +0x2300 [Basic] InitTime (10000)
     short Stage;                    // +0x2304 the MAPSEL.INI stage (MapSel 0x0058F900; campaign pass 2)
+    // ---- campaign pass 3: [Ranking] and the mission time (the score) ----
+    // ParTimeEasy/Medium/Hard (INIClass::Get_Time 0x00510460, 1/60 s;
+    // default 0xE10) and the score's texts' CSF labels.
+    int ParTime[3];                 // +0x2308
+    char UnderParTitle[0x1F];       // +0x2314
+    char UnderParMessage[0x1F];     // +0x2333
+    char OverParTitle[0x1F];        // +0x2352
+    char OverParMessage[0x1F];      // +0x2371
+    // +0x61C: the mission time (SystemTimer ticks, timeGetTime >> 4) up
+    // to ElapsedTimeStart; the exe's Scenario object keeps it from its
+    // construction on (no clear sets it back).
+    int ElapsedTimeTotal;           // +0x61C
+    // ---- end ----
     bool Official;                  // [Basic] Official (read by 0x0065EB40; where it goes is not traced)
 
     // m5.6: the campaign's MISSION.INI [<FileName>] (0x0065EB40).

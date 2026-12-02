@@ -23,6 +23,11 @@ wait_log Tanya across the water
 wait_log trigger "Objective 1 Complete" fired
 wait_log victory trigger fired
 wait_log m5.9: Do_Win
+wait_log Campaign score shown
+wait 6000
+shot camp-a05-score.bmp
+click 545 430
+wait_log Campaign score closed
 wait_log Do_Win: next mission
 wait_log Game loop started
 wait 3000

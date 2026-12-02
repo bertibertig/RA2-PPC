@@ -23,6 +23,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>  // campaign pass 3 (sscanf)
 
 #include "Aircraft.h"
 #include "Building.h"
@@ -295,6 +296,13 @@ void ScenarioClass::Init(void)
     Difficulty = 1;
     CDifficulty = 1;
     ElapsedTimeStart = -1;
+    // ---- campaign pass 3: game.exe 0x0065BB47..0x0065BBDA ----
+    ParTime[0] = ParTime[1] = ParTime[2] = 0xE10;
+    UnderParTitle[0] = 0;
+    UnderParMessage[0] = 0;
+    OverParTitle[0] = 0;
+    OverParMessage[0] = 0;
+    // ---- end ----
     // Port: the exe leaves the waypoints and variables to their readers,
     // which write all of them.
     for (int i = 0; i < WAYPOINT_COUNT; i++)
@@ -448,7 +456,7 @@ void ScenarioClass::Read_INI(CCINIClass &ini)
     FreeRadar = ini.Get_Bool(basic, "FreeRadar", FreeRadar);
     HomeCell = ini.Get_Int(basic, "HomeCell", HomeCell);
     AltHomeCell = ini.Get_Int(basic, "AltHomeCell", AltHomeCell);
-    RA2Log("unported: ScenarioClass::Read_INI 0x00661770 and [Ranking] (ParTime*, the score texts)");
+    // campaign pass 3: 0x00661770 (the local variables) and [Ranking] are read by Read_Scenario_Data.
     Call_Back();
 
     // [Lighting]: doubles with the current value as the default (Ground
@@ -625,6 +633,35 @@ static void Read_Local_Variables(CCINIClass &ini)
             TriggerScen.LocalValues[i] = atoi(value) != 0;
     }
 }
+
+// INIClass::Get_Time (game.exe 0x00510460): "hh:mm:ss" (sscanf
+// "%02d:%02d:%02d", missing fields 0) as ((h * 60 + m) * 60 + s) * 60.
+static int Get_Time(CCINIClass &ini, char const *section, char const *key, int value)
+{
+    char buffer[0x40];
+    ini.Get_String(section, key, "", buffer, sizeof(buffer));
+    if (buffer[0] == 0)
+        return value;
+    int h = 0;
+    int m = 0;
+    int sec = 0;
+    sscanf(buffer, "%02d:%02d:%02d", &h, &m, &sec);
+    return ((h * 60 + m) * 60 + sec) * 60;
+}
+
+// game.exe 0x0066210E..0x006621E9 (Read_Scenario_Data after the local
+// variables): [Ranking] ParTime* and the four texts (default the
+// GUI:No... labels).
+static void Read_Ranking(CCINIClass &ini)
+{
+    Scen.ParTime[0] = Get_Time(ini, "Ranking", "ParTimeEasy", Scen.ParTime[0]);
+    Scen.ParTime[1] = Get_Time(ini, "Ranking", "ParTimeMedium", Scen.ParTime[1]);
+    Scen.ParTime[2] = Get_Time(ini, "Ranking", "ParTimeHard", Scen.ParTime[2]);
+    ini.Get_String("Ranking", "UnderParTitle", "GUI:NoUnderParTitle", Scen.UnderParTitle, 0x1F);
+    ini.Get_String("Ranking", "UnderParMessage", "GUI:NoUnderParMessage", Scen.UnderParMessage, 0x1F);
+    ini.Get_String("Ranking", "OverParTitle", "GUI:NoOverParTitle", Scen.OverParTitle, 0x1F);
+    ini.Get_String("Ranking", "OverParMessage", "GUI:NoOverParMessage", Scen.OverParMessage, 0x1F);
+}
 // ---- end ----
 
 static bool Read_Scenario_Data(CCINIClass &ini)
@@ -729,6 +766,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
         }
     }
     Read_Local_Variables(ini);
+    Read_Ranking(ini);
     // ---- end ----
     // 0x006437F0: the map's own rules overrides.
     Rule.Process(ini);
@@ -937,7 +975,7 @@ bool Start_Scenario(char const *name, int index)
         RA2Log("unported: Set_Display_Mode (0x005434E0) to %dx%d", Options.ScreenWidth,
                Options.ScreenHeight);
     if (Scen.ElapsedTimeStart == -1)
-        Scen.ElapsedTimeStart = (int)GetTickCount();
+        Scen.ElapsedTimeStart = (int)(GetTickCount() >> 4);  // campaign pass 3: SystemTimer (timeGetTime >> 4)
     if (Scen.Theme == -1)
         Theme.Stop(true);
     else

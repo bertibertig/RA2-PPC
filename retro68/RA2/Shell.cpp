@@ -226,6 +226,70 @@ void Init_Shell_Art(void)
     }
 }
 
+// ---- campaign pass 3: the campaign score's art (dialogs 0x103/0xBC7) ----
+// game.exe 0x006F2710..0x006F2840 (TextLabel.cpp's range in the exe,
+// inferred names): the side's background, title and animation, "SM" at
+// 640 pixels wide, else "MD" (names through 0x007F8750..0x007F877C), and
+// ASCORE.PAL / SSCORE.PAL (0x007F8708 / 0x007F870C).
+static SHPStruct *ScoreBackground;          // 0x00AC110C A/SSCRBKSM / A/SSCRBKMD.SHP
+static SHPStruct *ScoreTitle;               // 0x00AC10F0 A/SSCRTSM / A/SSCRTMD.SHP
+static SHPStruct *ScoreAnimation;           // 0x00AC1108 A/SSCRASM / A/SSCRAMD.SHP
+static bool ScoreShapeAllocated[3];         // 0x00AC1214..0x00AC1216
+static unsigned char *CampaignScorePalette; // 0x00AC1160
+static ConvertClass *CampaignScoreConvert;  // 0x00AC1164
+static bool CampaignScoreLoaded;            // 0x00AC1168
+
+// game.exe 0x006F2710 (0x006F2840 the shapes)
+void Load_Campaign_Score_Art(bool soviet)
+{
+    if (CampaignScoreLoaded)
+        return;
+    bool small = VideoWidth == 640;
+    if (soviet) {
+        ScoreBackground = (SHPStruct *)Load_Whole_File_Ex(small ? "SSCRBKSM.SHP" : "SSCRBKMD.SHP",
+                                                          &ScoreShapeAllocated[0]);
+        ScoreTitle = (SHPStruct *)Load_Whole_File_Ex(small ? "SSCRTSM.SHP" : "SSCRTMD.SHP", &ScoreShapeAllocated[1]);
+        ScoreAnimation = (SHPStruct *)Load_Whole_File_Ex(small ? "SSCRASM.SHP" : "SSCRAMD.SHP",
+                                                         &ScoreShapeAllocated[2]);
+    } else {
+        ScoreBackground = (SHPStruct *)Load_Whole_File_Ex(small ? "ASCRBKSM.SHP" : "ASCRBKMD.SHP",
+                                                          &ScoreShapeAllocated[0]);
+        ScoreTitle = (SHPStruct *)Load_Whole_File_Ex(small ? "ASCRTSM.SHP" : "ASCRTMD.SHP", &ScoreShapeAllocated[1]);
+        ScoreAnimation = (SHPStruct *)Load_Whole_File_Ex(small ? "ASCRASM.SHP" : "ASCRAMD.SHP",
+                                                         &ScoreShapeAllocated[2]);
+    }
+    Create_Convert_From_File(soviet ? "SSCORE.PAL" : "ASCORE.PAL", &CampaignScorePalette, &CampaignScoreConvert);
+    CampaignScoreLoaded = true;
+}
+
+// game.exe 0x006F2750
+void Free_Campaign_Score_Art(void)
+{
+    if (!CampaignScoreLoaded)
+        return;
+    CampaignScoreLoaded = false;
+    SHPStruct **shapes[3] = {&ScoreBackground, &ScoreTitle, &ScoreAnimation};
+    for (int i = 0; i < 3; i++) {
+        if (ScoreShapeAllocated[i]) {
+            operator delete(*shapes[i]);
+            ScoreShapeAllocated[i] = false;
+        }
+        *shapes[i] = 0;
+    }
+    if (CampaignScorePalette != 0) {
+        operator delete(CampaignScorePalette);
+        CampaignScorePalette = 0;
+    }
+    delete CampaignScoreConvert;
+    CampaignScoreConvert = 0;
+}
+
+// game.exe 0x006F2830
+ConvertClass *Campaign_Score_Convert(void) { return CampaignScoreConvert; }
+SHPStruct *Campaign_Score_Background(void) { return ScoreBackground; }  // 0x00AC110C
+SHPStruct *Campaign_Score_Animation(void) { return ScoreAnimation; }    // 0x00AC1108 (part of 0x005E1A80)
+// ---- end ----
+
 // The faction choice (campaign dialog 0x94): the three emblems, the
 // background and their palette, loaded while the dialog is open.
 static SHPStruct *FactionAllied;            // 0x00AC1120 FSASM.SHP / FSALG.SHP
@@ -408,10 +472,26 @@ void Draw_Shell_Map_Button(Surface *surface, Rect const &clip)
 // game.exe 0x006F3B20 (inferred name, __fastcall surface, clip): the
 // shape 0x00AC10F0 with the convert 0x00AC1164 at the main screen's
 // position, 0x50 further right from 800 pixels wide on (flag +0xD7,
-// dialogs 0x103/0xBC7). Unported: neither is loaded yet.
+// dialogs 0x103/0xBC7).
+// ---- campaign pass 3: the campaign score's title ----
 void Draw_Shell_Main_Screen_Anim(Surface *surface, Rect const &clip)
 {
-    (void)surface;
-    (void)clip;
-    RA2Log("unported: shell main-screen animation (0x006F3B20)");
+    if (ScoreTitle == 0 || CampaignScoreConvert == 0)
+        return;
+    int x = MainScreenRect->X;
+    if (VideoWidth >= 800)
+        x += 0x50;
+    Draw_Piece(surface, CampaignScoreConvert, ScoreTitle, 0, x, MainScreenRect->Y, clip);
 }
+
+// game.exe 0x006F3BF0 (inferred name, __fastcall surface, window): the
+// shell's borders and frame with the buttons, then the campaign score's
+// background at the main screen's position (the window as the clip).
+void Draw_Campaign_Score_Screen(Surface *surface, Rect const &window)
+{
+    // 0x006F34D0, the borders: inside Draw_Shell_Frame in the port.
+    Draw_Shell_Frame(surface, window, false);
+    if (ScoreBackground != 0 && CampaignScoreConvert != 0)
+        Draw_Piece(surface, CampaignScoreConvert, ScoreBackground, 0, MainScreenRect->X, MainScreenRect->Y, window);
+}
+// ---- end ----
