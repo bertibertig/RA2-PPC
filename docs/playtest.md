@@ -660,3 +660,30 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       PowerBook spielen – die KI baut ihre Basis, sammelt Erz, greift nach
       4–6 Minuten mit Panzern und dem Eisernen Vorhang an; ALL01 und SOV01
       bis zum Sieg, Auswertung und Start der nächsten Mission.
+- [ ] EVA-Sprache (m6.2, fbc909e): ALL01 beginnt mit EVA_EstablishBattlefield-
+      Control in der alliierten Stimme, dann die Missionsansage zur Statue
+      (Mis_A1_EvaProtectStatue); SOV01 dieselbe erste Ansage in der
+      sowjetischen Stimme und EVA_ReinforcementsHaveArrived bei den
+      Fallschirmjägern. Klar
+      verständlich, ohne Knacksen oder Aussetzer, Lautstärke folgt dem
+      Sprach-Regler der Optionen.
+- [ ] EVA im Gefecht (m6.2, fbc909e): MCV aufbauen → NewConstructionOptions;
+      Gebäude fertig → ConstructionComplete; Einheit fertig → UnitReady
+      (spricht derzeit bei jeder Einheit, die Radar-Unterdrückung fehlt
+      noch); Sidebar: Bauauftrag → Building / Training (Infanterie),
+      Rechtsklick → OnHold, nochmal → Canceled; zweites Gebäude, während
+      eines fertig wartet → UnableToComply; Gebäude verkaufen →
+      StructureSold; Superwaffe mit Ziel → SelectTarget; MCV ohne Platz →
+      CannotDeployHere.
+      Mehrere Meldungen kurz nacheinander werden der Reihe nach (mit
+      kurzer Pause) gesprochen, nicht übereinander.
+- [ ] EVA bei Filmen und Spielende (m6.2, fbc909e): eine laufende Ansage
+      pausiert während eines Films und geht danach weiter; YouAreVictorious /
+      YouHaveLost wird noch ganz gesprochen, bevor die Auswertung
+      erscheint; nach dem Verlassen eines Spiels spricht EVA nichts mehr
+      aus der alten Partie.
+- [ ] Gegnerische Superwaffe im Gefecht (m6.2, fbc909e): baut die KI einen
+      Atomsilo / Eisernen Vorhang / Chronosphäre / Wetterkontrolle, meldet
+      EVA ihn (…Detected; bei der Wetterkontrolle sagt das Original
+      WeatherDeviceReady).
+
