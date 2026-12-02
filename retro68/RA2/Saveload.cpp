@@ -70,6 +70,7 @@
 #include "Tactical.h"
 #include "Tag.h"
 #include "Team.h"
+#include "WaypointPath.h"
 #include "Terrain.h"
 #include "Theme.h"
 #include "Tiberium.h"
@@ -873,8 +874,8 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "TriggerTypes", TriggerTypes);
     ok = ok && Objects(stream, "Triggers", Triggers);
     ok = ok && Objects(stream, "AITriggerTypes", AITriggerTypes);
-    ok = ok && Objects_Unlisted(stream, "TActions 0x00ABFD88");
-    ok = ok && Objects_Unlisted(stream, "TEvents 0x00AC0808");
+    ok = ok && Objects(stream, "TActions 0x00ABFD88", TActions);  // matched by index (TAction.cpp)
+    ok = ok && Objects(stream, "TEvents 0x00AC0808", TEvents);
     ok = ok && Objects(stream, "Factories", Factories);
     ok = ok && Objects(stream, "VoxelAnimTypes", VoxelAnimTypeClass::Array);
     ok = ok && Objects_Unlisted(stream, "VoxelAnims 0x008399D0");
@@ -886,7 +887,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "ParticleSystems", ParticleSystemClass::Array);
     ok = ok && Objects(stream, "BulletTypes", BulletTypeClass::Array);
     ok = ok && Objects(stream, "Bullets", BulletClass::Array);
-    ok = ok && Objects_Unlisted(stream, "WaypointPaths 0x00B25590");
+    ok = ok && Objects(stream, "WaypointPaths 0x00B25590", WaypointPaths);
     ok = ok && Objects(stream, "SmudgeTypes", SmudgeTypeClass::Array);
     ok = ok && Objects(stream, "OverlayTypes", OverlayTypeClass::Array);
     ok = ok && Objects_Unlisted(stream, "LightSources 0x00A6E818");
@@ -959,6 +960,7 @@ bool Get_All(PersistStream &stream)
     if (!ok) {
         Pendings_Free();
         Loaded.Clear();
+        Team_Persist_Links_Clear();
         Swizzle_Reset();
         return false;
     }
@@ -969,6 +971,7 @@ bool Get_All(PersistStream &stream)
     Pendings_Resolve();
     for (int i = 0; i < Loaded.Count(); i++)
         Loaded[i]->Persist_Loaded();
+    Team_Persist_Links_Clear();  // the member chain read by FootClass (Team.cpp)
     Persist_Log("Get_All: %d objects loaded", Loaded.Count());
     Loaded.Clear();
     Swizzle_Reset();

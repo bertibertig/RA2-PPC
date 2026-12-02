@@ -9,41 +9,11 @@
 #define RA2_PERSISTVECTOR_H
 
 #include "Persist.h"
+#include "TechnoPersist.h"
 #include "Typelist.h"
 
-// A vector of object pointers (count + count swizzle IDs). Load: the list
-// is replaced; the fix-ups are requested only after every item is in the
-// list, so the slots do not move before Swizzle_Process.
-template<class T>
-bool Persist_Pointer_Vector(PersistStream &stream, TypeList<T *> &list)
-{
-    int count = list.Count();
-    if (!stream.I32(count))
-        return false;
-    if (!stream.Loading) {
-        for (int i = 0; i < count; i++) {
-            unsigned id = Swizzle_Id(list[i]);
-            if (!stream.U32(id))
-                return false;
-        }
-        return true;
-    }
-    list.Clear();
-    if (count < 0 || count > 0x100000) {
-        Persist_Log("vector count %d out of range", count);
-        stream.Failed = true;
-        return false;
-    }
-    for (int i = 0; i < count; i++) {
-        unsigned id = 0;
-        if (!stream.U32(id))
-            return false;
-        list.Add((T *)(size_t)id);
-    }
-    for (int i = 0; i < count; i++)
-        Swizzle_Request((void **)(void *)&list[i]);
-    return true;
-}
+// A vector of object pointers (count + count swizzle IDs):
+// Persist_Pointer_Vector of TechnoPersist.h (the techno family's).
 
 // A vector of 32-bit integers (or CellStructs as 2 x i16, `cells`).
 inline bool Persist_Int_Vector(PersistStream &stream, TypeList<int> &list)

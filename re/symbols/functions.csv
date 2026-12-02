@@ -1009,8 +1009,8 @@ game.exe,0x0041c590,,AITriggerType.cpp,unknown,near
 game.exe,0x0041c5a0,,AITriggerType.cpp,unknown,near
 game.exe,0x0041c5c0,AITriggerTypeClass::AITriggerTypeClass,AITriggerType.cpp,named,near yrpp
 game.exe,0x0041c770,AITriggerTypeClass::vf3,AITriggerType.cpp,named,rtti:guess
-game.exe,0x0041c7b0,AITriggerTypeClass::vf5,AITriggerType.cpp,named,rtti:guess
-game.exe,0x0041c830,AITriggerTypeClass::vf6,AITriggerType.cpp,named,rtti:guess
+game.exe,0x0041c7b0,AITriggerTypeClass::Load,AITriggerType.cpp,reconstructed,"m7.2; port RA2/AITriggerType.cpp (type matched by ID; IsEnabled, Weight)"
+game.exe,0x0041c830,AITriggerTypeClass::Save,AITriggerType.cpp,reconstructed,m7.2; port RA2/AITriggerType.cpp
 game.exe,0x0041c850,AITriggerTypeClass::vfd,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; skirmish AI passes: zone test, prerequisites, UseMinDefenseRule, conditions 2/3 (enemy power), 5/6 (super nearly ready), 7 (Civilian house owns)"
 game.exe,0x0041cd50,,AITriggerType.cpp,unknown,order
@@ -4000,8 +4000,8 @@ game.exe,0x004b9930,,Factory.cpp,unknown,order
 game.exe,0x004b9940,,Factory.cpp,unknown,order
 game.exe,0x004b9970,FactoryClass::Completed,Factory.cpp,reconstructed,m5.4; port RA2/Factory.cpp
 game.exe,0x004b9a00,FactoryClass::vf3,Factory.cpp,named,rtti:ra1
-game.exe,0x004b9a40,FactoryClass::vf5,Factory.cpp,named,rtti:ra1
-game.exe,0x004b9b90,FactoryClass::vf6,Factory.cpp,named,rtti:ra1
+game.exe,0x004b9a40,FactoryClass::Load,Factory.cpp,reconstructed,m7.2; port RA2/Factory.cpp
+game.exe,0x004b9b90,FactoryClass::Save,Factory.cpp,reconstructed,m7.2; port RA2/Factory.cpp
 game.exe,0x004b9c00,FactoryClass::vfd,Factory.cpp,named,rtti:ra1
 game.exe,0x004b9d50,FactoryClass::Detach,Factory.cpp,reconstructed,m5.4; port RA2/Factory.cpp
 game.exe,0x004b9d70,FactoryClass::StartProduction,Factory.cpp,reconstructed,m5.4; port RA2/Factory.cpp
@@ -5429,8 +5429,8 @@ game.exe,0x004ed440,,Techno.CPP,unknown,calls
 game.exe,0x004ed610,,Techno.CPP,unknown,calls
 game.exe,0x004ed760,HouseClass::FindByCountryIndex,House.CPP,named,near
 game.exe,0x004ed790,HouseClass::vfd,House.CPP,named,rtti:ra1
-game.exe,0x004eda60,HouseClass::vf5,House.CPP,named,rtti:ra1
-game.exe,0x004ee440,HouseClass::vf6,House.CPP,named,rtti:ra1
+game.exe,0x004eda60,HouseClass::Load,House.CPP,reconstructed,"m7.2; port RA2/House.cpp (Persist, Persist_Extra)"
+game.exe,0x004ee440,HouseClass::Save,House.CPP,reconstructed,"m7.2; port RA2/House.cpp (Persist, Persist_Extra)"
 game.exe,0x004ee850,HouseClass::vf3,House.CPP,named,rtti:ra1
 game.exe,0x004ee890,HouseClass::vfc,House.CPP,named,rtti:ra1
 game.exe,0x004ee8a0,,House.CPP,unknown,order
@@ -5643,8 +5643,8 @@ game.exe,0x004f94d0,HouseTypeClass::Find_Index,Hdata.cpp,reconstructed,port RA2/
 game.exe,0x004f9550,HouseTypeClass::Read_INI,Hdata.cpp,reconstructed,port RA2/Hdata.cpp; vtable +0x64; Color as the [Colors] index until the colour schemes are ported
 game.exe,0x004f9e40,HouseTypeClass::vfd,Hdata.cpp,named,rtti:ra1
 game.exe,0x004f9f50,HouseTypeClass::vf4,Hdata.cpp,named,rtti:ra1
-game.exe,0x004f9f60,HouseTypeClass::vf5,Hdata.cpp,named,rtti:ra1
-game.exe,0x004fa150,HouseTypeClass::vf6,Hdata.cpp,named,rtti:ra1
+game.exe,0x004f9f60,HouseTypeClass::Load,HouseType.cpp,reconstructed,"m7.2; port RA2/Hdata.cpp (type matched by ID; Color, veteran vectors)"
+game.exe,0x004fa150,HouseTypeClass::Save,HouseType.cpp,reconstructed,m7.2; port RA2/Hdata.cpp
 game.exe,0x004fa240,HouseTypeClass::vf7,Hdata.cpp,named,rtti:ra1
 game.exe,0x004fa270,HouseTypeClass::vf0,Hdata.cpp,named,rtti:ra1
 game.exe,0x004fa310,HouseTypeClass::vf3,Hdata.cpp,named,rtti:ra1
@@ -11690,8 +11690,8 @@ game.exe,0x00668910,ScriptClass::SetMission,Script.cpp,named,order
 game.exe,0x00668920,ScriptClass::HasNextMission,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
 game.exe,0x00668940,ScriptClass::Is_Valid_Mission,Script.cpp,reconstructed,"m5.6, port RA2/Script.cpp"
 game.exe,0x00668960,ScriptClass::vf3,Script.cpp,named,rtti:guess
-game.exe,0x006689a0,ScriptClass::vf5,Script.cpp,named,rtti:guess
-game.exe,0x00668a00,ScriptClass::vf6,Script.cpp,named,rtti:guess
+game.exe,0x006689a0,ScriptClass::Load,Script.cpp,reconstructed,m7.2; port RA2/Script.cpp
+game.exe,0x00668a00,ScriptClass::Save,Script.cpp,reconstructed,m7.2; port RA2/Script.cpp
 game.exe,0x00668a20,ScriptTypeClass::ScriptTypeClass,Script.cpp,named,near yrpp
 game.exe,0x00668b60,ScriptTypeClass::vf1a,ScriptType.cpp,named,rtti:guess
 game.exe,0x00668c10,ScriptTypeClass::vf19,ScriptType.cpp,named,rtti:guess
@@ -11701,8 +11701,8 @@ game.exe,0x00668eb0,,ScriptType.cpp,unknown,order
 game.exe,0x00668f20,,ScriptType.cpp,unknown,order
 game.exe,0x00668f70,ScriptTypeClass::FindOrAllocate,ScriptType.cpp,named,order yrpp
 game.exe,0x006690c0,ScriptTypeClass::vf3,ScriptType.cpp,named,rtti:guess
-game.exe,0x00669100,ScriptTypeClass::vf5,ScriptType.cpp,named,rtti:guess
-game.exe,0x00669150,ScriptTypeClass::vf6,ScriptType.cpp,named,rtti:guess
+game.exe,0x00669100,ScriptTypeClass::Load,Script.cpp,reconstructed,m7.2; port RA2/Script.cpp (type matched by ID)
+game.exe,0x00669150,ScriptTypeClass::Save,Script.cpp,reconstructed,m7.2; port RA2/Script.cpp
 game.exe,0x00669170,ScriptTypeClass::vfd,ScriptType.cpp,named,rtti:guess
 game.exe,0x006691a0,ScriptTypeClass::vfa,ScriptType.cpp,named,rtti:guess
 game.exe,0x00669230,ScriptClass::vfb,Script.cpp,named,rtti:guess
@@ -12023,8 +12023,8 @@ game.exe,0x0067ae10,SideClass::SideClass,Side.cpp,reconstructed,near yrpp; port 
 game.exe,0x0067af90,SideClass::Find_Index,Side.cpp,reconstructed,near; port RA2/Side.cpp
 game.exe,0x0067afd0,SideClass::vfd,Side.cpp,named,rtti:guess
 game.exe,0x0067b000,SideClass::vf3,Side.cpp,named,rtti:guess
-game.exe,0x0067b040,SideClass::vf5,Side.cpp,named,rtti:guess
-game.exe,0x0067b160,SideClass::vf6,Side.cpp,named,rtti:guess
+game.exe,0x0067b040,SideClass::Load,Side.cpp,reconstructed,m7.2; port RA2/Side.cpp (type matched by ID)
+game.exe,0x0067b160,SideClass::Save,Side.cpp,reconstructed,m7.2; port RA2/Side.cpp
 game.exe,0x0067b1d0,SideClass::vfc,Side.cpp,named,rtti:guess
 game.exe,0x0067b1e0,SideClass::vfb,Side.cpp,named,rtti:guess
 game.exe,0x0067b1f0,SideClass::~SideClass,Side.cpp,reconstructed,port RA2/Side.cpp
@@ -13003,8 +13003,8 @@ game.exe,0x0069d820,SuperClass::Is_Ready,Super.CPP,reconstructed,m5.9; inferred 
 game.exe,0x0069d850,SuperClass::Launch,Super.CPP,partial,"m5.9: nuke (no silo door wait), curtain, storm, chrono (immediate warp), paradrop via the m5.7 hook; Yuri types skipped; port RA2/Super.cpp"
 game.exe,0x0069e990,SuperClass::Is_Charging,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
 game.exe,0x0069e9b0,SuperClass::vf3,Super.CPP,named,rtti:ra1
-game.exe,0x0069e9f0,SuperClass::vf5,Super.CPP,named,rtti:ra1
-game.exe,0x0069ead0,SuperClass::vf6,Super.CPP,named,rtti:ra1
+game.exe,0x0069e9f0,SuperClass::Load,Super.CPP,reconstructed,m7.2; port RA2/Super.cpp
+game.exe,0x0069ead0,SuperClass::Save,Super.CPP,reconstructed,m7.2; port RA2/Super.cpp
 game.exe,0x0069eaf0,SuperClass::vfa,Super.CPP,named,rtti:ra1
 game.exe,0x0069eb20,SuperClass::vfd,Super.CPP,named,rtti:ra1
 game.exe,0x0069ebb0,,Super.CPP,unknown,order
@@ -13343,8 +13343,8 @@ game.exe,0x006b2830,TActionClass::Create_Crate,TAction.CPP,reconstructed,inferre
 game.exe,0x006b2860,,TAction.CPP,unknown,calls
 game.exe,0x006b2ab0,,TAction.CPP,unknown,order
 game.exe,0x006b2c80,TActionClass::vf3,TAction.CPP,named,rtti:ra1
-game.exe,0x006b2cc0,TActionClass::vf5,TAction.CPP,named,rtti:ra1
-game.exe,0x006b2d40,TActionClass::vf6,TAction.CPP,named,rtti:ra1
+game.exe,0x006b2cc0,TActionClass::Load,TAction.cpp,reconstructed,m7.2; port RA2/TAction.cpp (matched by ArrayIndex and kind)
+game.exe,0x006b2d40,TActionClass::Save,TAction.cpp,reconstructed,m7.2; port RA2/TAction.cpp
 game.exe,0x006b2d60,TActionClass::vfd,TAction.CPP,named,rtti:ra1
 game.exe,0x006b2df0,TActionClass::GetFlags,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
 game.exe,0x006b2f30,,TAction.CPP,unknown,calls
@@ -13402,8 +13402,8 @@ game.exe,0x006b4040,TagClass::vfa,Tag.cpp,named,rtti:guess
 game.exe,0x006b40c8,,Tag.cpp,unknown,order
 game.exe,0x006b40d0,TagClass::vf3,Tag.cpp,named,rtti:guess
 game.exe,0x006b4110,TagClass::vfd,Tag.cpp,named,rtti:guess
-game.exe,0x006b4160,TagClass::vf5,Tag.cpp,named,rtti:guess
-game.exe,0x006b41d0,TagClass::vf6,Tag.cpp,named,rtti:guess
+game.exe,0x006b4160,TagClass::Load,Tag.cpp,reconstructed,m7.2; port RA2/Tag.cpp
+game.exe,0x006b41d0,TagClass::Save,Tag.cpp,reconstructed,m7.2; port RA2/Tag.cpp
 game.exe,0x006b41f0,TagClass::ShouldReplace,Tag.cpp,named,order
 game.exe,0x006b4220,,Tag.cpp,unknown,order
 game.exe,0x006b4250,,Tag.cpp,unknown,order
@@ -13441,8 +13441,8 @@ game.exe,0x006b4cc0,,TagType.cpp,unknown,order
 game.exe,0x006b4d20,TagTypeClass::Find_Or_Make,TagType.cpp,reconstructed,"m5.6, port RA2/TagType.cpp"
 game.exe,0x006b4db0,TagTypeClass::vf3,TagType.cpp,named,rtti:guess
 game.exe,0x006b4df0,TagTypeClass::vfd,TagType.cpp,named,rtti:guess
-game.exe,0x006b4e20,TagTypeClass::vf5,TagType.cpp,named,rtti:guess
-game.exe,0x006b4e80,TagTypeClass::vf6,TagType.cpp,named,rtti:guess
+game.exe,0x006b4e20,TagTypeClass::Load,TagType.cpp,reconstructed,m7.2; port RA2/TagType.cpp (type matched by ID)
+game.exe,0x006b4e80,TagTypeClass::Save,TagType.cpp,reconstructed,m7.2; port RA2/TagType.cpp
 game.exe,0x006b4ea0,TagTypeClass::vfb,TagType.cpp,named,rtti:guess
 game.exe,0x006b4eb0,TagTypeClass::vfc,TagType.cpp,named,rtti:guess
 game.exe,0x006b4ec0,TagTypeClass::vf10,TagType.cpp,named,rtti:guess
@@ -13521,8 +13521,8 @@ game.exe,0x006b6df0,TaskForceClass::Read_INI,TaskForce.cpp,reconstructed,"m5.6, 
 game.exe,0x006b6ed0,TaskForceClass::vf1a,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b6f70,,TaskForce.cpp,unknown,order
 game.exe,0x006b6fb0,TaskForceClass::Find_Or_Make,TaskForce.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
-game.exe,0x006b7040,TaskForceClass::vf6,TaskForce.cpp,named,rtti:guess
-game.exe,0x006b7060,TaskForceClass::vf5,TaskForce.cpp,named,rtti:guess
+game.exe,0x006b7040,TaskForceClass::Save,TaskForce.cpp,reconstructed,m7.2; port RA2/TaskForce.cpp
+game.exe,0x006b7060,TaskForceClass::Load,TaskForce.cpp,reconstructed,m7.2; port RA2/TaskForce.cpp (type matched by ID)
 game.exe,0x006b70d0,TaskForceClass::vf3,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b7110,TaskForceClass::vfd,TaskForce.cpp,named,rtti:guess
 game.exe,0x006b7140,TaskForceClass::Max_Tech_Level,TaskForce.cpp,reconstructed,"m5.6, port RA2/TaskForce.cpp"
@@ -13568,8 +13568,8 @@ game.exe,0x006ba990,,Team.cpp,unknown,order
 game.exe,0x006baa00,,Team.cpp,unknown,order
 game.exe,0x006baa30,TeamClass::ScanLimit,Team.cpp,named,order
 game.exe,0x006baa60,,Team.cpp,unknown,order
-game.exe,0x006baae0,TeamClass::vf5,Team.cpp,named,rtti:ra1
-game.exe,0x006babd0,TeamClass::vf6,Team.cpp,named,rtti:ra1
+game.exe,0x006baae0,TeamClass::Load,Team.cpp,reconstructed,m7.2; port RA2/Team.cpp (member chain via Team_Persist_Member)
+game.exe,0x006babd0,TeamClass::Save,Team.cpp,reconstructed,m7.2; port RA2/Team.cpp
 game.exe,0x006babf0,TeamClass::vf3,Team.cpp,named,rtti:ra1
 game.exe,0x006bac30,TeamClass::vfd,Team.cpp,named,rtti:ra1
 game.exe,0x006bae60,,Team.cpp,unknown,calls
@@ -13652,8 +13652,8 @@ game.exe,0x006bfad0,,Teamtype.cpp,unknown,order
 game.exe,0x006bfb10,TeamTypeClass::Find_Or_Make,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bfba0,TeamTypeClass::Read_All,Teamtype.cpp,reconstructed,"m5.6, port RA2/Teamtype.cpp"
 game.exe,0x006bfca0,,Teamtype.cpp,unknown,order
-game.exe,0x006bfd80,TeamTypeClass::vf6,Teamtype.cpp,named,rtti:ra1
-game.exe,0x006bfda0,TeamTypeClass::vf5,Teamtype.cpp,named,rtti:ra1
+game.exe,0x006bfd80,TeamTypeClass::Save,TeamType.cpp,reconstructed,m7.2; port RA2/Teamtype.cpp
+game.exe,0x006bfda0,TeamTypeClass::Load,TeamType.cpp,reconstructed,"m7.2; port RA2/Teamtype.cpp (type matched by ID; InstanceCount, House)"
 game.exe,0x006bfe30,TeamTypeClass::vf3,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfe70,TeamTypeClass::vfd,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006c0010,TeamTypeClass::Can_Recruit,Teamtype.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/HouseAI.cpp Team_Type_Can_Recruit"
@@ -14195,8 +14195,8 @@ game.exe,0x006e6a30,TEventClass::GetAttachType,Tevent.cpp,reconstructed,"m5.6, p
 game.exe,0x006e6ba0,TEventClass::vfa,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6bc0,TEventClass::vfd,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6c20,TEventClass::vf3,Tevent.cpp,named,rtti:ra1
-game.exe,0x006e6c60,TEventClass::vf5,Tevent.cpp,named,rtti:ra1
-game.exe,0x006e6cd0,TEventClass::vf6,Tevent.cpp,named,rtti:ra1
+game.exe,0x006e6c60,TEventClass::Load,TEvent.cpp,reconstructed,m7.2; port RA2/TEvent.cpp (matched by ArrayIndex and kind)
+game.exe,0x006e6cd0,TEventClass::Save,TEvent.cpp,reconstructed,m7.2; port RA2/TEvent.cpp
 game.exe,0x006e6cf0,TEventClass::Is_Persistent_Kind,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
 game.exe,0x006e6d50,,Tevent.cpp,unknown,order
 game.exe,0x006e6d70,TEventClass::vfc,Tevent.cpp,named,rtti:ra1
@@ -14454,8 +14454,8 @@ game.exe,0x006ed900,TriggerClass::vfa,Trigger.cpp,named,rtti:ra1
 game.exe,0x006ed990,TriggerClass::Destroy,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006eda00,TriggerClass::vfd,Trigger.cpp,named,rtti:ra1
 game.exe,0x006eda90,TriggerClass::vf3,Trigger.cpp,named,rtti:ra1
-game.exe,0x006edad0,TriggerClass::vf5,Trigger.cpp,named,rtti:ra1
-game.exe,0x006edb40,TriggerClass::vf6,Trigger.cpp,named,rtti:ra1
+game.exe,0x006edad0,TriggerClass::Load,Trigger.cpp,reconstructed,m7.2; port RA2/Trigger.cpp
+game.exe,0x006edb40,TriggerClass::Save,Trigger.cpp,reconstructed,m7.2; port RA2/Trigger.cpp
 game.exe,0x006edb60,TriggerClass::Enable,Trigger.cpp,reconstructed,"m5.6, port RA2/Trigger.cpp"
 game.exe,0x006edb70,,Trigger.cpp,unknown,order
 game.exe,0x006edb80,TriggerClass::vfc,Trigger.cpp,named,rtti:ra1
@@ -14496,8 +14496,8 @@ game.exe,0x006eec2e,,Trigtype.cpp,unknown,order
 game.exe,0x006eecc0,TriggerTypeClass::Find_Or_Make,Trigtype.cpp,reconstructed,"m5.6, port RA2/Trigtype.cpp"
 game.exe,0x006eed50,TriggerTypeClass::vfd,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eedd0,TriggerTypeClass::vf3,Trigtype.cpp,named,rtti:ra1
-game.exe,0x006eee10,TriggerTypeClass::vf5,Trigtype.cpp,named,rtti:ra1
-game.exe,0x006eeea0,TriggerTypeClass::vf6,Trigtype.cpp,named,rtti:ra1
+game.exe,0x006eee10,TriggerTypeClass::Load,TriggerType.cpp,reconstructed,m7.2; port RA2/Trigtype.cpp (type matched by ID)
+game.exe,0x006eeea0,TriggerTypeClass::Save,TriggerType.cpp,reconstructed,m7.2; port RA2/Trigtype.cpp
 game.exe,0x006eeec0,TriggerTypeClass::vfb,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeed0,TriggerTypeClass::vfc,Trigtype.cpp,named,rtti:ra1
 game.exe,0x006eeee0,TriggerTypeClass::vf10,Trigtype.cpp,named,rtti:ra1
@@ -15509,8 +15509,8 @@ game.exe,0x007249b0,,Wave.cpp,unknown,near
 game.exe,0x007249f0,,Wave.cpp,unknown,near
 game.exe,0x00724a70,,Wave.cpp,unknown,near
 game.exe,0x00724b00,,Wave.cpp,unknown,near
-game.exe,0x00724b10,,Wave.cpp,unknown,near
-game.exe,0x00724bf0,WaypointPathClass::WaypointPathClass,WaypointPath.cpp,named,near
+game.exe,0x00724b10,WaypointPathClass::WaypointPathClass,WaypointPath.cpp (inferred),reconstructed,m7.2; port RA2/WaypointPath.cpp
+game.exe,0x00724bf0,WaypointPathClass::WaypointPathClass,WaypointPath.cpp (inferred),reconstructed,m7.2; port RA2/WaypointPath.cpp (with an index argument)
 game.exe,0x00724d60,WaypointPathClass::GetWaypoint,WaypointPath.cpp,named,near
 game.exe,0x00724d80,,WaypointPath.cpp,unknown,near
 game.exe,0x00724e30,WaypointPathClass::WaypointExistsAt,WaypointPath.cpp,named,near
@@ -15518,11 +15518,11 @@ game.exe,0x00724f80,WaypointPathClass::GetWaypointAfter,WaypointPath.cpp,named,n
 game.exe,0x00724fc0,,WaypointPath.cpp,unknown,near
 game.exe,0x00724fe0,WaypointPathClass::vfd,WaypointPath.cpp,named,rtti:guess
 game.exe,0x00725010,WaypointPathClass::vf3,WaypointPath.cpp,named,rtti:guess
-game.exe,0x00725050,WaypointPathClass::vf5,WaypointPath.cpp,named,rtti:guess
-game.exe,0x00725170,WaypointPathClass::vf6,WaypointPath.cpp,named,rtti:guess
+game.exe,0x00725050,WaypointPathClass::Load,WaypointPath.cpp (inferred),reconstructed,m7.2; port RA2/WaypointPath.cpp
+game.exe,0x00725170,WaypointPathClass::Save,WaypointPath.cpp (inferred),reconstructed,m7.2; port RA2/WaypointPath.cpp
 game.exe,0x007251e0,WaypointPathClass::vfc,WaypointPath.cpp,named,rtti:guess
 game.exe,0x007251f0,WaypointPathClass::vfb,WaypointPath.cpp,named,rtti:guess
-game.exe,0x00725200,WaypointPathClass::vf8,WaypointPath.cpp,named,rtti:guess
+game.exe,0x00725200,WaypointPathClass::~WaypointPathClass,WaypointPath.cpp (inferred),reconstructed,m7.2; port RA2/WaypointPath.cpp
 game.exe,0x007252d0,VWaypointClass::__DynamicVectorClass::vf3,WaypointPath.cpp,named,order
 game.exe,0x00725310,VWaypointClass::__DynamicVectorClass::vf5,WaypointPath.cpp,named,order
 game.exe,0x00725340,VWaypointClass::__VectorClass::vf6,WaypointPath.cpp,named,order

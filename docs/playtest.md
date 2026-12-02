@@ -766,3 +766,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Laden-Dialog den neuen Spielstand mit Beschreibung („Gefecht“
       bzw. dem Missionsnamen). Laden geht noch nicht (bricht bei den
       Häusern ab, das Spiel muss danach ins Hauptmenü zurück).
+- [ ] Häuser und Szenario-Logik im Spielstand (m7.2 Agent C, noch nicht
+      committet): einen Spielstand mitten im Gefecht (die KI hat Basis
+      und erste Teams) und einen in ALL01 laden: Geld, Superwaffen-
+      Ladung, Bauschleifen der Fabriken, die Teams der KI (ziehen
+      weiter los) und die Missionsauslöser (z. B. die nächste
+      Funkmeldung in ALL01) laufen weiter wie vor dem Speichern.
+      Bäume und Animationen fehlen noch nach dem Laden (andere Klassen).

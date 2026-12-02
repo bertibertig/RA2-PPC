@@ -1488,9 +1488,31 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
   - [x] RA2StgReadStream (win32_storage.c) finds no CONTENTS in
         ALL01T.sav, which is 722643 bytes (its last sector is short);
         padded to whole sectors it loads (main bbd44b7).
-- [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
-      task forces, scripts, triggers, tags, actions, events, AI triggers,
-      waypoint paths.
+- [x] Houses and scenario logic (agent C): House, Factory, Super, Side,
+      HouseType, teams, team types, task forces, scripts, script types,
+      triggers, trigger types, tags, tag types, actions, events (matched
+      by ArrayIndex), AI trigger types, waypoint paths (findings "Save
+      games: houses and scenario logic"). Host: round trip byte identical
+      (tests/autotest/phase7-persist-ai/-all01/-sov01.txt), the four
+      Windows saves load through Get_All and play on.
+  - [ ] Not kept by the port, written empty or zero on save: the house's
+        12 CounterClasses (+0x5420..), BaseClass +0x38 cells, the scout
+        nodes (+0x550C), the five building vectors (+0x50..+0xB0), the
+        COM object +0x56CC; Victory kills/losses/built counters,
+        Production tiberium, PendingType; TeamClass +0x30, +0x38, +0x44
+        (the zone and targets are kept as cells: a target object becomes
+        its cell). A Windows load of these plays on, but the AI's
+        counters restart.
+  - [ ] HouseType "<none>" is not in the port's types (logged on every
+        load; harmless while nothing points at it).
+  - [ ] WaypointPathClass is only carried through a save (no waypoint
+        mode yet: 0x004EE8A0, 0x006AB44B).
+  - [ ] The base edge cells (+0x5610) are in the save (BaseClass::Load
+        0x0042C6A0 reads them; findings); Saveload.cpp's
+        Rebuild_Base_Cells replaces the loaded list in map order. Decide
+        whether to keep the save's order (exact AI picks) and drop the
+        rebuild.
+  - [ ] Not verified in QEMU (host only).
 - [x] Map (agent D): CellClass (matched by coordinates; run-time
       fields, fogged-object vector consumed), Tactical (singleton, the
       view position), TiberiumClass (now an AbstractTypeClass: timers,
