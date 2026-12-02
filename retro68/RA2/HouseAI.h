@@ -68,6 +68,14 @@ void AI_Building_Factory_AI(BuildingClass *building);
 // The factory of an AI building, 0 none; Detach and the destructor.
 void AI_Building_Factory_Removed(BuildingClass *building);
 
+// AI base pass: the house's base area (CellClass +0xDC, HouseClass
+// +0x5614; Base.cpp). game.exe 0x004527E0 (vtable +0x7C): the building
+// stays out of it; 0x004510D0: mark (BuildingClass::Unlimbo);
+// 0x004513B0: unmark (Limbo, and the port's destructor).
+bool Base_Area_Excluded(BuildingClass const *building);
+void Base_Area_Mark(BuildingClass *building, bool norecalc);
+void Base_Area_Unmark(BuildingClass *building);
+
 // game.exe 0x006FB100 / 0x00704440 (UnitClass::AI, Mission_Guard): an AI
 // house's MCV deploys (AutoBaseBuilding, +0x13B; `hunt`: and the house
 // has no construction yard yet, +0x60).

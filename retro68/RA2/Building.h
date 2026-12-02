@@ -177,6 +177,14 @@ public:
     void Spawn_Survivors(void);
     // --- end m5.8 ---
 
+    // AI base pass: vtable +0xD0 (game.exe 0x00442060, the base area
+    // part): Base_Area_Unmark (0x004513B0) when the building leaves the
+    // map outside the scenario clearing (0x00A40774).
+    virtual bool Limbo(void);
+    // Port only: the building's area is marked (Base_Area_Mark), so that
+    // Limbo and the destructor unmark it once.
+    bool IsBaseMarked;
+
 private:
     CellStruct OccupyCells[64];
 };

@@ -1678,7 +1678,7 @@ game.exe,0x0043bbd0,BuildingClass::vf11d,Building.cpp,named,rtti:ra1
 game.exe,0x0043be20,,Building.cpp,unknown,order
 game.exe,0x0043bfc0,BuildingClass::vf47,Building.cpp,named,rtti:ra1
 game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp; m5.4; port RA2/Building.cpp
-game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,m5.4; port RA2/Building.cpp
+game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,"m5.4; AI base pass: base area mark 0x004510D0 unless vtable +0x7C; port RA2/Building.cpp"
 game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,partial,m5.3; explosions, DestroyParticleSystems, survivors (m5.3 finishing), removal; no rubble/smudges/per-cell anims; port RA2/Building.cpp
 game.exe,0x0043eba0,,Building.cpp,unknown,calls
 game.exe,0x0043ee70,BuildingClass::vf56,Building.cpp,named,rtti:ra1
@@ -1691,7 +1691,7 @@ game.exe,0x0044029c,,Building.cpp,unknown,order
 game.exe,0x00440450,BuildingClass::vfdc,Building.cpp,named,rtti:ra1
 game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp"
 game.exe,0x00441eb0,SidebarClass::Add_Buildables,Building.cpp,reconstructed,m5.4; port RA2/Sidebar.cpp
-game.exe,0x00442060,BuildingClass::vf34,Building.cpp,named,rtti:ra1
+game.exe,0x00442060,BuildingClass::Limbo,Building.cpp,partial,"rtti:ra1 vf34; AI base pass: the base area unmark 0x004513B0 outside the scenario clearing; port RA2/Building.cpp"
 game.exe,0x004425a0,BuildingClass::vfa2,Building.cpp,named,rtti:ra1
 game.exe,0x00442650,BuildingClass::vfdb,Building.cpp,named,rtti:ra1
 game.exe,0x004426d0,BuildingClass::Grand_Opening,Building.cpp,partial,m5.8: FreeUnit part; port RA2/BuildingDock.cpp
@@ -1810,8 +1810,8 @@ game.exe,0x00450dd0,BuildingClass::vf49,Building.cpp,named,rtti:ra1
 game.exe,0x00450f00,BuildingClass::vf104,Building.cpp,named,rtti:ra1
 game.exe,0x00450f50,BuildingClass::vf99,Building.cpp,named,rtti:ra1
 game.exe,0x00450f90,,Building.cpp,unknown,order
-game.exe,0x004510d0,,Building.cpp,unknown,calls
-game.exe,0x004513b0,,Building.cpp,unknown,calls
+game.exe,0x004510d0,BuildingClass::Mark_Base_Area,Building.cpp,reconstructed,"inferred name; AI base pass: house bit in CellClass +0xDC over the foundation + AIBaseSpacing, edge list HouseClass +0x5614 (bounding box +0x5644 not ported); port RA2/Base.cpp Base_Area_Mark"
+game.exe,0x004513b0,BuildingClass::Unmark_Base_Area,Building.cpp,reconstructed,"inferred name; AI base pass; port RA2/Base.cpp Base_Area_Unmark"
 game.exe,0x00451710,,Building.cpp,unknown,order
 game.exe,0x00451760,,Building.cpp,unknown,order
 game.exe,0x004517b0,,Building.cpp,unknown,order
@@ -1828,7 +1828,7 @@ game.exe,0x004521b0,BuildingClass::vffe,Building.cpp,named,rtti:ra1
 game.exe,0x004521e0,,Building.cpp,unknown,order
 game.exe,0x00452220,BuildingClass::vfbe,Building.cpp,named,rtti:ra1
 game.exe,0x00452390,,Building.cpp,unknown,order
-game.exe,0x004527e0,BuildingClass::vf1f,Building.cpp,named,rtti:ra1
+game.exe,0x004527e0,BuildingClass::Is_Undeployable,Building.cpp,reconstructed,"rtti:ra1 vf1f (vtable +0x7C); inferred name; UndeploysInto && !ConstructionYard; port RA2/Base.cpp Base_Area_Excluded"
 game.exe,0x00452800,,Building.cpp,unknown,order
 game.exe,0x00452860,,Building.cpp,unknown,order
 game.exe,0x004528c0,BuildingClass::vfad,Building.cpp,named,rtti:ra1
@@ -2462,7 +2462,7 @@ game.exe,0x00471760,CellClass::FindObjectOfType,Cdfile.cpp,reconstructed,YRpp na
 game.exe,0x004717b0,CellClass::GetBuilding,Cdfile.cpp,named,near
 game.exe,0x004717e0,CellClass::GetTerrain,Cdfile.cpp,named,near
 game.exe,0x00471830,CellClass::GetSomeObject,Cdfile.cpp,named,near
-game.exe,0x004718b0,CellClass::CanThisExistHere,Cdfile.cpp,named,near
+game.exe,0x004718b0,CellClass::CanThisExistHere,Cdfile.cpp,named,"near; AI base pass: a normal building is refused by any techno in the cell (FindTechnoNearestTo) and infantry occupation bits"
 game.exe,0x00471d10,CellClass::SetupLAT,Cdfile.cpp,named,near
 game.exe,0x004724a0,,Cdfile.cpp,unknown,near
 game.exe,0x00472540,CellClass::Recalc_Attributes,Cdfile.cpp,partial,"port RA2/Cell.cpp; the tile path; overlays, LAT, tubes, shadows unported"
@@ -2565,7 +2565,7 @@ game.exe,0x0047bb30,CellClass::ActivateVeins,Cell.cpp,named,near yrpp
 game.exe,0x0047bc80,CellClass::FogCell,Cell.cpp,named,near yrpp
 game.exe,0x0047be00,CellClass::CleanFog,Cell.cpp,named,near
 game.exe,0x0047be60,CellClass::ClearFoggedObjects,Cell.cpp,named,near
-game.exe,0x0047bfa0,,Cell.cpp,unknown,near
+game.exe,0x0047bfa0,CellClass::Base_Neighbours,Cell.cpp,reconstructed,"inferred name; AI base pass; port RA2/Base.cpp Cell_Base_Neighbours"
 game.exe,0x0047c040,,Cell.cpp,unknown,near
 game.exe,0x0047c080,CellClass::MarkForRedraw,Cell.cpp,named,near
 game.exe,0x0047c200,,Display.CPP,unknown,near
@@ -5446,9 +5446,9 @@ game.exe,0x004ef600,HouseClass::First_Owned,House.CPP,reconstructed,inferred nam
 game.exe,0x004ef6f0,HouseClass::First_Ownable,House.CPP,reconstructed,inferred name; port RA2/Crate.cpp (unit crate) and Multiplayer.cpp
 game.exe,0x004ef740,HouseClass::Prerequisites_In,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004ef890,HouseClass::Plan_Base,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp; draws equal to ra2ref (V)
-game.exe,0x004f0290,,House.CPP,unknown,order
-game.exe,0x004f02e0,HouseClass::Defense_Spot_Score,House.CPP,partial,inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp Spot_Compare
-game.exe,0x004f03c0,HouseClass::Find_Defense_Spot,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp Find_Defense_Spot (ring search, own score)"
+game.exe,0x004f0290,HouseClass::Building_Spot_Score,House.CPP,reconstructed,"inferred name; AI base pass: index + Chebyshev distance to the base centre * 1000; port RA2/Base.cpp Spot_Score_Center"
+game.exe,0x004f02e0,HouseClass::Defense_Spot_Score,House.CPP,partial,"inferred name; AI base pass: index + (coverage * 0x80 + angle) * 1000, coverage summed instead of the +0x15F44 map; port RA2/Base.cpp Spot_Score_Defense"
+game.exe,0x004f03c0,HouseClass::Find_Build_Location,House.CPP,reconstructed,"inferred name; AI base pass: base cell list sorted by the order callback, step away from the base area, three edge cells, two attempts; naval branch NearByLocation; port RA2/Base.cpp Base_Spot_Search / Find_Building_Spot / Find_Defense_Spot"
 game.exe,0x004f0e10,,House.CPP,unknown,order
 game.exe,0x004f0e20,,House.CPP,unknown,order
 game.exe,0x004f0e30,,House.CPP,unknown,order
@@ -5607,7 +5607,7 @@ game.exe,0x004f8ae0,,House.CPP,unknown,order
 game.exe,0x004f8b80,,House.CPP,unknown,order
 game.exe,0x004f8c20,,House.CPP,unknown,calls
 game.exe,0x004f8c60,,House.CPP,unknown,order
-game.exe,0x004f8cf0,,House.CPP,unknown,order
+game.exe,0x004f8cf0,Spot_Compare,House.CPP,reconstructed,"inferred name; qsort comparator of 0x004F03C0 (ascending score); port RA2/Base.cpp"
 game.exe,0x004f8d20,,House.CPP,unknown,order
 game.exe,0x004f8d70,,House.CPP,unknown,calls
 game.exe,0x004f8e20,HouseClass::vf0,House.CPP,named,rtti:ra1
@@ -7632,7 +7632,7 @@ game.exe,0x005683c0,,Map.cpp,unknown,order
 game.exe,0x00568520,MapClass::RevealCheck,Map.cpp,named,order
 game.exe,0x005685f0,,Map.cpp,unknown,order
 game.exe,0x00568650,,Map.cpp,unknown,order
-game.exe,0x005686b0,,Map.cpp,unknown,order
+game.exe,0x005686b0,MapClass::Is_Area_Free,Map.cpp,partial,"inferred name; AI base pass: no terrain, own base bit, overlay, +0x4C, slope, building; InLocalRadar approximated by the usable area; port RA2/Base.cpp Base_Rect_Free"
 game.exe,0x005687b0,,Map.cpp,unknown,order
 game.exe,0x005688a0,MapClass::Update_Pathfinding_2,Map.cpp,named,order
 game.exe,0x005689d0,,Map.cpp,unknown,order
@@ -9567,7 +9567,7 @@ game.exe,0x005d36e0,ObjectClass::vf4b,Object.cpp,named,rtti:ra1
 game.exe,0x005d36fe,,Object.cpp,unknown,order
 game.exe,0x005d3700,ObjectClass::vf34,Object.cpp,named,rtti:ra1
 game.exe,0x005d3890,ObjectClass::Unlimbo,Object.cpp,partial,vf35; port RA2/Object.cpp
-game.exe,0x005d3bd0,ObjectClass::Detach,Object.cpp,reconstructed,m5.1; port RA2/Object.cpp
+game.exe,0x005d3bd0,ObjectClass::Detach,Object.cpp,reconstructed,"m5.1; port RA2/Object.cpp; clears Next (+0x30) == target: Combat_Detach keeps the links of an object still down"
 game.exe,0x005d3c10,ObjectClass::vf36,Object.cpp,named,rtti:ra1
 game.exe,0x005d3cb0,ObjectClass::vf5f,Object.cpp,named,rtti:ra1
 game.exe,0x005d3d20,ObjectClass::Take_Damage,Object.cpp,partial,m5.3; vtable +0x158 ReceiveDamage; campaign pass 2: the tag events 6 and 0x26..0x2C; port RA2/Object.cpp

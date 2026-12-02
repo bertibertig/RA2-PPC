@@ -203,6 +203,9 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     WaterBound(false),
     AIBuildThis(false),  // m5.5
     IsBaseDefense(false),  // finishing pass (skirmish-ai)
+    WantsExtraSpace(false),  // AI base pass
+    ProtectWithWall(false),
+    CloakGenerator(false),
     // m5.8
     UnitRepair(false), DockUnload(false), Cloning(false), WeederBuilding(false), Hospital(false),
     Armory(false), OrePurifier(false), GDIBarracks(false), NODBarracks(false)
@@ -304,6 +307,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
     PlaceAnywhere = ini.Get_Bool(ID, "PlaceAnywhere", PlaceAnywhere);
     AIBuildThis = ini.Get_Bool(ID, "AIBuildThis", AIBuildThis);  // m5.5
     IsBaseDefense = ini.Get_Bool(ID, "IsBaseDefense", IsBaseDefense);  // finishing pass (skirmish-ai)
+    WantsExtraSpace = ini.Get_Bool(ID, "WantsExtraSpace", WantsExtraSpace);  // AI base pass
+    ProtectWithWall = ini.Get_Bool(ID, "ProtectWithWall", ProtectWithWall);
+    CloakGenerator = ini.Get_Bool(ID, "CloakGenerator", CloakGenerator);
     // 0x0045A9xx: negative Power= / ExtraPower= are drains.
     int power = ini.Get_Int(ID, "Power", Power > 0 ? Power : -Drain);
     Power = power < 0 ? 0 : power;
