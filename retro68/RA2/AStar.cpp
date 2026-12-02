@@ -321,12 +321,18 @@ inline float Key(HierNode const *node) { return node->G; }
 // strict comparisons, ties stay in place; a push into a full heap is
 // dropped). The exe's min/max address bookkeeping (+0xC/+0x10) is never
 // read.
+// ---- campaign pass 2: the frame-4409 path stall ----
+// The port keeps each entry's key (a node's F or G, never changed once
+// pushed) beside the pointer in K, so the sifts compare without loading
+// the scattered nodes: the same comparisons on the same float values,
+// the same order as the exe's heap.
 template<class T>
 struct Heap
 {
     int Count;
     int Capacity;
     T **A;      // Capacity + 1 entries
+    float *K;   // the keys of A (port)
 
     void Clear(void)
     {
@@ -341,30 +347,50 @@ struct Heap
         if ((unsigned)i >= (unsigned)Capacity)
             return;
         float key = Key(node);
-        while (i > 1 && Key(A[i >> 1]) > key) {
+        while (i > 1 && K[i >> 1] > key) {
             A[i] = A[i >> 1];
+            K[i] = K[i >> 1];
             i >>= 1;
         }
         A[i] = node;
+        K[i] = key;
         Count++;
     }
 
     // 0x0042B560 (Sift_Down).
     void Sift_Down(int i)
     {
+        T *t = A[i];
+        float key = K[i];
         for (;;) {
             int c = i;
-            if (2 * i <= Count && Key(A[c]) > Key(A[2 * i]))
-                c = 2 * i;
-            if (2 * i + 1 <= Count && Key(A[c]) > Key(A[2 * i + 1]))
-                c = 2 * i + 1;
+            float ck = key;
+            int l = 2 * i;
+            if (l <= Count && ck > K[l]) {
+                c = l;
+                ck = K[l];
+            }
+            if (l + 1 <= Count && ck > K[l + 1]) {
+                c = l + 1;
+                ck = K[l + 1];
+            }
             if (c == i)
                 break;
-            T *t = A[i];
             A[i] = A[c];
-            A[c] = t;
+            K[i] = ck;
             i = c;
         }
+        A[i] = t;
+        K[i] = key;
+    }
+
+    // The top replaced by `node` and sifted down (Find_Path_Regular's
+    // held child).
+    void Replace_Top(T *node)
+    {
+        A[1] = node;
+        K[1] = Key(node);
+        Sift_Down(1);
     }
 
     T *Pop(void)
@@ -373,12 +399,14 @@ struct Heap
             return 0;
         T *top = A[1];
         A[1] = A[Count];
+        K[1] = K[Count];
         A[Count] = 0;
         Count--;
         Sift_Down(1);
         return top;
     }
 };
+// ---- end ----
 
 AStarCellRec *CellRecPool;  // +0x0C (count at +0x180000)
 int CellRecCount;
@@ -437,19 +465,26 @@ void AStarClass::Ensure_Pools(void)
     CellRecPool = (AStarCellRec *)malloc(sizeof(AStarCellRec) * CELL_POOL);
     NodePool = (AStarNode *)calloc(NODE_POOL, sizeof(AStarNode));
     Open.A = (AStarNode **)calloc(OPEN_CAPACITY + 1, sizeof(AStarNode *));
+    Open.K = (float *)calloc(OPEN_CAPACITY + 1, sizeof(float));  // campaign pass 2
     Open.Capacity = OPEN_CAPACITY;
     Open.Count = 0;
     HierPool = (HierNode *)malloc(sizeof(HierNode) * HIER_POOL);
     HierOpen.A = (HierNode **)calloc(HIER_CAPACITY + 1, sizeof(HierNode *));
+    HierOpen.K = (float *)calloc(HIER_CAPACITY + 1, sizeof(float));  // campaign pass 2
     HierOpen.Capacity = HIER_CAPACITY;
     HierOpen.Count = 0;
-    if (CellRecPool == 0 || NodePool == 0 || Open.A == 0 || HierPool == 0 || HierOpen.A == 0) {
+    if (CellRecPool == 0 || NodePool == 0 || Open.A == 0 || HierPool == 0 || HierOpen.A == 0 ||
+        Open.K == 0 || HierOpen.K == 0) {
         RA2Log("AStar: out of memory for the pools");
         free(CellRecPool);
         free(NodePool);
         free(Open.A);
         free(HierPool);
         free(HierOpen.A);
+        free(Open.K);
+        free(HierOpen.K);
+        Open.K = 0;
+        HierOpen.K = 0;
         CellRecPool = 0;
         NodePool = 0;
         Open.A = 0;
@@ -1058,16 +1093,19 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
                 continue;
             int idx = d == 8 ? nbr->MapCoords.Y * s + nbr->MapCoords.X : curidx + VisitOffset[d];
             bool ground = !(nbr->Flags & FLAG_DECK) || Abs_Int(CurLevel - nbr->Level) <= 1;
+            // Campaign pass 2 (the frame-4409 path stall): the exe tests
+            // the corridor first; both tests only skip the cell, so the
+            // cheaper visited test goes first (same result).
+            int *vis = ground ? VisitCounts : AltVisitCounts;
+            float *dst = ground ? Distances : AltDistances;
+            if (vis[idx] == SearchID && (double)dst[idx] < (double)cur->G + Revisit)
+                continue;
             int zone0 = ZoneCells != 0 ? ZoneCells[Map_Cell_Number(nbr->MapCoords)].Zone[0] : 0;
             if (zonevisited == 0 || zonevisited[zone0] != SearchID) {
                 // Off the corridor: only cells next to terrain objects.
                 if (ground && nbr->TerrainAround == 0 && usehier)
                     continue;
             }
-            int *vis = ground ? VisitCounts : AltVisitCounts;
-            float *dst = ground ? Distances : AltDistances;
-            if (vis[idx] == SearchID && (double)dst[idx] < (double)cur->G + Revisit)
-                continue;
             int mc = foot->Can_Enter_Cell(nbr, d, CurLevel, curcell, IsAlt);
             if (istrain && mc < MOVE_NO)
                 mc = MOVE_OK;
@@ -1106,12 +1144,11 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
         // The next node: the best new child against the heap's top.
         AStarNode *next;
         if (held != 0) {
-            if (Open.Count == 0 || Open.A[1]->F > held->F) {
+            if (Open.Count == 0 || Open.K[1] > held->F) {
                 next = held;
             } else {
                 next = Open.A[1];
-                Open.A[1] = held;
-                Open.Sift_Down(1);
+                Open.Replace_Top(held);
             }
         } else {
             next = Open.Pop();

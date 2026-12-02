@@ -52,9 +52,11 @@ static struct {
 
 static void Read_Draw_Rules(void)
 {
-    if (RuleINI == 0 || DrawRules.Ini == RuleINI)
+    static int DrawRulesIniGen = -1;  // campaign pass 2: the rules caches (Externs.h)
+    if (RuleINI == 0 || (DrawRules.Ini == RuleINI && DrawRulesIniGen == RulesGeneration))
         return;
     DrawRules.Ini = RuleINI;
+    DrawRulesIniGen = RulesGeneration;
     DrawRules.ExtraUnitLight = (int)(RuleINI->Get_Double("AudioVisual", "ExtraUnitLight", 0.0) * 1000.0);
     DrawRules.ExtraInfantryLight =
         (int)(RuleINI->Get_Double("AudioVisual", "ExtraInfantryLight", 0.0) * 1000.0);

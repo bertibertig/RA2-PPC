@@ -183,6 +183,13 @@ public:
     // --- end m5.4 ---
     // m5.9: a superweapon's cameo (RTTI_SPECIAL, the house's super index).
     bool Add_Special(int index);
+    // ---- campaign pass 2 (trigger actions 114 / 115) ----
+    // game.exe 0x0067D990 (inferred name Set_Tab): strip `tab` shown.
+    void Set_Tab(int tab);
+    // game.exe 0x006822B0 (inferred name Flash_Cameo): the cameo of
+    // `type` flashes for `frames` frames (nothing when it has none).
+    void Flash_Cameo(TechnoTypeClass const *type, int frames);
+    // ---- end ----
 };
 
 extern ShapeButtonClass SidebarSellButton;       // 0x00AB96B8 ID 0x66 SELL.SHP

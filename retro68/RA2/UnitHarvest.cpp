@@ -69,9 +69,11 @@ bool House_Owns_Any(HouseClass const *house, TypeList<BuildingTypeClass *> const
 // RulesClass::General (0x00647F40) and the [AI] reader: the harvest values.
 void Read_Economy_Rules(void)
 {
-    if (RuleINI == 0 || EconomyRulesIni == RuleINI)
+    static int EconomyRulesIniGen = -1;  // campaign pass 2: the rules caches (Externs.h)
+    if (RuleINI == 0 || (EconomyRulesIni == RuleINI && EconomyRulesIniGen == RulesGeneration))
         return;
     EconomyRulesIni = RuleINI;
+    EconomyRulesIniGen = RulesGeneration;
     CCINIClass &ini = *RuleINI;
     EconomyRulesStruct &r = EconomyRules;
     // The scans are read as leptons (cells x 256, truncated).

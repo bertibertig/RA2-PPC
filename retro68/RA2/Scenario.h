@@ -162,6 +162,7 @@ public:
     int NukeAmbientChangeRate;      // +0x22F8
     bool IsLoading;                 // +0x22FC (Read_Scenario sets it while it loads)
     int InitTime;                   // +0x2300 [Basic] InitTime (10000)
+    short Stage;                    // +0x2304 the MAPSEL.INI stage (MapSel 0x0058F900; campaign pass 2)
     bool Official;                  // [Basic] Official (read by 0x0065EB40; where it goes is not traced)
 
     // m5.6: the campaign's MISSION.INI [<FileName>] (0x0065EB40).

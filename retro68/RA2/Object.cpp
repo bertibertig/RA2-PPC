@@ -652,6 +652,7 @@ void Unselect_All(void)
 // m5.3 combat (Combat.h; docs/findings.md "Combat ... (m5.3)").
 
 #include "Combat.h"
+#include "TEvent.h"  // campaign pass 2
 
 // game.exe 0x005D4540
 double ObjectClass::Health_Ratio(void) const
@@ -662,8 +663,56 @@ double ObjectClass::Health_Ratio(void) const
     return (double)Strength / (double)type->Strength;
 }
 
-// game.exe 0x005D3D20 (ObjectClass::ReceiveDamage). The tag events
-// (0x006E0860 "attacked"/"destroyed") are not ported.
+// ---- campaign pass 2: the tag events of damage ----
+// game.exe 0x005D3D20's springs after the strength is set (TagClass::Spring
+// 0x006B3DF0, the cell 0x00A72EE0): half health (2) springs 0x27 with an
+// attacker and 0x2A; red (3) 0x28 with an attacker and 0x2B; the first
+// damage from full strength 0x26 with an attacker, 0x29, and 0x29 again
+// with the attacker. Each spring may remove the tag or the object, so
+// both are tested before the next. False when the object is gone (the
+// exe returns 5 then, the port the result).
+static bool Damage_Tag_Events(ObjectClass *object, int old, int result, TechnoClass *source)
+{
+    CellStruct const none = No_Cell();
+    if (result == RESULT_HALF) {
+        if (source != 0 && object->AttachedTag != 0)
+            object->AttachedTag->Spring(0x27, object, none, false, 0);
+        if (!object->IsActive)
+            return false;
+        if (object->AttachedTag != 0)
+            object->AttachedTag->Spring(0x2A, object, none, false, 0);
+    }
+    if (!object->IsActive)
+        return false;
+    if (result == RESULT_MAJOR) {
+        if (source != 0 && object->AttachedTag != 0)
+            object->AttachedTag->Spring(0x28, object, none, false, 0);
+        if (!object->IsActive)
+            return false;
+        if (object->AttachedTag != 0)
+            object->AttachedTag->Spring(0x2B, object, none, false, 0);
+    }
+    if (!object->IsActive)
+        return false;
+    ObjectTypeClass const *type = object->Class_Of();
+    if (object->Strength != old && type != 0 && old == type->Strength) {
+        if (source != 0 && object->AttachedTag != 0)
+            object->AttachedTag->Spring(0x26, object, none, false, 0);
+        if (object->AttachedTag != 0 && object->IsActive)
+            object->AttachedTag->Spring(0x29, object, none, false, 0);
+        if (object->AttachedTag != 0) {
+            if (!object->IsActive)
+                return false;
+            if (source != 0)
+                object->AttachedTag->Spring(0x29, object, none, false, source);
+        }
+    }
+    return object->IsActive;
+}
+// ---- end ----
+
+// game.exe 0x005D3D20 (ObjectClass::ReceiveDamage). The tag events of
+// damage are Damage_Tag_Events' (campaign pass 2) and Record_The_Kill's.
 int ObjectClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                              TechnoClass *source, bool forced, bool no_escape)
 {
@@ -697,11 +746,23 @@ int ObjectClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
     if (old > red && old - damage <= red)
         result = RESULT_MAJOR;
     Strength = old - damage;
+    if (!Damage_Tag_Events(this, old, result, source))  // campaign pass 2
+        return result;
     if (Strength == 0) {
         Record_The_Kill(source);
         Combat_Detach(this);
         result = RESULT_DESTROYED;
     }
+    // ---- campaign pass 2: 0x005D4050..: a hit by an attacker springs
+    // "attacked by anybody" (6), then "attacked by house" (0x2C), both
+    // with the attacker (TEvent 0x2C compares its house). ----
+    if (result != RESULT_DESTROYED && source != 0) {
+        if (IsActive && AttachedTag != 0)
+            AttachedTag->Spring(TEVENT_ATTACKED_BY_ANYBODY, this, No_Cell(), false, source);
+        if (IsActive && AttachedTag != 0)
+            AttachedTag->Spring(0x2C, this, No_Cell(), false, source);
+    }
+    // ---- end ----
     return result;
 }
 

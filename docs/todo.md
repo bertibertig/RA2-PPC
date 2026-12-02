@@ -935,20 +935,44 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Merge with skirmish-ai's FootClass Attack/Hunt (24a7d04): then drop
       the harness's `destroy` from both plays and let the conscripts and
       Tanya (C4 on ships) do it.
-- [ ] Campaign win/lose flow: score screen and next mission (0x0058F510
-      MapSel, 0x0058F620, win movies 0x005A07F0 in Do_Win 0x0065D7F0),
-      the lose box; the port returns to the menu.
-- [ ] Trigger actions 63 (destroy bridge, BlowUpBridge 0x00473000: both
-      missions start with bridges down, the port keeps them), 14 (change
-      house: ALL01's fort), 41/88, 99, 100, 108, 113, 114/115; team
-      script actions 1, 19, 46.
+- [x] Campaign win/lose flow (pass 2, 980af74..63c9b6e): Do_Win's MapSel
+      (0x0058F510, MAPSEL.INI first link) starts the next mission
+      (SOV01 -> SOV02 from MAPS02.MIX, ALL01 -> ALL02), Do_Lose's
+      "Diesen Einsatz wiederholen?" box restarts the mission; the
+      CD-less MIX branch mounts every MAPS*/MOVIES*.MIX; the rules
+      caches re-read on the second Start_Scenario (ASan UAF fixed).
+- [ ] Win/lose rest: the score screen (0x0058F620), the win/lose and
+      briefing movies (0x005A07F0), the MapSel screen with the choice of
+      two maps (the port takes the first link), PreMapSelect movies.
+- [x] Trigger actions 63 (bridges fall), 14, 41, 88, 100 (a no-op in the
+      exe), 108, 113, 114, 115; team script actions 1, 19, 46 (pass 2).
+- [ ] Actions 99/116 (ambient sounds: Phase 6 audio).
+- [x] Bridges: destroyed (0x00569090 high decks, connections broken
+      0x005501A0) and repaired by an engineer in the hut (0x00555A60,
+      0x00550230, 0x00566F90), the zones rebuilt (pass 2).
 - [ ] Bridges: tunnels in ZoneConnections, the fallback 0x005653C0,
-      the owner cell +0x2C, low-bridge marks 0x00568B00, zone updates
-      when a bridge falls or is repaired.
-- [ ] Reinforcements by cargo plane and transports (0x0063A050).
-- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29); the
-      damage-level events 0x26..0x2C of 0x005D3D20 remain open.
-- [ ] SOV01 play: one frame of 31.7 ms on the host (locate; PowerBook).
+      the owner cell +0x2C, low bridges (0x0055DCA0, 0x0055EDB0,
+      0x00561340, marks 0x00568B00), the falling pieces and broken ramp
+      tiles (0x005510A0, 0x00550EB0).
+- [ ] Reinforcements by cargo plane and transports (0x0063A050); ALL01's
+      "Transport Retreat 1/2" (event 36) never fire in the port (ref:
+      frame 0 and 993).
+- [ ] SOV01: "Iwo Jima Sound" (event 32, Other3 house) fires at 744 in
+      the reference, never in the port; Unlock Input 1/2 23 frames early
+      (port 907/967, ref 930/990); several frame-0 triggers at frame 1 in
+      the ref (Lock Input, Start Ambients 2/5, ALL01 Mission Start 2).
+- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29) and the
+      damage-level events 0x26..0x2C of 0x005D3D20 (pass 2).
+- [x] SOV01 play: the 31.7/34 ms host frame located (pass 2): frame 4409,
+      the move order of ~50 conscripts, 70 path searches (20 immediate
+      re-searches after a moving block, as 0x004C3000 in the exe), 81810
+      nodes; heap keys and test order: -16 % at -O2, same searches.
+- [ ] The frame-4409 path stall on the PowerBook: measure; a compact
+      per-cell search table (flags, level, zone, visited) for
+      Find_Path_Regular, or the owner's decision on spreading searches.
+- [ ] A conscript re-searches a 2-step path (93,120 -> 94,120) every
+      frame in SOV01-play from about frame 4400 (blocked destination,
+      NearByLocation 0x005502E0 / Scatter_Content not ported?).
 - [ ] Final phase (frame identity, not chased in this pass): RA2CRC_INPUT
       per-frame CRC of the plays against ra2ref; the trigger frames
       (port: SOV01 paradrop 150, "Con Yard Exists" 776, "Unlock Input 1"

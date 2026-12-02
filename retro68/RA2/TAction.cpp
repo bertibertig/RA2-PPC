@@ -32,6 +32,14 @@
 #include "Vocclass.h"
 #include "ra2_platform.h"
 #include "Super.h"  // m5.9
+#include "Combat.h"     // campaign pass 2
+#include "MapBridge.h"  // campaign pass 2
+#include "Rules.h"      // campaign pass 2
+#include "Anim.h"       // campaign pass 2
+#include "Crate.h"      // campaign pass 2
+#include "Sidebar.h"    // campaign pass 2
+#include "Type.h"       // campaign pass 2
+#include "Particle.h"   // campaign pass 2
 
 namespace {
 
@@ -102,14 +110,31 @@ int Change_Owner(TypeList<T *> &list, HouseClass *from, HouseClass *to)
         T *techno = list[i];
         if (techno->House != from)
             continue;
-        // vtable +0x378 (Set_Owner, partial: the trackers and the owner).
-        from->Remove_Tracking(techno);
-        techno->House = to;
-        to->Add_Tracking(techno);
+        // vtable +0x378 (Set_Owner(to, false); campaign pass 2: the
+        // partial TechnoClass / BuildingClass version).
+        techno->Set_Owner(to, false);
         changed++;
     }
     return changed;
 }
+
+// ---- campaign pass 2: action 14's object test (0x006AE24D..0x006AE28F) ----
+template <class T>
+int Change_Tagged(TypeList<T *> &list, TriggerClass *trigger, HouseClass *to)
+{
+    int changed = 0;
+    for (int i = 0; i < list.Count(); i++) {
+        T *techno = list[i];
+        if (!techno->IsActive || !techno->IsDown || techno->IsInLimbo || techno->AttachedTag == 0)
+            continue;
+        if (!techno->AttachedTag->Contains_Trigger(trigger))
+            continue;
+        techno->Set_Owner(to, false);
+        changed++;
+    }
+    return changed;
+}
+// ---- end ----
 
 }  // namespace
 
@@ -239,6 +264,111 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         object = 0;
     (void)cell;
     switch ((int)Kind) {
+    // ---- campaign pass 2 ----
+    case TACTION_CHANGE_HOUSE: {
+        // game.exe 0x006AE239: every techno on the map (IsActive, IsDown,
+        // not in limbo) whose tag holds this trigger goes to the house of
+        // the country Value (Set_Owner(house, false)). The exe walks its
+        // Technos vector (creation order); the port the buildings, units,
+        // infantry and aircraft in turn.
+        HouseClass *to = House_By_Country(Value);
+        int changed = Change_Tagged(Buildings, trigger, to) + Change_Tagged(Units, trigger, to)
+            + Change_Tagged(Infantry, trigger, to) + Change_Tagged(Aircraft, trigger, to);
+        RA2Log("Trigger action 14: %d tagged objects to %s", changed, to != 0 ? to->IniName : "-");
+        return changed != 0;
+    }
+    case TACTION_PLAY_ANIM_AT: {
+        // game.exe 0x006B1710: AnimTypes[Value] at the waypoint (its floor,
+        // a bridge's deck), flags 0x600, made inert (+0x178).
+        if (Value < 0 || Value >= AnimTypeClass::Array.Count())
+            return true;
+        AnimClass *anim = new AnimClass(AnimTypeClass::Array[Value], Waypoint_Coord(Waypoint), 0, 1, 0x600, 0);
+        if (anim != 0)
+            anim->IsInert = true;
+        return true;
+    }
+    case 88: {
+        // game.exe 0x006AFA00: a ParticleSystemClass (0x0060AA70) of
+        // ParticleSystemTypes[Value] at the waypoint's cell centre on its
+        // floor (no bridge deck), no target, no owner.
+        if (Value < 0 || Value >= ParticleSystemTypeClass::Array.Count())
+            return true;
+        CoordStruct at = Cell_Coord(Waypoint_Cell(Waypoint), 0);
+        at.Z = Map.Get_Cell_Floor_Height(at);
+        CoordStruct const none = {0, 0, 0};  // 0x00ABFDD0
+        new ParticleSystemClass(ParticleSystemTypeClass::Array[Value], at, 0, 0, none);
+        return true;
+    }
+    case 99:
+    case 116:
+        // game.exe 0x006AEA1D / 0x006B0F90: the ambient sound of the
+        // waypoint's building or terrain object started / stopped.
+        Log_Unported(Kind, "the ambient sound at a waypoint (0x006B0E40, 0x005D5520 / 0x007143B0)");
+        return true;
+    case 100:
+        // game.exe 0x006AF501: nothing (the in-game movie of Tiberian Sun).
+        return false;
+    case 108: {
+        // game.exe 0x006B2830: a crate holding goodie Value near the
+        // waypoint (MapClass 0x0054E580).
+        CellStruct at = Waypoint_Cell(Waypoint);
+        bool placed = Map_Place_Crate(at, Value);
+        RA2Log("Trigger action 108: crate %d at %d,%d%s", Value, at.X, at.Y, placed ? "" : " (no room)");
+        return true;
+    }
+    case 113: {
+        // game.exe 0x006B22D0 / HouseClass 0x004F62B0: the country's
+        // infantry cheers (vtable +0x334), then CheerSound.
+        if (Value != -1) {
+            HouseClass *cheering = House_By_Country(Value);
+            int count = Infantry.Count();
+            for (int i = 0; i < count; i++) {
+                InfantryClass *inf = Infantry[i];
+                if (inf != 0 && inf->House == cheering)
+                    inf->Cheer();
+            }
+            Play_Rules_Sound(0x1C0, 0x2000, 1.0f);
+            RA2Log("Trigger action 113: %s cheers", cheering != 0 ? cheering->IniName : "-");
+        }
+        return true;
+    }
+    case 114:
+        // game.exe 0x006B3010: sidebar tab Value (0..3) when its strip
+        // holds cameos.
+        if (Value < 0 || Value >= SidebarClass::STRIP_COUNT || Map.Column[Value].BuildableCount <= 0)
+            return false;
+        Map.Set_Tab(Value);
+        return true;
+    case 115:
+        // game.exe 0x006B3060: TechnoTypes[Value]'s cameo (0x00A40AB8,
+        // creation order) flashes for Value2 frames.
+        if (Value < 0 || Value >= TechnoTypeClass::All().Count())
+            return false;
+        Map.Flash_Cameo(TechnoTypeClass::All()[Value], Value2);
+        RA2Log("Trigger action 115: %s flashes for %d frames", TechnoTypeClass::All()[Value]->ID, Value2);
+        return true;
+    case 0x3F: {
+        // game.exe 0x006AFD80 (destroy the bridge at the waypoint): 100
+        // damage with Rule's C4Warhead (bridges affected) at the
+        // waypoint and 0x55 leptons diagonally around it, then up to four
+        // hits on the bridge until it falls (0x00569090); the dirty area
+        // (TacticalClass) is the port's full redraw.
+        CoordStruct at = Waypoint_Coord(Value);
+        static short const dx[5] = {0, 0x55, -0x55, 0x55, -0x55};
+        static short const dy[5] = {0, 0x55, 0x55, -0x55, -0x55};
+        for (int i = 0; i < 5; i++)
+            Explosion_Damage(Make_Coord(at.X + dx[i], at.Y + dy[i], at.Z), 100, 0, Rule.C4Warhead, true);
+        if (Scen.Is_Waypoint_Valid(Value)) {
+            CellStruct where = Waypoint_Cell(Value);
+            bool fell = Map_Destroy_Bridge_At(where);
+            for (int tries = 3; !fell && tries > 0; tries--)
+                fell = Map_Destroy_Bridge_At(where);
+            RA2Log("Trigger action 63: bridge at waypoint %d (%d,%d) %s", Value, where.X, where.Y,
+                   fell ? "destroyed" : "not destroyed");
+        }
+        return true;
+    }
+    // ---- end ----
     case TACTION_WIN:
     case TACTION_LOSE: {
         // m5.9: Flag_To_Win / Flag_To_Lose (0x004E7EE0 / 0x004E80D0) on
@@ -421,8 +551,7 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
             return false;
         int changed = Change_Owner(Units, house, to) + Change_Owner(Infantry, house, to)
             + Change_Owner(Buildings, house, to) + Change_Owner(Aircraft, house, to);
-        RA2Log("Trigger action 36: %d objects of %s to %s (owner and counts only: TechnoClass::Set_Owner)", changed,
-               house->IniName, to->IniName);
+        RA2Log("Trigger action 36: %d objects of %s to %s", changed, house->IniName, to->IniName);
         return changed != 0;
     }
     case TACTION_MAKE_ALLY:
@@ -508,7 +637,6 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         Log_Unported(Kind, "fire sale: HouseClass +0x198");
         return true;
     case TACTION_DESTROY_ATTACHED_OBJECT:
-    case TACTION_CHANGE_HOUSE:
         Log_Unported(Kind, "the tagged objects: TechnoClass vtable +0x378 / the combat (m5.3)");
         return true;
     case TACTION_MAKE_ENEMY:

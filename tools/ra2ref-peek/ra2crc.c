@@ -46,6 +46,10 @@
  * hp H" (the port's RA2_CRC_LOG writes the same line), and
  * RA2CRC_HP_EVERY=N every N frames one "HP frame F kind index type
  * strength x y" line per techno with less than its type's strength.
+ * Campaign pass 2: with RA2CRC_TRIGGERS=1 a fifth breakpoint at
+ * 0x006ED841 (TriggerClass::FireActions past its enabled/destroyed test,
+ * EDI the trigger, +0x24 its type: ID +0x24, Name +0x64) logs every fired
+ * trigger: "TRIGGER frame F ID NAME" (the port's "Trigger fired" line).
  * Build: i686-w64-mingw32-gcc -O2 ra2crc.c -o ra2crc.exe
  * Layouts: docs/findings.md "Logic loop, events and CRC (m5.1)". */
 #include <windows.h>
@@ -79,6 +83,7 @@ static HANDLE proc;
 static int vol_lines, hp_every;
 #define RANDOM_FN 0x00638840
 #define RANGED_FN 0x006388A0
+#define TRIGGER_FN 0x006ED841
 static FILE *out;
 
 static DWORD rd(DWORD address)
@@ -528,16 +533,17 @@ static void trace_draw(DWORD fn, CONTEXT *c, int frame, int loaded)
 int main(int argc, char **argv)
 {
     DWORD pid = 0;
-    DWORD bp[4] = {BREAK_AT, RANDOM_FN, RANGED_FN, EXECUTE_FN};
-    unsigned char saved[4] = {0, 0, 0, 0};
+    DWORD bp[5] = {BREAK_AT, RANDOM_FN, RANGED_FN, EXECUTE_FN, TRIGGER_FN};
+    unsigned char saved[5] = {0, 0, 0, 0, 0};
     int nbp = 1;
-    DWORD pending[4] = {0, 0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
+    DWORD pending[5] = {0, 0, 0, 0, 0}; /* the thread that steps over bp[b] (0 none) */
     int events = getenv("RA2CRC_EVENTS") ? atoi(getenv("RA2CRC_EVENTS")) : 0;
     DWORD fixed_seed = getenv("RA2CRC_SEED") ? strtoul(getenv("RA2CRC_SEED"), 0, 0) : 0;
     int limit = argc > 2 ? atoi(argv[2]) : 600, detail_frame = argc > 3 ? atoi(argv[3]) : -1;
     int trace_to = getenv("RA2CRC_TRACE") ? atoi(getenv("RA2CRC_TRACE")) : -1;
     int trace_from = getenv("RA2CRC_TRACE_FROM") ? atoi(getenv("RA2CRC_TRACE_FROM")) : 0;
-    int armed[4] = {1, 0, 0, 0};
+    int armed[5] = {1, 0, 0, 0, 0};
+    int triggers = getenv("RA2CRC_TRIGGERS") != 0;
     int hits = 0, b;
     unsigned char int3 = 0xCC;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -547,6 +553,8 @@ int main(int argc, char **argv)
 
     if (trace_to >= 0 || events)
         nbp = events ? 4 : 3;
+    if (triggers)
+        nbp = 5;
     vol_lines = getenv("RA2CRC_VOL") ? atoi(getenv("RA2CRC_VOL")) : 0;
     hp_every = getenv("RA2CRC_HP_EVERY") ? atoi(getenv("RA2CRC_HP_EVERY")) : 0;
     if (getenv("RA2CRC_INPUT"))
@@ -569,7 +577,7 @@ int main(int argc, char **argv)
             proc = ev.u.CreateProcessInfo.hProcess;
             for (b = 0; b < nbp; b++) {
                 ReadProcessMemory(proc, (void *)bp[b], &saved[b], 1, &got);
-                armed[b] = b == 0 || (b == 3 ? events : trace_to >= 0 && trace_from <= 0);
+                armed[b] = b == 0 || (b == 4 ? triggers : b == 3 ? events : trace_to >= 0 && trace_from <= 0);
                 if (armed[b]) {
                     WriteProcessMemory(proc, (void *)bp[b], &int3, 1, &got);
                     FlushInstructionCache(proc, (void *)bp[b], 1);
@@ -625,6 +633,15 @@ int main(int argc, char **argv)
                     unsigned char head[4] = {0, 0, 0, 0};
                     ReadProcessMemory(proc, (void *)c.Ecx, head, 4, &got);
                     fprintf(out, "EVT frame %d type %d house %d\n", (int)rd(FRAME), head[0], head[2]);
+                    fflush(out);
+                } else if (which == 4) {
+                    char id[0x19], name[0x31];
+                    DWORD type = rd(c.Edi + 0x24);
+                    memset(id, 0, sizeof id);
+                    memset(name, 0, sizeof name);
+                    ReadProcessMemory(proc, (void *)(type + 0x24), id, sizeof id - 1, &got);
+                    ReadProcessMemory(proc, (void *)(type + 0x64), name, sizeof name - 1, &got);
+                    fprintf(out, "TRIGGER frame %ld %s %s\n", (long)(int)rd(FRAME), id, name);
                     fflush(out);
                 } else {
                     int frame = (int)rd(FRAME);

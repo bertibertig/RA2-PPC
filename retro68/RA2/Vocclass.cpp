@@ -244,6 +244,7 @@ RulesSound RulesSounds[] = {
     {0x19C, "GUIComboOpenSound", -1},
     {0x1A0, "GUIComboCloseSound", -1},
     {0x1A4, "GUICheckboxSound", -1},
+    {0x1C0, "CheerSound", -1},  // campaign pass 2: trigger action 113 (0x004F62B0)
     {0x5E4, "MessageCharTyped", -1},
     {0x62C, "GenericClick", -1},
     {0x630, "GenericBeep", -1},
