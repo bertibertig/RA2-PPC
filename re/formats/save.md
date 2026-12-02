@@ -76,33 +76,109 @@ cell's fogged objects 0x00478ED0, a foot's locomotor, ...). Lists are
 `u32 count` followed by the objects.
 
 `tools/save_classes.py` lists every persisted class with its CLSID,
-Load/Save and size (from the vtables); `tools/save_walk.py FILE.sav`
-finds the objects of a save by their CLSIDs (summary per class, the
-bytes between objects as "gaps").
+Load/Save and size (from the vtables). `tools/save_walk.py FILE.sav`
+parses the whole state in Put_All's order (`--blocks`: offset, size and
+object count per block; `--objects`; `--class NAME`; `--state FILE.bin`
+for a decompressed state) and reports "OK: every byte consumed" or the
+first desync. It consumes ALL01T.sav, SOV01T.sav, SAVE0029.SAV and
+SAVE4823.SAV (1.006, ra2ref) and the port's own saves to the last byte.
 
 Sizes (Size_Of): Unit 0x7D0, Infantry 0x5D8, Building 0x5E0, Aircraft
 0x5C0, House 0x15F90, Cell 0x148, Anim 0x1A8, Bullet 0x148, Terrain
 0xC8, UnitType 0xC10, BuildingType 0x1418 (full table in
 retro68/RA2/Persist.cpp).
 
-ALL01T.sav (6,714,074 bytes of state) in Put_All order (counts):
-Scenario (0x2460-byte image + its vectors), a 0x44-byte block
-(0x004B5C70), 0x0064DE70's block, 512 AnimTypes, the map (MouseClass
-0x0059FC80; 6,336 cells), 0x00657A60's globals, the layers, the
-Tactical, 22 HouseTypes, 8 Houses, 19 Units (+ locomotors), 59
-UnitTypes, 45 InfantryTypes, 40 Infantry, 310 BuildingTypes, 190
-Buildings, 9 AircraftTypes, 11 Aircraft, 35 Anims, 110 TaskForces, 152
-TeamTypes, 90 ScriptTypes, 128 TagTypes, 115 Tags, 130 TriggerTypes, 117
-Triggers, 113 AITriggerTypes, 435 TActions, 132 TEvents, 10
-VoxelAnimTypes, 83 WarheadTypes, 137 WeaponTypes, 16 ParticleTypes, 13
-ParticleSystemTypes, 1 ParticleSystem, 40 BulletTypes, 12 WaypointPaths,
-46 SmudgeTypes, 243 OverlayTypes, 18 LightSources, 4 Sides, 4
-Tiberiums, 7 SuperWeaponTypes, 56 Supers, 72 TerrainTypes, 344 Terrains,
-4 Parasites, 7 SpawnManagers, then the tail (0x00712150 ..
-0x006E8310). The scenario name field near the start reads "GDI2A.map" in
-ALL01T.sav (a development save; fresh saves from ra2ref are the test
-material).
+### Block order (Put_All 0x006558B0 / Get_All 0x00656B80)
+
+`vec N` is a u32 count followed by count items of N bytes; `objects` is
+a u32 count followed by object records (OleSaveToStream). Addresses in
+parentheses are the save/load functions; names in brackets are the
+vector's address.
+
+| # | Block | Content |
+|---|---|---|
+| 1 | Scenario (0x00660F60 / 0x006610C0) | 0x2460-byte image, then 3 × vec 4 (+0x2258, +0x2274, +0x2290). The elapsed timer is stopped first (total += now - start, start = -1) and restarted after |
+| 2 | 0x004B5C70 | 0x44 raw bytes of 0x00855A90 |
+| 3 | Rules (0x0064DE70 / 0x0064E6B0) | 0x14C0-byte image, 83 × vec 4. Image +0xD4 sizes a veinhole array (block 14) |
+| 4 | AnimTypes [0x008661E0] | objects |
+| 5 | Map (MouseClass 0x0059FC80 / 0x0059F530) | DisplayClass: 5 layers, each vec 4 (pointers). RadarClass: vec 8 (+0x125C), vec 4 (+0x1224), 16 raw bytes. u32 Scen +0x838 (theater). The 0x4F3C-byte map image; img[+0x68] × 4 bytes (cell pointer array); 12 × img[+0x48] × 2 bytes; vec 16 (+0x50); u32 N + N Cell objects (map iterator order); vec 4 (+0x115C: the cells with tags, list +0x1158, count +0x1168); vec 4 (+0xE0) |
+| 6 | Tubes [0x008661C8] | objects |
+| 7 | Globals (0x00657A60 / 0x00657C40) | u32 GasSystem [0x00A40D20], u32 PlayerPtr [0x00A35DB4], u32 Frame [0x00A40D2C]; vec 4 CurrentObjects [0x00A40C60]; 0x1B0 bytes [0x00850EA0]; ion storm (0x0051F3F0: 34 bytes, then 3 × vec 4 of anims); vec 4 LogicTriggers [0x00866160]; vec 4 MapTriggers [0x00866238]; raw 0x4C + 0x4C + 0x98 + 0x13 + 0x3C0 + 4 (crate tables, MissionControl, 0x00AB9174) |
+| 8 | Logic (0x00534A10) | vec 4 (pointers) |
+| 9 | Tactical | one object |
+| 10 | Inline vectors | objects each: HouseTypes [A35D08], Houses [A32298], Units [866198], UnitTypes [A35D48], InfantryTypes [A40350], Infantry [A35E48], BuildingTypes [A35CD8], Buildings [A40AF8], AircraftTypes [A3D278], Aircraft [A40398], Anims [A40960], TaskForces [A40890], TeamTypes [A40C48], Teams [866178], ScriptTypes [866258], Scripts [839900], TagTypes [ABFEA0], Tags [ABFE48], TriggerTypes [866208], Triggers [A40AA0], AITriggerTypes [A3D260] |
+| 11 | Helpers 0x006580C0.. (stride 0x80) | objects each: TActions [ABFD88], TEvents [AC0808], Factories [A35E90], VoxelAnimTypes [A40AE0], VoxelAnims [8399D0], WarheadTypes [839B00], WeaponTypes [839B90], ParticleTypes [A35E00], Particles [A35E28], ParticleSystemTypes [A35DD0], ParticleSystems [A32280], BulletTypes [A35CF0], Bullets [A40CE8], WaypointPaths [B25590], SmudgeTypes [A40BC8], OverlayTypes [A35DE8], LightSources [A6E818], BuildingLights [866220], Sides [8661B0], Tiberiums [AC0B30], EMPulses [855A28], SuperWeaponTypes [A40338], Supers [A35D28] |
+| 12 | Super timers [0x00A35DB8] | vec 4 (pointers) |
+| 13 | Helpers (continued) | objects each: TerrainTypes [A40320], Terrains [A40940], FoggedObjects [865E90], AlphaShapes [83C648], Waves [A40BE8] |
+| 14 | Veinholes (0x00712150) | u32 count; (MapHeight + 4) × MapWidth × 2 bytes (map image +0xF4/+0xF0); per monster: u32, 0xF0 image, the same surface size, Rules +0xD4 × 8 bytes, u32, vec 4 |
+| 15 | Radar events (0x0063C310) | vec 0x40, u32 |
+| 16 | Helpers (continued) | objects each: CaptureManagers [8505A0], Parasites [A76430], Temporals [AC02E0], SpawnManagers [ABD028] |
+| 17 | Aircraft tracker [0x00839EA0] (0x00413590) | 400 × vec 4 |
+| 18 | Kamikaze [0x00A6E428] (0x00531A40) | vec 8 |
+| 19 | Bomb list [0x008322E0] (0x004367C0) | vec 4, vec 4 |
+| 20 | Bombs [0x0084EB78] (0x006590C0) | objects |
+| 21 | RadSites [0x00AB6620] (0x00659140) | objects |
+| 22 | Session (0x00672830 / 0x00672880) | only when GameType is 5 (skirmish): u32 size (0xEC), then size bytes |
+| 23 | Static sounds (0x00714A90) | vec 16 |
+| 24 | VoxClass (0x00716790 / 0x007167D0) | u32 0x566F7853 "SxoV", u32 0x566F7845 "ExoV" |
+| 25 | Theme [0x00A35D78] (0x006E8310 / 0x006E8340) | i32 +4 (score), i32 +8 (pending); the load plays the score |
+
+### Class extras (after the image)
+
+| Class | Extras |
+|---|---|
+| Unit, Infantry, Aircraft | Radio vec 4; Foot vec 4 (+0x488 / +0x47C), vec 4 (+0x4AC / +0x4A0); the locomotor object |
+| Building | Radio vec 4; vec 4 (+0x54C); vec 4 (+0x564) |
+| Locomotors | none; Drive, DropPod, Teleport, Ship and Walk add a byte flag (image +0x68, +0x2C, +0x48, +0x68, +0x38) and, if set, a nested locomotor object |
+| UnitType, InfantryType, BuildingType, AircraftType | 18 × vec 4 (TechnoType) |
+| InfantryType | then 3 × vec 4 and 0x260 raw bytes (the sequence) |
+| BuildingType | then vec 12 (+0x1408) |
+| Cell | vec 4 only when image +0x28 is non-zero |
+| House | 0x78 raw (BaseClass), vec 16, vec 4, vec 4; 12 × vec 4 (+0x5420..+0x54D0); vec 4 (+0x1AC), vec 4 (+0x48), vec 8 (+0x5504), vec 8 (+0x551C), vec 4 at +0x60, +0x78, +0x90, +0xA8, +0xC0; u32 flag and, if set, an object (+0x56CC) |
+| HouseType | 3 × vec 4 |
+| Factory, Side, Tiberium, WarheadType, ParticleSystem, Wave | vec 4 |
+| WeaponType | 2 × vec 4 |
+| FoggedObject | vec 16 |
+| ParticleType | vec 3 |
+| SpawnManager | vec 0x18 |
+| WaypointPath | vec 12 |
+| all others | none |
+
+Exercised by the four samples: everything except the Cell +0x28 list,
+the House +0x56CC object, set piggyback flags, FoggedObject, Wave,
+veinhole monsters, the kamikaze, bomb and RadSite lists, Temporal,
+CaptureManager, VoxelAnim, AlphaShape, EMPulse, BuildingLight and Tube
+(taken from the exe's Save functions only).
+
+ALL01T.sav (1.006, ra2ref, 2026-12-01) per block: 512 AnimTypes, 6,336
+cells, 22 HouseTypes, 8 Houses, 19 Units, 40 Infantry, 190 Buildings,
+11 Aircraft, 35 Anims, 435 TActions, 132 TEvents, 18 LightSources, 344
+Terrains, 4 Parasites, 7 SpawnManagers (`save_walk.py --blocks`).
+
+### Info streams and SummaryInformation (SaveGame 0x006554A0)
+
+Plain streams: "Version" (i32 1), "Internal Version" (i32 0x288CC),
+"GameType" (i32 Session.Type), "Campaign" (i32 Scen +0x224C, -1 in a
+skirmish), "Scenario Number" (i32 Scen +0x834), "Scenario Description",
+"Player Name", "Player Name2", "Player House" (PlayerPtr->Type's UI
+name), "Executable Name" ("SUN.EXE"; UTF-16 strings with their
+terminating zero), "Start Time", "Play Time", "Last Save Time"
+(FILETIME; all three the save's time).
+
+"\005SummaryInformation": byte order 0xFFFE, version 0, system version
+0x00020206, zero CLSID, one section (FMTID F29F85E0-4FF9-1068-AB91-
+08002B27B3D9) at 0x30; 14 properties in this order: 1 code page (VT_I2
+1200), 0x66 game type, 0x64 scenario number (VT_I4), 4 author (empty),
+0xA and 0xC times (VT_FILETIME), 9 version, 2 description, 3 player
+house, 0x10 internal version, 0xD time, 0x12 executable, 8 last author
+(empty), 0x65 campaign. VT_LPWSTR: u32 character count with the zero,
+the UTF-16 characters, padded to 4 bytes. A port save's set equals a
+Windows save's except for the times.
 
 The port (retro68/RA2/Persist.h, Saveload.cpp) maps each class's image
 field by field (PersistImage, explicit byte order) and re-creates the
-types from the INI files, matching the save's types by ID.
+types from the INI files, matching the save's types by ID. Blocks of
+state the port does not keep are written zeroed or empty with the same
+lengths (so save_walk.py parses port saves) and skipped on load; records
+of classes it does not persist yet are skipped by their CLSID, Size_Of
+and the extras above.

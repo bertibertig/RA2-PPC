@@ -5711,3 +5711,41 @@ in the scratchpad only (numbers, no game data).
 - Other classes' extras seen: ParticleSystemClass 0x0060CD30 a vector of
   particle pointers; FootClass's locomotor, HouseClass and SideClass
   vectors belong to the other areas.
+
+## Save games: save order (m7.2, agent A, 2026-12-02)
+
+- Put_All 0x006558B0 and Get_All 0x00656B80 write and read 25 blocks in
+  a fixed order (re/formats/save.md "Block order"): the scenario, a
+  0x44-byte block, Rules, AnimTypes, the map with its cells, Tubes, the
+  globals (GasSystem, PlayerPtr, Frame, the selection, the ion storm,
+  the trigger lists, rules tables), Logic, the Tactical, 21 inline
+  object vectors, the helper vectors 0x006580C0.. (stride 0x80), the
+  super timers, more helper vectors, the veinholes, the radar events,
+  the aircraft tracker, the kamikaze and bomb lists, Bombs, RadSites,
+  the skirmish's session options (GameType 5 only: u32 0xEC + 0xEC
+  bytes), the static sounds, VoxClass's "SxoV"/"ExoV" markers and the
+  theme (+4 score, +8 pending).
+- The Scenario block stops the elapsed timer before its image (total
+  += now - start, start = -1) and starts it again after the save; the
+  scenario image keeps the RandomClass state at +0x218 (the load
+  continues the save's random sequence).
+- The exe's House load 0x004EDA60 does not read the base edge cell list
+  (+0x5610); the port rebuilds it from the cells' BaseOwners bits after
+  the load (in map order, so later AI picks may differ from a
+  Windows load until that order is traced).
+- Map +0x1158 (data +0x115C, count +0x1168) is the list of cells that
+  carry a tag (MapClass::vf19 0x00559D80 removes a tag's cells), CellStruct
+  items; SOV01T.sav holds 316.
+- SaveGame 0x006554A0's SummaryInformation: 14 properties, code page
+  1200, "SUN.EXE" as executable, empty author and last author, all three
+  times the save's; the port writes the same bytes (checked against
+  SAVE0029.SAV: equal but for the times).
+- Verified on the host: save_walk.py consumes ALL01T.sav, SOV01T.sav,
+  SAVE0029.SAV and SAVE4823.SAV to the last byte; a port save at frame
+  300 of the MP06T2 skirmish (tests/autotest/phase7-save.txt) parses to
+  the last byte when the HouseType and Side extras (agent C) are left
+  out; the in-game save dialog (phase7-save-dialog.txt) writes a save
+  through Save_Game; Load_Game reads the port save and the four Windows
+  saves through the container, the scenario re-read and Get_All up to
+  HouseTypes, where it stops with "HouseTypeClass at <pos>: class not
+  ported" (not yet in this branch). Not run in QEMU or on the PowerBook.

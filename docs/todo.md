@@ -1480,11 +1480,14 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
   - [ ] Walk's piggyback slot (+0x38) is not ported (a carried
         locomotor is dropped on load); Mech, Tunnel and DropPod are
         stubs that keep only the base fields.
-  - [ ] With Get_All (agent A): selection lists (CurrentObjects), the
-        base-area edge list, Swizzle_Process before Persist_Loaded.
-  - [ ] RA2StgReadStream (win32_storage.c) finds no CONTENTS in
+  - [x] With Get_All (agent A): selection lists (CurrentObjects, read
+        as swizzled pointer lists, refilled after Swizzle_Process), the
+        base-area edge list (not in the save: rebuilt from the cells'
+        BaseOwners bits after the load, map order), Swizzle_Process
+        before Persist_Loaded.
+  - [x] RA2StgReadStream (win32_storage.c) finds no CONTENTS in
         ALL01T.sav, which is 722643 bytes (its last sector is short);
-        padded to whole sectors it loads. Accept a short last sector.
+        padded to whole sectors it loads (main bbd44b7).
 - [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
       task forces, scripts, triggers, tags, actions, events, AI triggers,
       waypoint paths.
@@ -1507,9 +1510,47 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       port lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
       radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects do
       not appear (cells hold them).
-- [ ] LoadGame must call TiberiumClass::Init_Growth / Init_Spread after
-      Get_All (0x00656890) and recompute the passability/zones (the
-      exe's cell load zeroes +0x4C).
+- [x] LoadGame calls TiberiumClass::Init_Growth / Init_Spread after
+      Get_All (0x00656890) and Map_Init_Zones (passability and zones).
+- [x] Save order (agent A): Put_All 0x006558B0 / Get_All 0x00656B80 in
+      the exe's block order (RA2/Saveload.cpp; re/formats/save.md "Block
+      order"), SaveGame 0x006554A0 (the info streams and the
+      SummaryInformation property set, field for field as a Windows
+      save) and LoadGame 0x00656890 (the scenario re-read, the dynamic
+      objects removed, Get_All, the post-load steps);
+      tools/save_walk.py is an exact structured parser (the four samples
+      to the last byte). Host test tests/autotest/phase7-save.txt
+      (RA2_SAVE_AT_FRAME / RA2_LOAD_AT_FRAME). Open:
+  - [ ] A port save parses in save_walk.py except the HouseType and Side
+        extras (agent C's classes write them); Houses and Factories are
+        written empty until HouseClass/FactoryClass derive from
+        AbstractClass. Get_All stops at HouseTypes (class not ported)
+        for port and Windows saves.
+  - [ ] Get_All skips records of classes the port does not persist
+        (Terrain, Anim, ParticleSystem, Particle, LightSource, Parasite,
+        Bullet, TAction, TEvent, WaypointPath, Wave, FoggedObject, ...;
+        pointers to them become 0); the extras of Wave, FoggedObject,
+        Temporal, Tube, AlphaShape, RadSite, Bomb, EMPulse, BuildingLight
+        and VoxelAnim come from the exe's Save only (no sample has one).
+        The scenario's terrains stay while TerrainClass is skipped.
+  - [ ] Blocks not kept (written zero/empty, skipped on load): the
+        0x44-byte block 0x00855A90, Rules' image and 83 lists (rules
+        from RULES.INI), the radar's lists, the map's cell pointer and
+        short arrays, the tagged-cell list (Map +0x1158; the port's
+        TaggedCells in Tag.cpp is not rebuilt), the land speed table,
+        crate and mission tables, the aircraft tracker, kamikaze, bomb
+        and radar event lists, the session options, the static sounds,
+        the veinhole monsters, the super timers, the scenario's three
+        type lists.
+  - [ ] GasSystem (0x00A40D20) is file-local in Particle.cpp: written 0
+        and not restored until Particle.cpp exports it.
+  - [ ] LoadGame's unported steps: 0x0065D2C0's rest, the tab/sidebar/
+        radar refresh, 0x00A40D04, 0x006F30F0 (TextLabel). A failed load
+        leaves the game undefined (the caller must return to the menu).
+  - [ ] Load from a running game: Read_Scenario_Data deletes the units
+        before the buildings, whose AI factories point at the objects in
+        production; Load_Game abandons every factory's production first.
+        Combat's delete queue is not cleared by the scenario clear.
 - [x] Types (agent D): every type class matched by ID, load constructors
       safe for scratch objects, the exe's extras both directions
       (TechnoType's 18 vectors, BuildingType DockingOffsets, InfantryType

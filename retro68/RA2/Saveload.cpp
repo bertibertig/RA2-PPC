@@ -225,9 +225,15 @@ bool Fail(PersistStream &stream, char const *what)
 
 // A vector of objects (the exe's inline loops and the helpers 0x006580C0..):
 // u32 count, then each object (OleSaveToStream). Load: new objects are
-// added to `list` (matched ones are in it already).
+// added to `list` (matched ones are in it already). A record of a class
+// the port does not persist yet but whose extras are known is skipped
+// (Skip_Unported_Record; pointers to it become 0). `replace`: the list's
+// objects from the scenario load are deleted once the save's objects
+// load (the terrains: kept while their class is skipped).
+bool Skip_Unported_Record(PersistStream &stream, unsigned start);
+
 template<class T>
-bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list)
+bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list, bool replace = false)
 {
     Block = name;
     if (!stream.Loading) {
@@ -248,10 +254,16 @@ bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list)
     int count = 0;
     if (!stream.I32(count) || count < 0)
         return Fail(stream, "count");
+    int skipped = 0;
+    TypeList<T *> fresh;
     for (int i = 0; i < count; i++) {
         unsigned at = stream.Position;
         AbstractClass *object = Persist_Load_Object(stream);
         if (stream.Failed) {
+            if (Skip_Unported_Record(stream, at)) {
+                skipped++;
+                continue;
+            }
             RA2LogAlways("Get_All: %s: object %d of %d at stream position %u not loaded", name, i, count, at);
             return false;
         }
@@ -259,9 +271,18 @@ bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list)
             continue;  // a scratch object (a type the port does not have)
         Loaded.Add(object);
         T *t = From_Abstract<T>(object);
-        if (t != 0 && list.Index_Of(t) < 0)
-            list.Add(t);
+        if (t != 0) {
+            fresh.Add(t);
+            if (list.Index_Of(t) < 0)
+                list.Add(t);
+        }
     }
+    if (skipped > 0)
+        RA2LogAlways("Get_All: %s: %d of %d objects skipped (their class does not persist yet)", name, skipped, count);
+    if (replace && fresh.Count() > 0)
+        for (int i = list.Count() - 1; i >= 0; i--)
+            if (fresh.Index_Of(list[i]) < 0)
+                delete list[i];
     return true;
 }
 
@@ -334,6 +355,56 @@ bool Unkept_Vector(PersistStream &stream, char const *name, unsigned size, int *
         return stream.Skip((unsigned)count * size);
     }
     return true;
+}
+
+// The records Get_All may skip: the classes the port does not persist
+// yet whose extras are known (re/formats/save.md, the class extras;
+// tools/save_walk.py): each vector's element size. Exercised by the
+// sample saves: Terrain, Anim, ParticleSystem, LightSource, Parasite,
+// TAction, TEvent, WaypointPath; the others from the exe's Save only.
+struct SkipClass {
+    char const *Name;
+    int Vectors;
+    unsigned Size[2];
+};
+SkipClass const SkipClasses[] = {
+    {"TerrainClass", 0, {0, 0}},       {"AnimClass", 0, {0, 0}},
+    {"ParticleSystemClass", 1, {4, 0}}, {"ParticleClass", 0, {0, 0}},
+    {"LightSourceClass", 0, {0, 0}},   {"ParasiteClass", 0, {0, 0}},
+    {"BulletClass", 0, {0, 0}},        {"VoxelAnimClass", 0, {0, 0}},
+    {"TActionClass", 0, {0, 0}},       {"TEventClass", 0, {0, 0}},
+    {"WaypointPathClass", 1, {12, 0}}, {"WaveClass", 1, {4, 0}},
+    {"FoggedObjectClass", 1, {16, 0}}, {"EMPulseClass", 0, {0, 0}},
+    {"BuildingLightClass", 0, {0, 0}}, {"TemporalClass", 0, {0, 0}},
+    {"TubeClass", 0, {0, 0}},          {"AlphaShapeClass", 0, {0, 0}},
+    {"RadSiteClass", 0, {0, 0}},       {"BombClass", 0, {0, 0}},
+};
+
+bool Skip_Unported_Record(PersistStream &stream, unsigned start)
+{
+    if (start + 16 > stream.Size)
+        return false;
+    PersistCLSID clsid;
+    memcpy(clsid.Bytes, stream.Data + start, 16);
+    PersistClassEntry const *entry = Persist_Class_By_CLSID(clsid);
+    if (entry == 0)
+        return false;
+    SkipClass const *skip = 0;
+    for (unsigned i = 0; i < sizeof(SkipClasses) / sizeof(SkipClasses[0]); i++)
+        if (strcmp(SkipClasses[i].Name, entry->Name) == 0)
+            skip = &SkipClasses[i];
+    if (skip == 0)
+        return false;
+    stream.Failed = false;
+    stream.Position = start + 16;
+    stream.Skip(4 + (unsigned)entry->Size);
+    for (int v = 0; v < skip->Vectors; v++) {
+        int count = 0;
+        if (!stream.I32(count) || count < 0 || count > 0x100000)
+            return false;
+        stream.Skip((unsigned)count * skip->Size[v]);
+    }
+    return !stream.Failed;
 }
 
 // ---------------------------------------------------------------------------
@@ -708,8 +779,8 @@ void Remove_Dynamic_Objects(void)
         delete Buildings[Buildings.Count() - 1];
     while (Aircraft.Count() > 0)
         delete Aircraft[Aircraft.Count() - 1];
-    while (Terrains.Count() > 0)
-        delete Terrains[Terrains.Count() - 1];
+    // The terrains stay until the save's load (Objects, replace): while
+    // TerrainClass does not persist, the scenario's trees remain.
     while (AnimClass::Array.Count() > 0)
         delete AnimClass::Array[AnimClass::Array.Count() - 1];
     while (BulletClass::Array.Count() > 0)
@@ -727,6 +798,39 @@ void Remove_Dynamic_Objects(void)
     Free_Houses();
     Scen.Random.Disabled = false;
     Persist_Log("Load_Game: the scenario's dynamic objects removed");
+}
+
+// Port only: the AI houses' base edge cells (HouseClass +0x5610, the
+// port's AIData.BaseCells) are not in the save (the exe's House load
+// 0x004EDA60 does not read them); rebuilt from the loaded cells' base
+// area bits (CellClass +0xDC): a marked cell with some but not all of its
+// eight neighbours marked (Base.cpp's update rule). The order is the
+// map's iteration order, not the order the game built them in.
+void Rebuild_Base_Cells(void)
+{
+    static int const dx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static int const dy[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+    for (int h = 0; h < Houses.Count(); h++)
+        Houses[h]->AIData.BaseCells.Clear();
+    Map.Iterator_Reset();
+    for (CellClass *cell = Map.Iterator_Next(); cell != 0; cell = Map.Iterator_Next()) {
+        if (cell->BaseOwners == 0)
+            continue;
+        for (int h = 0; h < Houses.Count(); h++) {
+            HouseClass *house = Houses[h];
+            unsigned bit = 1u << (house->ArrayIndex & 31);
+            if ((cell->BaseOwners & bit) == 0)
+                continue;
+            int marked = 0;
+            for (int d = 0; d < 8; d++) {
+                CellClass const *n = Map.Cell_Ptr(cell->MapCoords.X + dx[d], cell->MapCoords.Y + dy[d]);
+                if (n != 0 && (n->BaseOwners & bit) != 0)
+                    marked++;
+            }
+            if (marked > 0 && marked < 8)
+                house->AIData.BaseCells.Add(cell->MapCoords);
+        }
+    }
 }
 
 } // namespace
@@ -794,7 +898,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "Supers", Supers);
     ok = ok && Unkept_Vector(stream, "super timers 0x00A35DB8", 4);
     ok = ok && Objects(stream, "TerrainTypes", TerrainTypeClass::Array);
-    ok = ok && Objects(stream, "Terrains", Terrains);
+    ok = ok && Objects(stream, "Terrains", Terrains, true);
     ok = ok && Objects_Unlisted(stream, "FoggedObjects 0x00865E90");
     ok = ok && Objects_Unlisted(stream, "AlphaShapes 0x0083C648");
     ok = ok && Objects_Unlisted(stream, "Waves 0x00A40BE8");
@@ -1156,6 +1260,7 @@ bool Load_Game(char const *file)
     // (not ported), 0x00A40D04 (the in-game sidebar blit, not ported),
     // GameActive 0x00A40380, 0x006F30F0 (TextLabel, not ported).
     Map_Init_Zones();
+    Rebuild_Base_Cells();
     TiberiumClass::Init_Growth();
     TiberiumClass::Init_Spread();
     GameActive = true;
