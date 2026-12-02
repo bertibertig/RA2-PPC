@@ -1104,3 +1104,51 @@ int UnitClass::Transport_Unload(void)
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
 // ---- end ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. UnitClass::Load (game.exe 0x00707C20):
+// out of the unique ID table, FootClass's Load, the NoInit vtables, the
+// ID table entry again, fix-ups for +0x5AC (Type) and +0x5B0
+// (FollowerCar), +0x5C4 (the EBolt) cleared. Save (0x00707DB0) ends the
+// EBolt and is FootClass's.
+
+#include "Persist.h"
+
+UnitClass::UnitClass(NoInitClass const &x) :
+    FootClass(x)
+{
+    Type = 0;
+    FollowerCar = 0;
+    Animation = 0;
+    FlagHouse = -1;
+    IsDeploying = false;
+    UnloadKeep = 0;
+    IsHarvesting = false;
+    IsUnloading = false;
+    NoOreFound = false;
+}
+
+void UnitClass::Persist(PersistImage &image)
+{
+    FootClass::Persist(image);
+    // +0xE0 is ObjectClass's stage: the harvesters' HarvStage (Techno)
+    // and the visceroids' Animation share it; only a visceroid writes
+    // its Animation.
+    if (image.Loading || (Type != 0 && (Type->SmallVisceroid || Type->LargeVisceroid)))
+        image.I32(0xE0, Animation);
+    image.Bool(0x328, NoOreFound);
+    image.Bool(0x57C, IsDeploying);  // FootClass's Unknown57C byte
+    image.Ptr(0x5AC, Type);
+    image.Ptr(0x5B0, FollowerCar);
+    image.I32(0x5B4, FlagHouse);
+    image.Bool(0x5B9, IsUnloading);
+    image.Bool(0x5BA, IsHarvesting);
+    image.I32(0x5CC, UnloadKeep);
+}
+
+void UnitClass::Persist_Loaded(void)
+{
+    FootClass::Persist_Loaded();
+}
+
+PERSIST_FACTORY(UnitClass, RTTI_UNIT);

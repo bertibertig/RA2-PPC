@@ -795,3 +795,52 @@ bool ObjectClass::Limbo(void)
     IsInLimbo = true;
     return true;
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. ObjectClass::Load (game.exe 0x005D4760;
+// MissionClass and RadioClass use it as their own): AbstractClass's part,
+// fix-ups for +0x30 (Next), +0x34 (the tag), +0x38 and +0x18 (not kept
+// by the port), +0x94 cleared. Save is AbstractClass's (0x004100C0).
+
+#include "Persist.h"
+
+ObjectClass::ObjectClass(NoInitClass const &x) :
+    AbstractClass(x)
+{
+    IsSelected = false;
+    AttachedTag = 0;
+    Next = 0;
+    Strength = 0;
+    IsDown = false;
+    IsInLimbo = true;
+    OnBridge = false;
+    IsActive = false;
+    InLayer = LAYER_NONE;
+    Coord = Make_Coord(0, 0, 0);
+    FallRate = 0;
+    HasParachute = false;
+    IsFallingDown = false;
+    DamageOnLanding = false;
+    RandomDraw = -1;
+}
+
+void ObjectClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.I32(0x2C, FallRate);
+    image.Ptr(0x30, Next);
+    // The tag's InstanceCount is in the tag's own image: the pointer is
+    // taken as it is (no Attach_Tag).
+    image.Ptr(0x34, AttachedTag);
+    image.I32(0x6C, Strength);
+    image.Bool(0x74, IsDown);
+    image.Bool(0x76, IsInLimbo);
+    image.Bool(0x77, IsSelected);
+    image.Bool(0x78, HasParachute);
+    image.Bool(0x79, OnBridge);
+    image.Bool(0x7A, IsFallingDown);
+    image.Bool(0x7C, DamageOnLanding);
+    image.Bool(0x7D, IsActive);
+    image.Enum32(0x80, InLayer);
+    image.Coord(0x88, Coord);
+}

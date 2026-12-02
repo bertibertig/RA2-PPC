@@ -27,6 +27,10 @@ public:
     virtual ~HoverLocomotionClass(void);
     virtual LocomotorKind Kind(void) const { return LOCO_HOVER; }
 
+    // ---- Phase 7 (m7.2): the image (Locomotion.h) ----
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // ILocomotion (slot numbers in Locomotion.h)
     virtual void Link_To_Object(FootClass *object);      // 0x004FB960
     virtual bool Is_Moving(void);                        // 0x004FC880

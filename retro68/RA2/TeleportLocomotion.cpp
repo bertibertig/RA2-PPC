@@ -398,3 +398,22 @@ bool TeleportLocomotionClass::Process(void)
     }
     return false;
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x006E1770 / 0x006E1810: the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void TeleportLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.Coord(0x1C, MovingTo);
+    image.Coord(0x28, Target);
+    image.Bool(0x34, IsMoving);
+    image.Bool(0x35, Unknown35);
+    image.Bool(0x36, Unknown36);
+    image.I32(0x38, State);
+    Persist_Timer(image, 0x3C, Timer);
+    // +0x48 Piggybackee: the flag and the carried locomotor follow the image.
+}
+// ---- end Phase 7 ----

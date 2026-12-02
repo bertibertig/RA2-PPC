@@ -24,6 +24,12 @@ public:
     explicit TechnoClass(HouseClass *house);
     virtual ~TechnoClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit TechnoClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     virtual HouseClass *Owner(void) const { return House; }
     virtual bool Is_Techno(void) const { return true; }
     virtual TechnoTypeClass const *Techno_Type_Class(void) const = 0;

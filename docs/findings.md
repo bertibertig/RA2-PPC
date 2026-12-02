@@ -5589,3 +5589,66 @@ V = verified (disassembly, host log or dump), I = inferred.
   (0x006D0510), gated by Options.UnitActionLines.
 - **Colours.** In the playtest skirmish the player is DarkBlue and the AI
   Purple; no bug.
+
+## Save games: techno family (m7.2, 2026-12-02)
+
+Object records (re/formats/save.md): CLSID, u32 old address, the
+Size_Of() x86 image, then the class's extras in this order (checked by
+decoding every techno record of ALL01T.sav, SOV01T.sav and two fresh
+1.006 skirmish saves, SAVE0029/SAVE4823 from ra2ref: each record ends
+exactly where the next begins):
+
+- **RadioClass** (Load 0x00636C60 / Save 0x00636D20): u32 count, then
+  that many pointers (the contact vector; the count equals image +0xD0,
+  the vector's allocated size, normally 1).
+- **FootClass** (0x004C9D10 / 0x004C9FE0): after Radio's: the NavQueue
+  (+0x478, data +0x47C, count +0x488) and the DestinationQueue (+0x49C,
+  data +0x4A0, count +0x4AC), each u32 count + pointers; then the
+  locomotor through OleSaveToStream: 16-byte CLSID (16 zero bytes for
+  none), u32 old address, the locomotor's image (CLSIDs::Save
+  0x0053D360 / Load 0x0053D3C0), and for the IPiggyback classes a byte
+  flag plus the carried locomotor the same way.
+- **BuildingClass** (0x0044EF90 / 0x0044F2F0): after Techno's extras two
+  pointer vectors (+0x53C: data +0x540, count +0x54C; +0x554: data
+  +0x558, count +0x564), u32 count + pointers each.
+- Object, Mission, Techno, Unit, Infantry, Aircraft add no extras.
+
+Locomotor images (Size_Of / piggyback slot): Drive 0x70 / +0x68, Ship
+0x70 / +0x68 (Drive's layout), Walk 0x3C / +0x38, DropPod 0x30 / +0x2C,
+Teleport 0x4C / +0x48; Hover 0x78, Fly 0x60, Jumpjet 0x90, Mech 0x34,
+Rocket 0x58, Tunnel 0x3C (none). Base part: +0x08 owner, +0x0C LinkedTo
+(the same foot), +0x10 powered, +0x11 dirty flag, +0x14 COM reference
+count (1 in every save).
+
+Exe structures in the images: FacingClass 0x18 bytes (desired +0, start
++4, timer +8, ROT +0x14); CDTimerClass 12 bytes (start +0, an unused
+word +4 that holds heap garbage, time left +8). The Iron Curtain timer is
+at Techno +0x154; the port's IronCurtain.State had been placed at +0x16C,
+which is the unused word of the timer at +0x160 (garbage in the saves),
+so the state is not saved (open item: find its real field).
+
+Load-time side effects: Unit, Infantry, Building and Aircraft Load remove
+the object from the unique ID table (0x00ABFF58) and add it again with
+its saved ID (port: TechnoClass::Persist_Loaded). Layers and Logic are
+pointer lists saved by LayerClass (0x00534A80; Get_All's part); cell
+occupation comes back with the cells' occupier pointers and
+ObjectClass::Next (+0x30). The building's [Structures] flags sit at
++0x530 (power), +0x599 (nominal), +0x59A (rebuild), +0x59B (AI
+repairable), +0x5AC (sellable) (0x0044AB80).
+
+Plausibility over the four saves (scratch decoder, not in the repo;
+units/infantry/buildings/aircraft/locomotors): ALL01T 19/40/190/11/70,
+SOV01T 78/60/161/0/138, SAVE0029 15/19/33/0/34, SAVE4823 19/23/49/0/42.
+Every type pointer is an announced type of the right class, strength is
+at most the type's, house pointers are houses, coordinates lie in the
+map, missions -1..29, veterancy 0..2, biases 1.0, radio counts match
++0xD0, every locomotor's owner and link are its foot. Mid-game values
+look right (harvester storage 39.0/35.0 with IsHarvesting, Drive track
+numbers while driving, LastStrength = strength).
+
+Port: a NoInit constructor and Persist / Persist_Extra / Persist_Loaded
+per class, helpers in RA2/TechnoPersist.h, Locomotor_Persist in
+Locomotion.cpp. Fields the port keeps are mapped at their exe offsets;
+the rest of the image is written as zero. Test aid
+RA2/PersistTechnoTest.cpp (RA2_PERSIST_TEST, RA2_PERSIST_SAV;
+tests/autotest/phase7-techno-persist.txt).
