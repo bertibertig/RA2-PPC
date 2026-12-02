@@ -40,6 +40,7 @@
 #include <Events.h>
 #include <Files.h>
 #include <LowMem.h>
+#include <MachineExceptions.h> /* CrashHandler: restore the display */
 #include <Menus.h>
 #include <Processes.h>
 #include <Quickdraw.h>
@@ -67,6 +68,12 @@ static unsigned short *gColumnMap, *gRowMap;
 
 /* options.cfg display_mode=switch (see the top). */
 static int gSwitchDisplay;
+/* options.cfg restore_display=1 (or WxH): only put back the desktop mode a crashed
+   run left switched (RA2Display.saved), then quit (tools/machw.py). */
+static int gRestoreDisplayOnly;
+/* restore_display=WxH: without the file, switch to that size (the
+   PowerBook's 1024x768) when the screen is still at a game size. */
+static unsigned long gRestoreWidth, gRestoreHeight;
 
 /* Direct presentation (Mac): when the display shows the game's mode
    unscaled in the game's pixel format, the changed rectangles of the front
@@ -765,6 +772,11 @@ static void LoadOptions(void)
             gLogPerLine = strcmp(value, "line") == 0; /* perf (Phase 5) */
         else if (strcmp(line, "display_mode") == 0)
             gSwitchDisplay = strcmp(value, "switch") == 0;
+        else if (strcmp(line, "restore_display") == 0) {
+            gRestoreDisplayOnly = strcmp(value, "0") != 0;
+            if (sscanf(value, "%lux%lu", &gRestoreWidth, &gRestoreHeight) != 2)
+                gRestoreWidth = gRestoreHeight = 0;
+        }
 #ifdef macintosh
         else if (strcmp(line, "yield_ticks") == 0)
             Mac_YieldTicks = strtoul(value, NULL, 10);
@@ -829,6 +841,53 @@ static pascal void ModeIterator(void *userData, DMListIndexType index, DMDisplay
     }
 }
 
+/* The desktop's mode is also kept in RA2Display.saved beside the app while
+   the game's mode is on, and removed when it is put back. A run that ends
+   without the restore (a crash the exception handler cannot catch, a
+   forced quit) leaves the file: the next start restores that mode instead
+   of taking the game's mode for the desktop's, and restore_display=1
+   (tools/machw.py after such a run) restores it straight away. */
+#define SAVED_MODE_FILE "RA2Display.saved"
+
+static int ReadSavedMode(VDSwitchInfoRec *mode)
+{
+    unsigned long data = 0, depth = 0;
+    FILE *file = fopen(SAVED_MODE_FILE, "r");
+    int ok;
+
+    if (file == NULL)
+        return 0;
+    ok = fscanf(file, "%lu %lu", &data, &depth) == 2;
+    fclose(file);
+    if (!ok)
+        return 0;
+    memset(mode, 0, sizeof(*mode));
+    mode->csData = data;
+    mode->csMode = (unsigned short)depth;
+    return 1;
+}
+
+/* remove() does nothing in Retro68's library: the File Manager's delete
+   (default volume and folder = the app's, as for fopen). */
+static void DeleteSavedMode(void)
+{
+    static const unsigned char name[] = "\pRA2Display.saved";
+
+    HDelete(0, 0, name);
+}
+
+static void WriteSavedMode(const VDSwitchInfoRec *mode)
+{
+    FILE *file = fopen(SAVED_MODE_FILE, "w");
+
+    if (file == NULL)
+        return;
+    fprintf(file, "%lu %lu\n", (unsigned long)mode->csData, (unsigned long)mode->csMode);
+    fclose(file);
+}
+
+static void RestoreDisplay(void);
+
 static void SwitchDisplay(unsigned long width, unsigned long height)
 {
     GDHandle device = GetMainDevice();
@@ -861,11 +920,19 @@ static void SwitchDisplay(unsigned long width, unsigned long height)
     }
     /* The desktop's mode, restored on exit (not the game's earlier one). */
     if (!gModeSwitched) {
+        long desktopWidth = (**device).gdRect.right - (**device).gdRect.left;
+
         memset(&gSavedMode, 0, sizeof(gSavedMode));
-        if (DMGetDisplayMode(device, &gSavedMode) != noErr) {
+        /* Still in a game mode left by a run that did not restore: the
+           desktop's is the one in the file. */
+        if (desktopWidth <= 800 && ReadSavedMode(&gSavedMode))
+            RA2Log("shell: the last run left %ldx? switched; desktop mode %lu from " SAVED_MODE_FILE,
+                   desktopWidth, (unsigned long)gSavedMode.csData);
+        else if (DMGetDisplayMode(device, &gSavedMode) != noErr) {
             RA2Log("shell: current display mode unknown; not switching");
             return;
         }
+        WriteSavedMode(&gSavedMode);
     }
     depthMode = search.depthMode;
     DMBeginConfigureDisplays(&state);
@@ -875,6 +942,8 @@ static void SwitchDisplay(unsigned long width, unsigned long height)
         RA2Log("shell: switching to %lux%lu failed (%d)", width, height, (int)error);
         return;
     }
+    if (!gModeSwitched)
+        atexit(RestoreDisplay); /* exit() paths that skip the shutdown */
     gModeSwitched = 1;
     RA2Log("shell: display switched to %lux%lu, mode %lu depth 0x%lx%s", width, height, search.mode,
             search.depthMode, search.preferred ? "" : " (not preferred)");
@@ -901,6 +970,74 @@ static void RestoreDisplay(void)
     DMBeginConfigureDisplays(&state);
     DMSetDisplayMode(GetMainDevice(), gSavedMode.csData, &depthMode, 0, state);
     DMEndConfigureDisplays(state);
+    DeleteSavedMode();
+}
+
+/* restore_display=1 (or WxH): a crashed run's mode back to the desktop's. */
+static void RestoreSavedDisplay(void)
+{
+    GDHandle device = GetMainDevice();
+    long width = device ? (**device).gdRect.right - (**device).gdRect.left : 0;
+
+    if (ReadSavedMode(&gSavedMode) && width <= 800) {
+        gModeSwitched = 1;
+        RestoreDisplay();
+        RA2Log("shell: desktop mode %lu restored from " SAVED_MODE_FILE, (unsigned long)gSavedMode.csData);
+    } else if (width <= 800 && gRestoreWidth != 0) {
+        /* No file (an older build crashed): the given desktop size. */
+        DeleteSavedMode();
+        SwitchDisplay(gRestoreWidth, gRestoreHeight);
+        gModeSwitched = 0; /* this is the desktop's mode now */
+        DeleteSavedMode();
+        RA2Log("shell: restore_display: switched to %lux%lu", gRestoreWidth, gRestoreHeight);
+    } else {
+        DeleteSavedMode();
+        RA2Log("shell: restore_display: nothing to restore (screen %ld wide)", width);
+    }
+}
+
+/* A crash (access fault, illegal instruction, ...) would leave the game's
+   display mode: the handler sends the program to CrashExit, which logs the
+   fault, restores the mode and quits. Other exceptions go on to the system
+   (MacsBug, the error dialog). */
+static volatile int gCrashing;
+static unsigned long gCrashKind, gCrashPC, gCrashAddress;
+
+static void CrashExit(void)
+{
+    RA2Log("shell: crash (exception %lu at PC 0x%08lX, address 0x%08lX); display restored, quitting", gCrashKind,
+           gCrashPC, gCrashAddress);
+    RestoreDisplay();
+    CloseLog();
+    ExitToShell();
+}
+
+static OSStatus CrashHandler(ExceptionInformation *exception)
+{
+    void **tvector = (void **)(void *)CrashExit; /* CFM: {code, TOC} */
+
+    switch (exception->theKind) {
+    case kIllegalInstructionException:
+    case kAccessException:
+    case kUnmappedMemoryException:
+    case kExcludedMemoryException:
+    case kReadOnlyMemoryException:
+    case kUnresolvablePageFaultException:
+    case kPrivilegeViolationException:
+    case kStackOverflowException:
+        break;
+    default:
+        return -1;
+    }
+    if (gCrashing || !gModeSwitched)
+        return -1; /* nothing to put back, or a crash in CrashExit: the system's */
+    gCrashing = 1;
+    gCrashKind = exception->theKind;
+    gCrashPC = exception->machineState->PC.lo;
+    gCrashAddress = exception->machineState->DAR.lo;
+    exception->machineState->PC.lo = (unsigned long)tvector[0];
+    exception->registerImage->R2.lo = (unsigned long)tvector[1];
+    return noErr;
 }
 #else
 static void SwitchDisplay(unsigned long width, unsigned long height)
@@ -910,6 +1047,10 @@ static void SwitchDisplay(unsigned long width, unsigned long height)
 }
 
 static void RestoreDisplay(void)
+{
+}
+
+static void RestoreSavedDisplay(void)
 {
 }
 
@@ -1400,6 +1541,14 @@ int RA2PlatformInitialize(void)
 #endif
     LoadOptions();
     atexit(CloseLog); /* perf (Phase 5): lines logged after the shutdown */
+    if (gRestoreDisplayOnly) {
+        RestoreSavedDisplay();
+        CloseLog();
+        return 0;
+    }
+#ifdef macintosh
+    InstallExceptionHandler(CrashHandler);
+#endif
     if (gSwitchDisplay)
         SwitchDisplay((unsigned long)gGameWidth, (unsigned long)gGameHeight);
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {

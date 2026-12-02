@@ -4699,3 +4699,25 @@ ui-*.txt).
   difference wrapped and the shell exited at once ("the game did not
   quit") before the game loop logged its frame and logic totals (seen in
   several PowerBook runs). Now compared signed.
+
+## Display mode restore (2026-12-02, c24b8f9)
+
+- The PowerBook sometimes stayed at 640x480 after a run. Causes:
+  - crashes, where nothing restores the mode;
+  - forced quits;
+  - exit() paths that skip RA2PlatformShutdown;
+  - a start in an already-switched mode, which took 640x480 for the
+    desktop's mode.
+- Now:
+  - the desktop mode is kept in RA2Display.saved while the game's mode
+    is on;
+  - a start at a game size (≤800 wide) restores the mode from that file;
+  - atexit(RestoreDisplay) covers the exit() paths;
+  - a PPC exception handler (InstallExceptionHandler) redirects access
+    faults and illegal instructions to CrashExit, which logs the PC and
+    address, restores the mode and calls ExitToShell;
+  - restore_display=1|WxH restores and quits, and tools/machw.py runs
+    it after every autotest that left the file or a screen narrower
+    than 1024 (`machw.py restore-display` by hand).
+- Retro68's libretro implements unlink/rename as "return -1", so
+  remove() does nothing on the Mac; the file is deleted with HDelete.
