@@ -33,7 +33,8 @@
 //                            strength)
 //   log TEXT
 // SEL: "TYPE[,TYPE..]|*" optionally followed by "@X,Y,R" (within R cells)
-// and "house=N" (HouseClass ArrayIndex; default: the player's for the
+// and "house=N" (HouseClass ArrayIndex; default: the player's (and the
+// PlayerControl houses'; "house=player" names them for the waits) for the
 // selection, any house for waits and attack_all).
 // Log lines: "Campaign play: ...".
 
@@ -120,7 +121,7 @@ void Parse_Selector(char const *text, Selector &sel, int house_default)
     }
     char const *house = strstr(text, "house=");
     if (house != 0)
-        sel.House = atoi(house + 6);
+        sel.House = strncmp(house + 6, "player", 6) == 0 ? -2 : atoi(house + 6);  // Phase 7: house=player
     char const *near = strchr(text, '@');
     if (near != 0 && sscanf(near + 1, "%d,%d,%d", &sel.X, &sel.Y, &sel.R) == 3)
         sel.Near = true;
@@ -136,7 +137,9 @@ bool Matches(TechnoClass *techno, Selector const &sel)
 {
     if (techno == 0 || !techno->IsActive || techno->IsInLimbo || techno->Strength <= 0)
         return false;
-    if (sel.House == -2 && techno->House != PlayerPtr)
+    // The player's objects: also those of a house the player controls
+    // (PlayerControl=yes; ALL05's Tanya House and Spies House).
+    if (sel.House == -2 && techno->House != PlayerPtr && (techno->House == 0 || !techno->House->IsPlayerControl))
         return false;
     if (sel.House >= 0 && (techno->House == 0 || techno->House->ArrayIndex != sel.House))
         return false;
