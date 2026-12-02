@@ -666,6 +666,6 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Seite („01 - Grinder [2:28]“ …), Zufällig/Wiederholen schließen sich
       aus; Titel wählen + Wiedergabe wechselt mit Ausblenden, Stop
       schaltet die Musik bis zur nächsten Wiedergabe ab.
-- [ ] m6.5 Intro (noch nicht committet): Videos & Team → Videos abspielen →
+- [ ] m6.5 Intro (b17b082): Videos & Team → Videos abspielen →
       Intro-Video: Lippen und Explosionen passen zum Ton bis zum Ende
       (4 Minuten), kein Stocken; danach zurück in der Filmliste.
