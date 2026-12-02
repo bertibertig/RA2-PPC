@@ -732,7 +732,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Chronosprung (Ab- und Ankunft), Fallschirmabwurf, V3-Start,
       Umgebungsgeräusche aus Triggern (Aktion 99/116). Bildrate auf dem
       PowerBook im großen Gefecht beobachten.
-- [ ] Mauszeiger im Gefecht (playtest-fixes-1, noch nicht committet): im
+- [ ] Mauszeiger im Gefecht (playtest-fixes-1, 66be138): im
       Gefecht der animierte Spielzeiger statt des Windows-Pfeils; über
       eigenen Einheiten Auswahl, über freiem Gelände mit ausgewählter
       Einheit die grünen Bewegungspfeile, über Gegnern das Fadenkreuz,
@@ -740,13 +740,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       wenn der Platz nicht reicht), am Bildrand die Scrollpfeile, über
       der Seitenleiste der normale Pfeil; nach dem Spielmenü wieder der
       Spielzeiger.
-- [ ] MBF aufbauen (playtest-fixes-1, noch nicht committet): MBF anklicken,
+- [ ] MBF aufbauen (playtest-fixes-1, 66be138): MBF anklicken,
       dann noch einmal auf das MBF klicken → es baut sich zum Bauhof auf.
-- [ ] Auswahlanzeige (playtest-fixes-1, noch nicht committet): ausgewählte
+- [ ] Auswahlanzeige (playtest-fixes-1, 66be138): ausgewählte
       Einheiten zeigen über sich den Lebensbalken (grün/gelb/rot),
       Gebäude die schrägen Pips am Fundament; nach Bewegen und Scrollen
       bleiben die Einheiten ausgewählt.
-- [ ] Befehlslinien (playtest-fixes-1, noch nicht committet): nach einem
+- [ ] Befehlslinien (playtest-fixes-1, 66be138): nach einem
       Bewegungsbefehl erscheint kurz (etwa 1–2 s) eine grüne Linie zum
       Ziel, nach einem Angriffsbefehl eine rote; abschaltbar in den
       Spieloptionen.
