@@ -1463,8 +1463,28 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 
 ### m7.2 Object persistence
 
-- [ ] Techno family: Object, Mission, Radio, Techno, Foot, Unit,
-      Infantry, Building, Aircraft, locomotors.
+- [x] Techno family: Object, Mission, Radio, Techno, Foot, Unit,
+      Infantry, Building, Aircraft, locomotors (NoInit constructors,
+      Persist / Persist_Extra / Persist_Loaded, Locomotor_Persist; the
+      four sample saves decode exactly; host round trip and Windows-save
+      check in tests/autotest/phase7-techno-persist.txt; findings
+      "Save games: techno family"). Open:
+  - [ ] Building: the two pointer vectors (+0x53C, +0x554) are read and
+        dropped, saved empty; the pointers +0x41C, +0x438, +0x440,
+        +0x444, +0x4D4, the anims +0x454.., +0x49C, +0x4C0 and the light
+        +0x478 are not kept (the port's Spotlight is not saved).
+  - [ ] Foot: the team links (+0x4C4..) and other unmapped fields;
+        Aircraft +0x5B4; Techno's +0x108 vector (0x00AC0BF8).
+  - [ ] TechnoClass IronCurtain.State: its real exe field (+0x16C is a
+        timer's unused word); GuardScanTimer is reset on load.
+  - [ ] Walk's piggyback slot (+0x38) is not ported (a carried
+        locomotor is dropped on load); Mech, Tunnel and DropPod are
+        stubs that keep only the base fields.
+  - [ ] With Get_All (agent A): selection lists (CurrentObjects), the
+        base-area edge list, Swizzle_Process before Persist_Loaded.
+  - [ ] RA2StgReadStream (win32_storage.c) finds no CONTENTS in
+        ALL01T.sav, which is 722643 bytes (its last sector is short);
+        padded to whole sectors it loads. Accept a short last sector.
 - [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
       task forces, scripts, triggers, tags, actions, events, AI triggers,
       waypoint paths.

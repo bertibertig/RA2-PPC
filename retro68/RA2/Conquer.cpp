@@ -13,6 +13,7 @@
 #include "Audio.h"
 #include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "SpawnTest.h"  // m5.7 (temporary test harness, RA2_SPAWN_TEST)
+void Persist_Techno_Test_Frame(void);  // m7.2 (PersistTechnoTest.cpp, RA2_PERSIST_TEST)
 #include "SpawnManager.h"  // m5.7-rocket (Rocket_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
@@ -488,6 +489,7 @@ void Run_Game(void)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
+            Persist_Techno_Test_Frame();  // m7.2: RA2_PERSIST_TEST (PersistTechnoTest.cpp, test aid)
             Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
             Special_Dialog();
             if (Game_End_Pending())
