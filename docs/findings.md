@@ -5057,3 +5057,27 @@ ui-*.txt).
   (volumes without feedback; a zero score volume queues the theme and
   stops it). Afterwards the runner 0x00481850 always goes to the game
   controls (5).
+
+## Intro sync on the PowerBook (m6.5, 2026-12-02)
+
+- Measure (port, Platform/binkw32.cpp): for every shown frame the sample
+  where its audio starts minus what the sound device has played (its play
+  cursor through GetCurrentPosition, unwrapped), in ms; logged every 150
+  frames with the window's range and at BinkClose.
+- Baseline: the Bink files carry each frame's audio about 700 ms ahead of
+  its picture (RAD's interleave); the host (exact cursor) measures
+  +683..+726 ms all through A00_F00E, so +700 is "in sync".
+- The Mac's cursor moves in ring segments (4 per 2 s ring, 500 ms), so a
+  sample reads up to 500 ms high; the window minimum is the true value
+  (the cursor marks the segment handed to the Sound Manager; its output
+  latency comes on top).
+- PowerBook G3 (debug build, 643aeba+, tests/autotest/phase6-intro.txt):
+  3,580 of 3,580 frames decoded and shown in 238,672 ms (238.7 s
+  nominal); decode 22.4 ms + conversion 19.6 ms per frame (42 of 66.7 ms);
+  window minimum +589..+638 ms from frame 150 to 3450, no drift. The
+  sound is in sync to within the output latency for the whole intro.
+- MacDbgAgent gets no time while a full-screen movie plays (the movie
+  loop does not yield); macdbg reports "freeze" after ~160 s, the app
+  goes on and the result is fetched afterwards (project_logs).
+- Port fix: quitting while the movie list (0x129) is open took
+  Run_Shell_Menu's 7 as a movie entry (host crash, Mac garbage CD).

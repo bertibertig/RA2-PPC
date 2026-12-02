@@ -49,6 +49,19 @@ struct Movie {
     unsigned long written; // samples per channel written since the start
     bool soundPlaying;
     DWORD soundTick;       // when sample 0 played
+
+    // m6.5: audio/picture sync against the sound device's own play cursor
+    // (GetCurrentPosition, unwrapped), not the clock: where the audio of
+    // the decoded frame starts, and per shown frame how far that sample is
+    // from being played (positive = the sound comes later than the picture).
+    unsigned long frameAudioAt;
+    bool frameHasAudio;
+    DWORD lastCursor;
+    unsigned long long cursorBytes;
+    unsigned long syncCount, syncLate;
+    long syncSum, syncMin, syncMax;
+    long windowMin, windowMax;  // over the frames since the last log line
+    unsigned long windowCount;
 };
 
 const char *s_pError = "";
@@ -221,6 +234,8 @@ void QueueAudio(Movie *movie)
     }
     if (count == 0)
         return;
+    movie->frameAudioAt = movie->written;
+    movie->frameHasAudio = true;
     WriteRing(movie, movie->written, samples, count);
     movie->written += count;
     // silence after the written part, in case the next frame is late
@@ -231,6 +246,54 @@ void QueueAudio(Movie *movie)
         movie->sound->Play(0, 0, DSBPLAY_LOOPING);
         movie->soundPlaying = true;
         movie->soundTick = Now();
+    }
+}
+
+// m6.5: samples per channel the device has really played (its play
+// cursor, unwrapped; called at least once per frame, the ring holds two
+// seconds).
+unsigned long DevicePlayedSamples(Movie *movie)
+{
+    if (movie->sound == NULL || !movie->soundPlaying)
+        return 0;
+    DWORD play = 0;
+    if (movie->sound->GetCurrentPosition(&play, NULL) != DS_OK)
+        return (unsigned long)(movie->cursorBytes / (2 * movie->channels));
+    DWORD delta = (play + movie->ringBytes - movie->lastCursor) % movie->ringBytes;
+    movie->cursorBytes += delta;
+    movie->lastCursor = play;
+    return (unsigned long)(movie->cursorBytes / (2 * movie->channels));
+}
+
+// m6.5: one shown frame's sync sample.
+void Measure_Sync(Movie *movie)
+{
+    if (!movie->frameHasAudio || !movie->soundPlaying || movie->paused || movie->rate == 0)
+        return;
+    movie->frameHasAudio = false;
+    unsigned long played = DevicePlayedSamples(movie);
+    long offset = (long)((long long)((long long)movie->frameAudioAt - (long long)played) * 1000 / (long long)movie->rate);
+    if (movie->syncCount == 0 || offset < movie->syncMin)
+        movie->syncMin = offset;
+    if (movie->syncCount == 0 || offset > movie->syncMax)
+        movie->syncMax = offset;
+    movie->syncSum += offset;
+    movie->syncCount++;
+    if (offset > 80 || offset < -80)
+        movie->syncLate++;
+    if (movie->windowCount == 0 || offset < movie->windowMin)
+        movie->windowMin = offset;
+    if (movie->windowCount == 0 || offset > movie->windowMax)
+        movie->windowMax = offset;
+    movie->windowCount++;
+    // The Mac's play cursor moves in whole ring segments (a quarter of
+    // the ring: 500 ms here), so one sample reads up to a segment late;
+    // the smallest offset of a window is the one taken just after the
+    // cursor moved, within a frame of the true value.
+    if (movie->decoded % 150 == 0) {
+        RA2Log("bink: sync frame %d: sound %+ld ms against the picture (last %lu frames %+ld..%+ld)",
+               movie->decoded, offset, movie->windowCount, movie->windowMin, movie->windowMax);
+        movie->windowCount = 0;
     }
 }
 
@@ -358,6 +421,10 @@ void BinkClose(HBINK bink)
     RA2Log("bink: closed at frame %lu of %lu after %lu ms; %lu decodes, %lu ms; %lu copies, %lu ms",
            (unsigned long)bink->FrameNum, (unsigned long)bink->Frames, (unsigned long)(Now() - movie->openTick),
            movie->decodes, movie->decodeMs, movie->copies, movie->copyMs);
+    if (movie->syncCount != 0)
+        RA2Log("bink: sync over %lu frames: sound %+ld ms on average (%+ld..%+ld), %lu frames beyond 80 ms",
+               movie->syncCount, movie->syncSum / (long)movie->syncCount, movie->syncMin, movie->syncMax,
+               movie->syncLate);
     StopSound(movie);
     BinkFile_Close(movie->file);
     if (movie->ownsHandle)
@@ -494,6 +561,7 @@ int BinkCopyToBuffer(HBINK bink, void *dest, LONG pitch, DWORD height, DWORD x, 
         Convert(picture, (unsigned short *)dest, pitch, (int)x, (int)y, w, h, s_aR565, s_aG565, s_aB565);
     movie->copyMs += Now() - started;
     movie->copies++;
+    Measure_Sync(movie);
     RA2_PROF_END(RA2_PROF_VIDEO);
     return 0;
 }

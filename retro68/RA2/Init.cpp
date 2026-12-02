@@ -1447,7 +1447,9 @@ int Select_Game(void)
         case 0xE: {
             // 0x00513AF7: the movie list again after each movie.
             int entry = UI::Run_Shell_Menu(0x129, Movie_List_Procedure, true);
-            if (entry == -1 || entry == 0) {
+            // Port: a quit while the list is open (Run_Shell_Menu's 7) is
+            // no entry; the exe's loop ends with the window instead.
+            if (entry == -1 || entry == 0 || MainWindow == NULL || RA2AutotestShouldQuit()) {
                 choice = 4;
             } else {
                 MovieListEntry const *movie = (MovieListEntry const *)entry;

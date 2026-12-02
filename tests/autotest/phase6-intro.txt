@@ -1,0 +1,26 @@
+# Phase 6 m6.5: the intro (A00_F00E, 3,580 frames, 238.7 s, 640x480,
+# 44.1 kHz stereo) from Videos & Team -> Videos abspielen (the movie
+# list 0x129, the intro is its first line, selected by default) ->
+# "Video abspielen". The Bink shim logs the sound's offset to the picture
+# against the device's play cursor every 150 frames and at the end
+# ("bink: sync over N frames: sound +X ms on average"). The intro's audio
+# runs about 700 ms ahead of its pictures in the file (Bink's interleave;
+# host: +683..+726 ms all through), so +700 is "in sync"; the Mac's
+# cursor moves in 500 ms segments, compare the window minimum.
+timeout 420
+wait 18000
+click 560 346
+wait 2500
+click 560 262
+wait 2500
+move 300 470
+wait 800
+shot m6-i01-list.bmp
+click 560 220
+wait_log Play_Movie: A00_F00E.BIK as Bink!
+wait 60000
+shot m6-i02-intro.bmp
+wait_log bink: sync over
+wait 3000
+shot m6-i03-after.bmp
+quit
