@@ -28,6 +28,8 @@
 #include "Map.h"
 #include "Matrix3d.h"
 #include "Mouse.h"
+#include "Persist.h"  // Phase 7
+#include "TechnoPersist.h"
 #include "Objdraw.h"
 #include "Options.h"
 #include "Production.h"
@@ -207,6 +209,70 @@ ParticleClass::~ParticleClass(void)
 {
     Array.Remove(this);
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The load constructor adds nothing to the
+// particle vector (Get_All lists the loaded particles) and draws no
+// random number.
+ParticleClass::ParticleClass(NoInitClass const &x) :
+    ObjectClass(x),
+    Type(0),
+    ColorIndex(0),
+    ColorFraction(0.0),
+    Velocity(0.0f),
+    Target(ZeroCoord),
+    Start(ZeroCoord),
+    System(0),
+    RemainingEC(0),
+    RemainingDC(0),
+    StateAdvance(4),
+    State(0),
+    Translucency(0),
+    IsDone(false)
+{
+    memset(Color, 0, sizeof(Color));
+    for (int i = 0; i < 3; i++) {
+        Drift[i] = 0;
+        Vel[i] = 0.0f;
+        Step[i] = 0;
+        Dir[i] = 0.0f;
+        Pos[i] = 0.0f;
+    }
+}
+
+// The image (0x128 bytes) at the exe's offsets (the constructor
+// 0x00608440 fills each one). +0xC8..+0xD0 (zero from the constructor)
+// and +0x11D are not kept; +0x120, which only Save sets (to 1, after
+// writing the image) and nothing in 1.006 reads, neither. No sample save
+// holds a particle: checked by the port's round trip only.
+void ParticleClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.Ptr(0x98, Type);
+    for (int i = 0; i < 3; i++)
+        image.U8(0x9C + i, Color[i]);
+    image.I32(0xA0, ColorIndex);
+    image.Double(0xA8, ColorFraction);
+    for (int i = 0; i < 3; i++) {
+        image.I32(0xB0 + 4 * i, Drift[i]);
+        image.Float(0xBC + 4 * i, Vel[i]);
+        image.I32(0xF0 + 4 * i, Step[i]);
+        image.Float(0xFC + 4 * i, Dir[i]);
+        image.Float(0x108 + 4 * i, Pos[i]);
+    }
+    image.Float(0xD4, Velocity);
+    image.Coord(0xD8, Target);
+    image.Coord(0xE4, Start);
+    image.Ptr(0x114, System);
+    image.I16(0x118, RemainingEC);
+    image.I16(0x11A, RemainingDC);
+    image.U8(0x11C, StateAdvance);
+    image.U8(0x11E, State);
+    image.U8(0x11F, Translucency);
+    image.Bool(0x121, IsDone);
+}
+
+PERSIST_FACTORY(ParticleClass, RTTI_PARTICLE);
 
 ObjectTypeClass const *ParticleClass::Class_Of(void) const
 {
@@ -550,6 +616,61 @@ ParticleSystemClass::~ParticleSystemClass(void)
     if (GasSystem == this)
         GasSystem = 0;
     Array.Remove(this);
+}
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The load constructor (0x0060CD30's
+// NoInitClass part: an empty particle vector) adds nothing to the
+// system vector.
+ParticleSystemClass::ParticleSystemClass(NoInitClass const &x) :
+    ObjectClass(x),
+    Type(0),
+    Offset(ZeroCoord),
+    TargetCoord(ZeroCoord),
+    Owner(0),
+    Target(0),
+    SpawnFrames(1.0f),
+    Lifetime(-1),
+    SparkSpawnFrames(0),
+    IsAboutToDelete(false)
+{
+}
+
+// The image (0xE8 bytes): ObjectClass's part, the type +0x98, the offset
+// from the owner +0x9C, the particle vector's object +0xA8..+0xBF (its
+// contents are the extras), the target coordinate +0xC0, the owner +0xCC,
+// the target +0xD0, the spawn counters +0xD4..+0xDC, +0xE4. Verified on
+// the one system of each sample save (the gas system: type GasSys
+// announced, lifetime -1, spawn frames 1.0, no particles). Not kept: the
+// spotlight radius +0xE0 (no particle lights in the port).
+void ParticleSystemClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.Ptr(0x98, Type);
+    image.Coord(0x9C, Offset);
+    image.Coord(0xC0, TargetCoord);
+    image.Ptr(0xCC, Owner);
+    image.Ptr(0xD0, Target);
+    image.Float(0xD4, SpawnFrames);
+    image.I32(0xD8, Lifetime);
+    image.I32(0xDC, SparkSpawnFrames);
+    image.Bool(0xE4, IsAboutToDelete);
+    if (!image.Loading) {
+        image.Put32(0xB8, (unsigned)Particles.Count());  // the vector's count
+        image.Put32(0xBC, 10);                            // and growth step
+    }
+}
+
+bool ParticleSystemClass::Persist_Extra(PersistStream &stream)
+{
+    return Persist_Pointer_Vector(stream, Particles);
+}
+
+PERSIST_FACTORY(ParticleSystemClass, RTTI_PARTICLESYSTEM);
+
+ParticleSystemClass *&Particle_Gas_System(void)
+{
+    return GasSystem;
 }
 
 ObjectTypeClass const *ParticleSystemClass::Class_Of(void) const

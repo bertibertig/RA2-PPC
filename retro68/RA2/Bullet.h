@@ -27,6 +27,14 @@ public:
                 WarheadTypeClass *warhead, int speed, bool bright);
     virtual ~BulletClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h) ----
+    // Load 0x004637B0 (ObjectClass's; +0x98, +0x9C, +0xF4, +0x110, +0x118,
+    // +0x13C swizzled; a bullet with an anim at +0x13C goes back into
+    // the waiting list 0x00AC0BF8), Save 0x004638F0; no extras.
+    explicit BulletClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // The block pool (the exe uses operator new; the port keeps a free
     // list so a fight allocates nothing per frame once it is warm).
     static void *operator new(size_t size);
@@ -55,22 +63,25 @@ public:
     // game.exe 0x00462110 (Detonate): the damage, the anim, the flash.
     void Detonate(CoordStruct const &coord);
 
+    // The exe's offsets (Phase 7: from the constructor 0x0045F3B0, Init
+    // 0x0045F4F0, MoveTo 0x004616B0 and Load's swizzles 0x004637B0; the
+    // BulletData block +0xA4..+0xCB after YRpp's layout).
     BulletTypeClass *Type;      // +0x98
     TechnoClass *Owner;         // +0x9C
     bool IsInaccurate;          // +0xA0
-    double Velocity[3];         // +0xD0 x, y, z (leptons per frame)
-    AbstractClass *Target;      // +0xEC
-    int Speed;                  // +0xF0
-    WarheadTypeClass *Warhead;  // +0xF8
-    WeaponTypeClass *Weapon;    // +0xFC (Fire sets it)
-    bool IsBright;              // +0x100
-    int ArmTimerStart;          // +0x108 (CDTimerClass)
+    int ArmTimerStart;          // +0xB0 (CDTimerClass: start, +0xB8 time left)
     int ArmTimerLeft;
-    CoordStruct SourceCoords;   // +0x114
-    CoordStruct TargetCoords;   // +0x120
-    CoordStruct DataLocation;   // +0x12C (ProximityData: the aim point)
-    int DataDistance;           // +0x138 (its last distance)
-    int DamageMultiplier;       // +0x13C (0x100: 1.0)
+    CoordStruct DataLocation;   // +0xBC (ProximityData: the aim point)
+    int DataDistance;           // +0xC8 (its last distance)
+    bool IsBright;              // +0xCC
+    double Velocity[3];         // +0xD0 x, y, z (leptons per frame)
+    AbstractClass *Target;      // +0xF4
+    int Speed;                  // +0xF8
+    WarheadTypeClass *Warhead;  // +0x110
+    WeaponTypeClass *Weapon;    // +0x118 (Fire sets it)
+    CoordStruct SourceCoords;   // +0x11C
+    CoordStruct TargetCoords;   // +0x128
+    int DamageMultiplier;       // +0x138 (0x100: 1.0)
     bool ShouldExplode;         // +0x140 (the next AI detonates)
 
     // 0x00A40CE8: every bullet.

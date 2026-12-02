@@ -203,6 +203,8 @@ set(RA2_GAME_SOURCES
     RA2/Anim.cpp
     RA2/Bullet.cpp
     RA2/Particle.cpp  # m5.3 finishing: particle systems
+    RA2/LightSource.cpp  # Phase 7: save-game carrier of the light sources
+    RA2/Parasite.cpp  # Phase 7: save-game carrier of the parasites
     RA2/Ebolt.cpp  # m5.3 finishing: Tesla bolts, Prism lasers
     # m5.7 rockets (V3, Dreadnought)
     RA2/RocketLocomotion.cpp
