@@ -615,3 +615,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Spiel – oben links steht „FPS nn nnMS“ (gelb auf schwarz), Befehl-F
       blendet ihn wieder aus, ohne Reste. Mit und ohne Zähler läuft das
       Spiel gleich schnell (PowerBook Gefecht: 37,6 / 37,8 fps).
+- [ ] KI-Angriffe im Gefecht (92c670c, a733c00): Gefecht auf „Insel des
+      Krieges“ (MP06T2) gegen einen Computergegner, selbst nichts tun.
+      Sammler und Soldaten fahren über die Hochbrücke neben der KI-Basis,
+      ohne neben der Fahrbahn hängen zu bleiben. Die KI-Trupps sammeln
+      sich nordöstlich ihrer Basis und ziehen dann weiter zum Spieler, statt
+      dort stehen zu bleiben. Panzer schießen eine Mauer im Weg kaputt
+      und fahren danach weiter. Keine Marine-Trupps auf der Landkarte.
