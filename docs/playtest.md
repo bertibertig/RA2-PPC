@@ -632,8 +632,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       sich nordöstlich ihrer Basis und ziehen dann weiter zum Spieler, statt
       dort stehen zu bleiben. Panzer schießen eine Mauer im Weg kaputt
       und fahren danach weiter. Keine Marine-Trupps auf der Landkarte.
-- [ ] KI-Angriffe, zweite Runde (d413a62, Kraftwerk: noch nicht
-      committet): Gefecht auf „Insel des Krieges“ gegen einen leichten
+- [ ] KI-Angriffe, zweite Runde (d413a62, e3e48a2):
+      Gefecht auf „Insel des Krieges“ gegen einen leichten
       sowjetischen Computergegner, selbst nichts tun. Die KI stellt nur
       einmal einen Infanterietrupp an ihre Raffinerie, der dort stehen
       bleibt. Nach dem Eisernen Vorhang (ab etwa 5 Minuten) zieht ein Trupp

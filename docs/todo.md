@@ -1119,7 +1119,7 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Teams that can never fill ('Soviet Navy Hunters' on a land map):
       the trigger's zone test 0x0041E130 and task force prerequisites
       0x004F3630 ported, TeamType MovementZone via 0x0056A900.
-- [x] AI attack pass (d413a62 and the power plant commit; docs/findings.md
+- [x] AI attack pass (d413a62 and the e3e48a2; docs/findings.md
       "Skirmish AI attack pass"): script action 11 never completes
       (0x006BBBB0), team centre every frame, team leader by
       LeadershipRating, action 0x37 (Iron Curtain), blocker scatter
