@@ -5087,6 +5087,34 @@ ui-*.txt).
   goes on and the result is fetched afterwards (project_logs).
 - Port fix: quitting while the movie list (0x129) is open took
   Run_Shell_Menu's 7 as a movie entry (host crash, Mac garbage CD).
+
+### A busy battle on the PowerBook (m6.5)
+
+- tests/autotest/phase6-battle.txt: the phase5-fight skirmish (MP06T2,
+  Tesla coils and power plants placed, the AI attacking) with in-game
+  music, EVA and every m6.3 battle sound; profile build, segment
+  "battle" (25 s, ~880 frames). Baseline 6164a60 (before m6.1-m6.3, no
+  battle sounds): frame 27.1 ms (36.9 fps), audio 1.08 ms, p95 38.1 ms,
+  33 frames over 40 ms and 5 over 50 ms.
+- After the m6.1-m6.3 merges: frame 29.4 ms (34.0 fps), audio 2.43 ms,
+  p95 47.9 ms, 101 over 40 ms, 32 over 50 ms. The added time was the
+  IMA ADPCM decode in the driver (temporary zones: 1.82 ms per frame, most
+  of it in a channel's first fill, not in the 33 ms refill pass) and the
+  per-event log lines.
+- Fixes: the sound log lines only with RA2_SOUND_LOG=1 (Audio_Log_Enabled);
+  the IMA decoder table-driven (ImaDiff[89][8] step × nibble difference,
+  ImaNext[89][16] next index; built at device open and checked against
+  the plain decoder in debug builds; bit-exact over 20,000 test blocks;
+  the step 32767 × nibble 7 needs int, not short), predictor and index in
+  registers per block.
+- Result (m6e, this commit): frame 28.4 ms (35.2 fps), audio 1.70 ms,
+  p95 43.6 ms, 79 over 40 ms, 12 over 50 ms; the decode 0.93 ms. Busy
+  time stays under 33 ms (30 fps) and the sound share is 6 % of the
+  frame. The tail (frames over 40 ms) comes from frames where many
+  sounds start at once (a channel's first fill decodes 4 × 0.24 s
+  frames: audio 9.9 ms in slow frames vs. 0.8 ms in fast ones) on top of
+  heavy tactical frames; spreading the first fill over passes is left for
+  Phase 8 (docs/todo.md).
 ## EVA speech (m6.2, VoxClass)
 
 V = verified (disassembly, data, host dump), I = inferred.

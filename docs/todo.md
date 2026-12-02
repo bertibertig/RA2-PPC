@@ -1515,8 +1515,11 @@ music + effects in a busy battle within budget.
       phase6-sound-dialog.txt).
 - [x] Scen +0x834 +1 in Do_Win; 0x00A40380 set by Start_Scenario and
       held clear in Play_Movie by index (m6.1).
-- [ ] Scen +0x834 = 1 in the restart 0x0065E590 (the port's restart path).
-- [ ] The score screen's music and sound (AudioController, after m6.3).
+- [x] Scen +0x834 = 1 in the restart 0x0065E590 (the port's restart path,
+      Game_End_Run).
+- [x] The score screen's music (SCORE theme) and sound (ScoreAnimSound =
+      ScoreEmblemSoundLoop through the controller 0x00ABD6A0; host:
+      phase5-all01-win plays uscolo1).
 
 ### m6.5 PowerBook
 
@@ -1524,8 +1527,14 @@ music + effects in a busy battle within budget.
       in 238.7 s, no drift; docs/findings.md "Intro sync").
 - [x] A mission briefing movie in sync (phase6-movies.txt: A01_F00E,
       1,554 frames in 103.6 s, no drift).
-- [ ] A busy battle with music, EVA and effects within the frame budget
-      (ra2-profile).
+- [x] A busy battle with music, EVA and effects within the frame budget
+      (phase6-battle.txt: 28.4 ms, 35.2 fps, audio 1.70 ms against the
+      no-sound baseline's 27.1 ms; table IMA decoder, sound log gated;
+      docs/findings.md "A busy battle on the PowerBook").
+- [ ] Phase 8: the tail of frames where many sounds start at once (a
+      channel's first fill decodes 4 frames at once: spread it over the
+      mixer passes or decode ahead); 79 frames over 40 ms vs. 33 before
+      the battle sounds.
 
 ## Final polish (later)
 

@@ -11564,7 +11564,7 @@ game.exe,0x0065d7ea,,Scenario.CPP,unknown,order
 game.exe,0x0065d7f0,Do_Win,Scenario.CPP,partial,"campaign pass 2: the campaign branch (map selection, next mission); m6.1: Win/PostScore/PreMapSelect movies, EndOfGame final movie + credits, 0x005A09E0; port RA2/HouseWin.cpp Campaign_Win; was: order"
 game.exe,0x0065dec0,Do_Lose,Scenario.CPP,partial,"campaign pass 2: the replay box (TXT_TO_REPLAY); m6.1: Lose movie, 0x005A09E0; fade not ported; port RA2/HouseWin.cpp Campaign_Lose; was: path"
 game.exe,0x0065e440,,Scenario.CPP,unknown,order
-game.exe,0x0065e590,,Scenario.CPP,unknown,order
+game.exe,0x0065e590,,Scenario.CPP,partial,"order; the restart: m6.4 sets Scen +0x834 = 1 (port RA2/HouseWin.cpp Game_End_Run); the rest through the port's Do_Lose path"
 game.exe,0x0065e730,,Scenario.CPP,unknown,order
 game.exe,0x0065e760,Read_Scenario_INI,Scenario.CPP,reconstructed,port RA2/Scenario.cpp
 game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,inferred name; port RA2/Scenario.cpp; start crates and computer house money/enemy timer (0x0065EA31) in RA2/Crate.cpp; spare houses unported; view by Center_Map 0x0049C670
@@ -12904,7 +12904,7 @@ game.exe,0x0069a620,,stlscore.cpp,unknown,near
 game.exe,0x0069a639,,stlscore.cpp,unknown,near
 game.exe,0x0069a640,,stlscore.cpp,unknown,near
 game.exe,0x0069a650,Campaign_Score_Screen,stlscore.cpp,partial,"inferred name; art, frame, dialog 0x103; sound Phase 6; campaign pass 3, port RA2/HouseWin.cpp"
-game.exe,0x0069a7d0,Campaign_Score_Procedure,stlscore.cpp,partial,"inferred name; par/elapsed time, texts, kills (Victory.Kills instead of the trackers); AudioController Phase 6; port RA2/HouseWin.cpp"
+game.exe,0x0069a7d0,Campaign_Score_Procedure,stlscore.cpp,partial,"inferred name; par/elapsed time, texts, kills (Victory.Kills instead of the trackers); ScoreAnimSound through the controller 0x00ABD6A0 (m6.4); port RA2/HouseWin.cpp"
 game.exe,0x0069a86a,,stlscore.cpp,unknown,near
 game.exe,0x0069abd0,,Techno.CPP,unknown,near
 game.exe,0x0069ac00,,Techno.CPP,unknown,near

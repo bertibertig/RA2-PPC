@@ -54,6 +54,8 @@
 #include "Campaign.h"  // m6.1: the final movie
 #include "Egos.h"      // m6.1: the credits
 #include "Movie.h"     // m6.1
+#include "Audio.h"     // m6.4: the score's sound
+#include "Vocclass.h"  // m6.4
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -673,8 +675,12 @@ int Mission_Time(void)
 // animation 0x72B told to report its frames, the SCORE theme. On 0x4EC
 // (the transition is done) the animation starts (0x4D3); when it wraps
 // (0x4D8 with frame 0) it goes on from frame 0x1D. Continue (0x423)
-// closes. The AudioController (0x00ABD6A0) and the sound of Rules +0x1A8
-// are Phase 6's (logged).
+// closes. m6.4: the score's sound (Rules +0x1A8 ScoreAnimSound) plays
+// with the animation through the controller 0x00ABD6A0 (set up on 0x497,
+// flag 0x00ABD6D4) and ends with Continue or the dialog's end.
+AudioController ScoreSound;   // 0x00ABD6A0
+bool ScoreSoundSet = false;   // 0x00ABD6D4
+
 INT_PTR CALLBACK Campaign_Score_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
     LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
@@ -683,7 +689,8 @@ INT_PTR CALLBACK Campaign_Score_Procedure(HWND dialog, UINT message, WPARAM wpar
     int *result = (int *)GetWindowLongA(dialog, DWL_USER);
     switch (message) {
     case 0x497: {
-        RA2Log("unported: the score's AudioController (0x00405BF0, Phase 6)");
+        ScoreSound.Init();
+        ScoreSoundSet = true;
         int par = 0;
         if (Scen.Difficulty >= 0 && Scen.Difficulty <= 2)
             par = Scen.ParTime[Scen.Difficulty];
@@ -712,17 +719,25 @@ INT_PTR CALLBACK Campaign_Score_Procedure(HWND dialog, UINT message, WPARAM wpar
         return 0;
     }
     case WM_DESTROY:
+        if (ScoreSoundSet) {
+            ScoreSound.End();
+            ScoreSound.Destroy();
+            ScoreSoundSet = false;
+        }
         return 0;
     case WM_COMMAND:
-        if (LOWORD(wparam) == 0x423 && result != 0)
+        if (LOWORD(wparam) == 0x423 && result != 0) {
             *result = 1;
+            ScoreSound.End();
+        }
         return 0;
     case 0x4D8:
         if (wparam == 0)
             SendDlgItemMessageA(dialog, 0x72B, 0x4D5, 0, 0x1D);
         return 0;
     case 0x4EC:
-        RA2Log("unported: the score's sound (Rules +0x1A8 through the AudioController, Phase 6)");
+        ScoreSound.Stop();
+        ScoreSound.Set_Event(VocClass::Play_Global(Rules_Sound(0x1A8), 0x2000, 1.0f), 0);
         SendDlgItemMessageA(dialog, 0x72B, 0x4D3, 0, 0);
         return 0;
     default:
@@ -858,6 +873,10 @@ bool Game_End_Run(unsigned long seconds)
     if (!Game_End_Pending())
         return false;
     bool win = PlayerWins;
+    // m6.4: the restart (0x0065E590) sets Scen +0x834 back to 1, so the
+    // themes of later missions (THEME.INI Scenario=) are locked again.
+    if (PlayerRestarts && !win)
+        Scen.MissionNumber = 1;
     PlayerWins = false;
     PlayerLoses = false;
     PlayerRestarts = false;

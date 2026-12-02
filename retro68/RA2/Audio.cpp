@@ -507,3 +507,14 @@ int Audio_Random_Ranged(int low, int high)
         return low;
     return low + RA2Rand() % (high - low + 1);
 }
+
+// Port only (m6.5, see Audio.h); read once.
+bool Audio_Log_Enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        char const *value = RA2GetEnv("RA2_SOUND_LOG");
+        enabled = value != 0 && value[0] == '1';
+    }
+    return enabled != 0;
+}

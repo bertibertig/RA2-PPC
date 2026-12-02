@@ -342,7 +342,8 @@ bool Start_Sample(AudioEventClass *event)
         channel->Get_More_Data = 0;
         return false;
     }
-    RA2Log("audio: event %s plays %s", type->Name, EventIndex->Sample_Name(type->Samples[which]));
+    if (Audio_Log_Enabled())
+        RA2Log("audio: event %s plays %s", type->Name, EventIndex->Sample_Name(type->Samples[which]));
     return true;
 }
 

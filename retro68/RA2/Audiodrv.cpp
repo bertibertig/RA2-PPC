@@ -133,9 +133,61 @@ int Ima_Nibble(unsigned nibble, int &predictor, int &index)
     return predictor;
 }
 
+// Port (perf, m6.5): Ima_Nibble as tables, the same results. The step's
+// difference for the three magnitude bits (ImaDiff[index][nibble & 7]) and
+// the next index for each nibble (ImaNext[index][nibble]) are built once;
+// Ima_Tables_Check compares them with Ima_Nibble for every index, nibble
+// and a spread of predictors (debug builds, at the first device open).
+int ImaDiff[89][8];
+unsigned char ImaNext[89][16];
+bool ImaTablesBuilt = false;
+
+void Ima_Build_Tables(void)
+{
+    if (ImaTablesBuilt)
+        return;
+    for (int index = 0; index < 89; index++) {
+        int step = ImaStepTable[index];
+        for (int n = 0; n < 8; n++) {
+            int diff = step >> 3;
+            if (n & 1)
+                diff += step >> 2;
+            if (n & 2)
+                diff += step >> 1;
+            if (n & 4)
+                diff += step;
+            ImaDiff[index][n] = diff;
+        }
+        for (int n = 0; n < 16; n++) {
+            int next = index + ImaIndexTable[n];
+            ImaNext[index][n] = (unsigned char)(next < 0 ? 0 : (next > 88 ? 88 : next));
+        }
+    }
+    ImaTablesBuilt = true;
+#ifdef RA2_DEBUG_BUILD
+    static int const predictors[] = {-32768, -30000, -1000, -1, 0, 1, 1000, 30000, 32767};
+    for (int index = 0; index < 89; index++)
+        for (int n = 0; n < 16; n++)
+            for (unsigned p = 0; p < sizeof(predictors) / sizeof(predictors[0]); p++) {
+                int ref_pred = predictors[p], ref_index = index;
+                Ima_Nibble((unsigned)n, ref_pred, ref_index);
+                int pred = predictors[p] + ((n & 8) ? -ImaDiff[index][n & 7] : ImaDiff[index][n & 7]);
+                pred = pred > 0x7FFF ? 0x7FFF : (pred < -0x8000 ? -0x8000 : pred);
+                if (pred != ref_pred || ImaNext[index][n] != ref_index) {
+                    RA2LogAlways("audio: IMA table mismatch at index %d nibble %d", index, n);
+                    return;
+                }
+            }
+#else
+    (void)&Ima_Nibble;  // the reference stays for the debug check
+#endif
+}
+
 // game.exe 0x0040A990: one IMA block (Microsoft layout): per channel a
 // header (s16 first sample, u8 step index <= 88, u8 0), then groups of
-// four bytes per channel, eight nibbles each, low nibble first.
+// four bytes per channel, eight nibbles each, low nibble first. Port: the
+// predictor and index stay in registers for a whole block (the byte
+// stores could alias the DSChannelClass fields otherwise).
 bool Ima_Decode_Block(DSChannelClass *ds, int length)
 {
     unsigned char const *in = ds->Block;
@@ -156,21 +208,37 @@ bool Ima_Decode_Block(DSChannelClass *ds, int length)
         in += 4;
         length -= 4;
     }
-    while (length >= 4 * channels) {
-        for (int c = 0; c < channels; c++) {
-            unsigned char *to = out + c * 2;
+    int groups = length / (4 * channels);
+    int stride = channels * 2;
+    for (int c = 0; c < channels; c++) {
+        int predictor = ds->Predictor[c];
+        int index = ds->Index[c];
+        unsigned char const *from = in + c * 4;
+        unsigned char *to = out + c * 2;
+        for (int g = 0; g < groups; g++) {
             for (int i = 0; i < 4; i++) {
-                unsigned byte = in[i];
-                Put_LE16(to, Ima_Nibble(byte & 0xF, ds->Predictor[c], ds->Index[c]));
-                to += channels * 2;
-                Put_LE16(to, Ima_Nibble(byte >> 4, ds->Predictor[c], ds->Index[c]));
-                to += channels * 2;
+                unsigned byte = from[i];
+                for (int half = 0; half < 2; half++) {
+                    unsigned nibble = half == 0 ? (byte & 0xF) : (byte >> 4);
+                    int diff = ImaDiff[index][nibble & 7];
+                    predictor += (nibble & 8) ? -diff : diff;
+                    if (predictor > 0x7FFF)
+                        predictor = 0x7FFF;
+                    else if (predictor < -0x8000)
+                        predictor = -0x8000;
+                    index = ImaNext[index][nibble];
+                    to[0] = (unsigned char)predictor;
+                    to[1] = (unsigned char)(predictor >> 8);
+                    to += stride;
+                }
             }
-            in += 4;
+            from += 4 * channels;
         }
-        out += 16 * channels;
-        length -= 4 * channels;
+        ds->Predictor[c] = predictor;
+        ds->Index[c] = index;
     }
+    out += groups * 16 * channels;
+    length -= groups * 4 * channels;
     ds->OutputLength = (int)(out - ds->Output);
     return length == 0;
 }
@@ -494,6 +562,7 @@ void DS_Driver_Close(void)
 // (22050 Hz 16-bit stereo), playing, so DirectSound mixes at that rate.
 bool DS_Device_Open(AudioDeviceClass *device)
 {
+    Ima_Build_Tables();  // port (perf, m6.5)
     DriverDevice = device;
     DSBUFFERDESC desc;
     memset(&desc, 0, sizeof(desc));

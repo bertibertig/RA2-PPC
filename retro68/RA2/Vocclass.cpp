@@ -351,7 +351,8 @@ AudioEventClass *VocClass::Play_At(int index, CoordStruct const &coord, AudioCon
                 Audio_Event_Set_Pan(event, pan);
             }
             PlayAtCount++;
-            RA2Log("sound at %d,%d: %s volume %d pan %d (%u)", coord.X / 256, coord.Y / 256,
+            if (Audio_Log_Enabled())
+                RA2Log("sound at %d,%d: %s volume %d pan %d (%u)", coord.X / 256, coord.Y / 256,
                    Audio_Event_Type_Name(type), level, pan, PlayAtCount);
         } else if (event != 0) {
             Audio_Event_Stop(event);

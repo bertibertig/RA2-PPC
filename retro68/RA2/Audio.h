@@ -319,6 +319,12 @@ bool Audio_Is_Enabled(void);            // game.exe 0x00406F40
 // (0x006E7CD0) and 0x007717C0 (unknown, not ported).
 void Audio_Service(void);
 
+// Port only (m6.5): the per-sound log lines ("audio: event ... plays",
+// "sound at ...") only with RA2_SOUND_LOG=1: on the G3 a log line per
+// sound costs frame time in a battle (docs/findings.md "Battle audio on
+// the PowerBook").
+bool Audio_Log_Enabled(void);
+
 // The Randomizer the audio choices draw from (0x00839218, game.exe
 // 0x006388A0 RandomRanged; not the scenario's).
 int Audio_Random_Ranged(int low, int high);
