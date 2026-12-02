@@ -660,18 +660,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       PowerBook spielen – die KI baut ihre Basis, sammelt Erz, greift nach
       4–6 Minuten mit Panzern und dem Eisernen Vorhang an; ALL01 und SOV01
       bis zum Sieg, Auswertung und Start der nächsten Mission.
-- [ ] Missionsfilme (m6.1, noch nicht committet): Neue Kampagne →
+- [ ] Missionsfilme (m6.1, 2be92ce): Neue Kampagne →
       Alliierte: vor dem Ladebildschirm läuft der Einsatzfilm von ALL01
       (~1:44, Vollbild mit Ton), Escape
       überspringt ihn, danach Ladebildschirm und Karte normal; ebenso
       SOV01 (~1:42) bei den Sowjets. ALL01 gewinnen: nach Auswertung und
       Kartenwahl läuft der Briefing-Film von ALL02 (~1:22). Ton und Bild
       synchron, kein Ruckeln, Musik danach wieder an.
-- [ ] Mission verloren → „Mission wiederholen?“ Ja (m6.1, noch nicht
-      committet): der Einsatz- bzw. Briefing-Film der Mission läuft vor
+- [ ] Mission verloren → „Mission wiederholen?“ Ja (m6.1, 2be92ce):
+      der Einsatz- bzw. Briefing-Film der Mission läuft vor
       dem Neustart noch einmal (laut game.exe; im Original gegenprüfen).
-- [ ] Letzte Mission (ALL12/SOV12) gewinnen (m6.1, noch nicht
-      committet): die Zwischen- und Siegfilme laufen, danach der Abspann
+- [ ] Letzte Mission (ALL12/SOV12) gewinnen (m6.1, 2be92ce):
+      die Zwischen- und Siegfilme laufen, danach der Abspann
       (Credits) statt direkt zurück ins Menü.
 - [ ] Bekannt offen (m6.1): die kleinen Funkfilme im Radar („Eingehende
       Übertragung“, z. B. ALL01 kurz nach dem Start, ALL02 nach ~30 s)
