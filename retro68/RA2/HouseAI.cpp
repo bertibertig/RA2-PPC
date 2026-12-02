@@ -32,6 +32,7 @@
 #include "Script.h"
 #include "Super.h"  // m5.9: House_Victory_AI
 #include "Session.h"
+#include "Side.h"  // AI attack pass: condition 7
 #include "Target.h"
 #include "Team.h"
 #include "Trigger.h"
@@ -61,7 +62,9 @@ AIRulesStruct::AIRulesStruct(void) :
     AISafeDistance(0),
     Stray(0),
     RelaxedStray(0),
-    MaximumBaseDefenseValue(1000)  // finishing pass (skirmish-ai)
+    MaximumBaseDefenseValue(1000),  // finishing pass (skirmish-ai)
+    UseMinDefenseRule(false),       // AI attack pass
+    AIMinorSuperReadyPercent(0.0f)
 {
     for (int i = 0; i < 3; i++) {
         TeamDelays[i] = 2000;
@@ -337,6 +340,8 @@ void Read_AI_Rules(CCINIClass &ini)
     Read_Three(ini, "General", "MaximumAIDefensiveTeams", r.MaximumAIDefensiveTeams);
     Read_Three(ini, "General", "TotalAITeamCap", r.TotalAITeamCap);
     r.MaximumBaseDefenseValue = ini.Get_Int("AI", "MaximumBaseDefenseValue", r.MaximumBaseDefenseValue);
+    r.UseMinDefenseRule = ini.Get_Bool("General", "UseMinDefenseRule", r.UseMinDefenseRule);
+    r.AIMinorSuperReadyPercent = (float)ini.Get_Double("General", "AIMinorSuperReadyPercent", r.AIMinorSuperReadyPercent);
 }
 
 // game.exe 0x004E18C0's AI fields
@@ -687,11 +692,49 @@ static bool Team_Zone_Valid(TeamTypeClass const *team, HouseClass const *house, 
     return Map_Movement_Zone_Type(far_cell, 5, false) == Map_Movement_Zone_Type(own, 5, false);
 }
 
+// AI attack pass: game.exe 0x0041D330 / 0x0041D3E0 (conditions 5 and 6)
+// and script action 0x37's test: the house's first super of the kind
+// (SuperWeaponType +0xB4: 1 Iron Curtain, 3 Chronosphere), 0 none.
+SuperClass *First_Super_Of_Kind(HouseClass const *house, int kind)
+{
+    if (house == 0)
+        return 0;
+    for (int i = 0; i < house->SuperList.Count(); i++)
+        if (house->SuperList[i]->Type->Type == kind)
+            return house->SuperList[i];
+    return 0;
+}
+
+// The super is present and charged to AIMinorSuperReadyPercent (the time
+// left over RechargeTime at most 1 - the percentage, in floats as the exe).
+bool Super_Nearly_Ready(SuperClass const *super)
+{
+    if (super == 0 || !super->IsPresent)
+        return false;
+    float left = (float)super->Time_Left() / (float)super->Type->RechargeTime;
+    return left <= 1.0f - AIRule.AIMinorSuperReadyPercent;
+}
+
+// game.exe 0x0041CEF0 (condition 7): the last house of the side
+// "Civilian" (HouseType +0xBC) against the comparator; none: false.
+bool Neutral_Owns(AITriggerTypeClass const *trigger)
+{
+    int side = SideClass::Find_Index("Civilian");
+    HouseClass *neutral = 0;
+    for (int i = 0; i < Houses.Count(); i++)
+        if (Houses[i]->Type != 0 && Houses[i]->Type->Side == side)
+            neutral = Houses[i];
+    if (neutral == 0)
+        return false;
+    return Compare_Owned(trigger, neutral);
+}
+
 // game.exe 0x0041C990 (AITriggerTypeClass, inferred name Is_Valid): the
 // trigger may make its teams for `house` against `enemy`; `no_defense`
-// rejects the base defense triggers. Not ported: the enemy power and
-// superweapon conditions (2, 3, 5, 6; false), the neutral house's count
-// (7; false).
+// rejects the base defense triggers. With UseMinDefenseRule a house with
+// fewer base defense teams (+0x555C) than MinimumAIDefensiveTeams takes
+// only defense triggers (AI attack pass: the reference's first team is
+// 'Soviet Base Defense Infantry', seed 0x017E9022).
 bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseClass *enemy, bool no_defense)
 {
     TeamTypeClass const *team1 = trigger->Team1;
@@ -699,7 +742,8 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
     if (team1 == 0)
         return false;
     bool defense = team1->IsBaseDefense && (team2 == 0 || team2->IsBaseDefense);
-    if (enemy == 0) {
+    if (enemy == 0
+        || (AIRule.UseMinDefenseRule && house->BaseDefenseTeams < AIRule.MinimumAIDefensiveTeams[Diff(house)])) {
         if (!defense)
             return false;
         if (no_defense)
@@ -757,6 +801,23 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
                            : false;
             break;
         }
+        case 2:
+        case 3: {
+            // The enemy's power (IHouse +0x20 output - +0x24 drain) below
+            // 100 (yellow) or below 0 (red).
+            int surplus = enemy->Production.PowerOutput - enemy->Production.PowerDrain;
+            ok = trigger->ConditionType == 2 ? surplus < 100 : surplus < 0;
+            break;
+        }
+        case 5:
+            ok = Super_Nearly_Ready(First_Super_Of_Kind(house, 1));
+            break;
+        case 6:
+            ok = Super_Nearly_Ready(First_Super_Of_Kind(house, 3));
+            break;
+        case 7:
+            ok = Neutral_Owns(trigger);
+            break;
         default:
             ok = false;
             break;
@@ -967,6 +1028,15 @@ void Logic_Houses_AI(void)
     for (int i = 0; i < Houses.Count(); i++)
         Houses[i]->AI();
     AI_Log_Frame();
+    // AI attack pass: the reference's NEW/MIS lines (ra2crc) with
+    // RA2_AI_MIS=1 (and RA2_AI_LOG), for comparing missions with ra2ref.
+    static int mis = -1;
+    if (mis == -1) {
+        char const *e = RA2GetEnv("RA2_AI_MIS");
+        mis = e != 0 && e[0] != 0 && e[0] != '0';
+    }
+    if (mis)
+        AI_Log_Objects();
 }
 
 namespace {
@@ -1157,19 +1227,29 @@ int Flat_Distance(CoordStruct const &a, CoordStruct const &b)
 // The team's leader for the gather and attack actions: the member with
 // the fastest type (TechnoType +0x544); the exe's further tests (0x006BDD80,
 // +0x579, vtable +0x2C) are not ported.
+// AI attack pass: the exe's leader loop (0x006BDAA0, 0x006BE010 and the
+// other AI lines): of the members that are alive (0x006BDD80: active,
+// strength, out of limbo unless loading) and gathered (IsInitiated) or
+// aircraft, the first with the highest LeadershipRating (TechnoType
+// +0x544, which the port had taken for the speed); none: the first
+// member of the list.
 FootClass *Team_Leader(TeamClass *team)
 {
-    FootClass *leader = 0;
+    if (team->Members.Count() == 0)
+        return 0;
+    FootClass *leader = team->Members[0];
     int best = -1;
     for (int i = 0; i < team->Members.Count(); i++) {
         FootClass *m = team->Members[i];
-        if (!m->IsActive || m->IsInLimbo || m->Strength <= 0)
-            continue;
         TechnoTypeClass const *type = m->Techno_Type_Class();
-        int speed = type != 0 ? type->Speed : 0;
-        if (leader == 0 || best < speed) {
+        int rating = type != 0 ? type->LeadershipRating : 0;
+        if (!m->IsActive || m->Strength == 0 || (ScenarioLoading == 0 && m->IsInLimbo))
+            continue;
+        if (!m->IsInitiated && m->What_Am_I() != RTTI_AIRCRAFT)
+            continue;
+        if (best < rating) {
             leader = m;
-            best = speed;
+            best = rating;
         }
     }
     return leader;
@@ -1438,6 +1518,30 @@ bool AI_Team_Script(TeamClass *team, int action, int argument, bool first)
         }
         Team_Coordinate_Move(team);
         return true;
+    case 0x37: {
+        // AI attack pass: game.exe 0x006BE010 (Iron Curtain the team). The
+        // leader's house's first Iron Curtain: ready, it is placed on the
+        // leader's cell (Place_Special with the kind as the index, as the
+        // exe) and the line is done; charged to AIMinorSuperReadyPercent,
+        // the team waits on the line; else (or no leader or super) done.
+        FootClass *leader = Team_Leader(team);
+        if (leader == 0) {
+            team->StepCompleted = true;
+            return true;
+        }
+        SuperClass *super = First_Super_Of_Kind(leader->House, 1);
+        if (super != 0 && super->IsReady) {
+            House_Place_Special(leader->House, super->Type->Type, leader->Get_Cell());
+            if (AI_Verbose())
+                RA2Log("AI: team %s iron curtain at %d,%d (frame %d)", team->Type->ID, leader->Get_Cell().X,
+                       leader->Get_Cell().Y, Frame);
+            team->StepCompleted = true;
+            return true;
+        }
+        if (super == 0 || !Super_Nearly_Ready(super))
+            team->StepCompleted = true;
+        return true;
+    }
     case 0x3A:
         // 0x006BC980: move to the house's nearest building of type
         // `argument`; none: done.

@@ -51,6 +51,9 @@ struct AIRulesStruct
     int TotalAITeamCap[3];              // +0x1030
     // finishing pass (skirmish-ai)
     int MaximumBaseDefenseValue;        // +0x9CC [AI] (the defense values' cap, 0x0045EAA0)
+    // AI attack pass
+    bool UseMinDefenseRule;             // +0x1437 [General] (0x0041C990: defense teams first)
+    float AIMinorSuperReadyPercent;     // +0xB80 [General] (conditions 5/6, script action 0x37)
 };
 extern AIRulesStruct AIRule;
 

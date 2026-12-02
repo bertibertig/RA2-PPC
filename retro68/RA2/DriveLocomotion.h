@@ -106,7 +106,7 @@ protected:
     // path; true = try again next frame.
     bool Start_Of_Move(bool &out, bool retry, bool straight);
     // game.exe 0x004A373B / 0x004A4234 (part of Start_Of_Move)
-    bool Close_Enough_Stop(bool &result);
+    bool Close_Enough_Stop(bool &result, class CellClass *blocked);
     // game.exe 0x004A1000 (RA1 While_Moving): one frame along the track;
     // true when the unit went idle.
     bool While_Moving(bool nospeed);

@@ -772,6 +772,91 @@ void Script_Unload(TeamClass *team, int argument)
     team->StepCompleted = true;
 }
 
+// game.exe 0x006BBBB0 (script action 11, see TeamClass::AI). The exe
+// moves a gathered member that is farther than twice Stray from the zone
+// (any mission but Area Guard) to a cell near the zone (0x004C8AF0); the
+// port sends it to the zone cell.
+// The team's centre (game.exe 0x006B9610, simplified; the exe recomputes
+// +0x34 every frame while the script runs): the cell of the gathered
+// (IsInitiated, or aircraft) living members' mean position, else of all
+// living members'; the waypoint zone when there are none.
+CellStruct Team_Centre(TeamClass *team)
+{
+    for (int pass = 0; pass < 2; pass++) {
+        double x = 0.0;
+        double y = 0.0;
+        double z = 0.0;
+        int n = 0;
+        for (int i = 0; i < team->Members.Count(); i++) {
+            FootClass *m = team->Members[i];
+            if (!m->IsActive || m->Strength == 0 || (ScenarioLoading == 0 && m->IsInLimbo))
+                continue;
+            if (pass == 0 && !m->IsInitiated && m->What_Am_I() != RTTI_AIRCRAFT)
+                continue;
+            CoordStruct c = m->Center_Coord();
+            x += c.X;
+            y += c.Y;
+            z += c.Z;
+            n++;
+        }
+        if (n > 0) {
+            CoordStruct mean;
+            mean.X = (int)(x / n);
+            mean.Y = (int)(y / n);
+            mean.Z = (int)(z / n);
+            return Coord_Cell(mean);
+        }
+    }
+    return team->Zone;
+}
+
+void Script_Assign_Mission(TeamClass *team, MissionType mission)
+{
+    CellStruct centre = Team_Centre(team);
+    if (Is_No_Cell(centre) || !Map.Coordinates_Legal(centre))
+        return;
+    AbstractClass *zone = Map[centre];
+    int stray = AI_Team_Stray(team);
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *member = team->Members[i];
+        if (!member->IsActive)
+            continue;
+        bool alive = member->Strength != 0 && (ScenarioLoading != 0 || !member->IsInLimbo);
+        if (alive && !member->IsInitiated) {
+            if (Distance(member->Center_Coord(), zone->Center_Coord()) > stray) {
+                if (member->NavCom == 0) {
+                    member->Queue_Mission(MISSION_MOVE, false);
+                    member->Assign_Target(0);
+                    member->Assign_Destination(zone);
+                }
+            } else {
+                member->IsInitiated = true;
+            }
+        }
+        if (!member->IsActive || !alive)
+            continue;
+        if (!member->IsInitiated && member->What_Am_I() != RTTI_AIRCRAFT)
+            continue;
+        if (member->TarCom != 0)
+            continue;
+        if (member->NavCom == 0 && mission != MISSION_AREA_GUARD
+            && Distance(member->Center_Coord(), zone->Center_Coord()) > stray * 2) {
+            member->Queue_Mission(MISSION_MOVE, false);
+            member->Assign_Destination(zone);
+            continue;
+        }
+        if (member->NavCom != 0)
+            continue;
+        MissionType now = member->Get_Mission();
+        if (now == mission || (mission == MISSION_GUARD && now == MISSION_UNLOAD))
+            continue;
+        member->Set_Archive_Target(0);
+        member->Queue_Mission(mission, false);
+        member->Assign_Target(0);
+        member->Assign_Destination(0);
+    }
+}
+
 }  // namespace
 // ---- end ----
 
@@ -925,10 +1010,15 @@ void TeamClass::AI(void)
         StepCompleted = true;
         break;
     case SCRIPT_ASSIGN_MISSION:
-        // 0x006BBBB0
-        for (int i = 0; i < Members.Count(); i++)
-            Members[i]->Assign_Mission((MissionType)line.Argument);
-        StepCompleted = true;
+        // game.exe 0x006BBBB0 (AI attack pass: as the exe). The line never
+        // completes: the team stays together on it (the AI's base defense
+        // teams, 'Soviet Refinery Guards' 58,15 / 11,11, keep their
+        // members, and the trigger's Max holds). A member not yet gathered
+        // drives to the team's zone until within Stray; a gathered one
+        // without target and destination takes the mission (Guard keeps
+        // an Unload). Was: every member got the mission and the script
+        // ended, the members were free and the team was made again.
+        Script_Assign_Mission(this, (MissionType)line.Argument);
         break;
     case SCRIPT_SET_GLOBAL:
         Set_Global_Variable(line.Argument, true);

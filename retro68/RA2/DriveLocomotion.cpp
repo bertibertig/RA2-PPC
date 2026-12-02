@@ -730,11 +730,36 @@ bool DriveLocomotionClass::Process(void)
     return Is_Moving();
 }
 
+// AI attack pass: CellClass::ScatterContent (game.exe 0x00476920) as
+// Start_Of_Move calls it for a cell taken by a standing own object that
+// is not near the destination: coordinate 0 (any free cell), forced and
+// "no kidding", so every object of the cell (of the bridge deck when the
+// cell is a bridge cell, flag 0x100, and the mover is 3 levels or more
+// off the cell's level) gets Scatter (vtable +0x15C). With `forced` the
+// exe's per-object gate (PlayerScatter=, the SCATTER ability, [IQ]
+// Scatter) always passes. Without it the AI's infantry stood in the
+// refinery's dock lane and the harvesters waited for good.
+static void Drive_Scatter_Cell(FootClass *foot, CellClass *cell)
+{
+    if (cell == 0)
+        return;
+    bool alt = (cell->Flags & 0x100) != 0 && abs(foot->Coord.Z / CELL_HEIGHT - cell->Level) >= 3;
+    FootClass *list[16];
+    int count = 0;
+    for (ObjectClass *o = alt ? cell->AltOccupierPtr : cell->OccupierPtr; o != 0 && count < 16; o = o->Next) {
+        RTTIType rtti = o->What_Am_I();
+        if (o != foot && (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT))
+            list[count++] = static_cast<FootClass *>(o);
+    }
+    for (int i = 0; i < count; i++)
+        list[i]->Scatter(Make_Coord(0, 0, 0), true, true);
+}
+
 // The body-ahead test of Start_Of_Move's path handling: the cell in
 // `dir` from the centre; MOVE_TEMP with an ally standing there while the
 // destination is close stops the move (`true`, after the give-up).
 // CellClass::FindTechnoNearestTo (0x00471660) is taken as the first
-// techno of the cell; Scatter (else) is not ported.
+// techno of the cell; else its objects scatter (AI attack pass).
 static bool Drive_Blocked_Ahead(FootClass *foot, int dir, CoordStruct const &dest, bool &result,
                                 bool &stopped)
 {
@@ -762,13 +787,12 @@ static bool Drive_Blocked_Ahead(FootClass *foot, int dir, CoordStruct const &des
         return false;
     if (foot->Techno_Type_Class()->IsTrain)
         return false;
-    if (Distance(foot->Center_Coord(), dest) >= Rule.CloseEnough)
-        return false;
     // RadioClass::HasAnyLink: no radio in the port.
-    if (abs(dest.Z - foot->Coord.Z) >= 2 * CELL_HEIGHT)
+    if (Distance(foot->Center_Coord(), dest) >= Rule.CloseEnough || abs(dest.Z - foot->Coord.Z) >= 2 * CELL_HEIGHT
+        || Map[foot->Get_Cell()]->LandType == LAND_TUNNEL) {
+        Drive_Scatter_Cell(foot, cell);  // AI attack pass (0x004A2DF0)
         return false;
-    if (Map[foot->Get_Cell()]->LandType == LAND_TUNNEL)
-        return false;
+    }
     stopped = true;
     result = Give_Up(foot);
     return true;
@@ -781,16 +805,18 @@ static bool Drive_Blocked_Ahead(FootClass *foot, int dir, CoordStruct const &des
 // stops here: the track's end is cleared and the destination given up
 // (with a navigation queue the motion is aborted and the foot idles).
 // `true`: Start_Of_Move returns `result` at once; `false`: on as after
-// the case (the exe's Scatter of the blocker, 0x00476920, is not ported).
-bool DriveLocomotionClass::Close_Enough_Stop(bool &result)
+// the case; outside CloseEnough the blocking cell's objects scatter
+// (AI attack pass, `blocked`, 0x00476920).
+bool DriveLocomotionClass::Close_Enough_Stop(bool &result, CellClass *blocked)
 {
     FootClass *foot = Owner;
-    if (Distance(foot->Center_Coord(), DestinationCoord) >= Rule.CloseEnough)
+    if (Distance(foot->Center_Coord(), DestinationCoord) >= Rule.CloseEnough
+        || abs(DestinationCoord.Z - foot->Coord.Z) >= 2 * CELL_HEIGHT
+        || Map[foot->Get_Cell()]->LandType == LAND_TUNNEL) {
+        // AI attack pass: the blocker scatters (0x004A43F0 / 0x004A32A2).
+        Drive_Scatter_Cell(foot, blocked);
         return false;
-    if (abs(DestinationCoord.Z - foot->Coord.Z) >= 2 * CELL_HEIGHT)
-        return false;
-    if (Map[foot->Get_Cell()]->LandType == LAND_TUNNEL)
-        return false;
+    }
     if (!Is_Empty(HeadToCoord)) {
         HeadToCoord = Make_Coord(0, 0, 0);
         IsDriving = false;
@@ -930,7 +956,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                 }
                 // skirmish AI pass: the close-enough stop.
                 bool stop = false;
-                if (Close_Enough_Stop(stop) && stop)
+                if (Close_Enough_Stop(stop, destcell) && stop)
                     return true;
             }
             break;
@@ -1129,7 +1155,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                 }
                 // skirmish AI pass: the close-enough stop.
                 bool stop = false;
-                if (Close_Enough_Stop(stop) && stop)
+                if (Close_Enough_Stop(stop, Map[Coord_Cell(dest)]) && stop)
                     return true;
             }
             // fall through
