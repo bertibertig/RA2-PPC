@@ -765,11 +765,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       gespeichert.“; danach zeigt die Liste im Speichern- und
       Laden-Dialog den neuen Spielstand mit Beschreibung („Gefecht“
       bzw. dem Missionsnamen).
-- [ ] Spiel laden (Phase 7, noch nicht committet): einen eben
+- [ ] Spiel laden (Phase 7, 2642729): einen eben
       gespeicherten Stand über Esc → „Laden“ wählen; Einheiten,
       Gebäude, Geld und die Bauleiste (Symbole, laufende Produktion)
       sind wie beim Speichern, das Spiel läuft weiter.
-- [ ] Windows-Spielstand laden (Phase 7, noch nicht committet): eine
+- [ ] Windows-Spielstand laden (Phase 7, 2642729): eine
       unter Windows gespeicherte .SAV-Datei (Gefecht und Kampagne,
       etwa ALL01T.sav) in den Spielordner legen, über „Laden“ öffnen;
       Lage wie unter Windows, das Spiel läuft weiter.
