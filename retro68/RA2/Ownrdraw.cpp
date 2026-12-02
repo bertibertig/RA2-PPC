@@ -1815,12 +1815,13 @@ LRESULT CALLBACK Static_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         return 0;
     case 0x4DF:
     case 0x4E4: {
-        // 0x4DF selects the movie by its index (the table 0x00A71060
-        // holds the names; not ported), 0x4E4 by name (lparam).
+        // 0x4DF selects the movie by its index in the movie list (wparam;
+        // m6.1, out of range: nothing), 0x4E4 by name (lparam).
+        char const *name = (char const *)lparam;
         if (message == 0x4DF) {
-            static bool logged = false;
-            Log_Once(logged, "unported: static movie by index (0x4DF)");
-            return 0;
+            if ((int)wparam < 0 || (int)wparam >= MovieCount)
+                return 0;
+            name = MovieNames[wparam];
         }
         delete data->Movie;
         data->Movie = 0;
@@ -1829,7 +1830,7 @@ LRESULT CALLBACK Static_Control_Proc(HWND window, UINT message, WPARAM wparam, L
         data->Movie2 = 0;
         RECT area;
         OwnerDraw::GetRectangle(window, &area);
-        data->Movie = Create_Movie_Handle((char const *)lparam, AlternateSurface, 0);
+        data->Movie = Create_Movie_Handle(name, AlternateSurface, 0);
         if (data->Movie != 0) {
             data->Movie->Set_Position(area.left, area.top);
             // The exe moves the control to its own position (main-window

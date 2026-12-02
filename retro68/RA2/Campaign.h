@@ -37,7 +37,7 @@ public:
     char UIName[0x20];           // +0x3D UIName= (the exe overlaps it with ID's tail)
     int CD;                      // +0x98 CD= (-1)
     char Scenario[0x200];        // +0x9C Scenario= (upper case)
-    char FinalMovie[0x20];       // +0x29C FinalMovie= (the exe keeps the movie index, -1)
+    int FinalMovie;              // +0x29C FinalMovie= (the movie index, -1; m6.1)
     wchar_t Description[0x80];   // +0x2A0 Description= (a CSF label, loaded)
 };
 

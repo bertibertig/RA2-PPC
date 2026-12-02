@@ -41,6 +41,7 @@
 #include "LdPrgMgr.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Movie.h"  // m6.1
 #include "Multiplayer.h"
 #include "Overlay.h"
 #include "ProgressScreen.h"
@@ -266,16 +267,7 @@ int Ftol(double value)
     return (int)value;
 }
 
-// The [Basic] movie keys: the exe looks the name up in the movie list
-// (0x00A71054), which is not ported; a named movie is logged and stays -1.
-int Get_Movie(CCINIClass &ini, char const *section, char const *entry, int defvalue)
-{
-    char name[0x40];
-    if (ini.Get_String(section, entry, "", name, sizeof(name)) == 0)
-        return defvalue;
-    RA2Log("unported: [%s] %s=%s (the movie list)", section, entry, name);
-    return defvalue;
-}
+// The [Basic] movie keys: Get_Movie (0x0046AC10, Movie.cpp, m6.1).
 
 // The [Basic] Theme key: THEME.INI's index of the name.
 int Get_Theme(CCINIClass &ini, char const *section, char const *entry, int defvalue)
@@ -960,9 +952,9 @@ bool Read_Scenario(char const *name)
     return true;
 }
 
-// game.exe 0x0065BC70 (partial: the CD checks, the briefing movie,
-// OptionsClass::Set and the display mode toggle are not ported)
-bool Start_Scenario(char const *name, int index)
+// game.exe 0x0065BC70 (partial: the CD checks, OptionsClass::Set and the
+// display mode toggle are not ported)
+bool Start_Scenario(char const *name, bool play_movies, int index)
 {
     Scen.ScenarioIndex = index;
     RA2Log("\n----- Starting scnenario: %s -----\n", name);
@@ -974,10 +966,33 @@ bool Start_Scenario(char const *name, int index)
     for (char *p = Scen.FileName; *p != 0; p++)
         *p = (char)toupper((unsigned char)*p);
     RA2Log("unported: the CD checks of Start_Scenario");
+    // m6.1 (0x0065BDDD): the map's [Basic] read once ahead (with its
+    // digest) for the movie before the load: Intro=, else Brief=; the
+    // music stops and it plays. Every caller, also the replay after a
+    // lost mission.
+    {
+        CCFileClass file(name);
+        CCINIClass ini;
+        if (ini.Load(file, true) != 0) {
+            int movie = Get_Movie(ini, "Basic", "Intro", -1);
+            if (movie == -1)
+                movie = Get_Movie(ini, "Basic", "Brief", -1);
+            if (movie != -1) {
+                Theme.Stop(false);
+                Play_Movie(movie, true, true, true);
+            }
+        }
+    }
     RA2Log("Reading scenario: %s", name);
     Theme.Play(Theme.Find_Index("LOADING"));
     if (!Read_Scenario(name))
         return false;
+    // 0x0065BF05: a "%s.VQA" of the Brief movie's name is formatted into
+    // a buffer nobody reads. 0x004A6B90 (the dropship loadout, Scenario
+    // +0x2250 > 0) is not ported. With `play_movies` the Action movie
+    // plays now (m6.1).
+    if (play_movies)
+        Play_Movie(Scen.ActionMovie, true, true, true);
     RA2Log("unported: 0x006F30F0, OptionsClass::Set (0x005D95E0)");
     // 0x0065BE1A: the hidden page black and shown; the display mode only
     // changes when the game's resolution differs (not ported: the front
@@ -993,6 +1008,9 @@ bool Start_Scenario(char const *name, int index)
         Theme.Stop(true);
     else
         Theme.Queue(Scen.Theme);
+    // 0x0065BFE0: 0x00A40D04 (the in-game sidebar blit, not ported) and
+    // GameActive set.
+    GameActive = true;
     return true;
 }
 

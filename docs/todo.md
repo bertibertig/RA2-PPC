@@ -1406,12 +1406,35 @@ music + effects in a busy battle within budget.
 
 ### m6.1 Movies in the game
 
-- [ ] The movie list 0x00A71054 (Rules/Art read, Get_Movie by name),
-      Play_Movie by index 0x005A07F0; [Basic] Intro/Brief/Action/Win/
-      Lose/PostScore/PreMapSelect movies at their places
-      (Start_Scenario's briefing movie, Do_Win/Do_Lose, map selection).
-- [ ] Trigger action "play movie", team script action movie; the
-      end movie and the credits after the last mission.
+- [x] The movie list (ART.INI [Movies], 0x0064DC90), Movie_Index
+      0x00482E60, Get_Movie 0x0046AC10: the [Basic] movie keys and
+      Campaign FinalMovie= resolve (findings "Movies in the game (m6.1)").
+- [x] Play_Movie_Index 0x005A07F0 (with 0x00A40380); Play_Movie: no
+      movie in a session, RedrawSidebar(2) after it.
+- [x] Start_Scenario: Intro/Brief before the load (every caller), Action
+      after it with the DL flag (Do_Lose's replay: no Action movie).
+      Host: ALL01 A01_f00e, SOV01 S01_f00e, ALL02 A02_f00e play.
+- [x] Do_Win: Win, PostScore, PreMapSelect movies; EndOfGame: FinalMovie
+      + credits (0x004B37C0) instead of the menu only. Do_Lose: Lose movie.
+- [x] Trigger action 10, team script action 26, the owner-drawn static's
+      0x4DF (movie by index).
+- [x] Trigger actions 100/117 queue the radar's movie (0x005A0920);
+      Stop_Radar_Movies 0x005A09E0 at Do_Win/Do_Lose.
+- [ ] The radar's movie mode: RadarClass::AI 0x0062FCC0 mode 4,
+      0x00633000, 0x00633C40 (EVA "incoming transmission", m6.2),
+      0x00633D30 (the movie in the radar, the game paused for flagged
+      ones), 0x005A0A90. Needs the radar's states (0x0062F580 switch,
+      0x00632F30); every mission has these transmissions (action 100).
+- [ ] 0x005A09E0 also from the restart 0x0065E440, 0x0065E590,
+      0x00672E70 and SidebarClass::Activate 0x0067E210.
+- [ ] The VQA player 0x005A1010 (no VQA in the German data so far) and
+      the movie subtitles (0x0069B190, callback 0x005A08F0).
+- [ ] PowerBook: the 640x480 mission movies (1200-1550 frames at 15 fps,
+      44.1 kHz stereo) in sync and without dropped frames; memory for the
+      queued radar handles; the map redraw after an in-game movie
+      (ALL12/SOV12 action 10).
+- [ ] Reference check (ra2ref): ALL01/SOV01 intro, ALL02 briefing and
+      the order movie → loading screen → map.
 
 ### m6.2 EVA speech (VoxClass)
 
@@ -1468,8 +1491,9 @@ music + effects in a busy battle within budget.
       MainLoop's in-game music (random theme, Options' in-game music),
       the sound controls dialog 0x00688CD0 (tests/autotest/
       phase6-sound-dialog.txt).
-- [ ] Scen +0x834: +1 in Do_Win, 1 in the restart 0x0065E590 (HouseWin,
-      after the m6.1 merge); 0x00A40380 held clear in Play_Movie by index.
+- [x] Scen +0x834 +1 in Do_Win; 0x00A40380 set by Start_Scenario and
+      held clear in Play_Movie by index (m6.1).
+- [ ] Scen +0x834 = 1 in the restart 0x0065E590 (the port's restart path).
 - [ ] The score screen's music and sound (AudioController, after m6.3).
 
 ### m6.5 PowerBook

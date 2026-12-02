@@ -18,6 +18,7 @@
 #include "Infantry.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "Movie.h"  // m6.1
 #include "Object.h"
 #include "Scenario.h"
 #include "Stringtable.h"
@@ -307,8 +308,11 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         Log_Unported(Kind, "the ambient sound at a waypoint (0x006B0E40, 0x005D5520 / 0x007143B0)");
         return true;
     case 100:
-        // game.exe 0x006AF501: nothing (the in-game movie of Tiberian Sun).
-        return false;
+    case 117:
+        // m6.1, game.exe 0x006AF501 / 0x006AF73B: the radar's movie Value
+        // (0x005A0920; flag false for 100, true for 117).
+        Play_Radar_Movie(Value, Kind == 117);
+        return true;
     case 108: {
         // game.exe 0x006B2830: a crate holding goodie Value near the
         // waypoint (MapClass 0x0054E580).
@@ -631,7 +635,8 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
     case 0x5D:
         return false;
     case TACTION_PLAY_MOVIE:
-        Log_Unported(Kind, "the movie: 0x005A07F0, Bink");
+        // m6.1, game.exe 0x006AE941: the movie Value full screen.
+        Play_Movie(Value, true, true, true);
         return true;
     case TACTION_ALL_TO_HUNT:
         Log_Unported(Kind, "all to hunt: HouseClass vtable +0x38");

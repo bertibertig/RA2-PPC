@@ -5172,3 +5172,118 @@ V = verified (disassembly, data, host dump), I = inferred.
   at 26 and 651, UnitReady ceva062.WAV at 924 (after the earlier line
   plus 500 ms). The dump matches the decoded WAV sample-exactly
   (correlation 1.0000, residual 0.6 RMS) at gain 0.540 (VoiceVolume 0.7).
+## Movies in the game (m6.1, 2026-12-02)
+
+### The movie list
+
+- A `DynamicVectorClass<char *>` at 0x00A71050 (vtable; +0x04 items
+  0x00A71054, +0x08 capacity 0x00A71058, +0x0D owns 0x00A7105D, +0x10
+  count 0x00A71060, +0x14 growth 10 0x00A71064). Static ctor 0x005A0D40,
+  atexit dtor 0x005A0D80; WinMain 0x0068E280 and 0x006909E0 free the
+  strdup'ed names at the end.
+- Filled once by 0x0064DC90 (Ghidra: RulesClass::Read_Movies) from
+  **ART.INI** [Movies] (Init_Rules 0x005129C0 passes ART.INI 0x008397F0
+  in ECX, right after Read_Colors on RULES.INI): every entry's value
+  (31 characters, default "<none>") in the section's order, skipped when
+  the lookup finds it already. The keys (1=CAP_TRAT, 2=COUP, ...) are not
+  used: the index is the position, 0-based. The German ART.INI has 147
+  entries (Tiberian Sun leftovers 0..66, the RA2 movies from 67 =
+  S02_f00e on); indices used by the maps: 69 A01_p03e, 70 A02_p01e
+  (radar), 73/74 A11_p01e/p02e, 81 A02_f00e, 122 A01_f00e, 124 S01_f00e,
+  139 A13_f00e, 141 S13_f00e, 143 A13_f01e.
+- 0x00482E60 Movie_Index(name) (__fastcall): -1 for NULL or "<none>",
+  else a case-insensitive linear search. 0x0046AC10 Get_Movie(ini,
+  section, entry, default) (CCINIClass, 128 characters, default "" at
+  0x0083C55C): the default when empty or not found. 0x0046AC60 writes the
+  name (or "<none>") back (scenario save, not needed yet).
+- Readers through Get_Movie: ScenarioClass::Read_INI 0x00661980 ([Basic]
+  Intro +0x9BC, Brief +0x9C0, Win +0x9C4, Lose +0x9C8, Action +0x9CC,
+  PostScore +0x9D0, PreMapSelect +0x9D4), CampaignClass::Read_INI
+  0x004655C0 (FinalMovie +0x29C; BATTLE.INI leaves it empty everywhere,
+  and Init_Campaigns runs before Init_Rules, so it stays -1 anyway),
+  Start_Scenario's pre-read.
+- Owner-drawn static message 0x4DF (0x005F2B50): the movie of list index
+  wparam (out of range: default processing); 0x4E4 takes a name.
+
+### Playing
+
+- 0x005A07F0 Play_Movie_Index (__fastcall index, EDX unused; stack
+  clear_after, stretch, clear_before): index in range → saves the byte
+  0x00A40380 (inferred GameActive: Start_Scenario's end sets it 1, Do_Win
+  / Do_Lose / 0x00481BF0 clear it; MainLoop 0x0053FBD0 only advances the
+  music while it is 1), clears it, Play_Movie(list[index], theme -1, ...,
+  no_escape 0), restores it. Every mission caller passes 1, 1, 1.
+- Play_Movie 0x005A02D0 does nothing in a session (Session.Type
+  0x00A3D298 != 0) and ends with MapClass::RedrawSidebar(2) (also in the
+  front end). The sound suspend/resume blocks (0x00716980 VoxClass
+  suspend first, holds, pauses, faders 8/6 to 0x2000; afterwards
+  unhold, resume, 0x004082F0(0x4000), faders back, 0x007169F0 VoxClass
+  resume last) sit around Audio_Pause / primary format 44.1 kHz stereo /
+  BinkMovie::Play / restore / Audio_Resume, guarded by 0x00A7101C.
+- Start_Scenario 0x0065BC70 (name ECX, play_movies DL, index on the
+  stack): after the CD checks it reads the map file once into a
+  temporary CCINIClass (with digest) and plays [Basic] Intro=, or Brief=
+  when Intro is none, after ThemeClass::Stop(0) — for every caller,
+  including the replay after a loss. After Read_Scenario: a "%s.VQA" of
+  the Brief name into a dead buffer, the dropship loadout 0x004A6B90
+  (Scenario +0x2250 > 0), then with DL set the Action movie. Callers:
+  Select_Game's campaign and skirmish starts (0x005142C6, 0x005142F8) and
+  Do_Win (0x0065DD5D) with DL 1; Do_Lose (0x0065E303) and the restart
+  0x0065E440 (0x0065E50B) with DL 0.
+- Do_Win 0x0065D7F0, campaign branch (0x0065DA52): Win movie; unless the
+  recording plays back (0x00A3F600 & 2): keyboard clear, the score
+  (unless SkipScore), PostScore movie (+0x9D0), PreMapSelect movie
+  (+0x9D4), the CD check / OneTimeOnly; EndOfGame (+0x2230): with a
+  campaign index (+0x224C != -1) the campaign's FinalMovie
+  (0x00A35D64[index] +0x29C), then 0x004B37C0 (credits), back to the
+  menu; else the map selection and the next Start_Scenario.
+- Do_Lose 0x0065DEC0: Lose movie (+0x9C8), the fade 0x005159B0, the
+  replay box.
+- Trigger actions (Execute 0x006ADAE0, switch table 0x006AF754, index
+  kind-1): 10 Play_Movie_Index(Value, 1, 1, 1) (0x006AE941); 100 and 117
+  Play_Radar_Movie(Value, flag) with flag 0 / 1 (0x006AF501 /
+  0x006AF73B). Team script action 26 (0x006B8288): Play_Movie_Index
+  (argument, 1, 1, 1), step completed. The campaign maps use action 10
+  in ALL12/SOV12 (the end), action 100 in most missions (the radar
+  "transmission" movies *_pNNe, 140x110, 22.05 kHz mono; ALL01 frame
+  ~1440 A01_p03e, ALL02 frame 450 A02_p01e), 117 in ALL11.
+- Main menu: case 0xD's other path (0x00A40D10, never set) steps through
+  the list backwards with Play_Movie_Index; case 0xF the credits.
+
+### The radar's movies (0x005A0920, 0x005A09E0; queue only in the port)
+
+- A `DynamicVectorClass<MovieHandle *>` at 0x00AF8FD8 (+0x04 items
+  0x00AF8FDC, +0x08 capacity, +0x0D owns 0x00AF8FE5, +0x10 count
+  0x00AF8FE8, +0x14 growth).
+- 0x005A0920 (index ECX, flag DL): campaign only; OwnerDraw::
+  InitMovieHandle 0x005A1D30 on the sidebar surface 0x00839948 at
+  (Map +0x11EC - 3, +0x11F0 - 1), subtitle callback 0x005A08F0 (a
+  message 0x4046 with the subtitle text), handle +0x04 = flag, appended.
+- 0x005A09E0: deletes every handle, frees the list, and runs the movie
+  sound resume block when 0x00A7101C is set. Called by Do_Win, Do_Lose,
+  the restart 0x0065E440, 0x0065E590, 0x00672E70 and SidebarClass::
+  Activate 0x0067E210.
+- The consumer is the radar: RadarClass::AI (vfa 0x0062FCC0) switches to
+  mode 4 (0x00633000) when the list is not empty, 0x00633C40 plays EVA
+  index 3 ("incoming transmission", VoxClass) and waits, then mode 3;
+  RadarClass::Draw_It 0x0062F580 mode 3 calls 0x00633D30, which advances
+  the first handle into the radar, pauses the game while a flagged
+  movie runs (0x0065C1F0 / 0x0065C310), takes finished handles out
+  ("Radar: Next movie", "Radar: Movie done") and returns to the previous
+  mode. 0x005A0A90 forwards Pause to the first handle. Not ported (the
+  radar's states and mini map are not ported): the port queues the
+  handles and drops them in Stop_Radar_Movies.
+
+### Measured in the host build (2026-12-02)
+
+- ALL01: A01_F00E.BIK 640x480, 1554 frames at 15 fps (103.5 s), 44.1 kHz
+  stereo; SOV01: S01_F00E.BIK 640x480, 1531 frames (101.9 s); ALL02's
+  Brief A02_F00E.BIK 640x480, 1225 frames (81.5 s). All play to the end
+  before "Reading scenario".
+- Do_Win's order checked with a temporary override on ALL01 (Win =
+  A04_f03e, 90 frames; PostScore = A13_f02e, 336 frames, 640x480): Win
+  movie → score → PostScore movie → map selection → ALL02's Brief.
+  Stop_Radar_Movies closed ALL01's queued A01_p03e at Do_Win.
+- Tests: tests/autotest/phase6-movies.txt (ALL01's intro to its last
+  frame, then the map); phase5-all01, phase5-sov01, phase5-all01-win
+  pass.

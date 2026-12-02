@@ -459,7 +459,6 @@ void Run_Game(void)
         SpecialDialog = SDLG_NONE;
         SurrenderAllowed = true;
         SessionInGame = true;  // 0x00672DE0 (Session +0x3080)
-        GameActive = true;     // m6.4: Start_Scenario's 0x00A40380 = 1 (port: here)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)

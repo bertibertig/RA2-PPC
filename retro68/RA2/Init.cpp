@@ -319,12 +319,12 @@ bool Init_Rules(void)
         RA2Log("Failed to load ART.INI!");
         return false;
     }
-    // 0x00512D2F: the colours, the movies (unported), [AudioVisual] and
-    // [MultiplayerDialogSettings]; the full Process runs per scenario
-    // (RulesClass::Initialize from Read_Scenario).
+    // 0x00512D2F: the colours, the movie list of ART.INI (m6.1),
+    // [AudioVisual] and [MultiplayerDialogSettings]; the full Process
+    // runs per scenario (RulesClass::Initialize from Read_Scenario).
     Rule.Read_Colors(*RuleINI);
-    RA2Log("unported: RulesClass::Read_Movies (0x00647E60 is Read_Colors) and the 18 session "
-           "defaults Init_Rules copies from the rules");
+    Read_Movies(*ArtINI);  // 0x0064DC90
+    RA2Log("unported: the 18 session defaults Init_Rules copies from the rules");
     Rule.Audio_Visual(*RuleINI);
     Rules_Read_Audio_Visual(*RuleINI);
     Rules_Read_Multiplayer_Dialog_Settings(*RuleINI);
@@ -1516,7 +1516,7 @@ int Select_Game(void)
                 Init_Random();
                 CampaignClass const *entry = CampaignClass::Get(campaign);
                 RA2Log("Starting the campaign %s (%s), difficulty %d", entry->ID, entry->Scenario, difficulty);
-                if (Start_Scenario(entry->Scenario, campaign))
+                if (Start_Scenario(entry->Scenario, true, campaign))
                     return 1;  // into Main_Game's game loop (Conquer.cpp)
                 RA2Log("Start_Scenario failed for %s", entry->Scenario);
             }
@@ -1562,7 +1562,7 @@ int Select_Game(void)
                 // returns into Main_Game).
                 strncpy(Scen.FileName, ScenarioFile, sizeof(Scen.FileName) - 1);
                 Scen.FileName[sizeof(Scen.FileName) - 1] = 0;
-                bool started = Start_Scenario(Scen.FileName, -1);
+                bool started = Start_Scenario(Scen.FileName, true, -1);
                 // Port only: the sidebar's host test (Sidetest.cpp).
                 if (started && getenv("RA2_SIDEBAR_TEST") != NULL) {
                     Sidebar_Host_Test();
