@@ -321,7 +321,7 @@ void Audio_Service(void);
 
 // Port only (m6.5): the per-sound log lines ("audio: event ... plays",
 // "sound at ...") only with RA2_SOUND_LOG=1: on the G3 a log line per
-// sound costs frame time in a battle (docs/findings.md "Battle audio on
+// sound costs frame time in a battle (docs/findings.md "A busy battle on
 // the PowerBook").
 bool Audio_Log_Enabled(void);
 
