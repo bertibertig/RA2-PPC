@@ -661,6 +661,32 @@ void TechnoClass::Look(void)
 
 // vtable +0x414 (m5.1: queued, as the exe's overrides end with
 // QueueMission; Commence starts it on the object's next AI)
+// ---- finishing pass (skirmish-ai) ----
+// game.exe 0x006D31E0 (vtable +0x2F0). Mode 0 answers GuardRange= (0
+// without one; the exe also 0 when vtable +0x304 is true, not ported);
+// the others twice GuardRange= or twice the longer weapon range, clamped
+// to 0 .. 0x1000 (mode 2: 0x700 .. 0x1000).
+int TechnoClass::Guard_Range(int mode)
+{
+    if (mode == -1)
+        return -1;
+    TechnoTypeClass const *type = Techno_Type_Class();
+    int guard = type != 0 ? type->GuardRange : 0;
+    if (mode == 0)
+        return guard;
+    int range = guard;
+    if (range == 0) {
+        int r1 = Weapon_Range(1);
+        int r0 = Weapon_Range(0);
+        range = r1 < r0 ? r0 : r1;
+    }
+    range *= 2;
+    if (mode == 2)
+        return range < 0x700 ? 0x700 : (range > 0x1000 ? 0x1000 : range);
+    return range < 0 ? 0 : (range > 0x1000 ? 0x1000 : range);
+}
+// ---- end ----
+
 void TechnoClass::Enter_Idle_Mode(bool initial)
 {
     // finishing pass (skirmish-ai): game.exe 0x006FD630 (UnitClass, the

@@ -5,9 +5,9 @@
 # factory, defenses from the defense chooser, radar, tech centre),
 # harvests, forms teams from its AITriggerTypes, sends them to the
 # player's base and destroys the player's units; the player is defeated
-# ("short game"). Host, 2026-12-02 (main 3f8cf05 merged, radio fix
-# b58ced3): first unload 4075, first team 'Soviet Infantry Easy 1',
-# first attack 5004, player defeated at frame 8597. The seed was
+# ("short game"). Host, 2026-12-02 (main c933922 merged, radio fix
+# b58ced3, guard ranges): first unload 4075, first team
+# 'Soviet Infantry Easy 1', player defeated at frame 7577. The seed was
 # 0x02A5C3E7 until the merge of main 3f8cf05 changed the draws; with it
 # the AI no longer wins in 20 minutes (its teams stay at their gather
 # cell, docs/todo.md), so the test plays a seed it wins.

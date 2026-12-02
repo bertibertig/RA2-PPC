@@ -13821,7 +13821,7 @@ game.exe,0x006d2d10,TechnoClass::vfa,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3040,TechnoClass::KillPassengers,Techno.CPP,named,order
 game.exe,0x006d30b0,TechnoClass::Crew_Type,Techno.CPP,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x006d3150,TechnoClass::vf5a,Techno.CPP,named,rtti:ra1
-game.exe,0x006d31e0,TechnoClass::vfbc,Techno.CPP,named,rtti:ra1
+game.exe,0x006d31e0,TechnoClass::Guard_Range,Techno.CPP,reconstructed,"vtable +0x2F0; skirmish-ai finishing pass (the +0x304 test not ported); port RA2/Techno.cpp"
 game.exe,0x006d32e0,TechnoClass::vfab,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3400,,Techno.CPP,unknown,order
 game.exe,0x006d3b60,,Techno.CPP,unknown,calls

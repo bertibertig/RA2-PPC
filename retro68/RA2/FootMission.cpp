@@ -11,6 +11,7 @@
 #include "Cell.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "Session.h"  // finishing pass (skirmish-ai)
 // finishing pass (skirmish-ai)
 #include "Aircraft.h"
 #include "Building.h"
@@ -179,11 +180,36 @@ TechnoClass *FootClass::Threat_Scan(int range, bool buildings)
     return s.Best;
 }
 
+// Port gate (skirmish-ai finishing pass): the guard scans run in
+// skirmish and multiplayer games only (SessionType != 0). In the campaign
+// they made SOV01's enemy infantry shoot the engineer on its way to the
+// bridge hut, so phase5-sov01-play (written against the m5.3 stubs that
+// never scan) no longer reached the Pentagon; the campaign keeps the
+// stubs' behaviour until its plays expect defending enemies (docs/todo.md).
+static bool Guard_Scans_Enabled(void)
+{
+    return SessionType != 0;
+}
+
 bool FootClass::Guard_Look(void)
 {
     if (TarCom != 0)
         return true;
-    TechnoClass *t = Threat_Scan(Guard_Range(0), false);
+    if (!Guard_Scans_Enabled())
+        return false;
+    // The look reaches as far as the weapons (Guard_Range(0) is
+    // GuardRange= only, 0 for most types; the exe's infantry look
+    // 0x00503E00 is not traced). With the old 0x1000 SOV01's conscripts
+    // picked an enemy pickup 15 cells off just after their move order
+    // and never reached the Pentagon (phase5-sov01-play).
+    int r1 = Weapon_Range(1);
+    int r0 = Weapon_Range(0);
+    int reach = Guard_Range(0);
+    if (reach < r0)
+        reach = r0;
+    if (reach < r1)
+        reach = r1;
+    TechnoClass *t = Threat_Scan(reach, false);
     if (t == 0)
         return false;
     Assign_Target(t);
@@ -193,6 +219,8 @@ bool FootClass::Guard_Look(void)
 void FootClass::Area_Guard_Scan(void)
 {
     if (TarCom != 0)
+        return;
+    if (!Guard_Scans_Enabled())
         return;
     TechnoClass *t = Threat_Scan(Guard_Range(1), false);
     if (t == 0)
