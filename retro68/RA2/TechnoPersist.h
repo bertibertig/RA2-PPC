@@ -10,15 +10,10 @@
 #include "Facing.h"
 #include "Ftimer.h"
 #include "Persist.h"
+#include "PersistList.h"
 
-// CDTimerClass (0x0C bytes): +0 the start frame (-1 stopped), +4 unused
-// (the exe leaves it uninitialised; the save carries heap garbage
-// there), +8 the time left.
-inline void Persist_Timer(PersistImage &image, int offset, CDTimerClass &timer)
-{
-    image.I32(offset, timer.StartFrame);
-    image.I32(offset + 8, timer.TimeLeft);
-}
+// Persist_Timer (CDTimerClass, 0x0C bytes: +0 start frame, +4 unused,
+// +8 time left) is in PersistList.h.
 
 // FacingClass (0x18 bytes, game.exe 0x004B8A30.. 0x004B8E90): +0x00 the
 // desired DirStruct, +0x04 the start DirStruct (the high words are

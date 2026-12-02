@@ -5650,5 +5650,64 @@ Port: a NoInit constructor and Persist / Persist_Extra / Persist_Loaded
 per class, helpers in RA2/TechnoPersist.h, Locomotor_Persist in
 Locomotion.cpp. Fields the port keeps are mapped at their exe offsets;
 the rest of the image is written as zero. Test aid
-RA2/PersistTechnoTest.cpp (RA2_PERSIST_TEST, RA2_PERSIST_SAV;
+RA2/PersistTechnoTest.cpp (RA2_PERSIST_TECHNO, RA2_PERSIST_SAV;
 tests/autotest/phase7-techno-persist.txt).
+
+## Save games: map, effects and types (m7.2, agent D, 2026-12-02)
+
+Verified against ALL01T.sav, SOV01T.sav (Westwood's campaign saves) and
+SAVE0029/SAVE4823.SAV (ra2ref skirmish, start and ~5 min later); scripts
+in the scratchpad only (numbers, no game data).
+
+- **Type extras** (what each IPersistStream::Load reads after the image;
+  every count is a u32): TechnoTypeClass 0x006DE260 reads 18 vectors of
+  4-byte items in the order Dock (+0x3AC), DebrisTypes (+0x2E4),
+  DebrisAnims (+0x510), VoiceSelect, VoiceMove, VoiceAttack,
+  VoiceSpecialAttack, VoiceDie, VoiceFeedback, MoveSound, DieSound
+  (+0x3D0 .. +0x494, 0x1C apart), Explosion (+0x644), DestroyAnim
+  (+0x660), DebrisMaximums (+0x300), Prerequisite (+0x560),
+  PrerequisiteOverride (+0x57C), DamageParticleSystems (+0x68C),
+  DestroyParticleSystems (+0x6A8) (72 bytes when all are empty). Unit and
+  aircraft types add nothing; BuildingTypeClass 0x0045DD90 adds
+  DockingOffsets (+0x1404, 12-byte items); InfantryTypeClass 0x0050AB40
+  adds VoiceComment (+0xBDC, ints), DeadBodies (+0xBA4), DeathAnims
+  (+0xBC0) and the 38 sequences (0x260 bytes behind the pointer +0xB98,
+  four ints each). WeaponTypeClass: Anim (+0xD8) then Report (+0xBC);
+  WarheadTypeClass: AnimList (+0x104); ParticleTypeClass: ColorList
+  (+0x288, 3-byte items); TiberiumClass: Debris (+0xC4). Anim, bullet,
+  smudge, overlay, terrain, particle system, voxel anim and super weapon
+  types: nothing. Walking all four saves with these rules ends every list
+  exactly at the next list's count (Python walker and the port's loader
+  agree on every end offset).
+- **Types by ID**: every type of the four saves exists in the port's
+  lists except one AnimType with the ID "D" (all four saves; read into a
+  scratch object and dropped).
+- **CellClass** 0x00478CB0: extras only when the image's +0x28 (fogged
+  object vector) is set (count + pointers); none of the four saves has
+  one. The load puts the cell into the map array at y * 0x200 + x
+  (replacing the old one), zeroes +0x34 (light convert) and +0x4C,
+  swizzles +0x2C, +0x30, +0x3C, +0x40, +0xE0, +0xE4, +0xE8, +0xF8 and
+  drops overlays 0xB3 and 0xF2 (overlay -1, +0x11E = 0). In the saves the
+  cell coordinates cover the map once each (6336 / 10900 / 19900 cells),
+  the occupier pointers all name announced units, infantry, buildings
+  and terrain objects, the tag pointers name tags, +0x2C names cells
+  (bridge owner), +0x30/+0x40/+0xF8 are 0; overlay and smudge indices
+  are in their type lists' range.
+- **Tactical** 0x006AC320: no extras; after the image the dirty cell list
+  (+0xE0 count, +0xE4) is swizzled, +0xDB0 zeroed, the centre (+0xD64)
+  clamped to the map unless the scenario is starting (0x00A40D13), the
+  target (+0xD74) set to it, TacPos and the visible cells recomputed
+  (0x006A9170), +0xD7D set. Its constructor 0x006A24B0 uses
+  AbstractClass's base constructor 0x0040FF10 (no unique ID), as do the
+  spawn manager 0x00689710 and the tiberium (through 0x00410580).
+- **SpawnManagerClass** 0x0068A7D0: swizzles +0x24 owner, +0x28 type,
+  +0x68, +0x6C; after the image the SpawnControl vector: count, then
+  0x18 bytes per slot (+0x00 aircraft, swizzled; +0x04 status; +0x08
+  timer; +0x14 IsSpawnMissile). ALL01T's seven managers: Dreadnoughts
+  (2 slots, regen 80) and V3 launchers (1 slot, regen 400).
+- **TiberiumClass** 0x006E9160: the heaps (+0xF4..+0x118) are zeroed by
+  the load; LoadGame 0x00656890 calls Init_Growth 0x006E9FE0 and
+  Init_Spread 0x006E9520 after Get_All.
+- Other classes' extras seen: ParticleSystemClass 0x0060CD30 a vector of
+  particle pointers; FootClass's locomotor, HouseClass and SideClass
+  vectors belong to the other areas.

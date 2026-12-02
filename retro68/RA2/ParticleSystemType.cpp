@@ -13,6 +13,7 @@
 #include <strings.h>
 
 #include "Ccini.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<ParticleSystemTypeClass *> ParticleSystemTypeClass::Array;  // 0x00A35DD4
 
@@ -46,6 +47,20 @@ ParticleSystemTypeClass::~ParticleSystemTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+ParticleSystemTypeClass::ParticleSystemTypeClass(NoInitClass const &x) :
+    ObjectTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(ParticleSystemTypeClass, RTTI_PARTICLESYSTEMTYPE, ParticleSystemTypeClass::Array);
+// (Load 0x00620D40 / Save 0x00620D90: nothing after the image.)
+// ---- end Phase 7 ----
 
 // game.exe 0x00620830 (HoldsWhat= through ParticleTypeClass::
 // Find_Or_Make, 0x00621960), the keys in the exe's order.

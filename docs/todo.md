@@ -1488,10 +1488,34 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 - [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
       task forces, scripts, triggers, tags, actions, events, AI triggers,
       waypoint paths.
-- [ ] Map and effects: Cell, Overlay, Smudge, Terrain, Tiberium,
-      Tactical, LightSource, Anim, Bullet, Particle(System), VoxelAnim,
-      Wave, spawn manager, parasite, temporal, radsite.
-- [ ] Types: match by ID, read/write the type classes' extras.
+- [x] Map (agent D): CellClass (matched by coordinates; run-time
+      fields, fogged-object vector consumed), Tactical (singleton, the
+      view position), TiberiumClass (now an AbstractTypeClass: timers,
+      Debris vector), SpawnManagerClass (now an AbstractClass: slots).
+      Verified: the four sample saves' lists load into the port with
+      every list ending at the next count; host round trip of cells,
+      Tactical and tiberium timers identical (`RA2_PERSIST_TEST`,
+      `RA2_PERSIST_STATE`, RA2/PersistTest.cpp).
+- [ ] Map and effects still open: Terrain, Anim, Bullet, Particle,
+      ParticleSystem (port classes derive from ObjectClass: need agent
+      B's `ObjectClass(NoInitClass)` and ObjectClass::Persist first);
+      LightSource (18/36 in the campaign saves), Parasite (4 in ALL01T),
+      FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
+      EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
+      CaptureManager have no port class (none but LightSource, Parasite
+      and ParticleSystem appear in the four samples). Cell fields the
+      port lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
+      radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects do
+      not appear (cells hold them).
+- [ ] LoadGame must call TiberiumClass::Init_Growth / Init_Spread after
+      Get_All (0x00656890) and recompute the passability/zones (the
+      exe's cell load zeroes +0x4C).
+- [x] Types (agent D): every type class matched by ID, load constructors
+      safe for scratch objects, the exe's extras both directions
+      (TechnoType's 18 vectors, BuildingType DockingOffsets, InfantryType
+      lists + sequences, Weapon, Warhead, ParticleType, Tiberium).
+      Unmatched in all four samples: AnimType "D". IsometricTileType is
+      not an AbstractClass in the port and appears in no save.
 
 ### m7.3 Save/load in the game
 

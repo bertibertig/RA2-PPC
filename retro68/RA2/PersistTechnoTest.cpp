@@ -3,7 +3,7 @@
 // Phase 7 (m7.2) test aid, port only: the techno family's save/load
 // (Object .. Unit/Infantry/Building/Aircraft and the locomotors).
 //
-// RA2_PERSIST_TEST=<frame>: at that frame every unit, infantry, building
+// RA2_PERSIST_TECHNO=<frame>: at that frame every unit, infantry, building
 // and aircraft is saved (Persist_Save_Object), loaded into a fresh
 // NoInit object (Persist_Load_Object) and saved again; the two records
 // must be the same bytes (apart from the object's and its locomotor's
@@ -12,7 +12,7 @@
 // addresses), so the second save writes the same IDs.
 //
 // RA2_PERSIST_SAV=<file.sav>[;<file.sav>...]: at the same frame (or at
-// the first frame without RA2_PERSIST_TEST) the techno objects of
+// the first frame without RA2_PERSIST_TECHNO) the techno objects of
 // Windows saves are loaded from their CONTENTS stream (found by their
 // CLSIDs, as tools/save_walk.py does): each load must end exactly where
 // the next record (or the next list's count) begins, and every byte the
@@ -302,7 +302,7 @@ void Persist_Techno_Test_Frame(void)
     static bool done = false;
     if (done)
         return;
-    char const *frame = RA2GetEnv("RA2_PERSIST_TEST");
+    char const *frame = RA2GetEnv("RA2_PERSIST_TECHNO");
     char const *savs = RA2GetEnv("RA2_PERSIST_SAV");
     bool round_trip = frame != 0 && *frame != 0;
     bool windows = savs != 0 && *savs != 0;

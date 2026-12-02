@@ -15,7 +15,7 @@
 timeout 900
 env RA2_SEED 0x0017F21C
 env RA2_AI_COUNTRY Africans
-env RA2_PERSIST_TEST 3000
+env RA2_PERSIST_TECHNO 3000
 fail_log Persist test: FAILED
 wait 18000
 click 560 220

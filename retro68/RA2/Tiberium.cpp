@@ -8,6 +8,8 @@
 #include <string.h>
 
 #include "Ccini.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 #include "Type.h"
 #include "ra2_platform.h"
 // m5.4: Tiberium growth and spread.
@@ -170,6 +172,7 @@ void TiberiumHeap::Clear(void)
 
 // game.exe 0x006E89A0
 TiberiumClass::TiberiumClass(char const *name) :
+    AbstractTypeClass(name),
     ArrayIndex(Array.Count()),
     Image(0),
     ImageCount(0),
@@ -191,13 +194,61 @@ TiberiumClass::TiberiumClass(char const *name) :
     SpreadAllocated(0),
     Value(0)  // m5.8
 {
-    Copy_Type_Name(ID, name, sizeof(ID));
     // Both timers run from now with 0 left: the first logic frame grows
     // and spreads.
     SpreadTimer.Set(0);
     GrowthTimer.Set(0);
     Array.Add(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+TiberiumClass::TiberiumClass(NoInitClass const &x) :
+    AbstractTypeClass(x),
+    SpreadHeap(0),
+    SpreadFlags(0),
+    SpreadPool(0),
+    GrowthHeap(0),
+    GrowthFlags(0),
+    GrowthPool(0),
+    GrowthAllocated(0),
+    SpreadAllocated(0)
+{
+}
+
+// A save's tiberium is matched by its ID in the port's list.
+PERSIST_TYPE_FACTORY(TiberiumClass, RTTI_TIBERIUM, TiberiumClass::Array);
+
+// Load 0x006E9160 / Save 0x006E93B0. The rules fields come from the INI
+// files (written on save only, the image pointer as its swizzle ID); the
+// timers are the run-time state. The heap pointers +0xF4..+0x118 are
+// zeroed by the exe's load and rebuilt by Init_Growth 0x006E9FE0 /
+// Init_Spread 0x006E9520, which LoadGame calls after Get_All.
+void TiberiumClass::Persist(PersistImage &image)
+{
+    AbstractTypeClass::Persist(image);
+    if (!image.Loading) {
+        image.I32(0x98, ArrayIndex);
+        image.I32(0x9C, Spread);
+        image.Double(0xA0, SpreadPercentage);
+        image.I32(0xA8, Growth);
+        image.Double(0xB0, GrowthPercentage);
+        image.I32(0xB8, Value);
+        image.Ptr(0xE0, Image);
+        image.I32(0xE4, ImageCount);
+        image.I32(0xE8, FlatCount);
+        image.I32(0xEC, SlopeCount);
+    }
+    Persist_Timer(image, 0x100, SpreadTimer);
+    Persist_Timer(image, 0x11C, GrowthTimer);
+}
+
+// The Debris vector (+0xC4, anim types; not read by the port yet): u32
+// count and 4-byte items.
+bool TiberiumClass::Persist_Extra(PersistStream &stream)
+{
+    return Persist_Unkept_List(stream, 4);
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x006E8D30 (Spread, SpreadPercentage, Growth, GrowthPercentage
 // and Image=)

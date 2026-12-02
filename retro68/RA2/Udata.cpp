@@ -9,6 +9,7 @@
 
 #include "Ccini.h"
 #include "Externs.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<UnitTypeClass *> UnitTypeClass::Array;  // 0x00A35D4C
 
@@ -60,6 +61,20 @@ UnitTypeClass::~UnitTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+UnitTypeClass::UnitTypeClass(NoInitClass const &x) :
+    TechnoTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(UnitTypeClass, RTTI_UNITTYPE, UnitTypeClass::Array);
+// (Load 0x0070B480 / Save 0x0070B520: no vectors of its own.)
+// ---- end Phase 7 ----
 
 // game.exe 0x0070AB40. Everything but HalfDamageSmokeLocation and the IFV
 // turret table of FV (Is_Named("FV"), 0x006DF690: the turret index per

@@ -8,6 +8,7 @@
 
 #include "Ccini.h"
 #include "Externs.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<BulletTypeClass *> BulletTypeClass::Array;  // 0x00A35CF4
 
@@ -63,6 +64,20 @@ BulletTypeClass::~BulletTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+BulletTypeClass::BulletTypeClass(NoInitClass const &x) :
+    ObjectTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(BulletTypeClass, RTTI_BULLETTYPE, BulletTypeClass::Array);
+// (Load 0x00464FB0 / Save 0x00465040: nothing after the image.)
+// ---- end Phase 7 ----
 
 // game.exe 0x00464800 (partial; see the file comment)
 bool BulletTypeClass::Read_INI(CCINIClass &ini)

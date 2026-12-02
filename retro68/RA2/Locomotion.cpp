@@ -219,7 +219,6 @@ bool Loco_Trace_Once(bool &once)
 
 // Persist.cpp's table lookup by RTTI class name (defined there with
 // external linkage, not declared in Persist.h).
-PersistClassEntry const *Persist_Class_By_Name(char const *name);
 
 namespace {
 

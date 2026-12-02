@@ -13,7 +13,8 @@
 #include "Audio.h"
 #include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "SpawnTest.h"  // m5.7 (temporary test harness, RA2_SPAWN_TEST)
-void Persist_Techno_Test_Frame(void);  // m7.2 (PersistTechnoTest.cpp, RA2_PERSIST_TEST)
+void Persist_Techno_Test_Frame(void);  // m7.2 (PersistTechnoTest.cpp, RA2_PERSIST_TECHNO)
+#include "PersistTest.h"  // Phase 7 (RA2_PERSIST_TEST, RA2_PERSIST_STATE)
 #include "SpawnManager.h"  // m5.7-rocket (Rocket_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
@@ -463,6 +464,7 @@ void Run_Game(void)
         Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
         Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
         Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
+        Persist_Test_Setup();     // Phase 7: RA2_PERSIST_TEST / RA2_PERSIST_STATE (PersistTest.cpp)
         // perf (Phase 5, port only): the buildup shapes of the buildings the
         // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
         // the samples of the start objects' weapon reports and their
@@ -489,7 +491,7 @@ void Run_Game(void)
         while (!Main_Loop()) {
             frames++;
             Spawn_Test_Frame();   // m5.7: RA2_SPAWN_ORDER (SpawnTest.cpp, temporary)
-            Persist_Techno_Test_Frame();  // m7.2: RA2_PERSIST_TEST (PersistTechnoTest.cpp, test aid)
+            Persist_Techno_Test_Frame();  // m7.2: RA2_PERSIST_TECHNO (PersistTechnoTest.cpp, test aid)
             Campaign_Play_Frame();  // campaign pass: RA2_PLAY (CampaignPlay.cpp, test harness)
             Special_Dialog();
             if (Game_End_Pending())
