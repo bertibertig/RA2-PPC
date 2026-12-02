@@ -211,6 +211,16 @@ bool Main_Loop(void)
         // 0x00540676: the reference tool reads the state here.
         Sync_Hash_Log();
         Frame++;
+        // Port only (tests): RA2_MAX_FRAME=N logs "Frame limit N reached"
+        // once at game frame N (tools/ai_seeds.sh: a game the AI should
+        // have won by then fails through the script's fail_log).
+        static int max_frame = -1;
+        if (max_frame < 0) {
+            char const *value = RA2GetEnv("RA2_MAX_FRAME");
+            max_frame = value != 0 ? atoi(value) : 0;
+        }
+        if (max_frame > 0 && Frame == max_frame)
+            RA2LogAlways("Frame limit %d reached", max_frame);
         // Campaign pass (port only): the autotests' "tick N" waits for
         // this, so input sent then reaches frame N's input as when
         // ra2crc.exe sends it at frame N - 1's breakpoint (RA2CRC_INPUT).

@@ -362,8 +362,8 @@ enum { LEVEL_HEIGHT = 104, BRIDGE_HEIGHT = 4 * LEVEL_HEIGHT };
 // game.exe 0x0047E2C0. Ported: the cells of the rings within CellSpread,
 // their objects (the bridge deck's list over a bridge), the distances and
 // ReceiveDamage in the exe's list order. Not ported (named in the
-// findings): aircraft (the AircraftTracker pass), iron curtain, walls,
-// tiberium chain reactions, Rocker, bridges, exploding overlays
+// findings): aircraft (the AircraftTracker pass), iron curtain, the
+// tiberium on the cells, tiberium chain reactions, Rocker, bridges, exploding overlays
 // (barrels), the warhead's Particle system.
 int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
                      WarheadTypeClass *warhead, bool affects_tiberium)
@@ -396,6 +396,22 @@ int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
         CellClass *cell = Map[c];
         if (cell == 0)
             continue;
+        // skirmish AI pass (0x0047E62D..0x0047E6D1): a wall here takes the
+        // damage (Wall= or Wood= against a wood wall, armor 6) or goes at
+        // once (WallAbsoluteDestroyer=); whoever targeted a wall that went
+        // drops the target. The tiberium part before it is not ported.
+        if (cell->OverlayTypeIndex != -1) {
+            OverlayTypeClass const *otype = cell->OverlayTypeIndex < OverlayTypeClass::Array.Count() ?
+                                                OverlayTypeClass::Array[cell->OverlayTypeIndex] : 0;
+            if (otype != 0 && otype->Wall) {
+                if (warhead->WallAbsoluteDestroyer)
+                    cell->Damage_Wall(-1);
+                else if (warhead->Wall || (warhead->Wood && otype->Armor == 6))
+                    cell->Damage_Wall(damage);
+            }
+            if (cell->OverlayTypeIndex == -1)
+                Technos_Lose_Target(cell);
+        }
         for (ObjectClass *o = on_bridge ? cell->AltOccupierPtr : cell->OccupierPtr; o != 0;
              o = o->Next) {
             if (o == (ObjectClass *)source || !o->IsActive)

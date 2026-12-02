@@ -21,6 +21,9 @@
 #include "Mouse.h"
 #include "Rules.h"
 #include "Team.h"  // m5.5
+#include "HouseAI.h"  // skirmish-ai gather pass (AI_Verbose)
+
+extern int Frame;  // 0x00A40D2C (Conquer.cpp)
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
@@ -77,6 +80,10 @@ bool FootClass::Update_Pathfinding(CellStruct dest, int keep, int mode)
     CoordStruct dc = Make_Coord(dest.X * 256 + 0x80, dest.Y * 256 + 0x80, 0);
     if (!Is_Destination_Reachable(dc)) {
         PathDirections[0] = PATH_END;
+        if (AI_Verbose())  // skirmish-ai gather pass: RA2_AI_LOG
+            RA2Log("PATHFAIL frame %d %s %ld %d,%d -> %d,%d unreachable", Frame,
+                   Techno_Type_Class() != 0 ? Techno_Type_Class()->ID : "?", (long)UniqueID, Get_Cell().X,
+                   Get_Cell().Y, dest.X, dest.Y);
         return false;
     }
     CoordStruct here = Center_Coord();
@@ -123,6 +130,10 @@ bool FootClass::Update_Pathfinding(CellStruct dest, int keep, int mode)
         return true;
     }
     PathDelayTimer.Set(Ftol_Int(Rule.PathDelay * PathDelayFrames));
+    if (AI_Verbose())  // skirmish-ai gather pass: RA2_AI_LOG
+        RA2Log("PATHFAIL frame %d %s %ld %d,%d -> %d,%d no path", Frame,
+               Techno_Type_Class() != 0 ? Techno_Type_Class()->ID : "?", (long)UniqueID, Get_Cell().X, Get_Cell().Y,
+               dest.X, dest.Y);
     Stop_Driver();
     CellStruct loc = Coord_Cell(Coord);
     int cx = Abs_Int(loc.X - dest.X);

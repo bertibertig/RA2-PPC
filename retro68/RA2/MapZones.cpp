@@ -11,6 +11,7 @@
 #include "MapZones.h"
 #include "MapBridge.h"  // campaign pass (bridges)
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -787,6 +788,57 @@ bool Map_Is_Same_Zone(CellStruct const &a, CellStruct const &b, int mz, bool alt
     return Map_Movement_Zone_Type(a, mz, alta) == Map_Movement_Zone_Type(b, mz, altb);
 }
 
+// game.exe 0x0056A900 (ecx = the type's zone, edx = the group's so far)
+int Combine_Movement_Zones(int type_mz, int group_mz)
+{
+    // Port only: the exe indexes the table with -1 (a type without
+    // MovementZone=, a group that fitted nothing) and reads the bytes
+    // before it; here such a group has no zone (-1, every zone test true).
+    if (type_mz < 0 || type_mz >= MOVEMENT_ZONE_COUNT || group_mz < 0 || group_mz >= MOVEMENT_ZONE_COUNT)
+        return -1;
+    int best = 0;
+    int result = -1;
+    for (int i = 0; i < MOVEMENT_ZONE_COUNT; i++) {
+        bool fits = true;
+        int common = 0;
+        for (int j = 0; j < 8; j++) {
+            int a = MovementAdjust[type_mz][j];
+            int b = MovementAdjust[group_mz][j];
+            int c = MovementAdjust[i][j];
+            if ((a == 2 || b == 2) && c == 1)
+                fits = false;
+            if (a == c && b == c && c == 1)
+                common++;
+        }
+        if (fits && common > best) {
+            best = common;
+            result = i;
+        }
+    }
+    return result;
+}
+
+// Port only (debugging aid): RA2_ZONE_DUMP=x0,y0,x1,y1[,mz] logs per cell
+// of the rectangle "level passability area zone" (mz default 7, Infantry).
+static void Zone_Dump(void)
+{
+    char const *value = RA2GetEnv("RA2_ZONE_DUMP");
+    int x0, y0, x1, y1, mz = 7;
+    if (value == 0 || sscanf(value, "%d,%d,%d,%d,%d", &x0, &y0, &x1, &y1, &mz) < 4)
+        return;
+    for (int y = y0; y <= y1; y++) {
+        char line[2048];
+        int n = snprintf(line, sizeof(line), "ZONEDUMP y %d:", y);
+        for (int x = x0; x <= x1 && n < (int)sizeof(line) - 32; x++) {
+            CellStruct c = Make_Cell(x, y);
+            Cell4 const &e = LevelAndPassability[Map_Cell_Number(c)];
+            n += snprintf(line + n, sizeof(line) - (size_t)n, " %d:%d/%d/%u/%u%s", x, e.Level, e.Type, e.Area,
+                          Map_Movement_Zone_Type(c, mz, false), (Map[c]->Flags & 0x100) != 0 ? "B" : "");
+        }
+        RA2Log("%s", line);
+    }
+}
+
 void Map_Init_Zones(void)
 {
     int w = Map.MapSize.Width;
@@ -835,6 +887,7 @@ void Map_Init_Zones(void)
     }
     ZonesBuilt = true;
     AStar.Alloc_Level_Markers();
+    Zone_Dump();  // port only (RA2_ZONE_DUMP)
     RA2Log("Map zones: %d cells, passability 0..7: %d %d %d %d %d %d %d %d, %d areas, subzones %d %d %d",
            count, types[0], types[1], types[2], types[3], types[4], types[5], types[6], types[7],
            AreaCount, SubzoneCount[0], SubzoneCount[1], SubzoneCount[2]);

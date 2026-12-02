@@ -625,3 +625,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       steht das PowerBook wieder auf 1024x768. Nach einem Absturz oder
       Sofort-Beenden stellt der nächste Start (oder `tools/machw.py
       restore-display`) die Desktop-Auflösung wieder her.
+- [ ] KI-Angriffe im Gefecht (92c670c, a733c00): Gefecht auf „Insel des
+      Krieges“ (MP06T2) gegen einen Computergegner, selbst nichts tun.
+      Sammler und Soldaten fahren über die Hochbrücke neben der KI-Basis,
+      ohne neben der Fahrbahn hängen zu bleiben. Die KI-Trupps sammeln
+      sich nordöstlich ihrer Basis und ziehen dann weiter zum Spieler, statt
+      dort stehen zu bleiben. Panzer schießen eine Mauer im Weg kaputt
+      und fahren danach weiter. Keine Marine-Trupps auf der Landkarte.

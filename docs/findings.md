@@ -3732,6 +3732,82 @@ Frame++).
   (vtable +0xA0); called through a cell's vtable it crashed
   phase5-economy at frame 5074 on the merged branch. Cells aim at their
   centre now.
+- Attack teams stuck at the gather cell, the cause (skirmish AI pass,
+  92c670c): FootClass::Check_Level (0x004C8730, vtable +0x198, called by
+  Unit/Infantry Can_Enter_Cell) was a stub. The zone tables were right,
+  the move test was wrong. On MP06T2's high bridge 54,69-54,76 the
+  walkable deck is x 53..54 (flag 0x200); Cell_Place_Bridge also flags
+  the outer column x 52 (0x100 without 0x200). Units stepped onto it,
+  fell into the lowland zone under the bridge and every later path from
+  there was "unreachable" (PATHFAIL with RA2_AI_LOG): harvesters and
+  infantry stood at 52,71..52,73, income stopped, teams waited at line 0
+  for those members. Check_Level ported: a step from a deck cell needs
+  0x200; a level step of 1 needs a slope on the higher cell; a step of 4
+  is a ramp onto/off the bridge (`alt` set going down onto a deck); any
+  other step is MOVE_NO.
+- Reference, seed 0x017E9022 (ra2ref_crc.sh, hidden, null sink;
+  recording `~/.cache/ra2-ppc/ref-recordings/ai-gather-017E9022.txt`):
+  the gather cells are the port's (51,58 at the base, 57,51 towards the
+  enemy). Terror Drone attack at 7920-8193; an HTNK x2 + SHK x2 group
+  gathers at 57,51 at 14767-15038, stands at 72,41/72,42 by the
+  player's MCV at 16314, and the player is defeated at frame ~16320
+  (units/infantry 5/4 to 0 within 30 frames: the MCV died and the rest
+  blew up, short game). The player had lost only one unit and two
+  infantry before. The reference's AI builds 29 NAWALL by then (the port
+  none).
+- Trigger validity (AITriggerTypeClass::Is_Valid 0x0041C990) now has the
+  exe's two checks before the Max counts: the zone test 0x0041E130 (a
+  team without naval members: the enemy's start in the own start's zone
+  for the team type's MovementZone; an amphibious team only when the land
+  route is missing and zone 5 connects) and the prerequisites 0x004F3630
+  (inferred name Can_Make_Team: every task force type has a powered
+  factory that can build it, Who_Can_Build_Me(1, 1, 0, house); in a
+  skirmish an unbuildable type fails the trigger, in the campaign an
+  existing recruitable object of the type does, TeamType 0x006C0010).
+  TeamTypeClass::Process_Task_Force (0x006C0180) combines the members'
+  MovementZones with 0x0056A900 (of the twelve the one that passes
+  nothing either is blocked by and passes the most types both pass).
+  'Soviet Navy Hunters' is no longer created on MP06T2, and no
+  unbuildable BuildUnit stays chosen forever.
+- Close-enough stop (DriveLocomotionClass::Start_Of_Move, 0x004A373B /
+  0x004A4234): a move blocked by a standing own object (MOVE_TEMP) with
+  no retry left stops within CloseEnough of the destination (track end
+  cleared, destination given up). Seed 0x01D1B1A1's HTNK stood at 51,60
+  for 50000 frames with the NavCom 51,58 where a team mate stood (path
+  NE then NW over a two-cell track into the occupied cell). The Scatter
+  of the blocker (0x00476920) is still not ported.
+- Walls: CellClass::DamageWall (0x00475FE0) and its call in
+  Explosion_Damage (0x0047E62D) ported: Wall=, Wood= against armor 6 or
+  WallAbsoluteDestroyer= (at once); damage below Strength= hits with the
+  chance damage/Strength (Scen.Random_Ranged); each hit one damage stage
+  (OverlayData's high nibble), neighbours take 200 at the next-to-last,
+  then the wall goes; whoever targeted it drops the target (0x006D7C80).
+  An HTNK attacked the wall at 55,57 for the rest of the game before
+  (seed 0x017E9022). Not ported: the zone updates (ResetZones,
+  RecalculateSubZones), the neighbours' wall frames (0x00475960), the
+  radar, the cell's +0x50 and +0x122 count.
+- Seed table (tools/ai_seeds.sh, host, no frame wait, 70700 frames = 20
+  minutes at 60 frames a second; player's defeat frame or "no"; logic
+  average / slowest frame):
+
+  | Seed | Before (3b450c6) | Check_Level (92c670c) | All of this pass | Logic now |
+  |---|---|---|---|---|
+  | 0x0017F21C | 7577 | 7572 | 16179 | 59 us / 1163 us |
+  | 0x017E9022 | no | no | no | 26 us / 871 us |
+  | 0x01D1B1A1 | no | 26270 | no | 49 us / 1224 us |
+  | 0x00347ACE | no | 26094 | 25296 | 21 us / 983 us |
+  | 0x02A5C3E7 | no | 34881 | 39806 | 41 us / 891 us |
+
+  Three or four of five seeds now end in a win (the trigger checks change
+  the random draws). In the two failures nothing waits at a gather cell
+  any more; the teams fight and lose: seed 0x017E9022's Armor team (2
+  HTNK + HTK) reaches the player's E1 at 71,41 at 26059 and is gone by
+  26700 (the player loses nothing); the drone teams go for the AMCV and
+  die. In the reference the player's guard units hold out longer (one
+  unit, two infantry lost in 15000 frames) and its HTNK/SHK group reaches
+  the MCV: the port's player units are stronger on guard or its AI's
+  groups smaller and one at a time (open). The slowest logic frame stays
+  below 1.3 ms on the host (frame 26, the start units' first paths).
 
 ## Economy: harvesting, factories, placement (m5.8)
 

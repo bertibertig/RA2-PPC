@@ -195,12 +195,66 @@ MoveType FootClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellC
     return MOVE_OK;
 }
 
-// game.exe 0x004C8730 (inferred name; spec m5.2 spec-foot 4.2). The
-// level and bridge test: the port has no bridges and no tunnels yet, so
-// a cell on another level than the mover's (more than one step) is the
-// only refusal it makes.
-MoveType FootClass::Check_Level(CellClass *cell, int facing, int level, CellClass *from, bool flag)
+// game.exe 0x004C8730 (inferred name Check_Level; vtable +0x198, `this`
+// unused). Skirmish-ai gather pass: was a stub (MOVE_OK), so a foot could
+// step from a bridge deck onto the deck's outer cell (flag 0x100 without
+// 0x200) and so down to the ground under the bridge, or between cells
+// four levels apart; it was then in a zone the zone tables (rightly) call
+// cut off, and every later path failed (MP06T2: the AI's harvesters and
+// infantry stranded at 52,71..52,73 under the bridge 54,69 - 54,76).
+// Without `from` the cell behind the mover (against `facing`) is taken.
+// Level steps: 0 needs the mover's level (unless -1) on the cell's level,
+// or a deck cell with 0x200 entered from a deck; 1 needs a ramp
+// (SlopeIndex +0x11C) on the lower cell; 4 is a deck's ramp end only
+// (up: from a deck at the cell's level; down: onto a 0x200 deck cell,
+// `alt` set); any other step is refused.
+MoveType FootClass::Check_Level(CellClass *cell, int facing, int &level, bool &alt, CellClass *from)
 {
+    if (from == 0)
+        from = cell->Adjacent_Cell((facing - 4) & 7);
+    if (facing == -1) {
+        if (level == -1 && (cell->Flags & 0x100) != 0)
+            level = cell->Level + 4;
+        return MOVE_OK;
+    }
+    if (from == 0)
+        return MOVE_OK;
+    if (level == -1 && (from->Flags & 0x100) != 0) {
+        level = from->Level + 4;
+        if ((cell->Flags & 0x200) == 0)
+            return MOVE_NO;
+    }
+    int here = cell->Level;
+    bool from_deck = (from->Flags & 0x100) != 0;
+    int there = from_deck ? from->Level : level;
+    int step = there - here;
+    int size = step < 0 ? -step : step;
+    if (step == 0) {
+        if (((cell->Flags & 0x100) == 0 || (cell->Flags & 0x200) == 0 || !from_deck) && level != -1 && level != here)
+            return MOVE_NO;
+    } else if (size == 1) {
+        if (step < 1) {
+            if (from->SlopeIndex == 0)
+                return MOVE_NO;
+        } else if (cell->SlopeIndex == 0) {
+            return MOVE_NO;
+        }
+    } else {
+        if (size != 4)
+            return MOVE_NO;
+        if (from->Level == here - 4) {
+            if (level != here)
+                return MOVE_NO;
+            if (!from_deck)
+                return MOVE_NO;
+        }
+        if (here == from->Level - 4) {
+            if ((cell->Flags & 0x100) == 0 || (cell->Flags & 0x200) == 0)
+                return MOVE_NO;
+            alt = true;
+            return MOVE_OK;
+        }
+    }
     return MOVE_OK;
 }
 

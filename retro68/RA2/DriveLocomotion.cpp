@@ -774,6 +774,39 @@ static bool Drive_Blocked_Ahead(FootClass *foot, int dir, CoordStruct const &des
     return true;
 }
 
+// game.exe 0x004A373B / 0x004A4234 (in Start_Of_Move): the next cell (or
+// the second cell of a two-cell track) is taken by a standing object of
+// the own side (MOVE_TEMP) and no retry is left. Within CloseEnough of
+// the destination, at about its height and not in a tunnel, the foot
+// stops here: the track's end is cleared and the destination given up
+// (with a navigation queue the motion is aborted and the foot idles).
+// `true`: Start_Of_Move returns `result` at once; `false`: on as after
+// the case (the exe's Scatter of the blocker, 0x00476920, is not ported).
+bool DriveLocomotionClass::Close_Enough_Stop(bool &result)
+{
+    FootClass *foot = Owner;
+    if (Distance(foot->Center_Coord(), DestinationCoord) >= Rule.CloseEnough)
+        return false;
+    if (abs(DestinationCoord.Z - foot->Coord.Z) >= 2 * CELL_HEIGHT)
+        return false;
+    if (Map[foot->Get_Cell()]->LandType == LAND_TUNNEL)
+        return false;
+    if (!Is_Empty(HeadToCoord)) {
+        HeadToCoord = Make_Coord(0, 0, 0);
+        IsDriving = false;
+    }
+    if (foot->NavQueue.Count() == 0) {
+        foot->Assign_Destination(0, true);
+        return false;
+    }
+    foot->Abort_Motion();
+    if (Enter_Idle(foot)) {
+        result = true;
+        return true;
+    }
+    return false;
+}
+
 // game.exe 0x004A2670 (RA1 Start_Of_Move). `out` set: the caller stops
 // this frame; the return value: whether the move went on (a turn, a
 // wait).
@@ -895,7 +928,10 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                     foot->PathDelayTimer.Set(0);
                     return Start_Of_Move(out, false, false);
                 }
-                // The close-enough stop or Scatter (not ported).
+                // skirmish AI pass: the close-enough stop.
+                bool stop = false;
+                if (Close_Enough_Stop(stop) && stop)
+                    return true;
             }
             break;
         case MOVE_CLOAK:
@@ -1091,7 +1127,10 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                     foot->PathDelayTimer.Set(0);
                     return Start_Of_Move(out, false, false);
                 }
-                // The close-enough stop or Scatter (not ported).
+                // skirmish AI pass: the close-enough stop.
+                bool stop = false;
+                if (Close_Enough_Stop(stop) && stop)
+                    return true;
             }
             // fall through
         default:

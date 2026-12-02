@@ -1087,9 +1087,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Repair/sell if cheap (IQRepairSell), superweapon AI (IQSuperWeapons).
 - [ ] The AI's FLAKT infantry (reference 3676, 4004, 4168): the port
       makes none in the first 9000 frames.
-- [ ] Trigger conditions 2, 3, 5, 6, 7; team movement zone test
-      0x0041E130; task force prerequisites 0x004F3630; [Easy]/[Normal]/
-      [Difficult] multipliers in Set_IQ.
+- [ ] Trigger conditions 2, 3, 5, 6, 7; [Easy]/[Normal]/[Difficult]
+      multipliers in Set_IQ (zone test 0x0041E130 and prerequisites
+      0x004F3630 done in the skirmish AI pass).
 - [x] Frame 26: the AI's start units go to Mission_Move and back to
       Area Guard (idle mode 0x006FD630 by IQ), as the reference. Their
       gather cell differs (NearByLocation simplified in Gather_Units).
@@ -1107,17 +1107,28 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       tools/ai_seeds.sh (five fixed seeds) for the AI's distribution.
 - [x] Second harvester never unloaded: the factory stayed its radio
       contact; HELLO's busy case (0x00636A50) ported (b58ced3).
-- [ ] AI attack teams stuck at the gather cell (seeds 0x017E9022,
-      0x01D1B1A1, 0x00347ACE, 0x02A5C3E7 since 3b450c6: no defeat of a
-      guarding player in 20 minutes, money unspent): the zone tables call
-      the cell reachable, the infantry's path ends in the lowland at
-      52,73 (docs/findings.md
-      "Seed set after the radio fix"). Find out whether the zone build
-      (levels/cliffs) or the path finder is wrong on MP06T2 and compare
-      with ra2ref's gather cell for the same seed.
-- [ ] Teams that can never fill ('Soviet Navy Hunters' on a land map,
-      'Soviet Base Defense Infantry') are created over and over: check
-      the AI trigger conditions and DissolveUnfilledTeamDelay.
+- [x] AI attack teams stuck at the gather cell: Check_Level (0x004C8730)
+      was a stub, units fell off MP06T2's bridge deck into the lowland
+      zone (92c670c); the close-enough stop of Start_Of_Move and wall
+      damage (DamageWall 0x00475FE0) keep teams from waiting at a taken
+      cell or a wall (docs/findings.md "Attack teams stuck at the gather
+      cell"). Seeds: 3 of 5 win within 20 minutes (4 with Check_Level
+      alone); gather cells equal ra2ref's for 0x017E9022.
+- [x] Teams that can never fill ('Soviet Navy Hunters' on a land map):
+      the trigger's zone test 0x0041E130 and task force prerequisites
+      0x004F3630 ported, TeamType MovementZone via 0x0056A900.
+- [ ] Skirmish AI loses its fights where the reference wins (seeds
+      0x017E9022, 0x01D1B1A1): its teams come one at a time and die at
+      the player's guard units (reference, 0x017E9022: an HTNK x2 + SHK
+      x2 group kills the MCV, defeat at frame ~16320). Compare the
+      player's guard response and the AI's team sizes/timing with
+      ra2ref; 'Soviet Base Defense Infantry' is still made 2-4 times a
+      game (DissolveUnfilledTeamDelay, team Max).
+- [ ] Walls, rest of DamageWall: the zone updates (ResetZones
+      0x0054FB20, RecalculateSubZones 0x00566340), the neighbours' wall
+      frames 0x00475960, +0x122 counts for walls; Scatter (0x00476920)
+      of a blocking own unit in Start_Of_Move; the AI's NAWALL building
+      (29 by frame 16000 in ra2ref, seed 0x017E9022).
 - [ ] Guard scans in the campaign: Guard_Look/Area_Guard_Scan run only
       when SessionType != 0 (port gate). With them on, SOV01's enemy
       infantry shoots the engineer before it reaches the bridge hut and

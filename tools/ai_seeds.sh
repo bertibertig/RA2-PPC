@@ -12,6 +12,8 @@
 #
 #   tools/ai_seeds.sh [OUTDIR] [SEED ...]
 #
+# The games run without the frame wait and stop at frame RA2_AI_FRAMES
+# (default 70700, 20 minutes of game time).
 # OUTDIR (default: a new directory under $TMPDIR) keeps each seed's log
 # (<seed>.log); without seeds the fixed set below runs. Exit status 1
 # when a seed's game did not pass.
@@ -22,11 +24,15 @@ shift || true
 SEEDS=("$@")
 [ ${#SEEDS[@]} -eq 0 ] && SEEDS=(0x0017F21C 0x017E9022 0x01D1B1A1 0x00347ACE 0x02A5C3E7)
 mkdir -p "$OUT"
+# 20 minutes of game time at 60 frames a second (the game speed's rate):
+# the logic runs without the frame wait (RA2_FAST) and a game that has not
+# ended by then fails (RA2_MAX_FRAME, the script's fail_log).
+FRAMES=${RA2_AI_FRAMES:-70700}
 status=0
 for seed in "${SEEDS[@]}"; do
     script="$OUT/$seed.txt"
     sed -e "s/^env RA2_SEED .*/env RA2_SEED $seed/" \
-        -e "s/^env RA2_AI_COUNTRY .*/&\nenv RA2_AI_LOG 1/" \
+        -e "s/^env RA2_AI_COUNTRY .*/&\nenv RA2_AI_LOG 1\nenv RA2_FAST 1\nenv RA2_MAX_FRAME $FRAMES\nfail_log Frame limit $FRAMES reached/" \
         "$ROOT/tests/autotest/phase5-ai-game.txt" > "$script"
     log="$OUT/$seed.log"
     (cd "$OUT" && RA2_HOST_SCRIPT="$script" RA2_HOST_SECONDS=1600 timeout 1700 "$ROOT/tools/host_run.sh" > "$log" 2>&1)
