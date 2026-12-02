@@ -490,6 +490,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Waffenfabrik gebauter Sammler (KI und Spieler) fährt voll zur
       Raffinerie, dockt an und liefert ab; vorher blieb er am Warteplatz
       neben der Raffinerie stehen.
+- [ ] Wachreichweite (skirmish-ai, 3b450c6/e0d7cbd): im Gefecht greifen
+      wachende Einheiten Gegner in Waffenreichweite an, im Bereich-Wachen
+      bis zur doppelten Reichweite, und laufen danach zurück; Beschuss
+      einer Bodenzelle stürzt nicht ab. In der Kampagne wachen Einheiten
+      vorerst ohne eigene Zielsuche (wie bisher).
 - [ ] KI-Starteinheiten (skirmish-ai, 43fdd1e): nach dem Aufbau des
       Bauhofs sammeln sich die KI-Einheiten bei der Basis und bewachen
       danach den Bereich (greifen Eindringlinge an).
