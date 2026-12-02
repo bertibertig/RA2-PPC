@@ -524,6 +524,20 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Brückenreparatur alle ~50 Rekruten auf einmal zum Pentagon
       schicken; das Spiel stockt kurz (Wegsuche, auch im Original), die
       Dauer des Stockens auf dem PowerBook notieren.
+- [ ] Transporter in ALL01 (Kampagne 3, 759cf5c): nach dem Start fahren
+      die Landungsboote/Transporter mit den Einheiten an, laden aus und
+      ziehen sich zurück („Transport Retreat“); die ausgeladenen Einheiten
+      bleiben stehen und wachen.
+- [ ] Missionsauswertung (Kampagne 3, 1d3f83d): ALL01 (und SOV01)
+      gewinnen; vor der nächsten Mission erscheint die Auswertung mit
+      Rang-Titel und Text, „Besiegte Gegner“, Ø-Zeit (Sollzeit) und
+      benötigter Zeit, Bild der Seite (Adler bzw. Sowjet-Emblem) und
+      kleiner Animation oben rechts; die Musik „Score“ läuft; „Weiter“
+      startet die nächste Mission. (Der Ton der Animation folgt in Phase 6.)
+- [ ] Auslöser am Missionsanfang (Kampagne 3, fd0ccbd): in SOV01 und
+      ALL01 laufen die Startereignisse (Eingabesperre, Umgebungsgeräusche,
+      Panik der Zivilisten) wie im Original ab; keine Auffälligkeit
+      erwartet, nur auf Fehler achten.
 - [ ] Veteranen und Schwierigkeit (m5.3-Abschluss, 0839055): Einheiten
       mit Abschüssen werden befördert (Rangabzeichen, mehr Feuerkraft und
       Panzerung); der Computergegner auf „Schwer“ teilt mehr aus als auf

@@ -941,9 +941,15 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       "Diesen Einsatz wiederholen?" box restarts the mission; the
       CD-less MIX branch mounts every MAPS*/MOVIES*.MIX; the rules
       caches re-read on the second Start_Scenario (ASan UAF fixed).
-- [ ] Win/lose rest: the score screen (0x0058F620), the win/lose and
-      briefing movies (0x005A07F0), the MapSel screen with the choice of
-      two maps (the port takes the first link), PreMapSelect movies.
+- [x] Campaign score after a won mission (pass 3, 1d3f83d): 0x0069A650
+      / dialog 0x103 with par and mission time, ranking texts, kills,
+      side art and animation (phase5-all01-win: score, Continue, ALL02).
+      MAPSEL has no choice screen in 1.006 (0x0058F900 takes the first
+      link, as the port).
+- [ ] Win/lose rest: the score's sound (Rules +0x1A8, AudioController),
+      the win/lose and briefing movies (0x005A07F0), PreMapSelect movies
+      (Phase 6); the score's kills from the house's KilledX trackers
+      (+0x2288..+0x3AA0) instead of Victory.Kills.
 - [x] Trigger actions 63 (bridges fall), 14, 41, 88, 100 (a no-op in the
       exe), 108, 113, 114, 115; team script actions 1, 19, 46 (pass 2).
 - [ ] Actions 99/116 (ambient sounds: Phase 6 audio).
@@ -954,13 +960,31 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       the owner cell +0x2C, low bridges (0x0055DCA0, 0x0055EDB0,
       0x00561340, marks 0x00568B00), the falling pieces and broken ramp
       tiles (0x005510A0, 0x00550EB0).
-- [ ] Reinforcements by cargo plane and transports (0x0063A050); ALL01's
-      "Transport Retreat 1/2" (event 36) never fire in the port (ref:
-      frame 0 and 993).
-- [ ] SOV01: "Iwo Jima Sound" (event 32, Other3 house) fires at 744 in
-      the reference, never in the port; Unlock Input 1/2 23 frames early
-      (port 907/967, ref 930/990); several frame-0 triggers at frame 1 in
-      the ref (Lock Input, Start Ambients 2/5, ALL01 Mission Start 2).
+- [x] Reinforcements with transports (pass 3, 759cf5c): Create_Group
+      0x00639DA0, Place_Group 0x0063A050, script actions 8 and 37, the
+      map's local variables; ALL01 "Transport Retreat 1/2" at 993 and 0
+      as in the reference.
+- [x] Frame-0 triggers one frame late in the ref (pass 3, fd0ccbd): a
+      volatile tag that fires leaves the logic/map lists at once, the
+      next tag is skipped that frame (SOV01 Lock Input, Start Ambients
+      2/5, Panic Fat; ALL01 Mission Start 2/3 now as in the ref).
+- [ ] SOV01 "Iwo Jima Sound" (event 32 on CAWASH19 for Other3, ref 744):
+      the "Occupy Memorial" conscript stops at 93,120 because a CIV2
+      stands in its waypoint cell 94,120; the port's walker re-searches
+      every frame (Is_Moving stays true), so Coordinate_Move never idles
+      it and the team never reaches line 1 (action 46 on type 209 =
+      occupy the memorial, the map makes it CanBeOccupied). Needs the
+      blocked-destination stop of the walker (movement/path stream) and
+      garrisoning (infantry entering an occupiable building, not
+      ported).
+- [ ] SOV01 Unlock Input 1/2, Enable Objective 1 23 frames early (port
+      907/967/1087, ref 930/990/1110): the paratrooper teams start line 1
+      (move) at 661 in both; the walk to the cell tag 105,131 is 23
+      frames shorter in the port. Candidates: the team gathering of
+      0x006BA1A0's first loop (IsInitiated +0x579 set only for the first
+      member in TeamClass::Add 0x006B8CC0, the zone recalculated by
+      0x006B9610 each AI while the team moves, 0x006BA600), not ported;
+      or the walk itself. Needs a position trace from ra2ref.
 - [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29) and the
       damage-level events 0x26..0x2C of 0x005D3D20 (pass 2).
 - [x] SOV01 play: the 31.7/34 ms host frame located (pass 2): frame 4409,
