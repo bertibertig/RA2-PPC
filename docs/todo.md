@@ -6,6 +6,9 @@ PowerBook (intro and ALL01 briefing in sync, busy battle 35.2 fps with
 sound); the open m6 items below stay as follow-ups. Phase 5 done
 2026-12-02 (playable; identical CRC moved to the final phase D).
 Phase 0 done 2026-11-27 (results: docs/findings.md).
+Audit of the open items of Phases 0-6 against code and git on
+2026-12-02: finished items ticked, partly finished ones cut down to what
+is left ("Closed (audit 2026-12-02)" notes).
 
 ## Phase 0 (done 2026-11-27)
 
@@ -46,12 +49,16 @@ Carried over (not blocking Phase 1):
 - [ ] gamemd.exe: coverage 82 % after the no-return repair and the REA
       entries (recomp catalog: 22,682 functions, 89 %); second look before
       Phase 9.
-- [ ] Formats still unverified (re/formats/*.md "(reference)"): VXL span
-      data, TMP flag bit 2, SHP format 2, AUD IMA state across chunks,
-      Bink audio flag 0x8000, overlay 0xFF, `CONTENTS` object layout.
-- [ ] ra2ref: intro and briefing videos, campaign start, Yuri's Revenge
-      through `YURI.exe`.
-- [ ] Verify the test tools (`machw.py`, `os9-emu.sh`, `upload_bundle.py`)
+- [ ] Formats still unverified (re/formats/*.md "(reference)"): TMP flag
+      bit 2, SHP format 2, AUD IMA state across chunks, Bink audio flag
+      0x8000, `CONTENTS` object layout (Phase 7). Closed (audit
+      2026-12-02): VXL span data (vxl.md, renderer against the oracle),
+      overlay 0xFF (map.md, exe 0x005DB670, Overlay.cpp).
+- [ ] ra2ref: intro and briefing videos (same as m6.1's reference check),
+      Yuri's Revenge through `YURI.exe` (ra2ref.sh starts it since
+      078f334, no run recorded). Closed: campaign start (ALL01/SOV01
+      triggers against ra2ref, docs/findings.md).
+- [x] Verify the test tools (`machw.py`, `os9-emu.sh`, `upload_bundle.py`)
       with the first build; RA2 folder on the PowerBook
       (`macdbg mkdir`, `project_edit --name ra2 --mac-dir …`, then
       `tools/upload_bundle.py`; target `powerbook-g3-ra2`).
@@ -78,15 +85,17 @@ the hardware; acceptance on the PowerBook comes later.
       calls on an in-memory table with the Westwood keys; writes not saved),
       autotest, profiler, logic trace.
 - [ ] Platform layer, still open (stubs or missing): threads, events,
-      real critical sections, `WaitForMultipleObjects`,
-      `QueryPerformanceCounter`; dialogs (97 templates); COM class
-      factories (`CoRegisterClassObject`), OLE structured storage, OLEAUT32;
-      Bink; WSOCK32; CD/volume calls (`GetVolumeInformationA`,
-      `GetLogicalDriveStringsA`), resources (`FindResourceA`, ...),
+      real critical sections (`EnterCriticalSection` is a no-op macro),
+      `WaitForMultipleObjects`, `QueryPerformanceCounter`; COM class
+      factories (`CoRegisterClassObject`), the write side of OLE
+      structured storage (Phase 7 saves), OLEAUT32; WSOCK32 (Phase 10);
+      CD/volume calls (`GetVolumeInformationA`, `GetLogicalDriveStringsA`),
       `ToAscii`/`GetKeyNameTextA`, `CreateDIBSection`; which GDI fonts
       game.exe asks for (RA2Fonts.dat has Siedler 4's Arial heights); which
       DirectDraw methods/IIDs DSurface uses (DD7 face dropped); whether
-      registry writes must persist.
+      registry writes must persist. Closed (audit 2026-12-02): dialogs
+      (m3.1), Bink (m2.4), `FindResourceA`, structured storage read side
+      (m3.5), locomotors through Locomotion.cpp instead of COM.
 - [x] Start-up reconstructed up to the archives and rules (2026-11-28):
       `WinMain` 0x0068E280 (without launcher handshake, mutexes, COM
       registration, network settings), `Main_Game` 0x00481BF0, `Init_Game`
@@ -94,19 +103,19 @@ the hardware; acceptance on the PowerBook comes later.
       `Init_Secondary_Mixfiles`, `Init_Rules` (RULES/ART/LANGRULE/AI.INI),
       `CCINIClass::Load` 0x004696B0/0x004697E0. Unported steps are logged
       stand-ins ("unported: ..." in RA2PPC-Debug.log).
-- [ ] Start-up still open: `Parse_Command_Line` 0x00515110 (switches only
-      logged); the RULE*.INI overrides; `Rules->Process` and the rule
-      readers; palettes, fonts,
-      mouse, CD handling (0x0046E4C0/0x0046E4D0, the port always takes CD
-      0 = MAPS01/MOVIES01), Init_Campaigns, SOUND/EVA/THEME.INI,
-      Init_Bulk_Data, intro movies, Select_Game.
+- [ ] Start-up still open: `Parse_Command_Line` 0x00515110 (only
+      `-noaudio`); the RULE*.INI overrides; the palettes logged
+      "unported" in Init.cpp; CD handling (0x0046E4C0/0x0046E4D0,
+      Init_CDROM; the port always takes CD 0 = MAPS01/MOVIES01);
+      Init_Bulk_Data beyond the caches and the session set-up. Closed
+      (audit 2026-12-02): `Rules->Process`, fonts, mouse, Init_Campaigns,
+      SOUND/EVA/THEME.INI, intro movies, Select_Game.
 - [x] WWLib: file classes, `MixFileClass`, Straw/Pipe, `INIClass`, LCW,
       CRC, SHA-1, Blowfish, PKey (`retro68/WWLib/`, `tests/wwlib/run.sh`:
       against `tools/ra2_mix.py` and the x86 oracle).
-- [ ] WWLib open: LZO; `Get_Fixed`/`Get_Unicode`/`Put_UUBlock`-users and
-      the other INI getters (0x0050D330, 0x0050DA00, 0x0050DD50,
-      0x0050DF70, 0x0050E230, 0x0050EB40, 0x0050ECF0, 0x0050EDF0,
-      0x0050F610); the string-object overloads that go through 0x0076E730
+- [ ] WWLib open: the INI getters 0x0050D330, 0x0050DA00, 0x0050DF70,
+      0x0050E230, 0x0050EB40, 0x0050F610 (closed: LZO m3.5, 0x0050DD50,
+      0x0050ECF0, 0x0050EDF0, Put/Get_UUBlock); the string-object overloads that go through 0x0076E730
       (e.g. CCFileClass 0x00468F90, Put_Int 0x0050D760); `INIClass::Save`
       column padding with comments (unverified, only the comment-free
       layout is exercised); BufferIOFileClass's buffered path is not
@@ -148,13 +157,12 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       Init_Game; the TV loop Ra2ts_l/Ra2ts_s through a stand-in for control
       1818 in `Conquer.cpp`. PowerBook in real time (logo 19+19 ms per
       frame of 66), colours within one 5-bit step of ra2ref.
-- [ ] Movies still open: sound (BinkSetSoundSystem once the sound system
-      exists, Phase 3; the shim's DirectSound path is untested on the Mac),
-      Escape (WWKeyboardClass), subtitles (0x0069B190), the VQA player
-      (0x005A1010), the TV as the real control 1818 of the menu dialog
-      (Static procedure 0x005F2B50, paint 0x005EE460; Phase 3), RAD's exact
-      YUV rounding (6-9 % of the pixels one 5-bit step off), the obfuscated
-      intro command-line switch (0x005D8390). Profile on a release build.
+- [ ] Movies still open: subtitles (0x0069B190) and the VQA player
+      (0x005A1010) (both also under m6.1), RAD's exact YUV rounding (6-9 %
+      of the pixels one 5-bit step off), the obfuscated intro command-line
+      switch (0x005D8390). Profile on a release build. Closed (audit
+      2026-12-02): sound (m3.3, in sync on the PowerBook m6.5), Escape
+      (WWKeyboardClass), the TV as control 1818 (m3.1).
 - [x] m2.5 shell borders above 800x600 (2026-11-28, docs/milestones/m2.5):
       `Fill_Shell_Borders` 0x006F34D0; at 1024x768 on the PowerBook the
       frame sits at (112, 84) on black, as in ra2ref. Phase 2 done.
@@ -164,28 +172,32 @@ Hardware: since 2026-11-28 the PowerBook via macdbg (RA2 folder
       Draw_Mouse/Erase_Mouse, the window cursor 104 (`Platform/cursor.c`,
       `tools/make_cursors.py` → RA2Cursors.dat); PowerBook = reference, 0
       differing pixels. The mouse thread runs from the message pump.
-- [ ] Mouse still open: MouseClass (Set_Default_Mouse 0x0059F060,
-      Override_Mouse_Shape, One_Time 0x0059F4F0, MouseControl 0x007E2AF8
-      animations), the in-game MOUSE.SHP cursor against ra2ref, the
-      0x00A40B30 sidebar offset in Draw_Mouse/Erase_Mouse; macdbg's
-      screenshot shows the Finder instead of the game's full-screen mode.
-- [ ] Rendering still open: translucent, Z-buffer, alpha and remap
-      blitters; Z shapes in CC_Draw_Shape; 8-bit closest-colour tables
-      (ConvertClass); the 0x8000 translucent text box (Surface vtable 0x1C);
-      XSurface pixel/line/rect drawing (logged stand-ins); `Draw_Box`
-      0x004973D0 and the other text functions listed in fnt.md; the
-      ra2.str fallback of the string table; the audio clock (WinMM stands
-      in); the wide printf formatter belongs in the platform layer.
+- [x] Mouse: MouseClass and the 0x00A40B30 sidebar offset done in 66be138
+      (playtest fixes 1); the in-game pointer against ra2ref moved to
+      "Playtest fixes 1". (Init_Mouse still logs "unported:
+      Set_Default_Mouse": correct, the call there has no effect in the
+      exe because MOUSE.SHP is not loaded yet.)
+- [ ] Rendering still open: the blitter slots still listed in Convert.cpp
+      (remap among them); Z shapes in CC_Draw_Shape; 8-bit closest-colour
+      tables (ConvertClass); the 0x8000 translucent text box (Surface
+      vtable 0x1C); `XSurface::Put_Pixel`; `Draw_Box` 0x004973D0 and the
+      other text functions listed in fnt.md; the ra2.str fallback of the
+      string table; the audio clock (WinMM stands in); the wide printf
+      formatter (RA2/Widestr.h) belongs in the platform layer. Closed
+      (audit 2026-12-02): ZBuffer, TransDarken/Alpha/50 % translucent
+      slots, XSurface Fill_Rect/Draw_Line.
 - [x] Autotest timing (m2.3): `shot` waited for the next shown picture,
       and a static screen shows none, so the menu shot of m2.1/m2.2 came
       ~24 s late; `shot` now takes the current picture after 500 ms
       without a new one (`ra2_autotest.c`). The waits themselves were
       right.
-- [ ] No Cam Link on the Linux host (`/dev/video0` missing at m2.1); the
-      milestone pictures are the game's own surface.
-- [ ] Platform: `WideCharToMultiByte`; window activation now comes with the
-      first `ShowWindow` (game.exe ignores WM_ACTIVATEAPP before
-      MainWindow is set); a mode change resizes the full-screen pop-up.
+- [ ] No Cam Link on the Linux host at m2.1; the milestone pictures are
+      the game's own surface. `/dev/video0` and `/dev/video1` exist now
+      (2026-12-02): try a capture.
+- [ ] Platform: `WideCharToMultiByte` (only a stand-in in
+      Stringtable.cpp). Done: window activation comes with the first
+      `ShowWindow` (game.exe ignores WM_ACTIVATEAPP before MainWindow is
+      set); a mode change resizes the full-screen pop-up.
 
 ## Phase 3
 
@@ -210,7 +222,8 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       apart from "Einsatz laden", enabled there because of saves).
 - [ ] Open from m3.2: the main-screen animation shapes from 800 wide,
       the pressed frame (SDBTNANM 4, mapping inferred) against ra2ref,
-      Select_Game choices 2, 3 and 8-0xB (m3.5, WOL/LAN later).
+      Select_Game choice 9 (start a loaded game, Phase 7) and 2/3
+      (WOL/LAN, Phase 10). Closed: choices 8, 0xA, 0xB (m3.5).
       Closed in m3.6: WWMessageBox 0x005B46B0 with the popup art, the
       disabled text colour 0x00AC109C (RGB 0x48,0,0; = ra2ref), choice 4;
       Game::CallBack already runs in Run_Shell_Menu and the close loop.
@@ -454,7 +467,7 @@ Still open for Phase 8 (not blocking):
         belong to the unit drawing (003e006; at rest on flat ground).
 
 - [ ] m4.1 rules and type classes (part; docs/findings.md "Rules and
-      type classes (Phase 4)"). **Done** (not committed to main yet; host
+      type classes (Phase 4)"). **Done** (merged; host
       check `RA2_RULES_CHECK=exit`, Retro68 build without warnings):
       - AbstractClass/AbstractTypeClass and RTTI_From_Name.
       - The type classes Object, Techno, Building, Unit, Infantry,
@@ -527,12 +540,13 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       (UICmnds.cpp); Init_Side_Art. RA2_SIDEBAR_TEST vs ra2ref (tactical
       view masked): 800x600 99.98 %, 640x480 99.98 %.
       Open in m4.3:
-      - [ ] The lead: call Map.One_Time at start-up and the
+      - [x] The lead (audit 2026-12-02: Init.cpp, Conquer.cpp; the real
+            mode switch Set_Display_Mode 0x005434E0 is only logged): call Map.One_Time at start-up and the
             Set_Display_Mode sequence (surfaces, TacticalRect,
             Init_IO, Activate(1), Reposition_Buttons, Flag_To_Redraw)
             once the display mode switch exists; Render (slot 15) with
             the sidebar blit.
-      - [ ] Houses: Tab_Player_Credits from PlayerPtr's money,
+      - [x] Houses (Tab.cpp, Power.cpp, m5.4 strips): Tab_Player_Credits from PlayerPtr's money,
             PowerClass::AI (0x0061CC30, 0x0061C700) with the house's
             power output/drain, the cameos (StripClass draw 0x0067F800,
             factory links 0x0067C530).
@@ -545,11 +559,11 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             radar switch-on sound, tool tips, the layers' AI/input,
             the command bar's actions (0x006F5940..), credit sounds.
       - [ ] Soviet sidebar against ra2ref; PowerBook run.
-- [ ] m4.2 terrain renderer: draw the cells from the TMP images
+- [x] m4.2 terrain renderer (90e58bf, merged 18f70e0): draw the cells from the TMP images
       (IsometricTileTypeClass::Get_Image, CellClass::IsoTileTypeIndex/
       SubTile/Level, Scen.ViewCell as the start view).
-- [ ] m4.2 game screen and terrain (90e58bf, host build; worktree
-      branch, not merged; PowerBook and QEMU open): view-only MainLoop
+- [x] m4.2 game screen and terrain (90e58bf, merged 18f70e0; PowerBook
+      in the m4 milestone): view-only MainLoop
       after the skirmish load, GScreenClass::Render, TacticalClass
       (conversions, clamp, Render modes 0/1, tile pass), ZBuffer/ABuffer,
       LightConvertClass and the cell lighting, the Z-buffered TMP blit
@@ -558,7 +572,7 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       cells, units and shroud (docs/findings.md "Tactical view and
       terrain (m4.2)"). tests/autotest/phase4-terrain.txt.
       Open in m4.2:
-      - [ ] PowerBook run of phase4-terrain, frame time on the G3
+      - [x] PowerBook run of phase4-terrain (m4, 3964d51; 539910c), frame time on the G3
             (host -O0: 0.53 ms average, 7 ms complete redraw).
       - [x] Part 2 (88aeaf8, b1a3e8e, ba485a5; host build, worktree
             branch; docs/findings.md "Overlay, terrain objects, shroud
@@ -598,14 +612,15 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
         0x01D494A0).
   - [ ] The MP02T2 MCV 90 % / tank 93 % (seed 0x012CD17B) not reproduced
         on MP06T2; re-check when a reference run lands on MP02T2.
-  - [ ] The in-game pointer (MouseClass::Set_Default_Mouse 0x0059F060,
+  - [x] The in-game pointer (66be138; MouseClass::Set_Default_Mouse 0x0059F060,
         MOUSE.SHP) so that the pointer appears as in ra2ref.
       - [ ] Z shapes of RLE blits (ramps), the backwards Bit_Blit Z
             stepping, the remaining blitter slots and the 8-bit ones.
       - [ ] Rubble overlays (CellClass +0x40), the bridge redraw cache
             in DrawOverlay, SetupLAT; overlays on bridges and walls
             not yet seen in a ra2ref comparison (only ore/gems).
-      - [ ] Frame time of the alpha/Z blitters on the G3 (per-pixel
+      - [x] Frame time of the alpha/Z blitters on the G3 (Phase 5
+            frame-rate pass: rows split at the ring end) (per-pixel
             ring buffer wrap checks).
       - [ ] Dirty cells and redraw rects (0x006A33F0), fogged objects,
             tile shadow casters, ion storm colours, 800x600 vs ra2ref.
@@ -735,7 +750,8 @@ belong to phase D.
 - [ ] Unique IDs: the port's cells consume IDs as the exe's do, but the
       port allocates cells differently, so the IDs of objects differ from
       the exe's (only matters for saves and the network, Phase 10).
-- [ ] Retro68 link of the worktree not checked (no SDL submodule in the
+- [x] (Obsolete: m5.1 merged ad2e045, Retro68 builds run on the
+      PowerBook since m5.) Retro68 link of the worktree not checked (no SDL submodule in the
       worktree): the changed files compile without warnings with the
       build-german-debug flags; the weak hooks must link under Elf2Mac.
 - [x] PowerBook: the logic time per frame (2026-11-30: 5–6 ms, after the
@@ -786,7 +802,7 @@ belong to phase D.
       parasite in FootClass::AI; FootClass::Limbo beyond the +0x122
       counts (the port has no Limbo chain; Combat_Remove calls
       Limbo_Movement).
-- [ ] Current_Speed's veteran factor (no veterancy yet).
+- [x] Current_Speed's veteran factor (VeteranSpeed, 0839055).
 - [ ] PowerBook: phase5-move (logic time per frame, Find_Path time, the
       voxel cache size logged with "Move: … arrived").
 
@@ -829,7 +845,8 @@ belong to phase D.
       (Infantry_Dying_AI) before he goes.
 - [ ] Infantry fire sequences (FireUp frame wait, prone fire): still
       fire without waiting for the fire frame.
-- [ ] Path retry spike (G3 frame rate): when an MCV deploys, its new
+- [x] (Superseded: the spike is the exe's own logic; see the frame-4409
+      items.) Path retry spike (G3 frame rate): when an MCV deploys, its new
       building blocks a hierarchy corridor (subzones are not recalculated,
       0x0054FB20 / 0x00566340 / 0x00565EB0 unported), and one Find_Path
       runs 5 regular A* passes plus Find_Path_Unconfined: 30 ms on the
@@ -874,7 +891,7 @@ belong to phase D.
 - [x] House firepower/ROF/armour multipliers (Set_IQ's handicap,
       Armor_Multiplier) and VeteranAbilities/EliteAbilities, veterancy
       from kills (finishing pass).
-- [ ] Veterancy: the promotion's sound/EVA and the rank pips; the
+- [ ] Veterancy: the rank pips (promotion sound/EVA done in bbbb849); the
       transport's share (+0x23C); SELF_HEAL, SENSORS, CRUSHER abilities.
 - [ ] For the final phase (frame-for-frame identity, same CRC; moved
       out of Phase 5 by the owner): the A* tie order of the third
@@ -884,7 +901,8 @@ belong to phase D.
       table 0x00AF91E4); the order of the debris and death draws against
       the exe's ReceiveDamage; ra2crc's VOL/HP lines on the port side
       (Queue.cpp Sync_Hash_Log) and the fight script against ra2ref.
-- [ ] Positional sounds (PlayAt 0x00713E60) for Report=, StartSound.
+- [x] Positional sounds (PlayAt 0x00713E60) for Report=, StartSound
+      (bbbb849).
 - [ ] ra2ref: the seed of a combat run (winedbg hung on attach this
       time) and per-shot Strength reads for more weapon pairs; check the
       dark green specks of the TWLT070/S_BANG explosions against the
@@ -945,10 +963,11 @@ belong to phase D.
 - [ ] Pre-existing (found here): Load_Alloc_Data allocates with
       operator new, ObjectTypeClass frees with delete[] (ASan
       alloc-dealloc-mismatch on the second scenario start).
-- [ ] ra2ref trigger order: the reference cannot log fired triggers;
-      only the visible ones were compared (Start Scroll, reveal).
+- [x] ra2ref trigger order: RA2CRC_TRIGGERS (3f663f5); same order to
+      frame 1500 in ALL01 and 570 in SOV01 (m5.10).
 - [x] PowerBook: phase5-all01 passes (2026-11-30, same start view).
-- [ ] PowerBook: phase5-sov01, trigger time per frame.
+- [x] PowerBook: phase5-sov01-play passes, 4.1 ms logic per frame (m5.10;
+      no separate trigger time).
 - [x] Campaign finishing pass (2026-12-01, host): paradrop teams
       (Drop_Passenger), cell tags (event 1), team move/deploy (script
       9), Who_Can_Build owner bits, the production queue (Place_Object
@@ -979,13 +998,13 @@ belong to phase D.
 - [ ] PowerBook memory after a mission change: the largest free block is
       3.4 MB in SOV02 (fragmentation after the score and the reload);
       check longer second missions and Phase 6's movie buffers.
-- [ ] Win/lose rest: the score's sound (Rules +0x1A8, AudioController),
-      the win/lose and briefing movies (0x005A07F0), PreMapSelect movies
-      (Phase 6); the score's kills from the house's KilledX trackers
+- [ ] Win/lose rest (score sound a7274e6, win/lose/briefing/PreMapSelect
+      movies 2be92ce done): the score's kills from the house's KilledX trackers
       (+0x2288..+0x3AA0) instead of Victory.Kills.
 - [x] Trigger actions 63 (bridges fall), 14, 41, 88, 100 (a no-op in the
       exe), 108, 113, 114, 115; team script actions 1, 19, 46 (pass 2).
-- [ ] Actions 99/116 (ambient sounds: Phase 6 audio).
+- [x] Actions 99/116 (ambient sounds, bbbb849; the building/terrain
+      branch is an m6.3 follow-up).
 - [x] Bridges: destroyed (0x00569090 high decks, connections broken
       0x005501A0) and repaired by an engineer in the hut (0x00555A60,
       0x00550230, 0x00566F90), the zones rebuilt (pass 2).
@@ -1083,12 +1102,15 @@ belong to phase D.
       Greatest_Threat and NearByLocation); Stray/RelaxedStray; a member
       whose path fails leaves its team; recruit flags default 1.
 - [ ] Greatest_Threat (vtable +0x36C) with threat values and zones;
-      Coordinate_Attack 0x006B9BB0 exact; script actions 46, 47, 43, 55,
-      57 and the transport lines; the regroup at the team zone (+0x579).
+      Coordinate_Attack 0x006B9BB0 exact; script actions 43, 47 and 57;
+      the regroup at the team zone (+0x579). Closed (audit 2026-12-02):
+      actions 46 (eefee91) and 55 (d413a62), the transport lines
+      (Team.cpp Script_Unload).
 - [ ] Why five of eight conscripts fail to path out of the AI base
       (boxed in by the simplified placement, or the m5.2 path finder).
-- [ ] Placement search 0x004F3xxx exact (port: ring search around
-      BaseCenter); PlacementDelay retry path.
+- [x] Placement search: the ring search replaced by the exe's 0x004F03C0
+      (77a8d48); PlacementDelay retry since 5096a43. Rest under "AI
+      placement, rest".
 - [x] Defense chooser 0x004F1190 with the defense values 0x0045EAA0
       (finishing pass, skirmish-ai).
 - [ ] Walls: the reference builds NAWALL from frame 3144 (where the port
@@ -1102,9 +1124,10 @@ belong to phase D.
       makes none in the first 9000 frames.
 - [x] Trigger conditions 2, 3, 5, 6, 7 and UseMinDefenseRule (AI
       attack pass, d413a62).
-- [ ] [Easy]/[Normal]/[Difficult] multipliers in Set_IQ (zone test
-      0x0041E130 and prerequisites 0x004F3630 done in the skirmish AI
-      pass).
+- [ ] [Easy]/[Normal]/[Difficult] multipliers: Set_IQ assigns them
+      (0839055), but only ROF and Firepower are used; Groundspeed,
+      Airspeed, Armor, Cost, BuildTime, RepairDelay, BuildDelay are read
+      nowhere (House.h's "not ported" comment is stale for the rest).
 - [x] Frame 26: the AI's start units go to Mission_Move and back to
       Area Guard (idle mode 0x006FD630 by IQ), as the reference. Their
       gather cell differs (NearByLocation simplified in Gather_Units).
@@ -1218,7 +1241,8 @@ belong to phase D.
       (0x00471660, 0x004718B0), the flag-4 cell list; the port shows a
       cell under infantry green, the reference red (host shot
       m58-s04-grid-near).
-- [ ] Credits tab counting animation; low-power effects on defenses;
+- [ ] (Credits count-up done in 8478f4d; its sound 0x00713DB0 open.)
+      Low-power effects on defenses;
       EVA_LowPower repeat timer (MessageDelay); AI income bonus
       (Rules +0xFE0); refinery smoke; dock anims; survivors' scatter.
 - [ ] Weapons factory exit only checked by reading (no unit built in the
@@ -1266,9 +1290,9 @@ belong to phase D.
 - [ ] Score dialog: the dark panel behind the table, the rows in the
       house colours; time from game frames.
 - [ ] In-game menu: Laden/Speichern/Loeschen (the save dialogs and save
-      games), the keyboard (0x005DA360) and sound (0x00688CD0) dialogs,
-      the network cases (2, 7..9 of 0x00481850), "Neu starten" in a
-      campaign; PauseGame/ResumeGame (0x0065C040/0x0065C140: the sound
+      games, Phase 7), the keyboard dialog (0x005DA360), the network
+      cases (2, 7..9 of 0x00481850); closed: the sound dialog (643aeba),
+      "Neu starten" in a campaign (3193881, a7274e6); PauseGame/ResumeGame (0x0065C040/0x0065C140: the sound
       and the elapsed timer keep running while the menu is open).
 - [ ] In-game menu: the disabled buttons' colours (Laden/Loeschen without
       saves) against the reference; PowerBook check of the frame and
@@ -1288,8 +1312,9 @@ belong to phase D.
 - [ ] ChronoWarp: the exe's delayed warp with the Chronosphere anim and
       Limbo_Movement for moving feet; the rules for occupied target cells.
 - [ ] Storm: lighting changes, messages, sounds (draws kept), the reveal.
-- [ ] Campaign end: the campaign score (0x0058F510), next mission, the
-      lose box (Do_Lose for SessionType 0 returns to the menu).
+- [x] Campaign end: score, next mission, lose box (2113cf9, 1d3f83d;
+      see m5.6 "Win/lose"). HouseWin.cpp's header still says "not
+      ported" (stale comment).
 - [ ] Upgrades granting supers; Yuri's superweapons (gamemd).
 - [ ] Reference: a charge time and a storm or nuke damage run (needs a
       built Weather Controller/silo in the reference; not done).
@@ -1322,24 +1347,25 @@ belong to phase D.
 - [ ] A moving ship and a hover unit against ra2ref (needs a scenario where
       ships move in the reference, e.g. a naval yard skirmish).
 - [ ] Not ported: Teleport states 2..5 (IPiggyback, chrono
-      reinforcements), chrono sounds, hover sink (+0xE4) and tilt, the
+      reinforcements), hover sink (+0xE4) and tilt, the
       AircraftTracker (0x00839EA0; rockets can be hit by ground
       explosions), the jumpjet crash path (IsCrashing from the death path,
       0x117C in Unit 0x00709890), jumpjet infantry drawing, 0x0047C200 and
       the zone test 0x0054F8F0, the edge zone lookup in Pick_Cell_On_Edge.
+      (Chrono sounds done in bbbb849.)
 - [ ] Transports: Infantry Enter_Idle_Mode 0x00503C00 (queued enter),
       RadioClass::Limbo OVER_OUT, passengers die with the transport, the
       enter cursor and buildings as targets (Occupier=, Engineer=), radio
-      7/0x15/0x16/0x24, enter/leave sounds, Gunner.
-- [ ] Team script action 1 (Attack Waypoint) so ALL01's dreadnoughts and
-      V3 fire as in the reference.
+      7/0x15/0x16/0x24, Gunner. (Enter/leave sounds done in bbbb849.)
+- [x] Team script action 1 (Attack Waypoint): Script_Attack_Waypoint
+      (eefee91), host-verified; ALL01's dreadnoughts/V3 not yet compared
+      with ra2ref.
 - [ ] Remove the harnesses SpawnTest.cpp (RA2_SPAWN_*), RocketTest.cpp and
       RA2_SHIP_ORDER once production and mouse orders cover these units.
 - [ ] Move_Trace reads RA2_MOVE_TRACE with getenv, so the host script's
       `env` and the Mac's settings do not reach it (m5.2's file; RA2GetEnv
       would).
-- [ ] Mac: Retro68 build-german-debug links without new warnings (done
-      2026-11-30); PowerBook frame cost of the paradrop and the attack run
+- [ ] Retro68 link clean (2026-11-30). Open: PowerBook frame cost of the paradrop and the attack run
       not measured.
 
 ### Phase 5 frame rate
@@ -1357,9 +1383,9 @@ belong to phase D.
       the frame totals are logged.
 - [ ] Reconstruct the exe's dirty cells and redraw rects (0x006A33F0,
       TacticalClass +0xE0, 0x00ABE5B4) and drop the stand-in.
-- [ ] Audio service frames of 20-46 ms in combat (Call_Back): find which
-      part (sample reads, buffer creation, mixing); the sample preload at
-      game start showed no measurable effect.
+- [x] Audio service frames of 20-46 ms in combat: cause found in m6.5 (a
+      channel's first fill decodes 4 frames at once); table IMA decoder
+      a7274e6; the rest is m6.5's Phase 8 item.
 - [ ] First-time object art reads while scrolling (60-70 ms frames,
       perf-tactical keys/edge) and for AI buildings (AI placements also
       load buildup shapes; read-ahead covers only factories' Demand_
@@ -1373,8 +1399,9 @@ belong to phase D.
       a crash (exception handler) and a forced quit followed by
       `machw.py restore-display` all leave 1024x768 and delete
       RA2Display.saved (HDelete).
-- [ ] win32_file.c DeleteFile/MoveFile use remove()/rename(), which are
-      no-ops in Retro68's libretro (return -1): use HDelete/HRename on the Mac.
+- [ ] win32_file.c: DeleteFileA uses FSpDelete on the Mac (c2e0be0);
+      MoveFileA still falls back to copy + delete after the no-op
+      rename(): use FSpRename/HRename (optional, avoids the copy).
 - [ ] LdPrgMgr.cpp:218 delete[] of a new'd Palette (ASan
       alloc-dealloc-mismatch, pre-existing; host ASan runs need
       ASAN_OPTIONS=alloc_dealloc_mismatch=0).
@@ -1395,7 +1422,8 @@ belong to phase D.
       IonStorm, Pod (all weight 0 in rules.ini, so only maps or mods
       that give them a weight reach them; Squad is money in the exe too).
 - [ ] Crate collection in the Ship, Hover, Mech and Teleport locomotors.
-- [ ] Crate sounds and EVA lines, the goodie's message text.
+- [ ] Crate EVA lines (0x00477FD6) and the goodie's message text
+      (crate sounds done in bbbb849).
 - [ ] Put_Crate_Overlay's IsClearToMove test (simplified), HealBase's
       techno-only restriction, the Scen +0x223C flag in Collect_Crate.
 - [ ] Final phase (same CRC from frame 0; docs/findings.md "Crates and
@@ -1500,9 +1528,9 @@ mini map, Phase 4 sidebar list; the tail with Phase 8).
 - [ ] m6.3 follow-ups:
   - [ ] Reference check: ra2ref vs. host audio dump of phase5-fight
         (volume/pan by ear, the event mix).
-  - [ ] PowerBook profile in a busy battle: the audio share of a frame
-        (Audio_Events_AI, Update_At per foot, Tactical_Volume), with
-        many reports at once and the 16 channels saturated.
+  - [x] PowerBook profile in a busy battle: audio 1.70 ms of 28.4 ms
+        (phase6-battle, a7274e6); the slow-frame tail is m6.5's Phase 8
+        item.
   - [ ] The in-game typewriter (MessageListClass 0x006F1620,
         MessageCharTyped) with the message list.
   - [ ] GUITabSound with the sidebar strip scroll (0x0067E0F5).

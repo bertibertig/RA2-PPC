@@ -6,9 +6,7 @@
 // Exactness: the frozen time is integer math on Fast_Sqrt of the jump's
 // length (ftol, truncation; Combat_Chop); no Scen.Random draws.
 //
-// Not ported (each place says so): the chrono sounds (ChronoInSound /
-// ChronoOutSound through VocClass::PlayAt; the port has no positional
-// sound yet), parasites leaving the unit, crates (CollectCrate),
+// Not ported (each place says so): parasites leaving the unit, crates (CollectCrate),
 // ScatterContent, MapClass::NearByLocation (a port stand-in searches the
 // nearest enterable cell), the chronosphere states 2..5, the IPiggyback
 // interface and the save stream.

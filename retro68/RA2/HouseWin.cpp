@@ -10,10 +10,9 @@
 // 0x005AAE40). docs/findings.md "Superweapons, victory and defeat (m5.9)".
 //
 // Not ported: the messages on the tactical view (MessageListClass), the
-// network variants (allies, statistics packets), the campaign's next
-// mission and its score screen (0x0058F510; the port returns to the
-// menu), the campaign's lose box (restart / load / quit: the port returns
-// to the menu), the observer mode's view (0x00A3D548 is kept).
+// network variants (allies, statistics packets), the observer mode's
+// view (0x00A3D548 is kept). The campaign's next mission, its score
+// screen and the lose box are ported (2113cf9, 1d3f83d).
 
 #include "Super.h"
 

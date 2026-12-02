@@ -41,8 +41,9 @@ public:
     // HouseType +0xC0), the money (StartCredits and Balance).
     void Assign_Color_And_Money(int color, int country, int credits);
     // game.exe 0x004E2E40 (inferred name Set_IQ): the AI's skill (0 easy
-    // .. 2 hard for a computer house, 1 for a human); the Rules [Easy]/
-    // [Normal]/[Difficult] multipliers that go with it are not ported.
+    // .. 2 hard for a computer house, 1 for a human); assigns the Rules
+    // [Easy]/[Normal]/[Difficult] multipliers (only ROF and Firepower are
+    // used so far).
     void Set_IQ(int iq);  // m5.5: the team delay timer (HouseAI.cpp)
     // Alliances: +0x5674 (AllyMask) a bit per allied house ArrayIndex
     // (not the house itself); Is_Ally also counts the house itself.
