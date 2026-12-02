@@ -385,4 +385,9 @@ public:
 // 0x00865F38: every foot object.
 extern TypeList<FootClass *> Foots;
 
+// Phase 5 finishing (combat): Start_Of_Move's attack on the enemy object
+// or wall in the next cell (Drive and Walk, MOVE_DESTROYABLE on the
+// second pass; Foot.cpp).
+void Foot_Attack_Obstacle(FootClass *foot, class CellClass *cell);
+
 #endif

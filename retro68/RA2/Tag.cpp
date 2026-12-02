@@ -197,6 +197,16 @@ bool TagClass::Spring(int event, ObjectClass *object, CellStruct const &cell, bo
     }
     IsExecuting = false;
     if (destroyed) {
+        // ---- campaign pass 3: AnnounceExpiredPointer (0x006ECB90) takes
+        // the tag out of the logic list (LogicClass::PointerGotInvalid
+        // 0x0053E110) and the map list (MapClass vf19, 0x00559E55) at
+        // once, without moving the loops' indices: the next tag of the
+        // list is skipped this frame (SOV01's Lock Input, Start Ambients 2
+        // and 5 and ALL01's Mission Start 2 fire at frame 1 in the
+        // reference, Panic Fat one frame after Panic Female/Thin).
+        LogicTriggers.Remove(this);
+        MapTriggers.Remove(this);
+        // ---- end ----
         // AnnounceExpiredPointer, then the deferred delete of the tag.
         for (int i = 0; i < TaggedCells.Count(); i++) {
             CellClass *c = Map.Cell_Ptr(TaggedCells[i].X, TaggedCells[i].Y);

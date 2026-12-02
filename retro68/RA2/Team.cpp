@@ -15,6 +15,9 @@
 #include <windows.h>
 
 #include "Aircraft.h"
+#include "Building.h"  // campaign pass 2
+#include "Combat.h"    // campaign pass 3
+#include "Hdata.h"     // campaign pass 2
 #include "Foot.h"
 #include "House.h"
 #include "HouseAI.h"  // m5.5
@@ -517,7 +520,261 @@ void Coordinate_Move(TeamClass *team)
 
 }  // namespace
 
+// ---- campaign pass 2: team script actions 1 and 46 ----
+namespace {
+
+// The flat distance (as HouseAI.cpp's for the AI teams).
+int Team_Flat_Distance(CoordStruct const &a, CoordStruct const &b)
+{
+    double dx = (double)(a.X - b.X);
+    double dy = (double)(a.Y - b.Y);
+    return (int)Fast_Sqrt(dx * dx + dy * dy);
+}
+
+// game.exe 0x006BB020's / 0x006BC6D0's test whether the attack goes on:
+// a member with limited ammunition (the type's Ammo above 0) that has none
+// left ends it; so does no target.
+bool Team_Can_Attack(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        TechnoTypeClass const *type = m->Techno_Type_Class();
+        if (type == 0 || type->Ammo < 1 || m->Ammo > 0)
+            return true;
+    }
+    return false;
+}
+
+// game.exe 0x006B9BB0 (Coordinate_Attack), simplified as the AI teams'
+// (HouseAI.cpp Team_Attack, m5.5): every member gets the target and
+// drives to it until in weapon range; Combat_AI fires (m5.3).
+void Team_Coordinate_Attack(TeamClass *team, AbstractClass *target, bool fresh)
+{
+    CoordStruct at = target->Center_Coord();
+    CellStruct cell = Coord_Cell(at);
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *m = team->Members[i];
+        if (!m->IsActive || m->IsInLimbo || m->Strength <= 0)
+            continue;
+        if (m->TarCom != target)
+            m->Assign_Target(target);
+        WeaponStruct const *w = m->Get_Weapon(0);
+        int range = w != 0 && w->WeaponType != 0 ? w->WeaponType->Range : 0;
+        if (Team_Flat_Distance(m->Center_Coord(), at) > range) {
+            if (fresh || team->MemberOrdered[i] != team->Step || m->NavCom == 0) {
+                if (m->Mission != MISSION_MOVE)
+                    m->Assign_Mission(MISSION_MOVE);
+                m->Assign_Destination_Cell(cell);
+                team->MemberOrdered[i] = team->Step;
+            }
+        } else if (team->MemberOrdered[i] == team->Step) {
+            m->Assign_Destination(0);
+            team->MemberOrdered[i] = -2 - team->Step;
+        }
+    }
+}
+
+// The team's current target: the first member's TarCom.
+AbstractClass *Team_Current_Target(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++)
+        if (team->Members[i]->TarCom != 0)
+            return team->Members[i]->TarCom;
+    return 0;
+}
+
+void Team_Attack_Done(TeamClass *team)
+{
+    for (int i = 0; i < team->Members.Count(); i++)
+        if (team->Members[i]->TarCom != 0)
+            team->Members[i]->Assign_Target(0);
+    team->StepCompleted = true;
+}
+
+}  // namespace
+
+// game.exe 0x006BB020 (script action 1): the waypoint's cell, or the
+// object on it when there is one (CellClass 0x0047C5A0's first object),
+// becomes the target (AssignMissionTarget 0x006B79E0); the members attack
+// while any of them has ammunition.
+static void Script_Attack_Waypoint(TeamClass *team, int waypoint, bool first)
+{
+    AbstractClass *target = 0;
+    if (first) {
+        CellStruct cell = Scen.Get_Waypoint(waypoint);
+        CellClass *c = Is_No_Cell(cell) ? 0 : Map.Cell_Ptr(cell.X, cell.Y);
+        target = c;
+        if (c != 0 && c->OccupierPtr != 0)
+            target = c->OccupierPtr;
+        if (target != 0)
+            RA2Log("Team %s: attacks waypoint %d at %d,%d (frame %d)", team->Type->ID, waypoint, cell.X, cell.Y,
+                   Frame);
+    } else {
+        target = Team_Current_Target(team);
+    }
+    if (target == 0 || !Team_Can_Attack(team)) {
+        Team_Attack_Done(team);
+        return;
+    }
+    Team_Coordinate_Attack(team, target, first);
+}
+
+// game.exe 0x006BCF70 (inferred name Find_Enemy_Building): the building
+// of `type` the method picks (0 least threat, 1 most threat: MapClass
+// 0x0054B7A0 threat, not ported, taken as nearest; 2 nearest, 3
+// farthest to the leader), the enemy house's first, allies' buildings
+// skipped (unless their country is MultiplayPassive, HouseType +0x1A6);
+// with `only_enemy` nothing else.
+static BuildingClass *Find_Enemy_Building(BuildingTypeClass const *type, HouseClass *enemy, FootClass *leader,
+                                          int method, bool only_enemy)
+{
+    BuildingClass *best_enemy = 0;
+    BuildingClass *best_any = 0;
+    int enemy_value = -1;
+    int any_value = -1;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass *b = Buildings[i];
+        if (b->Type != type)
+            continue;
+        HouseClass *owner = b->House;
+        if (owner != enemy && leader->House->Is_Ally(owner) && !owner->Type->MultiplayPassive)
+            continue;
+        CoordStruct a = b->Center_Coord();
+        CoordStruct l = leader->Center_Coord();
+        double dx = a.X - l.X, dy = a.Y - l.Y, dz = a.Z - l.Z;
+        int distance = (int)Fast_Sqrt(dx * dx + dy * dy + dz * dz);  // 0x004BA410, 0x0077F110
+        int value = method == 3 ? distance : 0x7FFFFFFF - distance;
+        if (value > enemy_value && owner == enemy) {
+            enemy_value = value;
+            best_enemy = b;
+        }
+        if (value > any_value) {
+            any_value = value;
+            best_any = b;
+        }
+    }
+    if (best_enemy != 0 && any_value < enemy_value)
+        return best_enemy;
+    return only_enemy ? best_enemy : best_any;
+}
+
+// game.exe 0x006BC6D0 (script action 46): BuildingTypes[low word] of the
+// leader's enemy house by the method in the high word becomes the target;
+// the members attack it until it is gone or the ammunition is.
+static void Script_Attack_Enemy_Building(TeamClass *team, int argument, bool first)
+{
+    AbstractClass *target = first ? 0 : Team_Current_Target(team);
+    if (first && team->Members.Count() > 0) {
+        int index = argument & 0xFFFF;
+        BuildingTypeClass const *type =
+            index < BuildingTypeClass::Array.Count() ? BuildingTypeClass::Array[index] : 0;
+        FootClass *leader = team->Members[0];
+        int enemy_index = leader->House != 0 ? leader->House->AIData.EnemyHouse : -1;
+        HouseClass *enemy = enemy_index >= 0 && enemy_index < Houses.Count() ? Houses[enemy_index] : 0;
+        BuildingClass *b = type != 0 ? Find_Enemy_Building(type, enemy, leader, (argument >> 16) & 0xFFFF,
+                                                            team->Type->OnlyTargetHouseEnemy)
+                                     : 0;
+        target = b;
+        RA2Log("Team %s: attacks building %s: %s (frame %d)", team->Type->ID, type != 0 ? type->ID : "-",
+               b != 0 ? b->Name() : "none", Frame);
+    }
+    if (target == 0 || !Team_Can_Attack(team)) {
+        Team_Attack_Done(team);
+        return;
+    }
+    Team_Coordinate_Attack(team, target, first);
+}
+// ---- end ----
+
 // game.exe 0x006B7AD0 (vtable +0x5C; partial)
+// ---- campaign pass 3: script action 8 ----
+namespace {
+
+bool Has_Air_Transport(TeamTypeClass const *type);  // below
+
+// CellClass::GetBuilding (0x0047C5A0): a building among the occupiers.
+bool Cell_Has_Building(CellStruct const &cell)
+{
+    CellClass *c = Map.Cell_Ptr(cell.X, cell.Y);
+    for (ObjectClass *o = c != 0 ? c->OccupierPtr : 0; o != 0; o = o->Next)
+        if (o->What_Am_I() == RTTI_BUILDING)
+            return true;
+    return false;
+}
+
+// game.exe 0x006BD4B0 (Script_Unload, inferred name): first every member
+// not yet gathered (IsInitiated) goes to the team's zone until within
+// Stray (RelaxedStray on lines 0x35/0x36); a gathered member (or an
+// aircraft) with passengers off a building cell gets UNLOAD. While one
+// still carries passengers the line waits. Then the argument says who
+// leaves the team: 1 the passengers (the members without Passengers=, or
+// without an aircraft when the task force has an air transport), 2 the
+// transports, 3 both; a transport of a TransportsReturnOnUnload= team
+// always leaves and drives back to its archive target.
+void Script_Unload(TeamClass *team, int argument)
+{
+    bool done = true;
+    for (int i = 0; i < team->Members.Count(); i++) {
+        FootClass *member = team->Members[i];
+        if (!member->IsActive || member->Strength == 0 || (ScenarioLoading == 0 && member->IsInLimbo))
+            continue;
+        if (!member->IsInitiated) {
+            AbstractClass *zone = Map[team->Zone];
+            int distance = Distance(member->Center_Coord(), zone->Center_Coord());
+            if (distance > AI_Team_Stray(team)) {
+                if (member->NavCom == 0) {
+                    member->Queue_Mission(MISSION_MOVE, false);
+                    member->Assign_Target(0);
+                    member->Assign_Destination(zone);
+                }
+            } else {
+                member->IsInitiated = true;
+            }
+        }
+        if ((member->IsInitiated || member->What_Am_I() == RTTI_AIRCRAFT) && member->Passengers.First != 0) {
+            done = false;
+            if (!Cell_Has_Building(member->Get_Cell()) && member->Get_Mission() != MISSION_UNLOAD) {
+                member->Assign_Destination(0);
+                member->Assign_Target(0);
+                member->Queue_Mission(MISSION_UNLOAD, false);
+            }
+        }
+    }
+    if (!done)
+        return;
+    bool air = Has_Air_Transport(team->Type);
+    for (int i = team->Members.Count() - 1; i >= 0; i--) {
+        if (i >= team->Members.Count())
+            continue;
+        FootClass *member = team->Members[i];
+        TechnoTypeClass const *type = member->Techno_Type_Class();
+        bool passenger = type == 0 || type->Passengers == 0 || (air && member->What_Am_I() != RTTI_AIRCRAFT);
+        if (passenger) {
+            if (argument != 1 && argument != 3)
+                continue;
+        } else if (team->Type->TransportsReturnOnUnload) {
+            AbstractClass *home = member->ArchiveTarget;
+            team->Liberate_Member(member);
+            member->Assign_Target(0);
+            member->Assign_Destination(home);
+            member->Queue_Mission(MISSION_MOVE, false);
+            if (member->Ready_To_Commence())
+                member->Commence();
+            member->ArchiveTarget = 0;
+            continue;
+        } else if (argument != 2 && argument != 3) {
+            continue;
+        }
+        team->Liberate_Member(member);
+        member->Assign_Target(0);
+        member->Assign_Destination(0);
+    }
+    team->StepCompleted = true;
+}
+
+}  // namespace
+// ---- end ----
+
 void TeamClass::AI(void)
 {
     if (Removed || Type == 0)
@@ -727,6 +984,38 @@ void TeamClass::AI(void)
             Type->House->ProductionStarted = true;
         StepCompleted = true;
         break;
+    // ---- campaign pass 2: script actions 1, 19, 46 ----
+    case SCRIPT_ATTACK_WAYPOINT:
+        Script_Attack_Waypoint(this, line.Argument, first);
+        break;
+    case SCRIPT_PANIC:
+        // game.exe 0x006B81B2: every member's vtable +0x49C (infantry
+        // panics; the other kinds do nothing), the line done.
+        for (int i = 0; i < Members.Count(); i++)
+            if (Members[i]->What_Am_I() == RTTI_INFANTRY)
+                ((InfantryClass *)Members[i])->Panic();
+        StepCompleted = true;
+        break;
+    case 46:
+        Script_Attack_Enemy_Building(this, line.Argument, first);
+        break;
+    // ---- end ----
+    // ---- campaign pass 3: script actions 8 and 37 ----
+    case SCRIPT_UNLOAD:
+        Script_Unload(this, line.Argument);
+        break;
+    case 37:
+        // game.exe 0x006B7EB6: every member Limbo (vtable +0xD0) and
+        // deleted (+0xF0); the line done (the script's end removes the
+        // team).
+        for (int i = Members.Count() - 1; i >= 0; i--) {
+            FootClass *member = Members[i];
+            member->Limbo();
+            Combat_Remove(member);
+        }
+        StepCompleted = true;
+        break;
+    // ---- end ----
     default:
         // m5.5: the AI teams' actions (HouseAI.cpp)
         if (AI_Team_Script(this, line.Action, line.Argument, first))
@@ -743,11 +1032,202 @@ void Team_Coordinate_Move(TeamClass *team)
 }
 // --- end m5.5 ---
 
-// game.exe 0x00639970 (partial): a team made of the task force (0x00639DA0,
-// Create_Group) put on the map at the waypoint. The exe's placement
-// (0x0063A050: the edge, the scatter around the cell) is simplified: the
-// members are put into the free cells nearest the waypoint in a spiral.
-// Drop pods and transports' unloading log.
+// ---- campaign pass 3: the reinforcements' group and placement ----
+namespace {
+
+// The exe's neighbour offsets (0x00851A70, the FacingType order; the
+// same as CellClass::Adjacent_Cell's).
+short const ReinforceAdjacentX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+short const ReinforceAdjacentY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+// game.exe 0x006BD810 (inferred name Has_Air_Transport): a line of the
+// team's task force is an aircraft type with Passengers= > 0.
+bool Has_Air_Transport(TeamTypeClass const *type)
+{
+    TaskForceClass const *force = type != 0 ? type->TaskForce : 0;
+    for (int i = 0; force != 0 && i < force->Count; i++) {
+        TechnoTypeClass const *t = force->Entries[i].Type;
+        if (t != 0 && t->What_Am_I() == RTTI_AIRCRAFTTYPE && t->Passengers > 0)
+            return true;
+    }
+    return false;
+}
+
+// game.exe 0x00639DA0 (Create_Group, inferred name): a team of the type
+// and every object of its task force, made in limbo. With Full= a type
+// with Passengers= is a transport (a unit, or an aircraft when the task
+// force has an air transport); the transports are chained through
+// ObjectClass::Next (the latest first) and the first one takes the chain
+// of the others as passengers; an aircraft with passengers of a team
+// whose script unloads starts in the air. Returns the transports, else
+// the others, else 0 (the team deleted).
+FootClass *Create_Group(TeamTypeClass *type)
+{
+    HouseClass *house = type->House;
+    TeamClass *team = new TeamClass(type, house, 0);
+    team->IsForcedActive = true;
+    team->IsUnderStrength = false;
+    bool unloads = false;
+    ScriptTypeClass const *script = type->Script;
+    for (int i = 0; script != 0 && i < script->ActionCount; i++)
+        if (script->Actions[i].Action == SCRIPT_UNLOAD)
+            unloads = true;
+    bool air = Has_Air_Transport(type);
+    FootClass *transports = 0;
+    FootClass *others = 0;
+    for (int line = 0; line < type->TaskForce->Count; line++) {
+        TaskForceEntry const &entry = type->TaskForce->Entries[line];
+        if (entry.Type == 0)
+            continue;
+        for (int n = 0; n < entry.Amount; n++) {
+            ScenarioLoading++;
+            FootClass *member = Make_Member(entry.Type, house);
+            ScenarioLoading--;
+            if (member == 0)
+                continue;
+            if (entry.Type->Storage > 0 && type->Full)
+                member->Storage_Add((float)entry.Type->Storage, 0);
+            // VeterancyStruct (0x007134E0 / 0x00713520 / 0x00713550).
+            if (type->VeteranLevel == 0)
+                member->Veterancy = -0.25;
+            else if (type->VeteranLevel == 2)
+                member->Veterancy = 1.0;
+            else if (type->VeteranLevel == 3)
+                member->Veterancy = 2.0;
+            ScenarioLoading++;
+            team->Add_Member(member);
+            ScenarioLoading--;
+            member->IsInitiated = true;
+            bool transport = false;
+            if (entry.Type->Passengers > 0 && type->Full) {
+                RTTIType rtti = member->What_Am_I();
+                transport = air ? rtti == RTTI_AIRCRAFT : rtti == RTTI_UNIT;
+            }
+            if (transport) {
+                member->Next = transports;
+                transports = member;
+            } else {
+                member->Next = others;
+                others = member;
+            }
+        }
+    }
+    if (transports != 0) {
+        if (others != 0 && type->Full) {
+            transports->Passengers.Add(others);
+            if (unloads && transports->What_Am_I() == RTTI_AIRCRAFT)
+                transports->SpawnedInAir = true;
+        }
+        return transports;
+    }
+    if (others != 0)
+        return others;
+    team->Remove();
+    return 0;
+}
+
+void Delete_Group(FootClass *group)
+{
+    while (group != 0) {
+        FootClass *next = static_cast<FootClass *>(group->Next);
+        group->Next = 0;
+        delete group;
+        group = next;
+    }
+}
+
+// game.exe 0x0063A050 (inferred name Place_Group): the group onto the
+// map at `cell`, every object into the same cell (an infantry group shares
+// it). Outside the usable area (the house's edge) the objects face the
+// edge's direction (Edge * 2, an aircraft turned half round); inside it,
+// or for a group of tunnel locomotors, the cell moves to the nearest free
+// one of the first object's SpeedType. Unlimbo runs as at the map load
+// (ScenarioLoading). An object that cannot be put down tries the
+// neighbour cells off the legal map (Coordinates_Legal false) it can
+// enter; with none the cell is lost and the rest of the group deleted.
+// Placed ground objects get GUARD. True when one was placed. Not ported:
+// the tunnel locomotors' rise from below (the group comes up as a ground
+// group; no RA2 campaign map has one).
+bool Place_Group(TeamTypeClass *type, FootClass *group, CellStruct cell, bool usable)
+{
+    bool tunnel = true;
+    for (FootClass *f = group; f != 0; f = static_cast<FootClass *>(f->Next)) {
+        TechnoTypeClass const *t = f->Techno_Type_Class();
+        if (t == 0 || Locomotor_Kind(t->Locomotor) != LOCO_TUNNEL) {
+            tunnel = false;
+            break;
+        }
+    }
+    int dir = 0;
+    if (!type->Droppod && !tunnel && !usable) {
+        HouseClass *house = type->House;
+        dir = house != 0 && house->Edge != -1 ? house->Edge * 2 : 0;
+    } else {
+        TechnoTypeClass const *t = group->Techno_Type_Class();
+        cell = Map_Nearby_Location(cell, t != 0 ? t->SpeedType : 0, -1, 0, false, 1, 1, false, false, false, true,
+                                   Make_Cell(0, 0), false);
+    }
+    if (tunnel)
+        RA2Log("unported: tunnel reinforcements (team %s) placed as ground units", type->ID);
+    bool placed = false;
+    FootClass *member = group;
+    FootClass *rest = static_cast<FootClass *>(member->Next);
+    member->Next = 0;
+    while (member != 0 && !Is_No_Cell(cell)) {
+        unsigned short facing = (unsigned short)(dir << 13);
+        if (member->What_Am_I() == RTTI_AIRCRAFT)
+            facing = (unsigned short)((dir << 13) - 0x8000);
+        int facing8 = (((facing >> 7) + 1) >> 1) & 0xFF;
+        ScenarioLoading++;
+        bool down = member->Unlimbo(Map[cell]->Center_Coord(), facing8);
+        if (down) {
+            placed = true;
+            if (member->What_Am_I() != RTTI_AIRCRAFT) {
+                member->Queue_Mission(MISSION_GUARD, false);
+                member->Commence();
+            }
+        } else {
+            bool found = false;
+            for (int i = 0; i < 8; i++) {
+                CellStruct next = Make_Cell(cell.X + ReinforceAdjacentX[i], cell.Y + ReinforceAdjacentY[i]);
+                if (!Map.Coordinates_Legal(next) && member->Can_Enter_Cell(Map[next], i, -1, 0, true) == MOVE_OK) {
+                    cell = next;
+                    found = true;
+                    break;
+                }
+            }
+            ScenarioLoading--;
+            if (found)
+                continue;  // the same object again at the new cell
+            cell = No_Cell();
+            delete member;
+            member = 0;
+            break;
+        }
+        ScenarioLoading--;
+        member = rest;
+        if (member != 0) {
+            rest = static_cast<FootClass *>(member->Next);
+            member->Next = 0;
+        }
+    }
+    if (member != 0) {
+        member->Next = rest;
+        rest = member;
+    }
+    Delete_Group(rest);
+    return placed;
+}
+
+}  // namespace
+// ---- end ----
+
+// game.exe 0x00639970: a team made of the task force (Create_Group,
+// 0x00639DA0) put on the map at the waypoint (0x0063A050), or brought by
+// paradrop (Droppod=, m5.7). Campaign pass 3: the transports come loaded
+// from the house's edge as in the exe. Not ported: the load of an
+// infantry-only group into an adjacent transport or building, and the
+// call 0x0063C6C0 that follows when 0x004E5540(0x00A35DB4) holds.
 bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
 {
     if (type == 0 || type->TaskForce == 0 || type->TaskForce->Count == 0)
@@ -766,15 +1246,15 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
     HouseClass *house = type->House;
     if (house == 0)
         return false;
-    TeamClass *team = new TeamClass(type, house, 0);
-    team->IsForcedActive = true;
-    team->IsUnderStrength = false;
     CellStruct cell = waypoint == -1 ? type->Waypoint_Cell() : Scen.Get_Waypoint(waypoint);
     // ---- m5.7: Droppod= teams come by paradrop (a PDPLANE from the
     // house's edge, or from the TransportWaypoint with UseTransportOrigin).
     // The members are made in limbo and linked through ObjectClass::Next
     // (the exe's Create_Group chain).
     if (type->Droppod) {
+        TeamClass *team = new TeamClass(type, house, 0);
+        team->IsForcedActive = true;
+        team->IsUnderStrength = false;
         FootClass *first = 0;
         FootClass *last = 0;
         ScenarioLoading++;
@@ -801,59 +1281,16 @@ bool Do_Reinforcements(TeamTypeClass *type, int waypoint)
         return Paradrop_Reinforcements(first, cell, transport_origin, origin);
     }
     // ---- end m5.7 ----
-    int made = 0;
-    int placed = 0;
-    int ring = 0;
-    int index = 0;
-    ScenarioLoading++;
-    for (int line = 0; line < type->TaskForce->Count; line++) {
-        TaskForceEntry const &entry = type->TaskForce->Entries[line];
-        for (int n = 0; n < entry.Amount; n++) {
-            FootClass *member = Make_Member(entry.Type, house);
-            if (member == 0)
-                continue;
-            made++;
-            team->Add_Member(member);
-            ScenarioLoading--;
-            bool done = false;
-            // The spiral: rings of growing size around the cell.
-            for (; !done && ring < 8; ) {
-                int side = ring * 2 + 1;
-                int cells = ring == 0 ? 1 : side * 4 - 4;
-                for (; index < cells && !done; index++) {
-                    int dx = 0;
-                    int dy = 0;
-                    if (ring > 0) {
-                        int edge = index / (side - 1);
-                        int along = index % (side - 1);
-                        switch (edge) {
-                        case 0: dx = -ring + along; dy = -ring; break;
-                        case 1: dx = ring; dy = -ring + along; break;
-                        case 2: dx = ring - along; dy = ring; break;
-                        default: dx = -ring; dy = ring - along; break;
-                        }
-                    }
-                    CellStruct at = Make_Cell(cell.X + dx, cell.Y + dy);
-                    CoordStruct coord = Cell_Coord(at, 0);
-                    if (member->Unlimbo(coord, 0))
-                        done = true;
-                }
-                if (index >= cells) {
-                    ring++;
-                    index = 0;
-                }
-            }
-            ScenarioLoading++;
-            if (done) {
-                placed++;
-            } else {
-                delete member;
-            }
-        }
-    }
-    ScenarioLoading--;
-    RA2Log("Reinforcements: team %s at (%d,%d): %d of %d placed", type->ID, cell.X, cell.Y, placed, made);
-    return placed != 0;
+    // ---- campaign pass 3: Create_Group and the placement ----
+    FootClass *group = Create_Group(type);
+    if (group == 0)
+        return false;
+    bool usable = waypoint != -1 && Map.Is_Within_Usable_Area(cell, true);
+    bool placed = Place_Group(type, group, cell, usable);
+    RA2Log("Reinforcements: team %s at (%d,%d) frame %d: %s", type->ID, cell.X, cell.Y, Frame,
+           placed ? "placed" : "not placed");
+    return placed;
+    // ---- end ----
 }
 
 // LogicClass::AI's team part (0x0053D890): every team's AI; the removed

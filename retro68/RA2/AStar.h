@@ -78,6 +78,10 @@ public:
     int PassCount[3];       // +0xC74
 
 private:
+    // perf (combat): Find_Path's body; Find_Path adds the RA2_PATH_STATS
+    // frame statistics (port only, AStar.cpp).
+    PathType *Find_Path_Search(CellStruct const *start, CellStruct const *end, FootClass *foot, int *dirs,
+                               int maxsteps, int mz, int mode);
     // game.exe 0x00427E90 (Clear_Data, inferred name).
     void Clear_Data(void);
     // m5.8 (port only, AStar.cpp): one search without the hierarchy,
@@ -108,10 +112,17 @@ private:
     void Ensure_Pools(void);
 
     int Stride;             // 0x0084E804 (map width + height + 1)
-    int *VisitCounts;       // +0x18
-    int *AltVisitCounts;    // +0x1C
-    float *AltDistances;    // +0x20
-    float *Distances;       // +0x24
+    // perf (combat, G3): the exe's VisitCounts (+0x18) and Distances
+    // (+0x24) per cell, and AltVisitCounts (+0x1C) / AltDistances (+0x20)
+    // for the bridge decks, kept as {count, distance} pairs so a visited
+    // test reads one cache line; the same values as the exe's arrays.
+    struct Visit
+    {
+        int Count;
+        float Distance;
+    };
+    Visit *Visits;
+    Visit *AltVisits;
     int VisitSize;
     int *LevelVisited[3];   // +0x40
     int *OpenSet[3];        // +0x4C

@@ -69,9 +69,11 @@ void Read_Building_List(CCINIClass &ini, char const *entry, TypeList<int> &list)
 // RulesClass::General (0x00647F40) parts, once per rules file.
 void Read_Production_Rules(void)
 {
-    if (RuleINI == 0 || ProductionRulesIni == RuleINI)
+    static int ProductionRulesIniGen = -1;  // campaign pass 2: the rules caches (Externs.h)
+    if (RuleINI == 0 || (ProductionRulesIni == RuleINI && ProductionRulesIniGen == RulesGeneration))
         return;
     ProductionRulesIni = RuleINI;
+    ProductionRulesIniGen = RulesGeneration;
     CCINIClass &ini = *RuleINI;
     ProductionRulesStruct &r = ProductionRules;
     // BuildSpeed: read as a float (0x00647F40 stores the float into the

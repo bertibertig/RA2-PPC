@@ -509,6 +509,51 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       (Punkte und nächste Mission fehlen noch).
 - [ ] Missionsfehlschlag durch Tod (Kampagne, 1c74de1): in ALL01 Tanya
       sterben lassen; kurz darauf „Mission gescheitert“.
+- [ ] Zerstörte Brücken (Kampagne 2, 980af74, eefee91): in SOV01 und
+      ALL01 sind beim Start die Brücken eingestürzt wie im Original;
+      Einheiten suchen sich einen anderen Weg oder bleiben davor stehen.
+- [ ] Brückenreparatur (Kampagne 2, 980af74): in SOV01 einen Ingenieur
+      bauen und in das Brückenhäuschen bei der zweiten Brücke schicken;
+      „Brücke repariert“, das Brückendeck ist wieder da, der Ingenieur
+      verschwindet, Infanterie läuft danach über die Brücke.
+- [ ] Nächste Mission (Kampagne 2, 2113cf9): SOV01 gewinnen; danach
+      startet direkt SOV02 (Kuba/Florida), nicht das Hauptmenü
+      (Missionsauswahl-Bildschirm, Filme und Punkte fehlen noch).
+- [ ] Mission wiederholen (Kampagne 2, 2113cf9): ALL01 verlieren; der
+      Kasten „Diesen Einsatz wiederholen?“ erscheint; „Ja“ startet ALL01
+      neu, „Nein“ führt ins Hauptmenü.
+- [ ] Missionsereignisse (Kampagne 2, eefee91, 3193f70): in ALL01
+      wechselt das Fort am Anfang den Besitzer, Kisten liegen bereit,
+      die Seitenleiste springt bei den Hinweisen auf den richtigen Reiter
+      und das genannte Gebäude blinkt; Zivilisten geraten in Panik und
+      laufen davon; feindliche Teams greifen Wegpunkte und Gebäude an
+      (Freiheitsstatue, Bauhof); bei „Jubel“ jubelt die Infanterie.
+- [ ] Schadensereignisse (Kampagne 2, eefee91): Auslöser „angegriffen“
+      und „halb / stark beschädigt“ feuern schon beim ersten Treffer,
+      nicht erst bei der Zerstörung (z. B. Hinweise beim ersten Beschuss
+      eines markierten Gebäudes).
+- [ ] Zweite Mission ohne Absturz (Kampagne 2, 63c9b6e): SOV01 gewinnen
+      und in SOV02 Luftkissenfahrzeuge übers Wasser fahren lassen (die
+      Bugwelle erscheint), ebenso ALL01 verlieren, „Ja“ und weiterspielen;
+      kein Absturz.
+- [ ] Großer Marschbefehl (Kampagne 2, a5f2bd9): in SOV01 nach der
+      Brückenreparatur alle ~50 Rekruten auf einmal zum Pentagon
+      schicken; das Spiel stockt kurz (Wegsuche, auch im Original), die
+      Dauer des Stockens auf dem PowerBook notieren.
+- [ ] Transporter in ALL01 (Kampagne 3, 759cf5c): nach dem Start fahren
+      die Landungsboote/Transporter mit den Einheiten an, laden aus und
+      ziehen sich zurück („Transport Retreat“); die ausgeladenen Einheiten
+      bleiben stehen und wachen.
+- [ ] Missionsauswertung (Kampagne 3, 1d3f83d): ALL01 (und SOV01)
+      gewinnen; vor der nächsten Mission erscheint die Auswertung mit
+      Rang-Titel und Text, „Besiegte Gegner“, Ø-Zeit (Sollzeit) und
+      benötigter Zeit, Bild der Seite (Adler bzw. Sowjet-Emblem) und
+      kleiner Animation oben rechts; die Musik „Score“ läuft; „Weiter“
+      startet die nächste Mission. (Der Ton der Animation folgt in Phase 6.)
+- [ ] Auslöser am Missionsanfang (Kampagne 3, fd0ccbd): in SOV01 und
+      ALL01 laufen die Startereignisse (Eingabesperre, Umgebungsgeräusche,
+      Panik der Zivilisten) wie im Original ab; keine Auffälligkeit
+      erwartet, nur auf Fehler achten.
 - [ ] Veteranen und Schwierigkeit (m5.3-Abschluss, 0839055): Einheiten
       mit Abschüssen werden befördert (Rangabzeichen, mehr Feuerkraft und
       Panzerung); der Computergegner auf „Schwer“ teilt mehr aus als auf
@@ -552,3 +597,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [x] Bauuhr (Phase-5-Abschluss ui; PowerBook-Lauf 20261201-202758 zeigt sie):
       beim Bauen und beim Laden einer Superwaffe liegt ein heller Schleier
       über dem Bild, der sich im Uhrzeigersinn öffnet, dann „Bereit“.
+- [ ] Blockierte Einheiten greifen an (2d29669): steht ein feindliches
+      Fahrzeug, ein Soldat oder eine Mauer im Weg, bleibt die Einheit
+      nicht zitternd stehen, sondern greift das Hindernis an; große
+      Gefechte (phase5-fight) laufen auf dem PowerBook flüssiger.
+- [ ] Schnellere Wegsuche bei großen Befehlen (a71c5e3, 845793d): ~50
+      Rekruten auf einmal losschicken (Sowjet-Mission 1) – kein spürbarer
+      Ruckler beim Befehl, die Wege sind dieselben wie vorher.
+- [ ] FPS-Zähler (36ffcb2): `show_fps=1` in options.cfg oder Befehl-F im
+      Spiel – oben links steht „FPS nn nnMS“ (gelb auf schwarz), Befehl-F
+      blendet ihn wieder aus, ohne Reste. Mit und ohne Zähler läuft das
+      Spiel gleich schnell (PowerBook Gefecht: 37,6 / 37,8 fps).

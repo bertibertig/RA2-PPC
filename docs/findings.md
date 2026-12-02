@@ -4155,6 +4155,57 @@ factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
 `env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
 its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").
 
+### Combat logic and path finding on the G3 (Phase 5 finishing, combat)
+
+The PowerBook showed phase5-fight at about 28 fps with 2115 us of logic
+per frame and a slowest logic frame of 86 ms. On the host at -O0 the
+logic went from about 116–164 us to 56–64 us per frame (G3 estimate
+0.85–1 ms with the 15–17x host/G3 ratio); phase5-ai is at 32 us.
+
+- (V) Blocked units, exe chain: DriveLocomotionClass::Start_Of_Move
+  0x004A2670 asks Can_Enter_Cell; for MOVE_DESTROYABLE (5) and
+  MOVE_FRIENDLY_DESTROYABLE (4) the first pass (retry) clears the path,
+  zeroes the PathDelayTimer and recurses; the second pass (no retry), at
+  0x004A3B14, takes the cell's object (CellClass 0x00471830), and if it
+  is not an ally (0x004E5580) calls Override_Mission(MISSION_ATTACK, obj,
+  0) (vtable +0x1DC); with no object a wall overlay (+0x278) is attacked
+  through the cell. FootClass::Override_Mission 0x004C7AC0 keeps NavCom
+  (+0x494) in +0x498, TechnoClass 0x006CD840 keeps TarCom (+0x228) in
+  +0x22C, then MissionClass 0x00594D20, SetTarCom (vtable +0x370) and
+  Assign_Destination(0, true) (vtable +0x410). Restores: 0x006CD880,
+  0x004C7B00. The port lacked the second pass: blocked units searched a
+  new path every frame (phase5-fight 1293 searches, now 71). Now
+  Foot_Attack_Obstacle (Foot.cpp) does the chain from Drive and Walk.
+  Port differences: the first techno of the cell instead of
+  0x00471830's point pick; Restore_Mission is not called afterwards.
+- (V) A crusher's Drive_Can_Enter override treats 4/5 as OK when
+  `[cell+0x44] == 0` (OverlayTypeIndex); the port matches.
+- (V) Buildings do not change passability (0x00478F40): the subzones
+  stay as they are when a building is placed. The exe recalculates them
+  per cell from cell code (0x00475CB7, 0x00476241) and building code
+  (0x0043EC88) through ResetZones 0x0054FB20 and RecalculateSubZones
+  0x00566340 (about 0xC50 bytes, not ported). The frame-26 spike of
+  phase5-combat (15 gather paths, 12 fail their first hierarchical try,
+  5.3 ms host, ~85 ms G3) is the same in the exe.
+- (V) Map_Cell_Number = RowLength*Y+X with RowLength = w+h+1, the A*
+  Stride: the search index is the zone-table index.
+- A* (same searches, same results; RA2_PATH_STATS checksums equal on
+  every frame of phase5-sov01-play): a visited non-goal cell skips
+  Can_Enter_Cell and Step_Cost (the exe tests the visit before them and
+  drops the cell anyway); Step_Cost only for passable cells; zone lookup
+  by the search index; the visit counts and distances (+0x18..+0x24,
+  four arrays) packed as {count, distance}; Is_Within_Usable_Area on
+  the cell without a second map lookup. phase5-sov01-play frame 4409
+  (the player's order to ~50 conscripts; 69 searches, 81609 nodes, sum
+  957EE04F) at -O2 on the host: 15.3 ms before, 13.0 ms after. What
+  remains is spread over Find_Path_Regular (heap, float compares) and
+  Find_Hierarchical; Map[] lookups are only 1557 in that frame.
+- Tools: `env RA2_LOGIC_SLOW <us>` logs "Logic slow: frame F T us:
+  triggers/teams, objects (slowest TYPE us), combat, crates/factories,
+  houses" for every logic frame above the limit; `env RA2_PATH_STATS 1`
+  logs "Path stats: frame F searches S nodes N us T sum C" per frame
+  with searches (C: checksum of the path lengths and directions).
+
 ## Campaign playthrough (m5.6, finishing pass)
 
 Goal of the pass (coordinator, 2026-12-01): ALL01 and SOV01 playable from
@@ -4255,9 +4306,204 @@ checked against the exe's code, not against a reference run.
   streams): before this pass phase5-all01 112 us and phase5-sov01 155 us
   per frame (531 frames each, unchanged after it: 112 / 210 us under
   load); the plays: phase5-sov01-play 6842 frames, 227 us per frame,
-  slowest 31.7 ms (a single frame, not located: probably the path
-  searches of 29 conscripts ordered at once or the Do_Win teardown);
+  slowest 31.7 ms (a single frame; located in pass 2: frame 4409, the path
+  searches of the conscripts ordered at once, see below);
   phase5-all01-play 1351 frames, 51 us per frame, slowest 0.4 ms.
+
+## Campaign pass 2: bridges, win/lose flow, actions, damage events (m5.6)
+
+Host build (32-bit Linux, RA2_FAST, seed 0x01D1B1A1) with the scripted
+player; the reference comparison through ra2ref with RA2CRC_TRIGGERS
+(tools/ra2crc, 3f663f5). Commits 980af74 .. 63c9b6e on the campaign
+branch.
+
+- (V host) Bridges fall (action 63, 0x006AFD80): 100 damage with Rule's
+  C4Warhead at the waypoint and 0x55 leptons diagonally around it, then
+  up to four hits on the deck (0x00569090: the owner's frame 0..5 -> 6,
+  9..14 -> 15 on the first hit, the next one collapses it). The
+  connections within 3 cells break (0x005501A0, 0x00566C30 unlinks the
+  subzones) and the areas are rebuilt (0x0054EBD0). Port: the collapse
+  runs at once over the span; the falling pieces and the broken ramp
+  tiles (0x005510A0, 0x00550EB0) are not ported.
+- (V host) Bridges repaired: an engineer entering a BridgeRepairHut
+  (InfantryClass's Per_Cell_Process 0x00500FE6) calls 0x00555A60; the
+  port places the recorded span's deck overlays again, restores the
+  connections (0x00550230, 0x00566F90 links the subzones) and rebuilds
+  the areas. SOV01-play repairs bridge 2 and walks over it.
+- (V host) A queued mission counts in Can_Enter_Cell and Set_Head_To:
+  the exe calls vtable +0x16C (Get_Mission 0x00594770, the queued
+  mission when there is one), not the current mission.
+- (V host) Init_Secondary_Mixfiles 0x00515E70 without discs (0x00850828
+  == 1): every MAPS*.MIX (0x007DBFA0) and MOVIES*.MIX found by
+  FindFirstFile/FindNextFile is mounted (attributes 0x116 skipped; the
+  first as MapsMix/MoviesMix, the others in the vectors 0x00837468 /
+  0x008374A0). SOV02T.MAP lives only in MAPS02.MIX.
+- (V host) Do_Win 0x0065D7F0: MapSel 0x0058F510/0x0058F900 reads
+  MAPSEL.INI ([side] stage of the won map, its first link) and
+  Start_Scenario starts the next mission; SOV01 -> SOV02 (Side Nod,
+  stage Sov01), ALL01 -> ALL02 (ALL02s.MAP, stage 3; phase5-all01-win,
+  Do_Win at frame 1433). Do_Lose 0x0065DEC0 asks TXT_TO_REPLAY ("Diesen
+  Einsatz wiederholen?", Ja/Nein); Ja restarts the mission. Run_Game
+  carries on with the started scenario. Not ported: the score screen
+  0x0058F620, the movies (0x005A07F0), the map choice screen.
+- (V host, ASan) The second Start_Scenario re-initializes the rules
+  (RulesClass::Initialize frees and re-reads the types); the port's
+  "once per rules file" caches (Combat.cpp's CombatRules with the Wake,
+  InfantryExplode, FlamingInfantry, InfantryHeadPop and InfantryNuked
+  anims; Production, Objdraw, UnitHarvest, Super) compared only the
+  RuleINI pointer and kept the freed AnimTypeClass pointers: a hover
+  unit's wake on SOV02 and ALL01's replay crashed. They re-read when
+  RulesGeneration (counted in Initialize) changes.
+- (V host) Trigger actions: 14 (change house, Set_Owner 0x006CD940 /
+  BuildingClass 0x00444660 partial), 41 (anim at a waypoint, flags 0x600,
+  IsInert), 88 (ParticleSystemClass at the waypoint cell's floor), 100
+  (returns false: nothing), 108 (Map_Place_Crate), 113 (every infantry
+  of House_By_Country(Value) cheers: Can_Cheer 0x00509670 mission 5 or
+  11 and sequence 0, 9, 10 or 0x20, Cheer 0x005096B0 Do_Action(0x20),
+  Rule CheerSound +0x1C0), 114 (sidebar tab when the column has
+  buildables, 0x0067D990), 115 (cameo flash, TechnoTypes 0x00A40AB8,
+  0x006822B0). 99/116 (ambient sounds) are logged.
+- (V host) Team script actions (jump table 0x006B8768): 1 attack
+  waypoint (0x006BB020, Coordinate_Attack 0x006B9BB0, done when no member
+  has ammo), 19 panic (vtable +0x49C on each member: PanicDurationLeft
+  300 unless Fearless), 46 attack enemy building (0x006BC6D0 with
+  0x006BCF70: type BuildingTypes[arg & 0xFFFF], method arg >> 16: 0/1
+  threat, 2 nearest, 3 farthest; TeamType +0xEF OnlyTargetHouseEnemy).
+- (V host) ReceiveDamage 0x005D3D20 springs the damage tag events: half
+  strength 0x27 (with the source) then 0x2A, red 0x28 then 0x2B, the
+  first damage from full strength 0x26, 0x29 and 0x29 with the source;
+  after the death part 6 and 0x2C with the source unless the object
+  died. The tag's IsActive is tested between springs.
+- (V ra2ref) ALL01 (no player input, 21 triggers to frame 1654): the
+  port matches the reference frame for frame to 1500 (Create Crates 15,
+  Initial Audio 75, Unlock Input 210, Start Scroll / Enable Cargo 1 450,
+  Enable Objective 1 645, Start Transports 660, Unlock Input 2/3/4
+  750/825/840, Enable Cargo 3 1200) except Mission Start 2 (ref 1, port
+  0) and Mission Start 3 (ref 46, port 45); "Transport Retreat 1/2"
+  (event 36, ref 993 and 0) never fire in the port (the transports'
+  reinforcement path 0x0063A050 is not ported).
+- (V ra2ref) SOV01 (to frame ~2360): frame-exact to 570 except Lock
+  Input and Start Ambients 2/5 (ref 1, port 0) and Panic Fat (ref 257,
+  port 256); "Iwo Jima Sound" (event 32 on 209, house Other3) fires at
+  744 in the ref and never in the port; Unlock Input 1/2 and Enable
+  Objective 1 come 23 frames early (port 907/967/1087, ref
+  930/990/1110). Recordings: ~/.cache/ra2-ppc/ref-recordings/
+  campaign-{sov01,all01}/ (compare-port.txt).
+- (V host) The 34 ms frame of phase5-sov01-play is frame 4409: the
+  player's move order of the ~50 conscripts to the Pentagon (61,48)
+  right after bridge 2 is repaired. All of it is path finding: 70
+  AStarClass::Find_Path calls in that frame, all hierarchical, none
+  failing, 81810 A* nodes (1180..1187 per search; paths of 108..115
+  steps). 50 are the first searches of the walkers; 20 are a second
+  search of the same walker in the same frame: Update_Pathfinding
+  (0x004C3000) ends with PathDelayTimer = {Frame, ?, 0} (0x004C3588),
+  so a walker whose first step is MOVE_MOVING_BLOCK (another conscript
+  starting off) searches again at once with mode 1 (WalkLocomotion's
+  blocked branch). The exe does the same, so the frame is the exe's
+  cost; nothing spreads the searches over frames. Host times (32-bit
+  Linux): -O0 36.8 ms (the coordinator's 34 ms), -O2 19.0 ms. perf
+  (cycles:u, -O2) puts the search's time in Find_Path_Regular itself
+  (cache misses on the neighbour's CellClass, ZoneCells and the visited
+  arrays), Can_Enter_Cell, MapClass::operator[], Fast_Sqrt (New_Node's
+  heuristic) and Find_Hierarchical. The port's open heaps now keep each
+  key beside its pointer (no node loads in the sifts) and the visited
+  test runs before the corridor test (both only skip a cell): the same
+  81810 nodes, the same game (trigger and play logs identical at -O0),
+  -O2 15.9 ms (-16 %), -O0 32.5 ms (-12 %). On the G3 the frame stays a
+  visible stall (estimate 0.2..0.5 s; measure on the PowerBook); a real
+  cure needs a compact per-cell table for the search (flags, level,
+  zone, visited in one array) or spreading the searches over frames,
+  which the exe does not do (owner's decision: it would change the
+  simulation).
+- Also seen: one conscript (UniqueID 1025166, 93,120 -> 94,120) searches
+  a 2-step path (201 nodes) every frame from about frame 4400 on.
+- Logic time (host, RA2_FAST, -O0, loaded machine): phase5-all01-play
+  3729 frames (lose, replay, again) 93 us per frame, slowest 0.9 ms;
+  phase5-all01-win 1433 frames to Do_Win; phase5-sov01-play to SOV02
+  (ASan build) 8266 frames, SOV02 then 1365 frames at 401 us per frame
+  (ASan), slowest 4 ms.
+
+## Campaign pass 3: transports, score screen, trigger order (m5.6)
+
+- (V host, ra2ref) The map's [VariableNames] are the scenario's local
+  variables, "index=name,value" (0x00661770); the global names come from
+  the rules' [VariableNames] (0x0065F385). ALL01's "Transport Retreat 2"
+  (local variable set, event 36) fires at frame 0 as in the reference.
+- (V host, ra2ref) Reinforcements (action 7 and the team types' Reinforce)
+  run Create_Group 0x00639DA0 and Place_Group 0x0063A050. Create_Group
+  builds the task force; a Full type with passengers is a transport (a
+  unit, or an aircraft when the task force has an air transport,
+  0x006BD810); transports are chained apart from the others, the first
+  one takes the others as Passengers; an aircraft transport with an
+  unloading script starts in the air (SpawnedInAir); VeteranLevel 0/2/3
+  gives -0.25/1.0/2.0; Full fills Storage; every member IsInitiated.
+  Place_Group puts the group at the house's Edge when the waypoint is
+  outside the usable area (not tunnel, not droppod) and otherwise at
+  Map_Nearby_Location of the waypoint; facing dir << 13 (aircraft
+  -0x8000), Unlimbo under ScenarioLoading++; a member that does not fit
+  tries the eight neighbour cells (ReinforceAdjacent tables, MOVE_OK);
+  if none fits, it and the rest of the group are deleted; non-aircraft
+  get GUARD. Team script action 8 (0x006BD4B0, unload): gathering, the
+  passengers' UNLOAD off building cells, then argument 1/3 frees the
+  passengers and 2/3 the transports (TransportsReturnOnUnload sends them
+  back to the archive target); action 37 deletes every member. ALL01's
+  "Transport Retreat 1" fires at frame 993 as in the reference.
+- (V host, screenshot) The campaign score (stlscore.cpp, 0x0069A650):
+  only Do_Win calls it, unless [Basic] SkipScore=yes; Do_Win stops the
+  mission timer first (Scen +0x61C += now - +0x614; +0x614 = -1; the
+  timer is timeGetTime >> 4, started in Start_Scenario). The side's art
+  (0x006F2710, soviet = !IsAllied): A/SSCRBK{SM,MD}.SHP background,
+  A/SSCRT title, A/SSCRA animation, A/SSCORE.PAL convert; 0x006F3BF0
+  draws the shell frame and the background, then dialog 0x103 runs
+  (0x0069A7D0): par time ParTime[difficulty] from [Ranking]
+  ParTimeEasy/Medium/Hard ("hh:mm:ss" read by 0x00510460 into
+  ((h*60+m)*60+s)*60, default 0xE10), elapsed time ("%02d:%02d:%02d" of
+  t/216000, t/3600%60, t/60%60), UnderPar/OverPar Title and Message
+  (CSF names from [Ranking], over par when the minutes exceed the par's),
+  kills of the human houses (exe: the four KilledX trackers, port:
+  Victory.Kills), the animation 0x72B (rect 0x005E6450 by side, +0x50 at
+  800 wide), theme SCORE; on 0x4EC the animation starts, on its wrap it
+  goes on from frame 0x1D; Continue (0x423) closes. The sound of Rules
+  +0x1A8 through the AudioController is Phase 6 (logged).
+  phase5-all01-win: ALL01 → score (Staff Sergeant title, par 00:15:00)
+  → Continue → ALL02.
+- (exe) MAPSEL: 0x0058F900/0x0058FA20 have no interactive map choice in
+  1.006; Do_Win takes the stage's first link (port as before). The
+  pass-2 note "score screen 0x0058F620 not ported" is superseded: the
+  campaign score is 0x0069A650 (above); movies stay Phase 6.
+- (V host, ra2ref) Trigger order: TagClass::Spring 0x006B3DF0 calls
+  AnnounceExpiredPointer at once for a volatile tag that fired;
+  LogicClass::PointerGotInvalid 0x0053E110 and MapClass vf19 0x00559E55
+  take it out of the logic list 0x00866164 and the map list 0x0086623C
+  without moving the loops' indices, so the next tag in the list is
+  skipped that frame (the tag's delete stays deferred). With that the
+  port matches the reference: SOV01 Lock Input and Start Ambients 2/5 at
+  frame 1, Panic Fat at 257; ALL01 Mission Start 2 at 1, Mission Start 3
+  at 46.
+- (exe, V host) Event 32 (building exists) is a house event: the house's
+  building tracker +0x5460 (indexed by the type's +0xB90) for Value
+  (0x006E6558, 0x00491D10). SOV01's "Iwo Jima Sound" (Other3, type 209 =
+  CAWASH19, the Iwo Jima memorial, made CanBeOccupied by the map) fires
+  when Other3's "Occupy Memorial" conscript (paradropped at 214; script
+  3,46 then 46 with 0x200D1 = type 209, nearest) garrisons it. In the
+  port the conscript reaches 93,120 at ~725 but a CIV2 (Civie1, Guard)
+  stands in the waypoint cell 94,120: the walker re-searches its 2-step
+  path every frame, its locomotor never stops, so Coordinate_Move
+  (0x006BA1A0: idle only when the NavCom is within CloseEnough and the
+  locomotor stands) never ends the line. The cause is the walker's
+  blocked-destination behaviour plus garrisoning (not ported), not the
+  trigger code.
+- (V host) SOV01 Unlock Input 1 (event 1, entered by house 13 = Player,
+  cell tag 105,131): the three paratrooper teams switch to the move line
+  at 661 in port and ref (guard 34); the port's walkers reach the tag at
+  907, the reference's at 930. Not ported in Coordinate_Move: the
+  gathering loop (members without IsInitiated +0x579 walk to the team's
+  zone until within Stray; TeamClass::Add 0x006B8CC0 sets IsInitiated
+  only for the first member; TeamClass::AI sets it for all when the team
+  starts reforming or forced active; the zone is Calc_Center 0x006B9610,
+  recomputed each AI while the team moves) and 0x006BA600 (+0x7C);
+  either may account for the 23 frames. Left open: it needs a position
+  trace of the paratroopers in ra2ref to decide.
 
 ## Crates and the multiplayer start (m5.x, finishing pass)
 
@@ -4410,3 +4656,24 @@ ui-*.txt).
   quantisation). The half mask (0x00852FD0) is built from the surface's
   DDPIXELFORMAT, so 555 and 565 both get the right mask. The clock starts
   as a full cover and opens clockwise.
+
+## FPS counter (port only, 2026-12-02)
+
+- `Platform/fps.c`: "FPS nn nnMS" top left, rate and mean time per picture
+  over windows of at least 1 s (pictures = RA2DDrawPresent calls that
+  reach the screen). On with `show_fps=1` (options.cfg) or
+  `RA2_SHOW_FPS=1` (host); Command-F toggles it (the game never sees the
+  key).
+- Cost: drawn into the primary only when its text changes (once a
+  second) or a dirty rectangle of the picture covers it, then put back
+  after the present (like the pointer); otherwise the screen keeps the
+  last box. PowerBook phase5-combat 640x480: 923 frames in 24.54 s with
+  it, 929 in 24.55 s without (37.6 / 37.8 fps, noise); logic 1.11 /
+  1.13 ms per frame. Autotest shots never contain it (the host shot does
+  when RA2_SHOW_FPS=1). If the pointer passes over the box it can leave
+  a hole until the next one-second update.
+- Shell quit fix (same commit): `RequestQuit` stored `SDL_GetTicks()|1`,
+  which can be 1 ms ahead of the next `SDL_GetTicks()`; the unsigned
+  difference wrapped and the shell exited at once ("the game did not
+  quit") before the game loop logged its frame and logic totals (seen in
+  several PowerBook runs). Now compared signed.

@@ -824,6 +824,19 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       host at frame 26 in phase5-combat with RA2_SEED 1, 0x12345678,
       0x7FFFFFFF and 0x00A40D40 (3 ms with the default seed). Port the
       subzone update on placement before Phase 8.
+      Correction (combat pass): buildings do not change passability
+      (0x00478F40) and the frame-26 failures happen in the exe too; the
+      spike is the exe's logic (5.3 ms host, ~85 ms G3 estimate). Only a
+      cheaper search helps; RecalculateSubZones (0x00566340) stays
+      unported until terrain changes (walls, bridges) need it.
+- [ ] Obstacle attack (Foot_Attack_Obstacle, 0x004A3B14): pick the cell
+      object like 0x00471830 (point pick) instead of the first techno,
+      and restore the mission/NavCom/TarCom afterwards (0x006CD880,
+      0x004C7B00) once units have Mission_Attack.
+- [ ] Big move orders on the G3: phase5-sov01-play frame 4409 still
+      costs 13 ms on the host at -O2 (~0.2 s G3) for the exe's 69
+      searches; measure on the PowerBook and, if needed, speed up
+      Find_Path_Regular's heap and Find_Hierarchical (same results).
 - Seed sweep (finishing pass): phase5-fight and phase5-combat pass with
   RA2_SEED 0x01D1B1A1, 1, 0x12345678, 0x7FFFFFFF, 0x00A40D40; per seed
   1–10 infantry deaths through Die1/Die2, 1–4 damage smoke systems,
@@ -935,20 +948,68 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [ ] Merge with skirmish-ai's FootClass Attack/Hunt (24a7d04): then drop
       the harness's `destroy` from both plays and let the conscripts and
       Tanya (C4 on ships) do it.
-- [ ] Campaign win/lose flow: score screen and next mission (0x0058F510
-      MapSel, 0x0058F620, win movies 0x005A07F0 in Do_Win 0x0065D7F0),
-      the lose box; the port returns to the menu.
-- [ ] Trigger actions 63 (destroy bridge, BlowUpBridge 0x00473000: both
-      missions start with bridges down, the port keeps them), 14 (change
-      house: ALL01's fort), 41/88, 99, 100, 108, 113, 114/115; team
-      script actions 1, 19, 46.
+- [x] Campaign win/lose flow (pass 2, 980af74..63c9b6e): Do_Win's MapSel
+      (0x0058F510, MAPSEL.INI first link) starts the next mission
+      (SOV01 -> SOV02 from MAPS02.MIX, ALL01 -> ALL02), Do_Lose's
+      "Diesen Einsatz wiederholen?" box restarts the mission; the
+      CD-less MIX branch mounts every MAPS*/MOVIES*.MIX; the rules
+      caches re-read on the second Start_Scenario (ASan UAF fixed).
+- [x] Campaign score after a won mission (pass 3, 1d3f83d): 0x0069A650
+      / dialog 0x103 with par and mission time, ranking texts, kills,
+      side art and animation (phase5-all01-win: score, Continue, ALL02).
+      MAPSEL has no choice screen in 1.006 (0x0058F900 takes the first
+      link, as the port).
+- [ ] Win/lose rest: the score's sound (Rules +0x1A8, AudioController),
+      the win/lose and briefing movies (0x005A07F0), PreMapSelect movies
+      (Phase 6); the score's kills from the house's KilledX trackers
+      (+0x2288..+0x3AA0) instead of Victory.Kills.
+- [x] Trigger actions 63 (bridges fall), 14, 41, 88, 100 (a no-op in the
+      exe), 108, 113, 114, 115; team script actions 1, 19, 46 (pass 2).
+- [ ] Actions 99/116 (ambient sounds: Phase 6 audio).
+- [x] Bridges: destroyed (0x00569090 high decks, connections broken
+      0x005501A0) and repaired by an engineer in the hut (0x00555A60,
+      0x00550230, 0x00566F90), the zones rebuilt (pass 2).
 - [ ] Bridges: tunnels in ZoneConnections, the fallback 0x005653C0,
-      the owner cell +0x2C, low-bridge marks 0x00568B00, zone updates
-      when a bridge falls or is repaired.
-- [ ] Reinforcements by cargo plane and transports (0x0063A050).
-- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29); the
-      damage-level events 0x26..0x2C of 0x005D3D20 remain open.
-- [ ] SOV01 play: one frame of 31.7 ms on the host (locate; PowerBook).
+      the owner cell +0x2C, low bridges (0x0055DCA0, 0x0055EDB0,
+      0x00561340, marks 0x00568B00), the falling pieces and broken ramp
+      tiles (0x005510A0, 0x00550EB0).
+- [x] Reinforcements with transports (pass 3, 759cf5c): Create_Group
+      0x00639DA0, Place_Group 0x0063A050, script actions 8 and 37, the
+      map's local variables; ALL01 "Transport Retreat 1/2" at 993 and 0
+      as in the reference.
+- [x] Frame-0 triggers one frame late in the ref (pass 3, fd0ccbd): a
+      volatile tag that fires leaves the logic/map lists at once, the
+      next tag is skipped that frame (SOV01 Lock Input, Start Ambients
+      2/5, Panic Fat; ALL01 Mission Start 2/3 now as in the ref).
+- [ ] SOV01 "Iwo Jima Sound" (event 32 on CAWASH19 for Other3, ref 744):
+      the "Occupy Memorial" conscript stops at 93,120 because a CIV2
+      stands in its waypoint cell 94,120; the port's walker re-searches
+      every frame (Is_Moving stays true), so Coordinate_Move never idles
+      it and the team never reaches line 1 (action 46 on type 209 =
+      occupy the memorial, the map makes it CanBeOccupied). Needs the
+      blocked-destination stop of the walker (movement/path stream) and
+      garrisoning (infantry entering an occupiable building, not
+      ported).
+- [ ] SOV01 Unlock Input 1/2, Enable Objective 1 23 frames early (port
+      907/967/1087, ref 930/990/1110): the paratrooper teams start line 1
+      (move) at 661 in both; the walk to the cell tag 105,131 is 23
+      frames shorter in the port. Candidates: the team gathering of
+      0x006BA1A0's first loop (IsInitiated +0x579 set only for the first
+      member in TeamClass::Add 0x006B8CC0, the zone recalculated by
+      0x006B9610 each AI while the team moves, 0x006BA600), not ported;
+      or the walk itself. Needs a position trace from ra2ref.
+- [x] Death tag events (0x006CED90/0x00707ED0: 6, 4, 7, 48, 29) and the
+      damage-level events 0x26..0x2C of 0x005D3D20 (pass 2).
+- [x] SOV01 play: the 31.7/34 ms host frame located (pass 2): frame 4409,
+      the move order of ~50 conscripts, 70 path searches (20 immediate
+      re-searches after a moving block, as 0x004C3000 in the exe), 81810
+      nodes; heap keys and test order: -16 % at -O2, same searches.
+- [ ] The frame-4409 path stall on the PowerBook: measure; a compact
+      per-cell search table (flags, level, zone, visited) for
+      Find_Path_Regular, or the owner's decision on spreading searches.
+- [ ] A conscript re-searches a 2-step path (93,120 -> 94,120) every
+      frame in SOV01-play from about frame 4400 (blocked destination,
+      NearByLocation 0x005502E0 / Scatter_Content not ported?).
 - [ ] Final phase (frame identity, not chased in this pass): RA2CRC_INPUT
       per-frame CRC of the plays against ra2ref; the trigger frames
       (port: SOV01 paradrop 150, "Con Yard Exists" 776, "Unlock Input 1"
@@ -1223,6 +1284,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Dirty cells stand-in (shroud edges redrawn in rectangles).
 - [x] PowerBook before/after at 640x480 and 800x600 (findings "Frame
       rate of the simulation on the G3 (Phase 5)").
+- [x] FPS counter top left (show_fps=1, Command-F; 36ffcb2), no
+      measurable cost on the PowerBook; shell quit no longer exits before
+      the frame totals are logged.
 - [ ] Reconstruct the exe's dirty cells and redraw rects (0x006A33F0,
       TacticalClass +0xE0, 0x00ABE5B4) and drop the stand-in.
 - [ ] Audio service frames of 20-46 ms in combat (Call_Back): find which

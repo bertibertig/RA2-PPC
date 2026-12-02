@@ -22,6 +22,14 @@ void Draw_Shell_Top_Panel(Surface *surface, Rect const &clip);              // 0
 void Draw_Shell_Map_Button(Surface *surface, Rect const &clip);             // 0x006F3A60
 void Draw_Shell_Main_Screen_Anim(Surface *surface, Rect const &clip);       // 0x006F3B20
 
+// ---- campaign pass 3: the campaign score's art ----
+void Load_Campaign_Score_Art(bool soviet);     // 0x006F2710
+void Free_Campaign_Score_Art(void);            // 0x006F2750
+ConvertClass *Campaign_Score_Convert(void);    // 0x006F2830
+SHPStruct *Campaign_Score_Background(void);    // 0x00AC110C
+SHPStruct *Campaign_Score_Animation(void);     // 0x00AC1108
+void Draw_Campaign_Score_Screen(Surface *surface, Rect const &window);  // 0x006F3BF0
+// ---- end ----
 void Load_Faction_Art(void);                   // 0x006F2C40
 void Free_Faction_Art(void);                   // 0x006F2D00
 ConvertClass *Faction_Convert(void);           // 0x006F2DE0

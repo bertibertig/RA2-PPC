@@ -307,7 +307,9 @@ bool WalkLocomotionClass::Set_Head_To(CoordStruct const &want)
         // An Enter/Capture/... mission (7, 8, 9, 0x0B, 0x19) takes the
         // spot it wants when NavCom stands in that cell.
         bool force = false;
-        int mission = foot->Mission;
+        // Campaign pass 2: vtable +0x16C (Get_Mission, 0x00594770): a
+        // queued mission counts while the walker has not commenced it.
+        int mission = foot->Get_Mission();
         if (mission == 8 || mission == 9 || mission == 7 || mission == 0xB || mission == 0x19) {
             AbstractClass *nav = foot->NavCom;
             CellStruct wantcell = Coord_Cell(want);
@@ -571,10 +573,12 @@ void WalkLocomotionClass::Movement_AI(bool retry)
     case MOVE_DESTROYABLE:
     case MOVE_FRIENDLY_DESTROYABLE:
         // CellClass 0x00471830 picks the object; on the second pass the
-        // walker attacks an enemy object or wall in the way (vtable +0x1DC):
-        // not ported, the walker waits.
+        // walker attacks an enemy object or wall in the way (vtable +0x1DC;
+        // Phase 5 finishing, combat: Foot_Attack_Obstacle, Foot.cpp).
         if (retry)
             Restart_Path();
+        else
+            Foot_Attack_Obstacle(foot, cell);
         return;
     case MOVE_CLOAK:
         // CellClass 0x00478740 reveals the cloaked objects: not ported.

@@ -64,4 +64,23 @@ int Find_Bridge_Connection(CellStruct const &cell, int maxdist, int from);
 // tile; 0x00564B60).
 int Bridge_Lane_Direction(ZoneConnection const &connection);
 
+// ---- campaign pass 2: destroyed bridges ----
+// game.exe 0x005501A0: the intact connections within 3 cells of `cell`
+// broken and their subzone links removed; true when one broke.
+bool Map_Break_Bridge_Connections(CellStruct const &cell);
+
+// game.exe 0x00569090 (high bridge decks; MapBridge.cpp): one hit on the
+// bridge at `cell`; true when it collapsed.
+bool Map_Destroy_Bridge_At(CellStruct const &cell);
+// game.exe 0x00550230: the broken connections within 3 cells of `cell`
+// intact again and linked; true when their ends were apart.
+bool Map_Restore_Bridge_Connections(CellStruct const &cell);
+// game.exe 0x00555A60 (partial, MapBridge.cpp): the engineer in the
+// bridge repair hut at `hut` repairs the bridge beside it; true when one
+// was repaired.
+bool Map_Repair_Bridge_Near(CellStruct const &hut);
+// Port: forget the fallen bridges of the last scenario.
+void Map_Forget_Fallen_Bridges(void);
+// ---- end ----
+
 #endif

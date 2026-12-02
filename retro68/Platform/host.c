@@ -36,6 +36,7 @@
 #include "ra2_trace.h"
 #include "win32.h"
 #include "ddraw.h"
+#include "fps.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -132,6 +133,8 @@ static void WriteShot(const char *path, int pointer)
         return;
     if (pointer)
         RA2CursorDraw((unsigned short *)pixels, pitch, (int)width, (int)height, (int)gMouseX, (int)gMouseY, &drawn);
+    RECT fpsBox;
+    RA2FpsDraw((unsigned short *)pixels, pitch, width, height, &fpsBox);  /* only when shown */
     RA2WriteLE32(header + 2, size);
     RA2WriteLE32(header + 10, 54);
     RA2WriteLE32(header + 14, 40);
@@ -153,6 +156,7 @@ static void WriteShot(const char *path, int pointer)
     }
     free(line);
     fclose(file);
+    RA2FpsUndraw((unsigned short *)pixels, pitch);
     if (pointer)
         RA2CursorUndraw((unsigned short *)pixels, pitch);
     RA2Log("host: primary surface %ux%u written to %s%s", width, height, path,
@@ -381,6 +385,8 @@ int RA2PlatformInitialize(void)
     gpRA2PumpEvents = PumpEvents;
     gpRA2GetCursorPos = CursorPos;
     gpRA2SetCursorPos = SetPointerPos;
+    if (getenv("RA2_SHOW_FPS") && strcmp(getenv("RA2_SHOW_FPS"), "1") == 0)
+        RA2FpsSetShown(1);  /* fps.c; the Mac's options.cfg show_fps=1 */
     if (getenv("RA2_HOST_SCRIPT") && (gScript = fopen(getenv("RA2_HOST_SCRIPT"), "r")) == NULL)
         RA2LogAlways("host: script %s not found", getenv("RA2_HOST_SCRIPT"));
     RA2Log("RA2 host build startup (root %s)", getenv("RA2_ROOT") ? getenv("RA2_ROOT") : ".");

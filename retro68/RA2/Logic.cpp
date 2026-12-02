@@ -13,6 +13,10 @@
 #include "Typelist.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"  // perf: the Phase 5 logic zones
+#include "Externs.h"  // perf (combat): Frame
+#include "Type.h"     // perf (combat): ObjectTypeClass::ID
+#include <stdlib.h>   // perf (combat): strtoul
+#include <string.h>   // perf (combat): strncpy
 
 #if defined(__GNUC__)
 #define RA2_WEAK __attribute__((weak))
@@ -78,9 +82,78 @@ RA2_WEAK void Logic_Houses_AI(void)
 RA2_WEAK void Logic_Combat_AI(void) {}
 RA2_WEAK void Logic_Kamikaze_AI(void) {}  // m5.7-rocket
 
+// ---- perf (combat, Phase 5 finishing): the slow logic frames ----
+// Port only. RA2_LOGIC_SLOW=<us> logs every logic frame slower than that
+// with the time of each part of LogicClass::AI and its slowest object
+// ("Logic slow: ..."); unset or 0 costs one test per mark. Works on the
+// host and on the Mac (RA2PPC-Debug.log).
+namespace {
+enum { SLOW_START, SLOW_TRIGGERS, SLOW_OBJECTS, SLOW_COMBAT, SLOW_FACTORY, SLOW_HOUSES, SLOW_MARKS };
+unsigned long SlowLimit = 0;
+bool SlowRead = false;
+unsigned long SlowMark[SLOW_MARKS] = {0, 0, 0, 0, 0, 0};
+unsigned long SlowObjectTime = 0;
+ObjectClass const *SlowObject = 0;
+char SlowObjectName[0x19] = "";
+
+inline void Slow_Mark(int mark)
+{
+    if (SlowLimit != 0)
+        SlowMark[mark] = RA2Microseconds();
+}
+
+void Slow_Begin(void)
+{
+    if (!SlowRead) {
+        SlowRead = true;
+        char const *value = RA2GetEnv("RA2_LOGIC_SLOW");
+        if (value != 0)
+            SlowLimit = strtoul(value, 0, 0);
+    }
+    SlowObjectTime = 0;
+    SlowObject = 0;
+    SlowObjectName[0] = 0;
+    Slow_Mark(SLOW_START);
+}
+
+void Slow_Object(ObjectClass const *object, unsigned long start)
+{
+    unsigned long took = RA2Microseconds() - start;
+    if (took <= SlowObjectTime)
+        return;
+    SlowObjectTime = took;
+    SlowObject = object;
+    // The object may be gone after its AI: read its type's ID now only
+    // when it is still active.
+    SlowObjectName[0] = 0;
+    if (object->IsActive && object->Class_Of() != 0) {
+        strncpy(SlowObjectName, object->Class_Of()->ID, sizeof(SlowObjectName) - 1);
+        SlowObjectName[sizeof(SlowObjectName) - 1] = 0;
+    }
+}
+
+void Slow_End(void)
+{
+    if (SlowLimit == 0)
+        return;
+    unsigned long end = RA2Microseconds();
+    if (end - SlowMark[SLOW_START] < SlowLimit)
+        return;
+    RA2Log("Logic slow: frame %d %lu us: triggers/teams %lu, objects %lu (slowest %s %lu), "
+           "combat %lu, crates/factories %lu, houses %lu",
+           Frame, end - SlowMark[SLOW_START], SlowMark[SLOW_TRIGGERS] - SlowMark[SLOW_START],
+           SlowMark[SLOW_OBJECTS] - SlowMark[SLOW_TRIGGERS],
+           SlowObjectName[0] != 0 ? SlowObjectName : (SlowObject != 0 ? "(gone)" : "-"),
+           SlowObjectTime, SlowMark[SLOW_COMBAT] - SlowMark[SLOW_OBJECTS],
+           SlowMark[SLOW_FACTORY] - SlowMark[SLOW_COMBAT], end - SlowMark[SLOW_FACTORY]);
+}
+}  // namespace
+// ---- end ----
+
 // game.exe 0x0053D890
 void LogicClass::AI(void)
 {
+    Slow_Begin();  // perf (combat)
     // 2./3. the global trigger events and the scenario timers (m5.6).
     RA2_PROF_BEGIN(RA2_PROF_TRIGGERS);
     Triggers_AI();
@@ -100,6 +173,7 @@ void LogicClass::AI(void)
     // superweapon test harness (RA2_SUPER_TEST).
     Ion_Storm_AI();
     Super_Test_AI();
+    Slow_Mark(SLOW_TRIGGERS);  // perf (combat)
     // Every object's AI in index order. The exe's loop reads the count
     // again each round; an object that is no longer active after its AI
     // is taken out (the exe: Remove and the index stays).
@@ -108,18 +182,23 @@ void LogicClass::AI(void)
         ObjectClass *object = (*this)[i];
         if (object == 0)
             continue;
+        unsigned long objstart = SlowLimit != 0 ? RA2Microseconds() : 0;  // perf (combat)
         object->AI();
+        if (SlowLimit != 0)
+            Slow_Object(object, objstart);  // perf (combat)
         if (i < Count() && (*this)[i] == object && !object->IsActive) {
             Remove(object);
             i--;
         }
     }
     RA2_PROF_END(RA2_PROF_OBJECTS);
+    Slow_Mark(SLOW_OBJECTS);  // perf (combat)
     // Port (m5.3): the deferred deletes of the objects that died in the
     // loop above (the exe deletes at once) and the combat test harness.
     RA2_PROF_BEGIN(RA2_PROF_COMBAT);
     Logic_Combat_AI();
     RA2_PROF_END(RA2_PROF_COMBAT);
+    Slow_Mark(SLOW_COMBAT);  // perf (combat)
     // ---- Phase 5 finishing (skirmish-start) ----
     // 0x0053DE5C: MapClass vtable +0x6C, the crates' regeneration
     // (Crate.cpp), after the objects and before the tactical view, the
@@ -129,6 +208,7 @@ void LogicClass::AI(void)
     RA2_PROF_BEGIN(RA2_PROF_FACTORY);
     Logic_Factories_AI();
     RA2_PROF_END(RA2_PROF_FACTORY);
+    Slow_Mark(SLOW_FACTORY);  // perf (combat)
     // 15. every house's AI in house order (m5.5 Logic_Houses_AI:
     // HouseClass::AI 0x004E4110 calls m5.9's House_Victory_AI and then
     // m5.6's trigger part House_Triggers_AI 0x004E4B72 itself, so the
@@ -136,6 +216,7 @@ void LogicClass::AI(void)
     RA2_PROF_BEGIN(RA2_PROF_HOUSES);
     Logic_Houses_AI();
     RA2_PROF_END(RA2_PROF_HOUSES);
+    Slow_End();  // perf (combat)
 }
 
 namespace {

@@ -938,7 +938,9 @@ bool DriveLocomotionClass::Start_Of_Move(bool &out, bool retry, bool straight)
                 foot->PathDelayTimer.Set(0);
                 return Start_Of_Move(out, false, false);
             }
-            // Attacking the obstacle comes with the attack missions.
+            // 0x004A3B14: the enemy object or wall in the way is attacked
+            // (Phase 5 finishing, combat; Foot.cpp).
+            Foot_Attack_Obstacle(foot, destcell);
         }
         if (cando != MOVE_NO) {
             foot->ShouldScan = false;

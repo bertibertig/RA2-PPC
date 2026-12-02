@@ -19,7 +19,8 @@
 # replaced the previous one) and ask for any team and any attack, not a
 # particular one: which team comes first follows the random draws (the
 # crates of skirmish-start draw every frame). The AI over several seeds:
-# tools/ai_seeds.sh.
+# tools/ai_seeds.sh. The script ends with quit (Escape opens the in-game
+# menu since the ui stream).
 # Runs on the host (RA2_HOST_SCRIPT) and on the Mac (machw.py autotest).
 timeout 2400
 env RA2_SEED 0x017E9022
@@ -48,6 +49,4 @@ wait_log Creating a new team named
 expect_log 600000 (Computer) attacks
 wait_log (Computer) attacks
 wait 30000
-key Escape
-wait 6000
 quit

@@ -27,6 +27,7 @@ set(RA2_PLATFORM_SOURCES
     Platform/win32_msg.c
     Platform/win32_window.c
     Platform/cursor.c
+    Platform/fps.c
     Platform/win32_ini.c
     Platform/win32_misc.c
     Platform/win32_mapping.c
