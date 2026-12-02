@@ -5525,3 +5525,39 @@ V = verified (disassembly, host log or dump), I = inferred.
   sound does in the exe, and Ion.cpp keeps that draw. (V)
 - Host check: phase5-fight with RA2_CRC_LOG=1 gives the same CRC lines
   as the build before m6.3 over all 1351 frames. (V)
+
+## Playtest fixes 1 (2026-12-02, branch playtest-fixes-1)
+
+- **Pointer.** Init_Mouse's MOUSE.SHP (0x00ABD488) is not found that
+  early in the port (the secondary MIX files open later); the game's
+  pointer comes from MouseClass's own copy (0x00A70F64), loaded by
+  MouseClass::One_Time 0x0059F4F0. The software pointer is used only
+  while captured: Set_In_Game 0x00672DE0 captures it at the game start
+  (0x00672E45), Special_Dialog releases it before the dialogs (0x004818BD)
+  and captures it after them (0x00481B92), the session end releases it
+  (0x00672EDD). MouseControl (0x007E2AF8, 79 rows of six shorts: start
+  frame, count, rate in SystemTimer ticks = timeGetTime/16, small frame,
+  hot spot X/Y with 12345 = centre, 54321 = far edge). The shape over the
+  map comes from DisplayClass::Mouse_Left_Up 0x0049B0F0 (action → shape;
+  a shrouded cell turns attack into move). The edge scroll overrides it
+  (dir + 1, dir + 9 at the map edge). Over the sidebar the pointer is
+  drawn into the sidebar surface for its blit (0x0067D581, Draw_Mouse
+  with -TacticalRect.Width, 0x00839638).
+- **MCV deploy.** TechnoClass::What_Action returns SELF for the one
+  selected own unit clicked on itself (0x006CC7D4); UnitClass::What_Action
+  0x00703BD0 turns it into NODEPLOY when Building_Type_Fits fails for
+  DeploysInto at cell-(1,1); FootClass::Active_Click_With sends SELF as
+  MISSION_UNLOAD (0x004C6560).
+- **Selection display.** Draw_Health_Bar 0x006C3F00: PIPBRD.SHP board
+  (frame 1 infantry, 0 others), PIPS.SHP frames 15/16/17 by
+  ConditionYellow/Red; buildings get diagonal pips (1 green, 2 yellow,
+  4 red, 0 empty) along the foundation. The "deselect after scrolling" in
+  the playtest was not reproduced in the host build; without the health
+  pips nothing showed the selection.
+- **Action lines.** Left_Release starts a 25-frame timer (0x006D7990);
+  while it runs FootClass::Draw_Action_Lines 0x004CA8B0 draws for each
+  selected own foot object a line to its target (drawer colour 8) or to
+  its last nav cell / destination (colour 3), dot at the start
+  (0x006D0510), gated by Options.UnitActionLines.
+- **Colours.** In the playtest skirmish the player is DarkBlue and the AI
+  Purple; no bug.

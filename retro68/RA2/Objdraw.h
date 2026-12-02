@@ -74,6 +74,13 @@ void Techno_Draw_Object(TechnoClass *techno, ConvertClass *convert, SHPStruct co
                         int frame, Point2D const &point, Rect const &window, int zadjust,
                         int zgradient, bool shadow, int intensity);
 
+// game.exe 0x006D7990 (TacticalClass::StartDrawActionLineTimer): the
+// action lines show for 25 frames from now (Left_Release's orders).
+void Start_Action_Line_Timer(void);
+// The action lines of the player's selected foot objects (0x006A45A0's
+// loop, FootClass 0x004CA8B0), after the object layers.
+void Draw_All_Action_Lines(void);
+
 // Port: the voxel image cache's size (images, bytes) for the logs.
 void Voxel_Cache_Stats(int &images, int &bytes);
 

@@ -1527,6 +1527,27 @@ music + effects in a busy battle within budget.
 - [ ] A busy battle with music, EVA and effects within the frame budget
       (ra2-profile).
 
+### Playtest fixes 1 (branch playtest-fixes-1, 2026-12-02)
+
+From the owner's skirmish playtest: pointer, MCV, selection display,
+action lines (docs/findings.md "Playtest fixes 1").
+
+- [x] The game's own pointer: MouseClass (MouseControl table, animation,
+      Set_Default/Override/Revert/Mouse_Small), its MOUSE.SHP (One_Time),
+      Capture_Mouse at the game start and after the in-game dialogs,
+      the pointer per action over the map (DisplayClass::Mouse_Left_Up's
+      pointer switch), scroll arrows, the pointer over the sidebar.
+- [x] MCV deploy by clicking it (What_Action SELF/NODEPLOY, MISSION_UNLOAD).
+- [x] Health pips for selected objects (Draw_Health_Bar 0x006C3F00).
+- [x] Action lines after a move or attack order (0x004CA8B0, 25 frames).
+- [ ] Not ported: the buildings' selection box (0x006C3B30 +0x104),
+      the mouse-over health bars, passenger pips; the action lines'
+      bridge height and the formation spread; the superweapon and
+      planning mode pointers (0x1A, 0x3E/0x3F); infantry and building
+      What_Action SELF (0x00505390, 0x004438A0); the tool tips.
+- [ ] Compare the pointer shapes with ra2ref side by side and check the
+      pointer on the PowerBook (Process_Mouse over the sidebar).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

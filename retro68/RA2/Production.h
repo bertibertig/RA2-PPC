@@ -123,6 +123,9 @@ bool Building_Can_Place(BuildingClass const *building, CellStruct const &cell);
 // BuildingTypeClass vtable +0xA8 (the part an empty map needs): every
 // foundation cell of `type` at `cell` on the map and unoccupied.
 bool Building_Type_Fits(BuildingTypeClass const *type, CellStruct const &cell);
+// The stand-in for NormalDrawer 0x008323C4 in the game (Production.cpp).
+class ConvertClass;
+ConvertClass *Palette_Drawer(void);
 // m5.8: game.exe 0x006A5670 (inferred name Draw_Placement_Grid): the
 // pending building's foundation grid (PLACE.SHP) at the cursor
 // (Production.cpp).

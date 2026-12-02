@@ -57,6 +57,18 @@ int Decide_Action(CellStruct const &cell, ObjectClass *object, bool shift);
 // keyboard queue element (VK_LBUTTON/VK_RBUTTON with WWKEY_RLS_BIT),
 // `x`/`y` its screen point.
 void Display_Mouse_Key(unsigned key, int x, int y);
+
+// game.exe 0x0049B0F0 (DisplayClass vtable +0xB8, Mouse_Left_Up; the
+// pointer part): the pointer shape for `action` over `object`/the cell
+// (Set_Default_Mouse). `shrouded`: the cell under the pointer is shrouded
+// (a move then shows the move pointer for attacks too). The planning
+// mode's actions and the colour set-up at its start are not ported.
+void Mouse_Left_Up(CellStruct const &cell, bool shrouded, ObjectClass *object, int action, bool small);
+// game.exe 0x0066A290's pointer part: with no button held and the
+// pointer (screen coordinates) over the tactical view, DecideAction on
+// the cell and object under it and Mouse_Left_Up; elsewhere (sidebar,
+// tab bar) and while a building waits for its place the normal pointer.
+void Display_Mouse_Over(Point2D const &mouse);
 // Port test aid (RA2_LIST_SELECTABLE=1): the player's selectable objects'
 // screen points in the log.
 void Log_Selectable_Points(void);

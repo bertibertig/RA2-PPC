@@ -288,7 +288,8 @@ enum ActionType {
     ACTION_SELL_UNIT = 13,
     ACTION_NO_SELL = 14,
     ACTION_NO_REPAIR = 15,
-    ACTION_SABOTAGE = 16
+    ACTION_SABOTAGE = 16,
+    ACTION_NODEPLOY = 30
 };
 
 // 0x00A40C60 (DynamicVectorClass<ObjectClass *>: data 0x00A40C64, count

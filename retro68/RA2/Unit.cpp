@@ -398,6 +398,38 @@ bool UnitClass::Try_To_Deploy(void)
     return true;
 }
 
+// game.exe 0x00703BD0 (see Unit.h). The deployer's check is
+// Try_To_Deploy's: the DeploysInto foundation at the cell (-1, -1) with
+// the unit lifted (0x00703D9B..0x00703E4B, vtable +0xA8 of the type).
+int UnitClass::What_Action(ObjectClass *object)
+{
+    int action = TechnoClass::What_Action(object);
+    if (action != ACTION_SELF)
+        return action;
+    if (Type != 0 && Type->DeploysInto != 0) {
+        CellStruct cell = Get_Cell();
+        cell.X -= 1;
+        cell.Y -= 1;
+        Mark(MARK_UP);
+        bool fits = Building_Type_Fits(Type->DeploysInto, cell);
+        Mark(MARK_DOWN);
+        return fits ? ACTION_SELF : ACTION_NODEPLOY;
+    }
+    if (Type != 0 && Type->Passengers > 0 && Passengers.NumPassengers > 0)
+        return ACTION_SELF;
+    return ACTION_NONE;
+}
+
+// game.exe 0x006FD5A0 (see Unit.h)
+bool UnitClass::Active_Click_With(int action, ObjectClass *object)
+{
+    if (object == this && (action == ACTION_NOMOVE || action == ACTION_ATTACK))
+        return false;
+    if (action == ACTION_NODEPLOY)
+        return false;
+    return TechnoClass::Active_Click_With(action, object);
+}
+
 // game.exe 0x00701580
 int UnitClass::Mission_Unload(void)
 {

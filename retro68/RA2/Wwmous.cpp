@@ -258,7 +258,10 @@ void WWMouseClass::Draw_Mouse(Surface *surface, bool sidebar)
     BSurface *save;
     Rect *rect;
     if (sidebar) {
-        // With 0x00A40B30 the exe takes -[0x00839638] here.
+        // With the sidebar on the right (0x00A40B30) it sits right of the
+        // tactical view: -TacticalRect.Width (0x00839638).
+        if (Options.SidebarOnRight)
+            xoffset = -TacticalRect.Width;
         save = SidebarSave;
         rect = &SidebarSaveRect;
     } else {

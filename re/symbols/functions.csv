@@ -2726,7 +2726,7 @@ game.exe,0x004817b0,,Conquer.CPP,unknown,near
 game.exe,0x004817e0,,Conquer.CPP,unknown,near
 game.exe,0x00481810,,Conquer.CPP,unknown,near
 game.exe,0x00481820,,Conquer.CPP,unknown,near
-game.exe,0x00481850,Special_Dialog,Conquer.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; runs SpecialDialog 0x00A40D48 between frames (cases 1,3,4,5,6; network 2,7..9 not ported); port RA2/Conquer.cpp"
+game.exe,0x00481850,Special_Dialog,Conquer.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; runs SpecialDialog 0x00A40D48 between frames (cases 1,3,4,5,6; network 2,7..9 not ported); releases/captures the mouse around the dialogs (playtest-fixes-1); port RA2/Conquer.cpp"
 game.exe,0x00481bf0,Main_Game,Conquer.CPP,partial,path; shell background then Select_Game; port RA2/Conquer.cpp
 game.exe,0x00481f00,,Conquer.CPP,unknown,near
 game.exe,0x00481fb0,Game::CallBack,Conquer.CPP,partial,audio service only; port Call_Back in RA2/Conquer.cpp
@@ -3441,7 +3441,7 @@ game.exe,0x0049ad90,,Tactical.cpp,partial,near; port RA2/MapNearby.cpp (m5.7)
 game.exe,0x0049ae70,DisplayClass::TacticalClass::vf1f,Tactical.cpp,named,rtti:guess
 game.exe,0x0049af80,DisplayClass::vf2c,Display.CPP,named,rtti:ra1
 game.exe,0x0049af90,DisplayClass::vf31,Display.CPP,named,rtti:ra1
-game.exe,0x0049b0f0,DisplayClass::vf2e,Display.CPP,named,rtti:ra1
+game.exe,0x0049b0f0,DisplayClass::Mouse_Left_Up,Display.CPP,partial,playtest-fixes-1; pointer shape per action (shrouded and normal switch); planning mode and superweapon pointers not ported; port RA2/Display.cpp
 game.exe,0x0049bb20,DisplayClass::Left_Release,Display.CPP,partial,"m5.1: select, toggle, orders via Active_Click_With; port RA2/Display.cpp"
 game.exe,0x0049c3f0,,Display.CPP,unknown,order
 game.exe,0x0049c490,DisplayClass::vf2d,Display.CPP,named,rtti:ra1
@@ -4239,7 +4239,7 @@ game.exe,0x004c4c30,FootClass::vf130,Foot.cpp,named,rtti:ra1
 game.exe,0x004c5900,FootClass::Mission_Area_Guard,Foot.cpp,partial,"m5.1: archive cell, Area_Guard_Scan hook (m5.3), delay + RandomRanged(1,5); port RA2/FootMission.cpp"
 game.exe,0x004c5e40,FootClass::Unlimbo,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c6000,FootClass::vf56,Foot.cpp,named,rtti:ra1
-game.exe,0x004c61a0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (object); port RA2/Techno.cpp
+game.exe,0x004c61a0,FootClass::Active_Click_With,Foot.cpp,partial,"m5.1 (object); ACTION_SELF -> MISSION_UNLOAD (0x004C6560, playtest-fixes-1); port RA2/Techno.cpp"
 game.exe,0x004c69f0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (cell): Move without the flash anim; port RA2/Techno.cpp
 game.exe,0x004c6f10,FootClass::vf105,Foot.cpp,named,rtti:ra1
 game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
@@ -4294,7 +4294,7 @@ game.exe,0x004ca6f0,FootClass::Head_To_Coord,Foot.cpp,partial,m5.7; inferred nam
 game.exe,0x004ca7d0,FootClass::vfde,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca820,FootClass::vf11b,Foot.cpp,named,rtti:ra1
 game.exe,0x004ca880,FootClass::vf120,Foot.cpp,named,rtti:ra1
-game.exe,0x004ca8b0,FootClass::vff3,Foot.cpp,named,rtti:ra1
+game.exe,0x004ca8b0,FootClass::Draw_Action_Lines,Foot.cpp,partial,playtest-fixes-1; vtable +0x3CC; target (colour 8) or nav/destination (colour 3); bridge height and formation spread not ported; port RA2/Objdraw.cpp
 game.exe,0x004cab90,,Foot.cpp,unknown,order
 game.exe,0x004cafb0,Threat_Avoidance,AStar.cpp,reconstructed,m5.2; port RA2/AStar.cpp
 game.exe,0x004cafe0,FootClass::vf11a,Foot.cpp,named,rtti:ra1
@@ -8363,14 +8363,14 @@ game.exe,0x0059efb0,,Mouse.cpp,unknown,near
 game.exe,0x0059efd0,,Mouse.cpp,unknown,near
 game.exe,0x0059f000,,Mouse.cpp,unknown,near
 game.exe,0x0059f020,,Mouse.cpp,unknown,near
-game.exe,0x0059f060,MouseClass::vf12,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f080,MouseClass::vf14,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f090,MouseClass::vf15,Mouse.cpp,named,rtti:ra1
+game.exe,0x0059f060,MouseClass::Set_Default_Mouse,Mouse.cpp,reconstructed,playtest-fixes-1; vtable +0x48; port RA2/Mouse.cpp
+game.exe,0x0059f080,MouseClass::Revert_Mouse_Shape,Mouse.cpp,reconstructed,playtest-fixes-1; vtable +0x50; port RA2/Mouse.cpp
+game.exe,0x0059f090,MouseClass::Mouse_Small,Mouse.cpp,reconstructed,playtest-fixes-1; vtable +0x54; port RA2/Mouse.cpp
 game.exe,0x0059f170,,Mouse.cpp,unknown,order
 game.exe,0x0059f1e8,,Mouse.cpp,unknown,order
-game.exe,0x0059f250,MouseClass::vf13,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f390,MouseClass::vfa,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f4f0,MouseClass::vf5,Mouse.cpp,named,rtti:ra1
+game.exe,0x0059f250,MouseClass::Override_Mouse_Shape,Mouse.cpp,reconstructed,playtest-fixes-1; vtable +0x4C; MouseControl 0x007E2AF8; port RA2/Mouse.cpp
+game.exe,0x0059f390,MouseClass::AI,Mouse.cpp,reconstructed,playtest-fixes-1; pointer animation then ScrollClass::AI; port RA2/Mouse.cpp
+game.exe,0x0059f4f0,MouseClass::One_Time,Mouse.cpp,reconstructed,playtest-fixes-1; MOUSE.SHP into 0x00A70F64; port RA2/Mouse.cpp
 game.exe,0x0059f510,MouseClass::vf7,Mouse.cpp,named,rtti:ra1
 game.exe,0x0059f530,MouseClass::vf1e,Mouse.cpp,named,rtti:ra1
 game.exe,0x0059fc80,MouseClass::vf1f,Mouse.cpp,named,rtti:ra1
@@ -9645,7 +9645,7 @@ game.exe,0x005d5d70,ObjectTypeClass::vf22,Object.cpp,named,rtti:ra1
 game.exe,0x005d5d80,ObjectTypeClass::vf26,Object.cpp,named,rtti:ra1
 game.exe,0x005d5d90,ObjectTypeClass::vf24,Object.cpp,named,rtti:ra1
 game.exe,0x005d5df0,,Object.cpp,unknown,order
-game.exe,0x005d5e00,,Object.cpp,unknown,order
+game.exe,0x005d5e00,Init_Pip_Shapes,Object.cpp,reconstructed,playtest-fixes-1; inferred name; PIPBRD.SHP/PIPS.SHP; port RA2/Objdraw.cpp
 game.exe,0x005d5f40,,Object.cpp,unknown,order
 game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: the owner bits of the type and the factory type (vtable +0x70)"
 game.exe,0x005d6150,,Object.cpp,unknown,near
@@ -11732,9 +11732,9 @@ game.exe,0x006695e0,,Scroll.cpp,unknown,near
 game.exe,0x00669630,ScrollClass::vfa,Scroll.cpp,named,rtti:ra1
 game.exe,0x00669650,DisplayClass::ProcessClickCoords,Scroll.cpp,named,order
 game.exe,0x00669960,DisplayClass::DecideAction,Scroll.cpp,partial,m5.1 (inferred name); port RA2/Display.cpp
-game.exe,0x00669ec0,ScrollClass::AI,Scroll.cpp,partial,calls; edge scroll; scroll cursors unported; port RA2/Scroll.cpp
+game.exe,0x00669ec0,ScrollClass::AI,Scroll.cpp,partial,"calls; edge scroll with the scroll pointers (dir+1, dir+9; playtest-fixes-1); port RA2/Scroll.cpp"
 game.exe,0x0066a280,,Scroll.cpp,unknown,order
-game.exe,0x0066a290,,Scroll.cpp,unknown,calls
+game.exe,0x0066a290,ScrollClass::AI_Inner,Scroll.cpp,partial,"playtest-fixes-1; inferred name; pointer over the map (Display_Mouse_Over), edge scroll; tool tips and right-drag not ported; port RA2/Scroll.cpp"
 game.exe,0x0066a3c0,ScrollClass::vf1a,Scroll.cpp,named,rtti:ra1
 game.exe,0x0066a400,,Scroll.cpp,unknown,order
 game.exe,0x0066a7a0,,Scroll.cpp,unknown,calls
@@ -11846,7 +11846,7 @@ game.exe,0x00672a10,,Session.CPP,unknown,order
 game.exe,0x00672a30,Session_Set_Side,Session.CPP,reconstructed,inferred name; random side through Audio_Random_Ranged; port RA2/Session.cpp
 game.exe,0x00672ae0,Session_Set_Color,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
 game.exe,0x00672bb0,Session_Resolve_Random_Players,Session.CPP,reconstructed,inferred name; port RA2/Session.cpp
-game.exe,0x00672de0,Set_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; sets Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
+game.exe,0x00672de0,Set_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; sets Session +0x3080 and captures the mouse (playtest-fixes-1; inline in port Run_Game, RA2/Conquer.cpp)"
 game.exe,0x00672e70,Clear_In_Game,Session.CPP,reconstructed,"Phase 5 finishing pass (ui); inferred name; clears Session +0x3080 (inline in port Run_Game, RA2/Conquer.cpp)"
 game.exe,0x00672f10,In_Game,Session.CPP,reconstructed,order; inferred name; Session +0x3080 (Phase 5 finishing pass (ui)); port RA2/Ownrdraw.cpp SessionInGame
 game.exe,0x00672f20,,Session.CPP,unknown,order
@@ -12077,7 +12077,7 @@ game.exe,0x0067ca50,,Sidebar.CPP,unknown,near
 game.exe,0x0067cdd0,SidebarClass::Scroll,Sidebar.CPP,named,near
 game.exe,0x0067ce90,,Sidebar.CPP,unknown,near
 game.exe,0x0067cf80,SidebarClass::Draw_It,Sidebar.CPP,partial,tool tip draw (0x008399B0) not ported; port RA2/Sidebar.cpp
-game.exe,0x0067d420,SidebarClass::Blit_Sidebar,Sidebar.CPP,partial,"whole surface copied, no top-16-lines path, no mouse hiding; port RA2/Sidebar.cpp"
+game.exe,0x0067d420,SidebarClass::Blit_Sidebar,Sidebar.CPP,partial,"whole surface copied, no top-16-lines path; pointer drawn in for the copy (0x0067D581, playtest-fixes-1); port RA2/Sidebar.cpp"
 game.exe,0x0067d843,,Sidebar.CPP,unknown,order
 game.exe,0x0067d990,SidebarClass::Set_Tab,Sidebar.CPP,partial,inferred name; campaign pass 2: the gadgets as the port tab click; port RA2/Sidebar.cpp; was: order
 game.exe,0x0067d9c0,SidebarClass::Which_Column,Sidebar.cpp,partial,m5.4; port RA2/Sidebar.cpp
@@ -13727,7 +13727,7 @@ game.exe,0x006c3a8c,,Techno.CPP,unknown,order
 game.exe,0x006c3a90,,Techno.CPP,unknown,calls
 game.exe,0x006c3b20,TechnoClass::vff7,Techno.CPP,named,rtti:ra1
 game.exe,0x006c3b30,TechnoClass::vf41,Techno.CPP,named,rtti:ra1
-game.exe,0x006c3f00,TechnoClass::vff8,Techno.CPP,named,rtti:ra1
+game.exe,0x006c3f00,TechnoClass::Draw_Health_Bar,Techno.CPP,partial,"playtest-fixes-1; vtable vff8; pip board and pips for selected objects, building diagonal; mouse-over bars and passenger pips not ported; port RA2/Objdraw.cpp"
 game.exe,0x006c4480,TechnoClass::Limbo,Techno.CPP,named,rtti:ra1
 game.exe,0x006c4610,TechnoClass::Unlimbo,Techno.CPP,partial,"vf35; port RA2/Techno.cpp; locomotor, neighbour counters unported"
 game.exe,0x006c48f0,,Techno.CPP,unknown,order
@@ -13772,7 +13772,7 @@ game.exe,0x006ca890,TechnoClass::Fire_At,Techno.CPP,partial,"m5.3; vtable +0x374
 game.exe,0x006cc020,,Techno.CPP,unknown,order
 game.exe,0x006cc2a0,TechnoClass::Player_Assign_Mission,Techno.CPP,partial,"m5.1: MEGAMISSION into the OutList, no voice; port RA2/Techno.cpp"
 game.exe,0x006cc510,TechnoClass::Queue_Event,Techno.CPP,reconstructed,m5.1 (inferred name); port RA2/Techno.cpp
-game.exe,0x006cc5d0,TechnoClass::What_Action,Techno.CPP,partial,m5.1 (object): attack/select; port RA2/Techno.cpp
+game.exe,0x006cc5d0,TechnoClass::What_Action,Techno.CPP,partial,"m5.1 (object): attack/select; SELF for a single selected own unit (0x006CC7D4, playtest-fixes-1); port RA2/Techno.cpp"
 game.exe,0x006ccce0,TechnoClass::What_Action,Techno.CPP,partial,m5.1 (cell): own foot object moves; port RA2/Techno.cpp
 game.exe,0x006cd290,TechnoClass::vf27,Techno.CPP,named,rtti:ra1
 game.exe,0x006cd300,TechnoClass::vfb9,Techno.CPP,named,rtti:ra1
@@ -13799,7 +13799,7 @@ game.exe,0x006cf9d0,,Techno.CPP,unknown,order
 game.exe,0x006cfb60,,Techno.CPP,unknown,order
 game.exe,0x006cfda0,,Techno.CPP,unknown,order
 game.exe,0x006cfea0,TechnoClass::vfb0,Techno.CPP,named,rtti:ra1
-game.exe,0x006d0510,TechnoClass::DrawActionLineSegment,Techno.CPP,named,order
+game.exe,0x006d0510,TechnoClass::Draw_Action_Line_Segment,Techno.CPP,reconstructed,"playtest-fixes-1; dot at the start, line; port RA2/Objdraw.cpp"
 game.exe,0x006d0990,,Techno.CPP,unknown,order
 game.exe,0x006d10bd,,Techno.CPP,unknown,order
 game.exe,0x006d12e6,,Techno.CPP,unknown,order
@@ -13879,7 +13879,7 @@ game.exe,0x006d7530,TechnoClass::vf10a,Techno.CPP,named,rtti:ra1
 game.exe,0x006d754e,,Techno.CPP,unknown,order
 game.exe,0x006d7550,,Techno.CPP,unknown,calls
 game.exe,0x006d7910,TechnoClass::HasAbility,Techno.CPP,named,order
-game.exe,0x006d7990,TacticalClass::StartDrawActionLineTimer,Techno.CPP,named,order
+game.exe,0x006d7990,TacticalClass::Start_Action_Line_Timer,Techno.CPP,reconstructed,playtest-fixes-1; 25-frame timer for the action lines; port RA2/Objdraw.cpp Start_Action_Line_Timer
 game.exe,0x006d79c0,,Techno.CPP,unknown,order
 game.exe,0x006d79d0,TechnoClass::vffe,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7a10,TechnoClass::vfbe,Techno.CPP,named,rtti:ra1
@@ -14813,7 +14813,7 @@ game.exe,0x006fc1f0,UnitClass::Receive_Message,Unit.CPP,partial,"m5.8 dock cases
 game.exe,0x006fc940,UnitClass::Unlimbo,Unit.CPP,partial,inferred name; port RA2/Unit.cpp
 game.exe,0x006fca30,UnitClass::vf56,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd3a0,UnitClass::Destroyed,Unit.cpp,partial,m5.3; Explode; crew not made (draw kept); port RA2/Unit.cpp
-game.exe,0x006fd5a0,UnitClass::vf4e,Unit.CPP,named,rtti:ra1
+game.exe,0x006fd5a0,UnitClass::Active_Click_With,Unit.CPP,partial,playtest-fixes-1; refuses self nomove/attack and NODEPLOY; port RA2/Unit.cpp
 game.exe,0x006fd610,UnitClass::vf4d,Unit.CPP,named,rtti:ra1
 game.exe,0x006fd630,UnitClass::Enter_Idle_Mode,Unit.CPP,partial,m5.8: harvester part RA2/UnitHarvest.cpp; finishing pass: armed non-harvester Guard/Area Guard by IQ in RA2/Techno.cpp
 game.exe,0x006fd930,UnitClass::Deploy_Spot_Check,Unit.CPP,partial,inferred name; m5.5 port RA2/Base.cpp; base search and scatter unported
@@ -14830,7 +14830,7 @@ game.exe,0x00701580,UnitClass::Mission_Unload,Unit.CPP,partial,"m5.4 deploy, m5.
 game.exe,0x007025a0,UnitClass::Mission_Harvest,Unit.CPP,partial,m5.8: Teleport (Chrono Miner) jumps are m5.7; port RA2/UnitHarvest.cpp
 game.exe,0x00702f60,UnitClass::Mission_Hunt,Unit.CPP,partial,m5.5 port RA2/Unit.cpp + Base.cpp AI_MCV_Mission_Hunt (MCV part)
 game.exe,0x00703040,UnitClass::Can_Enter_Cell,Unit.CPP,partial,"inferred name; port RA2/Unit.cpp (land speed, occupation only)"
-game.exe,0x00703bd0,UnitClass::vf1c,Unit.CPP,named,rtti:ra1
+game.exe,0x00703bd0,UnitClass::What_Action,Unit.CPP,partial,"playtest-fixes-1; deploy (SELF/NODEPLOY by Building_Type_Fits), unload with passengers; port RA2/Unit.cpp"
 game.exe,0x007041f0,UnitClass::vf1b,Unit.CPP,named,rtti:ra1
 game.exe,0x0070443a,,Unit.CPP,unknown,order
 game.exe,0x00704440,UnitClass::Mission_Guard,Unit.CPP,partial,m5.1: AI MCV deploy decision is an m5.5 stub; port RA2/Unit.cpp
@@ -16922,7 +16922,7 @@ game.exe,0x00771f50,WWMouseClass::Validate_Buffers,wwmous.cpp,reconstructed,infe
 game.exe,0x00772170,WWMouseClass::Get_Cursor_Rect,wwmous.cpp,reconstructed,inferred name
 game.exe,0x00772250,WWMouseClass::Save_Background,wwmous.cpp,reconstructed,inferred name
 game.exe,0x00772390,WWMouseClass::Restore_Background,wwmous.cpp,reconstructed,inferred name
-game.exe,0x00772410,WWMouseClass::Draw_Mouse,wwmous.cpp,partial,vtable 0x3C; 0x00A40B30 sidebar offset not ported
+game.exe,0x00772410,WWMouseClass::Draw_Mouse,wwmous.cpp,partial,vtable 0x3C; sidebar offset -TacticalRect.Width (playtest-fixes-1)
 game.exe,0x00772620,WWMouseClass::Erase_Mouse,wwmous.cpp,partial,vtable 0x40; same flag
 game.exe,0x00772740,WWMouseClass::Draw_Image,wwmous.cpp,reconstructed,inferred name
 game.exe,0x007728ed,,wwmous.cpp,unknown,path

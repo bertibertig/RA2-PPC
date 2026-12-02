@@ -16,11 +16,14 @@ class ScrollClass : public TabClass
 public:
     ScrollClass(void) : SpeedCounter(0), AutoScroll(true), Scrolling(false) {}
 
-    // vtable +0x28 (game.exe 0x00669630 -> 0x0066A290, partial): edge
-    // scrolling, then TabClass's AI. The mouse actions over the map
-    // (DecideAction, the click handling 0x0049C500/0x0049B0F0) and the
-    // tool tip test (0x00617900) are not ported.
+    // vtable +0x28 (game.exe 0x00669630 -> 0x0066A290, partial): the
+    // pointer over the map (DecideAction and Mouse_Left_Up's pointer shape,
+    // Display_Mouse_Over), edge scrolling, then TabClass's AI. The tool tip
+    // test (0x00617900) and the right-drag scroll are not ported.
     virtual void AI(unsigned &input, Point2D const &mouse);
+
+    // vtable +0x4C (MouseClass 0x0059F250, see Mouse.h).
+    virtual bool Override_Mouse_Shape(int mouse, bool small) { return false; }
 
     // game.exe 0x00669EC0 (inferred name Edge_Scroll): scroll when the
     // pointer touches the screen's edge.

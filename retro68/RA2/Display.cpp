@@ -6,6 +6,7 @@
 
 #include "Map.h"
 #include "Mouse.h"
+#include "Objdraw.h"  // Start_Action_Line_Timer
 #include "Tag.h"  // m5.6
 
 #include <stdio.h>
@@ -368,6 +369,7 @@ void Left_Release(CellStruct const &cell, ObjectClass *object, int action)
         break;
     default: {
         int acted = Click_With(object, cell, action);
+        Start_Action_Line_Timer();  // 0x0049BB20 -> 0x006D7990
         RA2Log("Order: action %d at %d,%d to %d of %d selected", action, cell.X, cell.Y, acted,
                CurrentObjects.Count());
         return;
@@ -452,7 +454,9 @@ int Decide_Action(CellStruct const &cell, ObjectClass *object, bool shift)
         return object != 0 && object->Is_Selectable() ? ACTION_SELECT : ACTION_NONE;
     ObjectClass *first = CurrentObjects[0];
     if (object != 0) {
-        if (object->IsSelected)
+        // The selection's own object asks What_Action (ACTION_SELF: the
+        // MCV deploys, a transport unloads).
+        if (object->IsSelected && object != first)
             return ACTION_SELECT;
         int action = first->What_Action(object);
         if (action != ACTION_NONE)
@@ -461,6 +465,160 @@ int Decide_Action(CellStruct const &cell, ObjectClass *object, bool shift)
             return ACTION_SELECT;
     }
     return first->What_Action(cell);
+}
+
+// game.exe 0x0049B0F0 (see Display.h). The cases of the first switch
+// (cell not shrouded); a shrouded cell turns attacks into moves and an
+// object nomove into a move when the selection is not an aircraft.
+void Mouse_Left_Up(CellStruct const &cell, bool shrouded, ObjectClass *object, int action, bool small)
+{
+    (void)cell;
+    int mouse = MOUSE_NORMAL;
+    if (shrouded) {
+        switch (action) {
+        case ACTION_MOVE:
+        case ACTION_ATTACK:
+            mouse = MOUSE_CAN_MOVE;
+            break;
+        case ACTION_NOMOVE:
+            mouse = MOUSE_NO_MOVE;
+            break;
+        case ACTION_SELECT:
+        case ACTION_TOGGLE_SELECT:
+            mouse = MOUSE_SELECT;
+            break;
+        default:
+            break;
+        }
+        Map.Set_Default_Mouse(mouse, small);
+        return;
+    }
+    switch (action) {
+    case ACTION_MOVE:
+        mouse = MOUSE_CAN_MOVE;
+        break;
+    case ACTION_NOMOVE:
+    case 0x36:
+        mouse = MOUSE_NO_MOVE;
+        break;
+    case ACTION_ENTER:
+    case ACTION_CAPTURE:
+    case 0x0B:
+    case 0x23:
+        mouse = MOUSE_CAN_ENTER;
+        break;
+    case ACTION_SELF:
+    case 0x34:
+        mouse = MOUSE_DEPLOY;
+        break;
+    case ACTION_ATTACK: {
+        // 0x0049B6F5: one techno selected with the target in range.
+        ObjectClass *first = CurrentObjects.Count() == 1 ? CurrentObjects[0] : 0;
+        if (object != 0 && first != 0 && first->Is_Techno()
+            && static_cast<TechnoClass *>(first)->In_Range(object, 0))
+            mouse = MOUSE_CAN_ATTACK;
+        else
+            mouse = MOUSE_FAR_ATTACK;
+        break;
+    }
+    case ACTION_HARVEST:
+        mouse = MOUSE_FAR_ATTACK;
+        break;
+    case ACTION_SELECT:
+    case ACTION_TOGGLE_SELECT:
+    case 0x3D:
+        mouse = MOUSE_SELECT;
+        break;
+    case 0x0A:
+        mouse = 0x22;
+        break;
+    case ACTION_SELL:
+        mouse = MOUSE_SELL;
+        break;
+    case ACTION_SELL_UNIT:
+        mouse = MOUSE_SELL_UNIT;
+        break;
+    case ACTION_NO_SELL:
+        mouse = MOUSE_NO_SELL;
+        break;
+    case ACTION_NO_REPAIR:
+    case 0x20:
+        mouse = 0x23;
+        break;
+    case ACTION_SABOTAGE:
+    case 0x37:
+    case 0x38:
+    case 0x40:
+        mouse = 0x34;
+        break;
+    case 0x11: case 0x1B: case 0x21: case 0x22: case 0x2A: case 0x2B: case 0x2C:
+    case 0x2D: case 0x2E: case 0x2F: case 0x31: case 0x32: case 0x33:
+        mouse = 0x3C;
+        break;
+    case 0x14:
+        mouse = 0x35;
+        break;
+    case 0x1C:
+        return;  // the shape stays
+    case 0x1D:
+        mouse = 0x21;
+        break;
+    case ACTION_NODEPLOY:
+        mouse = MOUSE_NO_DEPLOY;
+        break;
+    case 0x1F:
+    case 0x24:
+        mouse = MOUSE_NO_ENTER;
+        break;
+    case 0x25:
+        mouse = 0x39;
+        break;
+    case 0x26:
+        mouse = 0x32;
+        break;
+    case 0x27:
+    case 0x28:
+        mouse = 0x3A;
+        break;
+    case 0x29:
+    case 0x41:
+        mouse = 0x2F;
+        break;
+    case 0x35:
+        mouse = 0x26;
+        break;
+    case 0x39:
+        mouse = 0x3B;
+        break;
+    case 0x3C:
+        mouse = 0x4E;
+        break;
+    default:
+        // 0x1A and 0x3E/0x3F (the superweapons' own pointers,
+        // 0x006F6740/0x006F6730) are not ported.
+        break;
+    }
+    Map.Set_Default_Mouse(mouse, small);
+}
+
+// game.exe 0x0066A290's pointer part (see Display.h)
+void Display_Mouse_Over(Point2D const &mouse)
+{
+    if (LeftPressed || RightPressed)
+        return;
+    Point2D client;
+    client.X = mouse.X - TacticalRect.X;
+    client.Y = mouse.Y - TacticalRect.Y;
+    if (!In_Tactical(client) || TacticalMap == 0
+        || (PlayerPtr != 0 && PlayerPtr->Production.PendingType != -1)) {
+        Map.Set_Default_Mouse(MOUSE_NORMAL, false);
+        return;
+    }
+    ObjectClass *object = Object_At(client);
+    CellStruct cell = Click_Cell(client);
+    CellClass *ptr = Map[cell];
+    bool shrouded = ptr != 0 && (ptr->SightFlags & SIGHT_REVEALED) == 0;
+    Mouse_Left_Up(cell, shrouded, object, Decide_Action(cell, object, false), false);
 }
 
 void Display_Mouse_Key(unsigned key, int x, int y)

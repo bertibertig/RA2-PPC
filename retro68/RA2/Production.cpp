@@ -431,15 +431,35 @@ bool Production_Place_Click(CellStruct const &cell)
 
 // ---- m5.8: the placement grid ----
 
+// 0x008323C4 (Shapebtn's NormalDrawer): Init_Game (0x00511B53..
+// 0x00511BF8) makes it from PALETTE.PAL (6-bit components << 2) over the
+// theater palette with 53 shades. Port: that part of Init_Game is not
+// ported and NormalDrawer stays 0 (the shell's buttons start with it), so
+// the in-game users (the placement grid, the health bars) share this one,
+// made on first use.
+ConvertClass *Palette_Drawer(void)
+{
+    static ConvertClass *drawer = 0;
+    static bool tried = false;
+    if (drawer != 0 || tried)
+        return drawer;
+    tried = true;
+    unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("PALETTE.PAL");
+    if (data == 0) {
+        RA2Log("PALETTE.PAL not found");
+        return 0;
+    }
+    unsigned char palette[768];
+    for (int i = 0; i < 768; i++)
+        palette[i] = (unsigned char)(data[i] << 2);
+    drawer = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
+    return drawer;
+}
+
 namespace {
 
 SHPStruct const *PlaceShape = 0;  // 0x00852614 PLACE.SHP (loaded at 0x00498B70)
 bool PlaceShapeLoaded = false;
-// 0x008323C4: Init_Game (0x00511B53..0x00511BF8) makes it from
-// PALETTE.PAL (6-bit components << 2) over the theater palette with 53
-// shades; that part is not ported (Shapebtn's NormalDrawer stays 0), so
-// the grid makes the same convert on first use.
-ConvertClass *PlaceDrawer = 0;
 
 // The per-cell part of game.exe 0x00473F20 (CellClass, inferred name
 // Draw_Place). Port (inferred): a foundation cell is free when it is on
@@ -484,16 +504,10 @@ void Draw_Placement_Grid(void)
     if (!PlaceShapeLoaded) {
         PlaceShapeLoaded = true;
         PlaceShape = (SHPStruct const *)MixFileClass::Retrieve("PLACE.SHP");
-        unsigned char const *data = (unsigned char const *)MixFileClass::Retrieve("PALETTE.PAL");
-        if (PlaceShape == 0 || data == 0) {
-            RA2Log("m5.8: PLACE.SHP or PALETTE.PAL not found");
-        } else {
-            unsigned char palette[768];
-            for (int i = 0; i < 768; i++)
-                palette[i] = (unsigned char)(data[i] << 2);
-            PlaceDrawer = new ConvertClass(palette, TheaterPalette, PrimarySurface, 0x35, false);
-        }
+        if (PlaceShape == 0)
+            RA2Log("m5.8: PLACE.SHP not found");
     }
+    ConvertClass *PlaceDrawer = Palette_Drawer();
     if (PlaceShape == 0 || PlaceDrawer == 0)
         return;
     Point2D mouse = WWMouse->Get_Mouse_XY();
