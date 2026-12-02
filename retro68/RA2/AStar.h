@@ -112,10 +112,17 @@ private:
     void Ensure_Pools(void);
 
     int Stride;             // 0x0084E804 (map width + height + 1)
-    int *VisitCounts;       // +0x18
-    int *AltVisitCounts;    // +0x1C
-    float *AltDistances;    // +0x20
-    float *Distances;       // +0x24
+    // perf (combat, G3): the exe's VisitCounts (+0x18) and Distances
+    // (+0x24) per cell, and AltVisitCounts (+0x1C) / AltDistances (+0x20)
+    // for the bridge decks, kept as {count, distance} pairs so a visited
+    // test reads one cache line; the same values as the exe's arrays.
+    struct Visit
+    {
+        int Count;
+        float Distance;
+    };
+    Visit *Visits;
+    Visit *AltVisits;
     int VisitSize;
     int *LevelVisited[3];   // +0x40
     int *OpenSet[3];        // +0x4C

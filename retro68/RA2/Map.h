@@ -81,6 +81,9 @@ public:
     // game.exe 0x0055A660 (IsWithinUsableArea): the cell lies in the
     // map's LocalSize (with `level`, raised by the cell's height level).
     bool Is_Within_Usable_Area(CellStruct const &cell, bool level);
+    // perf (combat): the same test for a cell of the map itself (no
+    // second lookup of the cell; Can_Enter_Cell in the path search).
+    bool Is_Within_Usable_Area(CellClass const *cell);
     // game.exe 0x00549C50 (Sight_From, inferred name; the parts a house's
     // own look needs): the cells within `sight` (at most 10) of the
     // coordinate, shifted by its height, are unshrouded when `house` is

@@ -441,10 +441,8 @@ AStarClass::AStarClass(void) :
     FindMode(0),
     HierProgress(0),
     Stride(0),
-    VisitCounts(0),
-    AltVisitCounts(0),
-    AltDistances(0),
-    Distances(0),
+    Visits(0),
+    AltVisits(0),
     VisitSize(0)
 {
     HierProgressCell = Make_Cell(0, 0);
@@ -502,21 +500,18 @@ void AStarClass::Set_Map_Size(int width, int height)
 {
     Ensure_Pools();
     int s = width + height + 1;
-    free(VisitCounts);
-    free(AltVisitCounts);
-    free(AltDistances);
-    free(Distances);
+    free(Visits);
+    free(AltVisits);
     VisitSize = s * s;
-    VisitCounts = (int *)malloc(sizeof(int) * (size_t)VisitSize);
-    AltVisitCounts = (int *)malloc(sizeof(int) * (size_t)VisitSize);
-    AltDistances = (float *)malloc(sizeof(float) * (size_t)VisitSize);
-    Distances = (float *)malloc(sizeof(float) * (size_t)VisitSize);
+    // perf (combat): the four arrays as two {count, distance} tables.
+    Visits = (Visit *)malloc(sizeof(Visit) * (size_t)VisitSize);
+    AltVisits = (Visit *)malloc(sizeof(Visit) * (size_t)VisitSize);
     // The exe leaves them uncleared (the search id tells entries apart);
     // the port clears them once so no garbage equals a search id.
-    if (VisitCounts != 0)
-        memset(VisitCounts, 0, sizeof(int) * (size_t)VisitSize);
-    if (AltVisitCounts != 0)
-        memset(AltVisitCounts, 0, sizeof(int) * (size_t)VisitSize);
+    if (Visits != 0)
+        memset(Visits, 0, sizeof(Visit) * (size_t)VisitSize);
+    if (AltVisits != 0)
+        memset(AltVisits, 0, sizeof(Visit) * (size_t)VisitSize);
     Stride = s;
     VisitOffset[0] = -s;
     VisitOffset[1] = 1 - s;
@@ -551,10 +546,10 @@ void AStarClass::Clear_Data(void)
     Open.Clear();
     HierOpen.Clear();
     if (++SearchID == 0) {
-        if (VisitCounts != 0)
-            memset(VisitCounts, 0, sizeof(int) * (size_t)VisitSize);
-        if (AltVisitCounts != 0)
-            memset(AltVisitCounts, 0, sizeof(int) * (size_t)VisitSize);
+        if (Visits != 0)
+            memset(Visits, 0, sizeof(Visit) * (size_t)VisitSize);
+        if (AltVisits != 0)
+            memset(AltVisits, 0, sizeof(Visit) * (size_t)VisitSize);
         for (int l = 0; l < 3; l++) {
             if (LevelVisited[l] != 0)
                 memset(LevelVisited[l], 0, sizeof(int) * (size_t)LevelSize[l]);
@@ -1016,7 +1011,7 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
                                         int *dirs, int maxsteps, bool usehier)
 {
     CellClass **cells = Map.Cells;
-    if (cells == 0 || VisitCounts == 0 || NodePool == 0)
+    if (cells == 0 || Visits == 0 || NodePool == 0)
         return 0;
     CellClass **goalptr = &cells[goal->Y * MAP_CELL_W + goal->X];
     CellClass *goalcell = *goalptr;
@@ -1044,11 +1039,11 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
     int s = Stride;
     int i0 = startcell->MapCoords.Y * s + startcell->MapCoords.X;
     if (CurLevel > startcell->Level) {
-        AltVisitCounts[i0] = SearchID;
-        AltDistances[i0] = 0.0f;
+        AltVisits[i0].Count = SearchID;
+        AltVisits[i0].Distance = 0.0f;
     } else {
-        VisitCounts[i0] = SearchID;
-        Distances[i0] = 0.0f;
+        Visits[i0].Count = SearchID;
+        Visits[i0].Distance = 0.0f;
     }
     bool istrain = type->IsTrain;
     if (istrain) {
@@ -1062,11 +1057,11 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
                     continue;
                 int i = c->MapCoords.Y * s + c->MapCoords.X;
                 if (CurLevel > c->Level + 1) {
-                    AltVisitCounts[i] = SearchID;
-                    AltDistances[i] = 0.0f;
+                    AltVisits[i].Count = SearchID;
+                    AltVisits[i].Distance = 0.0f;
                 } else {
-                    VisitCounts[i] = SearchID;
-                    Distances[i] = 0.0f;
+                    Visits[i].Count = SearchID;
+                    Visits[i].Distance = 0.0f;
                 }
             }
         }
@@ -1100,9 +1095,9 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
             // Campaign pass 2 (the frame-4409 path stall): the exe tests
             // the corridor first; both tests only skip the cell, so the
             // cheaper visited test goes first (same result).
-            int *vis = ground ? VisitCounts : AltVisitCounts;
-            float *dst = ground ? Distances : AltDistances;
-            if (vis[idx] == SearchID && (double)dst[idx] < (double)cur->G + Revisit)
+            Visit *vis = ground ? &Visits[idx] : &AltVisits[idx];
+            bool visited = vis->Count == SearchID;
+            if (visited && (double)vis->Distance < (double)cur->G + Revisit)
                 continue;
             // perf (combat, G3): a visited cell is only of use as the
             // blocked goal below (an entered visited cell is skipped, a
@@ -1110,9 +1105,14 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
             // the step cost only for a cell that can be entered;
             // Can_Enter_Cell, Step_Cost and the zone lookup have no side
             // effects, so skipping them leaves the search as the exe's.
-            if (vis[idx] == SearchID && nbrptr != goalptr)
+            if (visited && nbrptr != goalptr)
                 continue;
-            int zone0 = ZoneCells != 0 ? ZoneCells[Map_Cell_Number(nbr->MapCoords)].Zone[0] : 0;
+            // perf (combat): idx is the cell's Map_Cell_Number (Stride ==
+            // the zone tables' row length); the clamped call stays for an
+            // index out of range.
+            int zone0 = ZoneCells == 0 ? 0
+                        : (unsigned)idx < (unsigned)ZoneCellCount ? ZoneCells[idx].Zone[0]
+                                                                  : ZoneCells[Map_Cell_Number(nbr->MapCoords)].Zone[0];
             if (zonevisited == 0 || zonevisited[zone0] != SearchID) {
                 // Off the corridor: only cells next to terrain objects.
                 if (ground && nbr->TerrainAround == 0 && usehier)
@@ -1122,7 +1122,7 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
             if (istrain && mc < MOVE_NO)
                 mc = MOVE_OK;
             if (mc < MOVE_NO) {
-                if (vis[idx] == SearchID)
+                if (visited)
                     continue;
                 float step;
                 if (d != 8) {
@@ -1142,8 +1142,8 @@ PathType *AStarClass::Find_Path_Regular(CellStruct const *start, CellStruct cons
                 } else {
                     Open.Push(n);
                 }
-                vis[idx] = SearchID;
-                dst[idx] = n->G;
+                vis->Count = SearchID;
+                vis->Distance = n->G;
                 if (HierProgress + 1 < PASS_SIZE && (unsigned short)zone0 == Passability[0][HierProgress + 1]) {
                     HierProgress++;
                     HierProgressCell = nbr->MapCoords;

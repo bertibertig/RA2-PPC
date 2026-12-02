@@ -494,7 +494,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass *cell, int facing, int level, CellC
         infantry_owner = cell->AltInfantryOwner;
         alt = true;
     }
-    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell->MapCoords, true))
+    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell))  // perf (combat): same test
         return MOVE_NO;
 
     result = FootClass::Can_Enter_Cell(cell, facing, level, from, flag);
