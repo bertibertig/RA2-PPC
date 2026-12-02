@@ -35,6 +35,7 @@
 #include "Rules.h"
 #include "Scenario.h"
 #include "Session.h"
+#include "Vox.h"  // m6.2
 #include "Stringtable.h"
 #include "Techno.h"
 #include "Theme.h"
@@ -241,7 +242,7 @@ void House_Victory_AI(HouseClass *house)
 {
     HouseClass::VictoryStruct &v = house->Victory;
     if (v.IsToWin && Borrowed_Left(house) == 0 && (SessionType != 0 || house->AllowWinBlockers < 1)) {
-        // The wait for the speech (up to 120 ms) is not taken.
+        VoxClass::Wait(0x78);  // m6.2: 0x004E42B8, the victory line ends
         v.IsToWin = false;
         if (SessionType == 0) {
             if (house->IsHuman || house->IsPlayerControl)
@@ -255,6 +256,7 @@ void House_Victory_AI(HouseClass *house)
         }
     }
     if (v.IsToLose && Borrowed_Left(house) == 0) {
+        VoxClass::Wait(0x78);  // m6.2: 0x004E43F4
         if (SessionType == 0) {
             if (house->IsHuman || house->IsPlayerControl)
                 PlayerLoses = true;

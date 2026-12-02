@@ -175,7 +175,7 @@ game.exe,0x00406e00,Audio_Resume,Audio.cpp,reconstructed,"audio library, file na
 game.exe,0x00406e20,,Audio.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406e40,,Audio.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406e70,,Audio.cpp,unknown,"audio library, file name inferred"
-game.exe,0x00406ea0,Audio_Service,Audio.cpp,partial,"audio library, file name inferred; port RA2/Audio.cpp; speech AI 0x00715BA0 and 0x007717C0 not ported"
+game.exe,0x00406ea0,Audio_Service,Audio.cpp,partial,"audio library, file name inferred; port RA2/Audio.cpp; 0x007717C0 not ported (speech AI VoxClass::AI since m6.2)"
 game.exe,0x00406f30,Audio_Is_Available,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp"
 game.exe,0x00406f40,Audio_Is_Enabled,Audio.cpp,reconstructed,"audio library, file name inferred; port RA2/Audio.cpp; inferred name"
 game.exe,0x00406f50,,Audio.cpp,unknown,"audio library, file name inferred"
@@ -220,12 +220,12 @@ game.exe,0x00407e60,Audio_Stream_Stop,Audiostr.cpp,reconstructed,"audio library,
 game.exe,0x00407ed0,Audio_Stream_Pause,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
 game.exe,0x00407f20,Audio_Stream_Resume,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
 game.exe,0x00407f90,Audio_Stream_Is_Playing,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
-game.exe,0x00407fa0,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00407fa0,AudioStreamClass::Set_Name,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp Audio_Stream_Set_Name (m6.2)"
 game.exe,0x00407fd5,,Audiostr.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00407fe0,Audio_Stream_Fade_Out,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
 game.exe,0x00407ff0,Audio_Stream_Is_Fading,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp"
 game.exe,0x00408010,,Audiostr.cpp,unknown,"audio library, file name inferred"
-game.exe,0x00408060,,Audiostr.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00408060,AudioStreamClass::Last_Time,Audiostr.cpp,reconstructed,"audio library, file name inferred; +0x20 set by 0x00407960/0x00407990; port RA2/Audiostr.cpp Audio_Stream_Last_Time (m6.2)"
 game.exe,0x004080c0,Audio_Streams_Stop_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
 game.exe,0x00408120,Audio_Streams_Hold_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
 game.exe,0x00408150,Audio_Streams_Unhold_All,Audiostr.cpp,reconstructed,"audio library, file name inferred; port RA2/Audiostr.cpp; inferred name"
@@ -5478,7 +5478,7 @@ game.exe,0x004f4070,,House.CPP,unknown,path
 game.exe,0x004f4b20,HouseClass::Update_Supers_Power,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
 game.exe,0x004f4db0,HouseClass::Update_Supers_Grant,House.CPP,partial,m5.9: upgrades granting supers not ported; inferred name; port RA2/Super.cpp
 game.exe,0x004f4f30,HouseClass::Limit_Reached,House.CPP,reconstructed,m5.4; port RA2/House.cpp
-game.exe,0x004f52b0,HouseClass::IsControlledByCurrentPlayer,House.CPP,named,order
+game.exe,0x004f52b0,HouseClass::IsControlledByCurrentPlayer,House.CPP,reconstructed,port RA2/Vox.cpp Vox_Is_Current_Player (m6.2)
 game.exe,0x004f52f0,HouseClass::IsControlledByHuman,House.CPP,reconstructed,YRpp name; port RA2/House.h
 game.exe,0x004f5320,,House.CPP,unknown,order
 game.exe,0x004f5400,,House.CPP,unknown,order
@@ -8396,7 +8396,7 @@ game.exe,0x005a0220,,Mouse.cpp,unknown,near
 game.exe,0x005a0230,,Mouse.cpp,unknown,near
 game.exe,0x005a0259,,Mouse.cpp,unknown,near
 game.exe,0x005a02b0,Play_Movie_No_Escape,Movie.cpp,reconstructed,inferred name
-game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path with the sound pause/resume (EVA suspend 0x00716980/0x007169F0 not ported); VQA player 0x005A1010 not ported
+game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path with the sound pause/resume (EVA suspend 0x00716980/0x007169F0 since m6.2); VQA player 0x005A1010 not ported
 game.exe,0x005a070b,,Mouse.cpp,unknown,near
 game.exe,0x005a0710,,Mouse.cpp,unknown,near
 game.exe,0x005a07f0,,Mouse.cpp,unknown,near
@@ -9697,7 +9697,7 @@ game.exe,0x005d8920,OptionsClass::Set_Score_Shuffle,Options.cpp,reconstructed,po
 game.exe,0x005d8950,OptionsClass::Set_Score_Repeat,Options.cpp,reconstructed,port RA2/Options.cpp
 game.exe,0x005d8980,OptionsClass::Set_Score_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
 game.exe,0x005d89f0,OptionsClass::Set_Sound_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
-game.exe,0x005d8a70,OptionsClass::Set_Voice_Volume,Options.cpp,partial,port RA2/Options.cpp; speech volume 0x00715EF0 not ported
+game.exe,0x005d8a70,OptionsClass::Set_Voice_Volume,Options.cpp,reconstructed,port RA2/Options.cpp
 game.exe,0x005d8b00,OptionsClass::Load_Settings,Options.cpp,partial,port RA2/Options.cpp; all keys through RA2INI 0x00839740; 0x0067B880/0x006D79C0 at the end unported
 game.exe,0x005d91b0,OptionsClass::Save_Settings,Options.cpp,reconstructed,port RA2/Options.cpp; writes RA2.INI through RA2INI
 game.exe,0x005d94d0,OptionsClass::Set_Network,Options.cpp,stub,"inferred name; port RA2/Options.cpp; IPX not ported, logs only"
@@ -15180,42 +15180,42 @@ game.exe,0x007155f0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715620,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715630,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715650,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007156d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715780,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007157b0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007158a0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007158c0,VoxClass::PlayIndex,VeinholeMonster.cpp,named,near
-game.exe,0x007159d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715ac0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715b40,VoxClass::Speak,VeinholeMonster.cpp,stub,"m5.8: logged only, speech is Phase 6; port RA2/UnitHarvest.cpp EVA_Speak"
-game.exe,0x00715ba0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715ce0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715de0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715e20,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715e80,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00715ef0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x007156d0,VoxClass::Init_Speech,Vox.cpp (inferred),reconstructed,"inferred name; queues and the EVA Stream (3000 ms, voice level); port RA2/Vox.cpp (m6.2)"
+game.exe,0x00715780,VoxClass::Shutdown_Speech,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x007157b0,VoxClass::Clear_Queues,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x007158a0,VoxClass::Name_Of,Vox.cpp (inferred),reconstructed,inferred name; 'none' for a bad index; port RA2/Vox.cpp (m6.2)
+game.exe,0x007158c0,VoxClass::PlayIndex,Vox.cpp (inferred),reconstructed,"fastcall index, type; stack priority (-1 = the voice's); INTERRUPT flushes; port RA2/Vox.cpp (m6.2) Play_Index"
+game.exe,0x007159d0,VoxClass::Enqueue,Vox.cpp (inferred),reconstructed,inferred name; the queue rules (docs/findings.md EVA speech); port RA2/Vox.cpp (m6.2)
+game.exe,0x00715ac0,VoxClass::Find_Queued,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00715b40,VoxClass::Play,Vox.cpp (inferred),reconstructed,by name (strcmpi); port RA2/Vox.cpp (m6.2); EVA_Speak wraps it
+game.exe,0x00715ba0,VoxClass::AI,Vox.cpp (inferred),reconstructed,inferred name; the speech AI from Audio_Service; port RA2/Vox.cpp (m6.2)
+game.exe,0x00715ce0,,Vox.cpp (inferred),unknown,a tail of 0x00715BA0 split by Ghidra (no function)
+game.exe,0x00715de0,VoxClass::Stop,Vox.cpp (inferred),reconstructed,inferred name; fastcall clear; port RA2/Vox.cpp (m6.2)
+game.exe,0x00715e20,VoxClass::Is_Speaking,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00715e80,VoxClass::Remove,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00715ef0,VoxClass::Set_Speech_Volume,Vox.cpp (inferred),reconstructed,"inferred name; 0x007F9BD4, read nowhere in the exe; port RA2/Vox.cpp (m6.2)"
 game.exe,0x00715f10,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715f80,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00715fb0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007160d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x0071611e,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007161e0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007163f0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716590,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716640,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716690,,VeinholeMonster.cpp,unknown,near
+game.exe,0x007161e0,VoxClass::Read_INI,Vox.cpp (inferred),reconstructed,"inferred name; Volume, Type, Priority, Russian, Allied; port RA2/Vox.cpp (m6.2)"
+game.exe,0x007163f0,VoxClass::Init,Vox.cpp (inferred),reconstructed,inferred name; EVA.INI [DialogList]; port RA2/Vox.cpp (m6.2)
+game.exe,0x00716590,VoxClass::Clear,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00716640,VoxClass::Index_Of,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00716690,VoxClass::Is_Idle,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
 game.exe,0x007166c0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x0071677b,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716790,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007167d0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007168c0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00716790,VoxClass::Save,Vox.cpp (inferred),unknown,inferred: the queues into a save stream ('SxoV'..'ExoV'); not ported (no save games yet)
+game.exe,0x007167d0,VoxClass::Load,Vox.cpp (inferred),unknown,inferred: the queues from a save stream; not ported (no save games yet)
+game.exe,0x007168c0,VoxClass::Set_Side,Vox.cpp (inferred),reconstructed,"inferred name; 0x00AD0958, Init_Side_Art; port RA2/Vox.cpp (m6.2)"
 game.exe,0x007168d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007168e0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716940,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716950,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716980,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007169a0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007169f0,,VeinholeMonster.cpp,unknown,near
+game.exe,0x00716940,VoxClass::Hold,Vox.cpp (inferred),reconstructed,inferred name; 0x00AD0878 (radar transmission); port RA2/Vox.cpp (m6.2)
+game.exe,0x00716950,VoxClass::Unhold,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
+game.exe,0x00716980,VoxClass::Suspend,Vox.cpp (inferred),reconstructed,inferred name; Play_Movie; port RA2/Vox.cpp (m6.2)
+game.exe,0x007169a0,VoxClass::Reset,Vox.cpp (inferred),reconstructed,inferred name; 0x00672E70; port RA2/Vox.cpp (m6.2)
+game.exe,0x007169f0,VoxClass::Resume,Vox.cpp (inferred),reconstructed,inferred name; Play_Movie; port RA2/Vox.cpp (m6.2)
 game.exe,0x00716a20,PAVVoxClass::__DynamicVectorClass::vf3,VeinholeMonster.cpp,named,near
 game.exe,0x00716a50,PAVVoxClass::__DynamicVectorClass::vf5,VeinholeMonster.cpp,named,near
 game.exe,0x00716a70,PAVVoxClass::__VectorClass::vf6,VeinholeMonster.cpp,named,near

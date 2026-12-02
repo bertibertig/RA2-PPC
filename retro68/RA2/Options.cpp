@@ -17,6 +17,7 @@
 #include "Stringtable.h"
 #include "Theme.h"
 #include "Vocclass.h"
+#include "Vox.h"
 #include "ra2_platform.h"
 
 #include <stdio.h>
@@ -97,9 +98,8 @@ OptionsClass::OptionsClass(void)
 }
 
 // game.exe 0x005D8B00 (__fastcall this): every setting from RA2.INI,
-// the current value as the default, each logged. Partial: the speech
-// volume (0x00715EF0) and the two calls at the end (0x0067B880,
-// 0x006D79C0) are not ported.
+// the current value as the default, each logged. Partial: the two calls
+// at the end (0x0067B880, 0x006D79C0) are not ported.
 void OptionsClass::Load_Settings(void)
 {
     RA2Log("--------- Loading SUN.INI settings ---------------");
@@ -149,7 +149,7 @@ void OptionsClass::Load_Settings(void)
     Set_Fader(SoundAttribs, SoundVolume);
     RA2Log("SoundVolume = %f", SoundVolume);
     VoiceVolume = At_Most_One((float)ini.Get_Double("Audio", "VoiceVolume", VoiceVolume));
-    // 0x00715EF0 (the speech volume, ftol(volume * 255)): not ported.
+    VoxClass::Set_Speech_Volume((int)(VoiceVolume * 255.0));  // 0x00715EF0
     Set_Fader(VoiceAttribs, VoiceVolume);
     RA2Log("VoiceVolume = %f", VoiceVolume);
     ScoreVolume = At_Most_One((float)ini.Get_Double("Audio", "ScoreVolume", ScoreVolume));
@@ -251,14 +251,15 @@ void OptionsClass::Set_Network(void)
 }
 
 // game.exe 0x005D95E0 (inferred name, __fastcall this): the audio
-// settings applied again. Partial: the speech volume (0x00715EF0) and
-// 0x0067B880 / 0x006D79C0 at its end are not ported.
+// settings applied again. Partial: 0x0067B880 / 0x006D79C0 at its end
+// are not ported.
 void OptionsClass::Set(void)
 {
     SoundVolume = At_Most_One(SoundVolume);
     Set_Fader(SoundAttribs, SoundVolume);
     RA2Log("SoundVolume = %f", SoundVolume);
     VoiceVolume = At_Most_One(VoiceVolume);
+    VoxClass::Set_Speech_Volume((int)(VoiceVolume * 255.0));  // 0x00715EF0
     Set_Fader(VoiceAttribs, VoiceVolume);
     RA2Log("VoiceVolume = %f", VoiceVolume);
     ScoreVolume = At_Most_One(ScoreVolume);
@@ -306,10 +307,11 @@ void OptionsClass::Set_Sound_Volume(float volume, bool feedback)
 }
 
 // game.exe 0x005D8A70: with `feedback`, Rules +0x630 plays at the new
-// voice volume. Partial: the speech volume (0x00715EF0) is not ported.
+// voice volume.
 void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 {
     VoiceVolume = volume < 1.0f ? volume : 1.0f;
+    VoxClass::Set_Speech_Volume((int)(VoiceVolume * 255.0));  // 0x00715EF0
     Set_Fader(VoiceAttribs, VoiceVolume);
     if (feedback)
         Play_Rules_Sound(0x630, 0x2000, VoiceVolume);

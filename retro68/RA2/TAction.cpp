@@ -40,6 +40,7 @@
 #include "Sidebar.h"    // campaign pass 2
 #include "Type.h"       // campaign pass 2
 #include "Particle.h"   // campaign pass 2
+#include "Vox.h"        // m6.2
 
 namespace {
 
@@ -215,9 +216,9 @@ void TActionClass::Read_INI(TriggerTokens &tokens)
         }
         break;
     case 6:
-        // 0x00716640: the index in the speech names (EVA.INI's list, not
-        // ported); the port keeps the name for the log.
-        Value = -1;
+        // 0x00716640: the index in EVA.INI's [DialogList]; the port keeps
+        // the name for the log.
+        Value = VoxClass::Index_Of(token);
         if (token != 0) {
             strncpy(Text, token, 0x1F);
             Text[0x1F] = 0;
@@ -503,8 +504,10 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         Theme.Queue(Value);
         return true;
     case TACTION_PLAY_SPEECH:
-        // VoxClass::PlayIndex (EVA, not ported)
-        RA2Log("Trigger action 21: speech \"%s\" (unported: VoxClass)", Text);
+        // 0x006AEAD3: VoxClass::Play_Index as an interrupt, the voice's
+        // priority.
+        RA2Log("Trigger action 21: speech \"%s\" (%d)", Text, Value);
+        VoxClass::Play_Index(Value, VoxClass::TYPE_INTERRUPT, -1);
         return true;
     case TACTION_FORCE_TRIGGER:
         if (TriggerType != 0) {

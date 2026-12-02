@@ -623,6 +623,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 
 #include "Building.h"
 #include "Economy.h"  // m5.8: EVA_Speak
+#include "Scenario.h"  // m6.2: ScenarioLoading
 #include "Dialog.h"
 #include "Factory.h"
 #include "House.h"
@@ -822,7 +823,10 @@ bool SidebarClass::StripClass::Add(int rtti, int id, int buildcat)
     for (int i = 0; i < BuildableCount; i++)
         if (Buildables[i].BuildableType == rtti && Buildables[i].BuildableID == id)
             return false;
-    // The new cameo's voice (unless a scenario loads) is not ported.
+    // m6.2: the new cameo's voice (0x0067EE37), not while a scenario
+    // loads and not for a superweapon's cameo (0x1F).
+    if (ScenarioLoading == 0 && rtti != RTTI_SPECIAL)
+        EVA_Speak("EVA_NewConstructionOptions");
     BuildType b;
     b.BuildableID = id;
     b.BuildableType = rtti;
@@ -912,7 +916,8 @@ void SidebarClass::StripClass::AI(void)
             // A finished unit leaves its factory: PLACE at cell -1.
             TechnoTypeClass const *type = b.Factory->Object->Techno_Type_Class();
             Event_Place(PlayerPtr, b.Factory->Object->What_Am_I(), Make_Cell(-1, -1), type->Naval);
-            EVA_Speak("EVA_UnitReady");  // m5.8 (the exe speaks in 0x004E6E94)
+            // m6.2: "unit ready" is spoken by HouseClass::Place_Object
+            // (0x004E6E94) when the PLACE event exits the unit.
             b.Factory = 0;
             break;
         }
@@ -956,17 +961,23 @@ void SidebarClass::StripClass::Click(int index, bool right)
                     Event_Place(PlayerPtr, rtti, Make_Cell(-1, -1), naval);
                 }
             } else {
+                // m6.2: 0x00681110..0x00681125, the held production goes on.
+                EVA_Speak(rtti == RTTI_INFANTRYTYPE ? "EVA_Training" : "EVA_Building");
                 Event_Produce(PlayerPtr, rtti, b.BuildableID, naval);
             }
             return;
         }
         FactoryClass const *busy = PlayerPtr->Factory_Of(type);
         if (rtti == RTTI_BUILDINGTYPE && busy != 0 && busy->Object != 0) {
-            // The "unable to comply" voice (not ported).
+            EVA_Speak("EVA_UnableToComply");  // m6.2: 0x00681314
             return;
         }
         if (PlayerPtr->Who_Can_Build(type, true, true) == 0 || PlayerPtr->Limit_Reached(type))
             return;
+        // m6.2: 0x0068132C..0x0068134A: "training" (infantry) or
+        // "building" when the factory is free (a queued order is silent).
+        if (busy == 0 || busy->Object == 0)
+            EVA_Speak(rtti == RTTI_INFANTRYTYPE ? "EVA_Training" : "EVA_Building");
         Event_Produce(PlayerPtr, rtti, b.BuildableID, naval);
         return;
     }
@@ -978,10 +989,14 @@ void SidebarClass::StripClass::Click(int index, bool right)
     }
     if (factory == 0)
         return;
-    if (factory->IsSuspended || factory->Is_Done() || factory->Is_Queued(type))
+    // m6.2: "canceled" (0x00680B22) and "on hold" (0x00680CD1).
+    if (factory->IsSuspended || factory->Is_Done() || factory->Is_Queued(type)) {
+        EVA_Speak("EVA_Canceled");
         Event_Abandon(PlayerPtr, rtti, b.BuildableID, naval);
-    else
+    } else {
+        EVA_Speak("EVA_OnHold");
         Event_Suspend(PlayerPtr, rtti, b.BuildableID, naval);
+    }
 }
 
 // game.exe 0x0067D9C0 (inferred)

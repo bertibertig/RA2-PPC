@@ -95,12 +95,6 @@ void Read_Economy_Rules(void)
            (double)r.PurifierBonus);
 }
 
-// game.exe 0x00715B40 (stub: the voices are Phase 6)
-void EVA_Speak(char const *name)
-{
-    RA2LogAlways("m5.8: EVA %s at frame %d (speech not ported, Phase 6)", name, Frame);
-}
-
 // game.exe 0x00636ED0
 bool Radio_Has_Free_Slot(RadioClass const *radio, RadioClass const *who)
 {

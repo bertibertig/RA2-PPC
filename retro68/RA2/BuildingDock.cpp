@@ -22,6 +22,9 @@
 #include "Rules.h"
 #include "Hdata.h"
 #include "Scenario.h"
+#include "Session.h"  // m6.2
+#include "Super.h"    // m6.2: PlayerObserving
+#include "Vox.h"      // m6.2
 #include "Tag.h"
 #include "Type.h"
 #include "Unit.h"
@@ -395,7 +398,21 @@ int BuildingClass::Mission_Unload(void)
 // the human house's +0x258 limit test is not ported)
 void BuildingClass::Grand_Opening(void)
 {
-    if (Type == 0 || Type->FreeUnit == 0 || House == 0 || ScenarioLoading != 0)
+    if (Type == 0 || House == 0 || ScenarioLoading != 0)
+        return;
+    // m6.2: 0x00442FC7..0x0044304B: in a multiplayer game another house's
+    // new superweapon building is announced (the super's index: 0 nuclear
+    // silo, 1 iron curtain, 2 weather device (the exe says
+    // "WeatherDeviceReady"), 3 chronosphere). Not ported: the exe's
+    // further test of the super type's +0x24/+0xC0 building in the
+    // owner's building counter (+0x5460).
+    if (!Vox_Is_Current_Player(House) && PlayerObserving == 0 && SessionType != 0) {
+        static char const *const detected[4] = {"EVA_NuclearSiloDetected", "EVA_IronCurtainDetected",
+                                                "EVA_WeatherDeviceReady", "EVA_ChronosphereDetected"};
+        if (Type->SuperWeapon >= 0 && Type->SuperWeapon <= 3)
+            EVA_Speak(detected[Type->SuperWeapon]);
+    }
+    if (Type->FreeUnit == 0)
         return;
     CellStruct cell = Coord_Cell(Building_Center(this));
     cell = Make_Cell(cell.X, cell.Y + 1);  // + adj[4]

@@ -41,7 +41,8 @@ public:
     unsigned char *Ring;
     int RingSize, ReadPos, WritePos, Count;
     int PieceSize;               // the piece the channel has
-    char Name[32];               // +0xA4 "Audio Stream"
+    long long LastTime;          // +0x20 the last data request or stop while playing (0x00408060)
+    char Name[32];               // +0xA4 "Audio Stream" (0x00407FA0 renames it)
 };
 
 AudioStreamClass *SpeechStream = 0;  // 0x00AD095C
@@ -119,6 +120,8 @@ void Read_From_File(AudioStreamClass *stream, int bytes)
 void Stream_Get_More_Data(AudioChannelClass *channel)
 {
     AudioStreamClass *stream = (AudioStreamClass *)channel->Owner;
+    if (stream != 0 && (stream->Flags & 3))
+        stream->LastTime = Audio_Get_Time();
     if (stream == 0 || stream->Count == 0)
         return;
     int align = Align(stream);
@@ -155,6 +158,8 @@ void Stream_Data_Done(AudioChannelClass *channel)
 void Stream_Stopped(AudioChannelClass *channel)
 {
     AudioStreamClass *stream = (AudioStreamClass *)channel->Owner;
+    if (stream != 0 && (stream->Flags & 3))
+        stream->LastTime = Audio_Get_Time();
     if (stream != 0)
         stream->Flags &= ~5u;
 }
@@ -391,6 +396,22 @@ void Audio_Stream_Stop(AudioStreamClass *stream)
     stream->Channel->Stop();
     stream->Flags &= ~7u;
     stream->Count = stream->ReadPos = stream->WritePos = stream->PieceSize = 0;
+}
+
+// game.exe 0x00408060: the time of the stream's last data request or
+// stop while it played (the speech AI waits after it).
+long long Audio_Stream_Last_Time(AudioStreamClass *stream)
+{
+    return stream != 0 ? stream->LastTime : 0;
+}
+
+// game.exe 0x00407FA0 (strncpy of 0x50 into +0xA4; port: 31 characters)
+void Audio_Stream_Set_Name(AudioStreamClass *stream, char const *name)
+{
+    if (stream == 0 || name == 0)
+        return;
+    strncpy(stream->Name, name, sizeof(stream->Name) - 1);
+    stream->Name[sizeof(stream->Name) - 1] = 0;
 }
 
 // game.exe 0x00407F90

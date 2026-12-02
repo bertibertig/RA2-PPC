@@ -43,6 +43,7 @@ bool GameActive = false;  // 0x00A40380 (inferred name; m6.4)
 #include "Type.h"        // perf (Phase 5)
 #include "Unit.h"        // perf (Phase 5)
 #include "Vocclass.h"    // perf (Phase 5)
+#include "Vox.h"         // m6.2
 #include "GOptions.h"    // Phase 5 finishing pass (ui): the in-game menu
 #include "Ownrdraw.h"    // Phase 5 finishing pass (ui): SessionInGame
 
@@ -468,6 +469,7 @@ void Run_Game(void)
                 break;
         }
         SessionInGame = false;  // 0x00672E70 (in 0x0053F840 before Do_Win / Do_Lose)
+        VoxClass::Reset();      // m6.2: 0x00672E70 stops EVA and empties its queues
         DWORD elapsed = GetTickCount() - start;
         RA2Log("Game loop ended after %d frames (%lu ms, %lu ms in Render, slowest %lu ms)", frames,
                (unsigned long)elapsed, (unsigned long)RenderMilliseconds, (unsigned long)RenderMax);

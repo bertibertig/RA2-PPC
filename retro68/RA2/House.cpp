@@ -407,6 +407,7 @@ void HouseClass::Remove_Tracking(TechnoClass const *techno)
 #include "Building.h"
 #include "Combat.h"   // m5.8: Ftol_Int
 #include "Economy.h"  // m5.8: EVA_Speak
+#include "Vox.h"      // m6.2
 #include "Combat.h"
 #include "Factory.h"
 #include "Infantry.h"
@@ -860,6 +861,8 @@ int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
             return 0;
         if (!object->Unlimbo(Cell_Coord(cell), 0)) {
             RA2Log("m5.4: %s cannot be placed at %d,%d", object->Name(), cell.X, cell.Y);
+            if (this == PlayerPtr)
+                EVA_Speak("EVA_CannotDeployHere");  // m6.2: 0x004E6BD4
             return 0;
         }
         factory->Completed();
@@ -876,6 +879,12 @@ int HouseClass::Place_Object(int rtti, CellStruct const &cell, bool naval)
         RA2Log("Failed to exit object from factory - deleting object.");
         return 0;
     }
+    // m6.2: 0x004E6E3E..0x004E6E99: the current player's house hears
+    // "unit ready" when the radar event (type 6 at the object, 0x0063B5B0)
+    // is new; RadarEventClass is not ported, so every unit speaks (the
+    // exe stays quiet while an earlier type-6 event within 2 cells lives).
+    if (Vox_Is_Current_Player(this))
+        EVA_Speak("EVA_UnitReady");
     switch (otype->What_Am_I()) {
     case RTTI_UNITTYPE:
         LastBuiltUnit = id;

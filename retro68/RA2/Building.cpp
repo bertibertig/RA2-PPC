@@ -17,6 +17,7 @@
 #include "Rules.h"
 #include "Scenario.h"
 #include "Session.h"
+#include "Vox.h"  // m6.2
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
@@ -584,6 +585,11 @@ int BuildingClass::Mission_Selling(void)
         }
         RA2Log("m5.4: %s %ld sold for %d at frame %d", Name(), UniqueID,
                refund, Production_Frame());
+        // m6.2: 0x00445BBC..0x00445BE0 (the exe's next state, 2): "structure
+        // sold" for the player's building (+0x372) unless it undeploys
+        // into a unit (type +0x3CC).
+        if (House != 0 && House == PlayerPtr && Type != 0 && Type->UndeploysInto == 0)
+            EVA_Speak("EVA_StructureSold");
         Status = 2;
         Combat_Remove(this);
     }
