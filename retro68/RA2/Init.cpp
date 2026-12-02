@@ -1668,6 +1668,17 @@ void Init_Theater(TheaterType theater)
         GenericMix = new MixFileClass("GENERIC.MIX", &FastKey);
         GenericMix->Cache();
     }
+    // ---- campaign memory pass: port deviation. The exe keeps GENERIC.MIX
+    // (15.8 MB, cached) when a snow scenario follows another theater's;
+    // a snow scenario started first never has it. The port drops it, as at
+    // a fresh snow start: with SNOW.MIX (18.4 MB) beside it, ALL01 -> ALL02
+    // does not fit the PowerBook's partition (docs/findings.md). ----
+    if (theater == THEATER_SNOW && GenericMix != 0) {
+        delete GenericMix;
+        GenericMix = 0;
+        RA2Log("Init_Theater: GENERIC.MIX dropped for the snow theater (port)");
+    }
+    // ---- end ----
     if (theater == LastTheater)
         return;
     delete TheaterMix;

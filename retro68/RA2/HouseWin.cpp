@@ -701,6 +701,7 @@ INT_PTR CALLBACK Campaign_Score_Procedure(HWND dialog, UINT message, WPARAM wpar
         Format_Ints(buffer, 0x40, L"%d", &kills, 1);
         Set_Text(dialog, 0x6F6, buffer);
         RA2LogAlways("Campaign score: par %d, time %d, %s par, kills %d", par, t, over ? "over" : "under", kills);
+        RA2LogMemory("score open");  // campaign memory pass
         int song = Theme.Find_Index("SCORE");
         Theme.Play(song);
         return 0;
@@ -760,10 +761,12 @@ bool Campaign_Win(void)
     if (Scen.WinMovie != -1)
         RA2Log("unported: the win movie %d (0x005A07F0)", Scen.WinMovie);
     // ---- campaign pass 3: the score (0x0069A650) unless SkipScore= ----
+    RA2LogMemory("mission won");  // campaign memory pass
     if (!Scen.SkipScore)
         Campaign_Score_Screen();
     if (MainWindow == NULL)
         return false;
+    RA2LogMemory("score closed");  // campaign memory pass
     // ---- end ----
     if (Scen.PostScoreMovie != -1 || Scen.PreMapSelectMovie != -1)
         RA2Log("unported: the PostScore / PreMapSelect movies %d %d", Scen.PostScoreMovie,

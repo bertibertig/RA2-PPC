@@ -24,6 +24,9 @@ void RA2LogAlways(const char *format, ...);
 /* perf (Phase 5): the Mac log is buffered; the shell's idle wait (Sleep)
    calls this to write pending lines (sdl.c). */
 void RA2LogIdle(void);
+/* One log line with the free memory and, on the Mac, the allocator pool's
+   use (mac_alloc.cpp; the host: glibc's mallinfo2). */
+void RA2LogMemory(const char *where);
 
 /* Little-endian fields of the game's data files and save games. */
 static inline unsigned short RA2ReadLE16(const void *source)

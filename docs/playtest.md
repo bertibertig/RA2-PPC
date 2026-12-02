@@ -561,6 +561,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       ALL01 laufen die Startereignisse (Eingabesperre, Umgebungsgeräusche,
       Panik der Zivilisten) wie im Original ab; keine Auffälligkeit
       erwartet, nur auf Fehler achten.
+- [ ] Zweite Mission auf dem PowerBook (Kampagne Speicher, bcf1807):
+      ALL01 gewinnen, Auswertung mit „Weiter“ schließen; ALL02
+      (Schneelandschaft) lädt ohne Absturz und lässt sich einige Minuten
+      spielen; ebenso SOV01 → SOV02. Kein Absturz, keine fehlenden
+      Grafiken im Schnee.
 - [ ] Veteranen und Schwierigkeit (m5.3-Abschluss, 0839055): Einheiten
       mit Abschüssen werden befördert (Rangabzeichen, mehr Feuerkraft und
       Panzerung); der Computergegner auf „Schwer“ teilt mehr aus als auf

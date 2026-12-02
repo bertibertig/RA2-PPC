@@ -959,6 +959,14 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       side art and animation (phase5-all01-win: score, Continue, ALL02).
       MAPSEL has no choice screen in 1.006 (0x0058F900 takes the first
       link, as the port).
+- [x] Second mission on the PowerBook (campaign memory): ALL01 → score
+      → ALL02 died loading ALL02 (GENERIC.MIX kept beside SNOW.MIX); the
+      port drops GENERIC.MIX for snow; phase5-all01-win and
+      phase5-sov01-play pass on the PowerBook (free memory per step in
+      docs/findings.md "Campaign memory").
+- [ ] PowerBook memory after a mission change: the largest free block is
+      3.4 MB in SOV02 (fragmentation after the score and the reload);
+      check longer second missions and Phase 6's movie buffers.
 - [ ] Win/lose rest: the score's sound (Rules +0x1A8, AudioController),
       the win/lose and briefing movies (0x005A07F0), PreMapSelect movies
       (Phase 6); the score's kills from the house's KilledX trackers
