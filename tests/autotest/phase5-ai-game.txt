@@ -41,7 +41,15 @@ expect_log 120000 m5.5: Computer plans its base
 wait_log m5.5: Computer plans its base
 expect_log 180000 m5.5: AI Computer places NAPOWR
 wait_log m5.5: AI Computer places NAPOWR
+# Pictures of the AI's attack (docs/milestones; the view stays on the
+# player's base, where the AI's tanks arrive).
+wait_log RhinoTankAttack
+wait 1500
+shot ai-g01-attack.bmp
+wait 6000
+shot ai-g02-attack.bmp
 expect_log 1200000 <human player> is defeated
 wait_log <human player> is defeated
+shot ai-g03-defeat.bmp
 wait 5000
 quit

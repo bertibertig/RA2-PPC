@@ -924,8 +924,11 @@ void TeamClass::AI(void)
         Assign_Mission_Target(No_Cell());
         HasQueuedTarget = false;
         ScriptActionStruct line = Script->Get_Current_Action();
-        RA2Log("Team %s: frame %d line %d action %d,%d (%d members)", Type->ID, Frame, Script->CurrentMission,
-               line.Action, line.Argument, Members.Count());
+        // Port log only, thinned out: scripts that loop every frame (SOV01's
+        // panic + jump teams) wrote 80,000 lines and cost the G3 logic time.
+        if (Step <= 16 || (Step & 0xFF) == 0)
+            RA2Log("Team %s: frame %d line %d action %d,%d (%d members, step %d)", Type->ID, Frame,
+                   Script->CurrentMission, line.Action, line.Argument, Members.Count(), Step);
     } else if (!HasQueuedTarget) {
         QueuedTarget = Target;
         HasQueuedTarget = HasTarget;
