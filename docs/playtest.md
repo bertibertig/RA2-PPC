@@ -641,3 +641,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       sie greifen den Spieler an. KI-Soldaten, die den KI-Sammlern im
       Weg stehen, gehen zur Seite. Nach dem Technologiezentrum baut die KI
       normale Kraftwerke, keine Atomreaktoren.
+- [ ] KI-Basisaufbau und Treffer in vollen Zellen (77a8d48, 7152b43):
+      Gefecht auf „Insel des Krieges“ gegen einen leichten sowjetischen
+      Computergegner, selbst nichts tun. Die KI baut ihre Gebäude mit
+      einer Zelle Abstand dicht um ihren Bauhof (erstes Kraftwerk westlich
+      davon, Kaserne südlich). Ihre beiden Sammler kommen auch nach 10
+      Minuten noch an den Gebäuden vorbei und liefern weiter ab, statt um
+      ein Kraftwerk zu kreisen. Stehen mehrere Soldaten in einer Zelle und
+      einer stirbt, treffen Schüsse die anderen dort weiterhin. Kein
+      einzelner eingegrabener GI überlebt einen ganzen Angriff unverletzt.
+      Die KI besiegt den passiven Spieler in unter 20 Minuten.
