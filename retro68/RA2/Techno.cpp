@@ -262,6 +262,43 @@ TypeList<TechnoTypeClass *> &TechnoTypeClass::All(void)
 }
 // ---- end ----
 
+// ---- Phase 7 (agent D): TechnoTypeClass's part of the save games ----
+#include "PersistList.h"
+
+// Load 0x006DE260 / Save 0x006DEC10: after the image (ObjectTypeClass's
+// Load 0x005D7C30 / Save 0x005D7E60 add nothing) 18 vectors, each a u32
+// count and 4-byte items, in this order: Dock (+0x3AC), DebrisTypes
+// (+0x2E4), DebrisAnims (+0x510), VoiceSelect (+0x3D0), VoiceMove,
+// VoiceAttack, VoiceSpecialAttack, VoiceDie, VoiceFeedback, MoveSound,
+// DieSound (+0x3EC .. +0x494), Explosion (+0x644), DestroyAnim (+0x660),
+// DebrisMaximums (+0x300), Prerequisite (+0x560), PrerequisiteOverride
+// (+0x57C), DamageParticleSystems (+0x68C), DestroyParticleSystems
+// (+0x6A8). Rules data the port reads from the INI files: dropped on load,
+// the port's lists on save.
+bool TechnoTypeClass::Persist_Extra(PersistStream &stream)
+{
+    Persist_Type_Ptr_List(stream, Dock);
+    Persist_Type_Ptr_List(stream, DebrisTypes);
+    Persist_Type_Ptr_List(stream, DebrisAnims);
+    Persist_Type_Int_List(stream, VoiceSelect);
+    Persist_Type_Int_List(stream, VoiceMove);
+    Persist_Type_Int_List(stream, VoiceAttack);
+    Persist_Type_Int_List(stream, VoiceSpecialAttack);
+    Persist_Type_Int_List(stream, VoiceDie);
+    Persist_Type_Int_List(stream, VoiceFeedback);
+    Persist_Type_Int_List(stream, MoveSound);
+    Persist_Type_Int_List(stream, DieSound);
+    Persist_Type_Ptr_List(stream, Explosion);
+    Persist_Type_Ptr_List(stream, DestroyAnim);
+    Persist_Type_Int_List(stream, DebrisMaximums);
+    Persist_Type_Int_List(stream, Prerequisite);
+    Persist_Type_Int_List(stream, PrerequisiteOverride);
+    Persist_Type_Ptr_List(stream, DamageParticleSystems);
+    Persist_Type_Ptr_List(stream, DestroyParticleSystems);
+    return !stream.Failed;
+}
+// ---- end Phase 7 (agent D) ----
+
 // game.exe 0x006DAF60 (2574 lines in the decompiler). Read here, in the
 // exe's order: every field that refers to another type (so the heaps get
 // the exe's order), what placing and drawing a techno at rest needs, the

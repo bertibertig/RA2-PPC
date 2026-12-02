@@ -10,6 +10,7 @@
 
 #include "Ccini.h"
 #include "Mixfile.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<SuperWeaponTypeClass *> SuperWeaponTypeClass::Array;  // 0x00A4033C
 
@@ -59,6 +60,20 @@ SuperWeaponTypeClass::~SuperWeaponTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+SuperWeaponTypeClass::SuperWeaponTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(SuperWeaponTypeClass, RTTI_SUPERWEAPONTYPE, SuperWeaponTypeClass::Array);
+// (Load 0x0069F230 / Save 0x0069F300: nothing after the image.)
+// ---- end Phase 7 ----
 
 // game.exe 0x0069F450
 bool SuperWeaponTypeClass::Read_INI(CCINIClass &ini)

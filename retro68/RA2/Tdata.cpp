@@ -8,6 +8,7 @@
 #include "Externs.h"
 #include "Rules.h"
 #include "Shape.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<TerrainTypeClass *> TerrainTypeClass::Array;  // 0x00A40324
 
@@ -40,6 +41,20 @@ TerrainTypeClass::~TerrainTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+TerrainTypeClass::TerrainTypeClass(NoInitClass const &x) :
+    ObjectTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(TerrainTypeClass, RTTI_TERRAINTYPE, TerrainTypeClass::Array);
+// (Load 0x006E5950 / Save 0x006E59C0: nothing after the image.)
+// ---- end Phase 7 ----
 
 // game.exe 0x006E5630 (all of it)
 bool TerrainTypeClass::Read_INI(CCINIClass &ini)

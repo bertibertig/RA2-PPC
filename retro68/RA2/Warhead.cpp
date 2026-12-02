@@ -10,6 +10,8 @@
 #include <string.h>
 
 #include "Ccini.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 TypeList<WarheadTypeClass *> WarheadTypeClass::Array;  // 0x00839B04
 
@@ -52,6 +54,26 @@ WarheadTypeClass::~WarheadTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+WarheadTypeClass::WarheadTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(WarheadTypeClass, RTTI_WARHEADTYPE, WarheadTypeClass::Array);
+
+// Load 0x00720DB0 / Save 0x00720EC0: AnimList (+0x104, anim types).
+// Rules data: dropped on load.
+bool WarheadTypeClass::Persist_Extra(PersistStream &stream)
+{
+    return Persist_Type_Ptr_List(stream, AnimList);
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x007204E0 (partial; see the file comment)
 bool WarheadTypeClass::Read_INI(CCINIClass &ini)

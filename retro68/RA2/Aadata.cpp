@@ -6,6 +6,7 @@
 
 #include "Ccini.h"
 #include "Externs.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<AircraftTypeClass *> AircraftTypeClass::Array;  // 0x00A3D27C
 
@@ -34,6 +35,20 @@ AircraftTypeClass::~AircraftTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+AircraftTypeClass::AircraftTypeClass(NoInitClass const &x) :
+    TechnoTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(AircraftTypeClass, RTTI_AIRCRAFTTYPE, AircraftTypeClass::Array);
+// (Load 0x0041C180 / Save 0x0041C1F0: no vectors of its own.)
+// ---- end Phase 7 ----
 
 // game.exe 0x0041BFD0 (all of it)
 bool AircraftTypeClass::Read_INI(CCINIClass &ini)

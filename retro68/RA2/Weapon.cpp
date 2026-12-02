@@ -10,6 +10,8 @@
 
 #include "Ccini.h"
 #include "Vocclass.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 
 TypeList<WeaponTypeClass *> WeaponTypeClass::Array;  // 0x00839B94
 
@@ -53,6 +55,28 @@ WeaponTypeClass::~WeaponTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+WeaponTypeClass::WeaponTypeClass(NoInitClass const &x) :
+    AbstractTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(WeaponTypeClass, RTTI_WEAPONTYPE, WeaponTypeClass::Array);
+
+// Load 0x00733C90 / Save 0x00733DF0: Anim (+0xD8, anim types), then
+// Report (+0xBC, sound indices). Rules data: dropped on load.
+bool WeaponTypeClass::Persist_Extra(PersistStream &stream)
+{
+    Persist_Type_Ptr_List(stream, Anim);
+    Persist_Type_Int_List(stream, Report);
+    return !stream.Failed;
+}
+// ---- end Phase 7 ----
 
 // game.exe 0x00733220 (partial; see the file comment). The order of the
 // type references matters for the heaps: Anim, AssaultAnim,

@@ -8,6 +8,7 @@
 #include "Type.h"
 
 #include "Ccini.h"
+#include "Persist.h"  // Phase 7
 
 TypeList<VoxelAnimTypeClass *> VoxelAnimTypeClass::Array;  // 0x00A40AE4
 
@@ -30,6 +31,20 @@ VoxelAnimTypeClass::~VoxelAnimTypeClass(void)
 {
     Array.Remove(this);
 }
+
+// ---- Phase 7: save games (Persist.h) ----
+// The load constructor: an empty type for a save's record the port has
+// no type for (read, then deleted); it is in no list.
+VoxelAnimTypeClass::VoxelAnimTypeClass(NoInitClass const &x) :
+    ObjectTypeClass(x)
+{
+}
+
+// A save's type is matched by its ID in the port's list (the port
+// re-creates every type from the INI files).
+PERSIST_TYPE_FACTORY(VoxelAnimTypeClass, RTTI_VOXELANIMTYPE, VoxelAnimTypeClass::Array);
+// (Load 0x0070EC30 / Save 0x0070ECF0: nothing after the image.)
+// ---- end Phase 7 ----
 
 // Part of game.exe 0x0070E470: Spawns= (0x0070EF40), BounceAnim=,
 // ExpireAnim=, TrailerAnim= (anims), Warhead=, AttachedSystem= (0x00620DF0).
