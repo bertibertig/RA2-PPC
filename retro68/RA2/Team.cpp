@@ -34,6 +34,7 @@
 #include "Session.h"
 #include "TEvent.h"
 #include "Tag.h"
+#include "Trigger.h"  // Phase 7 m7.4: House_By_Country
 #include "Theme.h"
 #include "Type.h"
 #include "Unit.h"
@@ -1097,6 +1098,21 @@ void TeamClass::AI(void)
     case 46:
         Script_Attack_Enemy_Building(this, line.Argument, first);
         break;
+    // ---- Phase 7 m7.4 (campaigns) ----
+    case SCRIPT_CHANGE_HOUSE: {
+        // game.exe 0x006B7FEC: every member's vtable +0x378 (Set_Owner)
+        // to the house of country Argument (0x004ED760); the next member
+        // is read before the call. The line done.
+        HouseClass *house = House_By_Country(line.Argument);
+        for (int i = Members.Count() - 1; i >= 0; i--)
+            if (house != 0)
+                Members[i]->Set_Owner(house, false);
+        RA2Log("Team %s: script action 20, %d members to country %d (%s)", Type->ID, Members.Count(), line.Argument,
+               house != 0 ? house->IniName : "none");
+        StepCompleted = true;
+        break;
+    }
+    // ---- end ----
     // ---- end ----
     // ---- campaign pass 3: script actions 8 and 37 ----
     case SCRIPT_UNLOAD:
