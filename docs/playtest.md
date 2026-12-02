@@ -581,3 +581,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [x] Bauuhr (Phase-5-Abschluss ui; PowerBook-Lauf 20261201-202758 zeigt sie):
       beim Bauen und beim Laden einer Superwaffe liegt ein heller Schleier
       über dem Bild, der sich im Uhrzeigersinn öffnet, dann „Bereit“.
+- [ ] Blockierte Einheiten greifen an (2d29669): steht ein feindliches
+      Fahrzeug, ein Soldat oder eine Mauer im Weg, bleibt die Einheit
+      nicht zitternd stehen, sondern greift das Hindernis an; große
+      Gefechte (phase5-fight) laufen auf dem PowerBook flüssiger.
+- [ ] Schnellere Wegsuche bei großen Befehlen (a71c5e3, 845793d): ~50
+      Rekruten auf einmal losschicken (Sowjet-Mission 1) – kein spürbarer
+      Ruckler beim Befehl, die Wege sind dieselben wie vorher.

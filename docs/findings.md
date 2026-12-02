@@ -4031,6 +4031,57 @@ factory, houses, log (the log writes), audio (Call_Back in Main_Loop).
 `env RA2_FILE_TRACE 1` in an autotest logs every file open and read with
 its time ("file: open ...", "file: read PATH at OFF, N bytes, N us").
 
+### Combat logic and path finding on the G3 (Phase 5 finishing, combat)
+
+The PowerBook showed phase5-fight at about 28 fps with 2115 us of logic
+per frame and a slowest logic frame of 86 ms. On the host at -O0 the
+logic went from about 116–164 us to 56–64 us per frame (G3 estimate
+0.85–1 ms with the 15–17x host/G3 ratio); phase5-ai is at 32 us.
+
+- (V) Blocked units, exe chain: DriveLocomotionClass::Start_Of_Move
+  0x004A2670 asks Can_Enter_Cell; for MOVE_DESTROYABLE (5) and
+  MOVE_FRIENDLY_DESTROYABLE (4) the first pass (retry) clears the path,
+  zeroes the PathDelayTimer and recurses; the second pass (no retry), at
+  0x004A3B14, takes the cell's object (CellClass 0x00471830), and if it
+  is not an ally (0x004E5580) calls Override_Mission(MISSION_ATTACK, obj,
+  0) (vtable +0x1DC); with no object a wall overlay (+0x278) is attacked
+  through the cell. FootClass::Override_Mission 0x004C7AC0 keeps NavCom
+  (+0x494) in +0x498, TechnoClass 0x006CD840 keeps TarCom (+0x228) in
+  +0x22C, then MissionClass 0x00594D20, SetTarCom (vtable +0x370) and
+  Assign_Destination(0, true) (vtable +0x410). Restores: 0x006CD880,
+  0x004C7B00. The port lacked the second pass: blocked units searched a
+  new path every frame (phase5-fight 1293 searches, now 71). Now
+  Foot_Attack_Obstacle (Foot.cpp) does the chain from Drive and Walk.
+  Port differences: the first techno of the cell instead of
+  0x00471830's point pick; Restore_Mission is not called afterwards.
+- (V) A crusher's Drive_Can_Enter override treats 4/5 as OK when
+  `[cell+0x44] == 0` (OverlayTypeIndex); the port matches.
+- (V) Buildings do not change passability (0x00478F40): the subzones
+  stay as they are when a building is placed. The exe recalculates them
+  per cell from cell code (0x00475CB7, 0x00476241) and building code
+  (0x0043EC88) through ResetZones 0x0054FB20 and RecalculateSubZones
+  0x00566340 (about 0xC50 bytes, not ported). The frame-26 spike of
+  phase5-combat (15 gather paths, 12 fail their first hierarchical try,
+  5.3 ms host, ~85 ms G3) is the same in the exe.
+- (V) Map_Cell_Number = RowLength*Y+X with RowLength = w+h+1, the A*
+  Stride: the search index is the zone-table index.
+- A* (same searches, same results; RA2_PATH_STATS checksums equal on
+  every frame of phase5-sov01-play): a visited non-goal cell skips
+  Can_Enter_Cell and Step_Cost (the exe tests the visit before them and
+  drops the cell anyway); Step_Cost only for passable cells; zone lookup
+  by the search index; the visit counts and distances (+0x18..+0x24,
+  four arrays) packed as {count, distance}; Is_Within_Usable_Area on
+  the cell without a second map lookup. phase5-sov01-play frame 4409
+  (the player's order to ~50 conscripts; 69 searches, 81609 nodes, sum
+  957EE04F) at -O2 on the host: 15.3 ms before, 13.0 ms after. What
+  remains is spread over Find_Path_Regular (heap, float compares) and
+  Find_Hierarchical; Map[] lookups are only 1557 in that frame.
+- Tools: `env RA2_LOGIC_SLOW <us>` logs "Logic slow: frame F T us:
+  triggers/teams, objects (slowest TYPE us), combat, crates/factories,
+  houses" for every logic frame above the limit; `env RA2_PATH_STATS 1`
+  logs "Path stats: frame F searches S nodes N us T sum C" per frame
+  with searches (C: checksum of the path lengths and directions).
+
 ## Campaign playthrough (m5.6, finishing pass)
 
 Goal of the pass (coordinator, 2026-12-01): ALL01 and SOV01 playable from

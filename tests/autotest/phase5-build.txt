@@ -44,6 +44,4 @@ shot m54-s03-barracks.bmp
 wait_log m5.4 test: infantry out
 wait 1000
 shot m54-s04-infantry.bmp
-key Escape
-wait 6000
 quit

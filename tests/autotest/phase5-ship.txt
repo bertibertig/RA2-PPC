@@ -30,6 +30,4 @@ wait_log Move: DRED arrived at (50,85)
 wait_log Move: DRED arrived at (75,95)
 wait 1000
 shot m57-ship-later.bmp
-key Escape
-wait 4000
 quit

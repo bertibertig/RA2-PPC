@@ -65,6 +65,4 @@ wait 300
 key Down
 wait 1000
 mark end
-key Escape
-wait 6000
 quit

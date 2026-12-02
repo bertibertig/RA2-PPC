@@ -824,6 +824,19 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       host at frame 26 in phase5-combat with RA2_SEED 1, 0x12345678,
       0x7FFFFFFF and 0x00A40D40 (3 ms with the default seed). Port the
       subzone update on placement before Phase 8.
+      Correction (combat pass): buildings do not change passability
+      (0x00478F40) and the frame-26 failures happen in the exe too; the
+      spike is the exe's logic (5.3 ms host, ~85 ms G3 estimate). Only a
+      cheaper search helps; RecalculateSubZones (0x00566340) stays
+      unported until terrain changes (walls, bridges) need it.
+- [ ] Obstacle attack (Foot_Attack_Obstacle, 0x004A3B14): pick the cell
+      object like 0x00471830 (point pick) instead of the first techno,
+      and restore the mission/NavCom/TarCom afterwards (0x006CD880,
+      0x004C7B00) once units have Mission_Attack.
+- [ ] Big move orders on the G3: phase5-sov01-play frame 4409 still
+      costs 13 ms on the host at -O2 (~0.2 s G3) for the exe's 69
+      searches; measure on the PowerBook and, if needed, speed up
+      Find_Path_Regular's heap and Find_Hierarchical (same results).
 - Seed sweep (finishing pass): phase5-fight and phase5-combat pass with
   RA2_SEED 0x01D1B1A1, 1, 0x12345678, 0x7FFFFFFF, 0x00A40D40; per seed
   1–10 infantry deaths through Die1/Die2, 1–4 damage smoke systems,

@@ -29,6 +29,4 @@ click 560 262
 wait_log Game loop started
 move 600 470
 wait 25000
-key Escape
-wait 6000
 quit

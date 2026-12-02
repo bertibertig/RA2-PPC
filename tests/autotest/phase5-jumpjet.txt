@@ -39,6 +39,4 @@ shot m57-j01-rocketeer.bmp
 wait_log Jumpjet: ZEP hovering at (70,44)
 wait 1000
 shot m57-j02-kirov.bmp
-key Escape
-wait 6000
 quit

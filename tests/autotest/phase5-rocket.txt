@@ -44,6 +44,4 @@ wait_log explodes at
 shot m57-r02-hit.bmp
 wait 3000
 shot m57-r03-after.bmp
-key Escape
-wait 6000
 quit

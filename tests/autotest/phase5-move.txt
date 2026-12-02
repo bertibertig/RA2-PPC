@@ -8,7 +8,7 @@
 # after the order as on Windows.
 # Order 2: a GI of the group on (71,41) to (65,35) (6x -X-Y; 198 frames).
 # Order 3: the same GI to (70,47) around the tree TREE11 on (69,45).
-# Then Escape returns to the menu. quit.
+# Then quit (Escape now opens the in-game menu).
 # With RA2_MOVE_TRACE=1 the log has one "MOVE f=..." line per moving foot
 # and frame (Foot.cpp) to compare with the ra2ref traces.
 timeout 900
@@ -67,6 +67,4 @@ wait_log Executing event MEGAMISSION
 wait_log arrived at (70,47)
 wait 1000
 shot m52-s03-tree.bmp
-key Escape
-wait 6000
 quit

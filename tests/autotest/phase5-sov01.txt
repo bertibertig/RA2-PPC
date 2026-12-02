@@ -4,8 +4,8 @@
 # the player house of [Basic] Player, the map objects with their tags,
 # the cell tags, the view on the home waypoint, and the trigger engine
 # running each frame (the teams with their scripts). A shot of the start
-# view, fifteen seconds of play, a second shot; Escape (port-only) back to
-# the menu, quit.
+# view, fifteen seconds of play, a second shot; quit (Escape now opens
+# the in-game menu).
 # Logs: "Player house:", "Read_Cell_Tags:", "Scenario fill-in: view on
 # home waypoint", "Triggers and teams: N ms over M frames".
 timeout 600
@@ -22,6 +22,4 @@ wait 3000
 shot m56-s01-start.bmp
 wait 15000
 shot m56-s02-later.bmp
-key Escape
-wait 4000
 quit
