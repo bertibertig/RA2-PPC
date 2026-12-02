@@ -760,3 +760,20 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Bewegungsbefehl erscheint kurz (etwa 1–2 s) eine grüne Linie zum
       Ziel, nach einem Angriffsbefehl eine rote; abschaltbar in den
       Spieloptionen.
+- [ ] Ingenieur erobert (phase7-campaigns, 4ca91d3): ALL02 – Ingenieur
+      auf die Kapelle schicken → er geht hinein, die Kapelle gehört dem
+      Spieler, Ziel 1 erfüllt.
+- [ ] Verbündete wechseln die Seite (phase7-campaigns, c96b312): ALL02 –
+      die abgesprungenen Truppen werden nach der Landung steuerbar
+      (Teamskript-Aktion 20); ALL08 – Tanya, GIs und Ingenieure nach dem
+      Absprung steuerbar, die Mission geht nicht sofort verloren.
+- [ ] Kein Absturz nach Teams mit Tag (phase7-campaigns, ed6281b): ALL02
+      bis zum Sieg spielen, kein Absturz, wenn Trigger auslaufen.
+- [ ] Angriff auf Gebäude (phase7-campaigns, d3bb357): Einheiten auf ein
+      feindliches Gebäude ansetzen → sie fahren heran und schießen (ALL04:
+      Zerstörer gegen den Psi-Verstärker).
+- [ ] C4 (phase7-campaigns, cbe99ff): Tanya oder ein Navy SEAL auf ein
+      feindliches Gebäude schicken → sie läuft hin, legt C4, läuft weg,
+      kurz darauf explodiert das Gebäude.
+- [ ] Kampagnenende (phase7-campaigns, eb5cfc6): SOV12 gewinnen → Abspann
+      (Endfilm und Credits).

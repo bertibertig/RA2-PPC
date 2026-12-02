@@ -1,0 +1,21 @@
+# Phase 7 m7.4: the scripted player of phase7-all12-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map ALL12s.MAP.
+# The way taken: "Kremlin Secured 1" (the four Apocalypse tanks at the
+# Kremlin dead: "MammothDead1..4" set locals 1-4; BadGuy3's buildings of
+# three types gone), then "Failsafe End Mission" and "Mission Victory"
+# (action 1). Everything is the harness stand-in `destroy` (the SEAL
+# raid, the Chronosphere and Tanya's entry into the Kremlin are not
+# scripted; docs/todo.md Phase 7 m7.4). This test checks the end of the
+# Allied campaign: Do_Win, the score, the final movie and the credits.
+after 300
+destroy APOC@121,120,6
+after 30
+destroy * house=3
+after 60
+destroy * house=3
+after 60
+destroy * house=3
+wait_trigger Kremlin Secured 1 | 900
+wait_trigger Failsafe End Mission | 1200
+wait_trigger Mission Victory | 900
+log victory trigger fired
