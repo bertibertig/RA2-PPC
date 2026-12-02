@@ -7239,20 +7239,20 @@ game.exe,0x0053b0c0,,Slider.cpp,unknown,near
 game.exe,0x0053b0e0,LoadOptionsClass::LoadOptionsClass,Slider.cpp,reconstructed,near; port RA2/Loaddlg.cpp
 game.exe,0x0053b130,LoadOptionsClass::~LoadOptionsClass,Slider.cpp,reconstructed,near; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053b190,LoadOptionsClass::LoadDialog,LoadDlg.CPP,reconstructed,near; port RA2/Loaddlg.cpp
-game.exe,0x0053b1b0,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b1e0,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b280,,LoadDlg.CPP,unknown,near
+game.exe,0x0053b1b0,LoadOptionsClass::SaveDialog,LoadDlg.CPP,reconstructed,near; inferred name; mode 2; port RA2/Loaddlg.cpp
+game.exe,0x0053b1e0,LoadOptionsClass::DeleteDialog,LoadDlg.CPP,reconstructed,near; inferred name; mode 3; port RA2/Loaddlg.cpp
+game.exe,0x0053b280,Save_Dialog_Command,LoadDlg.CPP,reconstructed,near; inferred name; WM_COMMAND of dialog 0x2B4; port RA2/Loaddlg.cpp
 game.exe,0x0053b3d0,Load_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0xB7; port RA2/Loaddlg.cpp
-game.exe,0x0053b530,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b650,,LoadDlg.CPP,unknown,near
-game.exe,0x0053b770,LoadOptionsClass::Process,LoadDlg.CPP,partial,path; inferred name; mode 1 (load) only; loading the save not ported; port RA2/Loaddlg.cpp
+game.exe,0x0053b530,Save_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0x2B4; port RA2/Loaddlg.cpp
+game.exe,0x0053b650,Delete_Dialog_Procedure,LoadDlg.CPP,reconstructed,near; inferred name; dialog 0x2B5; port RA2/Loaddlg.cpp
+game.exe,0x0053b770,LoadOptionsClass::Process,LoadDlg.CPP,reconstructed,path; inferred name; modes 1 load / 2 save / 3 delete; port RA2/Loaddlg.cpp
 game.exe,0x0053c010,LoadOptionsClass::Clear_Files,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053c040,LoadOptionsClass::Fill_List,LoadDlg.CPP,partial,path; inferred name; the save mode's new entry not ported; port RA2/Loaddlg.cpp
 game.exe,0x0053c5c0,LoadOptionsClass::Has_Saved_Games,LoadDlg.CPP,reconstructed,order; inferred name; port RA2/Loaddlg.cpp
 game.exe,0x0053c650,Compare_Entries,LoadDlg.CPP,reconstructed,order; inferred name; qsort newest first; port RA2/Loaddlg.cpp
-game.exe,0x0053c680,LoadOptionsClass::LoadMission,LoadDlg.CPP,named,path yrpp
-game.exe,0x0053c760,LoadOptionsClass::vf2,LoadDlg.CPP,named,path
-game.exe,0x0053c7d0,LoadOptionsClass::DeleteMission,LoadDlg.CPP,named,rtti:ra1
+game.exe,0x0053c680,LoadOptionsClass::LoadMission,LoadDlg.CPP,reconstructed,path yrpp; port RA2/Loaddlg.cpp (Load_Mission)
+game.exe,0x0053c760,LoadOptionsClass::SaveMission,LoadDlg.CPP,reconstructed,path; vtable slot 2; calls ScenarioClass::SaveGame 0x006554A0; port RA2/Loaddlg.cpp (Save_Mission)
+game.exe,0x0053c7d0,LoadOptionsClass::DeleteMission,LoadDlg.CPP,reconstructed,rtti:ra1; DeleteFileA; port RA2/Loaddlg.cpp (Delete_Mission)
 game.exe,0x0053c7f0,LoadOptionsClass::GetFileEntry,LoadDlg.CPP,reconstructed,rtti:ra1; vtable +0x10; port RA2/Loaddlg.cpp (Get_File_Entry)
 game.exe,0x0053c970,LoadOptionsClass::GetUIString_Load,LoadDlg.CPP,reconstructed,"path; GUI:LoadMissionMenu, inlined in RA2/Loaddlg.cpp"
 game.exe,0x0053c990,LoadOptionsClass::GetUIString_Save,LoadDlg.CPP,named,path

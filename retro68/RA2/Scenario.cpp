@@ -364,8 +364,16 @@ void ScenarioClass::Init(void)
     BriefLoc800[0] = BriefLoc800[1] = 0;
     LoadScreen640[0] = 0;
     LoadScreen800[0] = 0;
-    // Session.Type 5: Scen +0x940 = the CSF label of Scenario.CPP line
-    // 0x1E6 (the skirmish's name; not kept).
+    // 0x0065BC31: a skirmish (Session.Type 5) names itself
+    // "GUI:SkirmishGame" (Scen +0x940, the save dialog's default
+    // description).
+    if (SessionType == 5) {
+        wchar_t const *text = StringTable::LoadString("GUI:SkirmishGame", 0, "D:\\Ra2\\Scenario.CPP", 0x1E6);
+        int i = 0;
+        for (; text != 0 && text[i] != 0 && i < 0x2C; i++)
+            UINameText[i] = text[i];
+        UINameText[i] = 0;
+    }
 }
 
 // game.exe 0x00663240

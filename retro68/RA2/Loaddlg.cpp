@@ -360,8 +360,11 @@ void LoadOptionsClass::Fill_List(HWND list)
         // The empty slot ("[LEERER SLOT]", TXT_EMPTY_SLOT; not Valid, so
         // saving there makes a new file); dated now, so it sorts first.
         FileEntryClass *slot = new FileEntryClass;
-        wcsncpy(slot->Description, StringTable::LoadString("TXT_EMPTY_SLOT", 0, kFile, 0x2F8), 0x7F);
-        slot->Description[0x7F] = 0;
+        wchar_t const *empty = StringTable::LoadString("TXT_EMPTY_SLOT", 0, kFile, 0x2F8);
+        int n = 0;
+        for (; empty != 0 && empty[n] != 0 && n < 0x7F; n++)
+            slot->Description[n] = empty[n];
+        slot->Description[n] = 0;
         // Scen +0x834, +0x11FC, +0x224C as in 0x0053C0BB (the exe takes
         // the player's house name from the house type's UIName text in a
         // game; the port leaves it empty, the list does not show it).
