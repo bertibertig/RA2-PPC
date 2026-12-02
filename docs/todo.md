@@ -1424,11 +1424,33 @@ music + effects in a busy battle within budget.
 
 ### m6.3 Sounds in the battle
 
-- [ ] AudioController (0x00405BF0..), VocClass::PlayAt (0x00713E60) with
-      the tactical pan/volume 0x00713F30, controller list service.
-- [ ] Unit voices (select, move, attack, die), weapon reports, deaths,
+- [x] AudioController (0x00405BF0..), VocClass::PlayAt (0x00713E60) with
+      the tactical pan/volume 0x00713F30, controller list service
+      (bbbb849; docs/findings.md "Sounds in the battle (m6.3)").
+- [x] Unit voices (select, move, attack, die), weapon reports, deaths,
       building and sidebar sounds, ambient sounds (trigger actions
-      99/116), chrono sounds, the typewriter.
+      99/116), chrono sounds, the typewriter (shell) (bbbb849; host-verified
+      with phase5-fight/-combat/-ai-game/-crate/-logic, per-frame CRC
+      unchanged).
+- [ ] m6.3 follow-ups:
+  - [ ] Reference check: ra2ref vs. host audio dump of phase5-fight
+        (volume/pan by ear, the event mix).
+  - [ ] PowerBook profile in a busy battle: the audio share of a frame
+        (Audio_Events_AI, Update_At per foot, Tactical_Volume), with
+        many reports at once and the 16 channels saturated.
+  - [ ] The in-game typewriter (MessageListClass 0x006F1620,
+        MessageCharTyped) with the message list.
+  - [ ] GUITabSound with the sidebar strip scroll (0x0067E0F5).
+  - [ ] Object ambient sounds (Object +0x50/+0x64, 0x005D5520) and the
+        building/terrain branch of trigger actions 99/116.
+  - [ ] Building WorkingSound and CreateUnit/UnitEnter/UnitExitSound
+        (BuildingType +0xC0C..+0xC18, 0x0043CA44).
+  - [ ] TurretRotateSound (0x006C75C1), DeploySound/UndeploySound,
+        CreateSound, Impact sounds, VoxelAnim sounds (0x0070D3B2), the
+        falling/crashing/sinking voices (0x004C94DC..).
+  - [ ] The locomotors' ScoldSound (needs Foot +0x57A set).
+  - [ ] The exact 0x00404E00 priority table, the 200-event pool, the
+        R250 audio Randomizer instead of rand().
 
 ### m6.4 Music in the game
 

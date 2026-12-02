@@ -660,3 +660,23 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       PowerBook spielen – die KI baut ihre Basis, sammelt Erz, greift nach
       4–6 Minuten mit Panzern und dem Eisernen Vorhang an; ALL01 und SOV01
       bis zum Sieg, Auswertung und Start der nächsten Mission.
+- [ ] Gefechtsgeräusche (m6.3, bbbb849): Schüsse, Explosionen und Todesschreie
+      kommen von der Stelle im Bild (links/rechts im Stereobild), werden
+      leiser, je weiter das Geschehen vom Bildausschnitt weg ist, und
+      verstummen außerhalb der Reichweite.
+- [ ] Einheitenstimmen (m6.3, bbbb849): Auswahl, Bewegungs- und Angriffsbefehl
+      werden beantwortet – bei Rahmenauswahl oder Befehl an eine Gruppe
+      antwortet nur eine Einheit. Eigene Einheiten schreien beim Tod und
+      melden sich manchmal bei halber Lebensenergie.
+- [ ] Fahrgeräusche (m6.3, bbbb849): Panzer/Drohnen machen beim Anfahren
+      bzw. Fahren ihr Geräusch, das beim Anhalten ausklingt.
+- [ ] Gebäude (m6.3, bbbb849): Aufbaugeräusch beim Platzieren, Verkaufsgeräusch,
+      Schadens- und Einsturzgeräusch.
+- [ ] Kisten und Beförderung (m6.3, bbbb849): jede Kiste hat ihr Geräusch;
+      eine Veteranen-Kiste macht Einheiten zu Veteranen (nicht mehr
+      sofort Elite), mit Beförderungsgeräusch und EVA-Meldung.
+- [ ] Sonstiges (m6.3, bbbb849): Klick beim Bauauftrag in der Seitenleiste,
+      Fehlerton bei voller Bauschlange, Ein-/Aussteigen in Transporter,
+      Chronosprung (Ab- und Ankunft), Fallschirmabwurf, V3-Start,
+      Umgebungsgeräusche aus Triggern (Aktion 99/116). Bildrate auf dem
+      PowerBook im großen Gefecht beobachten.

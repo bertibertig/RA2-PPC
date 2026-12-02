@@ -5029,3 +5029,236 @@ ui-*.txt).
     than 1024 (`machw.py restore-display` by hand).
 - Retro68's libretro implements unlink/rename as "return -1", so
   remove() does nothing on the Mac; the file is deleted with HDelete.
+
+## Sounds in the battle (m6.3, 2026-12-02, bbbb849)
+
+V = verified (disassembly, host log or dump), I = inferred.
+
+### Event system (0x00401000..0x0040AD00, port RA2/Audioevt.cpp)
+
+- Event type 0x148 bytes (0x004063C0). The fields:
+  - +0x0C Valid, +0x10 Control, +0x14 Type flags;
+  - +0x18 volume level, +0x40 Priority, +0x44 playing this pass,
+    +0x48 Limit, +0x4C Loop, +0x50 Range (cells);
+  - +0x54 MinVolume (float, 0.2 until SOUND.INI sets it);
+  - +0x58/+0x5C Delay min/max (ms), +0x60/+0x64 FShift, +0x68 VShift;
+  - +0x6C name, +0xB4 samples, +0x134 sample count, +0x138 Attack,
+    +0x13C Decay. (V)
+- Control tokens (0x00406830): LOOP 1, RANDOM 2, ALL 4, PREDELAY 8,
+  INTERRUPT 0x10, ATTACK 0x20, DECAY 0x40, AMBIENT 0x80. Type tokens
+  (0x00406880): GLOBAL 0x10, SCREEN 0x20, LOCAL 0x40, UNSHROUD 0x400,
+  SHROUD 0x800. (V)
+- Set_Control 0x00406580 keeps Attack/Decay only with the ATTACK/DECAY
+  token (1 when the count is 0). Is_Looping 0x00406660 is LOOP with
+  Loop = 0. Getters: Range 0x00405110, MinVolume 0x00405120, flags
+  0x00405140. (V)
+- Event 0x280 bytes. States: 0 new, 1 next sample, 2 delay, 3 playing,
+  4 dead. Flags at +0x18: 1 dead, 2 on a channel, 8 attack done,
+  0x10 decay done, 0x20 ending, 0x40 end requested, 0x80 on the heap. (V)
+- 0x004055D0 is the state machine (port Update_Event). (V)
+  - A Delay= below 33 ms gives a gapless sequence: the next sample goes
+    in through the channel's Get_More_Data.
+  - Otherwise the event waits a random delay between samples.
+  - Each event's pitch is 100 + rand(FShift).
+  - Each event's volume is 0x4000 - rand(VShift)*0x4000/100.
+- Events_AI 0x004041B0 ranks a type's events against its Limit=. (V)
+- Every random draw (sample pick, delay, FShift, VShift) uses the audio
+  Randomizer 0x00839218 (Random 0x00638840, RandomRanged 0x006388A0),
+  never Scen.Random. (V)
+- Port deviations:
+  - a fixed pool of 64 events (the exe: a mempool of 200, then
+    operator new);
+  - an event takes its channel when its first sample starts, not in
+    state 0 (0x00405B60);
+  - the per-pass priority table 0x00404E00 is folded into Find_Channel
+    (a free channel, else the channel of the lowest-priority, then
+    quietest event, when its priority is not above the new one's);
+  - the audio Randomizer is a stand-in: the MSVC rand() (RA2Rand). Only
+    the audio code uses it, so its draws never touch the simulation.
+    (I)
+
+### AudioController (16 bytes)
+
+- {+0 event, +4 serial (the event's +0x138), +8 type, +0xC magic
+  &0x00830FAC}. A stale serial means the event died and was reused:
+  Get_Event returns 0. (V)
+
+  | Address | Function |
+  |---|---|
+  | 0x00405BF0 | Init |
+  | 0x00405C10 | destructor: kills the event |
+  | 0x00405D50 | Stop |
+  | 0x00405FE0 | End (flags 0x60: the decay plays) |
+  | 0x00406070 | EndLooping: a looping sound ends; for a non-looping one only Type is cleared, so the destructor does not cut it |
+  | 0x00406100 | SetEvent(controller, event, type) |
+  | 0x00406140 / 0x00406180 | GetEvent / GetEventType |
+  | 0x004061E0 / 0x00406280 | AdjustVolume / AdjustPan |
+  | 0x00406320 | the event's type |
+  | 0x004052F0 | event: skip the attack (flag 8) |
+  | 0x00405300 | event: stop |
+  | 0x004053F0 / 0x00405440 | event: pause / resume (counted) |
+
+- Holders keep it in the object and call EndLooping where the exe does:
+  Anim UnInit, the end of a buildup, the end of a sale, the end of a
+  foot's move sound. Otherwise the destructor kills the sound. (V)
+
+### VocClass (port RA2/Vocclass.cpp)
+
+- Read_INI 0x007138D0 reads in the exe's order: Sounds, Volume, VShift,
+  MinVolume, Priority, Attack, Decay, Control, Type, Limit, Loop, Range,
+  Delay and FShift. Delay and FShift are "low high"; one number gives
+  both. (V)
+- Play_Global 0x00713DB0: ECX index, EDX pan, stack volume and
+  controller. Play_At 0x00713E60: ECX index, EDX coordinate, stack
+  controller. Both first stop a controller's event of another sound.
+  The volume is ftol(volume*16384), at most 0x4000. (V)
+- 0x00713F30 gives the tactical volume and pan. The TacticalRect is
+  0x00839630: W at +8, H at +0xC. (V)
+  - R = Range*60 pixels; (x, y) is the coordinate's client point.
+  - SHROUD sounds need a revealed cell (+0x12C & 0x18) and are never
+    heard at cell 0,0 (0x00AD07C0).
+  - dx = |ftol(x - W/2)| and dy = |ftol(y - H/2)|.
+  - A sound that is not LOCAL subtracts W/2 from dx and H/2 from dy,
+    each clamped at 0.
+  - Then dy is doubled.
+  - volume = (R - max(dx, dy)) / R when both are below R, else 0.
+  - A GLOBAL sound keeps at least MinVolume.
+  - Below 0.05 the sound is not played.
+  - pan = ftol(clamp(x - W/2, +-W)*8192/W + 8192): 0x2000 at the centre,
+    0x1000/0x3000 at the view's edges.
+- Update_At 0x007141B0: a controller's sound follows the view. A
+  looping sound that went out of range comes back with its attack
+  skipped. (V)
+- The kept sounds, Play_At_Pos 0x00714290 (PlayIndexAtPos). (V)
+  - The list 0x00AD07D0 holds nodes from a pool of 100 (0x00AD0844).
+  - The counters are 0x00AD0848 / 0x00AD084C.
+  - Service 0x00714330 updates every node each frame and drops the
+    finished ones.
+  - Stop_At 0x007143B0 (coordinate and flags) ends a node's sound.
+  - Clear 0x00714410 empties the list at the scenario's end
+    (Clear_In_Game 0x00672EAD; port Conquer.cpp).
+  - Pause_All / Resume_All are 0x007144B0 / 0x007144F0.
+
+### Voice rules
+
+- AllowVoice 0x007D88D6 (inferred name) limits a click to one answer.
+  (V)
+  - Click_With 0x0049E870 clears it after each object's order and sets
+    it at the end.
+  - The band select (0x0049C47A, 0x006AACF3) clears it after the first
+    selected object.
+- TechnoClass vtable +0x310 / +0x314 / +0x318 (0x006D3FA0 / 0x006D4000
+  / 0x006D4060). With AllowVoice and a non-empty list they play
+  PlayGlobal(list[AudioRandom % n], pan 0x2000, 1.0). No class
+  overrides them (six vtables checked). (V)
+- Select 0x006C91C0 answers (+0x310) after the tag event, for the
+  player's house with AllowVoice. The player test is 0x004F52B0:
+  outside network games IsHuman (+0x134) or +0x135; in one, the
+  PlayerPtr. (V)
+- Player_Assign_Mission 0x006CC37B, with AllowVoice. (V)
+  - ATTACK plays +0x318; MOVE plays +0x314.
+  - ENTER plays VoiceEnter (+0x4DC), else move.
+  - CAPTURE plays VoiceCapture (+0x4E0), else VoiceEnter, else move.
+  - Any other mission plays one of VoiceSpecialAttack (+0x424) when it
+    has entries.
+- TechnoClass::ReceiveDamage 0x006CDC40, by result (jump table
+  0x006CED7C). (V)
+  - 1, a hit: DamageSound= (+0x4BC) as a kept sound at the location,
+    twice (0x006CE7BC, 0x006CE805).
+  - 2, half: VoiceFeedback= at the centre, when the list has entries,
+    AudioRandomRanged(0,99) < 30 and the house is the player's.
+  - 4, destroyed: the player's VoiceDie=, then DieSound=, both at the
+    location, before the debris (Scen draws).
+  - 0 and 3: nothing.
+- BuildingClass::ReceiveDamage 0x0043EE70: results 2 and 3 without
+  DamageSound= play Rules BuildingDamageSound= kept. The destruction
+  (0x0043E390) plays BuildingDieSound= kept when the type has no
+  DieSound=. (V)
+- The promotion sound sits in TechnoClass::AI 0x006C75C6, not in the
+  experience code. (V)
+  - The AI keeps the last rank at +0x110 (0x00713440: 0 elite at 2.0 or
+    more, 1 veteran at 1.0 or more, 2 rookie).
+  - On a change the player's techno plays UpgradeEliteSound= or
+    UpgradeVeteranSound= at itself, and EVA_UnitPromoted.
+  - Elite also starts the flash (+0xD8 = Rules +0xAA8).
+  - Crate promotions come through here too.
+- FootClass move sound, 0x004C93DE..0x004C9770. It runs while the
+  locomotor moves (or a path step was counted, +0x430) and the foot is
+  neither falling (+0x7A) nor +0x37D. (V)
+  - Unless one plays (+0x434), one of MoveSound= starts in the
+    controller +0x43C.
+  - It outlasts a stop by 3 frames (+0x438), then EndLooping.
+  - Update_At runs every frame.
+  - The same block plays VoiceFalling, VoiceCrashing, VoiceSinking,
+    CrashingSound and SinkingSound; these are not ported.
+
+### TechnoType, BuildingType and Rules keys
+
+- TechnoType 0x006DAF60, defaults -1 (0x006D9EE9). (V)
+  - Lists (TypeList, count at +0x10): VoiceSelect +0x3D0, VoiceMove
+    +0x3EC, VoiceAttack +0x408, VoiceSpecialAttack +0x424, VoiceDie
+    +0x440, VoiceFeedback +0x45C, MoveSound +0x478, DieSound +0x494.
+  - Single sounds +0x4B0..+0x4FC: AuxSound1/2, CreateSound,
+    DamageSound, ImpactWater/LandSound, CrashingSound, SinkingSound,
+    VoiceFalling/Crashing/Sinking, VoiceEnter, VoiceCapture,
+    TurretRotateSound, Enter/LeaveTransportSound, Deploy/UndeploySound,
+    ChronoIn/OutSound.
+- BuildingType: BuildupSound +0xC04 and PackupSound +0xC08 (0x0045A08x,
+  defaults -1). Not read yet: CreateUnitSound +0xC0C, UnitEnterSound
+  +0xC10, UnitExitSound +0xC14, WorkingSound +0xC18. (V)
+- Rules [AudioVisual] (object 0x00839848, reader 0x00643E10): every
+  sound key by its offset, in Vocclass.cpp's table, plus [CrateRules]
+  HealCrateSound +0x638. (V)
+
+### Ported call sites
+
+- Weapon report: Fire 0x006CBA1A, at the fire coordinate. The pick is
+  Report[RandomValue % n]; RandomValue is the techno's +0x320, not a
+  draw.
+- Anim start/stop sounds: 0x004226D0 / 0x00421710 / 0x00423070, with
+  the controllers +0x180 / +0x194.
+- Buildup: 0x00445A44 plays BuildupSound=, else Rules Construction=, in
+  the controller +0x570 (Update_At, EndLooping at the end).
+- Sale: 0x00446472 plays the player's SellSound= and PackupSound=
+  (+0x570). The port plays them when its undeploy anim starts: its order
+  runs the anim before the refund.
+- Transport enter/leave: 0x004CCEB1 / 0x004CD009, kept sounds.
+- Chrono: 0x006E1100 (out, at the old place) and 0x006E11DE (in, at the
+  new place); the type's sound, else the Rules one.
+- Rocket launch: AuxSound1 (0x0063E05D).
+- Paradrop: ChuteSound at the plane (0x004156A5).
+- Crates (0x00477300..0x004785AF), at the crate cell's centre on its
+  floor:
+  - the reveal, money, unit and heal crate sounds;
+  - the fire, armour, speed and promote crate sounds.
+- Sidebar: GUIBuildSound (0x184) on every accepted cameo order
+  (0x006809F0).
+- Factory: ScoldSound (0x620) for the player at the queue limit
+  (0x004B950B).
+- Trigger actions 99/116 on a free cell: Play_At_Pos(Value, waypoint,
+  1) / Stop_At(waypoint, 1). A building or terrain object there takes
+  the sound as its own ambient sound (0x005D5520, Object +0x64 index and
+  +0x50 controller); that part is not ported.
+- Shell typewriter: the sound at +0x90 plays each drawn step
+  (0x005F325C).
+
+### Not ported
+
+- The in-game typewriter (MessageListClass 0x006F1620,
+  MessageCharTyped).
+- GUITabSound: the strip scroll 0x0067E0F5 is not ported.
+- The locomotors' ScoldSound (0x004A2E97, 0x004A3ABA, 0x004FE427). It
+  needs Foot +0x57A, which nothing in the exe sets but the constructor.
+- TurretRotateSound (controller +0x3D8, 0x006C75C1).
+- The building WorkingSound (+0x584 / +0xC18, 0x0043CA44).
+- Object ambient sounds (+0x50 / +0x64).
+- VoxelAnim sounds (0x0070D3B2).
+- The foot's falling, crashing and sinking voices.
+- DeploySound, UndeploySound, CreateSound and the Impact sounds.
+
+### Simulation
+
+- No sound decision draws from Scen.Random. The Ion storm's lightning
+  sound does in the exe, and Ion.cpp keeps that draw. (V)
+- Host check: phase5-fight with RA2_CRC_LOG=1 gives the same CRC lines
+  as the build before m6.3 over all 1351 frames. (V)
