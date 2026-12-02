@@ -21,6 +21,12 @@ public:
     InfantryClass(InfantryTypeClass *type, HouseClass *house);
     virtual ~InfantryClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit InfantryClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     virtual RTTIType What_Am_I(void) const { return RTTI_INFANTRY; }
     virtual int Size_Of(void) const { return 0x5D8; }
     virtual TechnoTypeClass const *Techno_Type_Class(void) const;

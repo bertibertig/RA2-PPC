@@ -468,3 +468,22 @@ void RocketLocomotionClass::Explode(void)
     // vtable +0xF0 (UnInit): off the map, deleted at the end of the frame.
     Combat_Remove(Owner);
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x0063EBA0 / 0x0053D360 (the rules set comes from the owner's type, Rules()): the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void RocketLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.Coord(0x18, DestinationCoord);
+    Persist_Timer(image, 0x24, MissionTimer);
+    image.I32(0x30, MissionDuration);
+    Persist_Timer(image, 0x34, TrailerTimer);
+    image.I32(0x40, State);
+    image.Double(0x48, Speed);
+    image.Float(0x50, Pitch);
+    image.I32(0x54, ApogeeDistance);
+}
+// ---- end Phase 7 ----

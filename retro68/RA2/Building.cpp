@@ -742,3 +742,103 @@ bool BuildingClass::Set_Owner(HouseClass *house, bool announce)
     return TechnoClass::Set_Owner(house, announce);
 }
 // ---- end ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. BuildingClass::Load (game.exe 0x0044EF90)
+// / Save (0x0044F2F0): after TechnoClass's part two pointer vectors
+// (+0x53C: data +0x540, count +0x54C; +0x554: data +0x558, count
+// +0x564; u32 count + items each). Load: unique ID table, fix-ups for
+// +0x418 (Type), +0x41C, +0x438, +0x440, +0x444, +0x4D4, the 18 anims
+// +0x454.., +0x4C0 (3), +0x49C (8), +0x4E8 (the light) cleared. The port
+// keeps neither vector nor those pointers: the vectors are read and
+// dropped (logged when not empty) and saved empty.
+
+#include "TechnoPersist.h"
+
+BuildingClass::BuildingClass(NoInitClass const &x) :
+    TechnoClass(x)
+{
+    IsReadyToCommence = false;
+    Type = 0;
+    IsAllowedToSell = false;
+    IsToRebuild = false;
+    IsPowered = true;
+    Spotlight = 0;
+    AIRepairable = false;
+    Nominal = false;
+    IsBaseMarked = false;
+    OccupyCells[0] = Make_Cell(0x7FFF, 0x7FFF);
+}
+
+void BuildingClass::Persist(PersistImage &image)
+{
+    TechnoClass::Persist(image);
+    // ObjectClass's StageClass: the building's animation frame.
+    image.I32(0xE0, Build.Stage);
+    image.I32(0xE4, Build.TimerStart);
+    image.I32(0xEC, Build.TimerLength);
+    image.I32(0xF0, Build.Rate);
+    image.I32(0xF4, Build.Step);
+    image.Bool(0x32B, Build.IsPrimaryFactory);
+    image.Ptr(0x418, Type);
+    image.I32(0x42C, Build.BState);
+    image.I32(0x430, Build.QueueBState);
+    image.I32(0x43C, Build.LastStrength);
+    // The [Structures] flags (0x0044AB80 stores them there): +0x530 the
+    // power (GoOnline/GoOffline 0x0044D530), +0x599 Nominal, +0x59A
+    // rebuild, +0x59B AIRepairable, +0x5AC sellable.
+    image.Bool(0x530, IsPowered);
+    image.Bool(0x599, Nominal);
+    image.Bool(0x59A, IsToRebuild);
+    image.Bool(0x59B, AIRepairable);
+    image.Bool(0x5AC, IsAllowedToSell);
+    image.Bool(0x5AD, IsReadyToCommence);
+    image.Bool(0x5C8, Build.IsRepairing);
+    // Not in the image (port-only): Spotlight (the exe makes a
+    // BuildingLightClass at +0x478 instead), Build.IsReversed and
+    // Build.RepairTimerStart (Persist_Loaded), IsBaseMarked, BuildSound.
+}
+
+bool BuildingClass::Persist_Extra(PersistStream &stream)
+{
+    if (!TechnoClass::Persist_Extra(stream))
+        return false;
+    for (int v = 0; v < 2; v++) {
+        int count = 0;
+        if (!stream.I32(count))
+            return false;
+        if (!stream.Loading)
+            continue;
+        if (count < 0 || count > 0x10000) {
+            stream.Failed = true;
+            return false;
+        }
+        if (count > 0)
+            Persist_Log("BuildingClass: vector %d with %d entries dropped", v, count);
+        if (!stream.Skip((unsigned)count * 4))
+            return false;
+    }
+    return true;
+}
+
+void BuildingClass::Persist_Loaded(void)
+{
+    TechnoClass::Persist_Loaded();
+    // The foundation cells (the normal constructor's).
+    int width;
+    int height;
+    Foundation_Size(Type != 0 ? Type->Foundation : 0, width, height);
+    int n = 0;
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < width && n < 63; x++)
+            OccupyCells[n++] = Make_Cell(x, y);
+    OccupyCells[n] = Make_Cell(0x7FFF, 0x7FFF);
+    // A selling building runs its buildup backwards.
+    Build.IsReversed = Mission == MISSION_SELLING;
+    Build.RepairTimerStart = 0;
+    // The base area bits are in the cells' images (+0xDC); the flag
+    // follows Unlimbo's rule.
+    IsBaseMarked = !IsInLimbo && IsDown && !Base_Area_Excluded(this);
+}
+
+PERSIST_FACTORY(BuildingClass, RTTI_BUILDING);

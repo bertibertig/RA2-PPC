@@ -1463,3 +1463,32 @@ bool DriveLocomotionClass::While_Moving(bool nospeed)
     Drive_Step_To(foot, use, foot->Get_Cell());
     return false;
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x0049F880 / 0x0049F900 (Ship 0x00675840 / 0x006758C0 the same layout): the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void DriveLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.I32(0x1C, CurrentRamp);
+    image.I32(0x20, PreviousRamp);
+    image.I32(0x24, SlopeTimerStart);
+    image.I32(0x2C, SlopeTimerLeft);
+    image.I32(0x30, SlopeRate);
+    image.Coord(0x34, DestinationCoord);
+    image.Coord(0x40, HeadToCoord);
+    image.I32(0x4C, SpeedAccum);
+    image.Double(0x50, TargetSpeed);
+    image.I32(0x58, TrackNumber);
+    image.I32(0x5C, TrackIndex);
+    image.Bool(0x60, IsOnShortTrack);
+    image.Bool(0x61, IsTurretLockedDown);
+    image.Bool(0x62, IsRotating);
+    image.Bool(0x63, IsDriving);
+    image.Bool(0x64, IsRocking);
+    image.Bool(0x65, UnLocked);
+    // +0x68 Piggybackee: the flag and the carried locomotor follow the image.
+}
+// ---- end Phase 7 ----

@@ -794,3 +794,28 @@ void FlyLocomotionClass::Landing_AI(void)
         }
     }
 }
+
+// ---- Phase 7 (m7.2): save games (Locomotion.cpp Locomotor_Persist) ----
+// game.exe 0x004BF440 / 0x0053D360: the image after LocomotionClass's part.
+
+#include "TechnoPersist.h"
+
+void FlyLocomotionClass::Persist(PersistImage &image)
+{
+    LocomotionClass::Persist(image);
+    image.Bool(0x18, AirportBound);
+    image.Coord(0x1C, DestinationCoord);
+    image.Coord(0x28, Coord28);
+    image.Bool(0x34, IsMoving);
+    image.I32(0x38, TargetHeight);
+    image.Double(0x40, TargetSpeed);
+    image.Double(0x48, CurrentSpeed);
+    image.Bool(0x50, IsTakingOff);
+    image.Bool(0x51, IsLanding);
+    image.Bool(0x52, LandingAnimDone);
+    image.Bool(0x53, IsCrashing);
+    image.I32(0x54, CrashRate);
+    image.I32(0x58, FallAccum);
+    image.Bool(0x5C, NoLanding);
+}
+// ---- end Phase 7 ----

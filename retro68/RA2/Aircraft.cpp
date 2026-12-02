@@ -983,3 +983,39 @@ int AircraftClass::Mission_Attack(void)
     }
     return Control().Normal_Delay() + Scen.Random.Random_Ranged(0, 2);
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. AircraftClass::Load (game.exe 0x0041AB80):
+// as UnitClass's, fix-ups for +0x5AC (Type) and +0x5B4 (not kept by the
+// port). Save (0x0041AD10) is FootClass's.
+
+#include "Persist.h"
+
+AircraftClass::AircraftClass(NoInitClass const &x) :
+    FootClass(x)
+{
+    Unknown5B0 = false;
+    HasPassengers = false;
+    IsLocked = false;
+    PassesLeft = 5;
+    Type = 0;
+    IsKamikaze = false;
+}
+
+void AircraftClass::Persist(PersistImage &image)
+{
+    FootClass::Persist(image);
+    image.Ptr(0x5AC, Type);
+    image.Bool(0x5B0, Unknown5B0);
+    image.Bool(0x5B1, HasPassengers);
+    image.Bool(0x5B2, IsKamikaze);
+    image.Bool(0x5BA, IsLocked);
+    image.I8(0x5BB, PassesLeft);
+}
+
+void AircraftClass::Persist_Loaded(void)
+{
+    FootClass::Persist_Loaded();
+}
+
+PERSIST_FACTORY(AircraftClass, RTTI_AIRCRAFT);

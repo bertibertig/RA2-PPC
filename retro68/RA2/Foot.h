@@ -53,6 +53,13 @@ public:
     // derived destructors call Leave_Teams while their vtable still
     // answers Techno_Type_Class.
     virtual ~FootClass(void);
+
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit FootClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
     void Leave_Teams(void);
 
     // vtable +0xD4 (game.exe 0x004C5E40): TechnoClass::Unlimbo, then the

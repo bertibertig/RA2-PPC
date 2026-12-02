@@ -20,6 +20,12 @@ public:
     UnitClass(UnitTypeClass *type, HouseClass *house);
     virtual ~UnitClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h, TechnoPersist.h) ----
+    explicit UnitClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     virtual RTTIType What_Am_I(void) const { return RTTI_UNIT; }
     virtual int Size_Of(void) const { return 2000; }
     virtual TechnoTypeClass const *Techno_Type_Class(void) const;

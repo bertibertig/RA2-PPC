@@ -201,3 +201,170 @@ bool Loco_Trace_Once(bool &once)
     return true;
 }
 // ---- end m5.7 ----
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The locomotors are COM objects saved by
+// their foot through OleSaveToStream (FootClass::Save 0x004C9FE0): the
+// CLSID, then CLSIDs::Save (0x0053D360: u32 address + Size_Of bytes,
+// vtable +0x24 of the persist interface), then for the IPiggyback ones
+// (Drive 0x0049F900, Ship 0x006758C0, Walk 0x0071F9C0, DropPod
+// 0x004A6240, Teleport 0x006E1810) a byte flag and the carried
+// locomotor the same way. Load: CLSIDs::Load 0x0053D3C0 (announces the
+// address, keeps the reference count +0x14, fix-ups for +0x08/+0x0C)
+// and the classes' Load (Drive 0x0049F880, ...).
+
+#include "Persist.h"
+
+#include <stdlib.h>
+
+// Persist.cpp's table lookup by RTTI class name (defined there with
+// external linkage, not declared in Persist.h).
+PersistClassEntry const *Persist_Class_By_Name(char const *name);
+
+namespace {
+
+// Per kind: the exe class (Persist.cpp's table), Size_Of and whether
+// the class is IPiggyback.
+struct LocoSaveInfo {
+    char const *Name;
+    int Size;
+    bool Piggyback;
+};
+
+LocoSaveInfo const LocoSave[LOCO_KIND_COUNT] = {
+    {0, 0, false},                              // LOCO_BASE (no class)
+    {"DriveLocomotionClass", 0x70, true},       // 0x004A4CA0
+    {"HoverLocomotionClass", 0x78, false},      // 0x004FEEC0
+    {"TunnelLocomotionClass", 0x3C, false},     // 0x006F13A0
+    {"WalkLocomotionClass", 0x3C, true},        // 0x0071FE30
+    {"DropPodLocomotionClass", 0x30, true},     // 0x004A6660
+    {"FlyLocomotionClass", 0x60, false},        // 0x004BFAF0
+    {"TeleportLocomotionClass", 0x4C, true},    // 0x006E1BE0
+    {"MechLocomotionClass", 0x34, false},       // 0x00593300
+    {"ShipLocomotionClass", 0x70, true},        // 0x0067AB80
+    {"JumpjetLocomotionClass", 0x90, false},    // 0x00531320
+    {"RocketLocomotionClass", 0x58, false},     // 0x0063ED30
+};
+
+LocomotorKind Loco_Kind_Of(PersistCLSID const &clsid)
+{
+    PersistClassEntry const *entry = Persist_Class_By_CLSID(clsid);
+    if (entry == 0)
+        return LOCO_NONE;
+    for (int k = 1; k < LOCO_KIND_COUNT; k++)
+        if (strcmp(LocoSave[k].Name, entry->Name) == 0)
+            return (LocomotorKind)k;
+    return LOCO_NONE;
+}
+
+} // namespace
+
+// CLSIDs::Save/Load's part: +0x08 the owner (ILocomotion's LinkedTo
+// +0x0C is the same object), +0x10 the power. +0x11 (dirty) and +0x14
+// (the reference count) are COM state.
+void LocomotionClass::Persist(PersistImage &image)
+{
+    image.Ptr(0x08, Owner);
+    if (!image.Loading) {
+        image.Put32(0x0C, Swizzle_Id(Owner));
+        image.Put32(0x14, 1);
+    }
+    image.Bool(0x10, Powered);
+}
+
+bool Locomotor_Persist(PersistStream &stream, LocomotionClass *&loco)
+{
+    PersistCLSID clsid;
+    memset(clsid.Bytes, 0, sizeof(clsid.Bytes));
+    if (!stream.Loading) {
+        if (loco == 0)
+            return stream.CLSID(clsid);  // OleSaveToStream(NULL): CLSID_NULL
+        LocomotorKind kind = loco->Kind();
+        PersistClassEntry const *entry =
+            kind > 0 && kind < LOCO_KIND_COUNT ? Persist_Class_By_Name(LocoSave[kind].Name) : 0;
+        if (entry == 0) {
+            Persist_Log("locomotor kind %d has no CLSID", (int)kind);
+            stream.Failed = true;
+            return false;
+        }
+        clsid = entry->CLSID;
+        unsigned id = Swizzle_Id(loco);
+        stream.CLSID(clsid);
+        stream.U32(id);
+        int size = LocoSave[kind].Size;
+        unsigned char *data = (unsigned char *)calloc(1, (size_t)size);
+        if (data == 0) {
+            stream.Failed = true;
+            return false;
+        }
+        PersistImage image(data, size, false);
+        loco->Persist(image);
+        stream.Write(data, (unsigned)size);
+        free(data);
+        if (LocoSave[kind].Piggyback) {
+            LocomotionClass **slot = loco->Piggyback_Slot();
+            LocomotionClass *carried = slot != 0 ? *slot : 0;
+            unsigned char flag = carried != 0 ? 1 : 0;
+            stream.U8(flag);
+            if (flag && !Locomotor_Persist(stream, carried))
+                return false;
+        }
+        return !stream.Failed;
+    }
+
+    loco = 0;
+    unsigned start = stream.Position;
+    if (!stream.CLSID(clsid))
+        return false;
+    bool null = true;
+    for (int i = 0; i < 16; i++)
+        if (clsid.Bytes[i] != 0)
+            null = false;
+    if (null)
+        return true;
+    LocomotorKind kind = Loco_Kind_Of(clsid);
+    if (kind == LOCO_NONE) {
+        Persist_Log("unknown locomotor CLSID at %u", start);
+        stream.Failed = true;
+        return false;
+    }
+    unsigned id = 0;
+    stream.U32(id);
+    int size = LocoSave[kind].Size;
+    unsigned char *data = (unsigned char *)malloc((size_t)size);
+    if (data == 0 || !stream.Read(data, (unsigned)size)) {
+        free(data);
+        stream.Failed = true;
+        return false;
+    }
+    loco = Create_Locomotor(kind);
+    if (loco == 0) {
+        free(data);
+        stream.Failed = true;
+        return false;
+    }
+    Swizzle_Here_I_Am(id, loco);
+    PersistImage image(data, size, true);
+    loco->Persist(image);
+    free(data);
+    if (LocoSave[kind].Piggyback) {
+        unsigned char flag = 0;
+        if (!stream.U8(flag))
+            return false;
+        if (flag) {
+            LocomotionClass *carried = 0;
+            if (!Locomotor_Persist(stream, carried))
+                return false;
+            LocomotionClass **slot = loco->Piggyback_Slot();
+            if (slot != 0) {
+                delete *slot;
+                *slot = carried;
+            } else {
+                Persist_Log("%s: carried locomotor dropped (not ported)", LocoSave[kind].Name);
+                delete carried;
+            }
+        }
+    }
+    return !stream.Failed;
+}
+// ---- end Phase 7 ----
