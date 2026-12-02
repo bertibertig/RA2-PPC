@@ -167,6 +167,9 @@ public:
     // building (Set_Owner) or repairs an allied damaged one; then it is
     // gone (own tag event 0x30, UnInit). True when it did that.
     bool Per_Cell_Capture(void);
+    // Phase 7 m7.4: the C4 part of 0x00500AA0 (MISSION_SABOTAGE, C4=yes):
+    // C4 on the NavCom building, then away (Infantry.cpp).
+    bool Per_Cell_Sabotage(void);
 };
 
 // 0x00A35E4C (count 0x00A35E58): every infantry.

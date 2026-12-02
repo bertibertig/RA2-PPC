@@ -272,7 +272,12 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
         // Campaign pass 2: vtable +0x16C (Get_Mission, 0x00594770), so a
         // queued Enter counts while the walker has not commenced it.
         MissionType current = Get_Mission();
-        if (current == 7 || current == 8 || current == 9) {
+        // Phase 7 m7.4 (0x00503252..0x005032A6): also Sabotage (0x11) for
+        // a C4 infantry (+0xC10) and Area Guard / Patrol / Guard for an
+        // engineer (+0xC11).
+        if (current == 7 || current == 8 || current == 9 || (current == MISSION_SABOTAGE && Type->C4)
+            || ((current == MISSION_AREA_GUARD || current == MISSION_PATROL || current == MISSION_GUARD)
+                && Type->Engineer)) {
             // Enter, Capture, Eaten (inferred names): the target itself.
             CellClass *objcell = Map[Coord_Cell(obj->Coord)];
             if (obj == NavCom || objcell == NavCom || obj == TarCom) {
@@ -903,6 +908,7 @@ bool InfantryClass::Spawn_Parachuted(CoordStruct const &coord)
 #include "WalkLocomotion.h"
 #include "Hdata.h"  // Phase 7 m7.4: MultiplayPassive
 #include "TEvent.h"  // Phase 7 m7.4
+#include "Super.h"   // Phase 7 m7.4: Techno_Is_Iron_Curtained
 
 // m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
 static bool LocoTraceOnce0 = false;
@@ -1012,6 +1018,44 @@ void InfantryClass::Scatter(CoordStruct const &threat, bool forced, bool nokiddi
     Scatter_To_Neighbour(start);
 }
 
+// game.exe 0x00500AA0, the C4 part (0x00501773..0x00501918): a C4
+// infantry (Type +0xC10) in MISSION_SABOTAGE standing in the building that
+// is its NavCom springs the building's tag (event 1). Unless the building
+// is being sold or iron-curtained (vtable +0x32C), the C4 goes on: the
+// building's +0x5AF, its timer (Frame, ftol(Rules C4Delay * 900)) and the
+// planter; already planted: the infantry only leaves (Assign_Destination
+// 0, Scatter from the building). Then it stops (AbortMotion 0x004CD9B0)
+// and scatters away from the building's centre. Not ported: the
+// building's vtable +0x13C (ftol(C4Delay * 450)), the infantry's
+// vtable +0x3F0 (0) and its +0x244 timer from vtable +0x2EC.
+bool InfantryClass::Per_Cell_Sabotage(void)
+{
+    if (Type == 0 || !Type->C4 || Get_Mission() != MISSION_SABOTAGE)
+        return false;
+    TechnoClass *found = Cell_Kind(Map[Get_Cell()], RTTI_BUILDING, false);
+    if (found == 0 || found != NavCom)
+        return false;
+    BuildingClass *building = static_cast<BuildingClass *>(found);
+    if (building->AttachedTag != 0)
+        building->AttachedTag->Spring(TEVENT_ENTERED_BY, this, Make_Cell(0, 0), false, 0);
+    if (building->Get_Mission() != MISSION_SELLING && !Techno_Is_Iron_Curtained(building)) {
+        if (building->IsGoingToBlow) {
+            Assign_Destination(0, true);
+            Scatter(building->Center_Coord(), true, true);
+            return true;
+        }
+        building->IsGoingToBlow = true;
+        building->C4TimerStart = Frame;
+        building->C4TimerLeft = Ftol_Int(Rule.C4Delay * 900.0);
+        building->C4AppliedBy = this;
+        RA2Log("C4: %s %ld plants C4 on %s %ld at frame %d (%d frames)", Name(), UniqueID, building->Name(),
+               building->UniqueID, Frame, building->C4TimerLeft);
+    }
+    Abort_Motion();
+    Scatter(building->Center_Coord(), true, true);
+    return true;
+}
+
 // game.exe 0x00500AA0, the building part of the capture missions
 // (0x00500D23..0x0050143A without the bridge hut, which Per_Cell_Enter
 // keeps): the building in the infantry's cell that is its NavCom or
@@ -1029,6 +1073,8 @@ void InfantryClass::Scatter(CoordStruct const &threat, bool forced, bool nokiddi
 // +0x290 from the infantry type +0xB90 and its vtable +0x2B4.
 bool InfantryClass::Per_Cell_Capture(void)
 {
+    if (Per_Cell_Sabotage())
+        return true;
     MissionType mission = Get_Mission();
     if (Type == 0 || (mission != MISSION_CAPTURE && mission != MISSION_AREA_GUARD && mission != MISSION_PATROL))
         return false;

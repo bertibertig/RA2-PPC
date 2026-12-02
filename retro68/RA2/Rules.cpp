@@ -192,6 +192,7 @@ RulesClass::RulesClass(void) :
     // ---- end ----
 {
     PlayerScatter = false;  // m5.7-transport
+    C4Delay = 0.0;          // Phase 7 m7.4
     for (int i = 0; i < DEFAULT_SYSTEMS; i++)
         DefaultSystems[i] = 0;
     for (int land = 0; land < LAND_TYPES; land++) {
@@ -301,6 +302,7 @@ void RulesClass::Process(CCINIClass &ini)
     // ---- m5.7-transport ----
     PlayerScatter = ini.Get_Bool("CombatDamage", "PlayerScatter", PlayerScatter);
     // ---- end ----
+    C4Delay = ini.Get_Double("CombatDamage", "C4Delay", C4Delay);  // Phase 7 m7.4
     Radiation(ini);
     // 0x00647D40 [ElevationModel], 0x00647DE0 [WallModel]: numbers only.
     Audio_Visual(ini);
