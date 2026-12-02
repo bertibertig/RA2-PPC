@@ -732,15 +732,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Chronosprung (Ab- und Ankunft), Fallschirmabwurf, V3-Start,
       Umgebungsgeräusche aus Triggern (Aktion 99/116). Bildrate auf dem
       PowerBook im großen Gefecht beobachten.
-- [ ] Auswertung einer Kampagnenmission (m6.4, noch nicht committet): beim
+- [ ] Auswertung einer Kampagnenmission (m6.4, a7274e6): beim
       Einlaufen des Emblems klingt das Emblem-Geräusch (Schleife) zur
       SCORE-Musik; „Weiter“ beendet es, es hallt nicht in die Kartenwahl
       nach.
-- [ ] Neustart einer Mission über Esc → Neustart (m6.4, noch nicht
-      committet): danach bietet der Sound-Dialog nur die Titel der
+- [ ] Neustart einer Mission über Esc → Neustart (m6.4, a7274e6): danach bietet der Sound-Dialog nur die Titel der
       ersten Mission (Musik späterer Missionen wieder gesperrt), wie im
       Original.
-- [ ] Großes Gefecht mit Ton auf dem PowerBook (m6.5, noch nicht
-      committet): Skirmish mit Musik, EVA und vielen Schüssen läuft
+- [ ] Großes Gefecht mit Ton auf dem PowerBook (m6.5, a7274e6): Skirmish mit Musik, EVA und vielen Schüssen läuft
       flüssig (~35 fps gemessen); kurze Hänger nur, wenn sehr viele
       Geräusche gleichzeitig beginnen. Kein Knacksen im Ton.

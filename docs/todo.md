@@ -1,7 +1,10 @@
 # Todo
 
-Current phase: **5 — Simulation** (docs/plan.md); first pass m5.1–m5.9
-done 2026-11-30 (milestone m5), exit criterion (identical CRC) still open.
+Current phase: **7 — Save games and full content** (docs/plan.md).
+Phase 6 (video + audio) done 2026-12-02: exit criterion met on the
+PowerBook (intro and ALL01 briefing in sync, busy battle 35.2 fps with
+sound); the open m6 items below stay as follow-ups. Phase 5 done
+2026-12-02 (playable; identical CRC moved to the final phase D).
 Phase 0 done 2026-11-27 (results: docs/findings.md).
 
 ## Phase 0 (done 2026-11-27)
@@ -534,6 +537,11 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
             power output/drain, the cameos (StripClass draw 0x0067F800,
             factory links 0x0067C530).
       - [ ] Mini map (0x0063B910, 0x00633210, 0x00630350, 0x00633D30),
+            with RadarEventClass (0x0063B5B0..0x0063C640: the event list
+            gates EVA UnitReady/under attack; its lifetime is the zoom
+            animation plus table 0x007A8D58 +8 frames, so it needs the
+            mini map's cell-to-pixel scale) and the radar's movie mode
+            (Phase 6 m6.1/m6.2 open items),
             radar switch-on sound, tool tips, the layers' AI/input,
             the command bar's actions (0x006F5940..), credit sounds.
       - [ ] Soviet sidebar against ra2ref; PowerBook run.
@@ -1402,7 +1410,9 @@ belong to phase D.
 ## Phase 6 — Video + audio complete
 
 Exit (docs/plan.md): intro and a briefing play in sync on the PowerBook;
-music + effects in a busy battle within budget.
+music + effects in a busy battle within budget. **Done 2026-12-02**
+(m6.5 below); the unchecked items are follow-ups (radar ones with the
+mini map, Phase 4 sidebar list; the tail with Phase 8).
 
 ### m6.1 Movies in the game
 

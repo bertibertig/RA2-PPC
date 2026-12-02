@@ -187,7 +187,11 @@ re-check below; open details in docs/todo.md "Final polish" and "Phase
 2026-11-30, milestone m5; the frame-exact CRC moved to the final phase D
 (2026-12-01). **Phase 5 done 2026-12-02** (m5.10: playable; the skirmish AI
 beats a passive player on all five fixed seeds, ALL01/SOV01 play to the
-next mission on the PowerBook; open details in docs/todo.md "Phase 5").
+next mission on the PowerBook; open details in docs/todo.md "Phase 5"). **Phase 6 done 2026-12-02** (m6.1–m6.5: mission movies, EVA,
+battle sounds, in-game music; the intro and the ALL01 briefing in sync
+on the PowerBook, a busy battle at 35.2 fps with music, EVA and effects;
+the radar's events and transmission movies wait for the mini map, open
+details in docs/todo.md "Phase 6").
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.
