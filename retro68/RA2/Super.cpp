@@ -782,6 +782,7 @@ void Special_Cameo_Click(int index)
         SuperTargeting = index;
         PlayerPtr->Production.PendingType = -1;
         Unselect_All();
+        EVA_Speak("EVA_SelectTarget");  // m6.2: 0x00680C95
         RA2LogAlways("m5.9: targeting %s", super->Type->ID);
         return;
     }

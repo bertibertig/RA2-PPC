@@ -21,6 +21,7 @@
 #include "Tag.h"  // m5.6
 #include "Building.h"  // m5.8
 #include "Economy.h"   // m5.8
+#include "Vox.h"      // m6.2
 
 TypeList<UnitClass *> Units;
 
@@ -352,6 +353,8 @@ bool UnitClass::Try_To_Deploy(void)
     if (!fits) {
         IsDeploying = false;
         RA2Log("m5.4: %s cannot deploy at %d,%d", Name(), cell.X, cell.Y);
+        if (Vox_Is_Current_Player(House))
+            EVA_Speak("EVA_CannotDeployHere");  // m6.2: 0x006FE0E2
         return false;
     }
     // Turn to the deploy facing first (0x006FE17A: the 8-bit facing).

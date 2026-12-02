@@ -1415,12 +1415,44 @@ music + effects in a busy battle within budget.
 
 ### m6.2 EVA speech (VoxClass)
 
-- [ ] EVA.INI (0x00716590/0x007163F0), per-side voices, Speak/the
+- [x] EVA.INI (0x00716590/0x007163F0), per-side voices, Speak/the
       speech AI 0x00715BA0 in Audio_Service, speech volume 0x00715EF0,
-      suspend/resume around movies (0x00716980/0x007169F0).
-- [ ] Every EVA_Speak call site speaks; trigger action 21 and team
-      script speech; EVA lines still missing at their call sites
-      (construction complete, unit ready, base under attack, ...).
+      suspend/resume around movies (0x00716980/0x007169F0)
+      (RA2/Vox.cpp; docs/findings.md "EVA speech (m6.2)"). Host:
+      sample-exact against the decoded WAVs.
+- [x] Every EVA_Speak call site speaks; trigger action 21 (INTERRUPT);
+      team script action 24 does nothing in the exe either (the port's
+      log still says "unported", Team.cpp left for the merge); new call
+      sites: unit ready moved to Place_Object (0x004E6E99), cannot deploy
+      here (Place_Object, Try_To_Deploy), building/training, on hold,
+      canceled, unable to comply (sidebar click), select target, new
+      construction options, structure sold, superweapon detected
+      (Grand_Opening); Reset at the end of a game (0x00672E70); House
+      AI's wait for the line before win/lose.
+- [ ] RadarEventClass (0x0063B5B0, Restate.cpp; table 0x007A8D58): its
+      same-type suppression gates UnitReady (type 6, 2 cells), base/ally
+      under attack and ore miner under attack; without it every unit
+      speaks "unit ready".
+- [ ] EVA call sites in code not ported yet: base/ally under attack
+      (HouseClass::Attacked 0x004E4F60 from BuildingClass::Take_Damage
+      0x0043EE70), ore miner under attack (UnitClass::Take_Damage
+      0x006FCA30, Temporal 0x006E27B0), unit lost (0x004C83C0), unit sold
+      (0x004C8A40, 0x0044668E), tech building lost/captured and building
+      captured (Set_Owner 0x00444660), building on/off line (0x0044D3E0/
+      0x0044D530), repairing/unit repaired (0x00443680, 0x00447260),
+      insufficient funds on repair (0x00447A6A), primary building
+      selected (0x00444580), rally point (0x0044029C), beacons
+      (0x0042E370), spy infiltration (0x00452390), garrison/abandon
+      (0x00453300), crate upgrades (0x00477FD6), unit promoted
+      (0x006C74C0, veterancy), alliances (0x004E5660/0x004E5A70, ally
+      under attack), battle control terminated (0x0065E590), new terrain
+      discovered (0x006B1650), radar incoming transmission (0x00633C40,
+      Hold/Unhold), cannot deploy in Display (0x0049BB20).
+- [ ] Superweapon detected: the super type's +0x24/+0xC0 building
+      counter test (0x00442FD3) is not ported.
+- [ ] Save/load of the queues (0x00716790/0x007167D0) with save games.
+- [ ] PowerBook: listen (no capture yet), the speech decode's CPU
+      (IMA ADPCM mono through the mixer), the 7 s stream ring (77 KB).
 
 ### m6.3 Sounds in the battle
 

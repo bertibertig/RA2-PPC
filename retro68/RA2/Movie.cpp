@@ -14,6 +14,7 @@
 #include "Externs.h"
 #include "Gscreen.h"
 #include "Keyboard.h"
+#include "Vox.h"
 #include "Wwmous.h"
 
 #include "ra2_platform.h"
@@ -133,9 +134,10 @@ void Play_Movie(char const *name, int theme, bool clear_after, bool stretch, boo
     BinkMovie movie(found);
     movie.NoEscape = no_escape;
     if (!MovieSoundSuspended) {
-        // The EVA speech stream is suspended (0x00716980, VoxClass, not
-        // ported), the streams are held and paused, and two of the
-        // category faders ramp to half.
+        // The EVA speech stream is suspended (0x00716980), the streams
+        // are held and paused, and two of the category faders ramp to
+        // half.
+        VoxClass::Suspend();
         Audio_Streams_Hold_All();
         Audio_Streams_Pause_All();
         if (Attribs8 != 0)
@@ -159,7 +161,7 @@ void Play_Movie(char const *name, int theme, bool clear_after, bool stretch, boo
             Attribs8->Volume.Adjust(0x4000);
         if (Attribs6 != 0)
             Attribs6->Volume.Adjust(0x4000);
-        // 0x007169F0: the EVA speech stream resumes (not ported).
+        VoxClass::Resume();  // 0x007169F0: the EVA speech stream resumes
         MovieSoundSuspended = false;
     }
     if (clear_after) {

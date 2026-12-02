@@ -55,6 +55,7 @@
 #include "Mouse.h"
 #include "UICmnds.h"
 #include "Vocclass.h"
+#include "Vox.h"
 #include "Voxel.h"
 #include "Wwmous.h"
 #include "ra2_autotest.h"
@@ -683,8 +684,8 @@ static void Play_Startup_Movies(void)
 }
 
 // Part of Init_Game (game.exe 0x005123C1..0x005125B1): SOUND.INI into
-// the VocClass list, EVA.INI (VoxClass 0x00716590/0x007163F0, not ported:
-// only checked) and THEME.INI into the theme list, then the theme scan.
+// the VocClass list, EVA.INI into the VoxClass list (0x00716590/
+// 0x007163F0) and THEME.INI into the theme list, then the theme scan.
 // A missing or unloadable file ends Init_Game, as in the exe.
 static bool Init_Sound_Lists(void)
 {
@@ -708,7 +709,13 @@ static bool Init_Sound_Lists(void)
         RA2Log("Failed to find EVA.INI!");
         return false;
     }
-    RA2Log("unported: VoxClass EVA.INI (0x00716590, 0x007163F0)");
+    CCINIClass eva_ini;
+    if (eva_ini.Load(eva, false) == 0) {
+        RA2Log("Failed to load EVA.INI!");
+        return false;
+    }
+    VoxClass::Clear();
+    VoxClass::Init(eva_ini);
 
     RA2Log("Reading THEME.INI");
     CCFileClass theme("THEME.INI");
@@ -1386,15 +1393,13 @@ void Shell_Focus_Redraw(bool force)
 // Part of Select_Game (game.exe 0x0051431F..0x005143AA, the quit path):
 // the theme fades; while it and an EVA line still play, at most 3000
 // timer units (0x00839980: timeGetTime >> 4) pass with Game::CallBack;
-// then the theme stops. The EVA test (0x00715E20) is the speech stream's
-// here (the speech AI is not ported), so the theme stops at once, as in
-// the exe without speech.
+// then the theme stops (the EVA test is VoxClass::Is_Speaking,
+// 0x00715E20).
 static void Quit_Music(void)
 {
     Theme.Stop(true);
     DWORD end = (timeGetTime() >> 4) + 3000;
-    while (Theme.Still_Playing() && SpeechStream != 0 && Audio_Stream_Is_Playing(SpeechStream) &&
-           (timeGetTime() >> 4) < end) {
+    while (Theme.Still_Playing() && VoxClass::Is_Speaking() && (timeGetTime() >> 4) < end) {
         Call_Back();
         Sleep(1);  // port only: the exe's audio threads run by themselves
     }
@@ -1587,7 +1592,6 @@ int Select_Game(void)
 // set nowhere the port reaches (inferred: an older side archive).
 MixFileClass *SideMix = 0;      // 0x00837500 SIDEC%02d.MIX (inferred name)
 MixFileClass *SideNCMix = 0;    // 0x00837504 SIDENC%02d.MIX (inferred name)
-int SideArtSide = 0;            // 0x00AD0958 (inferred name; 0x007168C0 stores it)
 
 // game.exe 0x0051A330 (__fastcall side; inferred name Init_Side_Art):
 // the player's side's archives SIDEC%02d.MIX (cached) and SIDENC%02d.MIX
@@ -1612,7 +1616,7 @@ bool Init_Side_Art(int side)
         delete SideNCMix;
         SideNCMix = 0;
     }
-    SideArtSide = side;
+    VoxClass::Set_Side(side);  // 0x007168C0: EVA speaks with the side's voice
     char name[0x20];
     wsprintfA(name, "SIDEC%02d.MIX", side + 1);
     RA2Log("Initilizing %s", name);

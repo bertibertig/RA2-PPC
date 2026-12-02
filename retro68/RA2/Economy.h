@@ -58,8 +58,8 @@ CellStruct Near_By_Location(CellStruct const &cell, FootClass *object);
 // logged only.
 void Building_Dock_Anim(BuildingClass *building, int anim, bool start);
 
-// game.exe 0x00715B40 (VoxClass::Speak): the EVA voice `name` (an
-// [EVA] key of eva.ini). The speech itself is Phase 6: logged only.
+// game.exe 0x00715B40 (VoxClass::Play): the EVA voice `name` (a
+// [DialogList] name of EVA.INI); defined in Vox.cpp (m6.2).
 void EVA_Speak(char const *name);
 
 #endif

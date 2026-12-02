@@ -97,6 +97,7 @@ set(RA2_GAME_SOURCES
     RA2/Tiberium.cpp
     RA2/Crate.cpp  # Phase 5 finishing (skirmish-start): the crates
     RA2/Vocclass.cpp
+    RA2/Vox.cpp
     RA2/Matrix3d.cpp
     RA2/Motlib.cpp
     RA2/Voxdraw.cpp

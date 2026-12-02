@@ -247,6 +247,8 @@ bool Audio_Stream_Is_Fading(AudioStreamClass *stream);  // game.exe 0x00407FF0
 void Audio_Stream_Pause(AudioStreamClass *stream);    // game.exe 0x00407ED0
 void Audio_Stream_Resume(AudioStreamClass *stream);   // game.exe 0x00407F20
 void Audio_Stream_Set_Volume(AudioStreamClass *stream, int volume);
+long long Audio_Stream_Last_Time(AudioStreamClass *stream);  // game.exe 0x00408060
+void Audio_Stream_Set_Name(AudioStreamClass *stream, char const *name);  // game.exe 0x00407FA0
 void Audio_Streams_Pause_All(void);                   // game.exe 0x00408190
 void Audio_Streams_Resume_All(void);                  // game.exe 0x00408210
 void Audio_Streams_Hold_All(void);                    // game.exe 0x00408120 (inferred name)
@@ -268,7 +270,7 @@ bool Audio_Is_Available(void);          // game.exe 0x00406F30
 bool Audio_Is_Enabled(void);            // game.exe 0x00406F40
 // game.exe 0x00406EA0 (inferred name Audio_Service): services the audio
 // at most every 0x21 ms: the events (0x004041B0), the VocClass queue
-// (0x00714330), the speech AI (0x00715BA0, not ported), the theme
+// (0x00714330), the speech AI (0x00715BA0, VoxClass::AI), the theme
 // (0x006E7CD0) and 0x007717C0 (unknown, not ported).
 void Audio_Service(void);
 

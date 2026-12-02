@@ -5029,3 +5029,95 @@ ui-*.txt).
     than 1024 (`machw.py restore-display` by hand).
 - Retro68's libretro implements unlink/rename as "return -1", so
   remove() does nothing on the Mac; the file is deleted with HDelete.
+
+## EVA speech (m6.2, VoxClass)
+
+V = verified (disassembly, data, host dump), I = inferred.
+
+- VoxClass is 0x007156D0..0x007169F0 (the module map says
+  "VeinholeMonster.cpp (near)"; the port's file is RA2/Vox.cpp, name
+  inferred). Functions and inferred names in re/symbols/functions.csv. (V)
+- EVA.INI (in local.mix of RA2.MIX): [DialogList] (356 entries in the
+  German data) names the voices; each [EVA_...] section has Text=
+  (unused by the exe), Volume= (float, default 1.0, read but never
+  used), Type= (QUEUE 1, STANDARD 0, INTERRUPT 2, QUEUED_INTERRUPT 3;
+  default STANDARD), Priority= (LOW 0, NORMAL 1, IMPORTANT 2, CRITICAL 3;
+  default NORMAL), Russian= and Allied= (8-character WAV names; ceva048 /
+  csof048 for EVA_ConstructionComplete). A VoxClass is 0x4C bytes: name
+  +0x00 (0x28), Volume +0x28, Russian +0x2C, Allied +0x35, Priority
+  +0x40, Type +0x44, status +0x48 (0 playing, 1 queued, 2 idle).
+  Init_Game: VoxClass::Clear 0x00716590, then VoxClass::Init 0x007163F0
+  (an existing name re-reads its section). (V)
+- The voice set: Init_Side_Art 0x0051A330 stores the player's side in
+  0x00AD0958 (0x007168C0); non-zero (Soviet) takes Russian=, else
+  Allied=. The file is that name + ".WAV", played through the "EVA
+  Stream" 0x00AD095C (AudioStream::PlayWAV 0x00407A90 with from_mix = 1,
+  so CCFileClass: the WAVs are IMA ADPCM 22050 Hz mono in AUDIO.MIX of
+  LANGUAGE.MIX). The stream is made by 0x007156D0 from Audio_Init (3000
+  ms, raised to the stream minimum 7000 ms; channel category +0x94 the
+  voice level 0x00831450, +0x9C the level 0x00831460 that Play_Movie
+  fades). (V)
+- Requests: VoxClass::Play 0x00715B40 (__fastcall name, type; stack
+  priority) finds the index by strcmpi and calls PlayIndex 0x007158C0;
+  -1 takes the voice's Type/Priority. Every call site in the exe passes
+  -1/-1 except: trigger action 21 (0x006AEAD3: PlayIndex(Value,
+  INTERRUPT, -1), Value = the [DialogList] index from the trigger's
+  token, 0x00716640), EVA_BattleControlTerminated (INTERRUPT), the
+  radar's incoming transmission (0x00633C40: STANDARD, CRITICAL, then
+  Hold 0x00716940 until it ends) and 0x0059DCE0 (QUEUE). Team script
+  action 24 ("play speech") does nothing in the exe but complete the
+  step (0x006B7AD0 case 0x18). (V)
+- PlayIndex: nothing without the stream, for a bad index, while held
+  (0x00AD0878 > 0) or when the voice is the one playing. An INTERRUPT
+  while a line plays stops the stream, empties every queue and sets the
+  delay to 0. A voice already queued with the same type is not queued
+  again (0x00715AC0 searches criticals, pending, the QUEUE lists from
+  CRITICAL down, the queued interrupts). Then the speech AI runs at once.
+  (V)
+- Queue rules (0x007159D0): QUEUED_INTERRUPT → list 0x00AD0868; QUEUE →
+  the list of its priority (0x00AD08E0 + 12 × priority); CRITICAL
+  (STANDARD/INTERRUPT) → list 0x00AD0890; otherwise the single pending
+  slot 0x00AD0948, but only while both lists above are empty and the
+  pending line has a lower priority (it replaces it; the exe leaks the
+  old item); else the request is dropped. Items are appended (FIFO). (V)
+- Speech AI 0x00715BA0 (Audio_Service every 0x21 ms, PlayIndex,
+  Is_Speaking): returns in quiet mode (0x00A40D0C), without audio, while
+  the stream plays, until Audio_Get_Time > the stream's last activity
+  (+0x20, set by its data request 0x00407960 and stop 0x00407990 while
+  playing; 0x00408060) + the delay (500 ms after a line, 0 after an
+  interrupt), and while suspended (0x00AD08C8). Then the order: queued
+  interrupts, criticals (both free the pending line), the pending line,
+  the QUEUE lists from CRITICAL to LOW. A started line: delay 500, the
+  voice playing (0x00AD0954). (V)
+- Suspend 0x00716980 / Resume 0x007169F0 (Play_Movie and the pause pair
+  0x00406E40/0x00406E70): the stream pauses and a counter stops the AI.
+  Reset 0x007169A0 (0x00672E70 at the end of a game session, before
+  Do_Win/Do_Lose): the line stops, the queues empty, both counters 0.
+  Speech volume 0x00715EF0 = ftol(VoiceVolume × 255) into 0x007F9BD4,
+  which nothing reads; the audible level is the voice category (0.7 →
+  DirectSound index 69 = −5.35 dB = ×0.540). (V)
+- House::AI waits up to 120 SystemTimer ticks with Game::CallBack while
+  EVA speaks (Is_Speaking 0x00715E20) before setting the win (0x004E42B8)
+  or the loss (0x004E43F4); Do_Win/Do_Lose wait up to 300 ticks but run
+  after Reset, and Select_Game's quit path up to 3000. (V)
+- Call sites (0x00715B40 callers): the radar event 0x0063B5B0 gates
+  several (UnitReady type 6 in Place_Object, base/ally under attack in
+  HouseClass::Attacked 0x004E4F60, ore miner under attack): it returns
+  false while an event of the same type lives within its distance
+  (table 0x007A8D58, 16 bytes per type: distance, ?, duration, check
+  flag). RadarEventClass is not ported, so the port's UnitReady speaks
+  for every unit. Superweapon detected (Grand_Opening 0x00442FC7): other
+  houses in multiplayer, super index 0..3 = NuclearSiloDetected,
+  IronCurtainDetected, WeatherDeviceReady (sic), ChronosphereDetected.
+  The sidebar click 0x006809F0: UnableToComply (a busy building
+  factory), Building/Training (rtti 0x10 infantry) on a new order with a
+  free factory and on resuming a held one, OnHold (SUSPEND) and Canceled
+  (ABANDON) on the right button, SelectTarget for a targeted super.
+  StripClass::Add 0x0067EDF0 / SidebarClass::Add 0x0067C530:
+  NewConstructionOptions unless a scenario loads or the cameo is a
+  super's. (V)
+- Host test (2026-12-02, phase5-build): ConstructionComplete plays
+  ceva048.WAV at frames 513 and 785, NewConstructionOptions ceva049.WAV
+  at 26 and 651, UnitReady ceva062.WAV at 924 (after the earlier line
+  plus 500 ms). The dump matches the decoded WAV sample-exactly
+  (correlation 1.0000, residual 0.6 RMS) at gain 0.540 (VoiceVolume 0.7).

@@ -14,6 +14,7 @@
 #include "Mixfile.h"
 #include "Theme.h"
 #include "Vocclass.h"
+#include "Vox.h"
 #include "ra2_platform.h"
 
 #include "Pk.h"
@@ -403,8 +404,9 @@ bool Audio_Init(bool enable)
     Audio_Streams_Init();
     if (!Audio_Events_Init(AudioDevice, AudioIndex))
         enable = false;
-    // 0x007156D0 and 0x00715F10: the speech (EVA) and taunt streams.
-    SpeechStream = Audio_Stream_Create(AudioDevice, 3000, VoiceAttribs);
+    // 0x007156D0 (VoxClass, the "EVA Stream") and 0x00715F10: the speech
+    // (EVA) and taunt streams.
+    VoxClass::Init_Speech();
     TauntStream = Audio_Stream_Create(AudioDevice, 3000, VoiceAttribs);
     AudioEnabled = enable;
     RA2Log("Audio_Init: %s (%d channels, %d samples)", enable ? "audio on" : "no audio",
@@ -418,8 +420,7 @@ void Audio_Shutdown(void)
     if (AudioDevice != 0)
         AudioDevice->Stop_All();
     Audio_Events_Stop_All();
-    Audio_Stream_Destroy(SpeechStream);
-    SpeechStream = 0;
+    VoxClass::Shutdown_Speech();  // 0x00715780
     Audio_Stream_Destroy(TauntStream);
     TauntStream = 0;
     Audio_Events_Shutdown();
@@ -483,7 +484,8 @@ void Audio_Service(void)
     if (now - last > 0x21) {
         Audio_Events_AI();
         VocClass::Service();
-        // 0x00715BA0 (the speech AI) and 0x007717C0: not ported.
+        VoxClass::AI();  // 0x00715BA0
+        // 0x007717C0: not ported.
         Theme.AI();
         last = now;
     }
