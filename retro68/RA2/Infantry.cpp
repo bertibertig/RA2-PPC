@@ -835,6 +835,10 @@ void InfantryClass::Per_Cell_Process(PCPType why)
         // NextMission (vtable +0x1D4): the port's Assign_Mission sets the
         // mission at once.
         Look();
+        // ---- Phase 7 m7.4: the engineer's capture (before the enter
+        // part, as the exe tests the missions) ----
+        if (Per_Cell_Capture())
+            return;
         // ---- m5.7-transport ----
         if (Per_Cell_Enter())
             return;
@@ -897,6 +901,8 @@ bool InfantryClass::Spawn_Parachuted(CoordStruct const &coord)
 #include "Cell.h"
 #include "Team.h"
 #include "WalkLocomotion.h"
+#include "Hdata.h"  // Phase 7 m7.4: MultiplayPassive
+#include "TEvent.h"  // Phase 7 m7.4
 
 // m5.7: once-per-kind event lines (Loco_Trace_Once, Locomotion.h).
 static bool LocoTraceOnce0 = false;
@@ -1004,6 +1010,65 @@ void InfantryClass::Scatter(CoordStruct const &threat, bool forced, bool nokiddi
         }
     }
     Scatter_To_Neighbour(start);
+}
+
+// game.exe 0x00500AA0, the building part of the capture missions
+// (0x00500D23..0x0050143A without the bridge hut, which Per_Cell_Enter
+// keeps): the building in the infantry's cell that is its NavCom or
+// TarCom springs its tag (event 1, ENTERED_BY). An engineer (Type
+// +0xC11): an enemy building (HouseClass::Is_Ally 0x004E5580 false; a
+// MultiplayPassive house's CanBeOccupied building counts as friendly) that
+// is Capturable= changes owner (vtable +0x378, announce) unless it is
+// being sold (then the engineer gives up and scatters); a friendly one at
+// full strength: give up and scatter, else the repair (vtable +0x3A4, not
+// ported). Then the engineer's own tag (event 0x30) and UnInit.
+// The campaign session only: the multiplayer engineer damage
+// (0x00A3D298/0x00A3D2CC, EngineerDamage=) and the spy (+0xC12,
+// 0x00452390) are not ported, nor the house flag +0x18B, the engineer's
+// tag handed to the building (TagClass::ShouldReplace), the building's
+// +0x290 from the infantry type +0xB90 and its vtable +0x2B4.
+bool InfantryClass::Per_Cell_Capture(void)
+{
+    MissionType mission = Get_Mission();
+    if (Type == 0 || (mission != MISSION_CAPTURE && mission != MISSION_AREA_GUARD && mission != MISSION_PATROL))
+        return false;
+    TechnoClass *found = Cell_Kind(Map[Get_Cell()], RTTI_BUILDING, false);
+    if (found == 0 || (found != NavCom && found != TarCom))
+        return false;
+    BuildingClass *building = static_cast<BuildingClass *>(found);
+    if (building->Type != 0 && building->Type->BridgeRepairHut)
+        return false;  // the hut: Per_Cell_Enter's part
+    if (building->AttachedTag != 0)
+        building->AttachedTag->Spring(TEVENT_ENTERED_BY, this, Make_Cell(0, 0), false, 0);
+    if (Type->Engineer && building->Type != 0) {
+        bool ally = House != 0 && House->Is_Ally(building->House);
+        HouseClass *owner = building->House;
+        bool passive_occupiable = owner != 0 && owner->Type != 0 && owner->Type->MultiplayPassive
+                                  && building->Type->CanBeOccupied;
+        if (!ally && !passive_occupiable) {
+            if (building->Type->Capturable) {
+                if (building->Get_Mission() == MISSION_SELLING) {
+                    Assign_Destination(0, true);
+                    Scatter(building->Center_Coord(), true, true);
+                    return true;
+                }
+                RA2Log("Capture: %s %ld captures %s %ld of %s at frame %d", Name(), UniqueID, building->Name(),
+                       building->UniqueID, owner != 0 ? owner->IniName : "-", Frame);
+                building->Set_Owner(House, true);
+            }
+        } else {
+            if (building->Strength == building->Type->Strength) {
+                Assign_Destination(0, true);
+                Scatter(building->Center_Coord(), true, true);
+                return true;
+            }
+            RA2Log("unported: the engineer's repair of a friendly building (vtable +0x3A4)");
+        }
+    }
+    if (AttachedTag != 0)
+        AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING, this, Make_Cell(0, 0), false, 0);
+    Combat_Remove(this);
+    return true;
 }
 
 // game.exe 0x00500AA0, the entering part (0x005014BA..0x00501773)

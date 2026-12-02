@@ -161,6 +161,12 @@ public:
     // ported.
     bool Per_Cell_Enter(void);
     // ---- end ----
+    // Phase 7 m7.4: the building part of 0x00500AA0 for MISSION_CAPTURE
+    // (and the exe's 0xB/0x19): in the cell of the target building, its
+    // tag springs ENTERED_BY; an engineer captures a capturable enemy
+    // building (Set_Owner) or repairs an allied damaged one; then it is
+    // gone (own tag event 0x30, UnInit). True when it did that.
+    bool Per_Cell_Capture(void);
 };
 
 // 0x00A35E4C (count 0x00A35E58): every infantry.
