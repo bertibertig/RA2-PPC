@@ -5991,7 +5991,7 @@ game.exe,0x0050ff63,,Ini.CPP,unknown,near
 game.exe,0x00510071,,Ini.CPP,unknown,near
 game.exe,0x005101d0,INISection::Find_Entry,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510370,INIClass::Get_PKey,Ini.CPP,reconstructed,near; WWLib/Ini.cpp
-game.exe,0x00510460,,Ini.CPP,unknown,near
+game.exe,0x00510460,INIClass::Get_Time,Ini.CPP,reconstructed,"inferred name; ""hh:mm:ss"" -> ((h*60+m)*60+s)*60; campaign pass 3, port RA2/Scenario.cpp Get_Time"
 game.exe,0x00510610,INISection::WriteTime,Init.CPP,named,near
 game.exe,0x005106b0,Line_Cursors,Init.CPP,reconstructed,near; WWLib/Ini.cpp
 game.exe,0x00510760,,Init.CPP,unknown,near
@@ -11109,8 +11109,8 @@ game.exe,0x00639900,,Rawfile.cpp,unknown,near
 game.exe,0x00639930,,Rawfile.cpp,unknown,near
 game.exe,0x00639940,,Rawfile.cpp,unknown,near
 game.exe,0x00639970,,Rawfile.cpp,partial,near; port RA2/Aircraft.cpp (m5.7)
-game.exe,0x00639da0,,Rawfile.cpp,unknown,near
-game.exe,0x0063a050,,Rawfile.cpp,unknown,near
+game.exe,0x00639da0,TeamTypeClass::Create_Group,Teamtype.cpp,reconstructed,"inferred name; transports chain, Passengers, SpawnedInAir, veterancy; campaign pass 3, port RA2/Team.cpp"
+game.exe,0x0063a050,Place_Group,Teamtype.cpp,reconstructed,"inferred name; reinforcements at the edge or waypoint, ReinforceAdjacent cells; campaign pass 3, port RA2/Team.cpp"
 game.exe,0x0063a690,,Restate.cpp,unknown,near
 game.exe,0x0063a880,,Restate.cpp,unknown,near
 game.exe,0x0063aea0,,Restate.cpp,unknown,near
@@ -11585,7 +11585,7 @@ game.exe,0x006614d0,,Scenario.CPP,unknown,order
 game.exe,0x00661560,,Scenario.CPP,unknown,order
 game.exe,0x006615b0,,Scenario.CPP,unknown,order
 game.exe,0x00661650,,Scenario.CPP,unknown,order
-game.exe,0x00661770,,Scenario.CPP,unknown,calls
+game.exe,0x00661770,ScenarioClass::Read_Local_Variables,Scenario.CPP,reconstructed,"inferred name; the map [VariableNames] idx=name,value; campaign pass 3, port RA2/Scenario.cpp"
 game.exe,0x00661980,ScenarioClass::Read_INI,Scenario.CPP,partial,"port RA2/Scenario.cpp; [Basic], [Lighting]; movies, [Ranking], 0x00661770, player house set-up unported"
 game.exe,0x006625b0,,Scenario.CPP,unknown,order
 game.exe,0x00662e00,,Scenario.CPP,unknown,order
@@ -12903,8 +12903,8 @@ game.exe,0x0069a610,,stlscore.cpp,unknown,near
 game.exe,0x0069a620,,stlscore.cpp,unknown,near
 game.exe,0x0069a639,,stlscore.cpp,unknown,near
 game.exe,0x0069a640,,stlscore.cpp,unknown,near
-game.exe,0x0069a650,,stlscore.cpp,unknown,near
-game.exe,0x0069a7d0,,stlscore.cpp,unknown,path
+game.exe,0x0069a650,Campaign_Score_Screen,stlscore.cpp,partial,"inferred name; art, frame, dialog 0x103; sound Phase 6; campaign pass 3, port RA2/HouseWin.cpp"
+game.exe,0x0069a7d0,Campaign_Score_Procedure,stlscore.cpp,partial,"inferred name; par/elapsed time, texts, kills (Victory.Kills instead of the trackers); AudioController Phase 6; port RA2/HouseWin.cpp"
 game.exe,0x0069a86a,,stlscore.cpp,unknown,near
 game.exe,0x0069abd0,,Techno.CPP,unknown,near
 game.exe,0x0069ac00,,Techno.CPP,unknown,near
@@ -13607,8 +13607,8 @@ game.exe,0x006bcbb0,,Team.cpp,unknown,calls
 game.exe,0x006bce14,,Team.cpp,unknown,order
 game.exe,0x006bcf70,TeamClass::Find_Enemy_Building,Team.cpp,partial,inferred name; campaign pass 2: threat methods 0/1 taken as nearest; port RA2/Team.cpp; was: calls
 game.exe,0x006bd240,,Team.cpp,unknown,calls
-game.exe,0x006bd4b0,,Team.cpp,unknown,calls
-game.exe,0x006bd810,,Team.cpp,unknown,order
+game.exe,0x006bd4b0,TeamClass::Script_Unload,Team.cpp,reconstructed,"inferred name; script action 8; campaign pass 3, port RA2/Team.cpp"
+game.exe,0x006bd810,TeamClass::Has_Air_Transport,Team.cpp,reconstructed,"inferred name; campaign pass 3, port RA2/Team.cpp"
 game.exe,0x006bd870,,Team.cpp,unknown,order
 game.exe,0x006bd990,,Team.cpp,unknown,order
 game.exe,0x006bd9b0,,Team.cpp,unknown,calls
@@ -14629,11 +14629,11 @@ game.exe,0x006f2510,,TextLabel.cpp,unknown,near
 game.exe,0x006f25b0,,TextLabel.cpp,unknown,near
 game.exe,0x006f25c0,,TextLabel.cpp,unknown,near
 game.exe,0x006f26d0,,TextLabel.cpp,unknown,near
-game.exe,0x006f2710,,TextLabel.cpp,unknown,near
-game.exe,0x006f2750,,TextLabel.cpp,unknown,near
+game.exe,0x006f2710,Load_Campaign_Score_Art,TextLabel.cpp,reconstructed,"inferred name; A/S SCRBK, SCRT, SCRA; port RA2/Shell.cpp"
+game.exe,0x006f2750,Load_Campaign_Score_Art_Side,TextLabel.cpp,reconstructed,inferred name; folded into Load_Campaign_Score_Art; port RA2/Shell.cpp
 game.exe,0x006f2827,,TextLabel.cpp,unknown,near
-game.exe,0x006f2830,,TextLabel.cpp,unknown,near
-game.exe,0x006f2840,,TextLabel.cpp,unknown,near
+game.exe,0x006f2830,Campaign_Score_Convert,TextLabel.cpp,reconstructed,inferred name; SSCORE.PAL convert; port RA2/Shell.cpp
+game.exe,0x006f2840,Free_Campaign_Score_Art,TextLabel.cpp,reconstructed,inferred name; port RA2/Shell.cpp
 game.exe,0x006f2a30,Load_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; MPASCRNS/L or MPSSCRNS/L.SHP + MPASCRN/MPSSCRN.PAL by Scen +0x2239; port RA2/HouseWin.cpp
 game.exe,0x006f2ab0,Free_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; port RA2/HouseWin.cpp
 game.exe,0x006f2b40,,TextLabel.cpp,unknown,near
@@ -14655,8 +14655,8 @@ game.exe,0x006f3930,Draw_Shell_Screen,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3a20,Draw_Shell,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3a60,Draw_Shell_Map_Button,TextLabel.cpp,reconstructed,near; inferred name; SDMPBTN frame 0; port RA2/Shell.cpp
 game.exe,0x006f3ac0,Draw_Shell_Top_Panel,TextLabel.cpp,reconstructed,near; inferred name; SDTP frame 1; port RA2/Shell.cpp
-game.exe,0x006f3b20,Draw_Shell_Main_Screen_Anim,TextLabel.cpp,stub,near; inferred name; logs unported; port RA2/Shell.cpp
-game.exe,0x006f3bf0,,TextLabel.cpp,unknown,near
+game.exe,0x006f3b20,Draw_Shell_Main_Screen_Anim,TextLabel.cpp,reconstructed,"inferred name; title at MainScreenRect (+0x50 at 800); campaign pass 3, port RA2/Shell.cpp"
+game.exe,0x006f3bf0,Draw_Campaign_Score_Screen,TextLabel.cpp,reconstructed,inferred name; frame + score background; port RA2/Shell.cpp
 game.exe,0x006f3cd0,Draw_Score_Screen,Shell.cpp,reconstructed,Phase 5 finishing pass (ui); inferred name/file; shell frame + score picture at the main screen; port RA2/HouseWin.cpp
 game.exe,0x006f3d50,Load_Shell_Shapes,Shell.cpp,reconstructed,inferred name
 game.exe,0x006f3e30,Load_Shell_Palettes,Shell.cpp,reconstructed,inferred name

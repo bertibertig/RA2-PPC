@@ -4299,6 +4299,88 @@ branch.
   (ASan build) 8266 frames, SOV02 then 1365 frames at 401 us per frame
   (ASan), slowest 4 ms.
 
+## Campaign pass 3: transports, score screen, trigger order (m5.6)
+
+- (V host, ra2ref) The map's [VariableNames] are the scenario's local
+  variables, "index=name,value" (0x00661770); the global names come from
+  the rules' [VariableNames] (0x0065F385). ALL01's "Transport Retreat 2"
+  (local variable set, event 36) fires at frame 0 as in the reference.
+- (V host, ra2ref) Reinforcements (action 7 and the team types' Reinforce)
+  run Create_Group 0x00639DA0 and Place_Group 0x0063A050. Create_Group
+  builds the task force; a Full type with passengers is a transport (a
+  unit, or an aircraft when the task force has an air transport,
+  0x006BD810); transports are chained apart from the others, the first
+  one takes the others as Passengers; an aircraft transport with an
+  unloading script starts in the air (SpawnedInAir); VeteranLevel 0/2/3
+  gives -0.25/1.0/2.0; Full fills Storage; every member IsInitiated.
+  Place_Group puts the group at the house's Edge when the waypoint is
+  outside the usable area (not tunnel, not droppod) and otherwise at
+  Map_Nearby_Location of the waypoint; facing dir << 13 (aircraft
+  -0x8000), Unlimbo under ScenarioLoading++; a member that does not fit
+  tries the eight neighbour cells (ReinforceAdjacent tables, MOVE_OK);
+  if none fits, it and the rest of the group are deleted; non-aircraft
+  get GUARD. Team script action 8 (0x006BD4B0, unload): gathering, the
+  passengers' UNLOAD off building cells, then argument 1/3 frees the
+  passengers and 2/3 the transports (TransportsReturnOnUnload sends them
+  back to the archive target); action 37 deletes every member. ALL01's
+  "Transport Retreat 1" fires at frame 993 as in the reference.
+- (V host, screenshot) The campaign score (stlscore.cpp, 0x0069A650):
+  only Do_Win calls it, unless [Basic] SkipScore=yes; Do_Win stops the
+  mission timer first (Scen +0x61C += now - +0x614; +0x614 = -1; the
+  timer is timeGetTime >> 4, started in Start_Scenario). The side's art
+  (0x006F2710, soviet = !IsAllied): A/SSCRBK{SM,MD}.SHP background,
+  A/SSCRT title, A/SSCRA animation, A/SSCORE.PAL convert; 0x006F3BF0
+  draws the shell frame and the background, then dialog 0x103 runs
+  (0x0069A7D0): par time ParTime[difficulty] from [Ranking]
+  ParTimeEasy/Medium/Hard ("hh:mm:ss" read by 0x00510460 into
+  ((h*60+m)*60+s)*60, default 0xE10), elapsed time ("%02d:%02d:%02d" of
+  t/216000, t/3600%60, t/60%60), UnderPar/OverPar Title and Message
+  (CSF names from [Ranking], over par when the minutes exceed the par's),
+  kills of the human houses (exe: the four KilledX trackers, port:
+  Victory.Kills), the animation 0x72B (rect 0x005E6450 by side, +0x50 at
+  800 wide), theme SCORE; on 0x4EC the animation starts, on its wrap it
+  goes on from frame 0x1D; Continue (0x423) closes. The sound of Rules
+  +0x1A8 through the AudioController is Phase 6 (logged).
+  phase5-all01-win: ALL01 → score (Staff Sergeant title, par 00:15:00)
+  → Continue → ALL02.
+- (exe) MAPSEL: 0x0058F900/0x0058FA20 have no interactive map choice in
+  1.006; Do_Win takes the stage's first link (port as before). The
+  pass-2 note "score screen 0x0058F620 not ported" is superseded: the
+  campaign score is 0x0069A650 (above); movies stay Phase 6.
+- (V host, ra2ref) Trigger order: TagClass::Spring 0x006B3DF0 calls
+  AnnounceExpiredPointer at once for a volatile tag that fired;
+  LogicClass::PointerGotInvalid 0x0053E110 and MapClass vf19 0x00559E55
+  take it out of the logic list 0x00866164 and the map list 0x0086623C
+  without moving the loops' indices, so the next tag in the list is
+  skipped that frame (the tag's delete stays deferred). With that the
+  port matches the reference: SOV01 Lock Input and Start Ambients 2/5 at
+  frame 1, Panic Fat at 257; ALL01 Mission Start 2 at 1, Mission Start 3
+  at 46.
+- (exe, V host) Event 32 (building exists) is a house event: the house's
+  building tracker +0x5460 (indexed by the type's +0xB90) for Value
+  (0x006E6558, 0x00491D10). SOV01's "Iwo Jima Sound" (Other3, type 209 =
+  CAWASH19, the Iwo Jima memorial, made CanBeOccupied by the map) fires
+  when Other3's "Occupy Memorial" conscript (paradropped at 214; script
+  3,46 then 46 with 0x200D1 = type 209, nearest) garrisons it. In the
+  port the conscript reaches 93,120 at ~725 but a CIV2 (Civie1, Guard)
+  stands in the waypoint cell 94,120: the walker re-searches its 2-step
+  path every frame, its locomotor never stops, so Coordinate_Move
+  (0x006BA1A0: idle only when the NavCom is within CloseEnough and the
+  locomotor stands) never ends the line. The cause is the walker's
+  blocked-destination behaviour plus garrisoning (not ported), not the
+  trigger code.
+- (V host) SOV01 Unlock Input 1 (event 1, entered by house 13 = Player,
+  cell tag 105,131): the three paratrooper teams switch to the move line
+  at 661 in port and ref (guard 34); the port's walkers reach the tag at
+  907, the reference's at 930. Not ported in Coordinate_Move: the
+  gathering loop (members without IsInitiated +0x579 walk to the team's
+  zone until within Stray; TeamClass::Add 0x006B8CC0 sets IsInitiated
+  only for the first member; TeamClass::AI sets it for all when the team
+  starts reforming or forced active; the zone is Calc_Center 0x006B9610,
+  recomputed each AI while the team moves) and 0x006BA600 (+0x7C);
+  either may account for the 23 frames. Left open: it needs a position
+  trace of the paratroopers in ra2ref to decide.
+
 ## Crates and the multiplayer start (m5.x, finishing pass)
 
 Stream "skirmish-start" (port RA2/Crate.cpp). (V) = verified on the host

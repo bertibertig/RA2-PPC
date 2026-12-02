@@ -637,6 +637,118 @@ bool Map_Select_Next(void)
 
 }  // namespace
 
+// ---- campaign pass 3: the campaign score (stlscore.cpp) ----
+namespace {
+
+// The par time and the mission time as the score shows them
+// ("%02d:%02d:%02d" of t / 216000, t / 3600 % 60, t / 60 % 60).
+void Format_Score_Time(wchar_t *buffer, int size, int t)
+{
+    int hours = t / 60 / 60;
+    int hms[3] = {hours / 60, hours % 60, t / 60 % 60};
+    Format_Ints(buffer, size, L"%02d:%02d:%02d", hms, 3);
+}
+
+// The mission time so far (Scen +0x61C, plus the running part while
+// +0x614 holds a start).
+int Mission_Time(void)
+{
+    int t = Scen.ElapsedTimeTotal;
+    if (Scen.ElapsedTimeStart != -1)
+        t += (int)(GetTickCount() >> 4) - Scen.ElapsedTimeStart;
+    return t;
+}
+
+// game.exe 0x0069A7D0: the campaign score dialog 0x103. On 0x497 the par
+// time of the difficulty (0x6F1), the mission time (0x6F2), the under- or
+// over-par title and message (0x6F3/0x6F4; over par when the mission's
+// minutes exceed the par's), the kills of the human houses (0x6F6:
+// their KilledAircraft/Infantry/Unit/BuildingTypes trackers, House
+// +0x2288..+0x3AA0; the port counts HouseClass::Victory.Kills), the
+// animation 0x72B told to report its frames, the SCORE theme. On 0x4EC
+// (the transition is done) the animation starts (0x4D3); when it wraps
+// (0x4D8 with frame 0) it goes on from frame 0x1D. Continue (0x423)
+// closes. The AudioController (0x00ABD6A0) and the sound of Rules +0x1A8
+// are Phase 6's (logged).
+INT_PTR CALLBACK Campaign_Score_Procedure(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+    if (handled != 0)
+        return (INT_PTR)handled;
+    int *result = (int *)GetWindowLongA(dialog, DWL_USER);
+    switch (message) {
+    case 0x497: {
+        RA2Log("unported: the score's AudioController (0x00405BF0, Phase 6)");
+        int par = 0;
+        if (Scen.Difficulty >= 0 && Scen.Difficulty <= 2)
+            par = Scen.ParTime[Scen.Difficulty];
+        wchar_t buffer[0x40];
+        Format_Score_Time(buffer, 0x40, par);
+        Set_Text(dialog, 0x6F1, buffer);
+        int t = Mission_Time();
+        Format_Score_Time(buffer, 0x40, t);
+        Set_Text(dialog, 0x6F2, buffer);
+        bool over = t / 60 > par / 60;
+        Set_Text(dialog, 0x6F3, StringTable::LoadString(over ? Scen.OverParTitle : Scen.UnderParTitle));
+        Set_Text(dialog, 0x6F4, StringTable::LoadString(over ? Scen.OverParMessage : Scen.UnderParMessage));
+        int kills = 0;
+        for (int i = 0; i < Houses.Count(); i++)
+            if (Houses[i] != 0 && Houses[i]->IsPlayerControl)
+                kills += Houses[i]->Victory.Kills;
+        HWND anim = GetDlgItem(dialog, 0x72B);
+        if (anim != NULL)
+            PostMessageA(anim, 0x4D7, 0, (LPARAM)dialog);
+        Format_Ints(buffer, 0x40, L"%d", &kills, 1);
+        Set_Text(dialog, 0x6F6, buffer);
+        RA2LogAlways("Campaign score: par %d, time %d, %s par, kills %d", par, t, over ? "over" : "under", kills);
+        int song = Theme.Find_Index("SCORE");
+        Theme.Play(song);
+        return 0;
+    }
+    case WM_DESTROY:
+        return 0;
+    case WM_COMMAND:
+        if (LOWORD(wparam) == 0x423 && result != 0)
+            *result = 1;
+        return 0;
+    case 0x4D8:
+        if (wparam == 0)
+            SendDlgItemMessageA(dialog, 0x72B, 0x4D5, 0, 0x1D);
+        return 0;
+    case 0x4EC:
+        RA2Log("unported: the score's sound (Rules +0x1A8 through the AudioController, Phase 6)");
+        SendDlgItemMessageA(dialog, 0x72B, 0x4D3, 0, 0);
+        return 0;
+    default:
+        return 0;
+    }
+}
+
+// game.exe 0x0069A650: the side's score art (0x006F2710), the shell's
+// frame with the score background shown (0x006F3BF0, DoBlit), dialog
+// 0x103 until Continue (0x005EAB60), the picture shown again, the art
+// freed. Port only: the autotest's end closes it.
+void Campaign_Score_Screen(void)
+{
+    Load_Campaign_Score_Art(!Scen.IsAllied);
+    Rect window = Make_Rect(0, 0, VideoWidth, VideoHeight);
+    Draw_Campaign_Score_Screen(HiddenSurface, window);
+    GScreenClass::DoBlit(true, HiddenSurface, 0);
+    while (WWMouse != 0 && WWMouse->Get_Mouse_State() != 0)
+        WWMouse->Show_Mouse();
+    RA2LogAlways("Campaign score shown");
+    int result = UI::Run_Shell_Menu(0x103, Campaign_Score_Procedure, false);
+    if (MainWindow != NULL) {
+        Draw_Campaign_Score_Screen(HiddenSurface, window);
+        GScreenClass::DoBlit(true, HiddenSurface, 0);
+    }
+    Free_Campaign_Score_Art();
+    RA2LogAlways("Campaign score closed (%d)", result);
+}
+
+}  // namespace
+// ---- end ----
+
 namespace {
 
 // ---- campaign pass 2 ----
@@ -647,8 +759,12 @@ bool Campaign_Win(void)
     // 0x005A07F0: the scenario's Win movie (+0x9C4).
     if (Scen.WinMovie != -1)
         RA2Log("unported: the win movie %d (0x005A07F0)", Scen.WinMovie);
-    // RA2 has no campaign score screen: SkipScore=no only redraws
-    // (0x0069A650).
+    // ---- campaign pass 3: the score (0x0069A650) unless SkipScore= ----
+    if (!Scen.SkipScore)
+        Campaign_Score_Screen();
+    if (MainWindow == NULL)
+        return false;
+    // ---- end ----
     if (Scen.PostScoreMovie != -1 || Scen.PreMapSelectMovie != -1)
         RA2Log("unported: the PostScore / PreMapSelect movies %d %d", Scen.PostScoreMovie,
                Scen.PreMapSelectMovie);
@@ -727,6 +843,12 @@ bool Game_End_Run(unsigned long seconds)
     PlayerRestarts = false;
     GameSeconds = seconds;
     RA2LogAlways("m5.9: %s at frame %d", win ? "Do_Win" : "Do_Lose", Frame);
+    // ---- campaign pass 3: Do_Win (0x0065D7F0) stops the mission time ----
+    if (win && Scen.ElapsedTimeStart != -1) {
+        Scen.ElapsedTimeTotal += (int)(GetTickCount() >> 4) - Scen.ElapsedTimeStart;
+        Scen.ElapsedTimeStart = -1;
+    }
+    // ---- end ----
     bool again = false;
     if (SessionType != 0)
         Score_Screen();

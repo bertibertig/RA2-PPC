@@ -33,6 +33,11 @@ wait_log army at the Pentagon
 shot camp-s01-pentagon.bmp
 wait_log victory trigger fired
 wait_log m5.9: Do_Win
+wait_log Campaign score shown
+wait 6000
+shot camp-s03-score.bmp
+click 545 430
+wait_log Campaign score closed
 wait_log Do_Win: next mission sov02t.MAP
 wait_log Game loop started
 wait 3000

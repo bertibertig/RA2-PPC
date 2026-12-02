@@ -34,6 +34,7 @@
 #include "Vocclass.h"
 #include "Wwmous.h"
 #include "UICmnds.h"  // Phase 5 finishing pass (ui): the in-game frame
+#include "Scenario.h"  // campaign pass 3 (the score dialog 0x103: Scen.IsAllied)
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -485,6 +486,10 @@ SHPStruct *Static_Animation_Shape(HWND dialog, HWND control, bool *allocated)
         return (SHPStruct *)Load_Whole_File_Ex("SDWRNANM.SHP", allocated);
     if (id == 0x94)
         return Faction_Shape(ctrl);
+    // ---- campaign pass 3: the campaign score's animation ----
+    if ((id == 0x103 || id == 0xBC7) && ctrl == 0x72B)
+        return Campaign_Score_Animation();
+    // ---- end ----
     return 0;
 }
 
@@ -526,6 +531,24 @@ bool Custom_Control_Rect(HWND dialog, HWND control, RECT *rect)
         rect->bottom = h;
         return true;
     }
+    // ---- campaign pass 3: 0x72B of 0x103/0xBC7 (the side by Scen
+    // +0x2239; from 800 pixels wide 0x50 further right) ----
+    if ((id == 0x103 || id == 0xBC7) && ctrl == 0x72B) {
+        bool wide = VideoWidth >= kFrameWidth;
+        if (Scen.IsAllied) {
+            rect->left = wide ? 0x68 : 0x18;
+            rect->top = 0x8E;
+            rect->right = 0x1A8;
+            rect->bottom = 0xDC;
+        } else {
+            rect->left = wide ? 0x67 : 0x17;
+            rect->top = 0x82;
+            rect->right = 0x1A8;
+            rect->bottom = 0xE6;
+        }
+        return true;
+    }
+    // ---- end ----
     if (id == 0x103 || id == 0xBC7 || id == 0xBC || id == 0xBD || id == 0xC2 || id == 0xC9) {
         static bool logged = false;
         Log_Once(logged, "unported: fixed control rectangles of dialogs 0x103/0xBC7/0xBC/0xBD/0xC2/0xC9 (0x005E6450)");
@@ -1046,7 +1069,15 @@ void Set_Dialog_Art(HWND dialog)
         data->ScreenLarge = FactionBackground;
         return;
     }
-    if (id == 0x103 || id == 0xBC7 || id == 0x108 || id == 0xBC6) {
+    // ---- campaign pass 3: the campaign score's background ----
+    if (id == 0x103 || id == 0xBC7 || id == 0xBC6) {
+        data->Convert = Campaign_Score_Convert();
+        data->ScreenSmall = Campaign_Score_Background();
+        data->ScreenLarge = Campaign_Score_Background();
+        return;
+    }
+    // ---- end ----
+    if (id == 0x108) {
         RA2Log("unported: main-screen art of dialog 0x%X (0x005EA960)", id);
     }
     data->Convert = Shell_Convert();
@@ -1478,6 +1509,19 @@ BOOL CALLBACK Set_Static_Effect(HWND window, LPARAM param)
         data->Delay = 0;
         data->FrameCount = data->Shape != 0 ? SHP_Get_Frame_Count(data->Shape) : 0;
         data->Running = false;
+    // ---- campaign pass 3: 0x72B of the campaign score (0x103/0xBC7): the
+    // animation 0x00AC1108 with the score's convert (0x006F2830), started
+    // by the dialog's 0x4D3 after the transition.
+    } else if ((id == 0x103 || id == 0xBC7) && ctrl == 0x72B) {
+        data->Effect = 4;
+        data->Shape = Static_Animation_Shape(parent, window, &data->ShapeAllocated);
+        data->Convert = Campaign_Score_Convert();
+        data->Frame = 0;
+        data->StartTick = GetTickCount();
+        data->Delay = 0;
+        data->FrameCount = data->Shape != 0 ? SHP_Get_Frame_Count(data->Shape) : 0;
+        data->Running = false;
+    // ---- end ----
     }
     return TRUE;
 }
