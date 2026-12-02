@@ -1537,17 +1537,33 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       every list ending at the next count; host round trip of cells,
       Tactical and tiberium timers identical (`RA2_PERSIST_TEST`,
       `RA2_PERSIST_STATE`, RA2/PersistTest.cpp).
-- [ ] Map and effects still open: Terrain, Anim, Bullet, Particle,
-      ParticleSystem (port classes derive from ObjectClass: need agent
-      B's `ObjectClass(NoInitClass)` and ObjectClass::Persist first);
-      LightSource (18/36 in the campaign saves), Parasite (4 in ALL01T),
-      FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
-      EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
-      CaptureManager have no port class (none but LightSource, Parasite
-      and ParticleSystem appear in the four samples). Cell fields the
-      port lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
-      radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects do
-      not appear (cells hold them).
+- [x] Map objects and effects (agent J): Terrain (the unique ID table,
+      the scenario's terrains removed before Get_All), Anim, Bullet (the
+      header's offsets corrected), Particle, ParticleSystem (the particle
+      vector), carrier classes LightSource and Parasite (LightSource.cpp,
+      Parasite.cpp: the exe's fields only), the tagged cells (Map +0x1158,
+      Tag.cpp) and the GasSystem pointer (findings "Save games: map
+      objects and effects"). Verified: the four Windows saves load with
+      no skipped record and a port save made at once after the load
+      (RA2_RESAVE_FILE) has the same fields (`tools/save_compare.py`).
+      Open:
+  - [ ] Not kept: Anim's palette (+0xBC/+0xC0) and bullet (+0x15C), its
+        sound controllers (a looping anim sound does not resume after a
+        load); Bullet's course lock, colour, anim frame, last cell,
+        range and the anim +0x13C (with the waiting list 0x00AC0BF8);
+        ParticleSystem's spotlight radius +0xE0. Bullet's BulletData
+        offsets (+0xA4..+0xCB) follow YRpp; no sample has a bullet.
+  - [ ] LightSource and Parasite are carriers only: no lighting, no
+        parasites (Building +0x478 and Foot +0x580 not kept; a building's
+        light is not removed with it in the port).
+  - [ ] FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
+        EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
+        CaptureManager have no port class (none appears in the four
+        samples; CaptureManager is agent I's). Cell fields the port
+        lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
+        radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects
+        do not appear (cells hold them).
+  - [ ] Not run in QEMU (host only).
 - [x] LoadGame calls TiberiumClass::Init_Growth / Init_Spread after
       Get_All (0x00656890) and Map_Init_Zones (passability and zones).
 - [x] Save order (agent A): Put_All 0x006558B0 / Get_All 0x00656B80 in
@@ -1563,30 +1579,32 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
         the last byte (phase7-save.txt's RA2TEST.SAV), and port and
         Windows saves load through Get_All (0ded9f9).
   - [ ] Get_All skips records of classes the port does not persist
-        (Terrain, Anim, ParticleSystem, Particle, LightSource, Parasite,
-        Bullet, TAction, TEvent, WaypointPath, Wave, FoggedObject, ...;
-        pointers to them become 0); the extras of Wave, FoggedObject,
-        Temporal, Tube, AlphaShape, RadSite, Bomb, EMPulse, BuildingLight
-        and VoxelAnim come from the exe's Save only (no sample has one).
-        The scenario's terrains stay while TerrainClass is skipped.
+        (Wave, FoggedObject, VoxelAnim, ...; pointers to them become 0;
+        Terrain, Anim, Bullet, Particle, ParticleSystem, LightSource and
+        Parasite persist since agent J); the extras of Wave,
+        FoggedObject, Temporal, Tube, AlphaShape, RadSite, Bomb, EMPulse,
+        BuildingLight and VoxelAnim come from the exe's Save only (no
+        sample has one).
   - [ ] Blocks not kept (written zero/empty, skipped on load): the
         0x44-byte block 0x00855A90, Rules' image and 83 lists (rules
         from RULES.INI), the radar's lists, the map's cell pointer and
-        short arrays, the tagged-cell list (Map +0x1158; the port's
-        TaggedCells in Tag.cpp is not rebuilt), the land speed table,
+        short arrays, the land speed table,
         crate and mission tables, the aircraft tracker, kamikaze, bomb
         and radar event lists, the session options, the static sounds,
         the veinhole monsters, the super timers, the scenario's three
         type lists.
-  - [ ] GasSystem (0x00A40D20) is file-local in Particle.cpp: written 0
-        and not restored until Particle.cpp exports it.
+  - [x] GasSystem (0x00A40D20) saved and restored
+        (Particle_Gas_System) and the tagged cells (Map +0x1158) loaded
+        into Tag.cpp's list (agent J).
   - [ ] LoadGame's unported steps: 0x0065D2C0's rest, the tab/sidebar/
         radar refresh, 0x00A40D04, 0x006F30F0 (TextLabel). A failed load
         leaves the game undefined (the caller must return to the menu).
   - [ ] Load from a running game: Read_Scenario_Data deletes the units
         before the buildings, whose AI factories point at the objects in
         production; Load_Game abandons every factory's production first.
-        Combat's delete queue is not cleared by the scenario clear.
+        Combat's delete queue: an object deleted by the scenario clear or
+        Load_Game leaves it (~ObjectClass, Combat_Unqueue) and Load_Game
+        flushes it first (agent J; ALL01T crashed in the flush).
 - [x] Types (agent D): every type class matched by ID, load constructors
       safe for scratch objects, the exe's extras both directions
       (TechnoType's 18 vectors, BuildingType DockingOffsets, InfantryType

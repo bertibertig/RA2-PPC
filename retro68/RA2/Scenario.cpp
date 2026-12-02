@@ -36,6 +36,7 @@
 #include "Infantry.h"
 #include "IsometricTileType.h"
 #include "Layer.h"
+#include "LightSource.h"  // Phase 7
 #include "Logic.h"  // m5.1
 #include "Queue.h"  // m5.1
 #include "LdPrgMgr.h"
@@ -44,6 +45,7 @@
 #include "Movie.h"  // m6.1
 #include "Multiplayer.h"
 #include "Overlay.h"
+#include "Parasite.h"  // Phase 7
 #include "ProgressScreen.h"
 #include "Session.h"
 #include "Stringtable.h"
@@ -690,6 +692,9 @@ static bool Read_Scenario_Data(CCINIClass &ini)
         delete Aircraft[Aircraft.Count() - 1];
     while (Terrains.Count() > 0)
         delete Terrains[Terrains.Count() - 1];
+    // Phase 7: the light sources and parasites a loaded save brought.
+    LightSourceClass::Clear_All();
+    ParasiteClass::Clear_All();
     for (int i = 0; i < LAYER_COUNT; i++)
         Layers[i].Clear();
     Logic.Clear();

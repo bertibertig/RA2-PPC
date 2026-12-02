@@ -608,6 +608,16 @@ void Combat_Remove(ObjectClass *object)
         DeleteQueue[DeleteCount++] = object;
 }
 
+void Combat_Unqueue(ObjectClass *object)
+{
+    for (int i = DeleteCount - 1; i >= 0; i--) {
+        if (DeleteQueue[i] == object) {
+            DeleteQueue[i] = DeleteQueue[--DeleteCount];
+            return;
+        }
+    }
+}
+
 void Combat_Flush_Deletes(void)
 {
     // Deleting can queue more (an anim's end); take them all.

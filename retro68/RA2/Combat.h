@@ -174,9 +174,13 @@ int Ballistic_Speed(int distance, double gravity);
 //   list), inactive, queued for deletion at the end of the frame
 //   (0x00AC0CD8, the exe's delete list).
 // - Combat_Flush_Deletes: deletes the queued objects.
+// - Combat_Unqueue (Phase 7): an object deleted by other means (the
+//   scenario clear, a load's removal of the scenario's objects) leaves
+//   the queue (~ObjectClass), so no flush deletes it a second time.
 void Combat_Detach(AbstractClass *object);
 void Combat_Remove(ObjectClass *object);
 void Combat_Flush_Deletes(void);
+void Combat_Unqueue(ObjectClass *object);
 
 // The game's x87 control word: the exe's ftol (0x0077F110) loads 0x0E7F
 // from 0x007D8964 on its first call and keeps it, so every float

@@ -31,6 +31,7 @@
 #include "Matrix3d.h"
 #include "Mouse.h"
 #include "Objdraw.h"
+#include "Persist.h"  // Phase 7
 #include "Rules.h"
 #include "Scenario.h"
 #include "Shape.h"
@@ -106,14 +107,14 @@ BulletClass::BulletClass(BulletTypeClass *type, AbstractClass *target, TechnoCla
     Type(type),
     Owner(owner),
     IsInaccurate(false),
+    ArmTimerStart(-1),
+    ArmTimerLeft(0),
+    DataDistance(0),
+    IsBright(bright),
     Target(target),
     Speed(speed),
     Warhead(warhead),
     Weapon(0),
-    IsBright(bright),
-    ArmTimerStart(-1),
-    ArmTimerLeft(0),
-    DataDistance(0),
     DamageMultiplier(0x100),
     ShouldExplode(false)
 {
@@ -130,6 +131,67 @@ BulletClass::~BulletClass(void)
 {
     Array.Remove(this);
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The load constructor adds nothing to the
+// bullet vector (Get_All lists the loaded bullets).
+BulletClass::BulletClass(NoInitClass const &x) :
+    ObjectClass(x),
+    Type(0),
+    Owner(0),
+    IsInaccurate(false),
+    ArmTimerStart(-1),
+    ArmTimerLeft(0),
+    DataDistance(0),
+    IsBright(false),
+    Target(0),
+    Speed(0),
+    Warhead(0),
+    Weapon(0),
+    DamageMultiplier(0x100),
+    ShouldExplode(false)
+{
+    Velocity[0] = Velocity[1] = Velocity[2] = 0.0;
+    SourceCoords = Make_Coord(0, 0, 0);
+    TargetCoords = Make_Coord(0, 0, 0);
+    DataLocation = Make_Coord(0, 0, 0);
+}
+
+// The image (0x148 bytes) at the exe's offsets (Bullet.h). Not kept:
+// the anim +0x13C a bullet waits for (the port's bullets start none;
+// written 0, so no bullet joins the waiting list 0x00AC0BF8), the
+// course lock +0xEC..+0xF0, the colour +0xFC, the anim frame and rate
+// +0x114/+0x115, the last cell +0x134 and the range +0x144. The four
+// sample saves hold no bullet: checked by the port's round trip only.
+void BulletClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.Ptr(0x98, Type);
+    image.Ptr(0x9C, Owner);
+    image.Bool(0xA0, IsInaccurate);
+    image.I32(0xB0, ArmTimerStart);
+    image.I32(0xB8, ArmTimerLeft);
+    image.Coord(0xBC, DataLocation);
+    image.I32(0xC8, DataDistance);
+    image.Bool(0xCC, IsBright);
+    for (int i = 0; i < 3; i++)
+        image.Double(0xD0 + 8 * i, Velocity[i]);
+    image.Ptr(0xF4, Target);
+    image.I32(0xF8, Speed);
+    image.Ptr(0x110, Warhead);
+    image.Ptr(0x118, Weapon);
+    image.Coord(0x11C, SourceCoords);
+    image.Coord(0x128, TargetCoords);
+    image.I32(0x138, DamageMultiplier);
+    image.Bool(0x140, ShouldExplode);
+    if (!image.Loading) {
+        image.Put16(0x134, 0xFFFF);  // the constructor's last cell (-1, -1)
+        image.Put16(0x136, 0xFFFF);
+        image.Put32(0xFC, 0xFFFFFFFFu);
+    }
+}
+
+PERSIST_FACTORY(BulletClass, RTTI_BULLET);
 
 BulletClass *Create_Bullet(BulletTypeClass *type, AbstractClass *target, TechnoClass *owner,
                            int damage, WarheadTypeClass *warhead, int speed, bool bright)
