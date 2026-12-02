@@ -1036,10 +1036,20 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       gather cell (gather cell in the leader's zone, unreachable members
       leave), phase5-ai checks any team and any attack;
       tools/ai_seeds.sh (five fixed seeds) for the AI's distribution.
-- [ ] AI economy and army: with some seeds the easy AI's money stays near
-      0 after the first defenses and it never builds a second attack
-      force (no defeat of a guarding player in 20 minutes); compare money
-      and production with ra2ref beyond frame 3200 (walls, FLAKT).
+- [x] Second harvester never unloaded: the factory stayed its radio
+      contact; HELLO's busy case (0x00636A50) ported (b58ced3).
+- [ ] AI attack teams stuck at the gather cell (seeds 0x017E9022,
+      0x01D1B1A1, 0x02A5C3E7: no defeat of a guarding player by frame
+      68340, money unspent): the zone tables call the cell reachable, the
+      infantry's path ends in the lowland at 52,73 (docs/findings.md
+      "Seed set after the radio fix"). Find out whether the zone build
+      (levels/cliffs) or the path finder is wrong on MP06T2 and compare
+      with ra2ref's gather cell for the same seed.
+- [ ] Teams that can never fill ('Soviet Navy Hunters' on a land map,
+      'Soviet Base Defense Infantry') are created over and over: check
+      the AI trigger conditions and DissolveUnfilledTeamDelay.
+- [ ] AI economy and army: compare money and production with ra2ref
+      beyond frame 3200 (walls, FLAKT).
 - [ ] Incremental zone update on placement/removal (ResetZones
       0x0054FB20, RecalculateSubZones 0x00566340, flood 0x00565EB0): a
       full rebuild costs ~3 ms per building on the host, not kept.

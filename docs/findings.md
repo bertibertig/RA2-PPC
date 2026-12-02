@@ -3693,8 +3693,23 @@ Frame++).
   NEGATIVE (10) only, as the exe does. Every factory-built harvester was
   affected (same code for the player's, not tested); the free one from the MCV never had
   a factory contact. Before the fix the failing seeds of tools/ai_seeds.sh
-  had one harvester unloading (18-29 unloads in 20 minutes); see
-  docs/todo.md for the seed table after it.
+  had one harvester unloading (18-29 unloads in 20 minutes).
+- Seed set after the radio fix and the MOVE liberation (f2e46f3; V host,
+  five games side by side, so the logic times are high): 0x0017F21C
+  player defeated at 8597 (both harvesters unload); 0x00347ACE defeated
+  at 26887 (17 unloads by two harvesters, first attack only at 22542);
+  0x017E9022, 0x01D1B1A1 and 0x02A5C3E7 no defeat by frame 68340 (runs
+  stopped there; 38/25/27 unloads, money 13800/5250/4175 unspent). In
+  those the AI's attack teams stay at line 0 or 1: their gather cell
+  (51,58 or 57,51, on the plateau north-east of the base) counts as
+  reachable in the zone tables from the base, but the infantry walk east
+  into the lowland (52,73) and stand there with the NavCom, where the
+  zone test says unreachable. Liberating such members too (NavCom on the
+  target cell and the target unreachable) took 6 of 8 members from a team
+  still on its way (seed 0x0017F21C lost its win) and was dropped. The
+  zone tables (static, built at load) and the path finder disagree there;
+  open (docs/todo.md). Unfilled teams ('Soviet Navy Hunters' on a land
+  map, 'Soviet Base Defense Infantry') are created again and again.
 
 ## Economy: harvesting, factories, placement (m5.8)
 
