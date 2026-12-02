@@ -1012,7 +1012,7 @@ game.exe,0x0041c770,AITriggerTypeClass::vf3,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c7b0,AITriggerTypeClass::vf5,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c830,AITriggerTypeClass::vf6,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041c850,AITriggerTypeClass::vfd,AITriggerType.cpp,named,rtti:guess
-game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; conditions 2,3,5,6,7 not ported"
+game.exe,0x0041c990,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; conditions 2,3,5,6,7 not ported; skirmish AI pass: zone test and prerequisites"
 game.exe,0x0041cd50,,AITriggerType.cpp,unknown,order
 game.exe,0x0041cef0,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d0f0,AITriggerTypeClass::Compare_Owned,AITriggerType.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
@@ -1027,7 +1027,7 @@ game.exe,0x0041dd60,AITriggerTypeClass::vf1a,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041def0,,AITriggerType.cpp,unknown,order
 game.exe,0x0041dfb0,AITriggerTypeClass::RegisterSuccess,AITriggerType.cpp,named,order
 game.exe,0x0041e070,AITriggerTypeClass::RegisterFailure,AITriggerType.cpp,named,order
-game.exe,0x0041e130,,AITriggerType.cpp,unknown,order
+game.exe,0x0041e130,AITriggerTypeClass::Team_Zone_Valid,AITriggerType.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/HouseAI.cpp"
 game.exe,0x0041e270,AITriggerTypeClass::vfb,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041e280,AITriggerTypeClass::vfc,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041e290,AITriggerTypeClass::vf8,AITriggerType.cpp,named,rtti:guess
@@ -2493,7 +2493,7 @@ game.exe,0x00475954,,Cell.cpp,unknown,near
 game.exe,0x00475960,,Cell.cpp,unknown,near
 game.exe,0x00475d60,CellClass::GetCellCoords,Cell.cpp,named,near
 game.exe,0x00475db0,CellClass::ReduceTiberium,Cell.cpp,named,near
-game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,named,near
+game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,partial,"skirmish AI pass; zone updates, dirty rects, radar, neighbour wall frames (0x00475960), +0x50/+0x122 not ported; port RA2/Cell.cpp Damage_Wall"
 game.exe,0x004763d0,,Cell.cpp,unknown,near
 game.exe,0x00476460,CellClass::Is_Spot_Free,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
@@ -2645,7 +2645,7 @@ game.exe,0x0047e190,,Gadget.cpp,unknown,near
 game.exe,0x0047e1a0,,Gadget.cpp,unknown,near
 game.exe,0x0047e1c0,Modify_Damage,Combat.cpp,reconstructed,m5.3; oracle-checked 20000 cases (chop rounding); port RA2/Combat.cpp
 game.exe,0x0047e2b0,,Gadget.cpp,unknown,near
-game.exe,0x0047e2c0,Explosion_Damage,Combat.cpp,partial,"m5.3; ground objects only (no aircraft, iron curtain, walls, tiberium, rocker, bridges, barrels, particles); port RA2/Combat.cpp"
+game.exe,0x0047e2c0,Explosion_Damage,Combat.cpp,partial,"m5.3; ground objects and walls (skirmish AI pass); no aircraft, iron curtain, tiberium, rocker, bridges, barrels, particles; port RA2/Combat.cpp"
 game.exe,0x0047f4d0,Combat_Anim,Combat.cpp,reconstructed,m5.3; weather bolt case not ported; port RA2/Combat.cpp
 game.exe,0x0047f600,,Combuf.cpp,unknown,near
 game.exe,0x0047f6e0,,Combuf.cpp,unknown,near
@@ -3536,7 +3536,7 @@ game.exe,0x004a0ee0,DriveLocomotionClass::Start_Driver,DriveLocomotion.cpp,recon
 game.exe,0x004a0f34,,DriveLocomotion.cpp,unknown,order
 game.exe,0x004a0fd0,DriveLocomotionClass::Do_Turn,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x004a1000,DriveLocomotionClass::While_Moving,DriveLocomotion.cpp,partial,m5.2; port RA2/DriveLocomotion.cpp
-game.exe,0x004a2670,DriveLocomotionClass::Start_Of_Move,DriveLocomotion.cpp,partial,m5.2; port RA2/DriveLocomotion.cpp
+game.exe,0x004a2670,DriveLocomotionClass::Start_Of_Move,DriveLocomotion.cpp,partial,"m5.2; skirmish AI pass: close-enough stop on MOVE_TEMP (Scatter not ported); port RA2/DriveLocomotion.cpp"
 game.exe,0x004a4740,DriveLocomotionClass::Smooth_Turn,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x004a47e0,DriveLocomotionClass::vf1d,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x004a47f0,DriveLocomotionClass::vf3,DriveLocomotion.cpp,named,rtti:guess
@@ -5468,7 +5468,7 @@ game.exe,0x004f3170,HouseClass::Update_FactoriesQueues,House.CPP,reconstructed,m
 game.exe,0x004f334c,,House.CPP,unknown,order
 game.exe,0x004f3420,,House.CPP,unknown,calls
 game.exe,0x004f35f0,,House.CPP,unknown,order
-game.exe,0x004f3630,,House.CPP,unknown,order
+game.exe,0x004f3630,HouseClass::Can_Make_Team,House.CPP,reconstructed,"inferred name; skirmish AI pass (task force buildable by a powered factory; campaign: recruitable object); port RA2/HouseAI.cpp"
 game.exe,0x004f3720,,House.CPP,unknown,order
 game.exe,0x004f3910,,House.CPP,unknown,calls
 game.exe,0x004f3b70,,House.CPP,unknown,order
@@ -7647,7 +7647,7 @@ game.exe,0x0056a480,,Map.cpp,unknown,order
 game.exe,0x0056a660,,Map.cpp,unknown,order
 game.exe,0x0056a870,,Map.cpp,unknown,order
 game.exe,0x0056a8a0,,Map.cpp,unknown,order
-game.exe,0x0056a900,,Map.cpp,unknown,order
+game.exe,0x0056a900,Combine_Movement_Zones,Map.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/MapZones.cpp"
 game.exe,0x0056a9d0,MapClass::vf4,Map.cpp,named,rtti:ra1
 game.exe,0x0056a9f0,,Map.cpp,unknown,calls
 game.exe,0x0056aa20,,Map.cpp,unknown,calls
@@ -13656,10 +13656,10 @@ game.exe,0x006bfd80,TeamTypeClass::vf6,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfda0,TeamTypeClass::vf5,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfe30,TeamTypeClass::vf3,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfe70,TeamTypeClass::vfd,Teamtype.cpp,named,rtti:ra1
-game.exe,0x006c0010,,Teamtype.cpp,unknown,order
+game.exe,0x006c0010,TeamTypeClass::Can_Recruit,Teamtype.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/HouseAI.cpp Team_Type_Can_Recruit"
 game.exe,0x006c0110,TeamTypeClass::FlashAllInstances,Teamtype.cpp,named,order
 game.exe,0x006c0150,TeamTypeClass::FindFirstInstance,Teamtype.cpp,named,order
-game.exe,0x006c0180,TeamTypeClass::Process_Task_Force,Teamtype.cpp,partial,"m5.6, port RA2/Teamtype.cpp"
+game.exe,0x006c0180,TeamTypeClass::Process_Task_Force,Teamtype.cpp,reconstructed,"m5.6, skirmish AI pass (MovementZone via 0x0056A900); port RA2/Teamtype.cpp"
 game.exe,0x006c0220,,Teamtype.cpp,unknown,order
 game.exe,0x006c0250,TeamTypeClass::vfb,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006c0260,TeamTypeClass::vfc,Teamtype.cpp,named,rtti:ra1
@@ -13885,7 +13885,7 @@ game.exe,0x006d79d0,TechnoClass::vffe,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7a10,TechnoClass::vfbe,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7c00,TechnoClass::vfbf,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7c40,TechnoClass::vfc0,Techno.CPP,named,rtti:ra1
-game.exe,0x006d7c80,,Techno.CPP,partial,order; port RA2/TeleportLocomotion.cpp (m5.7)
+game.exe,0x006d7c80,Technos_Lose_Target,Techno.CPP,partial,"inferred name; order; port RA2/TeleportLocomotion.cpp (m5.7; walls: skirmish AI pass)"
 game.exe,0x006d7d20,,Techno.CPP,unknown,order
 game.exe,0x006d7e00,TechnoClass::vfcf,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7e20,TechnoClass::FireDeathWeapon,Techno.CPP,named,order

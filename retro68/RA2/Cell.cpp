@@ -20,6 +20,7 @@
 #include "Map.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "Logic.h"  // skirmish AI pass: Damage_Wall
 #include "Tactical.h"
 #include "Tiberium.h"
 #include "Type.h"
@@ -1169,6 +1170,58 @@ int CellClass::Reduce_Tiberium(int amount)
             tiberium->Register_Spread(n);
     }
     return stage;
+}
+
+// game.exe 0x00475FE0 (skirmish AI pass). Below the overlay's Strength=
+// (and outside the scenario's init) a hit damages the wall with the chance
+// damage / Strength (Scen.Random_Ranged(0, Strength) < damage); each hit
+// steps the damage stage (OverlayData's high nibble; the low one is the
+// wall's connection frame). At the next-to-last stage of a wall with more
+// than two stages its undamaged neighbours (N, E, S, W) of the same type
+// take 200. The wall goes at the last stage, at the next-to-last when it
+// connects to nothing, or at once with -1: the overlay is cleared, the
+// cell recalculated and every pointer to it announced as gone. Not ported
+// (the port redraws the view every frame; the rest is named in the
+// findings): the dirty rectangles (0x006A3020), the cell's +0x50, the
+// zone updates (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340),
+// the radar (0x00631570), the neighbours' wall frames (0x00475960) and
+// the neighbours' +0x122 count (the port does not count walls there).
+bool CellClass::Damage_Wall(int damage)
+{
+    if (OverlayTypeIndex == -1)
+        return false;
+    OverlayTypeClass *type = Overlay_Type(OverlayTypeIndex);
+    if (type == 0 || !type->Wall)
+        return false;
+    // 0x00A40774 (scenario init, taken as 0 as in Bullet.cpp).
+    if (damage != -1 && damage < type->OverlayStrength) {
+        if (!(Scen.Random.Random_Ranged(0, type->OverlayStrength) < damage))
+            return false;
+    }
+    OverlayData = (unsigned char)(OverlayData + 0x10);
+    int levels = type->DamageLevels;
+    if ((OverlayData >> 4) == levels - 1 && levels > 2) {
+        for (int dir = 0; dir < 8; dir += 2) {
+            CellClass *n = Adjacent_Cell(dir);
+            if (n == 0 || n->OverlayTypeIndex == -1)
+                continue;
+            OverlayTypeClass const *ntype = Overlay_Type(n->OverlayTypeIndex);
+            if (ntype != 0 && ntype->Wall && n->OverlayTypeIndex == OverlayTypeIndex && n->OverlayData < 0x10)
+                n->Damage_Wall(200);
+        }
+    }
+    if (damage != -1) {
+        int stage = OverlayData >> 4;
+        if (stage < levels) {
+            if (stage != levels - 1 || (OverlayData & 0x0F) != 0)
+                return false;
+        }
+    }
+    OverlayTypeIndex = -1;
+    OverlayData = 0;
+    Recalc_Attributes(-1);
+    Detach_All(this, true);
+    return true;
 }
 
 // game.exe 0x0047A230

@@ -788,6 +788,36 @@ bool Map_Is_Same_Zone(CellStruct const &a, CellStruct const &b, int mz, bool alt
     return Map_Movement_Zone_Type(a, mz, alta) == Map_Movement_Zone_Type(b, mz, altb);
 }
 
+// game.exe 0x0056A900 (ecx = the type's zone, edx = the group's so far)
+int Combine_Movement_Zones(int type_mz, int group_mz)
+{
+    // Port only: the exe indexes the table with -1 (a type without
+    // MovementZone=, a group that fitted nothing) and reads the bytes
+    // before it; here such a group has no zone (-1, every zone test true).
+    if (type_mz < 0 || type_mz >= MOVEMENT_ZONE_COUNT || group_mz < 0 || group_mz >= MOVEMENT_ZONE_COUNT)
+        return -1;
+    int best = 0;
+    int result = -1;
+    for (int i = 0; i < MOVEMENT_ZONE_COUNT; i++) {
+        bool fits = true;
+        int common = 0;
+        for (int j = 0; j < 8; j++) {
+            int a = MovementAdjust[type_mz][j];
+            int b = MovementAdjust[group_mz][j];
+            int c = MovementAdjust[i][j];
+            if ((a == 2 || b == 2) && c == 1)
+                fits = false;
+            if (a == c && b == c && c == 1)
+                common++;
+        }
+        if (fits && common > best) {
+            best = common;
+            result = i;
+        }
+    }
+    return result;
+}
+
 // Port only (debugging aid): RA2_ZONE_DUMP=x0,y0,x1,y1[,mz] logs per cell
 // of the rectangle "level passability area zone" (mz default 7, Infantry).
 static void Zone_Dump(void)

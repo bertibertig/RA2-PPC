@@ -97,6 +97,12 @@ void Map_Init_Zones(void);
 // the table.
 int Map_Cell_Number(CellStruct const &cell);
 
+// game.exe 0x0056A900 (inferred name Combine_Movement_Zones): the
+// MovementZone a group of `type_mz` and `group_mz` moves in: of the twelve
+// the one that passes nothing either of them is blocked by and passes
+// the most passability types both pass; -1 when none fits.
+int Combine_Movement_Zones(int type_mz, int group_mz);
+
 // game.exe 0x0054F8F0 (MapClass::GetMovementZoneType): the zone of a cell
 // for MovementZone `mz`: 0xFFFF outside, 1 blocked, >= 2 a connected
 // component. `alt`: on a bridge deck (not ported: the cell itself).

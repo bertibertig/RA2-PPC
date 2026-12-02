@@ -254,6 +254,9 @@ public:
     // a cell with no more than `amount` loses its ore (the neighbours
     // offered to the spread) and answers its last stage number.
     int Reduce_Tiberium(int amount);
+    // game.exe 0x00475FE0 (CellClass::DamageWall): a wall overlay here
+    // takes `damage` (-1: destroyed at once); true when it was destroyed.
+    bool Damage_Wall(int damage);
     // game.exe 0x0047A230 (GetContainedTiberiumValue): Value x (stage + 1).
     int Tiberium_Value(void) const;
 };

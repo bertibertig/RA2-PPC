@@ -11,6 +11,7 @@
 #include "Ccini.h"
 #include "Hdata.h"
 #include "House.h"
+#include "MapZones.h"  // skirmish AI pass: 0x0056A900
 #include "Scenario.h"
 #include "Script.h"
 #include "Session.h"
@@ -192,8 +193,7 @@ void TeamTypeClass::Clear_All(void)
         delete TeamTypes[TeamTypes.Count() - 1];
 }
 
-// game.exe 0x006C0180 (the movement zone of the members, 0x0056A900, is
-// not ported: 9 stays)
+// game.exe 0x006C0180
 void TeamTypeClass::Process_Task_Force(void)
 {
     NoNaval = true;
@@ -202,12 +202,15 @@ void TeamTypeClass::Process_Task_Force(void)
     if (TaskForce != 0) {
         for (int i = 0; i < TaskForce->Count; i++) {
             TechnoTypeClass const *type = TaskForce->Entries[i].Type;
-            if (type == 0 || !type->Naval)
+            if (type == 0)
                 continue;
-            if (type->Passengers == 0)
-                NoNaval = false;
-            else
-                HasAmphibious = true;
+            if (type->Naval) {
+                if (type->Passengers == 0)
+                    NoNaval = false;
+                else
+                    HasAmphibious = true;
+            }
+            MovementZone = Combine_Movement_Zones(type->MovementZone, MovementZone);
         }
     }
     if (IsBaseDefense)

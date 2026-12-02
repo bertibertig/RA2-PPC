@@ -336,4 +336,8 @@ int Random_Draws(void);
 // Scen.Random() each, Techno.cpp).
 void Techno_Death_Anims(TechnoClass *techno);
 
+// game.exe 0x006D7C80 (TeleportLocomotion.cpp): every techno targeting
+// `object` drops it and goes back to its suspended mission.
+void Technos_Lose_Target(AbstractClass *object);
+
 #endif

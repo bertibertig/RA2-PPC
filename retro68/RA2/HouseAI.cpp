@@ -41,6 +41,7 @@
 #include "Map.h"       // finishing pass (skirmish-ai)
 #include "MapZones.h"  // finishing pass (skirmish-ai)
 #include "Tag.h"       // finishing pass (skirmish-ai): Is_No_Cell
+#include "Locomotion.h"  // skirmish AI pass: TEAM log
 
 AIRulesStruct AIRule;
 
@@ -605,12 +606,92 @@ int Team_Count(HouseClass const *house, TeamTypeClass const *type)
     return count;
 }
 
+// game.exe 0x006C0010 (TeamTypeClass, inferred name Can_Recruit): `techno`
+// of `house` could join a team of `team`.
+static bool Team_Type_Can_Recruit(TeamTypeClass const *team, FootClass const *techno, HouseClass const *house)
+{
+    TeamClass const *old = Team_Of(techno);
+    if (old != 0 && old->Type == team)
+        return false;
+    if (techno->Strength <= 0 || !techno->IsActive || techno->IsInLimbo)
+        return false;
+    if (techno->Has_Any_Link())
+        return false;
+    if (techno->House != house)
+        return false;
+    MissionType mission = techno->Get_Mission();
+    if (mission != MISSION_NONE && !Is_Recruitable_Mission(mission))
+        return false;
+    if (!techno->AutocreateNo && !team->Autocreate)
+        return false;
+    if (!techno->AutocreateYes && team->Autocreate)
+        return false;
+    if (old != 0 && old->Type->Priority >= team->Priority)
+        return false;
+    if (techno->What_Am_I() == RTTI_AIRCRAFT) {
+        WeaponStruct const *weapon = techno->Get_Weapon(0);
+        if (weapon != 0 && weapon->WeaponType != 0 && techno->Ammo == 0)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x004F3630 (HouseClass, inferred name Can_Make_Team): every type
+// of the task force can be built by a powered factory of `house`
+// (TechnoTypeClass vtable +0x94 Who_Can_Build_Me(1, 1, 0, house)); in the
+// campaign an existing recruitable object of the type will do instead.
+static bool House_Can_Make_Team(HouseClass const *house, TeamTypeClass const *team)
+{
+    if (team == 0 || team->TaskForce == 0)
+        return false;
+    TaskForceClass const *force = team->TaskForce;
+    for (int i = 0; i < force->Count; i++) {
+        TechnoTypeClass const *type = force->Entries[i].Type;
+        if (type != 0 && house->Who_Can_Build(type, true, false) != 0)
+            continue;
+        if (SessionType != 0)
+            return false;
+        // The exe walks every techno (0x00865F3C) from the last; only foot
+        // objects can be of a task force's type.
+        bool found = false;
+        for (int u = Units.Count() - 1; !found && u >= 0; u--)
+            found = Units[u]->House == house && Units[u]->Techno_Type_Class() == type &&
+                    Team_Type_Can_Recruit(team, Units[u], house);
+        for (int n = Infantry.Count() - 1; !found && n >= 0; n--)
+            found = Infantry[n]->House == house && Infantry[n]->Techno_Type_Class() == type &&
+                    Team_Type_Can_Recruit(team, Infantry[n], house);
+        for (int a = Aircraft.Count() - 1; !found && a >= 0; a--)
+            found = Aircraft[a]->House == house && Aircraft[a]->Techno_Type_Class() == type &&
+                    Team_Type_Can_Recruit(team, Aircraft[a], house);
+        if (!found)
+            return false;
+    }
+    return true;
+}
+
+// game.exe 0x0041E130 (AITriggerTypeClass, inferred name Team_Zone_Valid):
+// a team without naval members can reach `enemy`'s start from `house`'s in
+// the team's MovementZone; an amphibious (transport) team is wanted only
+// when the land route is missing and the amphibious zone (5) connects.
+static bool Team_Zone_Valid(TeamTypeClass const *team, HouseClass const *house, HouseClass const *enemy)
+{
+    if (!team->NoNaval || enemy == 0)
+        return true;
+    CellStruct own = Make_Cell(house->StartCoord.X / 256, house->StartCoord.Y / 256);
+    CellStruct far_cell = Make_Cell(enemy->StartCoord.X / 256, enemy->StartCoord.Y / 256);
+    int mz = team->MovementZone;
+    if (!team->HasAmphibious)
+        return Map_Movement_Zone_Type(far_cell, mz, false) == Map_Movement_Zone_Type(own, mz, false);
+    if (Map_Movement_Zone_Type(far_cell, mz, false) == Map_Movement_Zone_Type(own, mz, false))
+        return false;
+    return Map_Movement_Zone_Type(far_cell, 5, false) == Map_Movement_Zone_Type(own, 5, false);
+}
+
 // game.exe 0x0041C990 (AITriggerTypeClass, inferred name Is_Valid): the
 // trigger may make its teams for `house` against `enemy`; `no_defense`
 // rejects the base defense triggers. Not ported: the enemy power and
 // superweapon conditions (2, 3, 5, 6; false), the neutral house's count
-// (7; false), the movement zone test of the teams (0x0041E130; true),
-// the prerequisites of the task force's types (0x004F3630; true).
+// (7; false).
 bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseClass *enemy, bool no_defense)
 {
     TeamTypeClass const *team1 = trigger->Team1;
@@ -682,6 +763,14 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
         }
     }
     if (!ok)
+        return false;
+    if (!Team_Zone_Valid(team1, house, enemy))
+        return false;
+    if (team2 != 0 && !Team_Zone_Valid(team2, house, enemy))
+        return false;
+    if (!House_Can_Make_Team(house, team1))
+        return false;
+    if (team2 != 0 && !House_Can_Make_Team(house, team2))
         return false;
     if (team1->Max >= 0 && team1->Max <= Team_Count(house, team1))
         return false;
@@ -943,6 +1032,7 @@ void AI_Log_Frame(void)
         char const *ftype = "-";
         int fqueue = -1;
         char tar[32] = "none";
+        char navs[48] = "-";
         for (int m = 0; m < t->Members.Count(); m++) {
             CoordStruct c = t->Members[m]->Center_Coord();
             double dx = (double)(c.X - target.X);
@@ -966,12 +1056,19 @@ void AI_Log_Frame(void)
                 } else {
                     strcpy(tar, "none");
                 }
+                if (fm->NavCom != 0) {
+                    CellStruct nc = Coord_Cell(fm->NavCom->Center_Coord());
+                    sprintf(navs, "%d,%d mv %d pd %d", nc.X, nc.Y,
+                            fm->Locomotor != 0 && fm->Locomotor->Is_Moving() ? 1 : 0, fm->PathDirections[0]);
+                } else {
+                    strcpy(navs, "-");
+                }
             }
         }
-        RA2LogAlways("TEAM frame %d %s line %d action %d target %d,%d members %d far %d farthest %d mission %d ordered %d step %d at %d,%d nav %d type %s queue %d tarcom %s",
+        RA2LogAlways("TEAM frame %d %s line %d action %d target %d,%d members %d far %d farthest %d mission %d ordered %d step %d at %d,%d nav %d type %s queue %d tarcom %s navcom %s",
                      Frame, t->Type->ID, t->Script->CurrentMission, t->Script->Get_Current_Action().Action,
                      t->QueuedTarget.X, t->QueuedTarget.Y, t->Members.Count(), far, farthest, mission, ordered, t->Step, fx, fy, nav ? 1 : 0,
-                     ftype, fqueue, tar);
+                     ftype, fqueue, tar, navs);
     }
 }
 

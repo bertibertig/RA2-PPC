@@ -97,28 +97,6 @@ CellStruct Nearby_Enterable(FootClass *foot, CellStruct const &cell)
     return none;
 }
 
-// game.exe 0x006D7C80 (inferred name Techno_Lose_Target): every techno
-// that targets `object` goes back to its suspended mission and drops the
-// target. The exe walks TechnoClass::Array backwards; the port walks the
-// logic list backwards (the same technos; the order of creation). Its
-// second loop (an array at 0x0086617C with two target slots) is not
-// ported.
-void Technos_Lose_Target(TechnoClass *object)
-{
-    for (int i = Logic.Count() - 1; i >= 0; i--) {
-        ObjectClass *o = Logic[i];
-        if (o == 0 || !o->Is_Techno())
-            continue;
-        TechnoClass *t = static_cast<TechnoClass *>(o);
-        if (t->TarCom != object)
-            continue;
-        t->Restore_Mission();
-        // An aircraft on mission 0x19 (+0xA8 = 0, +0x5BA = 0): no aircraft yet.
-        if (t->TarCom == object)
-            t->Assign_Target(0);
-    }
-}
-
 // game.exe 0x00461470 (BulletClass::LoseTarget): a bullet aimed at an
 // object that is not in the air (vtable +0x54, 0x005D5410: Height() >=
 // twice 0x00A72F40) now flies at the cell the object stood on.
@@ -134,6 +112,29 @@ void Bullets_Lose_Target(TechnoClass *object)
 }
 
 } // namespace
+
+// game.exe 0x006D7C80 (inferred name Techno_Lose_Target): every techno
+// that targets `object` goes back to its suspended mission and drops the
+// target. The exe walks TechnoClass::Array backwards; the port walks the
+// logic list backwards (the same technos; the order of creation). Its
+// second loop (an array at 0x0086617C with two target slots) is not
+// ported. Skirmish AI pass: also for a destroyed wall's cell
+// (Explosion_Damage 0x0047E6D1), hence the AbstractClass.
+void Technos_Lose_Target(AbstractClass *object)
+{
+    for (int i = Logic.Count() - 1; i >= 0; i--) {
+        ObjectClass *o = Logic[i];
+        if (o == 0 || !o->Is_Techno())
+            continue;
+        TechnoClass *t = static_cast<TechnoClass *>(o);
+        if (t->TarCom != object)
+            continue;
+        t->Restore_Mission();
+        // An aircraft on mission 0x19 (+0xA8 = 0, +0x5BA = 0): no aircraft yet.
+        if (t->TarCom == object)
+            t->Assign_Target(0);
+    }
+}
 
 // game.exe 0x006DFCA0. The timer starts now with no time.
 TeleportLocomotionClass::TeleportLocomotionClass(void) :
