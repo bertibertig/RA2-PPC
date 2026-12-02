@@ -38,6 +38,4 @@ expect_log 120000 m5.5: AI Computer places NAPOWR
 expect_log 600000 Creating a new team named 'Soviet Infantry Easy 1'
 expect_log 300000 (Computer) attacks
 wait 240000
-key Escape
-wait 6000
 quit

@@ -52,6 +52,4 @@ wait 300
 move 255 205
 wait 1000
 shot m58-s04-grid-near.bmp
-key Escape
-wait 6000
 quit

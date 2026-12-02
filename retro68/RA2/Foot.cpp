@@ -560,3 +560,43 @@ bool FootClass::Chrono_Warp_AI(void)
     return true;
 }
 // ---- end ----
+
+// ---- Phase 5 finishing (combat): the obstacle attack of Start_Of_Move ----
+// game.exe 0x004A3B14 (DriveLocomotionClass::Start_Of_Move, the second
+// pass of MOVE_DESTROYABLE / MOVE_FRIENDLY_DESTROYABLE; Walk the same):
+// the object in the next cell (CellClass 0x00471830, the pick at the
+// cell's point 0,0 with fallbacks; the port takes the cell's first
+// techno) is attacked when it is not an ally; with no object, a wall
+// overlay (OverlayTypeClass +0x278) is attacked through the cell. The
+// attack is FootClass::Override_Mission 0x004C7AC0 (MISSION_ATTACK,
+// target, 0): the NavCom kept at +0x498, TechnoClass 0x006CD840 (the
+// TarCom kept as SuspendedTarCom, MissionClass 0x00594D20, SetTarCom
+// vtable +0x370), Assign_Destination(0, true). Without it the port's
+// blocked unit asked for a new path every frame (a stuck unit, and the
+// G3's slowest logic frames).
+void Foot_Attack_Obstacle(FootClass *foot, CellClass *cell)
+{
+    if (foot == 0 || cell == 0)
+        return;
+    AbstractClass *target = 0;
+    for (ObjectClass *o = cell->OccupierPtr; o != 0; o = o->Next) {
+        if (o != foot && o->Is_Techno()) {
+            HouseClass *owner = o->Owner();
+            if (owner == 0 || foot->House == 0 || !foot->House->Is_Ally(owner))
+                target = o;
+            break;
+        }
+    }
+    if (target == 0 && cell->OccupierPtr == 0 && cell->OverlayTypeIndex >= 0 &&
+        cell->OverlayTypeIndex < OverlayTypeClass::Array.Count() &&
+        OverlayTypeClass::Array[cell->OverlayTypeIndex]->Wall)
+        target = cell;
+    if (target == 0)
+        return;
+    foot->LastDestination = foot->NavCom;     // 0x004C7AC0: +0x498
+    foot->SuspendedTarCom = foot->TarCom;     // 0x006CD840: +0x22C
+    foot->Override_Mission(MISSION_ATTACK);   // 0x00594D20
+    foot->Assign_Target(target);              // SetTarCom (vtable +0x370)
+    foot->Assign_Destination(0, true);        // vtable +0x410
+}
+// ---- end ----

@@ -46,6 +46,4 @@ wait 6000
 shot m53-s03-later.bmp
 wait 10000
 shot m53-s04-end.bmp
-key Escape
-wait 6000
 quit

@@ -571,10 +571,12 @@ void WalkLocomotionClass::Movement_AI(bool retry)
     case MOVE_DESTROYABLE:
     case MOVE_FRIENDLY_DESTROYABLE:
         // CellClass 0x00471830 picks the object; on the second pass the
-        // walker attacks an enemy object or wall in the way (vtable +0x1DC):
-        // not ported, the walker waits.
+        // walker attacks an enemy object or wall in the way (vtable +0x1DC;
+        // Phase 5 finishing, combat: Foot_Attack_Obstacle, Foot.cpp).
         if (retry)
             Restart_Path();
+        else
+            Foot_Attack_Obstacle(foot, cell);
         return;
     case MOVE_CLOAK:
         // CellClass 0x00478740 reveals the cloaked objects: not ported.

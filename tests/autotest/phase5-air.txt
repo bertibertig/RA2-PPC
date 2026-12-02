@@ -24,6 +24,4 @@ wait_log Paradrop: PDPLANE drops
 wait_log landed at
 wait_log Fly: PDPLANE left the map
 wait 2000
-key Escape
-wait 4000
 quit
