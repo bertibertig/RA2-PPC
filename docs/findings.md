@@ -4527,6 +4527,42 @@ branch.
   either may account for the 23 frames. Left open: it needs a position
   trace of the paratroopers in ra2ref to decide.
 
+## Campaign memory: the second mission on the PowerBook (m5.6)
+
+- (V PowerBook) phase5-all01-win died while it loaded ALL02 after the
+  score screen. Cause: Init_Theater 0x00519E70 keeps GENERIC.MIX (15.8 MB
+  cached) mounted when a snow scenario follows one of another theater,
+  and SNOW.MIX (18.4 MB) is cached beside it. ALL01 (URBAN: GENERIC +
+  URBAN.MIX, 18.5 MB) → ALL02 (SNOW) needed about 15.5 MB more than the
+  PowerBook had left (host, mallinfo2: in use 92.9 MB after ALL02's load
+  against 69.1 MB after ALL01's). A snow scenario started first never
+  mounts GENERIC.MIX. The port now drops it for the snow theater (port
+  deviation, Init.cpp; the art is the same as at a fresh snow start).
+  With that: 77.4 MB in use after ALL02's load (host).
+- RA2LogMemory (ra2_platform.h): "memory: <step>: ..." at the load steps
+  (before/after the map INI, scenario cleared, rules read, scenario
+  read), "mission won", "score open", "score closed". Mac: FreeMem,
+  MaxBlock and mac_alloc's pool (chunks, small and large blocks in use);
+  host: mallinfo2. A failed operator new logs "memory: out of memory"
+  before it throws.
+- Scenario clear frees little: ALL01's objects and cells are ~1 MB; the
+  rules types are freed and re-read in Rule.Initialize. The score art
+  (SSCRBK/SSCRT/SSCRA) holds 5.4 MB while the screen is open and is
+  freed when it closes.
+- PowerBook (2026-12-02, build-german-debug with bcf1807, yield_ticks
+  120), free / largest block:
+  - phase5-all01-win (pass, 98 s): before ALL01's map INI 52.1/50.5 MB;
+    rules read 26.3; ALL01 read 19.2; won 12.0/11.9; score open 6.5;
+    score closed 11.8/6.4; ALL02 cleared 11.8; rules read 12.7/5.8; ALL02
+    read 10.8/5.3; ALL02 running 10.0/5.3.
+  - phase5-sov01-play (pass, 341 s): SOV01 read 17.8; won (frame 8265)
+    10.1/10.0; score open 4.5; score closed 10.0/6.5; SOV02 rules read
+    10.6/3.4; SOV02 read 10.6/3.4; running 10.2/3.4.
+  The largest free block shrinks after the score (a ~100 KB block left
+  between the freed art and the rest, probably the SCORE theme's stream)
+  and after the second load: 3.4 MB in SOV02. A later request above that
+  (a movie's buffers, Phase 6) would fail; watch it.
+
 ## Crates and the multiplayer start (m5.x, finishing pass)
 
 Stream "skirmish-start" (port RA2/Crate.cpp). (V) = verified on the host
