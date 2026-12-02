@@ -826,6 +826,7 @@ void Map_Init_Zones(void)
     // 0x0054FDA0: the bridges (campaign pass, MapBridge.cpp; the tunnels
     // are not ported).
     Map_Build_Zone_Connections();
+    Map_Forget_Fallen_Bridges();  // campaign pass 2
     Build_Areas();
     // 0x00563D40: the subzones, levels 2, 1, 0.
     for (int level = SUBZONE_LEVELS - 1; level >= 0; level--) {
@@ -844,3 +845,97 @@ void Map_Init_Zones(void)
                "(ResetZones 0x0054FB20, RecalculateSubZones 0x00566340)");
     }
 }
+
+// ---- campaign pass 2: a bridge destroyed ----
+namespace {
+
+// The exe's DynamicVectorClass::Remove: the first link to `target`, the
+// rest moved down (order kept).
+void Node_Remove_Connection(SubzoneNode &node, int target)
+{
+    for (int i = 0; i < node.ConnCount; i++) {
+        if (node.Conns[i].Target != target)
+            continue;
+        for (int j = i + 1; j < node.ConnCount; j++)
+            node.Conns[j - 1] = node.Conns[j];
+        node.ConnCount--;
+        return;
+    }
+}
+
+}  // namespace
+
+// game.exe 0x00566C30
+void Map_Unlink_Bridge_Subzones(ZoneConnection const &z)
+{
+    if (ZoneCells == 0)
+        return;
+    int lane = Bridge_Lane_Direction(z);
+    static short const ax[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static short const ay[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+    if (lane < 0)
+        return;  // 0x00564B60 links none for such a connection
+    int lanes = 3;
+    int d1 = lane & 7;
+    int d2 = (lane - 4) & 7;
+    CellStruct from[3] = {z.From, Make_Cell(z.From.X + ax[d1], z.From.Y + ay[d1]),
+                          Make_Cell(z.From.X + ax[d2], z.From.Y + ay[d2])};
+    CellStruct to[3] = {z.To, Make_Cell(z.To.X + ax[d1], z.To.Y + ay[d1]),
+                        Make_Cell(z.To.X + ax[d2], z.To.Y + ay[d2])};
+    for (int level = 0; level < SUBZONE_LEVELS; level++) {
+        for (int k = 0; k < lanes; k++) {
+            int za = ZoneCells[Map_Cell_Number(from[k])].Zone[level];
+            int zb = ZoneCells[Map_Cell_Number(to[k])].Zone[level];
+            if (za < 0 || za >= SubzoneCount[level] || zb < 0 || zb >= SubzoneCount[level])
+                continue;
+            Node_Remove_Connection(SubzoneNodes[level][za], zb);
+            Node_Remove_Connection(SubzoneNodes[level][zb], za);
+        }
+    }
+}
+
+// game.exe 0x00566F90: the inverse of 0x00566C30 (port: a link that is
+// there already is not added twice).
+void Map_Link_Bridge_Subzones(ZoneConnection const &z)
+{
+    if (ZoneCells == 0)
+        return;
+    int lane = Bridge_Lane_Direction(z);
+    if (lane < 0)
+        return;
+    static short const ax[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static short const ay[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+    int d1 = lane & 7;
+    int d2 = (lane - 4) & 7;
+    CellStruct from[3] = {z.From, Make_Cell(z.From.X + ax[d1], z.From.Y + ay[d1]),
+                          Make_Cell(z.From.X + ax[d2], z.From.Y + ay[d2])};
+    CellStruct to[3] = {z.To, Make_Cell(z.To.X + ax[d1], z.To.Y + ay[d1]),
+                        Make_Cell(z.To.X + ax[d2], z.To.Y + ay[d2])};
+    for (int level = 0; level < SUBZONE_LEVELS; level++) {
+        for (int k = 0; k < 3; k++) {
+            int za = ZoneCells[Map_Cell_Number(from[k])].Zone[level];
+            int zb = ZoneCells[Map_Cell_Number(to[k])].Zone[level];
+            if (za < 0 || za >= SubzoneCount[level] || zb < 0 || zb >= SubzoneCount[level] || za == zb)
+                continue;
+            SubzoneNode &a = SubzoneNodes[level][za];
+            bool there = false;
+            for (int i = 0; i < a.ConnCount && !there; i++)
+                there = a.Conns[i].Target == zb;
+            if (there)
+                continue;
+            Node_Add_Connection(a, zb, 0);
+            Node_Add_Connection(SubzoneNodes[level][zb], za, 0);
+        }
+    }
+}
+
+// game.exe 0x0054EBD0 again (the areas; the subzones keep their numbers).
+void Map_Rebuild_Areas(void)
+{
+    if (!ZonesBuilt)
+        return;
+    Build_Areas();
+    for (int k = 0; k < ZoneCellCount; k++)
+        ZoneCells[k].Area = (short)LevelAndPassability[k].Area;
+}
+// ---- end ----

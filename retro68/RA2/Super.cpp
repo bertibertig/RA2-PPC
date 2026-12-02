@@ -156,9 +156,11 @@ bool Silo_Launch(HouseClass *house, BuildingClass *silo, SuperWeaponTypeClass *t
 // The rules values (once per rules file).
 void Read_Super_Rules(void)
 {
-    if (RuleINI == 0 || SuperRulesIni == RuleINI)
+    static int SuperRulesIniGen = -1;  // campaign pass 2: the rules caches (Externs.h)
+    if (RuleINI == 0 || (SuperRulesIni == RuleINI && SuperRulesIniGen == RulesGeneration))
         return;
     SuperRulesIni = RuleINI;
+    SuperRulesIniGen = RulesGeneration;
     CCINIClass &ini = *RuleINI;
     SuperRulesStruct &r = SuperRules;
     r.LightningDeferment = ini.Get_Int("General", "LightningDeferment", r.LightningDeferment);

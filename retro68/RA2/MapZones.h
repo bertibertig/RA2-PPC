@@ -114,4 +114,15 @@ bool Map_Is_Same_Zone(CellStruct const &a, CellStruct const &b, int mz, bool alt
 // RecalcAttributes; the port from Map_Init_Zones.
 void Cell_Setup_Passability(CellClass *cell);
 
+// ---- campaign pass 2: a bridge destroyed ----
+struct ZoneConnection;
+// game.exe 0x00566C30: the connection's subzone links (three lanes per
+// level, both directions) removed from the nodes.
+void Map_Unlink_Bridge_Subzones(ZoneConnection const &connection);
+// game.exe 0x00566F90: the same links added again (a bridge repaired).
+void Map_Link_Bridge_Subzones(ZoneConnection const &connection);
+// game.exe 0x0054EBD0 (Update_Pathfinding_1) run again: the areas.
+void Map_Rebuild_Areas(void);
+// ---- end ----
+
 #endif

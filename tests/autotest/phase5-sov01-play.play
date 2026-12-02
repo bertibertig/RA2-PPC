@@ -19,6 +19,15 @@ after 60
 # Twenty-nine conscripts in the infantry queue (one PRODUCE event each).
 produce E2 29
 wait_count E2 house=0 45 | 6000
+# The bridges 1 (44,84 - 46,84) and 2 (86,85 - 90,85) fell at the start
+# ("Break Bridge", trigger action 63); an engineer repairs bridge 2 from
+# its hut at 92,87 (InfantryClass 0x00500AA0, MapClass 0x00555A60).
+produce SENGINEER
+wait_count SENGINEER house=0 1 | 1500
+select SENGINEER
+enter 92 87
+wait_gone SENGINEER house=0 | 3000
+log bridge 2 repaired
 # Over the bridges (the high bridge 60,62 - 60,71) to the Pentagon.
 select E2
 move 61 48

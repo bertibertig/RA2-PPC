@@ -1,0 +1,30 @@
+# Campaign pass 2: ALL01 won by the scripted player
+# phase5-all01-win.play (RA2_PLAY, CampaignPlay.cpp; RA2_FAST): Tanya
+# swims off Liberty Island, the harness blows up the Dreadnoughts
+# ("Objective 1 Complete") and every object of BadGuy1 House ("Enable
+# Victory", event 10; "Mission Victory", action 1); Do_Win's map selection
+# takes ALL01's first link in MAPSEL.INI and ALL02 starts.
+# Logs: "Campaign play: ...", "Trigger fired: ...", "m5.9: Do_Win",
+# "Do_Win: next mission".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_PLAY phase5-all01-win.play
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+wait_log trigger "Unlock Input 3" fired
+wait_log Tanya across the water
+wait_log trigger "Objective 1 Complete" fired
+wait_log victory trigger fired
+wait_log m5.9: Do_Win
+wait_log Do_Win: next mission
+wait_log Game loop started
+wait 3000
+shot camp-a04-all02.bmp
+quit

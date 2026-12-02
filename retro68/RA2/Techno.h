@@ -230,6 +230,12 @@ public:
     // events; the kill score is Score_Record_Kill's).
     virtual void Record_The_Kill(TechnoClass *source);
     // ---- end ----
+    // ---- campaign pass 2: vtable +0x378 (TechnoClass 0x006CD940,
+    // BuildingClass 0x00444660; inferred name Set_Owner): the object
+    // changes hands (trigger action 14, capture). False when `house`
+    // owns it already. Partial, see Techno.cpp.
+    virtual bool Set_Owner(HouseClass *house, bool announce);
+    // ---- end ----
     virtual int Take_Damage(int &damage, int distance, WarheadTypeClass *warhead,
                             TechnoClass *source, bool forced, bool no_escape);
     // (The target's Detach is the m5.1 block's Detach(target, all).)

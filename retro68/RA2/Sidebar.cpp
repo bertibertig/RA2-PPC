@@ -1189,3 +1189,37 @@ bool SidebarClass::Production_Click(int x, int y, bool right)
     return false;
 }
 // --- end m5.4 ---
+
+// ---- campaign pass 2: trigger actions 114 / 115 ----
+// game.exe 0x0067D990 (partial): the shown strip off, `tab` on, the whole
+// sidebar redrawn. The exe also turns the tab toggles off and on, moves
+// the strip's select gadgets (0x00AB9740) and enables the scroll buttons
+// when the strip holds more cameos than fit; the port's tab click does
+// the same as below (Production_Click).
+void SidebarClass::Set_Tab(int tab)
+{
+    if (tab < 0 || tab >= STRIP_COUNT || tab == ActiveStrip)
+        return;
+    Activate(0);
+    Column[ActiveStrip].IsActive = false;
+    ActiveStrip = tab;
+    Column[tab].IsActive = true;
+    Activate(1);
+    IsToFullRedraw = true;
+}
+
+// game.exe 0x006822B0: the strip by the type's kind (infantry 2; units
+// and aircraft 3; buildings 0, defenses 1; Which_Column 0x0067D9C0 is the
+// same split), the cameo whose ID is the type's index flashes until
+// Frame + `frames`; +0x4EDC holds the end (Frame + 1 + frames).
+void SidebarClass::Flash_Cameo(TechnoTypeClass const *type, int frames)
+{
+    if (type == 0)
+        return;
+    StripClass &strip = Column[Which_Column(type)];
+    int index = strip.Index_Of(type->What_Am_I(), Techno_Type_Index(type));
+    if (index >= 0)
+        strip.Buildables[index].FlashUntil = Production_Frame() + frames;
+    field_4EDC = Production_Frame() + 1 + frames;
+}
+// ---- end ----

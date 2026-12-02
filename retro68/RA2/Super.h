@@ -198,8 +198,9 @@ void House_Victory_AI(HouseClass *house);
 // MainLoop.CPP 0x0053F840: the game ends (win, lose or restart set).
 bool Game_End_Pending(void);
 // Do_Win / Do_Lose and the score screen after the loop; `seconds` of game
-// time for the score.
-void Game_End_Run(unsigned long seconds);
+// time for the score. True when the campaign's next mission or replay was
+// started (campaign pass 2): the game loop goes on.
+bool Game_End_Run(unsigned long seconds);
 // The score's kill and loss counts (TechnoClass::Take_Damage).
 void Score_Record_Kill(TechnoClass *victim, TechnoClass *killer);
 

@@ -35,6 +35,13 @@ extern MixFileClass *MoviesMix;    // 0x008374D4 MOVIES%02d.MIX (inferred name)
 // The rules database (0x008396D0 points at it in the exe; Init_Rules loads
 // RULES.INI into it).
 extern CCINIClass *RuleINI;
+// ---- campaign pass 2: the rules caches ----
+// Counts RulesClass::Initialize calls; the "once per rules file" caches
+// (Combat, Production, Objdraw, UnitHarvest, Super) re-read when it
+// changes, since a second scenario re-initializes the types the same
+// RuleINI describes (the old AnimTypeClass pointers are freed).
+extern int RulesGeneration;
+// ---- end ----
 extern CCINIClass *ArtINI;  // ART.INI (inferred name)
 extern CCINIClass *AIINI;   // AI.INI (inferred name)
 // RA2.INI, loaded by WinMain and kept (Startup.cpp).

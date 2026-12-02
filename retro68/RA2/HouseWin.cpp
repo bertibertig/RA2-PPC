@@ -41,6 +41,10 @@
 #include "Type.h"
 #include "Unit.h"
 #include "Widestr.h"
+#include "Ccfile.h"    // campaign pass 2
+#include "Ccini.h"     // campaign pass 2
+#include "Mschoice.h"  // campaign pass 2
+#include "Side.h"      // campaign pass 2
 #include "Wwmous.h"
 #include "Convert.h"  // Phase 5 finishing pass (ui): the score screen's picture
 #include "Dsurface.h"  // Phase 5 finishing pass (ui)
@@ -544,27 +548,193 @@ bool Game_End_Pending(void)
     return PlayerWins || PlayerLoses || PlayerRestarts;
 }
 
+
+// ---------------------------------------------------------------------------
+// Campaign pass 2: the campaign's end of a mission (Do_Win 0x0065D7F0 and
+// Do_Lose 0x0065DEC0 for Session.Type 0; MapSel.CPP 0x0058F510).
+
+namespace {
+
+// game.exe 0x0058F900 / 0x0058FA20 (MapSel.CPP, inferred names): the
+// side's stages from MAPSEL.INI ([GDI] for side 0, [Nod] for side 1:
+// SideClass IDs; numbered entries naming the stage sections), the stage
+// whose Scenario= is the current map (0x005B08A0, ignoring case), its
+// first numbered link, the linked stage's Scenario= as the new map
+// (0x0065E730) and its index in the side's list (Scen +0x2304). The
+// screen 0x0058FA20 builds (the side's font, the map movie MapVQ and the
+// overlays) chooses nothing: the exe takes the first link. False when the
+// side, the stage or the link is missing ("MapSelect: ..." messages).
+bool Map_Select_Next(void)
+{
+    int side = (PlayerPtr != 0 && PlayerPtr->Type != 0) ? PlayerPtr->Type->Side : -1;
+    if (side < 0 || side >= SideClass::Array.Count()) {
+        RA2Log("MapSelect: Invalid side!");
+        return false;
+    }
+    char const *side_name = SideClass::Array[side]->ID;
+    RA2Log("MapSelect: Side %s", side_name);
+    CCFileClass file("MAPSEL.INI");
+    CCINIClass ini;
+    if (!file.Is_Available() || ini.Load(file, false, false) == 0 || ini.Entry_Count(side_name) <= 0) {
+        RA2Log("MapSelect: Unable to initialize choices!");
+        return false;
+    }
+    // The side's stages: the entries whose key is a number, in order.
+    char current[0x40] = "";
+    int count = ini.Entry_Count(side_name);
+    int stage_number = 0;
+    for (int i = 0; i < count && current[0] == 0; i++) {
+        char const *key = ini.Get_Entry(side_name, i);
+        if (key == 0 || *key < '0' || *key > '9')
+            continue;
+        char stage[0x40];
+        char scenario[0x104];
+        ini.Get_String(side_name, key, "", stage, sizeof(stage));
+        ini.Get_String(stage, "Scenario", "", scenario, sizeof(scenario));
+        if (scenario[0] != 0 && _stricmp(scenario, Scen.FileName) == 0)
+            strcpy(current, stage);
+    }
+    if (current[0] == 0) {
+        RA2Log("MapSelect: Invalid stage!");
+        return false;
+    }
+    RA2Log("MapSelect: Stage: %s", current);
+    RA2Log("unported: the map selection's screen (0x0058FA20: MapVQ, overlays, the side's font)");
+    // 0x0058F96E: the loading theme, then the stage's first link.
+    Theme.Play(Theme.Find_Index("LOADING"));
+    char link[0x40] = "";
+    int links = ini.Entry_Count(current);
+    for (int i = 0; i < links && link[0] == 0; i++) {
+        char const *key = ini.Get_Entry(current, i);
+        if (key != 0 && *key >= '0' && *key <= '9')
+            ini.Get_String(current, key, "", link, sizeof(link));
+    }
+    if (link[0] == 0) {
+        RA2Log("MapSelect: Scenario - %s, Stage - %ld", Scen.FileName, 0L);
+        return true;  // 0x0058FA0A: the map stays (the exe's path without a link)
+    }
+    RA2Log("Selected %s", link);
+    char scenario[0x104];
+    ini.Get_String(link, "Scenario", "", scenario, sizeof(scenario));
+    if (scenario[0] != 0) {
+        strncpy(Scen.FileName, scenario, sizeof(Scen.FileName) - 1);
+        Scen.FileName[sizeof(Scen.FileName) - 1] = 0;
+        for (int i = 0; i < count; i++) {
+            char const *key = ini.Get_Entry(side_name, i);
+            char stage[0x40];
+            if (key == 0 || *key < '0' || *key > '9')
+                continue;
+            ini.Get_String(side_name, key, "", stage, sizeof(stage));
+            if (_stricmp(stage, link) == 0)
+                break;
+            stage_number++;
+        }
+        Scen.Stage = stage_number;
+    }
+    RA2Log("MapSelect: Scenario - %s, Stage - %ld", Scen.FileName, (long)Scen.Stage);
+    return true;
+}
+
+}  // namespace
+
+namespace {
+
+// ---- campaign pass 2 ----
+// game.exe 0x0065D7F0 (Do_Win), the campaign branch (Session.Type 0).
+// True when the next mission was started (the game loop goes on).
+bool Campaign_Win(void)
+{
+    // 0x005A07F0: the scenario's Win movie (+0x9C4).
+    if (Scen.WinMovie != -1)
+        RA2Log("unported: the win movie %d (0x005A07F0)", Scen.WinMovie);
+    // RA2 has no campaign score screen: SkipScore=no only redraws
+    // (0x0069A650).
+    if (Scen.PostScoreMovie != -1 || Scen.PreMapSelectMovie != -1)
+        RA2Log("unported: the PostScore / PreMapSelect movies %d %d", Scen.PostScoreMovie,
+               Scen.PreMapSelectMovie);
+    // 0x00491A10 (the CD check) is not ported: it passes.
+    if (Scen.OneTimeOnly) {
+        RA2LogAlways("Do_Win: OneTimeOnly, back to the menu");
+        return false;
+    }
+    if (Scen.EndOfGame) {
+        // The end movie and 0x004B37C0 (the credits) are not ported.
+        RA2LogAlways("Do_Win: EndOfGame, back to the menu (unported: the end movie, 0x004B37C0)");
+        return false;
+    }
+    bool selected;
+    if (!Scen.SkipMapSelect) {
+        selected = Map_Select_Next();
+        if (!selected) {
+            // 0x0058F58F: the message box, then 0 (back to the menu).
+            WWMessageBox box(" ");
+            box.Process(StringTable::LoadString("MSG:UnableMapSelect"), StringTable::LoadString("TXT_OK"), 0, 0,
+                        0);
+        }
+    } else {
+        RA2LogAlways("unported: SkipMapSelect's next scenario (0x0058F620)");
+        selected = false;
+    }
+    if (!selected)
+        return false;
+    // 0x004B5AB0 and Scen +0x834 (a mission counter) are not ported.
+    RA2LogAlways("Do_Win: next mission %s (stage %d)", Scen.FileName, (int)Scen.Stage);
+    if (!Start_Scenario(Scen.FileName, Scen.ScenarioIndex)) {
+        RA2LogAlways("Do_Win: Start_Scenario failed for %s", Scen.FileName);
+        return false;
+    }
+    return true;
+}
+
+// game.exe 0x0065DEC0 (Do_Lose), the campaign branch: the Lose movie
+// (+0x9C8), the screen's fade (0x005159B0, not ported), then "replay this
+// mission?" (TXT_TO_REPLAY, TXT_YES / TXT_NO): yes reads the scenario
+// again (Start_Scenario 0x0065BC70 with the same name and index) and the
+// game goes on; no goes back to the menu.
+bool Campaign_Lose(void)
+{
+    if (Scen.LoseMovie != -1)
+        RA2Log("unported: the lose movie %d (0x005A07F0)", Scen.LoseMovie);
+    RA2Log("unported: the fade 0x005159B0");
+    WWMessageBox box(" ");
+    int answer = box.Process(StringTable::LoadString("TXT_TO_REPLAY"), StringTable::LoadString("TXT_YES"),
+                             StringTable::LoadString("TXT_NO"), 0, 0);
+    RA2LogAlways("Do_Lose: replay box answer %d", answer);
+    if (answer != 0)
+        return false;
+    if (!Start_Scenario(Scen.FileName, Scen.ScenarioIndex)) {
+        RA2LogAlways("Do_Lose: Start_Scenario failed for %s", Scen.FileName);
+        return false;
+    }
+    return true;
+}
+// ---- end ----
+
+}  // namespace
+
 // 0x0053F840's second half after the loop: Do_Win (0x0065D7F0) or Do_Lose
 // (0x0065DEC0); for a skirmish / multiplayer game the score screen, then
-// the menu. `seconds` is the game's time.
-void Game_End_Run(unsigned long seconds)
+// the menu; for the campaign the next mission or the replay (campaign
+// pass 2). `seconds` is the game's time. True when a scenario was started
+// and the game loop goes on.
+bool Game_End_Run(unsigned long seconds)
 {
     if (!Game_End_Pending())
-        return;
+        return false;
     bool win = PlayerWins;
     PlayerWins = false;
     PlayerLoses = false;
     PlayerRestarts = false;
     GameSeconds = seconds;
     RA2LogAlways("m5.9: %s at frame %d", win ? "Do_Win" : "Do_Lose", Frame);
-    if (SessionType != 0) {
+    bool again = false;
+    if (SessionType != 0)
         Score_Screen();
-    } else {
-        RA2LogAlways("unported: the campaign's %s (0x0058F510 score, next mission / the lose box); back to the menu",
-                     win ? "mission accomplished" : "mission failed");
-    }
+    else
+        again = win ? Campaign_Win() : Campaign_Lose();  // campaign pass 2
     PlayerObserving = 0;
     SuperTargeting = -1;
+    return again;
 }
 
 // Port: the score's counts (TechnoClass::Take_Damage's destroyed branch,
