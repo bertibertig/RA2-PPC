@@ -11,18 +11,22 @@ set -euo pipefail
 # Platform/host.c for the RA2_HOST_* variables. Taken over from Siedler 4 PPC.
 # --asan builds with AddressSanitizer (own object dir, .host-out-asan).
 #
-#   tools/host_run.sh [--gdb] [--asan] [--build-only]
+#   tools/host_run.sh [--gdb] [--asan] [--build-only] [--run-only]
+# --run-only runs the last build without compiling (e.g. a test series
+# while the sources change; tools/skirmish_maps.sh).
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT/tools/local-env.sh"
 GDB=0
 ASAN=0
 BUILD_ONLY=0
+RUN_ONLY=0
 for arg in "$@"; do
     case "$arg" in
         --gdb) GDB=1 ;;
         --asan) ASAN=1 ;;
         --build-only) BUILD_ONLY=1 ;;
+        --run-only) RUN_ONLY=1 ;;
         *) sed -n '4,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
     esac
 done
@@ -58,6 +62,7 @@ mapfile -t GAME < <(sources RA2_GAME_SOURCES "$P/CMakeLists.txt")
 mapfile -t WWLIB < <(sources RA2_WWLIB_SOURCES "$P/WWLib/WWLib.cmake")
 mapfile -t BINK < <(sources RA2_BINK_SOURCES "$P/CMakeLists.txt")
 
+if [ "$RUN_ONLY" != 1 ]; then
 OBJS=()
 compile() { # compiler source flags...
     local cc=$1 src=$2 obj="$OUT/obj/$(echo "$2" | tr '/' '_').o"
@@ -105,6 +110,7 @@ for f in "${WWLIB[@]}" "${GAME[@]}"; do
     esac
 done
 g++ -m32 -g -rdynamic "${SAN[@]}" -o "$OUT/ra2host" "${OBJS[@]}" -lm
+fi
 [ "$BUILD_ONLY" = 1 ] && exit 0
 
 # The game root as on the Mac: the data items os9-emu.sh deploys and the

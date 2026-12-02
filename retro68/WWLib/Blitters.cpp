@@ -407,12 +407,13 @@ void RLEBlitTransXlatAlpha::Blit_Copy(void *dest, unsigned char const *source, i
     }
 }
 
-// game.exe 0x0048BE80
-void RLEBlitTransXlatAlphaZReadWrite::Blit_Copy(void *dest, unsigned char const *source,
-                                                int length, int leadskip, int zbase,
-                                                unsigned short *zbuffer, unsigned short *abuffer,
-                                                int alpha_level, int,
-                                                unsigned char const *zadjust)
+// The loop of RLEBlitTransXlatAlphaZReadWrite (game.exe 0x0048BE80) and,
+// without the Z store, RLEBlitTransXlatAlphaZRead (0x0048B0C0; Phase 7
+// m7.4): the same skip, test and buffer wraps.
+static void RLE_Alpha_Z(unsigned short const *Colors, unsigned short const *Remap, void *dest,
+                        unsigned char const *source, int length, int leadskip, int zbase,
+                        unsigned short *zbuffer, unsigned short *abuffer, int alpha_level,
+                        unsigned char const *zadjust, bool write)
 {
     if (zbuffer == 0 || zadjust == 0) {
         // Not in the game (the exe needs both buffers); lit only.
@@ -464,7 +465,8 @@ void RLEBlitTransXlatAlphaZReadWrite::Blit_Copy(void *dest, unsigned char const 
             int value = zbase - *adjust;
             if (value < (int)*zbuffer) {
                 *to = Colors[(ab != 0 ? remap[*abuffer] : shade) | index];
-                *zbuffer = (unsigned short)value;
+                if (write)
+                    *zbuffer = (unsigned short)value;
             }
             length--;
             to++;
@@ -477,6 +479,28 @@ void RLEBlitTransXlatAlphaZReadWrite::Blit_Copy(void *dest, unsigned char const 
         if (ab != 0 && abuffer >= ab->BufferEnd)
             abuffer -= ab->Size;
     }
+}
+
+// game.exe 0x0048BE80
+void RLEBlitTransXlatAlphaZReadWrite::Blit_Copy(void *dest, unsigned char const *source,
+                                                int length, int leadskip, int zbase,
+                                                unsigned short *zbuffer, unsigned short *abuffer,
+                                                int alpha_level, int,
+                                                unsigned char const *zadjust)
+{
+    RLE_Alpha_Z(Colors, Remap, dest, source, length, leadskip, zbase, zbuffer, abuffer, alpha_level, zadjust,
+                true);
+}
+
+// game.exe 0x0048B0C0 (Phase 7 m7.4; RLE slot 26, shape flags 0x2E00 on
+// 17 of the skirmish maps)
+void RLEBlitTransXlatAlphaZRead::Blit_Copy(void *dest, unsigned char const *source, int length,
+                                           int leadskip, int zbase, unsigned short *zbuffer,
+                                           unsigned short *abuffer, int alpha_level, int,
+                                           unsigned char const *zadjust)
+{
+    RLE_Alpha_Z(Colors, Remap, dest, source, length, leadskip, zbase, zbuffer, abuffer, alpha_level, zadjust,
+                false);
 }
 
 // game.exe 0x00487AE0
@@ -503,11 +527,11 @@ void BlitTransDarkenZReadWrite::Blit_Copy(void *dest, void const *source, int le
     }
 }
 
-// game.exe 0x0048A6C0
-void RLEBlitTransDarkenZReadWrite::Blit_Copy(void *dest, unsigned char const *source, int length,
-                                             int leadskip, int zbase, unsigned short *zbuffer,
-                                             unsigned short *abuffer, int alpha_level, int,
-                                             unsigned char const *zadjust)
+// The loop of RLEBlitTransDarkenZReadWrite (game.exe 0x0048A6C0) and,
+// without the Z store, RLEBlitTransDarkenZRead (0x00489D90; Phase 7 m7.4).
+static void RLE_Darken_Z(unsigned short Mask, void *dest, unsigned char const *source, int length,
+                         int leadskip, int zbase, unsigned short *zbuffer, unsigned short *abuffer,
+                         int alpha_level, unsigned char const *zadjust, bool write)
 {
     if (zbuffer == 0 || zadjust == 0) {
         RLEBlitTransDarken<unsigned short>(Mask).Blit_Copy(dest, source, length, leadskip, zbase,
@@ -546,7 +570,8 @@ void RLEBlitTransDarkenZReadWrite::Blit_Copy(void *dest, unsigned char const *so
             int value = zbase - *adjust;
             if (value < (int)*zbuffer) {
                 *to = (unsigned short)((*to >> 1) & Mask);
-                *zbuffer = (unsigned short)value;
+                if (write)
+                    *zbuffer = (unsigned short)value;
             }
             length--;
             to++;
@@ -556,4 +581,22 @@ void RLEBlitTransDarkenZReadWrite::Blit_Copy(void *dest, unsigned char const *so
         if (zbuffer >= zb.BufferEnd)
             zbuffer -= zb.Size;
     }
+}
+
+// game.exe 0x0048A6C0
+void RLEBlitTransDarkenZReadWrite::Blit_Copy(void *dest, unsigned char const *source, int length,
+                                             int leadskip, int zbase, unsigned short *zbuffer,
+                                             unsigned short *abuffer, int alpha_level, int,
+                                             unsigned char const *zadjust)
+{
+    RLE_Darken_Z(Mask, dest, source, length, leadskip, zbase, zbuffer, abuffer, alpha_level, zadjust, true);
+}
+
+// game.exe 0x00489D90 (Phase 7 m7.4; RLE slot 8, shape flags 0x2E01)
+void RLEBlitTransDarkenZRead::Blit_Copy(void *dest, unsigned char const *source, int length,
+                                        int leadskip, int zbase, unsigned short *zbuffer,
+                                        unsigned short *abuffer, int alpha_level, int,
+                                        unsigned char const *zadjust)
+{
+    RLE_Darken_Z(Mask, dest, source, length, leadskip, zbase, zbuffer, abuffer, alpha_level, zadjust, false);
 }

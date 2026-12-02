@@ -1,0 +1,26 @@
+# Phase 7 m7.4: one skirmish map against computer players (host build).
+# The map, mode, player count and options come from the environment
+# (RA2_SKIRMISH_MAP, RA2_SKIRMISH_MODE, RA2_SKIRMISH_PLAYERS,
+# RA2_SKIRMISH_AI, RA2_SKIRMISH_OPTIONS; the test driver in Skirmish.cpp):
+# Einzelspieler, Gefecht; the driver fills the set-up as a player would
+# and starts. The game runs without the frame wait until RA2_MAX_FRAME
+# (set by the runner, tools/skirmish_maps.sh) and the script quits there.
+# With RA2_SKIRMISH_MAP=list the driver logs the map list and leaves the
+# set-up (the script then times out at "Game loop started"; the runner
+# only reads the list).
+timeout 900
+env RA2_FAST 1
+env RA2_AI_LOG 1
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+expect_log 60000 Skirmish set-up shown
+wait_log Skirmish set-up shown
+expect_log 300000 Game loop started
+wait_log Game loop started
+move 600 470
+expect_log 800000 Frame limit
+wait_log Frame limit
+shot map-end.bmp
+quit

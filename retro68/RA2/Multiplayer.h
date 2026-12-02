@@ -17,6 +17,7 @@
 #include "Cell.h"
 #include "Typelist.h"
 
+class CCINIClass;
 class HouseClass;
 
 struct MultiMission;
@@ -27,7 +28,12 @@ public:
     // game.exe 0x005B6CD0 (base constructor).
     MPGameModeClass(wchar_t const *uiname, wchar_t const *tooltip, char const *rulesfile, char const *filter,
                     bool randommaps, int id);
-    virtual ~MPGameModeClass(void) {}
+    virtual ~MPGameModeClass(void);
+
+    // game.exe 0x005B7840 (inferred name): the rules override INI
+    // (RulesFile), read on the first call and kept (+0x38); an empty INI
+    // when the file is missing.
+    CCINIClass *Rules_INI(void);
 
     // vtable +0x14 (0x005B73A0; FreeForAll 0x005A70C0): the check of the
     // set-up before a game starts. The house numbering of FreeForAll
@@ -84,6 +90,7 @@ public:
     char RulesFile[0x40];       // +0x2C
     char Filter[0x40];          // +0x30
     bool RandomMapsAllowed;     // +0x34
+    CCINIClass *RulesINI;       // +0x38 (Rules_INI)
     bool WOLTournament;         // +0x3C (1)
 
     // The list (0x00A71A10, data 0x00A71A14, count 0x00A71A20), sorted

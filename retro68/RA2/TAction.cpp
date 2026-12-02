@@ -301,6 +301,28 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         new ParticleSystemClass(ParticleSystemTypeClass::Array[Value], at, 0, 0, none);
         return true;
     }
+    case 42: {
+        // ---- Phase 7 (m7.4): game.exe 0x006B1810, the weapon Value
+        // explodes at the waypoint (the skirmish map EB2's "Make
+        // Radiation"): the warhead's explosion anim (Combat_Anim by the
+        // weapon's Damage on the cell's land, z 0x0047FCC0 = -15), then
+        // Explosion_Damage without a source, affecting Tiberium. The
+        // Bright= flash 0x0047F600 is not ported. The exe does not check
+        // the index.
+        if (Value < 0 || Value >= WeaponTypeClass::Array.Count())
+            return true;
+        WeaponTypeClass *weapon = WeaponTypeClass::Array[Value];
+        CoordStruct at = Waypoint_Coord(Waypoint);
+        CellClass *cell = Map.Cell_Ptr(Waypoint_Cell(Waypoint).X, Waypoint_Cell(Waypoint).Y);
+        int land = cell != 0 ? cell->LandType : LAND_CLEAR;
+        AnimTypeClass *anim = Combat_Anim(weapon->Damage, weapon->Warhead, land, at);
+        if (anim != 0)
+            new AnimClass(anim, at, 0, 1, 0x2600, -15);
+        Explosion_Damage(at, weapon->Damage, 0, weapon->Warhead, true);
+        RA2Log("Trigger action 42: %s explodes at waypoint %d", weapon->ID, Waypoint);
+        return true;
+        // ---- end ----
+    }
     case 99:
     case 116: {
         // game.exe 0x006AEA1D / 0x006B0F90 (m6.3): the ambient sound Value

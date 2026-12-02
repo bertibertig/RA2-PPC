@@ -488,6 +488,8 @@ int SessionCredits = 10000;
 bool SessionCrates = false;
 int SessionUnitCount = 10;
 int SessionTechLevel = 10;
+bool SessionBuildOffAlly = true;  // 0x00A3D2C4 (Phase 7, m7.4)
+bool SessionMCVRepacks = true;    // 0x00A3D340 (Phase 7, m7.4)
 PlayerNodeStruct SessionPlayers[MAX_PLAYER_NODES];
 int SessionPlayerCount = 0;
 

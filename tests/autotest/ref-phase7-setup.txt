@@ -1,0 +1,13 @@
+# Reference (tools/ra2ref.sh run, RA2REF_RES=640x480): the skirmish set-up
+# and the map dialog with its game mode list, for Phase 7 m7.4's compare
+# with the port (tests/autotest/phase7-setup.txt, tools/compare_screens.py).
+# Shots go to RA2REF_OUT_DIR (never committed).
+wait 50
+click 560 220          # Einzelspieler
+wait 3
+click 560 305          # Gefecht
+wait 6
+shot ref-p7-setup.png
+click 560 305          # Karte wählen
+wait 5
+shot ref-p7-mapsel.png

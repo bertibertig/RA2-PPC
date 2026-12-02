@@ -2916,7 +2916,7 @@ game.exe,0x00489a60,G::__RLEBlitTransLucent50::vf1,Convert.cpp,named,near
 game.exe,0x00489b00,G::__RLEBlitTransLucent25::vf1,Convert.cpp,named,near
 game.exe,0x00489ba0,G::__RLEBlitTransXlatZRead::vf1,Convert.cpp,named,near
 game.exe,0x00489c80,G::__RLEBlitTransZRemapXlatZRead::vf1,Convert.cpp,named,near
-game.exe,0x00489d90,G::__RLEBlitTransDarkenZRead::vf1,Convert.cpp,named,near
+game.exe,0x00489d90,G::__RLEBlitTransDarkenZRead::vf1,Convert.cpp,reconstructed,"near; port WWLib/Blitters.cpp RLEBlitTransDarkenZRead (RLE 8, Phase 7 m7.4)"
 game.exe,0x00489e60,G::__RLEBlitTransLucent75ZRead::vf1,Convert.cpp,named,near
 game.exe,0x00489e79,,Convert.cpp,unknown,near
 game.exe,0x00489f70,G::__RLEBlitTransLucent50ZRead::vf1,Convert.cpp,named,near
@@ -2940,7 +2940,7 @@ game.exe,0x0048adc8,,Convert.cpp,unknown,near
 game.exe,0x0048ae60,G::__RLEBlitTransLucent50Alpha::vf1,Convert.cpp,named,near
 game.exe,0x0048af90,G::__RLEBlitTransLucent25Alpha::vf1,Convert.cpp,named,near
 game.exe,0x0048b056,,Convert.cpp,unknown,near
-game.exe,0x0048b0c0,G::__RLEBlitTransXlatAlphaZRead::vf1,Convert.cpp,named,near
+game.exe,0x0048b0c0,G::__RLEBlitTransXlatAlphaZRead::vf1,Convert.cpp,reconstructed,"near; port WWLib/Blitters.cpp RLEBlitTransXlatAlphaZRead (RLE 26, Phase 7 m7.4)"
 game.exe,0x0048b240,G::__RLEBlitTransZRemapXlatAlphaZRead::vf1,Convert.cpp,named,near
 game.exe,0x0048b3f0,G::__RLEBlitTransLucent75AlphaZRead::vf1,coopcamp.cpp,named,near
 game.exe,0x0048b570,,coopcamp.cpp,unknown,near
@@ -9115,7 +9115,7 @@ game.exe,0x005b7720,MPGameModeClass::CreateMPTeams,Multiplayer.cpp,named,near yr
 game.exe,0x005b77e0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b7820,MPGameModeClass::UnfixAlliances,Multiplayer.cpp,named,near
 game.exe,0x005b7830,MultiplayerGameMode::vf7,Multiplayer.cpp,named,near
-game.exe,0x005b7840,,Multiplayer.cpp,unknown,near
+game.exe,0x005b7840,MPGameModeClass::Rules_INI,Multiplayer.cpp,reconstructed,"inferred name; the mode's rules override INI (+0x2C file) read once into +0x38; port RA2/Multiplayer.cpp (Phase 7 m7.4)"
 game.exe,0x005b7920,MPGameModeClass::Pick_Start_Cell,Multiplayer.cpp,partial,vtable +0xA8; port RA2/Multiplayer.cpp; observer branches unported
 game.exe,0x005b7c00,MPGameModeClass::Assign_Start_Positions,Multiplayer.cpp,reconstructed,vtable +0x6C; port RA2/Multiplayer.cpp
 game.exe,0x005b7ce0,MPGameModeClass::Create_Start_Units,Multiplayer.cpp,partial,inferred name; port RA2/Multiplayer.cpp; AI list resets unported
@@ -11293,7 +11293,7 @@ game.exe,0x00640440,,RocketLocomotion.cpp,unknown,near
 game.exe,0x00640460,,RocketLocomotion.cpp,unknown,near
 game.exe,0x00640b80,,RocketLocomotion.cpp,unknown,near
 game.exe,0x006429e0,,RocketLocomotion.cpp,unknown,near
-game.exe,0x006433a0,RulesClass::Initialize,RocketLocomotion.cpp,partial,"near; port RA2/Rules.cpp; inferred name; the type heaps (not the colour schemes, tiberiums); MP mode rules left to the caller"
+game.exe,0x006433a0,RulesClass::Initialize,RocketLocomotion.cpp,partial,"near; port RA2/Rules.cpp; inferred name; the type heaps (not the colour schemes, tiberiums); the game mode's override after LANGRULE.INI (Phase 7 m7.4)"
 game.exe,0x006437f0,RulesClass::Process,RocketLocomotion.cpp,partial,"near; port RA2/Rules.cpp; all readers in order; the ones that make types ported, the numbers-only ones logged"
 game.exe,0x00643b80,RulesClass::SpecialWeapons,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references
 game.exe,0x00643e10,RulesClass::AudioVisual,RocketLocomotion.cpp,partial,near; port RA2/Rules.cpp; inferred name; the type references (Audio_Visual) and the sounds (Vocclass.cpp)

@@ -127,8 +127,9 @@ void MapClass::Set_Map_Dimensions(Rect const &size, bool discard, int level)
     MapSize = size;
     MapSize.X = 0;
     MapSize.Y = 0;
-    if (MapSize.Width > 0x3F || MapSize.Height > 0x3F)
-        RA2Log("unported: 0x00833968 = 2 (a large map)");
+    // 0x005484E0 (the store at 0x00548BC1..): 0x00833968 = 2 when the map is wider or higher than
+    // 0x3F cells. Phase 7 m7.4: nothing in game.exe reads that address
+    // (only this store references it), so the port keeps no flag.
     MapRightEdge = MapSize.Width;
     MapBottomEdge = MapSize.Width + MapSize.Height * 2;
     ArrayX = 1;

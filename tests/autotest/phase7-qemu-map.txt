@@ -1,0 +1,24 @@
+# Phase 7 m7.4: QEMU (Mac OS 9.2.2) smoke check of one skirmish map
+# against computer players through the test driver (Skirmish.cpp): the
+# map is set by the line "env RA2_SKIRMISH_MAP" (the runner rewrites it,
+# e.g. with sed), all its players, easy computer players, 300 game
+# frames, then quit. Not for the PowerBook's timing (the G3 needs longer
+# limits).
+timeout 1500
+env RA2_SKIRMISH_MAP MP29U2.MAP
+env RA2_MAX_FRAME 300
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+expect_log 120000 Skirmish set-up shown
+wait_log Skirmish set-up shown
+expect_log 60000 Skirmish settings: mode
+wait_log Skirmish settings: mode
+expect_log 900000 Game loop started
+wait_log Game loop started
+move 600 470
+expect_log 600000 Frame limit 300 reached
+wait_log Frame limit 300 reached
+shot qemu-map.bmp
+quit

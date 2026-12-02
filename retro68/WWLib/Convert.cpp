@@ -9,7 +9,8 @@
 // BlitTransXlatAlpha, 45 BlitTransXlatAlphaZReadWrite (16-bit only but 0
 // and 1); RLE 0 RLEBlitTransXlat, 1 RLEBlitTransDarken, 17
 // RLEBlitTransDarkenZReadWrite, 21 RLEBlitTransXlatAlpha, 34
-// RLEBlitTransXlatAlphaZReadWrite (16-bit only but 0). The other slots
+// RLEBlitTransXlatAlphaZReadWrite, 8 RLEBlitTransDarkenZRead, 26
+// RLEBlitTransXlatAlphaZRead (16-bit only but 0). The other slots
 // stay NULL until their blitters are reconstructed:
 //   16-bit plain 3 TransZRemapXlat, 4/5/6 TransLucent75/50/25, 7..10
 //   PlainXlat/TransXlat/TransDarken/TransZRemapXlat ZRead, 11..16 Lucent
@@ -17,8 +18,9 @@
 //   Alpha set (but 25), 30 TransXlatWriteAlpha, 31 TransXlatMultWriteAlpha, 32
 //   TranslucentWriteAlpha, 33/34 Translucent50Nonzero/ZeroAlpha, 35..43
 //   Alpha ZRead/ZReadWarp, 44..49 Alpha ZReadWrite (but 45);
-//   16-bit RLE 2 TransZRemapXlat, 3..5 Lucent, 6..14 ZRead/ZReadWarp,
-//   15..20 ZReadWrite (but 17), 21..38 the Alpha sets (but 21 and 34);
+//   16-bit RLE 2 TransZRemapXlat, 3..5 Lucent, 6..14 ZRead/ZReadWarp
+//   (but 8), 15..20 ZReadWrite (but 17), 21..38 the Alpha sets (but 21,
+//   26 and 34);
 //   8-bit plain 2 TransRemapDest, 3 TransZRemapXlat, 4..6 TransRemapXlat;
 //   8-bit RLE 1 TransRemapDest, 2 TransZRemapXlat, 3..5 TransRemapXlat,
 //   6..11 ZRead, 15..20 ZReadWrite.
@@ -185,6 +187,9 @@ void ConvertClass::Create_Blitters(void)
     BlitterTable[45] = new BlitTransXlatAlphaZReadWrite(colors, remap);
     RLEBlitterTable[21] = new RLEBlitTransXlatAlpha(colors, remap);
     RLEBlitterTable[34] = new RLEBlitTransXlatAlphaZReadWrite(colors, remap);
+    // Phase 7 m7.4: the RLE Z read pair (shape flags 0x2E00 / 0x2E01).
+    RLEBlitterTable[8] = new RLEBlitTransDarkenZRead((unsigned short)HalfMask);
+    RLEBlitterTable[26] = new RLEBlitTransXlatAlphaZRead(colors, remap);
 }
 
 // game.exe 0x004853A0

@@ -1,0 +1,28 @@
+# Phase 7 m7.4: the skirmish set-up and the map dialog's game modes at
+# 640x480, the port's side of tests/autotest/ref-phase7-setup.txt and
+# ref-phase7-ffa.txt (compare with tools/compare_screens.py). Einzelspieler,
+# Gefecht (the set-up as RA2.INI [Skirmish] has it: Schlacht, Insel des
+# Krieges), "Karte wählen" (the modes "Schlacht" and "Jeder gegen jeden",
+# the maps of the mode), "Jeder gegen jeden" (the same maps: both modes
+# filter "standard"), "Karte verwenden" (the set-up with "Jeder gegen
+# jeden"; choosing the same map again empties the computer rows, as in the
+# reference), then "Spiel starten" refuses (fewer than two players).
+timeout 180
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+expect_log 60000 Skirmish set-up shown
+wait_log Skirmish set-up shown
+wait 4000
+shot p7-setup.bmp
+click 560 305
+wait 4000
+shot p7-mapsel.bmp
+click 90 155
+wait 2000
+shot p7-mapsel-ffa.bmp
+click 560 220
+wait 4000
+shot p7-setup-ffa.bmp
+quit
