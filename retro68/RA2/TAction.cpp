@@ -300,11 +300,29 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         return true;
     }
     case 99:
-    case 116:
-        // game.exe 0x006AEA1D / 0x006B0F90: the ambient sound of the
-        // waypoint's building or terrain object started / stopped.
-        Log_Unported(Kind, "the ambient sound at a waypoint (0x006B0E40, 0x005D5520 / 0x007143B0)");
+    case 116: {
+        // game.exe 0x006AEA1D / 0x006B0F90 (m6.3): the ambient sound Value
+        // at the waypoint started / stopped. On a free cell it is a kept
+        // sound with flag 1 (0x00714290 / Stop_At 0x007143B0); a building
+        // or terrain object there (0x006B0E40) would take it as its own
+        // ambient sound (0x005D5520, ObjectClass +0x64 / +0x50: not
+        // ported, logged).
+        CoordStruct at = Waypoint_Coord(Waypoint);
+        CellClass *cell = Map.Cell_Ptr(Waypoint_Cell(Waypoint).X, Waypoint_Cell(Waypoint).Y);
+        bool object = false;
+        for (ObjectClass *o = cell != 0 ? cell->OccupierPtr : 0; o != 0 && !object; o = o->Next)
+            object = o->What_Am_I() == RTTI_BUILDING || o->What_Am_I() == RTTI_TERRAIN;
+        if (object) {
+            Log_Unported(Kind, "the ambient sound of the waypoint's building or terrain (0x005D5520)");
+        } else if (Kind == 99) {
+            VocClass::Play_At_Pos(Value, at, 1);
+            RA2Log("Trigger action 99: ambient sound %d at waypoint %d", Value, Waypoint);
+        } else {
+            VocClass::Stop_At(at, 1);
+            RA2Log("Trigger action 116: ambient sound stopped at waypoint %d", Waypoint);
+        }
         return true;
+    }
     case 100:
         // game.exe 0x006AF501: nothing (the in-game movie of Tiberian Sun).
         return false;

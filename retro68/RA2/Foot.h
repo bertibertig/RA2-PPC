@@ -20,6 +20,7 @@
 #define RA2_FOOT_H
 
 #include "Techno.h"
+#include "Audio.h"  // m6.3
 #include "Ftimer.h"
 #include "Typelist.h"
 
@@ -216,6 +217,11 @@ public:
     bool IsScanLimited;             // +0x578
     bool IsInitiated;               // +0x579
     bool ShouldScan;                // +0x57A
+    // ---- m6.3: the move sound (0x004C93F7..0x004C9770) ----
+    AudioController MoveSoundController;  // +0x43C
+    // One frame of it (FootClass::AI).
+    void Move_Sound_AI(void);
+    // ---- m6.3 end ----
     bool IsDeploying;               // +0x57B
     bool Unknown57C;                // +0x57C
     bool IsFiring;                  // +0x57D

@@ -54,9 +54,16 @@ public:
     // Destination drop `target`; then RadioClass::Detach.
     virtual void Detach(AbstractClass *target, bool all);
     // vtable +0x140 (game.exe 0x006C91C0): only the player's objects (or
-    // +0x373 discovered ones; the exe checks MainWindow too); the select
-    // voice (+0x310) is not ported; the tag event 0x21 springs (m5.6).
+    // +0x373 discovered ones; the exe checks MainWindow too); the tag
+    // event 0x21 springs (m5.6), then the select voice (m6.3).
     virtual bool Select(void);
+    // m6.3: vtable +0x310 / +0x314 / +0x318 (game.exe 0x006D3FA0 /
+    // 0x006D4000 / 0x006D4060; no class overrides them): with AllowVoice
+    // one of VoiceSelect= / VoiceMove= / VoiceAttack= (audio random) as a
+    // global sound, centre pan, full volume.
+    void Response_Select(void);
+    void Response_Move(void);
+    void Response_Attack(void);
     // vtable +0x6C / +0x70 (TechnoClass 0x006CCCE0 / 0x006CC5D0, the
     // foot and building overrides; partial): Move on a cell for an own
     // foot object, Attack on an enemy object when the type has a weapon,
@@ -70,9 +77,8 @@ public:
     virtual bool Active_Click_With(int action, CellStruct const &cell);
     virtual bool Active_Click_With(int action, ObjectClass *object);
     // vtable +0x320 (game.exe 0x006CC2A0): the player's order as a
-    // MEGAMISSION event into the OutList (the acknowledgement voice draws
-    // from the non-critical generator; not ported). Planning mode
-    // (0x00614840) is not ported.
+    // MEGAMISSION event into the OutList, after the acknowledgement voice
+    // (m6.3; audio generator). Planning mode (0x00614840) is not ported.
     virtual void Player_Assign_Mission(MissionType mission, AbstractClass *target,
                                        AbstractClass *destination, AbstractClass *follow);
     // vtable +0x31C (game.exe 0x006CC510): an event of `type` about this
@@ -175,6 +181,9 @@ public:
     // 0.01 (0x00713590); kills add victim cost / (own cost x VeteranRatio)
     // up to VeteranCap (0x00713360).
     double Veterancy;
+    // m6.3: +0x110, the rank the AI saw last (0 elite, 1 veteran, 2
+    // rookie; -1 before the first AI): a change plays the promotion.
+    int LastRank;
     // m5.3 finishing (combat, Particle.h): the systems of the weapon's
     // UseFireParticles (+0x25C) and UseSparkParticles (+0x260) and the
     // damage smoke (+0x268); a system clears its pointer when it ends.
@@ -339,5 +348,9 @@ void Techno_Death_Anims(TechnoClass *techno);
 // game.exe 0x006D7C80 (TeleportLocomotion.cpp): every techno targeting
 // `object` drops it and goes back to its suspended mission.
 void Technos_Lose_Target(AbstractClass *object);
+
+// m6.3: game.exe 0x004F52B0 (HouseClass::IsControlledByCurrentPlayer),
+// the check of the player's voices (Techno.cpp).
+bool Techno_Is_Players(HouseClass const *house);
 
 #endif

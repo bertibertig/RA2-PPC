@@ -632,6 +632,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 #include "Production.h"
 #include "Stringtable.h"
 #include "Type.h"
+#include "Vocclass.h"  // m6.3
 
 namespace {
 
@@ -928,6 +929,21 @@ void SidebarClass::StripClass::AI(void)
     }
 }
 
+namespace {
+
+// m6.3: GUIBuildSound= (Rules +0x184), centre pan, full volume: the
+// click of every accepted cameo order in 0x006809F0 (0x00680B13 cancel,
+// 0x00680CC2 / 0x00680DC2 hold, 0x00680E9E / 0x00680F9A place,
+// 0x00681107 / 0x00681393 produce). The EVA lines after them
+// (EVA_Canceled, EVA_OnHold, EVA_Training / EVA_Building, and
+// EVA_UnableToComply on the refused orders) are m6.2's.
+void Cameo_Click_Sound(void)
+{
+    Play_Rules_Sound(0x184, 0x2000, 1.0f);
+}
+
+} // namespace
+
 // game.exe 0x006809F0
 void SidebarClass::StripClass::Click(int index, bool right)
 {
@@ -947,6 +963,7 @@ void SidebarClass::StripClass::Click(int index, bool right)
     FactoryClass *factory = b.Factory;
     if (!right) {
         if (factory != 0 && factory->IsSuspended) {
+            Cameo_Click_Sound();  // m6.3
             if (factory->Is_Done()) {
                 if (rtti == RTTI_BUILDINGTYPE) {
                     // 0x004E7070 (Manual_Place): the placement mode.
@@ -967,17 +984,20 @@ void SidebarClass::StripClass::Click(int index, bool right)
         }
         if (PlayerPtr->Who_Can_Build(type, true, true) == 0 || PlayerPtr->Limit_Reached(type))
             return;
+        Cameo_Click_Sound();  // m6.3
         Event_Produce(PlayerPtr, rtti, b.BuildableID, naval);
         return;
     }
     // Right: hold, then cancel.
     FactoryClass const *own = PlayerPtr->Factory_Of(type);
     if (factory == 0 && own != 0 && own->Is_Queued(type)) {
+        Cameo_Click_Sound();  // m6.3
         Event_Abandon(PlayerPtr, rtti, b.BuildableID, naval);
         return;
     }
     if (factory == 0)
         return;
+    Cameo_Click_Sound();  // m6.3
     if (factory->IsSuspended || factory->Is_Done() || factory->Is_Queued(type))
         Event_Abandon(PlayerPtr, rtti, b.BuildableID, naval);
     else

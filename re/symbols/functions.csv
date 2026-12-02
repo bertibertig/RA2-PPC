@@ -94,7 +94,7 @@ game.exe,0x00403e90,,Audio.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00403eb0,Audio_Events_Init,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; pool of 64 events instead of the 200x0x2000 mem pool"
 game.exe,0x00403f80,Audio_Events_Shutdown,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
 game.exe,0x00404120,,Audioevt.cpp,unknown,"audio library, file name inferred"
-game.exe,0x004041b0,Audio_Events_AI,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; global events only: start/steal/limit; positional, delay, loop, attack/decay not ported"
+game.exe,0x004041b0,Audio_Events_AI,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; m6.3: limit ranking per type, priority stealing folded into Find_Channel, pool of 64"
 game.exe,0x004046e0,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00404790,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00404890,,Audioevt.cpp,unknown,"audio library, file name inferred"
@@ -116,21 +116,21 @@ game.exe,0x004053f0,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00405440,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x004054b0,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00405590,,Audioevt.cpp,unknown,"audio library, file name inferred"
-game.exe,0x004055d0,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x004055d0,AudioEventClass::Update (inferred),Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp Update_Event (m6.3): the event state machine"
 game.exe,0x00405a10,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00405ad0,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00405b60,,Audioevt.cpp,unknown,"audio library, file name inferred"
-game.exe,0x00405bf0,,Audioevt.cpp,unknown,"audio library, file name inferred"
-game.exe,0x00405c10,AudioController::~AudioController,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00405d50,AudioController::Stop,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00405fe0,AudioController::End,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00406070,AudioController::EndLooping,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00406100,AudioController::SetEvent,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00406140,AudioController::GetEvent,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x00406180,AudioController::GetEventType,Audioevt.cpp,named,"audio library, file name inferred"
-game.exe,0x004061e0,AudioController::AdjustAudioEventVolume,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; the store into the event only"
-game.exe,0x00406280,AudioController::AdjustAudioEventPanning,Audioevt.cpp,partial,"audio library, file name inferred; port RA2/Audioevt.cpp; the store into the event only"
-game.exe,0x00406320,AudioController::GetEventType,Audioevt.cpp,named,"audio library, file name inferred"
+game.exe,0x00405bf0,AudioController::Init,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00405c10,AudioController::~AudioController,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00405d50,AudioController::Stop,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00405fe0,AudioController::End,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406070,AudioController::EndLooping,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406100,AudioController::SetEvent,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406140,AudioController::GetEvent,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406180,AudioController::GetEventType,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x004061e0,AudioController::AdjustAudioEventVolume,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406280,AudioController::AdjustAudioEventPanning,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3)"
+game.exe,0x00406320,AudioEventClass::GetType,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp Audio_Event_Get_Type (m6.3)"
 game.exe,0x004063c0,Audio_Event_Type,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
 game.exe,0x004064b0,AudioEventTypeClass::Add_Sample,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp"
 game.exe,0x00406530,,Audioevt.cpp,unknown,"audio library, file name inferred"
@@ -147,7 +147,7 @@ game.exe,0x00406610,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406620,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406630,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406650,,Audioevt.cpp,unknown,"audio library, file name inferred"
-game.exe,0x00406660,,Audioevt.cpp,unknown,"audio library, file name inferred"
+game.exe,0x00406660,AudioEventTypeClass::Is_Looping (inferred),Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp (m6.3): LOOP control and Loop=0"
 game.exe,0x00406680,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x00406770,,Audioevt.cpp,unknown,"audio library, file name inferred"
 game.exe,0x004067e0,Audio_Parse_Priority,Audioevt.cpp,reconstructed,"audio library, file name inferred; port RA2/Audioevt.cpp; token table from .data"
@@ -13831,9 +13831,9 @@ game.exe,0x006d3ea0,TechnoClass::vfa5,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3eb0,TechnoClass::vfb6,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3ed0,TechnoClass::vfa6,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3f80,TechnoClass::vfb7,Techno.CPP,named,rtti:ra1
-game.exe,0x006d3fa0,TechnoClass::vfc4,Techno.CPP,named,rtti:ra1
-game.exe,0x006d4000,TechnoClass::vfc5,Techno.CPP,named,rtti:ra1
-game.exe,0x006d4060,TechnoClass::vfc6,Techno.CPP,named,rtti:ra1
+game.exe,0x006d3fa0,TechnoClass::Response_Select,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x310); port RA2/Techno.cpp (m6.3)
+game.exe,0x006d4000,TechnoClass::Response_Move,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x314); port RA2/Techno.cpp (m6.3)
+game.exe,0x006d4060,TechnoClass::Response_Attack,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x318); port RA2/Techno.cpp (m6.3)
 game.exe,0x006d40c0,,Techno.CPP,unknown,order
 game.exe,0x006d4180,,Techno.CPP,unknown,order
 game.exe,0x006d4310,,Techno.CPP,unknown,order
@@ -15132,17 +15132,17 @@ game.exe,0x00713790,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007137d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00713810,VocClass::VocClass,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp; file name inferred
 game.exe,0x007138cd,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007138d0,VocClass::Read_INI,Vocclass.cpp,partial,port RA2/Vocclass.cpp; VShift/Attack/Decay/Loop/Delay/FShift not read
-game.exe,0x00713db0,VocClass::PlayGlobal,Vocclass.cpp,partial,port RA2/Vocclass.cpp; without the AudioController argument
-game.exe,0x00713e60,VocClass::PlayAt,VeinholeMonster.cpp,named,near
-game.exe,0x00713f30,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007141b0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714290,VocClass::PlayIndexAtPos,VeinholeMonster.cpp,named,near
-game.exe,0x00714330,VocClass::Service,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported (empty in the front end)
-game.exe,0x007143b0,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714410,,VeinholeMonster.cpp,unknown,near
-game.exe,0x007144b0,VocClass::Pause_All,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported
-game.exe,0x007144f0,VocClass::Resume_All,Vocclass.cpp,stub,port RA2/Vocclass.cpp; controller list not ported
+game.exe,0x007138d0,VocClass::Read_INI,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp; m6.3: all keys
+game.exe,0x00713db0,VocClass::PlayGlobal,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3: with the AudioController)
+game.exe,0x00713e60,VocClass::PlayAt,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp Play_At (m6.3)
+game.exe,0x00713f30,VocClass::Tactical_Volume (inferred),Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3): volume and pan of a coordinate in the view
+game.exe,0x007141b0,VocClass::Update_At (inferred),Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3)
+game.exe,0x00714290,VocClass::PlayIndexAtPos,Vocclass.cpp,reconstructed,"port RA2/Vocclass.cpp Play_At_Pos (m6.3): the kept sounds, pool of 100"
+game.exe,0x00714330,VocClass::Service,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3): the kept sounds follow the view
+game.exe,0x007143b0,VocClass::Stop_At (inferred),Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3): trigger action 116
+game.exe,0x00714410,VocClass::Clear_Positional (inferred),Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3)
+game.exe,0x007144b0,VocClass::Pause_All,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3)
+game.exe,0x007144f0,VocClass::Resume_All,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp (m6.3)
 game.exe,0x00714540,VocClass::Init,Vocclass.cpp,partial,port RA2/Vocclass.cpp; controller list/pool 0x00AD07D0/0x00AD0844 not ported
 game.exe,0x00714860,VocClass::Clear,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp
 game.exe,0x00714940,VocClass::FindIndex,Vocclass.cpp,reconstructed,port RA2/Vocclass.cpp

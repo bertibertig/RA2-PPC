@@ -17,6 +17,7 @@
 #include "House.h"
 #include "Layer.h"
 #include "Logic.h"  // m5.1
+#include "Vocclass.h"  // m6.3 (AllowVoice)
 #include "Keyboard.h"  // m5.1
 #include "Typelist.h"  // m5.1
 #include "Production.h"  // m5.4
@@ -309,17 +310,23 @@ void Band_Select(Point2D const &a, Point2D const &b, bool shift)
             int cy = screen.Y - TacticalMap->TacPos.Y;
             if (cx < x0 || cx > x1 || cy < y0 || cy > y1)
                 continue;
-            if (object->Select())
+            // m6.3: 0x0049C47A / 0x006AACF3, only the first object
+            // selected answers (AllowVoice off until the band is done).
+            if (object->Select()) {
                 count++;
+                AllowVoice = false;
+            }
         }
     }
+    AllowVoice = true;  // m6.3: 0x006AAD1B
     RA2Log("Band box %d,%d - %d,%d: %d selected (%d in all)", x0, y0, x1, y1, count,
            CurrentObjects.Count());
 }
 
 // game.exe 0x0049E870 (inferred name Click_With): every selected object
 // of the player's acts on the click (Active_Click_With on the object, or
-// on the cell; the response voice 0x007D88D6 is not ported).
+// on the cell); only the first one answers with its voice (m6.3:
+// AllowVoice 0x007D88D6 off after each object, on again at the end).
 int Click_With(ObjectClass *object, CellStruct const &cell, int action)
 {
     int acted = 0;
@@ -331,7 +338,9 @@ int Click_With(ObjectClass *object, CellStruct const &cell, int action)
                                 : selected->Active_Click_With(action, cell);
         if (done)
             acted++;
+        AllowVoice = false;  // m6.3: 0x0049E972
     }
+    AllowVoice = true;  // m6.3: 0x0049E97F
     return acted;
 }
 

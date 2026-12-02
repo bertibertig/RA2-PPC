@@ -200,6 +200,10 @@ AnimClass::~AnimClass(void)
         OwnerObject = 0;
     }
     Array.Remove(this);
+    // m6.3 (0x00420BCC): looping sounds end; the others play on (the
+    // controllers' destructors leave them alone).
+    StartSoundController.End_Looping();
+    StopSoundController.End_Looping();
 }
 
 ObjectTypeClass const *AnimClass::Class_Of(void) const
@@ -261,8 +265,12 @@ void AnimClass::Start(void)
 {
     if (Type == 0)
         return;
+    // m6.3: the start sound at the anim with its controller, else the
+    // controller's sound stops (0x00405D50).
     if (!IsInert && Type->StartSound != -1)
-        VocClass::Play_Global(Type->StartSound, 0, 1.0f);  // port: PlayAt 0x00713E60 not positional
+        VocClass::Play_At(Type->StartSound, Center_Coord(), &StartSoundController);
+    else
+        StartSoundController.Stop();
     if (Type->Biggest == 0)
         Middle();
 }
@@ -282,8 +290,11 @@ void AnimClass::Middle(void)
 void AnimClass::UnInit(void)
 {
     Set_Owner_Object(0);
+    // m6.3: a looping start sound ends (0x00406070), the stop sound plays
+    // at the anim.
+    StartSoundController.End_Looping();
     if (!IsInert && Type != 0 && Type->StopSound != -1)
-        VocClass::Play_Global(Type->StopSound, 0, 1.0f);
+        VocClass::Play_At(Type->StopSound, Center_Coord(), &StopSoundController);
     Combat_Remove(this);
 }
 
@@ -321,6 +332,9 @@ void AnimClass::AI(void)
         UnInit();
         return;
     }
+    // m6.3 (0x00421722): the start sound follows the anim.
+    if (!IsInert && t->StartSound != -1)
+        VocClass::Update_At(Center_Coord(), &StartSoundController);
     // TrailerAnim=
     if (IsActive && !UnableToContinue && t->TrailerAnim != 0 &&
         (t->TrailerSeperation == 1 ||

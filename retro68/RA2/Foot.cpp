@@ -25,6 +25,7 @@
 #include "Scenario.h"
 #include "Type.h"
 #include "Unit.h"
+#include "Vocclass.h"  // m6.3
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
@@ -465,6 +466,7 @@ void FootClass::AI(void)
     WasNavigating = navigating;
     if (!IsActive)
         return;
+    Move_Sound_AI();  // m6.3
     // ---- m5.7-transport ----
     // 0x004C8FF0 calls 0x006D7F70 after the movement (+0x59E cleared).
     Enter_Queue_AI();
@@ -474,6 +476,39 @@ void FootClass::AI(void)
     // m5.3's firing (TechnoClass::Combat_AI) in the class AIs' order:
     // after FootClass::AI (Unit 0x006FB100: Firing_AI, Rotation_AI).
     Combat_AI();
+}
+
+// m6.3: game.exe 0x004C93DE..0x004C9770, the move sound. While the
+// locomotor moves (and the foot is not falling): one of MoveSound= (audio
+// random) starts in +0x43C unless one plays; it outlasts a stop by 3
+// frames, then ends (EndLooping, so a non-looping sample finishes). Every
+// frame the kept sound follows the foot (Update_At). The exe also counts
+// a path step (+0x430) as moving and tests +0x37D (not kept by the port);
+// the falling, crashing and sinking voices of the same block are not
+// ported.
+void FootClass::Move_Sound_AI(void)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type == 0)
+        return;
+    if (Is_Locomotor_Moving() && !IsFallingDown) {
+        int n = type->MoveSound.Count();
+        if (!IsMoveSoundPlaying && n > 0) {
+            MoveSoundController.Stop();
+            VocClass::Play_At(type->MoveSound[Audio_Random() % (unsigned)n], Coord, &MoveSoundController);
+            IsMoveSoundPlaying = true;
+        }
+        MoveSoundDelay = 3;
+    } else if (IsMoveSoundPlaying) {
+        if (MoveSoundDelay != 0 && !IsFallingDown) {
+            MoveSoundDelay--;
+        } else {
+            MoveSoundController.End_Looping();
+            IsMoveSoundPlaying = false;
+            MoveSoundDelay = 0;
+        }
+    }
+    VocClass::Update_At(Coord, &MoveSoundController);
 }
 
 // Port: RA2_MOVE_TRACE=1 logs every frame of every foot with a

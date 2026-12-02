@@ -141,6 +141,8 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     BuildCat(0),
     ToOverlay(0),
     FreeUnit(0),
+    BuildupSound(-1),  // m6.3: 0x00457B91
+    PackupSound(-1),
     Adjacent(3),
     FactoryType(0),
     Power(0),
@@ -243,7 +245,7 @@ BuildingTypeClass::~BuildingTypeClass(void)
 // game.exe 0x00459A00. Read in the exe's order: the rules keys of what
 // placing, powering and producing a building needs, then the art part
 // (sizes, foundation, buildup, the anim slots, the docks). Skipped (logged
-// by RulesClass): the sounds, the light tints, the spotlight, the smoke
+// by RulesClass): the sounds but BuildupSound/PackupSound (m6.3), the light tints, the spotlight, the smoke
 // locations, the occupy offsets (AddOccupy/RemoveOccupy), the voxel
 // turret anim (0x00459640) and the PowerUp%dAnim upgrade anims.
 bool BuildingTypeClass::Read_INI(CCINIClass &ini)
@@ -273,6 +275,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
         FactoryType = RTTI_From_Name(buffer);
     if (ini.Get_String(ID, "FreeUnit", "", buffer, sizeof(buffer)) != 0)
         FreeUnit = UnitTypeClass::Find_Or_Make(buffer);
+    // m6.3: 0x0045A08x (after HoverPad=, IsTemple=, IsPlug=, TogglePower=).
+    BuildupSound = Read_Sound(ini, ID, "BuildupSound", BuildupSound);
+    PackupSound = Read_Sound(ini, ID, "PackupSound", PackupSound);
     Gate = ini.Get_Bool(ID, "Gate", Gate);
     ConstructionYard = ini.Get_Bool(ID, "ConstructionYard", ConstructionYard);
     Refinery = ini.Get_Bool(ID, "Refinery", Refinery);

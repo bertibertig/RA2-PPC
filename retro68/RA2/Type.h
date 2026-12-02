@@ -57,6 +57,9 @@ class VoxelAnimTypeClass;
 // A sound name as a VocClass index; `defvalue` when empty or unknown
 // (the exe's ReadString + VocClass::Find_Index pattern).
 int Read_Sound(CCINIClass &ini, char const *section, char const *entry, int defvalue);
+// m6.3: a comma list of sound names (0x0050B0E0 + 0x0050B610): a present
+// entry replaces the list with the names that are sounds.
+void Read_Sound_List(CCINIClass &ini, char const *section, char const *entry, TypeList<int> &list);
 // The image of NAME.SHP from the cached archives (MixFileClass::Retrieve,
 // 0x005956C0); 0 when it is not there.
 SHPStruct const *Retrieve_Shape(char const *name, char const *extension = ".SHP");
@@ -338,6 +341,38 @@ public:
     bool EliteAbilities[ABILITY_COUNT];
     TypeList<int> DebrisMaximums;
     // ---- end ----
+    // ---- m6.3 sounds: the voice and sound lists (sound indices; a pick
+    // is list[audio random % count]) and the single sounds (-1: none),
+    // read by 0x006DAF60 with 0x0050B0E0/0x0050B610 and Read_Sound.
+    TypeList<int> VoiceSelect;         // +0x3D0
+    TypeList<int> VoiceMove;           // +0x3EC
+    TypeList<int> VoiceAttack;         // +0x408
+    TypeList<int> VoiceSpecialAttack;  // +0x424
+    TypeList<int> VoiceDie;            // +0x440
+    TypeList<int> VoiceFeedback;       // +0x45C
+    TypeList<int> MoveSound;           // +0x478
+    TypeList<int> DieSound;            // +0x494
+    int AuxSound1;                     // +0x4B0
+    int AuxSound2;                     // +0x4B4
+    int CreateSound;                   // +0x4B8
+    int DamageSound;                   // +0x4BC
+    int ImpactWaterSound;              // +0x4C0
+    int ImpactLandSound;               // +0x4C4
+    int CrashingSound;                 // +0x4C8
+    int SinkingSound;                  // +0x4CC
+    int VoiceFalling;                  // +0x4D0
+    int VoiceCrashing;                 // +0x4D4
+    int VoiceSinking;                  // +0x4D8
+    int VoiceEnter;                    // +0x4DC
+    int VoiceCapture;                  // +0x4E0
+    int TurretRotateSound;             // +0x4E4
+    int EnterTransportSound;           // +0x4E8
+    int LeaveTransportSound;           // +0x4EC
+    int DeploySound;                   // +0x4F0
+    int UndeploySound;                 // +0x4F4
+    int ChronoInSound;                 // +0x4F8
+    int ChronoOutSound;                // +0x4FC
+    // ---- m6.3 end ----
     bool IsTrain;                 // +0xAA0
     bool IsDropship;              // +0xAA1
     bool Nominal;                 // +0xAAA
@@ -461,6 +496,8 @@ public:
     OverlayTypeClass *ToOverlay;  // +0xBEC (art)
     char BuildupFile[0x10];       // +0xBF4 Buildup= (art)
     UnitTypeClass *FreeUnit;      // +0xC38
+    int BuildupSound;             // +0xC04 m6.3 (-1: Rules Construction=)
+    int PackupSound;              // +0xC08 m6.3 (the sell's undeploy sound)
     int Adjacent;                 // +0xC40
     int FactoryType;              // +0xC44 Factory= as an RTTIType
     int Power;                    // +0xC68 positive Power=
