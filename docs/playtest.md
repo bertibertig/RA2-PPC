@@ -588,3 +588,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Schnellere Wegsuche bei großen Befehlen (a71c5e3, 845793d): ~50
       Rekruten auf einmal losschicken (Sowjet-Mission 1) – kein spürbarer
       Ruckler beim Befehl, die Wege sind dieselben wie vorher.
+- [ ] FPS-Zähler (36ffcb2): `show_fps=1` in options.cfg oder Befehl-F im
+      Spiel – oben links steht „FPS nn nnMS“ (gelb auf schwarz), Befehl-F
+      blendet ihn wieder aus, ohne Reste. Mit und ohne Zähler läuft das
+      Spiel gleich schnell (PowerBook Gefecht: 37,6 / 37,8 fps).

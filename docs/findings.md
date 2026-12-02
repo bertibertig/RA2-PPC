@@ -4532,3 +4532,24 @@ ui-*.txt).
   quantisation). The half mask (0x00852FD0) is built from the surface's
   DDPIXELFORMAT, so 555 and 565 both get the right mask. The clock starts
   as a full cover and opens clockwise.
+
+## FPS counter (port only, 2026-12-02)
+
+- `Platform/fps.c`: "FPS nn nnMS" top left, rate and mean time per picture
+  over windows of at least 1 s (pictures = RA2DDrawPresent calls that
+  reach the screen). On with `show_fps=1` (options.cfg) or
+  `RA2_SHOW_FPS=1` (host); Command-F toggles it (the game never sees the
+  key).
+- Cost: drawn into the primary only when its text changes (once a
+  second) or a dirty rectangle of the picture covers it, then put back
+  after the present (like the pointer); otherwise the screen keeps the
+  last box. PowerBook phase5-combat 640x480: 923 frames in 24.54 s with
+  it, 929 in 24.55 s without (37.6 / 37.8 fps, noise); logic 1.11 /
+  1.13 ms per frame. Autotest shots never contain it (the host shot does
+  when RA2_SHOW_FPS=1). If the pointer passes over the box it can leave
+  a hole until the next one-second update.
+- Shell quit fix (same commit): `RequestQuit` stored `SDL_GetTicks()|1`,
+  which can be 1 ms ahead of the next `SDL_GetTicks()`; the unsigned
+  difference wrapped and the shell exited at once ("the game did not
+  quit") before the game loop logged its frame and logic totals (seen in
+  several PowerBook runs). Now compared signed.

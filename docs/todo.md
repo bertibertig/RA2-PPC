@@ -1249,6 +1249,9 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 - [x] Dirty cells stand-in (shroud edges redrawn in rectangles).
 - [x] PowerBook before/after at 640x480 and 800x600 (findings "Frame
       rate of the simulation on the G3 (Phase 5)").
+- [x] FPS counter top left (show_fps=1, Command-F; 36ffcb2), no
+      measurable cost on the PowerBook; shell quit no longer exits before
+      the frame totals are logged.
 - [ ] Reconstruct the exe's dirty cells and redraw rects (0x006A33F0,
       TacticalClass +0xE0, 0x00ABE5B4) and drop the stand-in.
 - [ ] Audio service frames of 20-46 ms in combat (Call_Back): find which
