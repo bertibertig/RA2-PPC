@@ -651,3 +651,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       einer stirbt, treffen Schüsse die anderen dort weiterhin. Kein
       einzelner eingegrabener GI überlebt einen ganzen Angriff unverletzt.
       Die KI besiegt den passiven Spieler in unter 20 Minuten.
+- [ ] SOV01 auf dem PowerBook (4422f1d): Mission spielen, bis die Fallschirm-
+      jäger landen (~30 s) – kein spürbarer Ruckler mehr beim ersten
+      Schuss (RA2Voxel.dat war auf dem Mac veraltet). Beim Befehl an ~50
+      Rekruten auf einmal ist ein Ruckler von etwa einer halben Sekunde
+      bekannt (offen).
+- [ ] Phase-5-Abschluss (m5.10): ein ganzes Gefecht gegen die KI auf dem
+      PowerBook spielen – die KI baut ihre Basis, sammelt Erz, greift nach
+      4–6 Minuten mit Panzern und dem Eisernen Vorhang an; ALL01 und SOV01
+      bis zum Sieg, Auswertung und Start der nächsten Mission.

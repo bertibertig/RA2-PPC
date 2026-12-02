@@ -668,6 +668,10 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
 
 ## Phase 5
 
+Done 2026-12-02 (m5.10, docs/milestones/m5.10): playable under the owner's
+criterion. The open items below stay for later passes. CRC-only differences
+belong to phase D.
+
 ### m5.1 Logic loop, events, selection, missions
 
 - [x] Game::MainLoop 0x0053FBD0 in the exe's order (Conquer.cpp): input
@@ -1012,7 +1016,8 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       the move order of ~50 conscripts, 70 path searches (20 immediate
       re-searches after a moving block, as 0x004C3000 in the exe), 81810
       nodes; heap keys and test order: -16 % at -O2, same searches.
-- [ ] The frame-4409 path stall on the PowerBook: measure; a compact
+- [ ] The frame-4409 path stall on the PowerBook: measured 2026-12-02,
+      457 ms logic in that one frame (phase5-sov01-play, df9eba3+); a compact
       per-cell search table (flags, level, zone, visited) for
       Find_Path_Regular, or the owner's decision on spreading searches.
 - [ ] A conscript re-searches a 2-step path (93,120 -> 94,120) every

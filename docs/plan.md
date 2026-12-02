@@ -185,8 +185,9 @@ scripts pass on the PowerBook, MP06T2 99.3 % against ra2ref; gate and its
 re-check below; open details in docs/todo.md "Final polish" and "Phase
 4"). Phase 5 first pass (m5.1–m5.9 and a frame-rate pass) done
 2026-11-30, milestone m5; the frame-exact CRC moved to the final phase D
-(2026-12-01); the finishing pass for a playable game runs (docs/todo.md "Phase 5", docs/findings.md,
-docs/milestones/).
+(2026-12-01). **Phase 5 done 2026-12-02** (m5.10: playable; the skirmish AI
+beats a passive player on all five fixed seeds, ALL01/SOV01 play to the
+next mission on the PowerBook; open details in docs/todo.md "Phase 5").
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.
