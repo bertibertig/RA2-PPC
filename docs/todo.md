@@ -1399,6 +1399,48 @@ belong to phase D.
       (RA2_RND_TRACE exists; a reference-aligned compare by caller is
       not automated).
 
+## Phase 6 — Video + audio complete
+
+Exit (docs/plan.md): intro and a briefing play in sync on the PowerBook;
+music + effects in a busy battle within budget.
+
+### m6.1 Movies in the game
+
+- [ ] The movie list 0x00A71054 (Rules/Art read, Get_Movie by name),
+      Play_Movie by index 0x005A07F0; [Basic] Intro/Brief/Action/Win/
+      Lose/PostScore/PreMapSelect movies at their places
+      (Start_Scenario's briefing movie, Do_Win/Do_Lose, map selection).
+- [ ] Trigger action "play movie", team script action movie; the
+      end movie and the credits after the last mission.
+
+### m6.2 EVA speech (VoxClass)
+
+- [ ] EVA.INI (0x00716590/0x007163F0), per-side voices, Speak/the
+      speech AI 0x00715BA0 in Audio_Service, speech volume 0x00715EF0,
+      suspend/resume around movies (0x00716980/0x007169F0).
+- [ ] Every EVA_Speak call site speaks; trigger action 21 and team
+      script speech; EVA lines still missing at their call sites
+      (construction complete, unit ready, base under attack, ...).
+
+### m6.3 Sounds in the battle
+
+- [ ] AudioController (0x00405BF0..), VocClass::PlayAt (0x00713E60) with
+      the tactical pan/volume 0x00713F30, controller list service.
+- [ ] Unit voices (select, move, attack, die), weapon reports, deaths,
+      building and sidebar sounds, ambient sounds (trigger actions
+      99/116), chrono sounds, the typewriter.
+
+### m6.4 Music in the game
+
+- [ ] Theme side and scenario checks (Is_Available), the in-game play
+      list after the scenario theme, the score screen's music and sound.
+
+### m6.5 PowerBook
+
+- [ ] Intro and a mission briefing movie in sync (audio vs. picture);
+      a busy battle with music, EVA and effects within the frame budget
+      (ra2-profile).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
