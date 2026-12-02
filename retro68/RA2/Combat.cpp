@@ -35,6 +35,7 @@
 #include "Particle.h"  // m5.3 finishing
 #include "Production.h"  // m5.3 finishing: Type_Create_One_Of
 #include "Ebolt.h"  // m5.3 finishing
+#include "Target.h"  // Combat_Detach: Is_Object_RTTI
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
@@ -541,6 +542,32 @@ void Combat_Detach(AbstractClass *object)
 {
     if (object == 0)
         return;
+    // ObjectClass::Detach (0x005D3BD0) clears a cell occupier link (+0x30)
+    // that points at the detached object. The exe detaches an object
+    // after it left the map; the port detaches it at its death while it
+    // is still in its cell (a dying soldier for its whole death sequence),
+    // which cut the occupier list behind the object in front of it: the
+    // occupiers after it were no longer in the cell and explosions there
+    // never reached them (an untouchable GI on seed 0x017E9022). The links
+    // to a dying object still on the map are kept; Mark(MARK_UP) removes
+    // it from the list properly.
+    enum { MAX_LINKS = 16 };
+    ObjectClass *links[MAX_LINKS];
+    int links_count = 0;
+    if (Is_Object_RTTI(object->What_Am_I()) && static_cast<ObjectClass *>(object)->IsDown) {
+        for (int i = 0; i < Units.Count() && links_count < MAX_LINKS; i++)
+            if (Units[i]->Next == object)
+                links[links_count++] = Units[i];
+        for (int i = 0; i < Infantry.Count() && links_count < MAX_LINKS; i++)
+            if (Infantry[i]->Next == object)
+                links[links_count++] = Infantry[i];
+        for (int i = 0; i < Buildings.Count() && links_count < MAX_LINKS; i++)
+            if (Buildings[i]->Next == object)
+                links[links_count++] = Buildings[i];
+        for (int i = 0; i < Aircraft.Count() && links_count < MAX_LINKS; i++)
+            if (Aircraft[i]->Next == object)
+                links[links_count++] = Aircraft[i];
+    }
     for (int i = 0; i < BulletClass::Array.Count(); i++)
         BulletClass::Array[i]->Detach(object, true);
     for (int i = 0; i < AnimClass::Array.Count(); i++)
@@ -555,6 +582,8 @@ void Combat_Detach(AbstractClass *object)
         Aircraft[i]->Detach(object, true);
     for (int i = 0; i < ParticleSystemClass::Array.Count(); i++)  // m5.3 finishing
         ParticleSystemClass::Array[i]->Detach(object, true);
+    for (int i = 0; i < links_count; i++)
+        links[i]->Next = static_cast<ObjectClass *>(object);
 }
 
 void Combat_Remove(ObjectClass *object)

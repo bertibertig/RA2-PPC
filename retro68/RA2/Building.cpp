@@ -52,7 +52,8 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     IsPowered(true),
     Spotlight(0),
     AIRepairable(false),
-    Nominal(false)
+    Nominal(false),
+    IsBaseMarked(false)
 {
     if (type != 0)
         Strength = type->Strength;
@@ -71,6 +72,10 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
 
 BuildingClass::~BuildingClass(void)
 {
+    // AI base pass: the port deletes buildings without Limbo.
+    if (IsBaseMarked && ScenarioLoading == 0)
+        Base_Area_Unmark(this);
+    IsBaseMarked = false;
     if (IsDown)
         Mark(MARK_UP);
     Buildings.Remove(this);
@@ -372,11 +377,27 @@ bool BuildingClass::Unlimbo(CoordStruct const &coord, int dir)
     Build.LastStrength = Strength;
     if (!TechnoClass::Unlimbo(coord, dir))
         return false;
+    // AI base pass: 0x004510D0 unless vtable +0x7C (0x004527E0).
+    if (!Base_Area_Excluded(this)) {
+        Base_Area_Mark(this, false);
+        IsBaseMarked = true;
+    }
     if (House != 0) {
         House->Production.IsRecalcNeeded = true;
         House->Production.IsRecheckTechTree = true;
         House->Update_Factories_Queues();
     }
+    return true;
+}
+
+// game.exe 0x00442060 (the base area part)
+bool BuildingClass::Limbo(void)
+{
+    if (!TechnoClass::Limbo())
+        return false;
+    if (IsBaseMarked && ScenarioLoading == 0)
+        Base_Area_Unmark(this);
+    IsBaseMarked = false;
     return true;
 }
 

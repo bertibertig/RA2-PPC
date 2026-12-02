@@ -3905,6 +3905,106 @@ Frame++).
   1.5 ms on the host (frame 26 or a team start), the average 26-50 us
   (123 us with other host runs in parallel).
 
+### AI base area and the occupier list (m5.5, 2026-12-02, 77a8d48, 7152b43)
+
+- Harvester livelock (seed 0x01D1B1A1): the blocking path matches the exe
+  statically. UnitClass::Can_Enter_Cell 0x00703040 gives MOVE_NO for a
+  head-on pair: 8-way facings opposite, distance <= 0x1FF, and the
+  direction to the other equal to the own facing. Start_Of_Move
+  0x004A2670 on MOVE_NO with retry clears PathDirections[0] and
+  PathDelayTimer and recurses. Update_Pathfinding 0x004C3000 matches too.
+  The loop came from the geometry: the port's simplified placement
+  packed NAPOWR at 35,69 into the harvesters' lane. The reference puts
+  it at 32,70.
+- AI placement (0x004F03C0, land branch, reconstructed):
+  - Candidates: the house's base edge cells (HouseClass +0x5614, count
+    +0x5620), scored by the order callback and sorted ascending
+    (qsort, comparator 0x004F8CF0).
+    - Building: 0x004F0290, index + 1000 x the Chebyshev distance to the
+      base centre.
+    - Defense: 0x004F02E0, index + 1000 x (coverage x 0x80 + angle to
+      the chosen side).
+    - CloakGenerator: index + 1000 x the 3D distance to the start
+      coordinate.
+  - Per candidate:
+    - V = the sum of the Adjacent offsets to the neighbours that have
+      the house bit; candidates with V = 0 are skipped.
+    - d8 = the 8-way direction of -V (Dir_From_Rad(Fast_Atan2(V.Y,
+      -V.X))).
+    - The spacing s = AIBaseSpacing, plus 1 for ProtectWithWall or
+      WantsExtraSpace.
+    - The offset by d8: x is s for d8 1..3 and 1 - w - s for 5..7; y is
+      s + 1 for 3..5 and 1 - h - s for 7, 0, 1.
+    - The first step T1 = 0x00A40F60. A second attempt adds
+      Adjacent[(d8 - 4) & 7] and uses a margin of s - AIBaseSpacing.
+    - Three cells along T2 = 0x00A40F80.
+  - A cell is accepted when all of these pass:
+    - 0x005686B0 (inferred name Is_Area_Free) on the foundation grown
+      by the margin: no terrain object, no own base bit, no overlay,
+      +0x4C = 0, flat, no building, in the local radar. The port uses
+      the usable area for the radar test.
+    - CanPlaceHere.
+    - The height within 2 levels of the base centre.
+    - 0x004F5320.
+  - The exe runs the loop twice with identical inputs. The port runs
+    it once.
+- Base area marking:
+  - BuildingClass::Unlimbo 0x0043D3A0 calls 0x004510D0 unless vtable
+    +0x7C (0x004527E0: UndeploysInto && !ConstructionYard) is true.
+    0x004510D0 sets the house bit (CellClass +0xDC) on the foundation
+    grown by AIBaseSpacing. Then, over the ring from x - s - 1 to
+    x + w + s + 1 (and the same in y), it updates the edge list with
+    the neighbour mask 0x0047BFA0: an inner cell (0xFF) is removed and
+    an edge cell (> 0) is appended.
+  - Limbo 0x00442060 calls 0x004513B0, which:
+    - clears the area;
+    - re-marks every other building within s more cells, without the
+      list update;
+    - updates the ring again; a cell without marked neighbours also
+      loses its bit.
+  - The port deletes buildings without Limbo, so the destructor
+    unmarks too (port flag IsBaseMarked). The bounding box (+0x5644)
+    and the coverage map (+0x15F44) are not ported.
+- Result on seed 0x017E9022, AI cells against the reference: NAPOWR
+  32,70, NAHAND 33,74, NARADR 34,67 and NAPOWR 28,69 are now identical.
+  The cells of the war factory (27,65 vs. 42,70) and the refinery
+  (37,78 vs. 40,78) still differ. The likely cause is units standing on
+  candidate cells (CanThisExistHere 0x004718B0 refuses any techno) and
+  the missing walls.
+  On 0x01D1B1A1 the harvesters keep unloading after frame 31000: 23
+  unloads between 31000 and 67066, money 7850 at the end.
+- The player's guard response (seed 0x017E9022) was not a threat
+  evaluation problem.
+  - Iron Curtain: damage honours it (Take_Damage 0x006CDCD3, checked).
+    Can_Fire's vtable +0x32C test only concerns parasites (0x006078F0).
+  - The real cause: one deployed GI (000F87BD at 71,41) was untouchable.
+    It became elite and killed the attackers alone: ParaE, ROF 5 x
+    VeteranROF, 10 damage a shot against HTNK.
+  - The cause of that: ObjectClass::Detach 0x005D3BD0 clears a Next
+    (+0x30, the cell occupier link) that points at the detached object.
+    The port's Combat_Detach runs at the death, while the dying soldier
+    is still in its cell for its death sequence, and also in
+    Take_Damage before the Mark(MARK_UP). The occupier in front of it
+    lost its link, so every occupier behind it fell out of the cell
+    list, and Explosion_Damage no longer found them.
+  - Fix: Combat_Detach keeps the links to an object that is still down
+    (Combat.cpp); Mark(MARK_UP) removes it properly. With the fix the
+    GI dies at 13085.
+- Seed table (tools/ai_seeds.sh, host, 70700 frames; player's defeat
+  frame or "no"; logic average / slowest of the final run):
+
+  | Seed | Before (e3e48a2) | This pass | Logic |
+  |---|---|---|---|
+  | 0x0017F21C | 20116 | 22081 | 151 us / 1321 us (parallel suite) |
+  | 0x017E9022 | no | 13725 | 41 us / 683 us |
+  | 0x01D1B1A1 | no (livelock) | 18178 | 38 us / 1339 us |
+  | 0x00347ACE | 12094 | 17553 | 39 us / 707 us |
+  | 0x02A5C3E7 | 64957 | 15957 | 24 us / 697 us |
+
+  The reference defeats the player at ~16320 on 0x017E9022. With the
+  placement alone (occupier fix not yet in) 0x017E9022 stayed "no" and
+  the others won (22081, 67626, 17553, 15957).
+
 ## Economy: harvesting, factories, placement (m5.8)
 
 Reconstructed from game.exe 1.006 (addresses in re/symbols/functions.csv,

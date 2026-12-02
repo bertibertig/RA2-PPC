@@ -102,6 +102,7 @@ void CellClass::Clear(void)
     OverlayTypeIndex = -1;
     SmudgeTypeIndex = -1;
     Passability = 0;
+    BaseOwners = 0;  // AI base pass
     LandType = LAND_CLEAR;
     TubeIndex = -1;
     Unknown118 = 0xFF;

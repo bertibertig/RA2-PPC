@@ -535,6 +535,11 @@ public:
     bool AIBuildThis;             // +0x1389 AIBuildThis= (the AI's base planner takes it)
     // finishing pass (skirmish-ai)
     bool IsBaseDefense;           // +0x138A IsBaseDefense= (the AI's defense chooser 0x004F1190)
+    // AI base pass: the AI placement search 0x004F03C0 (one more cell of
+    // spacing for either).
+    bool WantsExtraSpace;         // +0x121B WantsExtraSpace=
+    bool ProtectWithWall;         // +0x13E5 ProtectWithWall=
+    bool CloakGenerator;          // +0x1361 CloakGenerator= (0x004F03C0 orders by distance to the start)
     // --- end m5.5 ---
     // --- m5.8 economy and factories ---
     bool UnitRepair;              // +0x1349

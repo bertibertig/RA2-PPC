@@ -1127,14 +1127,25 @@ loading (m4.1)", re/formats/map.md, tmp.md, theater.md.
       Defense Infantry' is made once; the Iron Curtain team forms and
       fires. Seeds: 5 of 5 win with d413a62, 3 of 5 after the
       (faithful) power plant fix.
-- [ ] Skirmish AI loses its fights where the reference wins (seed
-      0x017E9022: the IC team, 2 HTNK, loses at 71,41 at ~19300; in the
-      reference the same group kills the MCV): compare the player's
-      guard response (Guard_Look, threat values) with ra2ref.
-- [ ] AI harvester livelock (seed 0x01D1B1A1 from frame ~31000): the two
-      harvesters circle a power plant in opposite directions and re-path
-      around each other forever; compare the exe's MOVE_MOVING_BLOCK /
-      BlockagePathDelay handling of two moving own units.
+- [x] Skirmish AI loses its fights where the reference wins (seed
+      0x017E9022): a dying object's Combat_Detach cut the cell occupier
+      list (ObjectClass::Detach clears a Next pointing at it), so a GI
+      behind it was untouchable and became elite. Combat_Detach keeps
+      the links of an object still down. Defeat at 13725 (reference
+      ~16320). docs/findings.md "AI base area and the occupier list".
+- [x] AI harvester livelock (seed 0x01D1B1A1 from frame ~31000): the
+      blocking logic matches the exe; the port's simplified placement put
+      NAPOWR into the harvesters' lane. AI placement 0x004F03C0 and the
+      base area (0x004510D0 / 0x004513B0, CellClass +0xDC, HouseClass
+      +0x5614) reconstructed; unloads continue to the end of the game.
+      Seeds: 5 of 5 win within 20 minutes.
+- [ ] AI placement, rest: the war factory and refinery cells on seed
+      0x017E9022 still differ from ra2ref (27,65 / 37,78 vs. 42,70 /
+      40,78); 0x005686B0's InLocalRadar (port: usable area), the base
+      bounding box (+0x5644) and the defense coverage map (+0x15F44,
+      0x004F02E0; port: Defense_Coverage sums), save/load of the base
+      area. Greatest_Threat / Evaluate_Object (0x006C6530 / 0x006C5570 /
+      0x006D7550) remain simplified (Threat_Scan).
 - [ ] AI build order: the defense slot after the war factory builds
       NALASR/TESLA where the reference builds walls after NATECH (wall
       planning 0x004F5D30, walls as overlays), which delays NATECH and

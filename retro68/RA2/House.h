@@ -268,6 +268,10 @@ public:
         int BuildAircraft;              // +0x5548
         TypeList<BaseNodeStruct> Nodes; // +0x55F4 BaseClass nodes
         CellStruct BaseCenter;          // +0x5640
+        // AI base pass: the border cells of the house's base area (cells
+        // with CellClass::BaseOwners' bit and some but not all eight
+        // neighbours with it; 0x004510D0 / 0x004513B0).
+        TypeList<CellStruct> BaseCells; // +0x5614 (vector +0x5610, count +0x5620)
         bool HasBaseCenter;
     } AIData;
 

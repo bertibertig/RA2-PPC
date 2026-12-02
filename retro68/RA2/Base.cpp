@@ -8,6 +8,7 @@
 // from the analysis of the exe (docs/findings.md "Skirmish AI (m5.5)").
 
 #include <limits.h>
+#include <math.h>  // AI base pass (sqrt)
 #include <stdlib.h>
 #include <string.h>  // finishing pass (skirmish-ai)
 
@@ -349,34 +350,79 @@ void HouseClass::Plan_Base(void)
 
 namespace {
 
-// The placement search (game.exe 0x004F03C0, simplified; docs/findings.md
-// "Skirmish AI (m5.5)"): the cells around the house's buildings by
-// Chebyshev distance from the base centre (0x004F0290's order), the
-// first top-left cell where the type fits the placement rules with
-// AIBaseSpacing free cells to the other buildings. The exe's direction
-// offsets (atan2 away from the neighbouring base cell) and its height
-// test are not ported.
-// The Adjacent= reach of a BaseNormal building of the house (the
-// gap test of Building_Can_Place for a type without an object).
-bool Type_Adjacent(BuildingTypeClass const *type, HouseClass const *house, CellStruct const &cell, int width,
-                   int height)
+// The AI placement search (game.exe 0x004F03C0, the land branch; docs/
+// findings.md "AI base area"). Its candidates are the house's base cell
+// list (HouseClass +0x5614, kept by Base_Area_Mark/Unmark below): the
+// edge cells of the area every building of the house marks around its
+// foundation. From each it steps away from the marked neighbours by the
+// foundation and the spacing and tries three cells along the edge.
+struct SpotCandidate {
+    int Score;
+    CellStruct Cell;
+};
+
+// game.exe 0x004F8CF0 (the qsort comparator): ascending scores.
+int Spot_Compare(void const *a, void const *b)
 {
-    for (int i = 0; i < Buildings.Count(); i++) {
-        BuildingClass const *b = Buildings[i];
-        if (b->House != house || b->IsInLimbo || b->Type == 0 || !b->Type->BaseNormal)
-            continue;
-        int bw;
-        int bh;
-        Foundation_Size(b->Type->Foundation, bw, bh);
-        CellStruct bc = b->Get_Cell();
-        int gapx = cell.X > bc.X + bw - 1 ? cell.X - (bc.X + bw - 1)
-                                          : (bc.X > cell.X + width - 1 ? bc.X - (cell.X + width - 1) : 0);
-        int gapy = cell.Y > bc.Y + bh - 1 ? cell.Y - (bc.Y + bh - 1)
-                                          : (bc.Y > cell.Y + height - 1 ? bc.Y - (cell.Y + height - 1) : 0);
-        if (gapx <= type->Adjacent + 1 && gapy <= type->Adjacent + 1)
+    int sa = ((SpotCandidate const *)a)->Score;
+    int sb = ((SpotCandidate const *)b)->Score;
+    return sa < sb ? -1 : (sa > sb ? 1 : 0);
+}
+
+// The order callback of 0x004F03C0: the base cell's score from its index
+// in the list (the tie-break) and the cell.
+typedef int (*Spot_Score_Func)(HouseClass const *house, CellStruct const &cell, int index, void const *data);
+
+// game.exe 0x004F0290 (the order for a building): Chebyshev distance to
+// the base centre.
+int Spot_Score_Center(HouseClass const *house, CellStruct const &cell, int index, void const *)
+{
+    int dx = abs(cell.X - house->AIData.BaseCenter.X);
+    int dy = abs(cell.Y - house->AIData.BaseCenter.Y);
+    return index + (dx < dy ? dy : dx) * 1000;
+}
+
+// 0x004F03C0's two direction tables: the first step from the base cell
+// (0x00A40F60) and the step along the edge (0x00A40F80), by direction 0
+// (-Y) .. 7 clockwise; and the eight neighbours (0x00851A70, AStar.cpp's
+// Adjacent).
+struct BaseStep {
+    short X;
+    short Y;
+};
+BaseStep const BaseFirstStep[8] = {{-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}};
+BaseStep const BaseEdgeStep[8] = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+BaseStep const BaseAdjacent[8] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+
+bool Cell_Has_Terrain(CellClass const *cell)
+{
+    for (ObjectClass *o = cell->OccupierPtr; o != 0; o = o->Next)
+        if (o->What_Am_I() == RTTI_TERRAIN)
             return true;
-    }
     return false;
+}
+
+// game.exe 0x005686B0 (MapClass, inferred name Is_Area_Free): every cell
+// of the rectangle without a terrain object, outside the house's base
+// area, without overlay (ore, walls), passable (+0x4C), flat and without
+// a building; then MapClass::InLocalRadar(rect, 1) (port: every cell in
+// the usable area).
+bool Base_Rect_Free(int x, int y, int width, int height, int house_index)
+{
+    unsigned bit = 1u << (house_index & 31);
+    for (int cx = x; cx < x + width; cx++) {
+        for (int cy = y; cy < y + height; cy++) {
+            CellClass *c = Map.Cell_Ptr(cx, cy);
+            if (c == 0)
+                return false;
+            if (Cell_Has_Terrain(c) || (c->BaseOwners & bit) != 0 || c->OverlayTypeIndex != -1 ||
+                c->Passability != 0 || c->SlopeIndex != 0 || Building_At(c->MapCoords) != 0)
+                return false;
+            if (!Map.Is_Within_Usable_Area(c->MapCoords, true))
+                return false;
+        }
+    }
+    return true;
 }
 
 // finishing pass (skirmish-ai): the ground under the foundation
@@ -414,8 +460,101 @@ bool AI_Ground_Fits(HouseClass const *house, BuildingTypeClass const *type, Cell
     return true;
 }
 
-bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellStruct &result,
-                        BuildingClass const *object = 0)
+// game.exe 0x004F03C0 (the land branch after the base centre test).
+bool Base_Spot_Search(HouseClass *house, BuildingTypeClass const *type, CellStruct &result,
+                      Spot_Score_Func score, void const *data)
+{
+    TypeList<CellStruct> const &cells = house->AIData.BaseCells;
+    int count = cells.Count();
+    if (count <= 0)
+        return false;
+    static SpotCandidate *list = 0;
+    static int capacity = 0;
+    if (count > capacity) {
+        delete[] list;
+        capacity = count + 64;
+        list = new SpotCandidate[capacity];
+    }
+    for (int i = 0; i < count; i++) {
+        CellStruct c = cells[i];
+        int s;
+        if (type->CloakGenerator) {
+            // A gap generator: the 3D distance from the cell's centre to the
+            // house's start coordinate (+0x53BC).
+            double dx = (double)(house->StartCoord.X - (c.X * 256 + 128));
+            double dy = (double)(house->StartCoord.Y - (c.Y * 256 + 128));
+            double dz = (double)house->StartCoord.Z;
+            s = i + Ftol_Int(sqrt(dx * dx + dy * dy + dz * dz)) * 1000;
+        } else {
+            s = score(house, c, i, data);
+        }
+        list[i].Score = s;
+        list[i].Cell = c;
+    }
+    qsort(list, (size_t)count, sizeof list[0], Spot_Compare);
+    int width;
+    int height;
+    Foundation_Size(type->Foundation, width, height);
+    unsigned bit = 1u << (house->ArrayIndex & 31);
+    CellClass const *center = Map.Cell_Ptr(house->AIData.BaseCenter.X, house->AIData.BaseCenter.Y);
+    int base_level = center != 0 ? center->Level : 0;
+    // The exe runs the whole loop twice with the same inputs (the second
+    // pass cannot find what the first did not).
+    for (int k = 0; k < count; k++) {
+        CellStruct c = list[k].Cell;
+        // The direction away from the base area: the sum of the offsets to
+        // the marked neighbours, reversed.
+        int vx = 0;
+        int vy = 0;
+        for (int d = 0; d < 8; d++) {
+            CellClass const *n = Map.Cell_Ptr(c.X + BaseAdjacent[d].X, c.Y + BaseAdjacent[d].Y);
+            if (n != 0 && (n->BaseOwners & bit) != 0) {
+                vx += BaseAdjacent[d].X;
+                vy += BaseAdjacent[d].Y;
+            }
+        }
+        if (vx == 0 && vy == 0)
+            continue;
+        unsigned dir = (unsigned short)Dir_From_Rad(Fast_Atan2((double)vy, (double)-vx));
+        int d8 = (int)(((dir >> 12) + 1) >> 1) & 7;
+        int spacing = AIRule.AIBaseSpacing + ((type->ProtectWithWall || type->WantsExtraSpace) ? 1 : 0);
+        int ox = 0;
+        int oy = 0;
+        if (d8 >= 1 && d8 <= 3)
+            ox = spacing;
+        else if (d8 >= 5)
+            ox = 1 - width - spacing;
+        if (d8 >= 3 && d8 <= 5)
+            oy = spacing + 1;
+        else if (d8 >= 7 || d8 < 2)
+            oy = 1 - height - spacing;
+        int margin = spacing;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            CellStruct p = Make_Cell(c.X + ox + BaseFirstStep[d8].X, c.Y + oy + BaseFirstStep[d8].Y);
+            if (attempt == 1) {
+                int back = (d8 - 4) & 7;
+                p.X += BaseAdjacent[back].X;
+                p.Y += BaseAdjacent[back].Y;
+                margin -= AIRule.AIBaseSpacing;
+            }
+            for (int t = 0; t < 3; t++) {
+                CellClass const *pc = Map.Cell_Ptr(p.X, p.Y);
+                if (pc != 0 &&
+                    Base_Rect_Free(p.X - margin, p.Y - margin, width + margin * 2, height + margin * 2,
+                                   house->ArrayIndex) &&
+                    Building_Type_Fits(type, p) && abs(base_level - pc->Level) < 3 && AI_Ground_Fits(house, type, p)) {
+                    result = p;
+                    return true;
+                }
+                p.X += BaseEdgeStep[d8].X;
+                p.Y += BaseEdgeStep[d8].Y;
+            }
+        }
+    }
+    return false;
+}
+
+bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellStruct &result)
 {
     if (!house->AIData.HasBaseCenter) {
         result = Coord_Cell(house->StartCoord);
@@ -441,45 +580,7 @@ bool Find_Building_Spot(HouseClass *house, BuildingTypeClass const *type, CellSt
         result = Make_Cell(near.X + 1, near.Y + 1);
         return true;
     }
-    int spacing = AIRule.AIBaseSpacing;
-    CellStruct center = house->AIData.BaseCenter;
-    for (int ring = 1; ring <= 24; ring++) {
-        for (int dy = -ring; dy <= ring; dy++) {
-            for (int dx = -ring; dx <= ring; dx++) {
-                if (abs(dx) != ring && abs(dy) != ring)
-                    continue;
-                CellStruct top = Make_Cell(center.X + dx, center.Y + dy);
-                if (!Map.Coordinates_Legal(top))
-                    continue;
-                // The foundation and a margin of `spacing` cells free of
-                // buildings and units.
-                bool ok = true;
-                for (int y = -spacing; y < height + spacing && ok; y++) {
-                    for (int x = -spacing; x < width + spacing && ok; x++) {
-                        CellStruct c = Make_Cell(top.X + x, top.Y + y);
-                        CellClass *cell = Map.Cell_Ptr(c.X, c.Y);
-                        if (cell == 0) {
-                            ok = false;
-                            break;
-                        }
-                        bool inside = x >= 0 && y >= 0 && x < width && y < height;
-                        if (!inside && Building_At(c) != 0)
-                            ok = false;
-                    }
-                }
-                if (!ok || !Building_Type_Fits(type, top) || !AI_Ground_Fits(house, type, top))
-                    continue;
-                // Within the Adjacent= reach of a BaseNormal building of the
-                // house (the player's placement test).
-                if (object != 0 ? !Building_Can_Place(object, top)
-                                : !Type_Adjacent(type, house, top, width, height))
-                    continue;
-                result = top;
-                return true;
-            }
-        }
-    }
-    return false;
+    return Base_Spot_Search(house, type, result, Spot_Score_Center, 0);
 }
 
 // ---- finishing pass (skirmish-ai): the defense chooser ----
@@ -545,76 +646,37 @@ int Defense_Coverage(HouseClass const *house, int cat, CellStruct const &cell)
     return sum;
 }
 
-struct SpotCandidate {
-    int Score;
-    CellStruct Cell;
+struct DefenseScoreData {
+    int Category;
+    int Facing;
 };
 
-int Spot_Compare(void const *a, void const *b)
+// game.exe 0x004F02E0 (the order for a defense): the base cell's index +
+// (coverage * 0x80 + the angle between the chosen side and the cell's
+// facing from the base centre) * 1000. The exe reads the coverage from
+// its map over the base's bounding box (+0x15F44); the port sums it
+// (Defense_Coverage).
+int Spot_Score_Defense(HouseClass const *house, CellStruct const &cell, int index, void const *data)
 {
-    int sa = ((SpotCandidate const *)a)->Score;
-    int sb = ((SpotCandidate const *)b)->Score;
-    return sa < sb ? -1 : (sa > sb ? 1 : 0);
-}
-
-bool Spot_Fits(HouseClass *house, BuildingTypeClass const *type, CellStruct const &top, int width, int height)
-{
-    int spacing = AIRule.AIBaseSpacing;
-    if (!Map.Coordinates_Legal(top))
-        return false;
-    for (int y = -spacing; y < height + spacing; y++) {
-        for (int x = -spacing; x < width + spacing; x++) {
-            CellStruct c = Make_Cell(top.X + x, top.Y + y);
-            if (Map.Cell_Ptr(c.X, c.Y) == 0)
-                return false;
-            bool inside = x >= 0 && y >= 0 && x < width && y < height;
-            if (!inside && Building_At(c) != 0)
-                return false;
-        }
+    DefenseScoreData const *d = (DefenseScoreData const *)data;
+    int diff = 0;
+    if (d->Facing != -1) {
+        diff = abs(d->Facing - Base_Facing8(house, cell));
+        if (diff > 0x7F)
+            diff = 0xFF - diff;
     }
-    return Building_Type_Fits(type, top) && AI_Ground_Fits(house, type, top)
-           && Type_Adjacent(type, house, top, width, height);
+    return index + (Defense_Coverage(house, d->Category, cell) * 0x80 + diff) * 1000;
 }
 
-// game.exe 0x004F03C0 with 0x004F02E0's order for a defense: the cells
-// around the base, best first by (coverage * 0x80 + the angle to the
-// chosen side) * 1000 + the ring (port: rings around BaseCenter instead
-// of the house's base cell list; the exe's step outward from the base
-// edge is not ported).
+// game.exe 0x004F03C0 with 0x004F02E0's order for a defense.
 bool Find_Defense_Spot(HouseClass *house, BuildingTypeClass const *type, int cat, int facing, CellStruct &result)
 {
-    enum { MAX_SPOTS = 1100 };
-    static SpotCandidate spots[MAX_SPOTS];
-    int count = 0;
-    int width;
-    int height;
-    Foundation_Size(type->Foundation, width, height);
-    CellStruct center = house->AIData.BaseCenter;
-    for (int ring = 2; ring <= 16 && count < MAX_SPOTS; ring++) {
-        for (int dy = -ring; dy <= ring && count < MAX_SPOTS; dy++) {
-            for (int dx = -ring; dx <= ring && count < MAX_SPOTS; dx++) {
-                if (abs(dx) != ring && abs(dy) != ring)
-                    continue;
-                CellStruct c = Make_Cell(center.X + dx, center.Y + dy);
-                if (!Map.Coordinates_Legal(c))
-                    continue;
-                int diff = abs(facing - Base_Facing8(house, c));
-                if (diff > 0x7F)
-                    diff = 0xFF - diff;
-                spots[count].Score = (Defense_Coverage(house, cat, c) * 0x80 + diff) * 1000 + ring;
-                spots[count].Cell = c;
-                count++;
-            }
-        }
-    }
-    qsort(spots, (size_t)count, sizeof spots[0], Spot_Compare);
-    for (int i = 0; i < count; i++) {
-        if (Spot_Fits(house, type, spots[i].Cell, width, height)) {
-            result = spots[i].Cell;
-            return true;
-        }
-    }
-    return false;
+    if (!house->AIData.HasBaseCenter)
+        return false;
+    DefenseScoreData data;
+    data.Category = cat;
+    data.Facing = facing;
+    return Base_Spot_Search(house, type, result, Spot_Score_Defense, &data);
 }
 
 // game.exe 0x004F1190 (the defense for a -1 node; port without the wall
@@ -726,6 +788,138 @@ BuildingTypeClass *Choose_Defense(HouseClass *house, CellStruct &spot)
 // ---- end ----
 
 }  // namespace
+
+// ---- AI base pass: the base area (docs/findings.md "AI base area") ----
+
+namespace {
+
+// game.exe 0x0047BFA0 (CellClass, inferred name Base_Neighbours): -1 when
+// the cell is outside the house's base area, else a bit per direction
+// whose neighbour is inside (0xFF: an inner cell).
+int Cell_Base_Neighbours(CellClass const *cell, int house_index)
+{
+    unsigned bit = 1u << (house_index & 31);
+    if ((cell->BaseOwners & bit) == 0)
+        return -1;
+    int mask = 0;
+    for (int d = 0; d < 8; d++) {
+        CellClass const *n = Map.Cell_Ptr(cell->MapCoords.X + BaseAdjacent[d].X, cell->MapCoords.Y + BaseAdjacent[d].Y);
+        if (n != 0 && (n->BaseOwners & bit) != 0)
+            mask |= 1 << d;
+    }
+    return mask;
+}
+
+// The edge cell list update of 0x004510D0 (`clear` false) and 0x004513B0
+// (`clear` true) for one cell: an inner cell leaves the list, an edge
+// cell joins it at the end; on unmarking a cell without marked
+// neighbours leaves the area.
+void Base_Cell_Update(HouseClass *house, int x, int y, bool clear)
+{
+    CellClass *cell = Map.Cell_Ptr(x, y);
+    if (cell == 0)
+        return;
+    TypeList<CellStruct> &cells = house->AIData.BaseCells;
+    CellStruct c = Make_Cell(x, y);
+    int n = Cell_Base_Neighbours(cell, house->ArrayIndex);
+    if (n == 0xFF) {
+        cells.Remove(c);
+    } else if (clear && n < 1) {
+        cells.Remove(c);
+        cell->BaseOwners &= ~(1u << (house->ArrayIndex & 31));
+    } else if (n > 0) {
+        if (cells.Index_Of(c) == -1)
+            cells.Add(c);
+    }
+}
+
+void Base_Area_Rect(BuildingClass const *building, int &x0, int &y0, int &x1, int &y1)
+{
+    int s = AIRule.AIBaseSpacing;
+    int w;
+    int h;
+    Foundation_Size(building->Type->Foundation, w, h);
+    CellStruct at = building->Get_Cell();
+    x0 = at.X - s;
+    y0 = at.Y - s;
+    x1 = x0 + w + s * 2;
+    y1 = y0 + h + s * 2;
+}
+
+}  // namespace
+
+// game.exe 0x004527E0 (BuildingClass vtable +0x7C, inferred name
+// Is_Undeployable): a building that undeploys into a unit and is not a
+// construction yard stays out of the base area.
+bool Base_Area_Excluded(BuildingClass const *building)
+{
+    return building->Type != 0 && building->Type->UndeploysInto != 0 && !building->Type->ConstructionYard;
+}
+
+// game.exe 0x004510D0 (BuildingClass, inferred name Mark_Base_Area): the
+// foundation grown by AIBaseSpacing joins the house's base area (the
+// house bit in CellClass +0xDC); then (`norecalc` false) the cells around
+// it update the edge list. The bounding box (+0x5644) the exe keeps for
+// the defense coverage map is not ported.
+void Base_Area_Mark(BuildingClass *building, bool norecalc)
+{
+    HouseClass *house = building->House;
+    if (house == 0 || building->Type == 0)
+        return;
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+    Base_Area_Rect(building, x0, y0, x1, y1);
+    unsigned bit = 1u << (house->ArrayIndex & 31);
+    for (int x = x0; x < x1; x++) {
+        for (int y = y0; y < y1; y++) {
+            CellClass *cell = Map.Cell_Ptr(x, y);
+            if (cell != 0)
+                cell->BaseOwners |= bit;
+        }
+    }
+    if (norecalc)
+        return;
+    for (int x = x0 - 1; x < x1 + 2; x++)
+        for (int y = y0 - 1; y < y1 + 2; y++)
+            Base_Cell_Update(house, x, y, false);
+}
+
+// game.exe 0x004513B0 (BuildingClass, inferred name Unmark_Base_Area):
+// the building's area leaves the base area, the buildings nearby mark
+// theirs again (without the list update), then the cells around update
+// the edge list.
+void Base_Area_Unmark(BuildingClass *building)
+{
+    HouseClass *house = building->House;
+    if (house == 0 || building->Type == 0)
+        return;
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+    Base_Area_Rect(building, x0, y0, x1, y1);
+    unsigned bit = 1u << (house->ArrayIndex & 31);
+    for (int x = x0; x < x1; x++) {
+        for (int y = y0; y < y1; y++) {
+            CellClass *cell = Map.Cell_Ptr(x, y);
+            if (cell != 0)
+                cell->BaseOwners &= ~bit;
+        }
+    }
+    int s = AIRule.AIBaseSpacing;
+    for (int x = x0 - s; x < x1 + s; x++) {
+        for (int y = y0 - s; y < y1 + s; y++) {
+            BuildingClass *other = Building_At(Make_Cell(x, y));
+            if (other != 0 && other != building)
+                Base_Area_Mark(other, true);
+        }
+    }
+    for (int x = x0 - 1; x < x1 + 2; x++)
+        for (int y = y0 - 1; y < y1 + 2; y++)
+            Base_Cell_Update(house, x, y, true);
+}
 
 // game.exe 0x004E9660 (see House.h)
 void HouseClass::AI_Building(void)
@@ -987,12 +1181,12 @@ int Place_AI_Building(BuildingClass *factory_building, BuildingClass *object)
             have = Building_Type_Fits(type, cell);
         }
         if (!have) {
-            have = Find_Building_Spot(house, type, cell, object);
+            have = Find_Building_Spot(house, type, cell);
             if (have)
                 node.Cell = cell;
         }
     } else {
-        have = Find_Building_Spot(house, type, cell, object);
+        have = Find_Building_Spot(house, type, cell);
     }
     if (!have)
         return 0;

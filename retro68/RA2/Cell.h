@@ -108,6 +108,11 @@ public:
     int OverlayTypeIndex;           // +0x44 (-1) the raw OverlayPack value
     int SmudgeTypeIndex;            // +0x48 (-1)
     int Passability;                // +0x4C
+    // AI base pass: one bit per house (1 << ArrayIndex) for the cells of
+    // its AI base area, each building's foundation grown by AIBaseSpacing
+    // (BuildingClass 0x004510D0 / 0x004513B0, read by the AI placement
+    // search 0x004F03C0).
+    unsigned BaseOwners;            // +0xDC
     int LandType;                   // +0xEC
     // The light (names after YRpp; 1000 = normal).
     int Intensity;                  // +0x104 the 16.16 colour multiplier
