@@ -21,6 +21,7 @@
 #include "Scenario.h"
 #include "TEvent.h"
 #include "Terrain.h"
+#include "Team.h"  // Phase 7 m7.4: TeamClass::Detach
 #include "Trigger.h"
 #include "Unit.h"
 #include "ra2_platform.h"
@@ -120,6 +121,12 @@ TagClass::~TagClass(void)
     Detach_From(Buildings, this);
     Detach_From(Aircraft, this);
     Detach_From(Terrains, this);
+    // Phase 7 m7.4: TeamClass::Detach (0x006B9590) clears the team's own
+    // tag (+0x70) too (ALL02: a team's tag expired, the team's destructor
+    // used it).
+    for (int i = 0; i < Teams.Count(); i++)
+        if (Teams[i]->Tag == this)
+            Teams[i]->Tag = 0;
     for (int i = 0; i < TaggedCells.Count(); i++) {
         CellClass *cell = Map.Cell_Ptr(TaggedCells[i].X, TaggedCells[i].Y);
         if (cell != 0 && cell->CellTag == this)
