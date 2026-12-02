@@ -1500,8 +1500,9 @@ music + effects in a busy battle within budget.
 
 - [x] Intro in sync on the PowerBook (phase6-intro.txt: all 3,580 frames
       in 238.7 s, no drift; docs/findings.md "Intro sync").
-- [ ] A mission briefing movie in sync (after m6.1);
-      a busy battle with music, EVA and effects within the frame budget
+- [x] A mission briefing movie in sync (phase6-movies.txt: A01_F00E,
+      1,554 frames in 103.6 s, no drift).
+- [ ] A busy battle with music, EVA and effects within the frame budget
       (ra2-profile).
 
 ## Final polish (later)

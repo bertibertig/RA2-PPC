@@ -5076,6 +5076,12 @@ ui-*.txt).
   nominal); decode 22.4 ms + conversion 19.6 ms per frame (42 of 66.7 ms);
   window minimum +589..+638 ms from frame 150 to 3450, no drift. The
   sound is in sync to within the output latency for the whole intro.
+- Briefing (tests/autotest/phase6-movies.txt, 4c754cd): ALL01's Intro=
+  A01_F00E, 1,554 of 1,554 frames in 103,619 ms (103.6 s nominal),
+  decode 22.0 + conversion 19.6 ms per frame; window minimum +652..+675
+  ms from frame 300 to 1500, no drift; then the map loads (free memory
+  51 MB before the map INI, 19 MB after the scenario) and EVA speaks
+  EstablishBattlefieldControl at frame 0.
 - MacDbgAgent gets no time while a full-screen movie plays (the movie
   loop does not yield); macdbg reports "freeze" after ~160 s, the app
   goes on and the result is fetched afterwards (project_logs).
