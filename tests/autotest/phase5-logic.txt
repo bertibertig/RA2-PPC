@@ -7,7 +7,7 @@
 # becomes Move with the cell as its destination; the driving is m5.2).
 # Then S (stop) queues IDLE for the selection, a right click clears the
 # selection, and a band box over the start group selects it again.
-# Escape returns to the menu. quit.
+# quit (Escape now opens the in-game menu).
 # The map: every runner starts from the install's ra2.ini with [Skirmish]
 # ScenIndex=0 (tools/autotest_ini.py), so the map dialog's second row
 # is MP06T2 on the host, the Mac and ra2ref; expect_log fails the run
@@ -58,6 +58,4 @@ up 460 280
 wait_log Band box
 wait 1000
 shot m51-s01-band.bmp
-key Escape
-wait 6000
 quit

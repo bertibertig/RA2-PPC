@@ -261,6 +261,22 @@ bool MapClass::Is_Within_Usable_Area(CellStruct const &cell, bool level)
            x - y < (LocalSize.Width + LocalSize.X) * 2 - w && y - x < w - LocalSize.X * 2;
 }
 
+// ---- perf (combat, Phase 5 finishing) ----
+// Is_Within_Usable_Area(cell->MapCoords, true) for a cell of the map:
+// (*this)[MapCoords] is the cell itself, so the lookup is left out.
+bool MapClass::Is_Within_Usable_Area(CellClass const *cell)
+{
+    int x = cell->MapCoords.X;
+    int y = cell->MapCoords.Y;
+    int w = MapSize.Width;
+    int h = cell->Level;
+    if (cell->SlopeIndex != 0 && x + y < w + 4 + LocalSize.Y * 2 + h)
+        h++;
+    return w + LocalSize.Y * 2 + h < x + y && x + y <= w + 2 + (LocalSize.Height + LocalSize.Y) * 2 + h &&
+           x - y < (LocalSize.Width + LocalSize.X) * 2 - w && y - x < w - LocalSize.X * 2;
+}
+// ---- end ----
+
 namespace {
 
 // The sight rings (0x00A6F248, 369 cell offsets built by 0x005441E0; the

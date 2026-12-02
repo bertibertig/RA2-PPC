@@ -252,7 +252,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
         unit = ((cell->AltOccupationFlags >> 5) & 1) != 0;
     }
     // vtable +0x2F4 (leaving the map, inferred) is not ported: false.
-    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell->MapCoords, true))
+    if (IsWithinUsableArea && !Map.Is_Within_Usable_Area(cell))  // perf (combat): same test
         return MOVE_NO;
 
     int result = MOVE_OK;

@@ -44,6 +44,4 @@ wait_log Crate at 73,47 contains a unit
 wait_log for house
 wait 2000
 shot crate-s01-done.bmp
-key Escape
-wait 6000
 quit
