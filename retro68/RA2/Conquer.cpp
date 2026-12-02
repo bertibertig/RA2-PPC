@@ -13,6 +13,7 @@
 #include "Audio.h"
 #include "Combat.h"  // m5.3 (Combat_Test_Setup)
 #include "SpawnTest.h"  // m5.7 (temporary test harness, RA2_SPAWN_TEST)
+#include "PersistTest.h"  // Phase 7 (RA2_PERSIST_TEST, RA2_PERSIST_STATE)
 #include "SpawnManager.h"  // m5.7-rocket (Rocket_Test_Setup)
 #include "Scenario.h"
 #include "Keyboard.h"
@@ -462,6 +463,7 @@ void Run_Game(void)
         Combat_Test_Setup();      // m5.3: RA2_COMBAT_TEST (Combat.cpp)
         Spawn_Test_Setup();       // m5.7-jumpjet: RA2_SPAWN_TEST (SpawnTest.cpp, temporary)
         Rocket_Test_Setup();      // m5.7-rocket: RA2_ROCKET_TEST (RocketTest.cpp)
+        Persist_Test_Setup();     // Phase 7: RA2_PERSIST_TEST / RA2_PERSIST_STATE (PersistTest.cpp)
         // perf (Phase 5, port only): the buildup shapes of the buildings the
         // MCVs deploy into, read ahead (Building_Type_Prefetch_Buildup), and
         // the samples of the start objects' weapon reports and their
