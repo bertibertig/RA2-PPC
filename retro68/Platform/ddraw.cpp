@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "fps.h"
 #include "ddraw.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
@@ -964,12 +965,26 @@ extern "C" void RA2DDrawInvalidate(void)
 
 extern "C" void RA2DDrawPresent(void)
 {
-    if (s_pPrimary == NULL || (!s_bAllDirty && s_nDirty == 0 && !s_bPictureMade))
+    RECT fpsBox, fpsErase;
+    bool erase = RA2FpsTakeErase(&fpsErase) != 0;
+
+    bool fps = RA2FpsNeeded(s_bAllDirty, s_aDirty, s_nDirty) != 0;
+
+    if (s_pPrimary == NULL || (!s_bAllDirty && s_nDirty == 0 && !s_bPictureMade && !erase && !fps))
         return;
+    /* The frame counter (fps.c, port only) goes into this picture and out
+       again right after it, like the pointer. */
+    unsigned short *pixels = (unsigned short *)s_pPrimary->m_pPixels;
+    if (erase)
+        AddDirty(fpsErase);
+    if (fps && RA2FpsDraw(pixels, s_pPrimary->m_nPitch, s_pPrimary->m_nWidth, s_pPrimary->m_nHeight, &fpsBox))
+        AddDirty(fpsBox);
     /* An unchanged picture goes out as an empty list (only the pointer). */
     if (gpRA2DDPresent)
         gpRA2DDPresent((const unsigned short *)s_pPrimary->m_pPixels, s_pPrimary->m_nPitch, s_pPrimary->m_nWidth,
                         s_pPrimary->m_nHeight, s_bAllDirty ? NULL : s_aDirty, s_bAllDirty ? 0 : s_nDirty);
+    RA2FpsUndraw(pixels, s_pPrimary->m_nPitch);
+    RA2FpsPicture();
     s_nDirty = 0;
     s_bAllDirty = false;
     s_bPictureMade = false;

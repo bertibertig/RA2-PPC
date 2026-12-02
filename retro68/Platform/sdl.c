@@ -50,6 +50,7 @@
 
 #include "win32.h"
 #include "ddraw.h"
+#include "fps.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
@@ -547,6 +548,13 @@ static void Key(const SDL_KeyboardEvent *event, int down)
     DWORD virtualKey, scanCode, extended, keyData;
     UINT message;
 
+    /* Command-F: the frame counter (fps.c, port only). */
+    if (down && !event->repeat && event->keysym.sym == SDLK_f && (event->keysym.mod & KMOD_GUI)) {
+        RA2FpsToggle();
+        return;
+    }
+    if (!down && event->keysym.sym == SDLK_f && (event->keysym.mod & KMOD_GUI))
+        return;
     if (down && event->keysym.sym == SDLK_q && (event->keysym.mod & KMOD_GUI)) {
         RA2Log("shell: Command-Q, closing the window");
         if (RA2MainWindow())
@@ -621,7 +629,7 @@ static void HandleEvent(const SDL_Event *event)
 static void RequestQuit(void)
 {
     if (gQuitRequested != 0) {
-        if (SDL_GetTicks() - gQuitRequested > QUIT_GRACE_MS) {
+        if ((Sint32)(SDL_GetTicks() - gQuitRequested) > QUIT_GRACE_MS) { /* signed: ticks|1 can be 1 ms ahead */
             RA2Log("shell: the game did not quit; exiting");
             RA2PlatformShutdown();
             exit(0);
@@ -751,6 +759,8 @@ static void LoadOptions(void)
             snprintf(gProfileLabel, sizeof(gProfileLabel), "%s", value);
         else if (strcmp(line, "command_line") == 0)
             RA2SetCommandLine(value);
+        else if (strcmp(line, "show_fps") == 0)
+            RA2FpsSetShown(strcmp(value, "1") == 0); /* fps.c, Command-F toggles */
         else if (strcmp(line, "log_flush") == 0)
             gLogPerLine = strcmp(value, "line") == 0; /* perf (Phase 5) */
         else if (strcmp(line, "display_mode") == 0)
