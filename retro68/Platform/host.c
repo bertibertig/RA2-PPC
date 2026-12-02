@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <malloc.h>
 
 #include "ra2_trace.h"
 #include "win32.h"
@@ -113,6 +114,15 @@ void RA2LogAlways(const char *format, ...)
     va_start(arguments, format);
     WriteLog(format, arguments);
     va_end(arguments);
+}
+
+/* glibc's heap: the bytes in use (arena and mmap'ed blocks). */
+void RA2LogMemory(const char *where)
+{
+    struct mallinfo2 info = mallinfo2();
+    RA2LogAlways("memory: %s: in use %lu KB (arena %lu KB, mmap %lu KB)", where,
+                 (unsigned long)((info.uordblks + info.hblkhd) / 1024), (unsigned long)(info.uordblks / 1024),
+                 (unsigned long)(info.hblkhd / 1024));
 }
 
 static LONG gMouseX, gMouseY;

@@ -30,6 +30,8 @@
 #include <reent.h>
 #include <MacMemory.h>
 
+#include "ra2_platform.h"
+
 namespace {
 
 enum {
@@ -57,6 +59,14 @@ FreeBlock *FreeList[CLASSES + 1];
 unsigned char *Chunk;
 size_t ChunkLeft;
 
+// The pool's book-keeping for RA2LogMemory: the chunks taken from the
+// Memory Manager, the bytes of small blocks in use, the bytes of large
+// blocks in use, and the last request that failed.
+unsigned long ChunkBytes;
+unsigned long SmallInUse;
+unsigned long LargeInUse;
+unsigned long FailedSize;
+
 void *From_Chunk(size_t size)
 {
     if (ChunkLeft < size) {
@@ -67,6 +77,7 @@ void *From_Chunk(size_t size)
             return 0;
         }
         ChunkLeft = CHUNK;
+        ChunkBytes += CHUNK;
     }
     void *block = Chunk;
     Chunk += size;
@@ -91,8 +102,14 @@ void *Pool_Alloc(size_t size)
     } else {
         block = (unsigned char *)From_Chunk(kind * GRAIN + HEADER);
     }
-    if (block == 0)
+    if (block == 0) {
+        FailedSize = (unsigned long)size;
         return 0;
+    }
+    if (kind)
+        SmallInUse += (unsigned long)(kind * GRAIN + HEADER);
+    else
+        LargeInUse += (unsigned long)(size + HEADER);
     Header *header = (Header *)block;
     header->Size = kind ? (unsigned long)(kind * GRAIN) : (unsigned long)size;
     header->Tag = TAG | (unsigned long)kind;
@@ -119,9 +136,11 @@ void Pool_Free(void *pointer)
     size_t kind = header->Tag & 0xFFFFUL;
     header->Tag = 0;
     if (kind == 0) {
+        LargeInUse -= (unsigned long)(header->Size + HEADER);
         DisposePtr((Ptr)header);
         return;
     }
+    SmallInUse -= (unsigned long)(kind * GRAIN + HEADER);
     FreeBlock *node = (FreeBlock *)header;
     node->Next = FreeList[kind];
     FreeList[kind] = node;
@@ -215,21 +234,46 @@ void *memalign(size_t, size_t size)
 
 void referenceMyMalloc(void) {}
 
+// The Memory Manager's view (free, largest block) and the pool's: the
+// chunk bytes, the small blocks in use (the rest of the chunks sits on the
+// free lists, usable only by blocks of its size class), the large blocks.
+void RA2LogMemory(const char *where)
+{
+    RA2LogAlways("memory: %s: free %ld KB, max block %ld KB; pool chunks %lu KB, small in use %lu KB, "
+                 "large in use %lu KB",
+                 where, (long)(FreeMem() / 1024), (long)(MaxBlock() / 1024), ChunkBytes / 1024,
+                 SmallInUse / 1024, LargeInUse / 1024);
+}
+
+// A request the Memory Manager could not satisfy: said in the log before
+// operator new throws (options.cfg log_flush=line keeps it after a crash).
+static void Out_Of_Memory(size_t size)
+{
+    RA2LogAlways("memory: out of memory: %lu bytes (free %ld KB, max block %ld KB, small in use %lu KB, "
+                 "large in use %lu KB)",
+                 (unsigned long)size, (long)(FreeMem() / 1024), (long)(MaxBlock() / 1024), SmallInUse / 1024,
+                 LargeInUse / 1024);
+}
+
 } // extern "C"
 
 void *operator new(size_t size)
 {
     void *p = Pool_Alloc(size);
-    if (p == 0)
+    if (p == 0) {
+        Out_Of_Memory(size);
         throw std::bad_alloc();
+    }
     return p;
 }
 
 void *operator new[](size_t size)
 {
     void *p = Pool_Alloc(size);
-    if (p == 0)
+    if (p == 0) {
+        Out_Of_Memory(size);
         throw std::bad_alloc();
+    }
     return p;
 }
 

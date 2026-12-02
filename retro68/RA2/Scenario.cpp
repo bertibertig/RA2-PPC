@@ -707,6 +707,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     Crates_Clear();
     // ---- end ----
     RA2Log("unported: the rest of the scenario clear (0x0065D370: the base nodes, the radar events, the anims)");
+    RA2LogMemory("scenario cleared");  // campaign memory pass
     // 0x0065D44B: a new tactical view; 0x0065EBDB: its rect.
     delete TacticalMap;
     TacticalMap = new TacticalClass;
@@ -743,6 +744,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // (the map reader sets it again).
     Scen.Theater = theater;
     Rule.Initialize(*RuleINI);
+    RA2LogMemory("rules read");  // campaign memory pass
     Session_Loading_Progress(0x1F);
     Session_Loading_Progress(0x23);
     // ---- campaign pass 3: the variables ----
@@ -833,6 +835,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // (every building placed later skipped its buildup): not below 0.
     ScenarioLoading = init > 0 ? init - 1 : 0;
     Start_Check_Log();
+    RA2LogMemory("scenario read");  // campaign memory pass
 
     // Port: the load's summary.
     int variants = 0;
@@ -886,11 +889,13 @@ bool Read_Scenario_INI(char const *name)
         RA2Log("Read_Scenario_INI: %s not found", name);
         return false;
     }
+    RA2LogMemory("before the map INI");  // campaign memory pass
     CCINIClass ini;
     if (ini.Load(file, true) == 0) {
         RA2Log("Read_Scenario_INI: %s did not load", name);
         return false;
     }
+    RA2LogMemory("map INI loaded");  // campaign memory pass
     return Read_Scenario_Data(ini);
 }
 
