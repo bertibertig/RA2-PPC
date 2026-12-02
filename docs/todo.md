@@ -1629,7 +1629,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the lab is destroyed at frame 5986 while the player holds out | no | — | defence (guard scans, below) |
 | SOV08 | yes | White House destroyed (real) | yes | none | — |
-| SOV09 | yes | see below | see below | — | Yuri's mind control |
+| SOV09 | yes | the Yuris' attack damages the president: "Pres is Dead" (FirstDmgAny, lose) fires before "Pres is Captured" | no | — | Yuri's mind control (no damage, capture) |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
 | SOV11 | yes | Yuri's CARUS03 not destroyed by the player in 12000 frames (DestroyedBy needs the player as the killer) | no | — | attack on CARUS03 |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
@@ -1638,7 +1638,10 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       outside skirmish (no unit of either side picks targets on its
       own); `RA2_CAMPAIGN_GUARD_SCANS=1` turns them on for checking.
       Defending missions (SOV07) need them; turn them on for good once
-      the campaign tests expect defending enemies.
+      the campaign tests expect defending enemies. With it on, ALL02,
+      ALL03, ALL04 and SOV08 still pass; SOV05 and SOV07 still lose.
+- [ ] The failing plays (SOV03, SOV05, SOV07, SOV09, SOV11; ALL05 has
+      none yet) are committed with a FAILS note in their headers.
 - [ ] FootClass::Approach_Target (0x004C4C30) ring search; only the
       NearByLocation fallback for buildings is ported.
 - [ ] Spy infiltration (InfantryType +0xC12, 0x00452390) and the

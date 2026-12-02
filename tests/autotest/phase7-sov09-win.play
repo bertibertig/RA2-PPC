@@ -1,0 +1,10 @@
+# Phase 7 m7.4: the scripted player of phase7-sov09-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov09u.MAP.
+# Objective: Yuri takes the president (PRES; "Pres is Captured",
+# AttackedByHouse 5, action 1). The paradropped Yuris attack him (their
+# mind control; real combat, no stand-in).
+after 900
+select YURI
+attack_all PRES
+wait_trigger Pres is Captured | 9000
+log victory trigger fired

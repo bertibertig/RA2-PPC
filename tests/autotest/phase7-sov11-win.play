@@ -1,0 +1,11 @@
+# Phase 7 m7.4: the scripted player of phase7-sov11-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov11s.MAP.
+# Objective (trigger "Yuri Defeated"): CARUS03 at 46,43 destroyed.
+# The player's forces attack it (real combat; event DestroyedBy needs
+# the player as the killer, so no harness stand-in).
+after 30
+select *
+attack 46 43
+wait_trigger Yuri Defeated | 12000
+wait_trigger MISSION VICTORY | 900
+log victory trigger fired

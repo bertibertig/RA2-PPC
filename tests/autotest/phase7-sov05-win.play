@@ -1,0 +1,23 @@
+# Phase 7 m7.4: the scripted player of phase7-sov05-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov05u.MAP.
+# Objective: a unit at the tower (cell tags 45..47,31: "Player Near
+# Tower", event 1), then country 14's units destroyed ("Win Timer",
+# "Win Delay", "Win"). The player's infantry walks there (real); the
+# harness stand-in `destroy` removes country 14 (docs/todo.md Phase 7
+# m7.4).
+after 30
+select E2
+move 46 31
+wait_trigger Player Near Tower | 9000
+select *
+attack_all * country=14
+after 1200
+destroy * country=14
+after 60
+destroy * country=14
+after 60
+destroy * country=14
+wait_trigger Win Timer | 900
+wait_trigger Win Delay | 900
+wait_trigger Win | 900
+log victory trigger fired
