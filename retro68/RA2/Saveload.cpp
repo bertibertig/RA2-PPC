@@ -74,3 +74,16 @@ bool Saveload_Pack_Contents(PersistStream const &stream, unsigned char **data, u
     *size = pos;
     return true;
 }
+
+// Stand-ins until Put_All/Get_All are in (m7.1): logged, nothing saved.
+bool Save_Game(char const *file, wchar_t const *description)
+{
+    RA2Log("unported: SaveGame %s (0x006554A0)", file);
+    return false;
+}
+
+bool Load_Game(char const *file)
+{
+    RA2Log("unported: LoadGame %s (0x00656890)", file);
+    return false;
+}
