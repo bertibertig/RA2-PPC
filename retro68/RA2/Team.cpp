@@ -471,8 +471,13 @@ void Coordinate_Move(TeamClass *team)
             // cannot reach the target's zone (the walk locomotor drops such
             // a destination without a path failure) leaves the team, as on
             // a failed path (LiberateMember 0x006B8FB0); else the team
-            // waits for it forever.
-            if (member->NavCom == 0 && member->Get_Mission() == MISSION_GUARD
+            // waits for it forever. Guard (idle) or Move (the dropped
+            // destination leaves it moving without a NavCom; seed
+            // 0x017E9022: two HTNK and an HTK in MOVE, nav none). Members
+            // still under way keep their NavCom and stay (liberating those
+            // too took 6 of 8 from a team on its way, seed 0x0017F21C).
+            MissionType mission = member->Get_Mission();
+            if (member->NavCom == 0 && (mission == MISSION_GUARD || mission == MISSION_MOVE)
                 && !member->Is_Destination_Reachable(target)) {
                 team->Liberate_Member(member);
                 return;

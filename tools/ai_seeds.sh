@@ -4,7 +4,7 @@
 # The skirmish AI over a fixed set of seeds (host build): runs
 # tests/autotest/phase5-ai-game.txt (a whole game against a passive
 # player) once per seed with RA2_AI_LOG=1 and prints one summary per seed:
-# the result, the first unload, the AI's build order, the defenses the
+# the result, the first unload, the unloads per harvester, the AI's build order, the defenses the
 # chooser picked, the teams in the order they were made, the first attack,
 # the frame the player was defeated and the logic time. Decisions made by
 # random draws (team choice, defense pick, placement, targets) thus show
@@ -39,11 +39,12 @@ for seed in "${SEEDS[@]}"; do
     echo "   defenses: $(grep -o "AIDEF frame [0-9]* .* [A-Z0-9]* at [0-9,]*" "$log" \
         | awk '{print $(NF-2)}' | sort | uniq -c | awk '{printf "%s x%s ", $2, $1}')"
     echo "   first unload: $(grep -m1 -o "unloads .* at frame [0-9]*" "$log" | grep -o "frame [0-9]*")"
+    echo "   unloads: $(grep -o "HARV [0-9]* unloads" "$log" | sort | uniq -c | awk '{printf "%s x%s ", $3, $1}')"
     echo "   teams: $(grep -o "Creating a new team named '[^']*'" "$log" | sed "s/Creating a new team named //" \
         | awk '{a[$0]++; if (a[$0]==1) o[++n]=$0} END {for (i=1;i<=n;i++) printf "%s x%d ", o[i], a[o[i]]}')"
     echo "   first attack: $(grep -m1 -o "(Computer) attacks .*" "$log")"
     echo "   defeated: $(grep -m1 -o "<human player> is defeated at frame [0-9]*" "$log" | grep -o "[0-9]*$")"
-    grep "Logic:" "$log" | tail -1 | sed 's/^ *[0-9]* /   /'
+    grep "Logic:" "$log" | tail -2 | sed 's/^ *[0-9]* /   /'
 done
 echo "logs: $OUT"
 exit $status
