@@ -55,7 +55,11 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     Spotlight(0),
     AIRepairable(false),
     Nominal(false),
-    IsBaseMarked(false)
+    IsBaseMarked(false),
+    IsGoingToBlow(false),
+    C4TimerStart(-1),
+    C4TimerLeft(0),
+    C4AppliedBy(0)
 {
     if (type != 0)
         Strength = type->Strength;
@@ -240,6 +244,7 @@ void BuildingClass::AI(void)
         IsReadyToCommence = false;
     Production_AI();  // m5.4: the queued anim control, power, repair
     AI_Building_Factory_AI(this);  // m5.5: an AI house's factory (0x0044B480)
+    C4_AI();  // Phase 7 m7.4 (0x0043CF20); may destroy the building
 }
 
 // game.exe 0x00445620 (partial, see Building.h). Armed: vtable +0x28C
@@ -768,6 +773,10 @@ BuildingClass::BuildingClass(NoInitClass const &x) :
     Nominal = false;
     IsBaseMarked = false;
     OccupyCells[0] = Make_Cell(0x7FFF, 0x7FFF);
+    IsGoingToBlow = false;
+    C4TimerStart = -1;
+    C4TimerLeft = 0;
+    C4AppliedBy = 0;
 }
 
 void BuildingClass::Persist(PersistImage &image)
@@ -794,6 +803,12 @@ void BuildingClass::Persist(PersistImage &image)
     image.Bool(0x5AC, IsAllowedToSell);
     image.Bool(0x5AD, IsReadyToCommence);
     image.Bool(0x5C8, Build.IsRepairing);
+    // m7.4 C4: the flag +0x5AF, the timer (CDTimerClass at +0x420:
+    // start, unused, left) and the planter +0x438.
+    image.Bool(0x5AF, IsGoingToBlow);
+    image.I32(0x420, C4TimerStart);
+    image.I32(0x428, C4TimerLeft);
+    image.Ptr(0x438, C4AppliedBy);
     // Not in the image (port-only): Spotlight (the exe makes a
     // BuildingLightClass at +0x478 instead), Build.IsReversed and
     // Build.RepairTimerStart (Persist_Loaded), IsBaseMarked, BuildSound.
@@ -842,3 +857,38 @@ void BuildingClass::Persist_Loaded(void)
 }
 
 PERSIST_FACTORY(BuildingClass, RTTI_BUILDING);
+
+// Phase 7 m7.4: C4 (Building.h "C4").
+
+// game.exe 0x0043C930, the C4 part (0x0043CF20..0x0043D0C2)
+void BuildingClass::C4_AI(void)
+{
+    if (!IsGoingToBlow)
+        return;
+    int left = C4TimerLeft;
+    if (C4TimerStart != -1) {
+        int gone = Frame - C4TimerStart;
+        left = gone < left ? left - gone : 0;
+    }
+    if (left != 0)
+        return;
+    if (Type != 0 && Type->BridgeRepairHut) {
+        // 0x0043CF8C..0x0043D0B6: the bridge around the hut goes down
+        // (0x00556520 / 0x00557090), not ported.
+        RA2Log("unported: C4 on a bridge repair hut (0x00556520, 0x00557090)");
+        IsGoingToBlow = false;
+        C4AppliedBy = 0;
+        return;
+    }
+    RA2Log("C4: %s %ld blows up at frame %d", Name(), UniqueID, Frame);
+    int damage = Strength;
+    Take_Damage(damage, 0, Rule.C4Warhead, C4AppliedBy, true, false);
+}
+
+// game.exe 0x00449E40 (the C4 part; the rest is TechnoClass's)
+void BuildingClass::Detach(AbstractClass *target, bool all)
+{
+    TechnoClass::Detach(target, all);
+    if (C4AppliedBy == target)
+        C4AppliedBy = 0;
+}

@@ -1,0 +1,9 @@
+# Phase 7 m7.4: the scripted player of phase7-sov03-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP.
+# Objective: the psychic beacon's timer ("Beacon Deployed", event 13),
+# then the "Allied Conversion" chain to "Player Wins". Probe: the player
+# only waits.
+wait_trigger Beacon Deployed | 40000
+wait_trigger Annouce Win | 3000
+wait_trigger Player Wins | 900
+log victory trigger fired

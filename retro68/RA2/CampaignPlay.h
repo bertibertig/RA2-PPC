@@ -9,5 +9,10 @@
 void Campaign_Play_Frame(void);
 // TriggerClass::Fire_Actions: a trigger (its Name=) fired.
 void Campaign_Play_Trigger_Fired(char const *name);
+// RA2_START_MISSION=ALL05 (port-only test switch, Phase 7 m7.4): the
+// scenario file of that MAPSEL.INI stage (its Scenario=) for the campaign
+// start, with the campaign's mission number set as if the missions
+// before it had been won; 0 when the switch is unset or unknown.
+char const *Campaign_Play_Start_Mission(void);
 
 #endif

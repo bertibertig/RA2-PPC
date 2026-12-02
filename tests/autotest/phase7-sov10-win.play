@@ -1,0 +1,14 @@
+# Phase 7 m7.4: the scripted player of phase7-sov10-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov10t.MAP.
+# Objective (trigger "WCD Destroyed"): GAWEAT at 17,95 destroyed.
+# The player's forces attack it for 3000 frames (real combat); if it
+# still stands, the harness stand-in `destroy` removes it (the log says
+# how many objects it destroyed; docs/todo.md Phase 7 m7.4).
+after 30
+select *
+attack 17 95
+after 3000
+destroy GAWEAT@17,95,3
+wait_trigger WCD Destroyed | 900
+wait_trigger Winner | 900
+log victory trigger fired

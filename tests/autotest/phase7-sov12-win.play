@@ -1,0 +1,15 @@
+# Phase 7 m7.4: the scripted player of phase7-sov12-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov12s.MAP.
+# Objective (trigger "Win Condition_Timer"): GACSPH at 68,129 destroyed.
+# The player's forces attack it for 3000 frames (real combat); if it
+# still stands, the harness stand-in `destroy` removes it (the log says
+# how many objects it destroyed; docs/todo.md Phase 7 m7.4).
+after 30
+select *
+attack 68 129
+after 3000
+destroy GACSPH@68,129,3
+wait_trigger Win Condition_Timer | 900
+wait_trigger Ending Movie 1 | 900
+wait_trigger Win | 900
+log victory trigger fired

@@ -1,0 +1,19 @@
+# Phase 7 m7.4: the scripted player of phase7-sov07-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov07s.MAP.
+# Objective: hold out until "Massive Last Attempt" (ScenTime 2550), then
+# country 14's units destroyed ("PlayerWin1", "PlayerWin2"). The harness
+# stand-in `destroy` removes country 14's attackers while the player
+# holds out and at the end (docs/todo.md Phase 7 m7.4).
+after 30
+select *
+attack_all * country=14
+wait_trigger Massive Last Attempt | 60000
+after 600
+destroy * country=14
+after 60
+destroy * country=14
+after 60
+destroy * country=14
+wait_trigger PlayerWin1 | 900
+wait_trigger PlayerWin2 | 900
+log victory trigger fired

@@ -1,0 +1,23 @@
+# Phase 7 m7.4: the scripted player of phase7-sov02-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map sov02t.MAP.
+# Objective (win trigger "Player Wins"): the countries 0, 3 destroyed.
+# The player's forces attack country 0 for 2400 frames (real
+# combat); then the harness stand-in `destroy` removes what is left of
+# countries 0, 3 (building an army and clearing the bases is not scripted;
+# docs/todo.md Phase 7 m7.4).
+after 30
+select *
+attack_all * country=0
+after 2400
+destroy * country=0
+destroy * country=3
+after 60
+# Second round: the survivors and occupants the buildings let out.
+destroy * country=0
+destroy * country=3
+after 60
+destroy * country=0
+destroy * country=3
+wait_trigger Player Wins | 900
+wait_trigger Player Win - Final | 600
+log victory trigger fired

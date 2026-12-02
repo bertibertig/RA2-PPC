@@ -5879,3 +5879,57 @@ in the scratchpad only (numbers, no game data).
   port's own save and all four Windows saves load completely and the
   game plays on (SAVE4823: harvesters, new AI teams and buildings).
   Not run in QEMU or on the PowerBook.
+
+## Phase 7 m7.4: the campaigns (branch phase7-campaigns)
+
+- **Starting a mission directly.** Port-only switch `RA2_START_MISSION`
+  (CampaignPlay.cpp, called from Select_Game case 8): the MAPSEL.INI
+  stage section's `Scenario=` replaces the first map of the chosen side;
+  `Scen.MissionNumber` from the digits. MAPSEL.INI's section names are
+  case-sensitive in the port's INI: `ALL01`..`ALL12`, but `Sov01`..`Sov12`
+  (the switch also tries the capitalised spelling). Every Allied and
+  Soviet mission 02-12 starts this way and runs 9000 frames idle without
+  a crash (host build, RA2_FAST).
+- **Trigger events name countries.** AllDestroyed, BldgsAllDestroyed,
+  EnteredBy and the other house events take a country index resolved by
+  House_By_Country (0x004ED760), not the HouseClass ArrayIndex; the
+  scripted player's `country=N` selector does the same.
+- **Team script action 20 (change house).** 0x006B7FEC: every member
+  gets vtable +0x378 (Set_Owner) with House_By_Country(argument); the
+  members stay in the team (FootClass::Set_Owner 0x004CA7D0 does not
+  remove them); the line is done. ALL02 (paradropped allies join the
+  player), ALL05 (Tanya House, Spies House), ALL08 (the "...Landers"
+  teams after the paradrop) rely on it.
+- **Engineers capture** (0x00500AA0, 0x00500D23..0x0050143A): in the
+  cell of its NavCom/TarCom building, missions Capture, Area Guard and
+  Patrol; the building's tag springs ENTERED_BY; a Capturable enemy
+  building changes owner unless it is being sold; the engineer is gone.
+- **C4** (Tanya, SEALs: InfantryType +0xC10 `C4=`): MISSION_SABOTAGE
+  (0x11). Can_Enter_Cell (0x00503190) lets a C4 infantry in Sabotage
+  (and an engineer, +0xC11, in Guard/Area Guard/Patrol) into the target's
+  cell. Per_Cell_Process 0x00501773: in the NavCom building's cell the
+  tag springs ENTERED_BY; unless the building is selling or
+  iron-curtained (vtable +0x32C), BuildingClass +0x5AF (IsGoingToBlow)
+  is set, the timer at +0x420 {Frame, -, ftol(Rules C4Delay * 900)}
+  starts and +0x438 keeps the planter; vtable +0x13C gets
+  ftol(C4Delay * 450) (not ported); the infantry stops and scatters.
+  BuildingClass::AI 0x0043CF20: the timer expired, Take_Damage(Strength,
+  Rules C4Warhead, planter, forced); a bridge repair hut drops its
+  bridge instead (0x00556520/0x00557090, not ported). Rules
+  [CombatDamage] C4Delay is a double at +0x13B8 (0x00646C60).
+- **Deleted tags and teams.** TeamClass::Detach (0x006B9590) clears the
+  team's own tag (+0x70); without it ~TeamClass used a freed tag after
+  Delete_Expired_Triggers (ALL02, crash/ASan use-after-free).
+- **Attacking a building.** FootClass::Mission_Attack (0x004C44C0) moves
+  through vtable +0x4C0 Approach_Target (FootClass 0x004C4C30; Infantry
+  0x00508F30, Unit 0x00705070): a ring search for a cell within weapon
+  range, fallback MapClass::NearByLocation (0x005502E0). The port uses
+  the fallback for buildings only (a path into the building's own cell
+  never exists).
+- **ScenTime** (event 0x0D) compares the seconds Frame / 15: ALL11's
+  "Heeeere's Cuuuba" (1860/1260/960 s by difficulty) and SOV07's
+  "Massive Last Attempt" (2550 s) need 14000-38000 frames.
+- **ALL05.** The nuclear silos (65,40 and 56,63) are outside the zone
+  Tanya starts in until the map grows ("Resize Player View", after the
+  spies infiltrate the battle lab NATECH at 100,94). The spies stop at
+  101,104 with mission Attack (open item).

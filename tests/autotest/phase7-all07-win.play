@@ -1,0 +1,15 @@
+# Phase 7 m7.4: the scripted player of phase7-all07-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map ALL07t.MAP.
+# Objective (win trigger "_Win Occurred"): the countries 14 destroyed.
+# The player's forces attack country 14 for 2400 frames (real
+# combat); then the harness stand-in `destroy` removes what is left of
+# countries 14 (building an army and clearing the bases is not scripted;
+# docs/todo.md Phase 7 m7.4).
+after 30
+select *
+attack_all * country=14
+after 2400
+destroy * country=14
+wait_trigger _Win Occurred | 900
+wait_trigger _Win Game Over | 600
+log victory trigger fired

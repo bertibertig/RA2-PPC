@@ -1926,6 +1926,66 @@ frames, easy computer players, all options on):
 | MP29U2.MAP | 2 | Urban | pass | 1/1 | 302 frames in 5788 ms |
 | MP12S4.MAP | 4 | Snow | pass | 3/3 | 302 frames in 5666 ms |
 
+## Phase 7 — campaigns
+
+### m7.4 Each campaign completed once (branch phase7-campaigns)
+
+Host build only (tools/host_run.sh, RA2_FAST); no QEMU, no PowerBook.
+Each mission starts directly with the port-only switch
+`RA2_START_MISSION=ALL05` / `SOV05` (docs/findings.md "Phase 7 m7.4").
+Tests: `tests/autotest/phase7-<mission>-win.txt` + `.play` (scripted
+player RA2_PLAY, CampaignPlay.cpp); each ends in Do_Win, the score and
+the next mission's start (ALL12, SOV12: the final movie and the
+credits). "Stand-in" = the harness `destroy` removes objects the player
+would have to fight (the count is in the test log). ALL01 and SOV01: the
+Phase 5 tests (phase5-all01-win, phase5-sov01-play).
+
+| Mission | Starts | Objectives work | Won by script | Stand-ins | Open |
+|---|---|---|---|---|---|
+| ALL02 | yes | chapel captured by the engineers, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
+| ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
+| ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
+| ALL05 | yes | spies stop 10 cells short of the battle lab; Tanya's C4 ported, but the silos lie outside her zone until "Resize Player View" | no | — | spies' mission turns Attack at 101,104; map resize and zones |
+| ALL06 | yes | attack on country 15 (real, 2400 frames) | yes | countries 15, 14 (207 objects) | build and fight the base |
+| ALL07 | yes | — | yes | country 14's buildings (44) | as ALL06 |
+| ALL08 | yes | paradrop, "...Landers" teams change house (real) | yes | countries 14, 15 (173) | as ALL06 |
+| ALL09 | yes | — | yes | countries 21, 14 (151) | as ALL06 |
+| ALL10 | yes | — | yes | countries 15, 16, 17 (3) | as ALL06 |
+| ALL11 | yes | "Heeeere's Cuuuba" timer chain (31000 frames), the win chain after the silos | yes | the three NAMISL | attack the silos for real |
+| ALL12 | yes | "Kremlin Secured 1" chain, final movie, credits | yes | the four APOC, BadGuy3 (8) | SEAL raid, Chronosphere, Tanya into the Kremlin |
+| SOV02 | yes | — | yes | countries 0, 3 (71) | as ALL06 |
+| SOV03 | yes | the beacon's timer never starts (beacon not built) | no | — | build the psychic beacon (MCV, power, beacon) |
+| SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
+| SOV05 | yes | conscripts walk to the tower; "Player Loses" (AllDestroyed 20 + BldgNotExist 11) at frame 2688 | no | — | why the player's house counts as destroyed |
+| SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
+| SOV07 | yes | the lab is destroyed at frame 5986 while the player holds out | no | — | defence (guard scans, below) |
+| SOV08 | yes | White House destroyed (real) | yes | none | — |
+| SOV09 | yes | the Yuris' attack damages the president: "Pres is Dead" (FirstDmgAny, lose) fires before "Pres is Captured" | no | — | Yuri's mind control (no damage, capture) |
+| SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
+| SOV11 | yes | Yuri's CARUS03 not destroyed by the player in 12000 frames (DestroyedBy needs the player as the killer) | no | — | attack on CARUS03 |
+| SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
+
+- [ ] Guard scans in the campaign: FootMission.cpp's gate keeps them off
+      outside skirmish (no unit of either side picks targets on its
+      own); `RA2_CAMPAIGN_GUARD_SCANS=1` turns them on for checking.
+      Defending missions (SOV07) need them; turn them on for good once
+      the campaign tests expect defending enemies. With it on, ALL02,
+      ALL03, ALL04 and SOV08 still pass; SOV05 and SOV07 still lose.
+- [ ] The failing plays (SOV03, SOV05, SOV07, SOV09, SOV11; ALL05 has
+      none yet) are committed with a FAILS note in their headers.
+- [ ] FootClass::Approach_Target (0x004C4C30) ring search; only the
+      NearByLocation fallback for buildings is ported.
+- [ ] Spy infiltration (InfantryType +0xC12, 0x00452390) and the
+      engineer's repair (vtable +0x3A4), multiplayer engineer damage.
+- [ ] C4 on a bridge repair hut (0x00556520/0x00557090), the building's
+      vtable +0x13C on planting; the infantry's +0x244 timer.
+- [ ] Trigger actions still logged as unported in the missions: 6 (all
+      to hunt), 11 (text, MessageListClass), 38 (make enemy), 55 (radar
+      events), 74, 99, 103, 117 (in-game movie); team script actions 13,
+      16 (patrol 0x006BB0F0), 21, 50.
+- [ ] QEMU smoke check of a few missions (os9-emu) and the PowerBook
+      (when the owner frees it).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

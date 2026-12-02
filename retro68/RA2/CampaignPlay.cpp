@@ -24,6 +24,7 @@
 //   attack_all SEL           each selected object attacks the nearest
 //                            object matching SEL (enemies included)
 //   capture X Y / enter X Y  the selection enters the building at X,Y
+//   sabotage X Y             the selection plants C4 on the building at X,Y
 //   guard X Y                area guard at X,Y
 //   deploy                   DEPLOY event per selected object
 //   produce TYPE             PRODUCE event for the player
@@ -33,18 +34,23 @@
 //                            strength)
 //   log TEXT
 // SEL: "TYPE[,TYPE..]|*" optionally followed by "@X,Y,R" (within R cells)
-// and "house=N" (HouseClass ArrayIndex; default: the player's for the
+// and "house=N" (HouseClass ArrayIndex) or "country=N" (the house of
+// country N, as the trigger events count) (default: the player's (and the
+// PlayerControl houses'; "house=player" names them for the waits) for the
 // selection, any house for waits and attack_all).
 // Log lines: "Campaign play: ...".
 
 #include "CampaignPlay.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "Aircraft.h"
 #include "Building.h"
+#include "Ccfile.h"
+#include "Ccini.h"
 #include "Cell.h"
 #include "Event.h"
 #include "Externs.h"
@@ -102,7 +108,8 @@ void Parse_Selector(char const *text, Selector &sel, int house_default)
     char *at = strchr(word, '@');
     if (at != 0)
         *at = 0;
-    if (word[0] == 0 || strcmp(word, "*") == 0 || strncmp(word, "house=", 6) == 0) {
+    if (word[0] == 0 || strcmp(word, "*") == 0 || strncmp(word, "house=", 6) == 0
+        || strncmp(word, "country=", 8) == 0) {
         sel.Any = true;
     } else {
         char *p = word;
@@ -118,7 +125,14 @@ void Parse_Selector(char const *text, Selector &sel, int house_default)
     }
     char const *house = strstr(text, "house=");
     if (house != 0)
-        sel.House = atoi(house + 6);
+        sel.House = strncmp(house + 6, "player", 6) == 0 ? -2 : atoi(house + 6);  // Phase 7: house=player
+    // Phase 7: country=N, the house of country N as the trigger events name
+    // it (House_By_Country); none: matches nothing.
+    char const *country = strstr(text, "country=");
+    if (country != 0) {
+        HouseClass *h = House_By_Country(atoi(country + 8));
+        sel.House = h != 0 ? h->ArrayIndex : 9999;
+    }
     char const *near = strchr(text, '@');
     if (near != 0 && sscanf(near + 1, "%d,%d,%d", &sel.X, &sel.Y, &sel.R) == 3)
         sel.Near = true;
@@ -134,7 +148,9 @@ bool Matches(TechnoClass *techno, Selector const &sel)
 {
     if (techno == 0 || !techno->IsActive || techno->IsInLimbo || techno->Strength <= 0)
         return false;
-    if (sel.House == -2 && techno->House != PlayerPtr)
+    // The player's objects: also those of a house the player controls
+    // (PlayerControl=yes; ALL05's Tanya House and Spies House).
+    if (sel.House == -2 && techno->House != PlayerPtr && (techno->House == 0 || !techno->House->IsPlayerControl))
         return false;
     if (sel.House >= 0 && (techno->House == 0 || techno->House->ArrayIndex != sel.House))
         return false;
@@ -351,7 +367,7 @@ void Run_Line(char *line)
     } else if (strcmp(command, "guard") == 0 && sscanf(rest, "%d %d", &x, &y) == 2) {
         Order(MISSION_AREA_GUARD, 0, Map[Make_Cell(x, y)], "guard");
     } else if ((strcmp(command, "attack") == 0 || strcmp(command, "capture") == 0
-                || strcmp(command, "enter") == 0)
+                || strcmp(command, "enter") == 0 || strcmp(command, "sabotage") == 0)
                && sscanf(rest, "%d %d", &x, &y) == 2) {
         ObjectClass *target = Object_At(x, y);
         if (target == 0) {
@@ -360,6 +376,8 @@ void Run_Line(char *line)
         }
         if (command[0] == 'a')
             Order(MISSION_ATTACK, target, 0, "attack");
+        else if (command[0] == 's')
+            Order(MISSION_SABOTAGE, 0, target, command);  // ACTION_SABOTAGE: C4 (Tanya)
         else
             Order(command[0] == 'c' ? MISSION_CAPTURE : MISSION_ENTER, 0, target, command);
     } else if (strcmp(command, "attack_all") == 0) {
@@ -440,6 +458,23 @@ void Run_Line(char *line)
                     }
                 }
         RA2LogAlways("Campaign play: frame %d place: no cell for %s near %d,%d", Frame, building->Name(), x, y);
+    } else if (strcmp(command, "reach") == 0) {
+        // Phase 7: the first selected foot's zone reachability (Is_
+        // Destination_Reachable) over the map, every 4th cell: '#' yes.
+        FootClass *foot = 0;
+        for (int i = 0; i < SelectedCount && foot == 0; i++)
+            if (Selected[i] != 0 && Selected[i]->What_Am_I() != RTTI_BUILDING)
+                foot = static_cast<FootClass *>(Selected[i]);
+        if (foot != 0) {
+            char row[160];
+            for (int y = 0; y < 256; y += 4) {
+                int len = 0;
+                for (int x = 0; x < 256 && len < 150; x += 4)
+                    row[len++] = foot->Is_Destination_Reachable(Make_Coord(x * 256 + 128, y * 256 + 128, 0)) ? '#' : '.';
+                row[len] = 0;
+                RA2LogAlways("Campaign play: reach y=%3d %s", y, row);
+            }
+        }
     } else if (strcmp(command, "dump") == 0) {
         Selector sel;
         Parse_Selector(rest, sel, -1);
@@ -562,4 +597,52 @@ void Campaign_Play_Frame(void)
         }
         Run_Line(line);
     }
+}
+
+// Port-only test switch (Phase 7 m7.4): RA2_START_MISSION names a
+// MAPSEL.INI stage (ALL01..ALL12 in [GDI], Sov01..Sov12 in [Nod]); the
+// campaign start (Init.cpp, Select_Game choice 8) starts its Scenario=
+// through the same Start_Scenario call instead of the campaign's first
+// map. The faction chosen in the menu must match the stage's side
+// (Do_Win's MapSel looks the won map up in the player's side). The
+// mission number (Scen +0x834, THEME.INI Scenario= locks) becomes the
+// stage's number, as after winning the missions before it.
+char const *Campaign_Play_Start_Mission(void)
+{
+    char const *name = RA2GetEnv("RA2_START_MISSION");
+    if (name == 0 || *name == 0)
+        return 0;
+    static char scenario[0x104];
+    scenario[0] = 0;
+    CCFileClass file("MAPSEL.INI");
+    CCINIClass ini;
+    if (!file.Is_Available() || ini.Load(file, false, false) == 0) {
+        RA2LogAlways("RA2_START_MISSION: no MAPSEL.INI");
+        return 0;
+    }
+    ini.Get_String(name, "Scenario", "", scenario, sizeof(scenario));
+    if (scenario[0] == 0) {
+        // The section names are case-sensitive here: MAPSEL.INI spells
+        // the Allied stages ALL01.. and the Soviet ones Sov01.. .
+        static char mixed[32];
+        int i = 0;
+        for (; name[i] != 0 && i < (int)sizeof(mixed) - 1; i++)
+            mixed[i] = i == 0 ? toupper((unsigned char)name[i]) : tolower((unsigned char)name[i]);
+        mixed[i] = 0;
+        ini.Get_String(mixed, "Scenario", "", scenario, sizeof(scenario));
+        if (scenario[0] != 0)
+            name = mixed;
+    }
+    if (scenario[0] == 0) {
+        RA2LogAlways("RA2_START_MISSION: no stage %s in MAPSEL.INI", name);
+        return 0;
+    }
+    int number = 0;
+    for (char const *p = name; *p != 0; p++)
+        if (*p >= '0' && *p <= '9')
+            number = number * 10 + (*p - '0');
+    if (number > 0)
+        Scen.MissionNumber = number;
+    RA2LogAlways("RA2_START_MISSION: %s starts %s (mission number %d)", name, scenario, (int)Scen.MissionNumber);
+    return scenario;
 }

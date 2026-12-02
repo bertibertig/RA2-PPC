@@ -1,0 +1,17 @@
+# Phase 7 m7.4: the scripted player of phase7-all03-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Cells are raw map coordinates of ALL03u.
+# The objective: the psychic beacon NAPSYB (75,34, tag "BeaconDestroyed",
+# event 48). The player's GIs and IFVs attack it (real combat: the IFVs
+# reach it first, about frame 2050). Then the scripted ending:
+# "MoveCam2WhiteHouse", "SSExit-CopterFliesOn", "PresExits", "PlayMovie"
+# (radar movie 71), "Dugan&SSBoardHeli", "GameEnds" (action 1).
+# No harness stand-in.
+wait_trigger UnlockInput | 1500
+select E1,FV
+attack_all NAPSYB
+wait_trigger BeaconDestroyed | 4000
+wait_trigger MoveCam2WhiteHouse | 300
+wait_trigger PresExits | 600
+wait_trigger Dugan&SSBoardHeli | 1200
+wait_trigger GameEnds | 600
+log victory trigger fired

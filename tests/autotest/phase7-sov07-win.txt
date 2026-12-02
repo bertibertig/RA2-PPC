@@ -1,0 +1,39 @@
+# Status 2026-12-02: FAILS on the host build (open item, docs/todo.md
+# Phase 7 m7.4 table); kept as the play to finish.
+# Phase 7 m7.4: SOV07 played by phase7-sov07-win.play (RA2_PLAY,
+# CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; see the
+# play file for the objective and the stand-ins. Then Do_Win, the score
+# and MapSel's next link.
+timeout 1500
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_START_MISSION SOV07
+env RA2_PLAY phase7-sov07-win.play
+fail_log m5.9: Do_Lose
+fail_log Campaign play: FAIL
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 300 300
+wait_log RA2_START_MISSION: 
+wait 1500
+key Escape
+wait_log Game loop started
+move 600 470
+wait_log trigger "Massive Last Attempt" fired
+wait_log victory trigger fired
+wait_log m5.9: Do_Win
+wait_log Campaign score shown
+wait 6000
+shot camp-sov07-score.bmp
+click 545 430
+wait_log Campaign score closed
+wait_log Do_Win: next mission sov08u.MAP
+wait 1500
+key Escape
+wait_log Game loop started
+wait 3000
+shot camp-sov07-next.bmp
+quit

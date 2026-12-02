@@ -1,0 +1,39 @@
+# Phase 7 m7.4: ALL07 won by the scripted player phase7-all07-win.play
+# (RA2_PLAY, CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION.
+# The player's forces attack country 14 (real combat); the harness
+# stand-in `destroy` removes the rest of countries 14 (open item,
+# docs/todo.md Phase 7 m7.4). Then "_Win Occurred", "_Win Game Over", Do_Win, the
+# score and MapSel's next link.
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_START_MISSION ALL07
+env RA2_PLAY phase7-all07-win.play
+fail_log m5.9: Do_Lose
+fail_log Campaign play: FAIL
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log RA2_START_MISSION: ALL07
+wait 1500
+key Escape
+wait_log Game loop started
+move 600 470
+wait_log trigger "_Win Occurred" fired
+wait_log victory trigger fired
+wait_log m5.9: Do_Win
+wait_log Campaign score shown
+wait 6000
+shot camp-all07-score.bmp
+click 545 430
+wait_log Campaign score closed
+wait_log Do_Win: next mission ALL08u.MAP
+wait 1500
+key Escape
+wait_log Game loop started
+wait 3000
+shot camp-all07-next.bmp
+quit

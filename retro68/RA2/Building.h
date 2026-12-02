@@ -195,6 +195,24 @@ public:
     // Limbo and the destructor unmark it once.
     bool IsBaseMarked;
 
+    // ---- Phase 7 m7.4: C4 (Building.cpp "C4") ----
+    // Planted by a C4 infantry in MISSION_SABOTAGE (InfantryClass
+    // Per_Cell_Process 0x0050185B): the flag, the timer (start frame,
+    // ftol(Rules C4Delay * 900) frames) and the planter.
+    bool IsGoingToBlow;         // +0x5AF
+    int C4TimerStart;           // +0x420 (-1: none)
+    int C4TimerLeft;            // +0x428
+    TechnoClass *C4AppliedBy;   // +0x438
+    // game.exe 0x0043C930's C4 part (0x0043CF20..0x0043D0C2): the timer
+    // expired, the building takes its full strength of Rules C4Warhead
+    // from the planter (forced). Bridge huts (type +0x1350, the bridge
+    // destruction 0x00556520/0x00557090) are not ported.
+    void C4_AI(void);
+    // game.exe 0x00449E40 (vtable +0xA8 Detach, the C4 part): the planter
+    // goes.
+    virtual void Detach(AbstractClass *target, bool all);
+    // ---- end ----
+
 private:
     CellStruct OccupyCells[64];
 };

@@ -11,6 +11,7 @@
 #include "Cell.h"
 #include "Mouse.h"
 #include "Scenario.h"
+#include "ra2_platform.h"  // Phase 7 m7.4: RA2GetEnv
 #include "Session.h"  // finishing pass (skirmish-ai)
 // finishing pass (skirmish-ai)
 #include "Aircraft.h"
@@ -186,9 +187,16 @@ TechnoClass *FootClass::Threat_Scan(int range, bool buildings)
 // bridge hut, so phase5-sov01-play (written against the m5.3 stubs that
 // never scan) no longer reached the Pentagon; the campaign keeps the
 // stubs' behaviour until its plays expect defending enemies (docs/todo.md).
+// Phase 7 m7.4: RA2_CAMPAIGN_GUARD_SCANS=1 turns them on in the campaign
+// too (the exe's behaviour) while the campaign plays are checked.
 static bool Guard_Scans_Enabled(void)
 {
-    return SessionType != 0;
+    static int campaign = -1;
+    if (campaign < 0) {
+        char const *v = RA2GetEnv("RA2_CAMPAIGN_GUARD_SCANS");
+        campaign = v != 0 && *v == '1' ? 1 : 0;
+    }
+    return SessionType != 0 || campaign == 1;
 }
 
 bool FootClass::Guard_Look(void)
@@ -260,6 +268,25 @@ int FootClass::Combat_Mission_Attack(void)
             cell = static_cast<CellClass *>(TarCom)->MapCoords;
         else
             cell = static_cast<ObjectClass *>(TarCom)->Get_Cell();
+        // Phase 7 m7.4: a building's cell cannot be entered (the walker
+        // found no path and the attacker stood still: ALL03's GIs at the
+        // psychic beacon). The exe's Approach_Target (FootClass vtable
+        // +0x4C0, 0x004C4C30) searches rings of cells within weapon range
+        // around the target (the 25 angle offsets 0x007D8178, IsClearToMove,
+        // the path length 0x0042AA30) and falls back to
+        // MapClass::NearByLocation (0x005502E0) of the target's cell; the
+        // port takes that fallback (the ring search is not ported).
+        if (TarCom->What_Am_I() == RTTI_BUILDING) {
+            TechnoTypeClass const *type = Techno_Type_Class();
+            CellStruct near = Map_Nearby_Location(cell, type != 0 ? type->SpeedType : 0, -1,
+                                                  type != 0 ? type->MovementZone : 0, OnBridge, 1, 1, false, false,
+                                                  false, true, Get_Cell(), false);
+            if (near.X == 0 && near.Y == 0) {
+                Assign_Destination(0, true);
+                return delay < 15 ? delay : 15;
+            }
+            cell = near;
+        }
         Assign_Destination_Cell(cell, true);
     }
     return delay < 15 ? delay : 15;

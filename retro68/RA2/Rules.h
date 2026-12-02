@@ -266,6 +266,11 @@ public:
     // player's infantry scatter of their own accord (InfantryClass::Scatter).
     bool PlayerScatter;         // +0x1431
     // ---- end ----
+    // ---- Phase 7 m7.4 C4 ----
+    // [CombatDamage] C4Delay= (0x00646C60): minutes until planted C4
+    // goes off (Building.h "C4").
+    double C4Delay;             // +0x13B8
+    // ---- end ----
 };
 
 // The rules object (0x00839848 points at it in the exe).

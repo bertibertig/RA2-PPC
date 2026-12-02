@@ -1,0 +1,34 @@
+# Phase 7 m7.4: ALL12 played by phase7-all12-win.play (RA2_PLAY,
+# CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; the
+# objectives by harness stand-ins only (see the play file). Then Do_Win,
+# the score, the end of the Allied campaign (final movie, credits).
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_FAST 1
+env RA2_START_MISSION ALL12
+env RA2_PLAY phase7-all12-win.play
+fail_log m5.9: Do_Lose
+fail_log Campaign play: FAIL
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log RA2_START_MISSION: 
+wait 1500
+key Escape
+wait_log Game loop started
+move 600 470
+wait_log trigger "Kremlin Secured 1" fired
+wait_log victory trigger fired
+wait_log m5.9: Do_Win
+wait_log Campaign score shown
+wait 6000
+shot camp-all12-score.bmp
+click 545 430
+wait_log Campaign score closed
+wait_log Do_Win: EndOfGame, the final movie and the credits
+wait 3000
+shot camp-all12-end.bmp
+quit
