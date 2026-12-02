@@ -260,6 +260,25 @@ int FootClass::Combat_Mission_Attack(void)
             cell = static_cast<CellClass *>(TarCom)->MapCoords;
         else
             cell = static_cast<ObjectClass *>(TarCom)->Get_Cell();
+        // Phase 7 m7.4: a building's cell cannot be entered (the walker
+        // found no path and the attacker stood still: ALL03's GIs at the
+        // psychic beacon). The exe's Approach_Target (FootClass vtable
+        // +0x4C0, 0x004C4C30) searches rings of cells within weapon range
+        // around the target (the 25 angle offsets 0x007D8178, IsClearToMove,
+        // the path length 0x0042AA30) and falls back to
+        // MapClass::NearByLocation (0x005502E0) of the target's cell; the
+        // port takes that fallback (the ring search is not ported).
+        if (TarCom->What_Am_I() == RTTI_BUILDING) {
+            TechnoTypeClass const *type = Techno_Type_Class();
+            CellStruct near = Map_Nearby_Location(cell, type != 0 ? type->SpeedType : 0, -1,
+                                                  type != 0 ? type->MovementZone : 0, OnBridge, 1, 1, false, false,
+                                                  false, true, Get_Cell(), false);
+            if (near.X == 0 && near.Y == 0) {
+                Assign_Destination(0, true);
+                return delay < 15 ? delay : 15;
+            }
+            cell = near;
+        }
         Assign_Destination_Cell(cell, true);
     }
     return delay < 15 ? delay : 15;
