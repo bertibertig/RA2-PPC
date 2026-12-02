@@ -1243,6 +1243,13 @@ bool Load_Game(char const *file)
     // (not ported), 0x00A40D04 (the in-game sidebar blit, not ported),
     // GameActive 0x00A40380, 0x006F30F0 (TextLabel, not ported).
     Map_Init_Zones();
+    // The tab and sidebar redraw (TabClass vf8 / vf36, Sidebar vf22):
+    // the command bar and the side art are drawn again everywhere (on the
+    // Mac the scenario re-read left the command bar empty).
+    Map.IsToRedrawBar = true;
+    Map.IsToRedraw = true;
+    Map.IsToFullRedraw = true;
+    Map.Flag_To_Redraw(true);
     // The AI's base edge cells (House +0x5610) come from the save
     // (BaseClass load 0x0042C6A0, vector at Base +0x20).
     TiberiumClass::Init_Growth();
