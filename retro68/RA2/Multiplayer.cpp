@@ -155,6 +155,7 @@ MPGameModeClass::MPGameModeClass(wchar_t const *uiname, wchar_t const *tooltip, 
                                  char const *filter, bool randommaps, int id) :
     ID(id),
     RandomMapsAllowed(randommaps),
+    RulesINI(0),
     WOLTournament(true)
 {
     Copy_Wide(UIName, uiname, sizeof(UIName) / sizeof(UIName[0]));
@@ -163,6 +164,26 @@ MPGameModeClass::MPGameModeClass(wchar_t const *uiname, wchar_t const *tooltip, 
     RulesFile[sizeof(RulesFile) - 1] = 0;
     strncpy(Filter, filter, sizeof(Filter) - 1);
     Filter[sizeof(Filter) - 1] = 0;
+}
+
+// The base destructor (0x005B8E10's scalar part) frees the override INI.
+MPGameModeClass::~MPGameModeClass(void)
+{
+    delete RulesINI;
+}
+
+// game.exe 0x005B7840 (Phase 7, m7.4)
+CCINIClass *MPGameModeClass::Rules_INI(void)
+{
+    if (RulesINI == 0) {
+        RulesINI = new CCINIClass;
+        CCFileClass file(RulesFile);
+        if (file.Is_Available())
+            RulesINI->Load(file, false);
+        else
+            RA2Log("Rules_INI: %s not found", RulesFile);
+    }
+    return RulesINI;
 }
 
 // game.exe 0x005B7400. A map that is not official counts as well unless

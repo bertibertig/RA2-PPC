@@ -22,6 +22,7 @@
 #include "Externs.h"
 #include "Hdata.h"
 #include "Mission.h"
+#include "Multiplayer.h"  // Phase 7 (m7.4)
 #include "Mixfile.h"
 #include "Session.h"
 #include "Side.h"
@@ -242,6 +243,15 @@ void RulesClass::Initialize(CCINIClass &rules)
             return;
         Process(langrule);
     }
+    // ---- Phase 7 (m7.4): 0x00643798, the game mode's rules override
+    // (MPMODES.INI's third field, e.g. MPBattle.ini; read once per mode,
+    // 0x005B7840) in a multiplayer game ----
+    if (SessionType != 0 && SessionGameMode != 0) {
+        CCINIClass *mode = SessionGameMode->Rules_INI();
+        RA2Log("Rules: the game mode's override %s", SessionGameMode->RulesFile);
+        Process(*mode);
+    }
+    // ---- end ----
 }
 
 // game.exe 0x006437F0

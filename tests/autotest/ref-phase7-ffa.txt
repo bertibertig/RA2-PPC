@@ -1,0 +1,9 @@
+# Reference (tools/ra2ref.sh run, RA2REF_RES=640x480), after
+# ref-phase7-setup.txt (the map dialog open): "Jeder gegen jeden" chosen,
+# its map list, "Karte verwenden" and the set-up with that mode.
+click 90 155           # Jeder gegen jeden
+wait 3
+shot ref-p7-mapsel-ffa.png
+click 560 220          # Karte verwenden
+wait 5
+shot ref-p7-setup-ffa.png

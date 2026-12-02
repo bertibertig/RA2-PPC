@@ -13,6 +13,7 @@
 #include "Skirmish.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "Ccfile.h"
@@ -23,6 +24,7 @@
 #include "Mschoice.h"
 #include "Multiplayer.h"
 #include "Netshare.h"
+#include "Options.h"  // Phase 7 (m7.4)
 #include "Ownrdraw.h"
 #include "Preview.h"
 #include "Super.h"  // m5.9
@@ -207,6 +209,8 @@ Check const Checks[] = {
     {0x693, &Working::MCVRepacks}, {0x696, &Working::Crates},
 };
 
+void Auto_Setup(HWND dialog);  // Phase 7 (m7.4, port only; below)
+
 // game.exe 0x00683FC0 (inferred name Skirmish_Init, __fastcall dialog):
 // 0x497 of the dialog.
 void Skirmish_Init(HWND dialog)
@@ -324,7 +328,7 @@ void Skirmish_Init(HWND dialog)
         if (box != NULL)
             SendMessageA(box, BM_SETCHECK, Current.*Checks[i].Flag ? 1 : 0, 0);
     }
-    Show_Preview(dialog);
+    Show_Preview(dialog);    Auto_Setup(dialog);  // Phase 7 (m7.4, port only)
 }
 
 // The part of 0x006829F0 for "Karte wählen" (0x00682A9B..): the map
@@ -472,10 +476,175 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     // m5.9: 0x00A3D2C2 / 0x00A3D2C3 (Super.h).
     SessionShortGame = Current.ShortGame;
     SessionSuperWeapons = Current.SuperWeapons;
+    // Phase 7 (m7.4): 0x006829F0 also takes the other flags (0x00A3D2C4 build off
+    // ally, 0x00A3D340 MCV repacks, 0x00A3D2C0 bases on) and puts
+    // the speed slider into Options.GameSpeed (0x00A40B18), which the
+    // game loop's frame timer reads.
+    SessionBuildOffAlly = Current.BuildOffAlly;
+    SessionMCVRepacks = Current.MCVRepacks;
+    SessionBases = true;
+    Options.GameSpeed = Current.GameSpeed;
+    if (id == kStart)  // port: the autotests check the settings taken
+        RA2LogAlways("Skirmish settings: mode %d (%s), credits %d, units %d, speed %d, short %d, super %d, ally %d, "
+                     "mcv %d, crates %d, computers %d", SessionGameModeID,
+                     SessionGameMode != 0 ? SessionGameMode->RulesFile : "-", SessionCredits, SessionUnitCount,
+                     Options.GameSpeed, SessionShortGame, SessionSuperWeapons, SessionBuildOffAlly, SessionMCVRepacks,
+                     SessionCrates, SessionAICount);
     delete MapPreview;
     MapPreview = 0;
     *result = id;
 }
+
+// ---- Phase 7 (m7.4, port only): the skirmish test driver ----
+// RA2_SKIRMISH_MAP=<map file, e.g. MP06T2.MAP, or list index> sets the
+// dialog up as a player would and starts the game without input:
+// RA2_SKIRMISH_MODE=<MPMODES.INI ID> (default: the first skirmish mode
+// that offers the map), RA2_SKIRMISH_PLAYERS=<2..8> (default: the map's
+// most), RA2_SKIRMISH_AI=easy|normal|hard (default easy), and
+// RA2_SKIRMISH_OPTIONS=<key=value,...> with credits, units, speed, short,
+// super, ally, mcv, crates (the sliders and check boxes). "list" logs
+// every map ("Skirmish map <index>: ...") and leaves the dialog.
+// tools/skirmish_maps.sh cycles the maps with it.
+bool AutoStart = false;
+bool AutoBack = false;
+
+int Skirmish_Mode_For(MultiMission const *map, int wanted)
+{
+    MPGameModeClass *mode = wanted >= 0 ? MPGameModeClass::Get(wanted) : 0;
+    if (mode != 0)
+        return mode->ID;
+    for (int i = 0; i < MPGameModeClass::Count(); i++) {
+        MPGameModeClass *other = MPGameModeClass::Get_Index(i);
+        if (other->Skirmish_Allowed() && other->Allows(map))
+            return other->ID;
+    }
+    return -1;
+}
+
+void Auto_List(void)
+{
+    for (int i = 0; i < MultiMissionCount(); i++) {
+        MultiMission const *map = MultiMissionAt(i);
+        char modes[0x80];
+        modes[0] = 0;
+        for (int m = 0; m < MPGameModeClass::Count(); m++) {
+            MPGameModeClass *mode = MPGameModeClass::Get_Index(m);
+            if (mode->Skirmish_Allowed() && mode->Allows(map))
+                sprintf(modes + strlen(modes), "%s%d", modes[0] != 0 ? "," : "", mode->ID);
+        }
+        CCFileClass file(map->ScenarioFile);
+        bool present = file.Is_Available();
+        char name[0x30];
+        int n = 0;
+        for (; map->Description[n] != 0 && n < (int)sizeof(name) - 1; n++)
+            name[n] = map->Description[n] < 0x100 ? (char)map->Description[n] : '?';
+        name[n] = 0;
+        RA2LogAlways("Skirmish map %d: %s players %d-%d waypoints %d skirmish modes [%s] %s \"%s\"", i,
+                     map->ScenarioFile, map->MinPlayers, map->MaxPlayers,
+                     present ? Scenario_Max_Players(i) : 0, modes, present ? "present" : "missing", name);
+    }
+}
+
+void Auto_Option(char const *options, char const *key, int &value)
+{
+    if (options == 0)
+        return;
+    int length = (int)strlen(key);
+    for (char const *p = options; p != 0 && *p != 0;) {
+        if (strncmp(p, key, length) == 0 && p[length] == '=') {
+            value = atoi(p + length + 1);
+            return;
+        }
+        p = strchr(p, ',');
+        if (p != 0)
+            p++;
+    }
+}
+
+void Auto_Setup(HWND dialog)
+{
+    char const *wanted = RA2GetEnv("RA2_SKIRMISH_MAP");
+    if (wanted == 0 || *wanted == 0)
+        return;
+    if (_stricmp(wanted, "list") == 0) {
+        Auto_List();
+        AutoBack = true;
+        return;
+    }
+    int index = -1;
+    for (int i = 0; i < MultiMissionCount() && index == -1; i++)
+        if (_stricmp(MultiMissionAt(i)->ScenarioFile, wanted) == 0)
+            index = i;
+    if (index == -1 && wanted[0] >= '0' && wanted[0] <= '9')
+        index = atoi(wanted);
+    MultiMission *map = MultiMissionAt(index);
+    if (map == 0) {
+        RA2LogAlways("RA2_SKIRMISH_MAP: no map %s", wanted);
+        AutoBack = true;
+        return;
+    }
+    char const *modetext = RA2GetEnv("RA2_SKIRMISH_MODE");
+    int modeid = Skirmish_Mode_For(map, modetext != 0 && *modetext != 0 ? atoi(modetext) : -1);
+    MPGameModeClass *mode = MPGameModeClass::Get(modeid);
+    if (mode == 0) {
+        RA2LogAlways("RA2_SKIRMISH_MAP: no skirmish mode offers %s", map->ScenarioFile);
+        AutoBack = true;
+        return;
+    }
+    if (!Select_Scenario(index)) {
+        RA2LogAlways("RA2_SKIRMISH_MAP: %s cannot be selected", map->ScenarioFile);
+        AutoBack = true;
+        return;
+    }
+    SessionScenarioIndex = index;
+    SessionGameModeID = mode->ID;
+    SessionGameMode = mode;
+    mode->Setup();
+    int most = Scenario_Max_Players(index);
+    Hide_Rows(dialog, 1);
+    Show_Rows(dialog, 1, most - 1);
+    Set_Mode_Label(dialog, mode);
+    Set_Map_Label(dialog);
+    Show_Preview(dialog);
+    int players = most;
+    char const *count = RA2GetEnv("RA2_SKIRMISH_PLAYERS");
+    if (count != 0 && *count != 0)
+        players = atoi(count);
+    if (players > most)
+        players = most;
+    if (players < 2)
+        players = 2;
+    int ai = 2;
+    char const *level = RA2GetEnv("RA2_SKIRMISH_AI");
+    if (level != 0 && _stricmp(level, "normal") == 0)
+        ai = 1;
+    else if (level != 0 && _stricmp(level, "hard") == 0)
+        ai = 0;
+    for (int slot = 0; slot < kRows; slot++) {
+        Select_Data(dialog, AI_Combo(slot), slot < players - 1 ? ai : -1);
+        Update_Row(dialog, slot);
+    }
+    char const *options = RA2GetEnv("RA2_SKIRMISH_OPTIONS");
+    int credits = Current.Credits;
+    int units = Current.UnitCount;
+    int speed = Current.GameSpeed;
+    Auto_Option(options, "credits", credits);
+    Auto_Option(options, "units", units);
+    Auto_Option(options, "speed", speed);
+    SendDlgItemMessageA(dialog, 0x511, TBM_SETPOS, 1, credits);
+    SendDlgItemMessageA(dialog, 0x50C, TBM_SETPOS, 1, units);
+    SendDlgItemMessageA(dialog, 0x529, TBM_SETPOS, 1, 6 - speed);
+    static char const *const keys[] = {"short", "super", "ally", "mcv", "crates"};
+    for (unsigned i = 0; i < sizeof(Checks) / sizeof(Checks[0]); i++) {
+        int on = Current.*Checks[i].Flag ? 1 : 0;
+        Auto_Option(options, keys[i], on);
+        SendDlgItemMessageA(dialog, Checks[i].Id, BM_SETCHECK, on != 0 ? 1 : 0, 0);
+    }
+    RA2LogAlways("RA2_SKIRMISH_MAP: %s (index %d), mode %d, %d players, AI %d", map->ScenarioFile, index, mode->ID,
+                 players, ai);
+    AutoStart = true;
+}
+// ---- end ----
 
 // game.exe 0x006829F0 (inferred name Skirmish_Command, __fastcall
 // dialog, id, lparam, code): WM_COMMAND.
@@ -666,6 +835,14 @@ bool Skirmish_Dialog(void)
         while (result != kStart && result != kBack) {
             if (UI::Updated() == 1)
                 break;
+            // ---- Phase 7 (m7.4, port only): the test driver's start ----
+            if (AutoStart || AutoBack) {
+                bool start = AutoStart;
+                AutoStart = AutoBack = false;
+                Skirmish_Leave(dialog, start ? kStart : kBack, &result);
+                continue;
+            }
+            // ---- end ----
             Shell_Focus_Redraw(false);
             // Port only: the window is gone or the autotest ends.
             if (MainWindow == NULL || RA2AutotestShouldQuit()) {

@@ -1,0 +1,35 @@
+# Phase 7 m7.4: the skirmish mode "Schlacht" (Battle, MPMODES.INI ID 1,
+# rules override MPBattle.ini) on Heartland (MP05T4, 4 players: the
+# player and three easy computer players), host build. The test driver
+# (Skirmish.cpp, RA2_SKIRMISH_*) fills the set-up: 10000 credits, 10
+# start units, short game, superweapons, build off ally, MCV repacks,
+# crates. Checked: the settings the set-up hands to the session, the
+# mode's override read with the rules, the start positions, the computer
+# players deploy and build, and the first attack of a computer team. The
+# player does nothing. Host, no frame wait (RA2_FAST).
+timeout 900
+env RA2_FAST 1
+env RA2_SEED 0x0017F21C
+env RA2_SKIRMISH_MAP MP05T4.MAP
+env RA2_SKIRMISH_MODE 1
+env RA2_SKIRMISH_OPTIONS credits=10000,units=10,short=1,super=1,ally=1,mcv=1,crates=1
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+expect_log 60000 Skirmish settings: mode 1 (MPBattle.ini), credits 10000, units 10, speed 1, short 1, super 1, ally 1, mcv 1, crates 1, computers 3
+wait_log Skirmish settings: mode 1
+expect_log 300000 Rules: the game mode's override MPBattle.ini
+wait_log Rules: the game mode's override MPBattle.ini
+expect_log 300000 Game loop started
+wait_log Game loop started
+move 600 470
+expect_log 300000 Computer plans its base
+wait_log Computer plans its base
+expect_log 300000 AI Computer places
+wait_log AI Computer places
+shot mode-battle-base.bmp
+expect_log 600000 (Computer) attacks
+wait_log (Computer) attacks
+shot mode-battle-attack.bmp
+quit

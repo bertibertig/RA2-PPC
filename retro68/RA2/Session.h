@@ -151,6 +151,11 @@ extern int SessionCredits;      // 0x00A3D2BC the start money
 extern bool SessionCrates;      // 0x00A3D2C1
 extern int SessionUnitCount;    // 0x00A3D2D0 the start units (UnitCount)
 extern int SessionTechLevel;    // 0x007D88D8 (10)
+// Phase 7 (m7.4): the set-up's "build off ally" (0x00A3D2C4, read by the
+// placement check 0x004991D0) and "MCV repacks" (0x00A3D340, the
+// construction yard's undeploy 0x0043FFE0 / 0x00440140 / 0x0044A930).
+extern bool SessionBuildOffAlly;
+extern bool SessionMCVRepacks;
 
 // One player of the session (the exe's NodeNameType list 0x00A3FA80,
 // count 0x00A3FA8C; in a skirmish only the human).
