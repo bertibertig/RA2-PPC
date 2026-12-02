@@ -527,6 +527,11 @@ int GetTimeFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR for
    + IStorage::OpenStream + ISequentialStream::Read. FALSE when the file is
    not a compound file or has no such stream. */
 BOOL RA2StgReadStream(LPCSTR path, const char *name, unsigned char **data, DWORD *size);
+/* RA2 PPC (Phase 7): writes a compound file with `count` streams in the
+   root storage (win32_storage.c); the stand-in for StgCreateDocfile +
+   CreateStream + Write + Commit. */
+BOOL RA2StgWriteFile(LPCSTR path, int count, const char *const *names, const unsigned char *const *datas,
+                     const DWORD *sizes);
 BOOL GetDiskFreeSpaceA(LPCSTR root, LPDWORD sectorsPerCluster, LPDWORD bytesPerSector,
                        LPDWORD freeClusters, LPDWORD totalClusters);
 UINT GetDriveTypeA(LPCSTR root);

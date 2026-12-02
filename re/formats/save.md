@@ -53,4 +53,56 @@ bytes; the last block also declares 65 536 but its LZO stream ends after
 layout differs from EA's RA1 `LZOPipe` (u16 sizes): in RA2 both sizes are
 u32. The decompressed state starts with a u32 (0x80) followed by the
 scenario file name; the object stream layout (class IDs, per-class
-`Save`/`Load`) is still to be analysed in game.exe.
+`Save`/`Load`) is below.
+
+Decompress: `python3 -I tools/save_lzo.py FILE.sav OUT.bin` (OUT.bin
+outside the repository).
+
+## Object stream (Phase 7)
+
+Writer: ScenarioClass::SaveGame 0x006554A0 → Put_All 0x006558B0 into a
+CStreamClass (CLSID data 0x007A1AB0, CoCreateInstance; it packs the LZO
+blocks into CONTENTS). Reader: LoadGame 0x00656890 → Get_All 0x00656B80;
+SwizzleManagerClass 0x00ABD868 (Reset 0x0069FB10 before and after).
+
+Every object goes through OleSaveToStream: 16-byte CLSID, then the
+class's IPersistStream::Save. AbstractClass's part (Save 0x004100C0,
+Load 0x00410120) writes the object's address (u32, the swizzle ID the
+loader announces with Here_I_Am 0x0069FBA0) and then `Size_Of()` bytes
+(vtable +0x30) of the object: its raw x86 memory image, with pointers
+as they were in memory (the loader requests a fix-up for each pointer
+field with Swizzle 0x0069FB20). Classes append data after the image (a
+cell's fogged objects 0x00478ED0, a foot's locomotor, ...). Lists are
+`u32 count` followed by the objects.
+
+`tools/save_classes.py` lists every persisted class with its CLSID,
+Load/Save and size (from the vtables); `tools/save_walk.py FILE.sav`
+finds the objects of a save by their CLSIDs (summary per class, the
+bytes between objects as "gaps").
+
+Sizes (Size_Of): Unit 0x7D0, Infantry 0x5D8, Building 0x5E0, Aircraft
+0x5C0, House 0x15F90, Cell 0x148, Anim 0x1A8, Bullet 0x148, Terrain
+0xC8, UnitType 0xC10, BuildingType 0x1418 (full table in
+retro68/RA2/Persist.cpp).
+
+ALL01T.sav (6,714,074 bytes of state) in Put_All order (counts):
+Scenario (0x2460-byte image + its vectors), a 0x44-byte block
+(0x004B5C70), 0x0064DE70's block, 512 AnimTypes, the map (MouseClass
+0x0059FC80; 6,336 cells), 0x00657A60's globals, the layers, the
+Tactical, 22 HouseTypes, 8 Houses, 19 Units (+ locomotors), 59
+UnitTypes, 45 InfantryTypes, 40 Infantry, 310 BuildingTypes, 190
+Buildings, 9 AircraftTypes, 11 Aircraft, 35 Anims, 110 TaskForces, 152
+TeamTypes, 90 ScriptTypes, 128 TagTypes, 115 Tags, 130 TriggerTypes, 117
+Triggers, 113 AITriggerTypes, 435 TActions, 132 TEvents, 10
+VoxelAnimTypes, 83 WarheadTypes, 137 WeaponTypes, 16 ParticleTypes, 13
+ParticleSystemTypes, 1 ParticleSystem, 40 BulletTypes, 12 WaypointPaths,
+46 SmudgeTypes, 243 OverlayTypes, 18 LightSources, 4 Sides, 4
+Tiberiums, 7 SuperWeaponTypes, 56 Supers, 72 TerrainTypes, 344 Terrains,
+4 Parasites, 7 SpawnManagers, then the tail (0x00712150 ..
+0x006E8310). The scenario name field near the start reads "GDI2A.map" in
+ALL01T.sav (a development save; fresh saves from ra2ref are the test
+material).
+
+The port (retro68/RA2/Persist.h, Saveload.cpp) maps each class's image
+field by field (PersistImage, explicit byte order) and re-creates the
+types from the INI files, matching the save's types by ID.

@@ -4,6 +4,8 @@
 
 #include "Lzo.h"
 
+#include <string.h>
+
 // game.exe 0x0053E970. A stream is a series of instructions: literal runs
 // and back references (matches) of three kinds, M2 (distance up to 0x800,
 // one extra byte), M3 (up to 0x4000, two bytes), M4 (0x4000..0xBFFF, two
@@ -172,4 +174,119 @@ overrun:
 #undef NEED_IP
 #undef NEED_OP
 #undef LOOKBEHIND
+}
+
+// Port-only (Phase 7 save games): an LZO1X compressor. game.exe's
+// compressor (the CStreamClass block writer's) is not reconstructed; any
+// valid LZO1X stream decodes with LZO1X_Decompress and the exe's
+// decompressor. Greedy matching over a hash of three bytes; emits literal
+// runs, M2 (3..8 bytes within 0x800), M3 (within 0x4000) and M4 (up to
+// 0xBFFF) matches and the M4 end marker. `dest` needs length + length/16
+// + 64 + 3 bytes.
+unsigned LZO1X_Compress(unsigned char const *source, unsigned length, unsigned char *dest)
+{
+    enum {
+        HASH_BITS = 14
+    };
+    static unsigned Table[1 << HASH_BITS];
+    for (unsigned i = 0; i < (1u << HASH_BITS); i++)
+        Table[i] = 0xFFFFFFFFu;
+
+    unsigned char *op = dest;
+    unsigned char *state_byte = 0;  // where the last match keeps its trailing literal count
+    unsigned ip = 0;
+    unsigned lit = 0;  // start of the pending literal run
+    bool first = true;
+
+    // Emits the literals source[lit..end).
+    #define FLUSH_LITERALS(end) \
+        do { \
+            unsigned n = (end) - lit; \
+            if (n > 0) { \
+                if (first) { \
+                    if (n <= 238) { \
+                        *op++ = (unsigned char)(17 + n); \
+                    } else { \
+                        *op++ = 0; \
+                        unsigned t = n - 18; \
+                        while (t > 255) { *op++ = 0; t -= 255; } \
+                        *op++ = (unsigned char)t; \
+                    } \
+                } else if (n <= 3) { \
+                    *state_byte |= (unsigned char)n; \
+                } else if (n <= 18) { \
+                    *op++ = (unsigned char)(n - 3); \
+                } else { \
+                    *op++ = 0; \
+                    unsigned t = n - 18; \
+                    while (t > 255) { *op++ = 0; t -= 255; } \
+                    *op++ = (unsigned char)t; \
+                } \
+                memcpy(op, source + lit, n); \
+                op += n; \
+            } \
+            first = false; \
+        } while (0)
+
+    while (length >= 4 && ip + 3 <= length - 1) {
+        unsigned key = ((unsigned)source[ip] << 16) | ((unsigned)source[ip + 1] << 8) | source[ip + 2];
+        unsigned h = ((key * 2654435761u) >> (32 - HASH_BITS)) & ((1u << HASH_BITS) - 1);
+        unsigned cand = Table[h];
+        Table[h] = ip;
+        if (cand == 0xFFFFFFFFu || ip - cand > 0xBFFF || ip - cand == 0
+            || source[cand] != source[ip] || source[cand + 1] != source[ip + 1] || source[cand + 2] != source[ip + 2]) {
+            ip++;
+            continue;
+        }
+        unsigned dist = ip - cand;
+        unsigned len = 3;
+        while (ip + len < length && source[cand + len] == source[ip + len] && len < 0x10000)
+            len++;
+        // A match right after the stream start with only 1..3 literals
+        // would make the decoder treat the next short form as M1; long
+        // runs and other match kinds are fine.
+        FLUSH_LITERALS(ip);
+        if (len <= 8 && dist <= 0x800) {
+            unsigned d = dist - 1;
+            *op++ = (unsigned char)(((len - 1) << 5) | ((d & 7) << 2));
+            state_byte = op - 1;
+            *op++ = (unsigned char)(d >> 3);
+        } else if (dist <= 0x4000) {
+            unsigned d = dist - 1;
+            if (len - 2 <= 31) {
+                *op++ = (unsigned char)(32 | (len - 2));
+            } else {
+                *op++ = 32;
+                unsigned t = len - 2 - 31;
+                while (t > 255) { *op++ = 0; t -= 255; }
+                *op++ = (unsigned char)t;
+            }
+            state_byte = op;
+            *op++ = (unsigned char)(d << 2);
+            *op++ = (unsigned char)(d >> 6);
+        } else {
+            unsigned d = dist - 0x4000;
+            unsigned char hi = (unsigned char)((d >> 11) & 8);
+            if (len - 2 <= 7) {
+                *op++ = (unsigned char)(16 | hi | (len - 2));
+            } else {
+                *op++ = (unsigned char)(16 | hi);
+                unsigned t = len - 2 - 7;
+                while (t > 255) { *op++ = 0; t -= 255; }
+                *op++ = (unsigned char)t;
+            }
+            state_byte = op;
+            *op++ = (unsigned char)((d & 0x3F) << 2);
+            *op++ = (unsigned char)((d >> 6) & 0xFF);
+        }
+        ip += len;
+        lit = ip;
+    }
+    FLUSH_LITERALS(length);
+    #undef FLUSH_LITERALS
+    // End marker: M4 with distance 0.
+    *op++ = 17;
+    *op++ = 0;
+    *op++ = 0;
+    return (unsigned)(op - dest);
 }

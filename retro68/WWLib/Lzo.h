@@ -16,4 +16,8 @@
 int LZO1X_Decompress(unsigned char const *source, unsigned length, unsigned char *dest, unsigned *destlength,
                      unsigned destmax);
 
+// Port-only (Phase 7): LZO1X compression; returns the compressed size.
+// `dest` needs length + length / 16 + 67 bytes.
+unsigned LZO1X_Compress(unsigned char const *source, unsigned length, unsigned char *dest);
+
 #endif

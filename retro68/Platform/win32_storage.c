@@ -3,8 +3,8 @@
  * games are compound files: StgOpenStorage, IStorage::OpenStream, the
  * "\005SummaryInformation" property set). No COM: RA2StgReadStream
  * (win32.h) reads one named stream of a compound file whole. Every field
- * of the little-endian format is read byte by byte. Writing compound
- * files follows with saving (docs/todo.md). */
+ * of the little-endian format is read byte by byte. RA2StgWriteFile (below) writes
+ * one for the save games (Phase 7). */
 
 #include "win32.h"
 #include "ra2_platform.h"
@@ -254,5 +254,249 @@ done:
     free(cf.miniFat);
     free(cf.fat);
     free(cf.file);
+    return ok;
+}
+
+/* ---- The write side (Phase 7 save games) ----
+   RA2StgWriteFile writes a version 3 compound file (512-byte sectors,
+   64-byte mini sectors, cutoff 4096) with `count` streams in the root
+   storage, as StgCreateDocfile + IStorage::CreateStream + Write +
+   Commit leave it for the exe's SaveGame (0x006554A0). Layout: header,
+   the big streams, the mini stream, the mini FAT, the directory, the FAT.
+   The directory tree is a balanced red-black tree in the format's name
+   order (length first, then upper case). No DIFAT: at most 109 FAT
+   sectors (7 MB), far above a save's size. */
+
+#define CFB_SECTOR 512UL
+#define CFB_MINI 64UL
+#define CFB_CUTOFF 4096UL
+#define CFB_FATSECT 0xFFFFFFFDUL
+
+static void Put32(unsigned char *p, DWORD v)
+{
+    p[0] = (unsigned char)v;
+    p[1] = (unsigned char)(v >> 8);
+    p[2] = (unsigned char)(v >> 16);
+    p[3] = (unsigned char)(v >> 24);
+}
+
+static void Put16(unsigned char *p, WORD v)
+{
+    p[0] = (unsigned char)v;
+    p[1] = (unsigned char)(v >> 8);
+}
+
+static int Name_Compare(const char *a, const char *b)
+{
+    size_t la = strlen(a), lb = strlen(b), i;
+    if (la != lb)
+        return la < lb ? -1 : 1;
+    for (i = 0; i < la; i++) {
+        int ca = (unsigned char)a[i], cb = (unsigned char)b[i];
+        if (ca >= 'a' && ca <= 'z')
+            ca -= 32;
+        if (cb >= 'a' && cb <= 'z')
+            cb -= 32;
+        if (ca != cb)
+            return ca < cb ? -1 : 1;
+    }
+    return 0;
+}
+
+/* Builds the subtree of sorted[lo..hi) (directory indexes); returns its
+   root; colours the deepest level red. */
+static DWORD Build_Tree(unsigned char *dir, const int *sorted, int lo, int hi, int depth, int height)
+{
+    int mid;
+    unsigned char *e;
+    if (lo >= hi)
+        return CFB_FREE;
+    mid = (lo + hi) / 2;
+    e = dir + sorted[mid] * 128;
+    Put32(e + 0x44, Build_Tree(dir, sorted, lo, mid, depth + 1, height));
+    Put32(e + 0x48, Build_Tree(dir, sorted, mid + 1, hi, depth + 1, height));
+    e[0x43] = (height > 1 && depth == height - 1) ? 0 : 1; /* 0 red, 1 black */
+    return (DWORD)sorted[mid];
+}
+
+BOOL RA2StgWriteFile(LPCSTR path, int count, const char *const *names, const unsigned char *const *datas,
+                     const DWORD *sizes)
+{
+    DWORD bigSectors = 0, miniSectors = 0, miniStreamSectors, miniFatSectors, dirSectors, fatSectors;
+    DWORD total, next, s, i;
+    DWORD *fat = NULL, *miniFat = NULL;
+    unsigned char *file = NULL, *dir;
+    int *sorted = NULL;
+    int k, height, n;
+    HANDLE out;
+    BOOL ok = FALSE;
+
+    for (k = 0; k < count; k++) {
+        if (sizes[k] >= CFB_CUTOFF)
+            bigSectors += (sizes[k] + CFB_SECTOR - 1) / CFB_SECTOR;
+        else
+            miniSectors += (sizes[k] + CFB_MINI - 1) / CFB_MINI;
+    }
+    miniStreamSectors = (miniSectors * CFB_MINI + CFB_SECTOR - 1) / CFB_SECTOR;
+    miniFatSectors = (miniSectors * 4 + CFB_SECTOR - 1) / CFB_SECTOR;
+    dirSectors = ((DWORD)count + 1 + 3) / 4;
+    fatSectors = 1;
+    for (;;) {
+        total = bigSectors + miniStreamSectors + miniFatSectors + dirSectors + fatSectors;
+        if (fatSectors * (CFB_SECTOR / 4) >= total)
+            break;
+        fatSectors++;
+    }
+    if (fatSectors > 109)
+        return FALSE;
+
+    file = (unsigned char *)calloc(1, (total + 1) * CFB_SECTOR);
+    fat = (DWORD *)malloc(fatSectors * (CFB_SECTOR / 4) * sizeof(DWORD));
+    miniFat = (DWORD *)malloc((miniFatSectors * (CFB_SECTOR / 4) + 1) * sizeof(DWORD));
+    sorted = (int *)malloc(((size_t)count + 1) * sizeof(int));
+    if (file == NULL || fat == NULL || miniFat == NULL || sorted == NULL)
+        goto done;
+    for (i = 0; i < fatSectors * (CFB_SECTOR / 4); i++)
+        fat[i] = CFB_FREE;
+    for (i = 0; i < miniFatSectors * (CFB_SECTOR / 4); i++)
+        miniFat[i] = CFB_FREE;
+
+    /* Sector numbers: big streams, mini stream, mini FAT, directory, FAT. */
+    dir = file + CFB_SECTOR * (1 + bigSectors + miniStreamSectors + miniFatSectors);
+    next = 0;
+    {
+        DWORD miniNext = 0;
+        unsigned char *miniBase = file + CFB_SECTOR * (1 + bigSectors);
+        for (k = 0; k < count; k++) {
+            unsigned char *e = dir + (k + 1) * 128;
+            size_t len = strlen(names[k]);
+            DWORD n2, j;
+            for (j = 0; j < len && j < 31; j++)
+                Put16(e + j * 2, (unsigned char)names[k][j]);
+            Put16(e + 0x40, (WORD)((len + 1) * 2));
+            e[0x42] = 2;
+            Put32(e + 0x44, CFB_FREE);
+            Put32(e + 0x48, CFB_FREE);
+            Put32(e + 0x4C, CFB_FREE);
+            Put32(e + 0x78, sizes[k]);
+            if (sizes[k] >= CFB_CUTOFF) {
+                n2 = (sizes[k] + CFB_SECTOR - 1) / CFB_SECTOR;
+                Put32(e + 0x74, next);
+                memcpy(file + CFB_SECTOR * (1 + next), datas[k], sizes[k]);
+                for (j = 0; j < n2; j++)
+                    fat[next + j] = j + 1 < n2 ? next + j + 1 : CFB_END;
+                next += n2;
+            } else if (sizes[k] == 0) {
+                Put32(e + 0x74, CFB_END);
+            } else {
+                n2 = (sizes[k] + CFB_MINI - 1) / CFB_MINI;
+                Put32(e + 0x74, miniNext);
+                memcpy(miniBase + CFB_MINI * miniNext, datas[k], sizes[k]);
+                for (j = 0; j < n2; j++)
+                    miniFat[miniNext + j] = j + 1 < n2 ? miniNext + j + 1 : CFB_END;
+                miniNext += n2;
+            }
+        }
+    }
+    /* Mini stream chain (the root's stream). */
+    for (i = 0; i < miniStreamSectors; i++)
+        fat[next + i] = i + 1 < miniStreamSectors ? next + i + 1 : CFB_END;
+    {
+        DWORD miniStart = miniStreamSectors ? next : CFB_END;
+        next += miniStreamSectors;
+        /* Mini FAT sectors. */
+        for (i = 0; i < miniFatSectors; i++) {
+            DWORD j;
+            for (j = 0; j < CFB_SECTOR / 4; j++)
+                Put32(file + CFB_SECTOR * (1 + next + i) + j * 4, miniFat[i * (CFB_SECTOR / 4) + j]);
+            fat[next + i] = i + 1 < miniFatSectors ? next + i + 1 : CFB_END;
+        }
+        {
+            DWORD miniFatStart = miniFatSectors ? next : CFB_END;
+            next += miniFatSectors;
+            /* Directory. */
+            for (i = 0; i < dirSectors; i++)
+                fat[next + i] = i + 1 < dirSectors ? next + i + 1 : CFB_END;
+            {
+                DWORD dirStart = next;
+                const char *rootName = "Root Entry";
+                unsigned char *root = dir;
+                next += dirSectors;
+                for (i = 0; i < 10; i++)
+                    Put16(root + i * 2, (unsigned char)rootName[i]);
+                Put16(root + 0x40, 22);
+                root[0x42] = 5;
+                root[0x43] = 1;
+                Put32(root + 0x44, CFB_FREE);
+                Put32(root + 0x48, CFB_FREE);
+                Put32(root + 0x74, miniStart);
+                Put32(root + 0x78, miniSectors * CFB_MINI);
+                /* Unused directory slots. */
+                for (k = count + 1; k < (int)(dirSectors * 4); k++) {
+                    unsigned char *e = dir + k * 128;
+                    Put32(e + 0x44, CFB_FREE);
+                    Put32(e + 0x48, CFB_FREE);
+                    Put32(e + 0x4C, CFB_FREE);
+                }
+                /* The tree. */
+                n = 0;
+                for (k = 0; k < count; k++) {
+                    int m = n;
+                    while (m > 0 && Name_Compare(names[sorted[m - 1] - 1], names[k]) > 0) {
+                        sorted[m] = sorted[m - 1];
+                        m--;
+                    }
+                    sorted[m] = k + 1;
+                    n++;
+                }
+                height = 0;
+                while ((1 << height) <= n)
+                    height++;
+                Put32(root + 0x4C, Build_Tree(dir, sorted, 0, n, 0, height));
+                /* FAT sectors. */
+                for (i = 0; i < fatSectors; i++)
+                    fat[next + i] = CFB_FATSECT;
+                for (i = 0; i < fatSectors; i++) {
+                    DWORD j;
+                    for (j = 0; j < CFB_SECTOR / 4; j++)
+                        Put32(file + CFB_SECTOR * (1 + next + i) + j * 4, fat[i * (CFB_SECTOR / 4) + j]);
+                }
+                /* Header. */
+                {
+                    static const unsigned char signature[8] = {0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1};
+                    memcpy(file, signature, 8);
+                    Put16(file + 0x18, 0x3E);
+                    Put16(file + 0x1A, 3);
+                    Put16(file + 0x1C, 0xFFFE);
+                    Put16(file + 0x1E, 9);
+                    Put16(file + 0x20, 6);
+                    Put32(file + 0x2C, fatSectors);
+                    Put32(file + 0x30, dirStart);
+                    Put32(file + 0x38, CFB_CUTOFF);
+                    Put32(file + 0x3C, miniFatStart);
+                    Put32(file + 0x40, miniFatSectors);
+                    Put32(file + 0x44, CFB_END);
+                    Put32(file + 0x48, 0);
+                    for (i = 0; i < 109; i++)
+                        Put32(file + 0x4C + i * 4, i < fatSectors ? next + i : CFB_FREE);
+                }
+            }
+        }
+    }
+
+    out = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (out == INVALID_HANDLE_VALUE)
+        goto done;
+    {
+        DWORD wrote = 0;
+        ok = WriteFile(out, file, (total + 1) * CFB_SECTOR, &wrote, NULL) && wrote == (total + 1) * CFB_SECTOR;
+    }
+    CloseHandle(out);
+
+done:
+    free(sorted);
+    free(miniFat);
+    free(fat);
+    free(file);
     return ok;
 }

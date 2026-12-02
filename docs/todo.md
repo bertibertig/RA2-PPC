@@ -1435,6 +1435,59 @@ belong to phase D.
       (RA2_RND_TRACE exists; a reference-aligned compare by caller is
       not automated).
 
+## Phase 7 — Save games and full content
+
+Exit (docs/plan.md): a Windows save loads on the Mac and continues
+identically; each campaign completed once. Identical continuation needs
+the same per-frame CRC (final phase D); Phase 7 checks that a Windows
+save loads with the same objects, houses, triggers and map state and
+plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
+
+### m7.1 Save infrastructure
+
+- [x] Format analysis: object stream = CLSID + swizzle ID + Size_Of()
+      x86 image + class extras (re/formats/save.md);
+      `tools/save_lzo.py`, `tools/save_classes.py` (77 classes, CLSIDs
+      and sizes from the vtables), `tools/save_walk.py`.
+- [x] `RA2/Persist.h/.cpp`: PersistStream, PersistImage (field by field,
+      little-endian), swizzle manager, class table, factories (new
+      objects; types matched by ID).
+- [x] LZO1X compressor (WWLib/Lzo.cpp, round trip over a whole save),
+      compound file writer (`RA2StgWriteFile`, win32_storage.c),
+      CONTENTS block pack/unpack (Saveload.cpp).
+- [ ] Put_All 0x006558B0 / Get_All 0x00656B80 in exe order with every
+      non-object block (Scenario 0x00660F60, 0x004B5C70, 0x0064DE70,
+      the map 0x0059FC80, globals 0x00657A60, layers, the tail);
+      SaveGame/LoadGame with SavegameInformation and the summary
+      property set; exact structured walker.
+
+### m7.2 Object persistence
+
+- [ ] Techno family: Object, Mission, Radio, Techno, Foot, Unit,
+      Infantry, Building, Aircraft, locomotors.
+- [ ] Houses and scenario logic: House, Factory, Super, Side, teams,
+      task forces, scripts, triggers, tags, actions, events, AI triggers,
+      waypoint paths.
+- [ ] Map and effects: Cell, Overlay, Smudge, Terrain, Tiberium,
+      Tactical, LightSource, Anim, Bullet, Particle(System), VoxelAnim,
+      Wave, spawn manager, parasite, temporal, radsite.
+- [ ] Types: match by ID, read/write the type classes' extras.
+
+### m7.3 Save/load in the game
+
+- [ ] Save dialog (in-game menu "Speichern"), load from the main menu
+      and in-game, delete; the file list after saving.
+- [ ] Host: save mid-skirmish and mid-ALL01, load, play on.
+- [ ] Windows saves from ra2ref (ALL01 and a skirmish, mid-game) load
+      on the host and in QEMU and play on.
+
+### m7.4 Full content
+
+- [ ] Allied campaign ALL01–ALL12 completed once (scripted, host/QEMU).
+- [ ] Soviet campaign SOV01–SOV12 completed once.
+- [ ] Every skirmish map loads and starts; the game modes of the
+      skirmish dialog.
+
 ## Phase 6 — Video + audio complete
 
 Exit (docs/plan.md): intro and a briefing play in sync on the PowerBook;

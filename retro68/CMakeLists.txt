@@ -108,6 +108,8 @@ set(RA2_GAME_SOURCES
     RA2/Winstub.cpp
     RA2/Wwmous.cpp
     RA2/Abstract.cpp
+    RA2/Persist.cpp
+    RA2/Saveload.cpp
     RA2/AbsType.cpp
     RA2/Object.cpp
     RA2/Objdraw.cpp

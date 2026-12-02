@@ -15,6 +15,9 @@
 
 class CCINIClass;
 class TechnoClass;
+class PersistImage;    // Phase 7 (Persist.h)
+class PersistStream;
+struct NoInitClass;
 
 #include "CoordTypes.h"
 
@@ -121,6 +124,21 @@ public:
     virtual void Detach(AbstractClass *target, bool all) {}
     // ---- end m5.1 ----
 
+    // ---- Phase 7: save games (Persist.h) ----
+    // The load constructor (the exe's NoInitClass constructors): an empty
+    // object for Load to fill; no unique ID, no registration.
+    explicit AbstractClass(NoInitClass const &);
+    // The fields of this class in the exe's x86 image (both directions);
+    // each override calls its base class first. AbstractClass: +0x10.
+    virtual void Persist(PersistImage &image);
+    // What the class's IPersistStream::Load/Save reads/writes after the
+    // image (both directions; stream.Loading). False on a stream error.
+    virtual bool Persist_Extra(PersistStream &stream) { return true; }
+    // After every object is loaded and every pointer swizzled (the exe's
+    // per-class fix-ups after Get_All: occupiers, lists, caches).
+    virtual void Persist_Loaded(void) {}
+    // ---- end Phase 7 ----
+
     long UniqueID;  // +0x10 (AbstractClass at +0 of the object; YRpp UniqueID)
 };
 
@@ -132,6 +150,10 @@ public:
     // UIName empty.
     explicit AbstractTypeClass(char const *name);
     virtual ~AbstractTypeClass(void);
+    // Phase 7: types are re-created from the INI files; a save's types
+    // are matched by ID (+0x24). Persist moves only the ID.
+    explicit AbstractTypeClass(NoInitClass const &x) : AbstractClass(x) { ID[0] = 0; UIName[0] = 0; UINameText = 0; Name[0] = 0; }
+    virtual void Persist(PersistImage &image);
 
     // game.exe 0x004107E0 (vtable +0x64): false when the INI has no
     // section ID; Name (default the current Name, 48 characters) and
