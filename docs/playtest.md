@@ -796,6 +796,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       weiter los) und die Missionsauslöser (z. B. die nächste
       Funkmeldung in ALL01) laufen weiter wie vor dem Speichern.
       Bäume und Animationen fehlen noch nach dem Laden (andere Klassen).
+- [ ] Bäume, Animationen und Effekte im Spielstand (m7.2 Agent J, noch
+      nicht committet): mitten in einem Gefecht mit Explosionen und
+      fliegenden Geschossen speichern und wieder laden; ALL01T.sav und
+      eine eigene Kampagnen-Speicherung laden: die Bäume stehen wie
+      beim Speichern (keine doppelten, keine fehlenden, auch gefällte
+      fehlen weiter), Explosionen, Rauch und Feuer laufen weiter,
+      Geschosse fliegen weiter und treffen; kein Absturz kurz nach dem
+      Laden aus einem laufenden Spiel (auch wenn dort Schlachtschiffe
+      oder V3-Werfer standen).
 - [ ] Ingenieur erobert (phase7-campaigns, 4ca91d3): ALL02 – Ingenieur
       auf die Kapelle schicken → er geht hinein, die Kapelle gehört dem
       Spieler, Ziel 1 erfüllt.
