@@ -1,0 +1,31 @@
+# Phase 6 m6.5: the busy battle for the audio budget. The phase5-fight
+# set-up (MP06T2, seed 0x01D1B1A1, Africans; both start forces 3 cells
+# apart plus a Tesla coil, a Prism tower and their power plants in view)
+# with the in-game music (m6.4) and the battle's sounds, EVA and voices.
+# Profile builds: segment "battle" (ra2prof_report.py --segments).
+timeout 900
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+env RA2_COMBAT_TEST fight
+env RA2_COMBAT_PLACE TESLA:6,-3;ATESLA:6,2;NAPOWR:9,-4;NAPOWR:10,4
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 1000
+mark battle
+wait 25000
+mark after
+shot m6-b01-battle.bmp
+quit
