@@ -1399,6 +1399,40 @@ belong to phase D.
       (RA2_RND_TRACE exists; a reference-aligned compare by caller is
       not automated).
 
+## Phase 6
+
+### m6.1 Movies in the game
+
+- [x] The movie list (ART.INI [Movies], 0x0064DC90), Movie_Index
+      0x00482E60, Get_Movie 0x0046AC10: the [Basic] movie keys and
+      Campaign FinalMovie= resolve (findings "Movies in the game (m6.1)").
+- [x] Play_Movie_Index 0x005A07F0 (with 0x00A40380); Play_Movie: no
+      movie in a session, RedrawSidebar(2) after it.
+- [x] Start_Scenario: Intro/Brief before the load (every caller), Action
+      after it with the DL flag (Do_Lose's replay: no Action movie).
+      Host: ALL01 A01_f00e, SOV01 S01_f00e, ALL02 A02_f00e play.
+- [x] Do_Win: Win, PostScore, PreMapSelect movies; EndOfGame: FinalMovie
+      + credits (0x004B37C0) instead of the menu only. Do_Lose: Lose movie.
+- [x] Trigger action 10, team script action 26, the owner-drawn static's
+      0x4DF (movie by index).
+- [x] Trigger actions 100/117 queue the radar's movie (0x005A0920);
+      Stop_Radar_Movies 0x005A09E0 at Do_Win/Do_Lose.
+- [ ] The radar's movie mode: RadarClass::AI 0x0062FCC0 mode 4,
+      0x00633000, 0x00633C40 (EVA "incoming transmission", m6.2),
+      0x00633D30 (the movie in the radar, the game paused for flagged
+      ones), 0x005A0A90. Needs the radar's states (0x0062F580 switch,
+      0x00632F30); every mission has these transmissions (action 100).
+- [ ] 0x005A09E0 also from the restart 0x0065E440, 0x0065E590,
+      0x00672E70 and SidebarClass::Activate 0x0067E210.
+- [ ] The VQA player 0x005A1010 (no VQA in the German data so far) and
+      the movie subtitles (0x0069B190, callback 0x005A08F0).
+- [ ] PowerBook: the 640x480 mission movies (1200-1550 frames at 15 fps,
+      44.1 kHz stereo) in sync and without dropped frames; memory for the
+      queued radar handles; the map redraw after an in-game movie
+      (ALL12/SOV12 action 10).
+- [ ] Reference check (ra2ref): ALL01/SOV01 intro, ALL02 briefing and
+      the order movie → loading screen → map.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.

@@ -26,6 +26,7 @@
 #include "Production.h"  // campaign pass (Building_Type_Fits)
 #include "Map.h"
 #include "Mouse.h"
+#include "Movie.h"  // m6.1
 #include "Matrix3d.h"
 #include "Rules.h"
 #include "Scenario.h"
@@ -1068,6 +1069,10 @@ void TeamClass::AI(void)
         StepCompleted = true;
         break;
     case SCRIPT_PLAY_MOVIE:
+        // m6.1, game.exe 0x006B8288: the movie Argument full screen.
+        Play_Movie(line.Argument, true, true, true);
+        StepCompleted = true;
+        break;
     case SCRIPT_PLAY_SPEECH:
         RA2Log("unported: team script action %d (movie/speech)", line.Action);
         StepCompleted = true;

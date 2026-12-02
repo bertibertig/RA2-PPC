@@ -12,6 +12,7 @@
 #include <windows.h>
 
 #include "Ccini.h"
+#include "Movie.h"  // m6.1
 #include "Stringtable.h"
 #include "ra2_platform.h"
 
@@ -67,7 +68,7 @@ CampaignClass::CampaignClass(char const *name)
     memset(UIName, 0, sizeof(UIName));
     CD = -1;
     Scenario[0] = 0;
-    FinalMovie[0] = 0;
+    FinalMovie = -1;
     Description[0] = 0;
     Add_Campaign(this);
 }
@@ -85,9 +86,9 @@ int CampaignClass::Find_Index(char const *name)
 // section must exist; Name=, UIName=), then CD=, FinalMovie=,
 // Scenario= (upper case) and Description=, a CSF label (0x0050F010
 // loads its text); a DebugOnly=yes campaign gets the label itself with
-// " - for debug/testing". Partial: FinalMovie= keeps the name (the exe looks it up in the movie
-// list, 0x0046AC10); the UIName's string (AbsType.cpp line 0xCD) is not
-// kept.
+// " - for debug/testing". FinalMovie= is looked up in the movie list
+// (0x0046AC10, m6.1). Partial: the UIName's string (AbsType.cpp line
+// 0xCD) is not kept.
 bool CampaignClass::Read_INI(CCINIClass &ini)
 {
     if (ini.Find_Section(ID) == 0)
@@ -99,8 +100,7 @@ bool CampaignClass::Read_INI(CCINIClass &ini)
     Copy_Name(UIName, buffer, sizeof(UIName));
 
     CD = ini.Get_Int(ID, "CD", CD);
-    ini.Get_String(ID, "FinalMovie", FinalMovie, buffer, sizeof(buffer));
-    Copy_Name(FinalMovie, buffer, sizeof(FinalMovie));
+    FinalMovie = Get_Movie(ini, ID, "FinalMovie", FinalMovie);  // m6.1
     ini.Get_String(ID, "Scenario", Scenario, Scenario, sizeof(Scenario));
     for (char *p = Scenario; *p != 0; p++)
         *p = (char)toupper((unsigned char)*p);

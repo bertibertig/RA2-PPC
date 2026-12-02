@@ -50,6 +50,9 @@
 #include "Dsurface.h"  // Phase 5 finishing pass (ui)
 #include "Shell.h"    // Phase 5 finishing pass (ui)
 #include "Video.h"    // Phase 5 finishing pass (ui)
+#include "Campaign.h"  // m6.1: the final movie
+#include "Egos.h"      // m6.1: the credits
+#include "Movie.h"     // m6.1
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -757,9 +760,9 @@ namespace {
 // True when the next mission was started (the game loop goes on).
 bool Campaign_Win(void)
 {
-    // 0x005A07F0: the scenario's Win movie (+0x9C4).
-    if (Scen.WinMovie != -1)
-        RA2Log("unported: the win movie %d (0x005A07F0)", Scen.WinMovie);
+    // m6.1 (0x0065DA52): the scenario's Win movie (+0x9C4; nothing when
+    // -1).
+    Play_Movie(Scen.WinMovie, true, true, true);
     // ---- campaign pass 3: the score (0x0069A650) unless SkipScore= ----
     RA2LogMemory("mission won");  // campaign memory pass
     if (!Scen.SkipScore)
@@ -768,17 +771,28 @@ bool Campaign_Win(void)
         return false;
     RA2LogMemory("score closed");  // campaign memory pass
     // ---- end ----
-    if (Scen.PostScoreMovie != -1 || Scen.PreMapSelectMovie != -1)
-        RA2Log("unported: the PostScore / PreMapSelect movies %d %d", Scen.PostScoreMovie,
-               Scen.PreMapSelectMovie);
+    // m6.1 (0x0065DAA8): the PostScore movie (+0x9D0), then the
+    // PreMapSelect movie (+0x9D4).
+    if (Scen.PostScoreMovie != -1)
+        Play_Movie(Scen.PostScoreMovie, true, true, true);
+    if (Scen.PreMapSelectMovie != -1)
+        Play_Movie(Scen.PreMapSelectMovie, true, true, true);
     // 0x00491A10 (the CD check) is not ported: it passes.
     if (Scen.OneTimeOnly) {
         RA2LogAlways("Do_Win: OneTimeOnly, back to the menu");
         return false;
     }
     if (Scen.EndOfGame) {
-        // The end movie and 0x004B37C0 (the credits) are not ported.
-        RA2LogAlways("Do_Win: EndOfGame, back to the menu (unported: the end movie, 0x004B37C0)");
+        // m6.1 (0x0065DB0A): the campaign's FinalMovie (+0x29C) when the
+        // scenario belongs to one, then the credits (0x004B37C0), then the
+        // menu.
+        RA2LogAlways("Do_Win: EndOfGame, the final movie and the credits");
+        if (Scen.ScenarioIndex != -1) {
+            CampaignClass const *campaign = CampaignClass::Get(Scen.ScenarioIndex);
+            if (campaign != 0)
+                Play_Movie(campaign->FinalMovie, true, true, true);
+        }
+        Show_Credits();
         return false;
     }
     bool selected;
@@ -798,7 +812,7 @@ bool Campaign_Win(void)
         return false;
     // 0x004B5AB0 and Scen +0x834 (a mission counter) are not ported.
     RA2LogAlways("Do_Win: next mission %s (stage %d)", Scen.FileName, (int)Scen.Stage);
-    if (!Start_Scenario(Scen.FileName, Scen.ScenarioIndex)) {
+    if (!Start_Scenario(Scen.FileName, true, Scen.ScenarioIndex)) {
         RA2LogAlways("Do_Win: Start_Scenario failed for %s", Scen.FileName);
         return false;
     }
@@ -812,8 +826,7 @@ bool Campaign_Win(void)
 // game goes on; no goes back to the menu.
 bool Campaign_Lose(void)
 {
-    if (Scen.LoseMovie != -1)
-        RA2Log("unported: the lose movie %d (0x005A07F0)", Scen.LoseMovie);
+    Play_Movie(Scen.LoseMovie, true, true, true);  // m6.1 (0x0065E12A)
     RA2Log("unported: the fade 0x005159B0");
     WWMessageBox box(" ");
     int answer = box.Process(StringTable::LoadString("TXT_TO_REPLAY"), StringTable::LoadString("TXT_YES"),
@@ -821,7 +834,7 @@ bool Campaign_Lose(void)
     RA2LogAlways("Do_Lose: replay box answer %d", answer);
     if (answer != 0)
         return false;
-    if (!Start_Scenario(Scen.FileName, Scen.ScenarioIndex)) {
+    if (!Start_Scenario(Scen.FileName, false, Scen.ScenarioIndex)) {
         RA2LogAlways("Do_Lose: Start_Scenario failed for %s", Scen.FileName);
         return false;
     }
@@ -846,6 +859,10 @@ bool Game_End_Run(unsigned long seconds)
     PlayerRestarts = false;
     GameSeconds = seconds;
     RA2LogAlways("m5.9: %s at frame %d", win ? "Do_Win" : "Do_Lose", Frame);
+    // m6.1: both clear GameActive (0x00A40380) and drop the radar's
+    // movies (0x005A09E0, 0x0065D850 / 0x0065DF20) first.
+    GameActive = false;
+    Stop_Radar_Movies();
     // ---- campaign pass 3: Do_Win (0x0065D7F0) stops the mission time ----
     if (win && Scen.ElapsedTimeStart != -1) {
         Scen.ElapsedTimeTotal += (int)(GetTickCount() >> 4) - Scen.ElapsedTimeStart;

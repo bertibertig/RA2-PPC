@@ -70,4 +70,31 @@ void Play_Movie_No_Escape(char const *name, int theme, bool clear_after, bool st
 
 extern MovieHandle *PlayingMovie;  // 0x00A710B0 (Game::BlitMovie redraws it)
 
+// ---- m6.1: the movie list (docs/findings.md "Movies in the game") ----
+class CCINIClass;
+
+extern char **MovieNames;  // 0x00A71054 the names of ART.INI [Movies], in order
+extern int MovieCount;     // 0x00A71060
+extern bool GameActive;    // 0x00A40380 (inferred name; Start_Scenario sets it)
+
+// game.exe 0x0064DC90: [Movies] of `ini` (ART.INI) into the list.
+bool Read_Movies(CCINIClass &ini);
+// game.exe 0x00482E60 (__fastcall name): the movie's index, -1 for
+// "<none>" or a name not in the list (case-insensitive).
+int Movie_Index(char const *name);
+// Port: the name of a movie index ("<none>" when out of range).
+char const *Movie_Name(int index);
+// game.exe 0x0046AC10 (CCINIClass, inferred name): the entry as a movie
+// index; `defvalue` when empty or not in the list.
+int Get_Movie(CCINIClass &ini, char const *section, char const *entry, int defvalue);
+// game.exe 0x005A07F0 (__fastcall index): the movie of the list full
+// screen (theme -1, escape allowed); nothing for an index out of range.
+void Play_Movie(int index, bool clear_after, bool stretch, bool clear_before);
+// game.exe 0x005A0920 (__fastcall index, flag): a movie for the radar
+// (trigger actions 100 and 117); the radar's movie mode is not ported.
+void Play_Radar_Movie(int index, bool flag);
+// game.exe 0x005A09E0: the radar's movies dropped (Do_Win, Do_Lose, the
+// restart and the scenario's clear).
+void Stop_Radar_Movies(void);
+
 #endif

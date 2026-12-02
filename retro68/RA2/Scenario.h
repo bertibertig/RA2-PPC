@@ -225,9 +225,11 @@ void Multiplayer_Start(void);
 void Start_Check_Log(void);
 
 // game.exe 0x0065BC70 (inferred name Start_Scenario, __thiscall name):
-// starts the scenario `name` (index for the campaigns, -1 else). Partial,
-// see Scenario.cpp. True when it was read.
-bool Start_Scenario(char const *name, int index);
+// starts the scenario `name` (index for the campaigns, -1 else); the
+// map's Intro/Brief movie plays first, its Action movie after the load
+// with `play_movies` (DL; false for the replay after a loss and the
+// restart). Partial, see Scenario.cpp. True when it was read.
+bool Start_Scenario(char const *name, bool play_movies, int index);
 // game.exe 0x0065C7D0 (__fastcall name): the loading screen, then
 // Read_Scenario_INI, then the fill-in. True when it was read.
 bool Read_Scenario(char const *name);

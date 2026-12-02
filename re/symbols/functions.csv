@@ -2117,7 +2117,7 @@ game.exe,0x00465430,,Campaign.cpp,unknown,near
 game.exe,0x00465450,CampaignClass::CampaignClass,Campaign.cpp,reconstructed,"near yrpp; fields the front end needs (ID, Name, UIName, CD, Scenario, FinalMovie, Description); port RA2/Campaign.cpp"
 game.exe,0x00465542,,Campaign.cpp,unknown,near
 game.exe,0x00465580,CampaignClass::Find_Index,Campaign.cpp,reconstructed,"near; __fastcall name, case-insensitive; port RA2/Campaign.cpp"
-game.exe,0x004655c0,CampaignClass::Read_INI,Campaign.cpp,partial,rtti:guess; vtable +0x64; FinalMovie kept as a name (0x0046AC10 not ported); port RA2/Campaign.cpp
+game.exe,0x004655c0,CampaignClass::Read_INI,Campaign.cpp,partial,rtti:guess; vtable +0x64; FinalMovie through Get_Movie 0x0046AC10 (m6.1); UIName string not kept; port RA2/Campaign.cpp
 game.exe,0x004656f0,CampaignClass::Read_Campaigns,Campaign.cpp,reconstructed,order; inferred name; [Battles] of an INI; port RA2/Campaign.cpp
 game.exe,0x00465860,CampaignClass::vf3,Campaign.cpp,named,rtti:guess
 game.exe,0x004658a0,CampaignClass::vfd,Campaign.cpp,named,rtti:guess
@@ -2299,8 +2299,8 @@ game.exe,0x0046a9d0,,Object.cpp,unknown,near
 game.exe,0x0046aa00,Get_House_Type,Object.cpp,reconstructed,"inferred name; INI entry -> house type index (Find_Index, new type when missing); port RA2/Session.cpp"
 game.exe,0x0046aab0,Put_House_Type,Object.cpp,reconstructed,inferred name; house type index -> INI entry; port RA2/Skirmish.cpp
 game.exe,0x0046ab30,,Object.cpp,unknown,near
-game.exe,0x0046ac10,,Object.cpp,unknown,near
-game.exe,0x0046ac60,,Object.cpp,unknown,near
+game.exe,0x0046ac10,CCINIClass::Get_Movie,Object.cpp,reconstructed,"inferred name (m6.1): entry -> movie list index, default when empty/unknown; port RA2/Movie.cpp"
+game.exe,0x0046ac60,CCINIClass::Put_Movie,Object.cpp,unknown,inferred name (m6.1): writes the movie name or <none>; not needed yet
 game.exe,0x0046acb0,,Object.cpp,unknown,near
 game.exe,0x0046ad00,,Object.cpp,unknown,near
 game.exe,0x0046ad30,,Object.cpp,unknown,near
@@ -2742,7 +2742,7 @@ game.exe,0x00482de0,,Techno.CPP,unknown,calls
 game.exe,0x00482e00,,Techno.CPP,unknown,near
 game.exe,0x00482e0f,,Techno.CPP,unknown,near
 game.exe,0x00482e10,,Techno.CPP,unknown,near
-game.exe,0x00482e60,,Techno.CPP,unknown,near
+game.exe,0x00482e60,Movie_Index,Techno.CPP,reconstructed,"inferred name (m6.1): name -> index in the movie list 0x00A71054, -1 for <none>; port RA2/Movie.cpp"
 game.exe,0x00482eb0,GroundType::GetLandTypeFromName,Techno.CPP,named,near
 game.exe,0x00482f00,,Conquer.CPP,unknown,near
 game.exe,0x00482f20,,Conquer.CPP,unknown,near
@@ -8396,13 +8396,13 @@ game.exe,0x005a0220,,Mouse.cpp,unknown,near
 game.exe,0x005a0230,,Mouse.cpp,unknown,near
 game.exe,0x005a0259,,Mouse.cpp,unknown,near
 game.exe,0x005a02b0,Play_Movie_No_Escape,Movie.cpp,reconstructed,inferred name
-game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,inferred name; Bink path with the sound pause/resume (EVA suspend 0x00716980/0x007169F0 not ported); VQA player 0x005A1010 not ported
+game.exe,0x005a02d0,Play_Movie,Movie.cpp,partial,"inferred name; Bink path, sound suspend/resume, session check, RedrawSidebar(2) (m6.1); EVA suspend 0x00716980/0x007169F0 is m6.2 (hook comments); VQA player 0x005A1010 not ported"
 game.exe,0x005a070b,,Mouse.cpp,unknown,near
 game.exe,0x005a0710,,Mouse.cpp,unknown,near
-game.exe,0x005a07f0,,Mouse.cpp,unknown,near
+game.exe,0x005a07f0,Play_Movie_Index,Mouse.cpp,reconstructed,"inferred name (m6.1): Play_Movie(list[index], -1, ...) with 0x00A40380 cleared; port RA2/Movie.cpp Play_Movie(int,...)"
 game.exe,0x005a08f0,,Mouse.cpp,unknown,near
-game.exe,0x005a0920,,Mouse.cpp,unknown,near
-game.exe,0x005a09e0,,Mouse.cpp,unknown,near
+game.exe,0x005a0920,Play_Radar_Movie,Mouse.cpp,partial,inferred name (m6.1): handle on the sidebar surface queued in 0x00AF8FD8; subtitle callback 0x005A08F0 left out; the radar's movie mode (0x0062FCC0/0x00633C40/0x00633D30) not ported; port RA2/Movie.cpp
+game.exe,0x005a09e0,Stop_Radar_Movies,Mouse.cpp,reconstructed,"inferred name (m6.1): radar movie list freed, movie sound resumed; port RA2/Movie.cpp"
 game.exe,0x005a0a90,,Mouse.cpp,unknown,near
 game.exe,0x005a0ac0,,Mouse.cpp,unknown,near
 game.exe,0x005a0b10,,Mouse.cpp,unknown,near
@@ -8420,8 +8420,8 @@ game.exe,0x005a0cb0,,Mouse.cpp,unknown,near
 game.exe,0x005a0ce0,,Mouse.cpp,unknown,near
 game.exe,0x005a0d10,,Mouse.cpp,unknown,near
 game.exe,0x005a0d20,,Mouse.cpp,unknown,near
-game.exe,0x005a0d40,,Mouse.cpp,unknown,near
-game.exe,0x005a0d80,,Mouse.cpp,unknown,near
+game.exe,0x005a0d40,Movie_List_Init,Mouse.cpp,unknown,inferred name (m6.1): static ctor of the movie DynamicVectorClass (port: plain globals)
+game.exe,0x005a0d80,Movie_List_Free,Mouse.cpp,unknown,inferred name (m6.1): atexit dtor of the movie DynamicVectorClass
 game.exe,0x005a0dc0,,Mouse.cpp,unknown,near
 game.exe,0x005a0e20,,Mouse.cpp,unknown,near
 game.exe,0x005a0ec0,,Mouse.cpp,unknown,near
@@ -11322,7 +11322,7 @@ game.exe,0x0064d850,,Scenario.CPP,unknown,near
 game.exe,0x0064d9e0,,Scenario.CPP,unknown,near
 game.exe,0x0064db10,,Scenario.CPP,unknown,near
 game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,reconstructed,near; m5.3 finishing: port RA2/Combat.cpp Read_Difficulty
-game.exe,0x0064dc90,RulesClass::Read_Movies,Scenario.CPP,named,near
+game.exe,0x0064dc90,Read_Movies,Scenario.CPP,reconstructed,"m6.1: ART.INI [Movies] values (31 chars) into the list, no duplicates; Ghidra's RulesClass::Read_Movies (ECX = ART.INI 0x008397F0); port RA2/Movie.cpp"
 game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,reconstructed,port RA2/Rules.cpp
 game.exe,0x0064de70,,Scenario.CPP,unknown,near
 game.exe,0x0064e6b0,,Scenario.CPP,unknown,near
@@ -11548,7 +11548,7 @@ game.exe,0x0065b4e0,,Scenario.CPP,unknown,near
 game.exe,0x0065b4f0,,Scenario.CPP,unknown,near
 game.exe,0x0065b780,,Scenario.CPP,unknown,path
 game.exe,0x0065b830,ScenarioClass::Init,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; timers, AllowableUnits, score texts unported"
-game.exe,0x0065bc70,Start_Scenario,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; CD checks, briefing movie, Options/blit/mode toggle unported"
+game.exe,0x0065bc70,Start_Scenario,Scenario.CPP,partial,"inferred name; port RA2/Scenario.cpp; Intro/Brief movie before the load and Action movie with DL (m6.1); CD checks, dropship 0x004A6B90, Options/blit/mode toggle unported"
 game.exe,0x0065c040,ScenarioClass::PauseGame,Scenario.CPP,named,order
 game.exe,0x0065c140,ScenarioClass::ResumeGame,Scenario.CPP,named,order
 game.exe,0x0065c1f0,,Scenario.CPP,unknown,order
@@ -11561,8 +11561,8 @@ game.exe,0x0065cdd0,Start_Scenario_Rest,Scenario.CPP,partial,"m5.6: the campaign
 game.exe,0x0065d2c0,,Scenario.CPP,unknown,order
 game.exe,0x0065d370,,Scenario.CPP,unknown,order
 game.exe,0x0065d7ea,,Scenario.CPP,unknown,order
-game.exe,0x0065d7f0,Do_Win,Scenario.CPP,partial,"campaign pass 2: the campaign branch (map selection, next mission); movies not ported; port RA2/HouseWin.cpp Campaign_Win; was: order"
-game.exe,0x0065dec0,Do_Lose,Scenario.CPP,partial,campaign pass 2: the replay box (TXT_TO_REPLAY); movie and fade not ported; port RA2/HouseWin.cpp Campaign_Lose; was: path
+game.exe,0x0065d7f0,Do_Win,Scenario.CPP,partial,"campaign pass 2: the campaign branch (map selection, next mission); m6.1: Win/PostScore/PreMapSelect movies, EndOfGame final movie + credits, 0x005A09E0; port RA2/HouseWin.cpp Campaign_Win; was: order"
+game.exe,0x0065dec0,Do_Lose,Scenario.CPP,partial,"campaign pass 2: the replay box (TXT_TO_REPLAY); m6.1: Lose movie, 0x005A09E0; fade not ported; port RA2/HouseWin.cpp Campaign_Lose; was: path"
 game.exe,0x0065e440,,Scenario.CPP,unknown,order
 game.exe,0x0065e590,,Scenario.CPP,unknown,order
 game.exe,0x0065e730,,Scenario.CPP,unknown,order

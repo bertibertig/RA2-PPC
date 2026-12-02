@@ -1,0 +1,24 @@
+# m6.1: the mission movies. Neue Kampagne -> Allied emblem (as
+# phase5-all01): Start_Scenario reads ALL01T.MAP's [Basic] ahead and plays
+# its Intro (A01_f00e, list index 122 of ART.INI [Movies]) full screen to
+# the end before "Reading scenario"; then the game starts, a shot of the
+# first view, quit.
+# Logs: "Read_Movies: 147 movies", "Play_Movie: movie 122 A01_f00e",
+# "bink: closed at frame 1554 of 1554", "Reading scenario: ALL01T.MAP".
+timeout 600
+env RA2_SEED 0x01D1B1A1
+expect_log 20000 Read_Movies: 147 movies in ART.INI [Movies]
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+expect_log 10000 Play_Movie: movie 122 A01_f00e
+wait_log bink: closed at frame 1554 of 1554
+wait_log Reading scenario: ALL01T.MAP
+wait_log Game loop started
+move 600 470
+wait 3000
+shot m61-a01-after-movie.bmp
+quit
