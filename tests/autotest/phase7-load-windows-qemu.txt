@@ -6,7 +6,7 @@ timeout 900
 env RA2_SEED 0x0017F21C
 env RA2_AI_COUNTRY Africans
 env RA2_LOAD_FILE SAVE4823.SAV
-env RA2_LOAD_AT_FRAME 100
+env RA2_LOAD_AT_FRAME 1500
 wait 18000
 click 560 220
 wait 3000
@@ -22,7 +22,7 @@ expect_log 300000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470
-wait 3000
+wait 5000
 shot p7-loadwin-qpre.bmp
 expect_log 300000 Saveload: load of
 wait_log Saveload: load of

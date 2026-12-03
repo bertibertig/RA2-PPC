@@ -124,9 +124,62 @@ public:
     virtual void Stop_Driver(void) {}
     // m5.2: SCATTER (vtable +0x15C with the 0x00855B60 cell, 1, 0).
     virtual void Scatter(bool forced) {}
-    // m5.3: the targeting timer ran out (TechnoClass::AI 0x006C7AC0:
-    // vtable +0x450 or the threat scan +0x344 for Move, Harvest and Guard).
-    virtual void AI_Targeting(void) {}
+    // ---- Phase 7 m7.4: auto-targeting (Techno.cpp "auto-targeting") ----
+    // The targeting timer's part of TechnoClass::AI (game.exe 0x006C7AC0):
+    // when the timer at +0x148 has run out, vtable +0x450 (FootClass
+    // 0x004CDBD0: +0x4B4 == 0x1D; not ported, false) or, in Move, Harvest
+    // and Guard, Should_Auto_Target, then Target_And_Estimate from the
+    // object's own coordinate with THREAT_RANGE. A target found that way
+    // sets +0x404. This is how every techno (buildings too) picks targets
+    // of its own; Mission_Guard's vtable +0x408 does not scan (TechnoClass
+    // 0x0041B440 returns 0, InfantryClass 0x00503E00 is the idle
+    // animation). Was an empty m5.3 hook.
+    void AI_Targeting(void);
+    // game.exe 0x006D40C0 (inferred name Can_Passive_Acquire): the type's
+    // CanPassiveAquire=, armed, not controlling others (+0x230), not a
+    // human's engineer (vtable +0x304), a garrisonable building with
+    // occupants (+0x564; not ported: no occupants), not frozen by a
+    // temporal weapon (+0x208; not ported).
+    bool Can_Passive_Acquire(void);
+    // game.exe 0x006D4180 (inferred name Should_Auto_Target): the AI's
+    // Aggressive non-Suicide team members moving; Can_Passive_Acquire;
+    // without OpportunityFire= only in Guard. The BalloonHover move case
+    // (+0xB1A, rocketeers on the move) is not ported.
+    bool Should_Auto_Target(void);
+    // game.exe 0x006D46D0 (vtable +0x344, TargetAndEstimateDamage in
+    // YRpp): restarts the timer (GuardAreaTargetingDelay in Area Guard,
+    // else NormalTargetingDelay, + Random_Ranged(0, 2)); an auto-acquired
+    // target that can no longer be fired at (ILLEGAL, RANGE) is dropped;
+    // without a target, Greatest_Threat(method & 3, coord) becomes it. The
+    // DistributedFire= bookkeeping and the damage estimate (target +0x70)
+    // are not ported. Answers whether there is a target now.
+    bool Target_And_Estimate(CoordStruct const &coord, int method);
+    // vtable +0x36C (TechnoClass 0x006C6530, Foot 0x004C8420, Infantry
+    // 0x00505120, Unit 0x00706A10, Building 0x00442650), simplified: the
+    // scan radius as the exe's (THREAT_RANGE 1: Guard_Range(0), else the
+    // longer weapon range + 1 cell + AirRangeBonus=; THREAT_AREA 2:
+    // Guard_Range(1)), the pick by Threat_Scan (the exe's
+    // Evaluate_Object 0x006C5570 values are not ported). NoAutoFire= of a
+    // human's techno: none.
+    TechnoClass *Greatest_Threat(int method, CoordStruct const &coord);
+    // The nearest enemy techno within `range` leptons of `from` (-1: the
+    // whole map) this object can fire at, armed targets counted at half
+    // their distance; buildings only armed ones unless `buildings` (was
+    // FootClass::Threat_Scan, finishing pass (skirmish-ai)).
+    TechnoClass *Threat_Scan(int range, bool buildings);
+    TechnoClass *Threat_Scan(CoordStruct const &from, int range, bool buildings);
+    bool Targeting_Timer_Expired(void) const;
+    // +0x148 the targeting timer (CDTimerClass: start, +0x150 duration;
+    // the constructor 0x006C0CD0 starts it with 45 frames).
+    int TargetingStart;
+    int TargetingLeft;
+    // +0x3F4: the frame of the last auto-targeting scan.
+    int LastTargetFrame;
+    // +0x404: TarCom was picked by the auto-targeting (Assign_Target
+    // 0x006C9AF0 clears it; TechnoClass::AI drops such a target in the
+    // missions that must not keep one).
+    bool IsTargetAutoAcquired;
+    // ---- end ----
     // m5.3: Mission_Attack's and Mission_Hunt's work (the default is
     // MissionClass's 450).
     virtual int Combat_Mission_Attack(void) { return 450; }

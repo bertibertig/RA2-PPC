@@ -1192,14 +1192,27 @@ belong to phase D.
       frames 0x00475960, +0x122 counts for walls; Scatter (0x00476920)
       at the jump-track site of Start_Of_Move; the AI's NAWALL building
       (29 by frame 16000 in ra2ref, seed 0x017E9022).
-- [ ] Guard scans in the campaign: Guard_Look/Area_Guard_Scan run only
-      when SessionType != 0 (port gate). With them on, SOV01's enemy
-      infantry shoots the engineer before it reaches the bridge hut and
-      phase5-sov01-play fails (also with the conscripts clearing the hut
-      first). Campaign stream: make the plays expect defending enemies,
-      then drop the gate (FootMission.cpp Guard_Scans_Enabled). The
-      infantry look 0x00503E00 is not traced (the port scans the weapon
-      range).
+- [x] Guard scans in the campaign (agent G, 2026-12-03): the port gate
+      is gone; target acquisition is TechnoClass::AI's targeting timer
+      as in game.exe (0x006C7AC0, docs/findings.md "Phase 7 m7.4:
+      auto-targeting"); 0x00503E00 is the infantry idle animation, not a
+      look.
+- [ ] Auto-targeting rest: Evaluate_Object 0x006C5570 (the threat score;
+      the port takes the nearest candidate), DistributedFire (+0x5CF),
+      the damage estimate in 0x006D46D0, vtable +0x450/+0x458 (mission
+      0x1D), the BalloonHover case of 0x006D4180.
+- [ ] Flak against jumpjets (SOV07): FlakProj shells (AA, Inaccurate,
+      FlakScatter) burst ~330 leptons below a hovering rocketeer, so the
+      air pass of Explosion_Damage (m7.4, 0x0047E2C0) never reaches it;
+      trace the bullet's flight and detonation against air targets
+      (BulletClass AI, FlakScatter) and the jumpjet's
+      height.
+- [ ] Building power test before firing (BuildingClass Can_Fire
+      0x004443B0, vtable +0x30C 0x00450360): an unpowered Tesla coil
+      fires in the port.
+- [ ] Loaddlg.cpp's delete question calls the C library's swprintf with
+      the 16-bit wchar_t (Sidebar.cpp's queue count crashed the same way;
+      use Wide_Format).
 - [ ] AI economy and army: compare money and production with ra2ref
       beyond frame 3200 (walls, FLAKT).
 - [ ] Incremental zone update on placement/removal (ResetZones
@@ -1960,7 +1973,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 
 | Mission | Starts | Objectives work | Won by script | Stand-ins | Open |
 |---|---|---|---|---|---|
-| ALL02 | yes | chapel captured by the engineers, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
+| ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
 | ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
 | ALL05 | yes | Tanya clears the gate, the spies infiltrate the battle lab, "Resize Player View" grows the map, Tanya frees the prisoners, their Grizzly breaks the prison fence and destroys both walled silos (real) | yes | none | infiltration effects (radar, power, superweapon, money), disguise in targeting |
@@ -1974,22 +1987,16 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV02 | yes | — | yes | countries 0, 3 (71) | as ALL06 |
 | SOV03 | yes | conscripts destroy the gate, an engineer enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (real) | yes | none | — |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
-| SOV05 | yes | conscripts walk to the tower; "Player Loses" (AllDestroyed 20 + BldgNotExist 11) at frame 2688 | no | — | why the player's house counts as destroyed |
+| SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
-| SOV07 | yes | the lab is destroyed at frame 5986 while the player holds out | no | — | defence (guard scans, below) |
-| SOV08 | yes | White House destroyed (real) | yes | none | — |
+| SOV07 | yes | the player builds flak, Tesla coils and guards (real); the two rocketeers of "!Rocketeer (2) - BattleLab" destroy the lab at frame ~9100 | no | — | flak against jumpjets (below) |
+| SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris' attack damages the president: "Pres is Dead" (FirstDmgAny, lose) fires before "Pres is Captured" | no | — | Yuri's mind control (no damage, capture) |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
 | SOV11 | yes | Yuri's CARUS03 not destroyed by the player in 12000 frames (DestroyedBy needs the player as the killer) | no | — | attack on CARUS03 |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
-- [ ] Guard scans in the campaign: FootMission.cpp's gate keeps them off
-      outside skirmish (no unit of either side picks targets on its
-      own); `RA2_CAMPAIGN_GUARD_SCANS=1` turns them on for checking.
-      Defending missions (SOV07) need them; turn them on for good once
-      the campaign tests expect defending enemies. With it on, ALL02,
-      ALL03, ALL04 and SOV08 still pass; SOV05 and SOV07 still lose.
-- [ ] The failing plays (SOV05, SOV07, SOV09, SOV11) are committed
+- [ ] The failing plays (SOV07, SOV09, SOV11) are committed
       with a FAILS note in their headers.
 - [ ] FootClass::Approach_Target (0x004C4C30): the ring search is ported
       for buildings (FootMission.cpp Approach_Ring) without the path

@@ -175,6 +175,46 @@ T *From_Abstract(AbstractClass *object)
     return Caster<T, IsAbstract<T>::Value>::From(object);
 }
 
+// A Windows save holds the buildings' art.ini animations (ActiveAnim,
+// IdleAnim, ...) as AnimClass objects of their own, not attached through
+// OwnerObject; the building points at them from its anim slots. The port
+// draws these animations with the building (its convert, Building.cpp)
+// and keeps no such objects, so loaded they would be drawn a second time
+// through ANIM.PAL (seen on SAVE4823: NAPOWR_A, NACNST_A, ...). Anims
+// whose type is one of a building type's animations leave quietly (no
+// stop sound) once everything is swizzled.
+static bool Is_Building_Anim(AnimClass const *anim)
+{
+    if (anim->OwnerObject != 0 || anim->Type == 0)
+        return false;
+    char const *id = anim->Type->ID;
+    for (int t = 0; t < BuildingTypeClass::Array.Count(); t++) {
+        BuildingTypeClass const *type = BuildingTypeClass::Array[t];
+        for (int i = 0; i < BuildingTypeClass::ANIM_COUNT; i++) {
+            BuildingAnimStruct const &a = type->Anims[i];
+            if ((a.Anim[0] != 0 && _stricmp(a.Anim, id) == 0) || (a.Damaged[0] != 0 && _stricmp(a.Damaged, id) == 0)
+                || (a.Garrisoned[0] != 0 && _stricmp(a.Garrisoned, id) == 0))
+                return true;
+        }
+    }
+    return false;
+}
+
+static void Drop_Building_Anims(void)
+{
+    int dropped = 0;
+    for (int i = AnimClass::Array.Count() - 1; i >= 0; i--) {
+        AnimClass *anim = AnimClass::Array[i];
+        if (!Is_Building_Anim(anim))
+            continue;
+        anim->IsInert = true;  // no stop sound
+        Combat_Remove(anim);
+        dropped++;
+    }
+    if (dropped > 0)
+        Persist_Log("Get_All: %d building anims dropped (drawn with their buildings)", dropped);
+}
+
 // Every object Get_All loaded (new or matched): Persist_Loaded runs on
 // them after the pointers are swizzled.
 TypeList<AbstractClass *> Loaded;
@@ -944,6 +984,7 @@ bool Get_All(PersistStream &stream)
     Pendings_Resolve();
     for (int i = 0; i < Loaded.Count(); i++)
         Loaded[i]->Persist_Loaded();
+    Drop_Building_Anims();
     Team_Persist_Links_Clear();  // the member chain read by FootClass (Team.cpp)
     Persist_Log("Get_All: %d objects loaded", Loaded.Count());
     Loaded.Clear();
@@ -1237,6 +1278,14 @@ bool Load_Game(char const *file)
         free(contents);
         return false;
     }
+    // Port: the re-read (Init_Side_Art -> Init_For_House) replaced the side
+    // art the gadgets held (radar, command bar and sidebar buttons: shapes
+    // in the side's MIX, the command bar's shapes); the screen set-up of
+    // Run_Game (Conquer.cpp) wires them again. Get_All then restores the
+    // sidebar strips over the cleared ones.
+    Map.Init_IO();
+    Map.Activate(1);
+    Map.Reposition_Buttons();
     Remove_Dynamic_Objects();
     Swizzle_Reset();
     ok = Get_All(state);

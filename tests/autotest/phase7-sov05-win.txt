@@ -1,10 +1,8 @@
-# Status 2026-12-02: FAILS on the host build (open item, docs/todo.md
-# Phase 7 m7.4 table); kept as the play to finish.
 # Phase 7 m7.4: SOV05 played by phase7-sov05-win.play (RA2_PLAY,
 # CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; see the
-# play file for the objective and the stand-ins. Then Do_Win, the score
+# play file for the objective (won by real fights, no stand-ins). Then Do_Win, the score
 # and MapSel's next link.
-timeout 900
+timeout 1500
 env RA2_SEED 0x01D1B1A1
 env RA2_FAST 1
 env RA2_START_MISSION SOV05

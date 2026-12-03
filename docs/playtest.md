@@ -844,3 +844,22 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Brücke) und zerstören ihn.
 - [ ] Missionswechsel ALL04 → ALL05 (b611ad5): ALL04 gewinnen, während
       die KI noch etwas baut → ALL05 lädt ohne Absturz.
+- [ ] Automatische Zielwahl in der Kampagne (agent G, d42e81e): in jeder
+      Kampagnenmission schießen eigene und feindliche Einheiten im
+      Bewachen-Modus ohne Befehl auf Gegner in Reichweite (auch
+      Gebäude wie Tesla-Spulen und Bunker); nach einem Bewegungsbefehl
+      feuern sie unterwegs; Ingenieure, Hunde ohne Ziel und unbewaffnete
+      Einheiten greifen nichts von selbst an. SOV01: Wehrpflichtige an
+      der zweiten Brückenhütte räumen die Feinde weg, bevor der Ingenieur
+      hineingeht.
+- [ ] Bauleiste zählt die Warteschlange (agent G, cee486c):
+      20 Wehrpflichtige in Auftrag geben → die Zahl 20 steht auf dem
+      Bild, kein Absturz.
+- [ ] SOV05 spielbar (agent G, cee486c): Wehrpflichtige und
+      Crazy Ivans kämpfen sich die Straße bis zum Turm frei, die
+      Tesla-Soldaten erreichen den Turm, danach Sieg.
+- [ ] Flak trifft Flieger (agent G, cee486c): Flakgeschütz
+      oder Flakpanzer gegen Harrier/Flugzeuge → die Flieger nehmen
+      Schaden und stürzen ab (Explosionsschaden in der Luft). Bekannt
+      offen: gegen schwebende Raketentruppen (SOV07) platzen die
+      Granaten zu tief.

@@ -1,12 +1,96 @@
 # Phase 7 m7.4: the scripted player of phase7-sov07-win.txt (RA2_PLAY,
 # retro68/RA2/CampaignPlay.cpp). Map sov07s.MAP.
-# Objective: hold out until "Massive Last Attempt" (ScenTime 2550), then
-# country 14's units destroyed ("PlayerWin1", "PlayerWin2"). The harness
-# stand-in `destroy` removes country 14's attackers while the player
-# holds out and at the end (docs/todo.md Phase 7 m7.4).
+# Objective: keep the battle lab NATECH (76,65) until "Massive Last
+# Attempt" (ScenTime 2550), then country 14's units destroyed
+# ("PlayerWin1", "PlayerWin2"). The player builds a defence with the
+# $25000 (refinery, radar, flak cannons, Tesla coils, power, war
+# factory) and guards the lab with conscripts, flak troopers, dogs and
+# Rhinos (real). Status 2026-12-03: the lab still falls at frame ~9100 to
+# the two rocketeers of "!Rocketeer (2) - BattleLab" (GI/Tank/Rkt, frame
+# 6000): the flak shells burst ~330 leptons below the hovering jumpjets
+# (bullet flight / FlakScatter for air targets, open item docs/todo.md).
+# The harness stand-in `destroy` of country 14 at the end stays.
 after 30
-select *
-attack_all * country=14
+produce E2 12
+produce NAPOWR
+wait_ready | 2000
+place 72 73
+after 30
+produce NAREFN
+wait_ready | 3000
+place 76 76
+after 30
+produce NARADR
+wait_ready | 3000
+place 65 69
+after 30
+produce FLAKT 10
+produce NAFLAK
+wait_ready | 3000
+place 77 62
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce TESLA
+wait_ready | 3000
+place 79 63
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce TESLA
+wait_ready | 3000
+place 73 62
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce NAPOWR
+wait_ready | 2000
+place 67 64
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce NAFLAK
+wait_ready | 3000
+place 72 66
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce TESLA
+wait_ready | 3000
+place 66 71
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce TESLA
+wait_ready | 3000
+place 80 67
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce NAPOWR
+wait_ready | 2000
+place 70 78
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce NAWEAP
+wait_ready | 3000
+place 84 72
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce HTNK 8
+produce TESLA
+wait_ready | 3000
+place 78 72
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+select E2,FLAKT,DOG,HTNK
+guard 76 67
+at 6600
+select E2,FLAKT,DOG,HTNK
+guard 76 67
 wait_trigger Massive Last Attempt | 60000
 after 600
 destroy * country=14

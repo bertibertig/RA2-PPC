@@ -11,7 +11,6 @@
 #include "Cell.h"
 #include "Mouse.h"
 #include "Scenario.h"
-#include "ra2_platform.h"  // Phase 7 m7.4: RA2GetEnv
 #include "Session.h"  // finishing pass (skirmish-ai)
 // finishing pass (skirmish-ai)
 #include "Aircraft.h"
@@ -53,7 +52,9 @@ int FootClass::Mission_Guard(void)
     if (TarCom == 0) {
         // The scan of the eight neighbour cells for an own gate building
         // (+0x1218) when the primary weapon's projectile has +0x155 is
-        // not ported (no such buildings at the start).
+        // not ported (no such buildings at the start). vtable +0x408 does
+        // not look for targets (Techno.h "auto-targeting"): guarding
+        // objects pick them in TechnoClass::AI's targeting timer.
         Guard_Look();
     } else {
         // A type with +0x360 on the floor moves next to its target
@@ -91,7 +92,7 @@ int FootClass::Mission_Area_Guard(void)
             Area_Guard_Scan();
             if (TarCom != 0)
                 return 1;
-            Guard_Look();
+            Guard_Look();  // vtable +0x408 (no scan, Techno.h)
         } else {
             // vtable +0x4C0 (the chase of the target): m5.3.
         }
@@ -103,140 +104,30 @@ int FootClass::Mission_Area_Guard(void)
     return Scen.Random.Random_Ranged(1, 5) + delay;
 }
 
-// ---- finishing pass (skirmish-ai): threats, Attack and Hunt ----
+// ---- finishing pass (skirmish-ai): Area Guard's scan, Attack and Hunt ----
 
-namespace {
-
-// A target this object may pick: an active enemy techno outside a
-// passive house (the civilians), not in limbo.
-bool Threat_Candidate(FootClass const *self, TechnoClass const *t)
-{
-    if (t == self || !t->IsActive || t->IsInLimbo || t->Strength <= 0 || t->House == 0 || self->House == 0)
-        return false;
-    if (t->House->Is_Ally(self->House))
-        return false;
-    if (t->House->Type != 0 && t->House->Type->MultiplayPassive)
-        return false;
-    return true;
-}
-
-struct ThreatSearch {
-    FootClass *Self;
-    CoordStruct From;
-    int Range;
-    TechnoClass *Best;
-    int BestScore;
-};
-
-void Threat_Test(TechnoClass *t, ThreatSearch &s)
-{
-    if (!Threat_Candidate(s.Self, t))
-        return;
-    CoordStruct c = t->Center_Coord();
-    double dx = (double)(c.X - s.From.X);
-    double dy = (double)(c.Y - s.From.Y);
-    int d = (int)sqrt(dx * dx + dy * dy);
-    if (s.Range >= 0 && d > s.Range)
-        return;
-    WeaponStruct const *w = t->Get_Weapon(0);
-    int score = w != 0 && w->WeaponType != 0 ? d / 2 : d;
-    if (s.Best != 0 && score >= s.BestScore)
-        return;
-    int which = s.Self->Select_Weapon(t);
-    int e = s.Self->Can_Fire(t, which, false);
-    if (e == FIRE_ILLEGAL || e == FIRE_CANT)
-        return;
-    s.Best = t;
-    s.BestScore = score;
-}
-
-}  // namespace
-
-TechnoClass *FootClass::Threat_Scan(int range, bool buildings)
-{
-    WeaponStruct const *w = Get_Weapon(0);
-    if (w == 0 || w->WeaponType == 0)
-        return 0;
-    ThreatSearch s;
-    s.Self = this;
-    s.From = Center_Coord();
-    s.Range = range;
-    s.Best = 0;
-    s.BestScore = 0;
-    for (int i = 0; i < Units.Count(); i++)
-        Threat_Test(Units[i], s);
-    for (int i = 0; i < Infantry.Count(); i++)
-        Threat_Test(Infantry[i], s);
-    for (int i = 0; i < Aircraft.Count(); i++)
-        Threat_Test(Aircraft[i], s);
-    if (buildings || s.Best == 0) {
-        for (int i = 0; i < Buildings.Count(); i++) {
-            BuildingClass *b = Buildings[i];
-            // The guard scan takes armed buildings only.
-            if (!buildings && (b->Get_Weapon(0) == 0 || b->Get_Weapon(0)->WeaponType == 0))
-                continue;
-            Threat_Test(b, s);
-        }
-    }
-    return s.Best;
-}
-
-// Port gate (skirmish-ai finishing pass): the guard scans run in
-// skirmish and multiplayer games only (SessionType != 0). In the campaign
-// they made SOV01's enemy infantry shoot the engineer on its way to the
-// bridge hut, so phase5-sov01-play (written against the m5.3 stubs that
-// never scan) no longer reached the Pentagon; the campaign keeps the
-// stubs' behaviour until its plays expect defending enemies (docs/todo.md).
-// Phase 7 m7.4: RA2_CAMPAIGN_GUARD_SCANS=1 turns them on in the campaign
-// too (the exe's behaviour) while the campaign plays are checked.
-static bool Guard_Scans_Enabled(void)
-{
-    static int campaign = -1;
-    if (campaign < 0) {
-        char const *v = RA2GetEnv("RA2_CAMPAIGN_GUARD_SCANS");
-        campaign = v != 0 && *v == '1' ? 1 : 0;
-    }
-    return SessionType != 0 || campaign == 1;
-}
-
-bool FootClass::Guard_Look(void)
-{
-    if (TarCom != 0)
-        return true;
-    if (!Guard_Scans_Enabled())
-        return false;
-    // The look reaches as far as the weapons (Guard_Range(0) is
-    // GuardRange= only, 0 for most types; the exe's infantry look
-    // 0x00503E00 is not traced). With the old 0x1000 SOV01's conscripts
-    // picked an enemy pickup 15 cells off just after their move order
-    // and never reached the Pentagon (phase5-sov01-play).
-    int r1 = Weapon_Range(1);
-    int r0 = Weapon_Range(0);
-    int reach = Guard_Range(0);
-    if (reach < r0)
-        reach = r0;
-    if (reach < r1)
-        reach = r1;
-    TechnoClass *t = Threat_Scan(reach, false);
-    if (t == 0)
-        return false;
-    Assign_Target(t);
-    return true;
-}
-
+// game.exe 0x004C5900, the scan without a target. Phase 7 m7.4: the
+// exe's tests (0x006D40C0, the targeting timer 0x006D9710) and the scan
+// around the archive target (vtable +0x344 with THREAT_AREA, Techno.cpp);
+// was a port scan from the own position, skirmish only.
 void FootClass::Area_Guard_Scan(void)
 {
-    if (TarCom != 0)
+    if (TarCom != 0 || ArchiveTarget == 0)
         return;
-    if (!Guard_Scans_Enabled())
+    if (!Can_Passive_Acquire() || !Targeting_Timer_Expired())
         return;
-    TechnoClass *t = Threat_Scan(Guard_Range(1), false);
-    if (t == 0)
+    CoordStruct at;
+    if (ArchiveTarget->What_Am_I() == RTTI_CELL)
+        at = Cell_Coord(static_cast<CellClass *>(ArchiveTarget)->MapCoords, 0);
+    else
+        at = static_cast<ObjectClass *>(ArchiveTarget)->Center_Coord();
+    if (!Target_And_Estimate(at, 2))
         return;
-    Assign_Target(t);
-    int which = Select_Weapon(t);
-    if (!In_Range(t, which))
-        Assign_Destination_Cell(t->Get_Cell(), true);
+    // The stand-in for vtable +0x4C0 (Approach_Target 0x004C4C30, the
+    // next Mission_Area_Guard in the exe): towards a target out of reach.
+    int which = Select_Weapon(TarCom);
+    if (!In_Range(TarCom, which) && Is_Object_RTTI(TarCom->What_Am_I()))
+        Assign_Destination_Cell(static_cast<ObjectClass *>(TarCom)->Get_Cell(), true);
 }
 
 namespace {

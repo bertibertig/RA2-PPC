@@ -3,6 +3,8 @@
 // SidebarClass of game.exe 1.006 (Sidebar.h), Sidebar.CPP.
 
 #include "Sidebar.h"
+
+#include <new>
 #include "Wwmous.h"
 
 #include "Convert.h"
@@ -407,8 +409,16 @@ void SidebarClass::Init_For_House(void)
     unsigned char const *source = UI_Sidebar_Palette();
     for (int i = 0; i < 0x300; i++)
         palette[i] = source != 0 ? source[i] : 0;
-    delete SidebarDrawer;
-    SidebarDrawer = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+    // Port: a second call (a load re-reads the scenario, Saveload.cpp)
+    // rebuilds the convert in place, so the buttons that hold it (radar,
+    // command bar, sidebar; their Init_IO does not run again after a
+    // load) keep a valid drawer. The exe deletes and allocates anew.
+    if (SidebarDrawer != 0) {
+        SidebarDrawer->~ConvertClass();
+        new (SidebarDrawer) ConvertClass(palette, palette, PrimarySurface, 1, false);
+    } else {
+        SidebarDrawer = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+    }
 
     ClockShape = (SHPStruct *)Load_Whole_File_Ex("GCLOCK2.SHP", &ArtAllocated[7]);
     Load_Button_Shape(SidebarSellButton, "SELL.SHP");
@@ -644,6 +654,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 #include "Type.h"
 #include "Vocclass.h"  // m6.3
 #include "Persist.h"   // Phase 7
+#include "Widestr.h"
 
 namespace {
 
@@ -797,8 +808,10 @@ void Draw_Cameos(SidebarClass::StripClass *strip, bool complete)
                 int count = factory->Count_Total(type);
                 bool other = factory->Object == 0 || factory->Object->Techno_Type_Class() != type;
                 if (count > 1 || (count > 0 && other)) {
+                    // The exe's swprintf(L"%d"); the C library's
+                    // swprintf expects a 32-bit wchar_t (Widestr.h).
                     wchar_t text[16];
-                    swprintf(text, 16, L"%d", count);
+                    Wide_Format(text, 16, L"%d", &count, 1);
                     Cameo_Text(text, x + 0x3C, y + 1, (TextPrintType)0x242);
                     counted = true;
                 }
