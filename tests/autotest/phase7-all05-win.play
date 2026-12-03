@@ -17,6 +17,12 @@
 #    from outside the walls (ring search 0x004C4C30): "Nuke 1/2
 #    Destroyed" (locals 0, 1), "Victory 1", "Victory 2" (win).
 after 700
+# The RedTeam E2s on the road north fire on Tanya (auto-targeting,
+# 0x006C7AC0); she clears them group by group, then the gate.
+select TANY
+fight E2@106,126,6 house=3 | 1200
+select TANY
+fight E2@102,110,4 house=3 | 1200
 select TANY
 attack_all E2@102,104,2 house=3
 wait_gone E2@102,104,0 house=3 | 1200
