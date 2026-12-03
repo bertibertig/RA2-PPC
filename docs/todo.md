@@ -1981,7 +1981,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
 | ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
-| ALL05 | yes | Tanya clears the gate, the spies infiltrate the battle lab, "Resize Player View" grows the map, Tanya frees the prisoners, their Grizzly breaks the prison fence and destroys both walled silos (real) | yes | none | infiltration effects (radar, power, superweapon, money), disguise in targeting |
+| ALL05 | yes | Tanya fights her way to the gate, the spies infiltrate the battle lab, "Resize Player View" grows the map, Tanya frees the prisoners, their Grizzly breaks the prison fence and destroys both walled silos | yes | 25 (15 Tesla coils, 10 battle lab guards) | spy power blackout (0x004F5800), Powered= defenses offline, disguise in targeting; then drop the stand-ins |
 | ALL06 | yes | attack on country 15 (real, 2400 frames) | yes | countries 15, 14 (207 objects) | build and fight the base |
 | ALL07 | yes | — | yes | country 14's buildings (44) | as ALL06 |
 | ALL08 | yes | paradrop, "...Landers" teams change house (real) | yes | countries 14, 15 (173) | as ALL06 |
@@ -1990,7 +1990,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL11 | yes | "Heeeere's Cuuuba" timer chain (31000 frames), the win chain after the silos | yes | the three NAMISL | attack the silos for real |
 | ALL12 | yes | "Kremlin Secured 1" chain, final movie, credits | yes | the four APOC, BadGuy3 (8) | SEAL raid, Chronosphere, Tanya into the Kremlin |
 | SOV02 | yes | — | yes | countries 0, 3 (71) | as ALL06 |
-| SOV03 | yes | conscripts destroy the gate, an engineer enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (real) | yes | none | — |
+| SOV03 | yes | the defenders fight (auto-targeting): the player builds power, barracks, refinery, war factory, ten conscripts and seven Rhinos, Yuri's YURIs join (a Grizzly taken over), gate and lab guards fall, an engineer (of two) enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (frame 19767) | yes | 6 (lab guards / pillboxes left after the second fight) | — |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
@@ -2012,9 +2012,16 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       naval zones need a look); other targets still go to their cell.
 - [ ] Spy infiltration (0x00452390): the flags and the tech recheck are
       ported; the radar reset (0x004F5880), the power blackout
-      (0x004F5800), the superweapon reset (0x0069EBB0), the money theft
-      and EVA are logged unported. The disguise (+0x170, +0x40C/+0x410)
-      is kept but targeting, guard scans and drawing ignore it.
+      (0x004F5800: house +0x5668, timer +0x1EC..+0x1F4, Rules
+      SpyPowerBlackout), the superweapon reset (0x0069EBB0), the money
+      theft and EVA are logged unported. The disguise (+0x170,
+      +0x40C/+0x410) is kept but targeting (Evaluate_Object 0x006C5570),
+      guard scans and drawing ignore it. ALL05 needs all three since the
+      defenses pick their own targets: the map's hint "Power Plant 1"
+      sends a spy into a power plant, the blackout takes the Tesla coils
+      offline, and the disguised spies walk past the guards.
+- [ ] Powered= defenses at low power or in a blackout (the Tesla coils
+      stay online whatever the power; not ported).
 - [ ] Trigger action 40 (Resize Player View, 0x006B1650): the radar
       rebuild (0x00631D40/0x00634030), the building blips (vtable
       +0x42C) and the EVA line are not ported.

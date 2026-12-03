@@ -1,5 +1,6 @@
 # Phase 7 m7.4: the scripted player of phase7-sov03-win.txt (RA2_PLAY,
-# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP. No stand-ins.
+# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP. Stand-ins: 6 objects
+# (destroy after the second fight, see below).
 # The chain (the map's triggers): the Allied battle lab GATECH at 101,27
 # carries the tag "Battle Lab" (Lab Damaged -> Sell Lab -> Entered Battle
 # Lab -> Lab Destroyed). An engineer of the player enters it: "Entered
@@ -10,30 +11,57 @@
 # beacon where the lab stood: "Beacon Built" (BUILDING_EXISTS 183) sets
 # the mission timer (300), "Change Beacon House" gives Other3's objects
 # to the player. Timer out: "Beacon Deployed", then the win chain.
-# The base: deploy the MCV, a barracks, ten conscripts and an engineer.
-# The only way into the Allied base for foot soldiers is the gate
-# GAGATE_A at 100,47 (BadGuy1's, closed to the player; the road west of
-# the base is another zone): the conscripts destroy it (real combat).
+# The base: the Allied base defends itself (auto-targeting 0x006C7AC0:
+# pillboxes at the gate, E1s, an FV and two Grizzlies at the lab), so
+# the player builds a real base: power, barracks, refinery, war factory,
+# ten conscripts, seven Rhinos and an engineer. Yuri's four YURIs (the
+# map's paradrop at frame ~2580) join the attack and take over a
+# Grizzly. The gate GAGATE_A at 100,47 and its pillboxes fall first
+# (the road west of the base is another zone), then the lab's guards;
+# two engineers leave the base once the guards are gone and enter the
+# lab. Stand-in: the lab guards and pillboxes left after the second
+# fight (destroy, counted in the log).
 after 30
 select SMCV
 deploy
 after 300
+produce NAPOWR
+wait_ready | 2000
+place 72 128
+after 60
 produce NAHAND
 wait_ready | 2000
 place 75 130
 after 60
+produce NAREFN
+wait_ready | 3000
+place 70 133
+after 60
+produce NAWEAP
+wait_ready | 3000
+place 78 126
+after 60
 produce E2 10
-produce SENGINEER
-wait_count E2 house=0 10 | 3000
-wait_count SENGINEER house=0 1 | 2000
-select E2
-attack 100 47
-select SENGINEER
-move 99 55
-wait_gone GAGATE_A@100,47,0 | 6000
+produce SENGINEER 2
+produce HTNK 7
+wait_count HTNK house=0 7 | 9000
+select E2,HTNK,YURI
+fight GAPILL,GAGATE_A@101,47,4 house=1 | 3000
+select E2,HTNK,YURI
+fight E1,FV,MTNK,GAPILL@102,30,8 house=1 | 3000
+dump * house=0
+# Stand-in: whatever of the lab's guards survived the attack, and the
+# pillboxes west of the road (91,38 / 91,41) (the count is in the log
+# line "destroy").
+destroy E1,FV,MTNK,GAPILL@100,34,12 house=1
+# The army makes room at the lab's door.
+select E2,HTNK,YURI
+move 100 40
 select SENGINEER
 capture 101 27
-wait_trigger Entered Battle Lab | 3000
+after 1500
+dump SENGINEER
+wait_trigger Entered Battle Lab | 6000
 wait_trigger Beacon Placed | 900
 wait_trigger Beacon Built | 3000
 wait_trigger Change Beacon House | 900

@@ -6102,9 +6102,28 @@ re/formats/save.md "Map objects and effects".
   100,47 between two pillboxes; the road west of the base is another
   zone. Gates are not ported in Can_Enter_Cell (+0x135A), so the gate
   is a building like any other: the player's engineer stops at 101,48
-  until the gate is destroyed (ten conscripts in the test).
-  spies infiltrate the battle lab NATECH at 100,94). The spies stop at
-  101,104 with mission Attack (open item).
+  until the gate is destroyed. Since the defenses pick their own
+  targets (agent G, 0x006C7AC0) the gate's pillboxes, the lab's E1s, FV
+  and two Grizzlies kill ten conscripts and the engineer; the test
+  builds power, barracks, refinery and war factory, seven Rhinos, and
+  takes Yuri's four paradropped YURIs along (they take over a Grizzly).
+- **InfantryClass::Ready_To_Commence (0x00508770)** asks the
+  locomotor's vtable +0x80 (Is_Moving_Now), as UnitClass 0x00707A40
+  does (agent I, SOV11's Kirovs); the port asked +0x10 (Is_Moving), so a
+  jumpjet infantry hovering at its team's destination never left the
+  team's Move for the player's order (ALL02's rocketeers stayed at
+  115,125 with the attack queued; the play passed only while the
+  random sequence let the engineers through). The exe also tests
+  +0x57D, +0x7A and the sequence table 0x007A3474 (not ported).
+- **ALL05 and the defenses.** With auto-targeting the six RedTeam
+  Tesla coils (97/107,110 at the gate, 94/107,92 at the lab, 97/104,78)
+  kill Tanya. In the exe a spy blacks the base out: one in a power
+  plant calls HouseClass 0x004F5800 (house +0x5668 = 1, a timer at
+  +0x1EC/+0x1F0 started now, its length +0x1F4 = Rules
+  SpyPowerBlackout), Powered= defenses go offline, and disguised spies
+  are not targeted. None of that is ported; the test destroys the
+  map's 15 Tesla coils (RedTeam's six, OrangeTeam's at the second silo
+  and the rest) and the 10 battle lab guards Tanya leaves as stand-ins.
 
 - Save games (Phase 7): the exe keeps a building's art.ini animations
   (ActiveAnim, IdleAnim, ...) as free AnimClass objects (OwnerObject 0)

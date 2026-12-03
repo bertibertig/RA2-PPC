@@ -5840,7 +5840,7 @@ game.exe,0x00508570,InfantryClass::Load,Infantry.CPP,reconstructed,"m7.2; unique
 game.exe,0x00508710,InfantryClass::Save,Infantry.CPP,reconstructed,m7.2; port RA2/Infantry.cpp
 game.exe,0x00508730,InfantryClass::Walk_Blocked,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508750,InfantryClass::Walk_Stopped,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
-game.exe,0x00508770,InfantryClass::Ready_To_Commence,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
+game.exe,0x00508770,InfantryClass::Ready_To_Commence,Infantry.CPP,partial,"m5.1; Phase 7 m7.4: the locomotor's Is_Moving_Now (vtable +0x80); +0x57D, +0x7A and the sequence table 0x007A3474 not ported; port RA2/Infantry.cpp"
 game.exe,0x00508820,InfantryClass::Panic,Infantry.CPP,reconstructed,inferred name (vtable +0x49C); campaign pass 2: team script 19; port RA2/Infantry.cpp; was: rtti:ra1
 game.exe,0x00508850,InfantryClass::vf128,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508870,InfantryClass::vf129,Infantry.CPP,named,rtti:ra1

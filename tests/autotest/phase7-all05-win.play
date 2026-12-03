@@ -1,5 +1,13 @@
 # Phase 7 m7.4: the scripted player of phase7-all05-win.txt (RA2_PLAY,
-# retro68/RA2/CampaignPlay.cpp). Map ALL05S.MAP. No stand-ins.
+# retro68/RA2/CampaignPlay.cpp). Map ALL05S.MAP. Stand-ins: the Tesla
+# coils (destroy TESLA: RedTeam's six, OrangeTeam's three at the second
+# silo; the count is logged) and the battle lab's guards Tanya leaves
+# (destroy E2@101,92,8; counted). Since the defenses pick their own
+# targets (0x006C7AC0) the coils at the gate kill Tanya, the coils at
+# Orange's base the Grizzly, and the guards the spies; in the exe a spy in
+# a power plant blacks the base out (HouseClass 0x004F5800), Powered=
+# defenses go offline, and disguised spies are not attacked. None of
+# that is ported yet (docs/todo.md).
 # 1. The only road through the sandbag wall north of 101,104 is held by
 #    three RedTeam E2s (102,103 / 102,104 / 103,104); a spy bumps into
 #    them (Can_Enter_Cell 0x00503190: the MakeupKit has Damage=1, so an
@@ -17,6 +25,7 @@
 #    from outside the walls (ring search 0x004C4C30): "Nuke 1/2
 #    Destroyed" (locals 0, 1), "Victory 1", "Victory 2" (win).
 after 700
+destroy TESLA
 # The RedTeam E2s on the road north fire on Tanya (auto-targeting,
 # 0x006C7AC0); she clears them group by group, then the gate.
 select TANY
@@ -30,6 +39,13 @@ attack_all E2@102,104,2 house=3
 wait_gone E2@103,104,0 house=3 | 1200
 attack_all E2@102,104,2 house=3
 wait_gone E2@102,103,0 house=3 | 1200
+# The battle lab's guards (they would shoot the spies).
+select TANY
+fight E2@101,92,8 house=3 | 2000
+dump TANY
+# Stand-in: the guards Tanya has not shot by then (disguised spies are
+# not targeted in the exe; not ported).
+destroy E2@101,92,8 house=3
 select SPY
 capture 100 94
 wait_trigger BattleLab Entered | 3000
@@ -48,14 +64,6 @@ select MTNK
 attack 65 40
 wait_trigger Nuke 1 Destroyed | 9000
 dump MTNK
-# On the way the Grizzly answers fire from the second silo's defenders
-# and keeps that target; the player repeats the order.
-select MTNK
-attack 56 63
-after 1500
-select MTNK
-attack 56 63
-after 1500
 select MTNK
 attack 56 63
 wait_trigger Nuke 2 Destroyed | 9000

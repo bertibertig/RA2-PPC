@@ -848,6 +848,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Brücke) und zerstören ihn.
 - [ ] Missionswechsel ALL04 → ALL05 (b611ad5): ALL04 gewinnen, während
       die KI noch etwas baut → ALL05 lädt ohne Absturz.
+- [ ] Raketentruppe gehorcht (ALL02, noch nicht committet): die
+      Raketensoldaten nach „Rocketeers Become USA“ auf die Verteidiger
+      ansetzen → sie verlassen ihren Schwebepunkt und greifen an.
+- [ ] SOV03 mit Basis und Armee (noch nicht committet): Basis bauen,
+      sieben Rhinos und Wehrpflichtige mit Yuris Psi-Einheiten zuerst
+      gegen Tor und Bunker, dann gegen die Laborwachen schicken → die
+      Wachen fallen (Yuri übernimmt einen Grizzly), der Ingenieur
+      erreicht das Labor, das Leuchtfeuer entsteht, Mission gewonnen.
 - [ ] Automatische Zielwahl in der Kampagne (agent G, d42e81e): in jeder
       Kampagnenmission schießen eigene und feindliche Einheiten im
       Bewachen-Modus ohne Befehl auf Gegner in Reichweite (auch

@@ -489,7 +489,11 @@ bool InfantryClass::Ready_To_Commence(void) const
 {
     if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
         return false;
-    if (Is_Locomotor_Moving() && Mission != MISSION_GUARD && Mission != MISSION_HUNT) {
+    // Phase 7 m7.4: the locomotor's vtable +0x80 (Is_Moving_Now), as
+    // UnitClass 0x00707A40: a jumpjet infantry hovering at its team's
+    // destination stays "moving" and never left the team's Move for the
+    // player's order (ALL02's rocketeers).
+    if (Locomotor != 0 && Locomotor->Is_Moving_Now() && Mission != MISSION_GUARD && Mission != MISSION_HUNT) {
         if (Mission != MISSION_ATTACK || TarCom != 0)
             return false;
     }
