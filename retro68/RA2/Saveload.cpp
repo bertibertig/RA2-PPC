@@ -1278,6 +1278,14 @@ bool Load_Game(char const *file)
         free(contents);
         return false;
     }
+    // Port: the re-read (Init_Side_Art -> Init_For_House) replaced the side
+    // art the gadgets held (radar, command bar and sidebar buttons: shapes
+    // in the side's MIX, the command bar's shapes); the screen set-up of
+    // Run_Game (Conquer.cpp) wires them again. Get_All then restores the
+    // sidebar strips over the cleared ones.
+    Map.Init_IO();
+    Map.Activate(1);
+    Map.Reposition_Buttons();
     Remove_Dynamic_Objects();
     Swizzle_Reset();
     ok = Get_All(state);

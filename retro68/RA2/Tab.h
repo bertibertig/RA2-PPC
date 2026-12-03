@@ -71,6 +71,7 @@ public:
     virtual bool Activate(int control);
 
     // game.exe 0x006A1880 (inferred name): the buttons into their slots.
+    void Init_Command_Bar(void);
     static void Layout_Command_Buttons(void);
     // game.exe 0x006A1AB0 (inferred name): the bar's buttons into the
     // button list (the open bar).

@@ -3,6 +3,8 @@
 // SidebarClass of game.exe 1.006 (Sidebar.h), Sidebar.CPP.
 
 #include "Sidebar.h"
+
+#include <new>
 #include "Wwmous.h"
 
 #include "Convert.h"
@@ -407,8 +409,16 @@ void SidebarClass::Init_For_House(void)
     unsigned char const *source = UI_Sidebar_Palette();
     for (int i = 0; i < 0x300; i++)
         palette[i] = source != 0 ? source[i] : 0;
-    delete SidebarDrawer;
-    SidebarDrawer = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+    // Port: a second call (a load re-reads the scenario, Saveload.cpp)
+    // rebuilds the convert in place, so the buttons that hold it (radar,
+    // command bar, sidebar; their Init_IO does not run again after a
+    // load) keep a valid drawer. The exe deletes and allocates anew.
+    if (SidebarDrawer != 0) {
+        SidebarDrawer->~ConvertClass();
+        new (SidebarDrawer) ConvertClass(palette, palette, PrimarySurface, 1, false);
+    } else {
+        SidebarDrawer = new ConvertClass(palette, palette, PrimarySurface, 1, false);
+    }
 
     ClockShape = (SHPStruct *)Load_Whole_File_Ex("GCLOCK2.SHP", &ArtAllocated[7]);
     Load_Button_Shape(SidebarSellButton, "SELL.SHP");
