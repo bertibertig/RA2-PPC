@@ -5880,6 +5880,71 @@ in the scratchpad only (numbers, no game data).
   game plays on (SAVE4823: harvesters, new AI teams and buildings).
   Not run in QEMU or on the PowerBook.
 
+## Save games: map objects and effects (m7.2, agent J, 2026-12-02)
+
+Verified against ALL01T.sav, SOV01T.sav, SAVE0029.SAV and SAVE4823.SAV
+(1.006, ra2ref) with scratchpad scripts over save_walk's object offsets
+and with `tools/save_compare.py` (numbers only). Layouts:
+re/formats/save.md "Map objects and effects".
+
+- **TerrainClass** Load 0x006E4570 takes the object out of the unique ID
+  table (0x00ABFF58) before the image is read and adds it again with the
+  saved ID; the constructor 0x006E33D0 adds every terrain object to that
+  table and the destructor 0x006E3620 takes it out (the port does the
+  same now). In the samples: strength 200, IsDown set, the ground layer,
+  the stage timer with start 0 and 0 left (its unused word +0xA0 holds
+  stack garbage), step 1, the types announced TerrainTypes, screen
+  points of the map's extent. 344 (ALL01T), 746 (SOV01T) and 206 (both
+  skirmish saves) terrain objects.
+- **The scenario's terrains**: LoadGame clears every object of the
+  scenario before Get_All (Clear_Scenario 0x0065D370), the terrains
+  too. The cells' occupier chains, occupation bits and TerrainAround
+  counts come with the save's cells, so the loaded terrains need no Mark.
+- **AnimClass** Load 0x00422C30: besides the swizzles (+0xB0 type, +0xB4
+  owner object, +0x15C bullet) the palette pointer +0xBC is found again
+  from the index +0xC0 that Save 0x00422D50 stores (the ColorScheme list
+  0x00AB6EFC; -1 for none). The two sound controllers (+0x180, +0x194)
+  are raw memory in the save. Samples: 35/44/48/71 anims, brightness
+  1000 or a light value (882, 914), accumulator 1.0, draw flags 0x600 or
+  0x1600, RemainingIterations 0xFF on the looping ones.
+- **BulletClass**: Bullet.h had several offsets wrong (comments only:
+  target, speed, warhead, weapon, bright, the arm timer, the
+  coordinates). The constructor 0x0045F3B0, Init 0x0045F4F0, MoveTo
+  0x004616B0, the AI's start and Load's swizzles give +0xCC bright,
+  +0xD0 velocity, +0xF4 target, +0xF8 speed, +0x110 warhead, +0x118
+  weapon, +0x11C source, +0x128 target coordinate, +0x138 damage
+  multiplier, +0x13C an anim, +0x140 the explode flag; the BulletData
+  block +0xA4..+0xCB follows YRpp's layout (no sample save has a bullet
+  in flight). The AI waits while +0x13C is set and the explode flag is
+  up; a bullet (or a parasite, +0x44) with that anim set is put back
+  into the list 0x00AC0BF8 by its Load (not ported: the port's bullets
+  start no such anim).
+- **ParticleClass** Save 0x0060A650 sets +0x120 to 1 after writing the
+  image; nothing else in 1.006 reads it (the constructor clears it).
+- **ParticleSystemClass**: each sample has exactly one, the gas system
+  (type GasCloudSys, lifetime -1, no particles, at 0xA80,0xA80), and the
+  globals block's GasSystem pointer names it. The technos' pointers to
+  their systems (+0x25C, +0x260, +0x268) now resolve after a load.
+- **LightSourceClass** (0x4C) and **ParasiteClass** (0x58) have no port
+  class for the game yet; LightSource.cpp and Parasite.cpp are carrier
+  classes that load and save the exe's fields only. ALL01T's 18 and
+  SOV01T's 36 lights: intensities 10, 200 and -149, tints 10..750,
+  detail level 2, visibilities 3500..5000. ALL01T's four parasites
+  belong to the four ADOG attack dogs (no victim, timers at 0). In the
+  port a parasite goes with its owner (a Detach_All hook); both lists
+  empty with the scenario.
+- **Map +0x1158** (the tagged cells, saved after the cells): CellStructs;
+  the exe's CellClass::ReplaceTag adds the cell every time it tags it:
+  ALL01T has 360 entries and SOV01T 316, each cell twice. The port's
+  list (Tag.cpp) is now the save's (order and duplicates kept).
+- **Combat's delete queue** (port): Load_Game deletes the scenario's
+  units, whose spawn managers queue their nodes with Combat_Remove while
+  the vector loops delete those nodes; the next flush deleted them a
+  second time (ALL01T crashed in Combat_Flush_Deletes once the loaded
+  objects reused the freed blocks). ~ObjectClass now takes the object
+  out of the queue (Combat_Unqueue) and Load_Game flushes the queue
+  before the scenario clear.
+
 ## Phase 7 m7.4: the campaigns (branch phase7-campaigns)
 
 - **Starting a mission directly.** Port-only switch `RA2_START_MISSION`

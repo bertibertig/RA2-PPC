@@ -11,6 +11,7 @@
 #include <stdlib.h>
 
 #include "CoordTypes.h"
+#include "Lzo.h"
 #include "ra2_platform.h"
 
 typedef char Persist_Pointer_Is_32_Bit[sizeof(void *) == 4 ? 1 : -1];
@@ -29,13 +30,133 @@ void Persist_Log(char const *format, ...)
 // PersistStream
 
 PersistStream::PersistStream(bool loading) :
-    Loading(loading), Failed(false), Data(0), Size(0), Capacity(0), Position(0)
+    Loading(loading), Failed(false), Data(0), Size(0), Capacity(0), Position(0), Packed(false), WindowStart(0),
+    Window(0), Source(0), SourceSize(0), Blocks(0), BlockCount(0), Out(0), OutSize(0), OutCapacity(0)
 {
 }
 
 PersistStream::~PersistStream(void)
 {
     free(Data);
+    free(Blocks);
+    free(Out);
+}
+
+static unsigned Get_LE32(unsigned char const *p)
+{
+    return p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned)p[3] << 24);
+}
+
+static void Put_LE32(unsigned char *p, unsigned v)
+{
+    p[0] = (unsigned char)v;
+    p[1] = (unsigned char)(v >> 8);
+    p[2] = (unsigned char)(v >> 16);
+    p[3] = (unsigned char)(v >> 24);
+}
+
+enum { PACK_BLOCK = 0x10000 };
+
+bool PersistStream::Open_Packed(unsigned char const *contents, unsigned size)
+{
+    Packed = true;
+    Source = contents;
+    SourceSize = size;
+    Data = (unsigned char *)malloc(PACK_BLOCK);
+    if (Data == 0)
+        return false;
+    Capacity = PACK_BLOCK;
+    unsigned count = 0;
+    for (unsigned at = 0; at + 8 <= size; at += 8 + Get_LE32(contents + at))
+        count++;
+    Blocks = (unsigned *)malloc(sizeof(unsigned) * (count ? count : 1));
+    if (Blocks == 0)
+        return false;
+    BlockCount = 0;
+    for (unsigned at = 0; at + 8 <= size; at += 8 + Get_LE32(contents + at)) {
+        if (Get_LE32(contents + at) > size - at - 8) {
+            Persist_Log("CONTENTS block of %u bytes past the end", Get_LE32(contents + at));
+            return false;
+        }
+        Blocks[BlockCount++] = at;
+    }
+    if (BlockCount == 0)
+        return false;
+    // Every block but the last holds 65,536 bytes; the last one's header
+    // may claim as much while its LZO data ends early (ALL01T.sav).
+    if (!Load_Block(BlockCount - 1))
+        return false;
+    Size = (BlockCount - 1) * PACK_BLOCK + Window;
+    Position = 0;
+    return Load_Block(0);
+}
+
+bool PersistStream::Load_Block(unsigned index)
+{
+    if (index >= BlockCount)
+        return false;
+    unsigned at = Blocks[index];
+    unsigned got = 0;
+    LZO1X_Decompress(Source + at + 8, Get_LE32(Source + at), Data, &got, PACK_BLOCK);
+    if (index + 1 < BlockCount && got != PACK_BLOCK) {
+        Persist_Log("CONTENTS block %u unpacks to %u bytes", index, got);
+        Window = 0;
+        return false;
+    }
+    WindowStart = index * PACK_BLOCK;
+    Window = got;
+    return true;
+}
+
+void PersistStream::Begin_Packed(void)
+{
+    Packed = true;
+    Data = (unsigned char *)malloc(PACK_BLOCK);
+    Capacity = Data != 0 ? PACK_BLOCK : 0;
+    if (Data == 0) {
+        Persist_Log("out of memory (%u bytes)", (unsigned)PACK_BLOCK);
+        Failed = true;
+    }
+    WindowStart = 0;
+    Window = 0;
+}
+
+bool PersistStream::Flush_Block(void)
+{
+    if (Window == 0)
+        return true;
+    unsigned need = OutSize + 8 + Window + Window / 16 + 67;
+    if (need > OutCapacity) {
+        unsigned capacity = OutCapacity ? OutCapacity : 1u << 18;
+        while (capacity < need)
+            capacity += capacity / 2;
+        unsigned char *out = (unsigned char *)realloc(Out, capacity);
+        if (out == 0) {
+            Persist_Log("out of memory (%u bytes of packed state)", capacity);
+            Failed = true;
+            return false;
+        }
+        Out = out;
+        OutCapacity = capacity;
+    }
+    unsigned clen = LZO1X_Compress(Data, Window, Out + OutSize + 8);
+    Put_LE32(Out + OutSize, clen);
+    Put_LE32(Out + OutSize + 4, Window);
+    OutSize += 8 + clen;
+    WindowStart += Window;
+    Window = 0;
+    return true;
+}
+
+bool PersistStream::Finish_Packed(unsigned char **contents, unsigned *size)
+{
+    if (Failed || !Flush_Block())
+        return false;
+    *contents = Out;
+    *size = OutSize;
+    Out = 0;
+    OutSize = OutCapacity = 0;
+    return true;
 }
 
 bool PersistStream::Read(void *buffer, unsigned size)
@@ -47,15 +168,62 @@ bool PersistStream::Read(void *buffer, unsigned size)
         memset(buffer, 0, size);
         return false;
     }
-    memcpy(buffer, Data + Position, size);
-    Position += size;
+    if (!Packed) {
+        memcpy(buffer, Data + Position, size);
+        Position += size;
+        return true;
+    }
+    unsigned char *to = (unsigned char *)buffer;
+    while (size > 0) {
+        if (Position < WindowStart || Position >= WindowStart + Window) {
+            if (!Load_Block(Position / PACK_BLOCK)) {
+                Failed = true;
+                memset(to, 0, size);
+                return false;
+            }
+        }
+        unsigned offset = Position - WindowStart;
+        unsigned n = Window - offset < size ? Window - offset : size;
+        memcpy(to, Data + offset, n);
+        to += n;
+        size -= n;
+        Position += n;
+    }
     return true;
+}
+
+bool PersistStream::Peek(unsigned position, void *buffer, unsigned size)
+{
+    if (!Loading || position + size > Size || position + size < position)
+        return false;
+    unsigned saved = Position;
+    bool failed = Failed;
+    Failed = false;
+    Position = position;
+    bool ok = Read(buffer, size);
+    Position = saved;
+    Failed = failed;
+    return ok;
 }
 
 bool PersistStream::Write(void const *buffer, unsigned size)
 {
     if (Failed)
         return false;
+    if (Packed) {
+        unsigned char const *from = (unsigned char const *)buffer;
+        while (size > 0) {
+            unsigned n = PACK_BLOCK - Window < size ? PACK_BLOCK - Window : size;
+            memcpy(Data + Window, from, n);
+            Window += n;
+            Size += n;
+            from += n;
+            size -= n;
+            if (Window == PACK_BLOCK && !Flush_Block())
+                return false;
+        }
+        return true;
+    }
     if (Size + size > Capacity) {
         unsigned capacity = Capacity ? Capacity : 1u << 20;
         while (capacity < Size + size)

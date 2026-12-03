@@ -94,9 +94,41 @@ public:
     // caller); writes `size` zero bytes on save.
     bool Skip(unsigned size);
 
+    // Copies `size` bytes at `position` without moving the read cursor
+    // (load only; false past the end).
+    bool Peek(unsigned position, void *buffer, unsigned size);
+
+    // Packed mode (Save_Game / Load_Game; CStreamClass in the exe): the
+    // state lives as the CONTENTS stream's LZO blocks (u32 compressed
+    // size, u32 size, LZO1X data; 65,536 bytes of state per block) and
+    // only one block is unpacked at a time, so a 5..11 MB state costs
+    // its compressed size plus 64 KB (the Mac's heap). Data then holds
+    // the current block (Window bytes from WindowStart); Size is the
+    // whole state's size and Position the cursor in it, as in the plain
+    // mode. The test aids keep the plain mode (the whole state in Data).
+    // Load: `contents` must stay valid while the stream is read.
+    bool Open_Packed(unsigned char const *contents, unsigned size);
+    // Save: Put_All writes block by block; Finish_Packed packs the last
+    // one and hands over the CONTENTS bytes (malloc'd).
+    void Begin_Packed(void);
+    bool Finish_Packed(unsigned char **contents, unsigned *size);
+
 private:
     PersistStream(PersistStream const &);
     PersistStream &operator=(PersistStream const &);
+
+    bool Packed;
+    unsigned WindowStart;            // state offset of Data[0]
+    unsigned Window;                 // valid bytes in Data
+    unsigned char const *Source;     // load: CONTENTS
+    unsigned SourceSize;
+    unsigned *Blocks;                // load: offset of block i's header in Source
+    unsigned BlockCount;
+    unsigned char *Out;              // save: the packed blocks so far
+    unsigned OutSize;
+    unsigned OutCapacity;
+    bool Load_Block(unsigned index);
+    bool Flush_Block(void);
 };
 
 // ---------------------------------------------------------------------

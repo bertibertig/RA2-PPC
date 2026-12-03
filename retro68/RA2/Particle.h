@@ -35,6 +35,13 @@ public:
                   ParticleSystemClass *system);
     virtual ~ParticleClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h) ----
+    // Load 0x0060A5E0 (ObjectClass's; +0x98 and +0x114 swizzled), Save
+    // 0x0060A650 (AbstractClass's, then +0x120 = 1 in memory); no extras.
+    explicit ParticleClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     static void *operator new(size_t size);
     static void operator delete(void *pointer);
 
@@ -99,6 +106,15 @@ public:
                         ObjectClass *target, TechnoClass *owner, CoordStruct const &target_coord);
     virtual ~ParticleSystemClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h) ----
+    // Load 0x0060CD30 (ObjectClass's; +0x98, +0xCC, +0xD0 swizzled; then
+    // the particle vector: u32 count + the particles' swizzle IDs), Save
+    // 0x0060CEA0 (AbstractClass's, then the same vector).
+    explicit ParticleSystemClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // ---- end Phase 7 ----
+
     virtual RTTIType What_Am_I(void) const { return RTTI_PARTICLESYSTEM; }
     virtual int Size_Of(void) const { return 0xE8; }
     virtual ObjectTypeClass const *Class_Of(void) const;
@@ -157,5 +173,8 @@ void Particle_Weapon_Fire(TechnoClass *techno, bool fire, bool spark,
 void Particle_Destroy_System(TechnoClass *techno);
 // Port: the counts for the logs (Logic: line).
 int Particle_Count(void);
+// Phase 7: 0x00A40D20, the scenario's one gas system (Particle.cpp's;
+// Put_All/Get_All's globals block saves it as a pointer).
+ParticleSystemClass *&Particle_Gas_System(void);
 
 #endif

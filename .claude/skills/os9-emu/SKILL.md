@@ -59,7 +59,7 @@ says "Session: 177 multiplayer maps".
 
 Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`, `EMU_RA2_INI=<file>` (the base of the generated ra2.ini, e.g. 800x600 to compare with ra2ref), `EMU_KEEP_INI=1`
 (e.g. with `skip_intros=1`), `EMU_TIMEOUT`, `EMU_BASE_IMAGE`,
-`EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
+`EMU_EXTRA_FILES` (more files for the game folder, e.g. a Windows save), `EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
 its monitor, DingusPPC by capturing its own XWayland window; read them to see
 the guest screen), `EMU_INSTALL_CD`, `QEMU_DISPLAY`.
 

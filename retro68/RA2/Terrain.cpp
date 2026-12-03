@@ -15,6 +15,8 @@
 #include "Map.h"
 #include "Mixfile.h"
 #include "Mouse.h"
+#include "Persist.h"  // Phase 7
+#include "PersistList.h"
 #include "Scenario.h"
 #include "Shape.h"
 #include "Tactical.h"
@@ -87,14 +89,65 @@ TerrainClass::TerrainClass(TerrainTypeClass *type, CellStruct const &cell) :
     }
     // The StageClass timer restarts (frame counter 0x00A40D2C, rate 0).
     Terrains.Add(this);
+    // Phase 7: the unique ID table (0x006E33D0 adds the object, the
+    // destructor 0x006E3620 takes it out; TerrainClass::Load re-adds it).
+    Unique_ID_Register(this);
 }
 
 TerrainClass::~TerrainClass(void)
 {
+    Unique_ID_Unregister(this);
     if (IsDown)
         Mark(MARK_UP);
     Terrains.Remove(this);
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The load constructor adds nothing to the
+// terrain vector (Get_All lists the loaded objects) and takes no unique
+// ID.
+TerrainClass::TerrainClass(NoInitClass const &x) :
+    ObjectClass(x),
+    Stage(0),
+    Type(0),
+    FieldB4(0),
+    Crumbling(0),
+    StageRate(0),
+    StageStep(1)
+{
+    ScreenPoint.X = 0;
+    ScreenPoint.Y = 0;
+}
+
+// The image (200 bytes): ObjectClass's part, StageClass at +0x98 (stage,
+// its CDTimerClass +0x9C, rate +0xA8, step +0xAC), the type +0xB0, the
+// bytes +0xB4/+0xB5 and the screen point +0xC0 (verified on the 344/746
+// terrains of ALL01T/SOV01T: strength 200, +0xAC 1, types announced
+// TerrainTypes, screen points of the map's extent).
+void TerrainClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.I32(0x98, Stage);
+    Persist_Timer(image, 0x9C, StageTimer);
+    image.I32(0xA8, StageRate);
+    image.I32(0xAC, StageStep);
+    image.Ptr(0xB0, Type);
+    image.U8(0xB4, FieldB4);
+    image.U8(0xB5, Crumbling);
+    image.I32(0xC0, ScreenPoint.X);
+    image.I32(0xC4, ScreenPoint.Y);
+}
+
+// game.exe 0x006E4570's fix-up: the object goes back into the unique ID
+// table under its saved ID (the cells' occupier lists, occupation bits
+// and TerrainAround counts come with the cells).
+void TerrainClass::Persist_Loaded(void)
+{
+    Unique_ID_Unregister(this);
+    Unique_ID_Register(this);
+}
+
+PERSIST_FACTORY(TerrainClass, RTTI_TERRAIN);
 
 ObjectTypeClass const *TerrainClass::Class_Of(void) const
 {

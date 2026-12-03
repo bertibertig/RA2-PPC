@@ -42,6 +42,7 @@
 #include "Building.h"
 #include "Bullet.h"
 #include "Cell.h"
+#include "Combat.h"
 #include "Externs.h"
 #include "Factory.h"
 #include "Foot.h"
@@ -49,6 +50,7 @@
 #include "House.h"
 #include "Infantry.h"
 #include "Layer.h"
+#include "LightSource.h"
 #include "Logic.h"
 #include "Lzo.h"
 #include "Map.h"
@@ -56,6 +58,7 @@
 #include "Mouse.h"
 #include "Movie.h"
 #include "Object.h"
+#include "Parasite.h"
 #include "Particle.h"
 #include "Persist.h"
 #include "Queue.h"
@@ -228,13 +231,11 @@ bool Fail(PersistStream &stream, char const *what)
 // u32 count, then each object (OleSaveToStream). Load: new objects are
 // added to `list` (matched ones are in it already). A record of a class
 // the port does not persist yet but whose extras are known is skipped
-// (Skip_Unported_Record; pointers to it become 0). `replace`: the list's
-// objects from the scenario load are deleted once the save's objects
-// load (the terrains: kept while their class is skipped).
+// (Skip_Unported_Record; pointers to it become 0).
 bool Skip_Unported_Record(PersistStream &stream, unsigned start);
 
 template<class T>
-bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list, bool replace = false)
+bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list)
 {
     Block = name;
     if (!stream.Loading) {
@@ -256,7 +257,6 @@ bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list, bool 
     if (!stream.I32(count) || count < 0)
         return Fail(stream, "count");
     int skipped = 0;
-    TypeList<T *> fresh;
     for (int i = 0; i < count; i++) {
         unsigned at = stream.Position;
         AbstractClass *object = Persist_Load_Object(stream);
@@ -272,18 +272,11 @@ bool Objects(PersistStream &stream, char const *name, TypeList<T *> &list, bool 
             continue;  // a scratch object (a type the port does not have)
         Loaded.Add(object);
         T *t = From_Abstract<T>(object);
-        if (t != 0) {
-            fresh.Add(t);
-            if (list.Index_Of(t) < 0)
-                list.Add(t);
-        }
+        if (t != 0 && list.Index_Of(t) < 0)
+            list.Add(t);
     }
     if (skipped > 0)
         RA2LogAlways("Get_All: %s: %d of %d objects skipped (their class does not persist yet)", name, skipped, count);
-    if (replace && fresh.Count() > 0)
-        for (int i = list.Count() - 1; i >= 0; i--)
-            if (fresh.Index_Of(list[i]) < 0)
-                delete list[i];
     return true;
 }
 
@@ -361,18 +354,16 @@ bool Unkept_Vector(PersistStream &stream, char const *name, unsigned size, int *
 // The records Get_All may skip: the classes the port does not persist
 // yet whose extras are known (re/formats/save.md, the class extras;
 // tools/save_walk.py): each vector's element size. Exercised by the
-// sample saves: Terrain, Anim, ParticleSystem, LightSource, Parasite,
-// TAction, TEvent, WaypointPath; the others from the exe's Save only.
+// sample saves: TAction, TEvent, WaypointPath (Terrain, Anim, Bullet,
+// Particle, ParticleSystem, LightSource and Parasite persist since agent
+// J's m7.2 part); the others from the exe's Save only.
 struct SkipClass {
     char const *Name;
     int Vectors;
     unsigned Size[2];
 };
 SkipClass const SkipClasses[] = {
-    {"TerrainClass", 0, {0, 0}},       {"AnimClass", 0, {0, 0}},
-    {"ParticleSystemClass", 1, {4, 0}}, {"ParticleClass", 0, {0, 0}},
-    {"LightSourceClass", 0, {0, 0}},   {"ParasiteClass", 0, {0, 0}},
-    {"BulletClass", 0, {0, 0}},        {"VoxelAnimClass", 0, {0, 0}},
+    {"VoxelAnimClass", 0, {0, 0}},
     {"TActionClass", 0, {0, 0}},       {"TEventClass", 0, {0, 0}},
     {"WaypointPathClass", 1, {12, 0}}, {"WaveClass", 1, {4, 0}},
     {"FoggedObjectClass", 1, {16, 0}}, {"EMPulseClass", 0, {0, 0}},
@@ -386,7 +377,8 @@ bool Skip_Unported_Record(PersistStream &stream, unsigned start)
     if (start + 16 > stream.Size)
         return false;
     PersistCLSID clsid;
-    memcpy(clsid.Bytes, stream.Data + start, 16);
+    if (!stream.Peek(start, clsid.Bytes, 16))
+        return false;
     PersistClassEntry const *entry = Persist_Class_By_CLSID(clsid);
     if (entry == 0)
         return false;
@@ -542,7 +534,8 @@ bool Rules_Block(PersistStream &stream)
     if (stream.Loading) {
         if (stream.Position + 0x14C0 > stream.Size)
             return Fail(stream, "image");
-        unsigned char const *p = stream.Data + stream.Position + 0xD4;
+        unsigned char p[4] = {0, 0, 0, 0};
+        stream.Peek(stream.Position + 0xD4, p, 4);
         RuleVeinholeBytes = (int)(p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned)p[3] << 24));
         Persist_Log("Get_All: the rules image skipped (the port keeps RULES.INI's)");
     }
@@ -647,7 +640,10 @@ bool Map_Block(PersistStream &stream)
                 Loaded.Add(cell);
         }
     }
-    Unkept_Vector(stream, "Map +0x115C", 4);
+    // The tagged cells (+0x1158; Tag.cpp's list).
+    Block = "Map +0x1158 tagged cells";
+    if (!Tagged_Cells_Persist(stream))
+        return Fail(stream, "the tagged cells");
     Unkept_Vector(stream, "Map +0xD4", 4);
     return !stream.Failed;
 }
@@ -656,12 +652,9 @@ bool Map_Block(PersistStream &stream)
 bool Globals_Block(PersistStream &stream)
 {
     Block = "globals";
-    // 0x00A40D20 GasSystem: file-local in Particle.cpp (anonymous
-    // namespace) until its owner exports it; written 0, ignored on load.
-    unsigned gas = 0;
-    stream.U32(gas);
-    if (stream.Loading && gas != 0)
-        Persist_Log("Get_All: the gas particle system pointer not kept (Particle.cpp's GasSystem)");
+    // 0x00A40D20 GasSystem (Particle.cpp): the scenario's gas system,
+    // swizzled to the loaded ParticleSystemClass.
+    stream.Ptr(Particle_Gas_System());
     stream.Ptr(PlayerPtr);       // 0x00A35DB4
     stream.I32(Frame);           // 0x00A40D2C
     if (stream.Loading)
@@ -774,6 +767,12 @@ bool Vox_Block(PersistStream &stream)
 void Remove_Dynamic_Objects(void)
 {
     Scen.Random.Disabled = true;
+    // The particle systems first (each one clears its owner's pointer to
+    // it and removes its particles; GasSystem goes with its system).
+    while (ParticleSystemClass::Array.Count() > 0)
+        delete ParticleSystemClass::Array[ParticleSystemClass::Array.Count() - 1];
+    while (ParticleClass::Array.Count() > 0)
+        ParticleClass::Array[ParticleClass::Array.Count() - 1]->Remove();
     while (Units.Count() > 0)
         delete Units[Units.Count() - 1];
     while (Infantry.Count() > 0)
@@ -782,12 +781,17 @@ void Remove_Dynamic_Objects(void)
         delete Buildings[Buildings.Count() - 1];
     while (Aircraft.Count() > 0)
         delete Aircraft[Aircraft.Count() - 1];
-    // The terrains stay until the save's load (Objects, replace): while
-    // TerrainClass does not persist, the scenario's trees remain.
+    // The scenario's terrain objects go too: the save holds every
+    // terrain object of the map (the cells' occupier lists, occupation
+    // bits and TerrainAround counts come with the save's cells).
+    while (Terrains.Count() > 0)
+        delete Terrains[Terrains.Count() - 1];
     while (AnimClass::Array.Count() > 0)
         delete AnimClass::Array[AnimClass::Array.Count() - 1];
     while (BulletClass::Array.Count() > 0)
         delete BulletClass::Array[BulletClass::Array.Count() - 1];
+    LightSourceClass::Clear_All();
+    ParasiteClass::Clear_All();
     for (int i = 0; i < LAYER_COUNT; i++)
         Layers[i].Clear();
     Logic.Clear();
@@ -859,7 +863,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "WaypointPaths 0x00B25590", WaypointPaths);
     ok = ok && Objects(stream, "SmudgeTypes", SmudgeTypeClass::Array);
     ok = ok && Objects(stream, "OverlayTypes", OverlayTypeClass::Array);
-    ok = ok && Objects_Unlisted(stream, "LightSources 0x00A6E818");
+    ok = ok && Objects(stream, "LightSources 0x00A6E818", LightSourceClass::Array);
     ok = ok && Objects_Unlisted(stream, "BuildingLights 0x00866220");
     ok = ok && Objects(stream, "Sides", SideClass::Array);
     ok = ok && Objects(stream, "Tiberiums", TiberiumClass::Array);
@@ -868,7 +872,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "Supers", Supers);
     ok = ok && Unkept_Vector(stream, "super timers 0x00A35DB8", 4);
     ok = ok && Objects(stream, "TerrainTypes", TerrainTypeClass::Array);
-    ok = ok && Objects(stream, "Terrains", Terrains, true);
+    ok = ok && Objects(stream, "Terrains", Terrains);
     ok = ok && Objects_Unlisted(stream, "FoggedObjects 0x00865E90");
     ok = ok && Objects_Unlisted(stream, "AlphaShapes 0x0083C648");
     ok = ok && Objects_Unlisted(stream, "Waves 0x00A40BE8");
@@ -876,7 +880,7 @@ static bool All(PersistStream &stream)
     ok = ok && Unkept_Vector(stream, "radar events 0x0063C310", 0x40);
     ok = ok && Unkept(stream, "radar events 0x00AB67B8", 4);
     ok = ok && Objects_Unlisted(stream, "CaptureManagers 0x008505A0");
-    ok = ok && Objects_Unlisted(stream, "Parasites 0x00A76430");
+    ok = ok && Objects(stream, "Parasites 0x00A76430", ParasiteClass::Array);
     ok = ok && Objects_Unlisted(stream, "Temporals 0x00AC02E0");
     ok = ok && Objects_Unlisted(stream, "SpawnManagers 0x00ABD028");
     for (int i = 0; ok && i < 400; i++)  // AircraftTrackerClass 0x00839EA0 (0x00413590)
@@ -1113,7 +1117,10 @@ bool Save_Game(char const *file, wchar_t const *description)
     info.PlayTime = info.StartTime;
     info.LastSaveTime = info.StartTime;
 
+    // The state is packed block by block as Put_All writes it (the
+    // exe's CStreamClass over CONTENTS), never held whole.
     PersistStream state(false);
+    state.Begin_Packed();
     Swizzle_Reset();
     bool ok = Put_All(state);
     if (!ok || state.Failed) {
@@ -1122,7 +1129,7 @@ bool Save_Game(char const *file, wchar_t const *description)
     }
     unsigned char *contents = 0;
     unsigned contents_size = 0;
-    if (!Saveload_Pack_Contents(state, &contents, &contents_size))
+    if (!state.Finish_Packed(&contents, &contents_size))
         return false;
 
     static wchar_t const app[] = {'S', 'U', 'N', '.', 'E', 'X', 'E', 0};
@@ -1185,19 +1192,22 @@ bool Load_Game(char const *file)
         RA2LogAlways("Load_Game: %s has no CONTENTS", file);
         return false;
     }
+    // Unpacked one 64 KB block at a time while Get_All reads (the Mac's
+    // heap has no room for a whole 5..11 MB state); `contents` stays
+    // until the stream is done.
     PersistStream state(true);
-    bool ok = Saveload_Unpack_Contents(contents, contents_size, state);
-    free(contents);
-    if (!ok || state.Size < 0x2460) {
-        RA2LogAlways("Load_Game: %s: CONTENTS does not unpack", file);
-        return false;
-    }
+    bool ok = state.Open_Packed(contents, contents_size);
+    unsigned char b[4] = {0, 0, 0, 0};
     // The scenario the save was made in: Scen +0x83C of the image.
     char name[0x105];
-    memcpy(name, state.Data + 0x83C, 0x104);
+    memset(name, 0, sizeof(name));
+    if (!ok || state.Size < 0x2460 || !state.Peek(0x83C, name, 0x104) || !state.Peek(0x224C, b, 4)) {
+        RA2LogAlways("Load_Game: %s: CONTENTS does not unpack", file);
+        free(contents);
+        return false;
+    }
     name[0x104] = 0;
-    int index = (int)(state.Data[0x224C] | (state.Data[0x224D] << 8) | (state.Data[0x224E] << 16) |
-                      ((unsigned)state.Data[0x224F] << 24));
+    int index = (int)(b[0] | (b[1] << 8) | (b[2] << 16) | ((unsigned)b[3] << 24));
     Persist_Log("Load_Game: %s, scenario %s, game type %d, %u bytes of state", file, name, info.GameType,
                 state.Size);
 
@@ -1216,13 +1226,22 @@ bool Load_Game(char const *file)
     for (int i = 0; i < Factories.Count(); i++)
         if (Factories[i]->Object != 0)
             Factories[i]->Abandon();
+    // The objects combat queued for deletion after this frame's flush
+    // (Combat_Remove: off the map, still in their vectors) go now, as at
+    // the end of a frame. Objects the clear below deletes leave the queue
+    // themselves (~ObjectClass, Combat_Unqueue): the units' spawn
+    // managers queue their nodes while the vector loops delete them.
+    Combat_Flush_Deletes();
     if (!Read_Scenario(name)) {
         RA2LogAlways("Load_Game: the scenario %s does not load", name);
+        free(contents);
         return false;
     }
     Remove_Dynamic_Objects();
     Swizzle_Reset();
-    if (!Get_All(state)) {
+    ok = Get_All(state);
+    free(contents);
+    if (!ok) {
         RA2LogAlways("LOADING GAME [%s] FAILED", file);
         return false;
     }
@@ -1232,6 +1251,13 @@ bool Load_Game(char const *file)
     // (not ported), 0x00A40D04 (the in-game sidebar blit, not ported),
     // GameActive 0x00A40380, 0x006F30F0 (TextLabel, not ported).
     Map_Init_Zones();
+    // The tab and sidebar redraw (TabClass vf8 / vf36, Sidebar vf22):
+    // the command bar and the side art are drawn again everywhere (on the
+    // Mac the scenario re-read left the command bar empty).
+    Map.IsToRedrawBar = true;
+    Map.IsToRedraw = true;
+    Map.IsToFullRedraw = true;
+    Map.Flag_To_Redraw(true);
     // The AI's base edge cells (House +0x5610) come from the save
     // (BaseClass load 0x0042C6A0, vector at Base +0x20).
     TiberiumClass::Init_Growth();
@@ -1275,6 +1301,15 @@ bool Saveload_Autotest_Frame(int frame)
         // test game ends here.
         if (!ok)
             return false;
+        // RA2_RESAVE_FILE=<file>: saved again at once, before any frame
+        // runs (agent J's check: the loaded objects written back compare
+        // with the save's, tools/save_compare.py).
+        char const *resave = RA2GetEnv("RA2_RESAVE_FILE");
+        if (resave != 0) {
+            static wchar_t const text[] = {'R', 'e', 's', 'a', 'v', 'e', 0};
+            ok = Save_Game(resave, text);
+            RA2LogAlways("Saveload: resave to %s at frame %d %s", resave, Frame, ok ? "done" : "FAILED");
+        }
     }
     return true;
 }

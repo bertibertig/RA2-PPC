@@ -155,6 +155,28 @@ cells, 22 HouseTypes, 8 Houses, 19 Units, 40 Infantry, 190 Buildings,
 11 Aircraft, 35 Anims, 435 TActions, 132 TEvents, 18 LightSources, 344
 Terrains, 4 Parasites, 7 SpawnManagers (`save_walk.py --blocks`).
 
+### Map objects and effects (m7.2, agent J)
+
+Images (offsets in the object; ObjectClass's part ends at +0x98) and the
+Load functions' fix-ups. Pointers are swizzle IDs.
+
+| Class (size) | Load / Save | Fields |
+|---|---|---|
+| TerrainClass (0xC8) | 0x006E4570 / 0x006E4700 | +0x98 stage, +0x9C timer (start, unused, left), +0xA8 rate, +0xAC step, +0xB0 type, +0xB4/+0xB5 bytes (+0xB5 falling frame), +0xC0/+0xC4 screen point. Load takes the object out of the unique ID table (0x00ABFF58) and puts it back with the saved ID; swizzles +0xB0 |
+| AnimClass (0x1A8) | 0x00422C30 / 0x00422D50 | +0x98 stage, +0x9C/+0xA4 timer start/left, +0xA8 rate, +0xAC step, +0xB0 type, +0xB4 owner object, +0xB8 (-1), +0xBC palette (Load: from the ColorScheme list 0x00AB6EFC by the index +0xC0, which Save fills), +0xE4 brightness, +0xE8 ZAdjust, +0xEC YSortAdjust, +0x159, +0x15C bullet, +0x164 loop delay, +0x168 double, +0x170 draw flags, +0x175 iterations, +0x178, +0x17B..+0x17D flags, +0x180/+0x194 sound controllers. Swizzles +0xB0, +0xB4, +0x15C |
+| BulletClass (0x148) | 0x004637B0 / 0x004638F0 | +0x98 type, +0x9C owner, +0xA0 inaccurate, +0xA4 BulletData (after YRpp: timers +0xA4/+0xB0, location +0xBC, distance +0xC8), +0xCC bright, +0xD0 velocity (3 doubles), +0xE8..+0xF0 course lock, +0xF4 target, +0xF8 speed, +0xFC colour, +0x110 warhead, +0x114/+0x115 anim frame/rate, +0x118 weapon, +0x11C source, +0x128 target coord, +0x134 last cell, +0x138 damage multiplier, +0x13C anim, +0x140 explode flag, +0x144 range. Swizzles +0x98, +0x9C, +0xF4, +0x110, +0x118, +0x13C; with +0x13C set the bullet rejoins the list 0x00AC0BF8 |
+| ParticleClass (0x128) | 0x0060A5E0 / 0x0060A650 | +0x98 type, +0x9C colour (3 bytes), +0xA0 index, +0xA8 double, +0xB0 drift, +0xBC velocity (floats), +0xD4 speed, +0xD8 target, +0xE4 start, +0xF0 step, +0xFC direction, +0x108 position (floats), +0x114 system, +0x118/+0x11A counts, +0x11C/+0x11E/+0x11F state bytes, +0x120 (Save sets it to 1 after writing; unread), +0x121 done. Swizzles +0x98, +0x114 |
+| ParticleSystemClass (0xE8) | 0x0060CD30 / 0x0060CEA0 | +0x98 type, +0x9C offset, +0xA8 particle vector (data +0xAC, count +0xB8, growth +0xBC), +0xC0 target coord, +0xCC owner, +0xD0 target, +0xD4 spawn frames (float), +0xD8 lifetime, +0xDC spark frames, +0xE0 spotlight radius, +0xE4. Swizzles +0x98, +0xCC, +0xD0; extras: the particle pointers |
+| LightSourceClass (0x4C) | 0x00537BA0 / 0x00537BF0 | +0x24 intensity, +0x28 tint (3 ints), +0x34 detail level, +0x38 location, +0x44 visibility, +0x48 active. No pointers |
+| ParasiteClass (0x58) | 0x00606540 / 0x00606640 | +0x24 owner, +0x28 victim, +0x2C and +0x38 timers, +0x44 grapple anim, +0x48 state, +0x4C frame, +0x50 delay, +0x54. Swizzles +0x24, +0x28, +0x44; with +0x44 set it rejoins 0x00AC0BF8 |
+
+Map +0x1158 (the vector saved after the cells): CellStructs (X, Y as
+little-endian shorts) of the cells that got a tag; the exe adds a cell
+each time CellClass::ReplaceTag tags it (every entry twice in ALL01T and
+SOV01T: 360 and 316 entries). The globals block's first u32 (GasSystem
+0x00A40D20) is the gas particle system (the one ParticleSystemClass of
+each sample save).
+
 ### Info streams and SummaryInformation (SaveGame 0x006554A0)
 
 Plain streams: "Version" (i32 1), "Internal Version" (i32 0x288CC),
