@@ -280,6 +280,33 @@ void Clear_Cell_Tags(void)
     TaggedCells.Clear();
 }
 
+// Phase 7 (m7.2): ALL01T.sav has 360 entries, SOV01T.sav 316 (each cell
+// twice: the exe's ReplaceTag adds a cell every time it gets a tag; the
+// port's adds it once).
+bool Tagged_Cells_Persist(PersistStream &stream)
+{
+    int count = TaggedCells.Count();
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        if (count < 0 || count > 0x100000) {
+            stream.Failed = true;
+            return false;
+        }
+        TaggedCells.Clear();
+    }
+    for (int i = 0; i < count; i++) {
+        CellStruct cell;
+        if (!stream.Loading)
+            cell = TaggedCells[i];
+        if (!stream.I16(cell.X) || !stream.I16(cell.Y))
+            return false;
+        if (stream.Loading)
+            TaggedCells.Add(cell);
+    }
+    return true;
+}
+
 // game.exe 0x0049CFD0 (the [CellTags] part)
 void Read_Cell_Tags(CCINIClass &ini)
 {

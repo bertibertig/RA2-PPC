@@ -214,6 +214,10 @@ deploy() {
     for file in $(guest_shots "$folder"); do
         hfs hdel "$folder:$file" 2>/dev/null || true
     done
+    # Save games of earlier runs (the Finder would open them at boot).
+    for file in $(hfs hls -1 "$folder" 2>/dev/null | grep -iE '\.sav$' || true); do
+        hfs hdel "$folder:$file" 2>/dev/null || true
+    done
     hfs hcopy -m "$BUILD_DIR/RA2PPC.bin" "$folder:RA2PPC"
     options="${EMU_OPTIONS:-$bundle/options.cfg}"
     if [[ -n "${EMU_AUTOTEST:-}" ]]; then
@@ -245,9 +249,18 @@ deploy() {
         hfs hdel "$folder:ra2.ini" 2>/dev/null || true
         hfs hcopy -r "$RUN_DIR/tmp/ra2.ini" "$folder:ra2.ini"
     fi
+    # EMU_EXTRA_FILES: more files for the game folder, e.g. a Windows
+    # save to load (copied raw under their own names; never commit them).
+    extra_names=""
+    for path in ${EMU_EXTRA_FILES:-}; do
+        name=$(basename -- "$path")
+        hfs hdel "$folder:$name" 2>/dev/null || true
+        hfs hcopy -r "$path" "$folder:$name"
+        extra_names="$extra_names $name"
+    done
     # The Finder opens every visible item in Startup Items at boot (text
     # files in SimpleText, folders as windows); only the app may stay visible.
-    for file in options.cfg $RA2_DATA_ITEMS $(map_packs "$bundle") $RA2_PORT_FILES ${script:+"$script"}; do
+    for file in options.cfg $RA2_DATA_ITEMS $(map_packs "$bundle") $RA2_PORT_FILES ${script:+"$script"} $extra_names; do
         hfs hattrib +i "$folder:$file" 2>/dev/null || true
     done
     unmount_work

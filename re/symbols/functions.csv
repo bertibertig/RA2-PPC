@@ -1132,8 +1132,8 @@ game.exe,0x00422b20,AnimClass::PointerExpired,Anim.cpp,named,rtti:ra1
 game.exe,0x00422ba0,,Anim.cpp,unknown,order
 game.exe,0x00422c10,,Anim.cpp,unknown,order
 game.exe,0x00422c20,,Anim.cpp,unknown,order
-game.exe,0x00422c30,AnimClass::vf5,Anim.cpp,named,rtti:ra1
-game.exe,0x00422d50,AnimClass::vf6,Anim.cpp,named,rtti:ra1
+game.exe,0x00422c30,AnimClass::Load,Anim.cpp,partial,m7.2 (agent J); palette +0xBC from its index +0xC0 and the bullet +0x15C not kept; port RA2/Anim.cpp Persist
+game.exe,0x00422d50,AnimClass::Save,Anim.cpp,partial,m7.2 (agent J); the palette index +0xC0 written -1 (no palette); port RA2/Anim.cpp Persist
 game.exe,0x00422db0,AnimClass::vfd,Anim.cpp,named,rtti:ra1
 game.exe,0x00422eb0,AnimClass::vf75,Anim.cpp,named,rtti:ra1
 game.exe,0x00422ec0,AnimClass::vf21,Anim.cpp,named,rtti:ra1
@@ -2038,8 +2038,8 @@ game.exe,0x00461c10,,Bullet.cpp,unknown,calls
 game.exe,0x00461de0,BulletClass::Explode,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
 game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,"m5.3; no lighting flash; Phase 7: the MindControl= branch (Mind_Control_Hit, no damage); the other special warheads not ported; port RA2/Bullet.cpp"
 game.exe,0x00462c50,,Bullet.cpp,unknown,order
-game.exe,0x004637b0,BulletClass::vf5,Bullet.cpp,named,rtti:ra1
-game.exe,0x004638f0,BulletClass::vf6,Bullet.cpp,named,rtti:ra1
+game.exe,0x004637b0,BulletClass::Load,Bullet.cpp,partial,m7.2 (agent J); the waiting list 0x00AC0BF8 (+0x13C) not ported; port RA2/Bullet.cpp Persist
+game.exe,0x004638f0,BulletClass::Save,Bullet.cpp,reconstructed,m7.2 (agent J); port RA2/Bullet.cpp Persist
 game.exe,0x00463910,BulletClass::vf1,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463930,BulletClass::vf2,Bullet.cpp,named,rtti:ra1
 game.exe,0x00463990,Create_Bullet,Bbdata.cpp,reconstructed,m5.3; BulletTypeClass::CreateBullet; port RA2/Bullet.cpp
@@ -7077,8 +7077,8 @@ game.exe,0x005375d0,,LightSource.cpp,unknown,near
 game.exe,0x00537830,LightSourceClass::UpdateLightConverts,LightSource.cpp,named,near yrpp
 game.exe,0x00537b50,LightSourceClass::vfd,LightSource.cpp,named,rtti:guess
 game.exe,0x00537b60,LightSourceClass::vf3,LightSource.cpp,named,rtti:guess
-game.exe,0x00537ba0,LightSourceClass::vf5,LightSource.cpp,named,rtti:guess
-game.exe,0x00537bf0,LightSourceClass::vf6,LightSource.cpp,named,rtti:guess
+game.exe,0x00537ba0,LightSourceClass::Load,LightSource.cpp,partial,m7.2 (agent J); save carrier only (no lighting); port RA2/LightSource.cpp
+game.exe,0x00537bf0,LightSourceClass::Save,LightSource.cpp,reconstructed,m7.2 (agent J); port RA2/LightSource.cpp
 game.exe,0x00537c10,LightSourceClass::vfc,LightSource.cpp,named,rtti:guess
 game.exe,0x00537c20,LightSourceClass::vfb,LightSource.cpp,named,rtti:guess
 game.exe,0x00537c30,LightSourceClass::vf8,LightSource.cpp,named,rtti:guess
@@ -10153,8 +10153,8 @@ game.exe,0x006061a0,,Techno.CPP,unknown,order
 game.exe,0x00606233,,Techno.CPP,unknown,order
 game.exe,0x00606240,ParasiteClass::ParasiteClass,Techno.CPP,named,calls yrpp
 game.exe,0x00606460,ParasiteClass::vfd,Parasite.cpp,named,rtti:guess
-game.exe,0x00606540,ParasiteClass::vf5,Parasite.cpp,named,rtti:guess
-game.exe,0x00606640,ParasiteClass::vf6,Parasite.cpp,named,rtti:guess
+game.exe,0x00606540,ParasiteClass::Load,Parasite.cpp,partial,m7.2 (agent J); save carrier only (no parasites); the waiting list 0x00AC0BF8 not ported; port RA2/Parasite.cpp
+game.exe,0x00606640,ParasiteClass::Save,Parasite.cpp,reconstructed,m7.2 (agent J); port RA2/Parasite.cpp
 game.exe,0x00606660,ParasiteClass::vf3,Parasite.cpp,named,rtti:guess
 game.exe,0x006066b0,ParasiteClass::UpdateGrapple,Parasite.cpp,named,calls yrpp
 game.exe,0x00606780,ParasiteClass::UpdateSquid,Parasite.cpp,named,calls yrpp
@@ -10211,8 +10211,8 @@ game.exe,0x0060a530,ParticleClass::vf47,Particle.cpp,named,rtti:guess
 game.exe,0x0060a550,ParticleClass::vf40,Particle.cpp,named,rtti:guess
 game.exe,0x0060a5a0,,Particle.cpp,unknown,order
 game.exe,0x0060a5b0,ParticleClass::In_Which_Layer,Particle.cpp,reconstructed,m5.3 finishing; LAYER_AIR; port RA2/Particle.h
-game.exe,0x0060a5e0,ParticleClass::vf5,Particle.cpp,named,rtti:guess
-game.exe,0x0060a650,ParticleClass::vf6,Particle.cpp,named,rtti:guess
+game.exe,0x0060a5e0,ParticleClass::Load,Particle.cpp,reconstructed,m7.2 (agent J); port RA2/Particle.cpp Persist
+game.exe,0x0060a650,ParticleClass::Save,Particle.cpp,partial,m7.2 (agent J); +0x120 = 1 after the save not ported (unread in 1.006); port RA2/Particle.cpp Persist
 game.exe,0x0060a670,ParticleClass::vf74,Particle.cpp,named,rtti:guess
 game.exe,0x0060a770,ParticleClass::vf3,Particle.cpp,named,rtti:guess
 game.exe,0x0060a7b0,ParticleClass::vfc,Particle.cpp,named,rtti:guess
@@ -10251,8 +10251,8 @@ game.exe,0x0060cb70,ParticleSystemClass::AI,ParticleSystem.cpp,reconstructed,m5.
 game.exe,0x0060cc70,ParticleSystemClass::vf11,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cc90,ParticleSystemClass::vf1d,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cca0,ParticleSystemClass::vfa,ParticleSystem.cpp,named,rtti:guess
-game.exe,0x0060cd30,ParticleSystemClass::vf5,ParticleSystem.cpp,named,rtti:guess
-game.exe,0x0060cea0,ParticleSystemClass::vf6,ParticleSystem.cpp,named,rtti:guess
+game.exe,0x0060cd30,ParticleSystemClass::Load,Particle.cpp,reconstructed,m7.2 (agent J); file name inferred (the port keeps it in Particle.cpp); port RA2/Particle.cpp Persist/Persist_Extra
+game.exe,0x0060cea0,ParticleSystemClass::Save,Particle.cpp,reconstructed,m7.2 (agent J); port RA2/Particle.cpp Persist/Persist_Extra
 game.exe,0x0060cf10,ParticleSystemClass::vfd,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cfb0,ParticleSystemClass::vf3,ParticleSystem.cpp,named,rtti:guess
 game.exe,0x0060cff0,ParticleSystemClass::vf3c,ParticleSystem.cpp,named,rtti:guess
@@ -14112,7 +14112,7 @@ game.exe,0x006e2fe0,,Terrain.cpp,unknown,near
 game.exe,0x006e3000,,Terrain.cpp,unknown,calls
 game.exe,0x006e3170,TerrainClass::vf56,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e33d0,TerrainClass::TerrainClass,Terrain.cpp,reconstructed,order; port RA2/Terrain.cpp (UnInit on a failed Unlimbo: kept in limbo; the swizzle ID list not ported)
-game.exe,0x006e3620,,Terrain.cpp,unknown,order
+game.exe,0x006e3620,TerrainClass::~TerrainClass,Terrain.cpp,partial,inferred name; m7.2 (agent J): the unique ID unregistered; port RA2/Terrain.cpp
 game.exe,0x006e37e0,TerrainClass::vf47,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e3850,TerrainClass::Clear_Occupation_Bits,Terrain.cpp,reconstructed,rtti:ra1 vf3b; port RA2/Terrain.cpp
 game.exe,0x006e38f0,TerrainClass::Mark_Occupation_Bits,Terrain.cpp,reconstructed,rtti:ra1 vf3a; port RA2/Terrain.cpp
@@ -14126,8 +14126,8 @@ game.exe,0x006e4120,TerrainClass::vf34,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e4260,TerrainClass::Read_INI,Terrain.cpp,reconstructed,order; inferred name; port RA2/Terrain.cpp
 game.exe,0x006e4380,,Terrain.cpp,unknown,order
 game.exe,0x006e4430,TerrainClass::Render,Terrain.cpp,partial,rtti:ra1 vf3f; port RA2/Terrain.cpp (no redraw flag +0x75: the callers force)
-game.exe,0x006e4570,TerrainClass::vf5,Terrain.cpp,named,rtti:ra1
-game.exe,0x006e4700,TerrainClass::vf6,Terrain.cpp,named,rtti:ra1
+game.exe,0x006e4570,TerrainClass::Load,Terrain.cpp,reconstructed,"m7.2 (agent J); the unique ID re-registered, +0xB0 swizzled; port RA2/Terrain.cpp Persist/Persist_Loaded"
+game.exe,0x006e4700,TerrainClass::Save,Terrain.cpp,reconstructed,m7.2 (agent J); AbstractClass::Save; port RA2/Terrain.cpp Persist
 game.exe,0x006e4720,TerrainClass::vfd,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e47a0,TerrainClass::vfa,Terrain.cpp,named,rtti:ra1
 game.exe,0x006e47d0,TerrainClass::Unlimbo,Terrain.cpp,reconstructed,rtti:ra1 vf35; port RA2/Terrain.cpp

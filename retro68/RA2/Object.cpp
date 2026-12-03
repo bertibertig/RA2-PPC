@@ -12,6 +12,7 @@
 #include <windows.h>
 
 #include "Ccini.h"
+#include "Combat.h"  // Phase 7: Combat_Unqueue
 #include "Ccfile.h"
 #include "Externs.h"
 #include "Mixfile.h"
@@ -160,7 +161,7 @@ ObjectTypeClass::~ObjectTypeClass(void)
 {
     Free_Voxels();
     if (ImageAllocated && Image != 0)
-        delete[] (char *)Image;
+        operator delete((void *)Image);  // Load_Alloc_Data: operator new
     Image = 0;
 }
 
@@ -244,7 +245,7 @@ void ObjectTypeClass::Load_Image(void)
     }
 
     if (ImageAllocated && Image != 0)
-        delete[] (char *)Image;
+        operator delete((void *)Image);  // Load_Alloc_Data: operator new
     Image = 0;
     ImageAllocated = false;
     Image = (SHPStruct const *)MixFileClass::Retrieve(name);
@@ -360,6 +361,10 @@ ObjectClass::~ObjectClass(void)
     Remove_From_Layer(this);
     Logic.Remove(this);
     Attach_Tag(0);  // m5.6
+    // Phase 7: out of combat's delete queue when deleted by other means
+    // (the scenario clear, Load_Game; a spawn manager's nodes are queued
+    // there while their vectors' loops delete them).
+    Combat_Unqueue(this);
 }
 
 // m5.6: game.exe 0x005D4430 (AttachTrigger)
