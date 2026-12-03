@@ -830,13 +830,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Einheiten greifen nichts von selbst an. SOV01: Wehrpflichtige an
       der zweiten Brückenhütte räumen die Feinde weg, bevor der Ingenieur
       hineingeht.
-- [ ] Bauleiste zählt die Warteschlange (agent G, noch nicht committet):
+- [ ] Bauleiste zählt die Warteschlange (agent G, cee486c):
       20 Wehrpflichtige in Auftrag geben → die Zahl 20 steht auf dem
       Bild, kein Absturz.
-- [ ] SOV05 spielbar (agent G, noch nicht committet): Wehrpflichtige und
+- [ ] SOV05 spielbar (agent G, cee486c): Wehrpflichtige und
       Crazy Ivans kämpfen sich die Straße bis zum Turm frei, die
       Tesla-Soldaten erreichen den Turm, danach Sieg.
-- [ ] Flak trifft Flieger (agent G, noch nicht committet): Flakgeschütz
+- [ ] Flak trifft Flieger (agent G, cee486c): Flakgeschütz
       oder Flakpanzer gegen Harrier/Flugzeuge → die Flieger nehmen
       Schaden und stürzen ab (Explosionsschaden in der Luft). Bekannt
       offen: gegen schwebende Raketentruppen (SOV07) platzen die
