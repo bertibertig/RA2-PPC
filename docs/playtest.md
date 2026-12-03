@@ -822,3 +822,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       kurz darauf explodiert das Gebäude.
 - [ ] Kampagnenende (phase7-campaigns, eb5cfc6): SOV12 gewinnen → Abspann
       (Endfilm und Credits).
+- [ ] Gedankenkontrolle (Agent I, d5a72ed): Yuri auf eine feindliche
+      Einheit ansetzen → kein Schaden, die Einheit wechselt die Farbe und
+      gehört Yuris Seite; ausgewählter Yuri zeigt eine Linie zum Opfer;
+      stirbt Yuri, kehrt das Opfer zur alten Seite zurück. SOV09: die
+      Yuris übernehmen den Präsidenten → Sieg.
+- [ ] Speichern mit Gedankenkontrolle (Agent I, d5a72ed): in SOV09 nach
+      einer Übernahme speichern und laden → das Opfer bleibt kontrolliert,
+      die Linie ist wieder da.
+- [ ] Kirows nach dem Intro (Agent I, 01fbf22): SOV11 – nach dem
+      Missionsstart beide Kirows auf Yuris Gebäude (CARUS03) ansetzen →
+      sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg.
