@@ -773,6 +773,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       unter Windows gespeicherte .SAV-Datei (Gefecht und Kampagne,
       etwa ALL01T.sav) in den Spielordner legen, über „Laden“ öffnen;
       Lage wie unter Windows, das Spiel läuft weiter.
+- [ ] Nach dem Laden (Phase 7, 8a907bb, 8baec40): Kraftwerk und
+      Bauhof zeigen ihre Animationen in normalen Farben (nicht bunt
+      verrauscht); die Befehlsleiste unten (Buttons) und die Radar-Knöpfe
+      sind vollständig und lassen sich anklicken — besonders auf dem Mac.
 - [ ] Gefechtsmodi (m7.4, be3aa32): im Gefecht-Setup unter „Karte
       wählen“ stehen genau „Schlacht“ und „Jeder gegen jeden“; mit
       „Jeder gegen jeden“ startet das Gefecht, und alle Computergegner

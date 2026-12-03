@@ -1483,7 +1483,12 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       sidebar shows the save's cameos (2642729).
 - [x] Port save → load mid-skirmish on the host (phase7-save.txt),
       in-game save through the dialog (phase7-save-dialog.txt).
-- [ ] The same in QEMU (Mac OS 9.2.2).
+- [x] The same in QEMU (Mac OS 9.2.2): port save → load
+      (phase7-save-dialog in QEMU) and SAVE4823.SAV
+      (phase7-load-windows-qemu.txt, 22324 objects): the game plays on;
+      after the load the buildings' anims (8a907bb) and the command bar
+      and radar buttons (8baec40, gadgets wired again after the scenario
+      re-read) are right.
 - [x] Same state check after a Windows load: SAVE4823.SAV loaded in
       ra2ref (in-game "Laden", first frame) and on the host: the same
       units, buildings, infantry, 9200 credits, sidebar cameos and tabs;
