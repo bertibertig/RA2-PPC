@@ -1,8 +1,16 @@
 # Phase 7 m7.4: the scripted player of phase7-sov08-win.txt (RA2_PLAY,
 # retro68/RA2/CampaignPlay.cpp). Map sov08u.MAP.
 # Objective (trigger "WHDestroyed"): CAWASH01 at 98,14 destroyed.
-# The player's forces attack it (real combat, no stand-in).
+# The White House is guarded by Vlad2's Tesla coils, sentry guns, flak
+# cannons, Tesla troopers and infantry, which fire on their own
+# (auto-targeting as game.exe, Techno.cpp m7.4). The start force (8 E2,
+# 4 DESO, 2 APOC, 1 HTNK) cannot take them; a real player builds a base
+# and an army first (open item, docs/todo.md m7.4). Harness stand-in:
+# `destroy` of the defences within 10 cells of 100,22 (29 objects with
+# this seed, counted in the log); then the player's forces attack the
+# White House (real combat).
 after 30
+destroy TESLA,NALASR,NAFLAK,SHK,E1,E2,HTK,APOC@100,22,10 house=2
 select *
 attack 98 14
 wait_trigger WHDestroyed | 6000

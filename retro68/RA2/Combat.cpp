@@ -367,6 +367,41 @@ enum { LEVEL_HEIGHT = 104, BRIDGE_HEIGHT = 4 * LEVEL_HEIGHT };
 // findings): aircraft (the AircraftTracker pass), iron curtain, the
 // tiberium on the cells, tiberium chain reactions, Rocker, bridges, exploding overlays
 // (barrels), the warhead's Particle system.
+namespace {
+
+struct AirHit {
+    ObjectClass *Object;
+    int Distance;
+};
+
+template <class T>
+void Air_Candidates_Of(TypeList<T *> &vector, CoordStruct const &coord, int spread, AirHit *list,
+                       int &count, int max)
+{
+    for (int i = 0; i < vector.Count(); i++) {
+        T *t = vector[i];
+        if (!t->IsDown || !t->IsActive || t->Strength <= 0 || t->IsInLimbo)
+            continue;
+        if (t->In_Which_Layer() < LAYER_AIR)
+            continue;
+        int d = Distance_3D(coord, t->Target_Coord());
+        if (d > spread || count >= max)
+            continue;
+        list[count].Object = t;
+        list[count].Distance = d;
+        count++;
+    }
+}
+
+void Air_Damage_Candidates(CoordStruct const &coord, int spread, AirHit *list, int &count, int max)
+{
+    Air_Candidates_Of(Aircraft, coord, spread, list, count, max);
+    Air_Candidates_Of(Units, coord, spread, list, count, max);
+    Air_Candidates_Of(Infantry, coord, spread, list, count, max);
+}
+
+}  // namespace
+
 int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
                      WarheadTypeClass *warhead, bool affects_tiberium)
 {
@@ -383,12 +418,20 @@ int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
 
     // The list of (object, distance); the exe's is a DynamicVectorClass on
     // the stack (growth 10); the port keeps one static buffer.
-    struct Hit {
-        ObjectClass *Object;
-        int Distance;
-    };
+    typedef AirHit Hit;
     static Hit list[512];
     int count = 0;
+
+    // m7.4: 0x0047E3A0..0x0047E57E: above the cell floor the objects in
+    // the air (AircraftTrackerClass::FillCurrentVector around the cell,
+    // 0x00839EA0) come first: on the map (+0x74), active (+0x7D), alive,
+    // within CellSpread of the explosion. The tracker holds what flies
+    // (aircraft, jumpjets off the ground); the port takes the technos
+    // outside the ground layer. The +0x32C test with small warheads (the
+    // "hit a flier" flag) is not ported.
+    if (coord.Z > Map.Get_Cell_Floor_Height(coord))
+        Air_Damage_Candidates(coord, spread, list, count, (int)(sizeof(list) / sizeof(list[0])));
+    int air_count = count;
 
     int cells = 0;
     CellStruct const *offsets =
@@ -417,6 +460,11 @@ int Explosion_Damage(CoordStruct const &coord, int damage, TechnoClass *source,
         for (ObjectClass *o = on_bridge ? cell->AltOccupierPtr : cell->OccupierPtr; o != 0;
              o = o->Next) {
             if (o == (ObjectClass *)source || !o->IsActive)
+                continue;
+            bool listed = false;
+            for (int k = 0; k < air_count && !listed; k++)
+                listed = list[k].Object == o;
+            if (listed)
                 continue;
             // The harvester truce (Scen.Special 0x800) is not ported.
             int d;

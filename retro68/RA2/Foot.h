@@ -252,9 +252,9 @@ public:
     int ArrivalFrame;               // port: RA2_MOVE_TRACE keeps tracing two frames after it
 
     // ---- Phase 5 m5.1 (FootMission.cpp; the rest of Foot.cpp is m5.2's) ----
-    // vtable +0x204 (game.exe 0x004C4660): Guard. Without a target the
-    // look round (Guard_Look; the gate-cell scan for a weapon with a
-    // +0x155 projectile is not ported); AI infantry with a sabotage
+    // vtable +0x204 (game.exe 0x004C4660): Guard. Without a target
+    // vtable +0x408 (Guard_Look: no scan in the exe, see Techno.h; the
+    // gate-cell scan for a weapon with a +0x155 projectile is not ported); AI infantry with a sabotage
     // ability next to an enemy building queue Sabotage (not ported: no
     // such type flags yet). The answer: the +0x244 timer's remainder
     // while it runs, else Normal_Delay + Random_Ranged(0, 2) (a
@@ -270,16 +270,13 @@ public:
     // ---- end m5.1 ----
 
     // ---- finishing pass (skirmish-ai, FootMission.cpp) ----
-    // TechnoClass vtable +0x36C (Greatest_Threat) / +0x344 (the threat
-    // scan), simplified: the enemy techno within `range` leptons (-1: the
-    // whole map) this object can fire at, the nearest first with armed
-    // targets counted at half their distance; buildings only when
-    // `buildings`. The exe's threat values (ThreatPosed, cost, the zone
-    // test) are not ported.
-    TechnoClass *Threat_Scan(int range, bool buildings);
-    // vtable +0x408 / Area Guard's scan: a threat within the guard range
-    // becomes the target (Combat_AI fires when it is in range).
-    virtual bool Guard_Look(void);
+    // Area Guard's scan without a target (0x004C5900): Can_Passive_Acquire
+    // and the targeting timer run out (0x006D9710), then
+    // Target_And_Estimate (vtable +0x344) around the archive target with
+    // THREAT_AREA; a target out of reach is approached (the stand-in for
+    // vtable +0x4C0). Phase 7 m7.4: as the exe in every session (the
+    // campaign gate and the port's own scan in Guard_Look are gone; the
+    // threat scan moved to TechnoClass, Techno.h "auto-targeting").
     virtual void Area_Guard_Scan(void);
     // vtable +0x1F8 (Attack): drive towards the target until a weapon
     // reaches it, then stop and let Combat_AI fire; no target: idle.

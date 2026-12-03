@@ -189,8 +189,10 @@ RulesClass::RulesClass(void) :
     ChronoDistanceFactor(32),
     ChronoTrigger(true),
     ChronoMinimumDelay(0),
-    ChronoRangeMinimum(0)
+    ChronoRangeMinimum(0),
     // ---- end ----
+    GuardAreaTargetingDelay(36),  // Phase 7 m7.4
+    NormalTargetingDelay(27)
 {
     PlayerScatter = false;  // m5.7-transport
     C4Delay = 0.0;          // Phase 7 m7.4
@@ -765,6 +767,9 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
     ChronoTrigger = ini.Get_Bool("General", "ChronoTrigger", ChronoTrigger);
     ChronoMinimumDelay = ini.Get_Int("General", "ChronoMinimumDelay", ChronoMinimumDelay);
     ChronoRangeMinimum = ini.Get_Int("General", "ChronoRangeMinimum", ChronoRangeMinimum);
+    // Phase 7 m7.4: the targeting timer (0x00647F40).
+    GuardAreaTargetingDelay = ini.Get_Int("General", "GuardAreaTargetingDelay", GuardAreaTargetingDelay);
+    NormalTargetingDelay = ini.Get_Int("General", "NormalTargetingDelay", NormalTargetingDelay);
     RA2Log("Hover rules: HoverHeight=%d HoverBob=%g HoverBoost=%g HoverAcceleration=%g "
            "HoverBrake=%g HoverDampen=%g; Chrono: Delay=%d ReinfDelay=%d DistanceFactor=%d "
            "Trigger=%d MinimumDelay=%d RangeMinimum=%d",

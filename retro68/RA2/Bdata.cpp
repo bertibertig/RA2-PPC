@@ -240,7 +240,7 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
 BuildingTypeClass::~BuildingTypeClass(void)
 {
     if (BuildupAllocated && Buildup != 0)
-        delete[] (char *)Buildup;
+        operator delete((void *)Buildup);  // Load_Alloc_Data: operator new
     Array.Remove(this);
 }
 

@@ -230,6 +230,15 @@ void TabClass::Init_IO(void)
     SidebarClass::Init_IO();
     if (ScenarioInit || !UI_Art_Loaded())
         return;
+    Init_Command_Bar();
+}
+
+// The command bar's part of Init_IO (0x006A0C50): the buttons and the
+// two thumbs with the current shapes and SidebarDrawer. Port: also after
+// a load (Saveload.cpp), whose scenario re-read (Init_Side_Art ->
+// Init_For_House) replaced the drawer and the shapes the buttons held.
+void TabClass::Init_Command_Bar(void)
+{
     Layout_Command_Buttons();
     CommandBarOpenThumb.ID = 0xF0;
     CommandBarOpenThumb.Drawer = SidebarDrawer;

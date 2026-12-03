@@ -5999,6 +5999,90 @@ re/formats/save.md "Map objects and effects".
   spies infiltrate the battle lab NATECH at 100,94). The spies stop at
   101,104 with mission Attack (open item).
 
+- Save games (Phase 7): the exe keeps a building's art.ini animations
+  (ActiveAnim, IdleAnim, ...) as free AnimClass objects (OwnerObject 0)
+  that the building points at from its anim slots; SAVE4823 holds 20 of
+  them (NAPOWR_A, NACNST_A, GACNST_A, ...). The port draws these with the
+  building, so Get_All drops them after swizzling (Saveload.cpp
+  Drop_Building_Anims); loaded, they were drawn a second time through
+  ANIM.PAL (garbled power plant and construction yard).
+
+## Phase 7 m7.4: auto-targeting (agent G, 2026-12-03)
+
+The port's campaign gate (`Guard_Scans_Enabled`, `RA2_CAMPAIGN_GUARD_SCANS`)
+is gone; units pick targets as game.exe does in every session type.
+
+- **No guard look.** The vtable +0x408 slot that Mission_Guard
+  (0x004C4660) and Mission_Area_Guard (0x004C5900) call is 0x0041B440
+  (`return 0`) for Techno/Unit/Building and 0x00503E00 for infantry,
+  which is the idle random animation, not a scan. Target acquisition is
+  in TechnoClass::AI (0x006C74C0), part 0x006C7AC0.
+- **Targeting timer.** TechnoClass +0x148 (start) / +0x150 (duration);
+  the ctor (0x006C0CD0) starts it at Frame with 0x2D and sets +0x3F4
+  (last targeting frame) to Frame. Saved with the object.
+- **0x006C7AC0.** When the timer has run out: vtable +0x450 (Techno
+  0x006D8F90 returns 0; Foot 0x004CDBD0: mission 0x1D) selects +0x458
+  (not ported); otherwise in Mission Move (2), Harvest (10) or Guard (5)
+  with 0x006D4180 true: +0x3F4 = Frame and Target_And_Estimate (vtable
+  +0x344, 0x006D46D0) at the own coord with THREAT_RANGE; a new target
+  sets +0x404 (auto-acquired). Assign_Target (0x006C9AF0) clears +0x404
+  first. TechnoClass::AI drops an auto-acquired target when the mission
+  is 0, 7, 0xD, 0xE, 0x10, 0x12..0x14, 0x16..0x18 or 0x1C.
+- **0x006D46D0.** Timer = (Area Guard ? Rules +0xBF8
+  `GuardAreaTargetingDelay` (36) : Rules +0xBFC `NormalTargetingDelay`
+  (27)) + Random_Ranged(0,2) ([General], defaults in the Rules ctor
+  0x00640B80). An auto-acquired TarCom is dropped when Can_Fire (+0x368)
+  says ILLEGAL (5) or RANGE (8), kept on CANT (6) with a spawn manager;
+  without a target Greatest_Threat (+0x36C) picks one. DistributedFire
+  (+0x5CF) and the damage estimate are not ported.
+- **0x006D4180 (should auto-target).** An AI foot in an Aggressive
+  (TeamType +0xAD), non-Suicide (+0xAF) team in Move without a target:
+  yes. Otherwise 0x006D40C0 must hold; the BalloonHover (+0xB1A) move
+  case; without OpportunityFire (+0x5CE) only in Guard.
+- **0x006D40C0 (can passive acquire).** DAT_00AC01CC is a .bss zero (its
+  time test always passes); not temporal (vtable +0x1C4, +0x208);
+  TechnoType +0xB49 `CanPassiveAquire` (default yes); a garrisonable
+  building (+0x121E) only with occupants (0x004532F0); not while a
+  capture manager (+0x230) is busy; a human player's engineer
+  (Infantry vtable +0x304 = InfantryType +0xC11) never; armed (vtable
+  +0x28C).
+- **Greatest_Threat (0x006C6530; Foot 0x004C8420, Infantry 0x00505120,
+  Unit 0x00706A10, Building 0x00442650).** `NoAutoFire` (+0xAEC) of a
+  human house: none. THREAT_RANGE: Guard_Range(0), else the longest
+  weapon range in cells + 1 (+ `AirRangeBonus` +0x5B4); THREAT_AREA:
+  Guard_Range(1) (Patrol: mode 2). The scoring (Evaluate_Object
+  0x006C5570) is not ported: the nearest candidate wins.
+- **Detach (0x006D2D10).** When the detached object is TarCom and the
+  timer has more than 10 frames left (and ScenarioLoading 0x00A40774 is
+  0), the timer restarts with Random_Ranged(4,8).
+- **IsControlledByHuman (0x004F52F0).** SessionType != 0: IsHuman
+  (+0x134); campaign: IsHuman || IsPlayerControl (+0x135).
+- **Port deviation found on the way.** BuildingClass Can_Fire
+  (0x004443B0) asks vtable +0x30C (0x00450360: powered +0x530, Tesla
+  charge +0x54C >= 2, house power) before firing; the port has no power
+  test, so an unpowered Tesla coil fires (open item).
+- **Campaign plays.** With enemies that defend themselves the scripted
+  players had to fight: SOV01 (the conscripts clear the second bridge
+  hut before the engineer goes in), ALL02 (the rocketeers clear the
+  chapel before the engineers arrive).
+- **Host build: wide swprintf.** The port compiles with -fshort-wchar;
+  the C library's swprintf expects a 32-bit wchar_t, reads the format
+  wrong and writes past a 16-bit buffer (sidebar queue count of 20 E2:
+  stack smash). Sidebar.cpp uses Wide_Format (Widestr.h); Loaddlg.cpp's
+  delete question still calls swprintf (open item).
+- **Explosion_Damage's air pass (0x0047E2C0).** Above the cell floor the
+  exe first takes the AircraftTracker's objects around the cell (on the
+  map +0x74, active +0x7D, Strength > 0) within CellSpread, then the
+  cell occupiers. The port takes technos in the air or top layer (it has
+  no tracker). Seen in SOV07: flak shells against hovering rocketeers
+  burst at about floor + 170 while the rocketeer flies ~330 leptons
+  higher, so they still do no damage (open item).
+- **Sidebar production needs the tech tree.** The scripted player's
+  `produce` now refuses a type the house cannot build (Can_Build 0):
+  production of an unbuildable type is abandoned by the tech-tree check
+  during the placement's Unlimbo, which deleted the object Place_Object
+  still logged (host crash with SOV07's radar before a refinery).
+
 ## Mind control, SOV09 and SOV11 (Phase 7 m7.4, agent I, 2026-12-03)
 
 - **CaptureManagerClass** (RTTI 0x42, 0x30 bytes, vector 0x008505A0;
