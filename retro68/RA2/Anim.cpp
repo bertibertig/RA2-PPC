@@ -26,6 +26,7 @@
 #include "Rules.h"
 #include "Objdraw.h"
 #include "Options.h"
+#include "Persist.h"  // Phase 7
 #include "Scenario.h"
 #include "Shape.h"
 #include "Tactical.h"
@@ -205,6 +206,73 @@ AnimClass::~AnimClass(void)
     StartSoundController.End_Looping();
     StopSoundController.End_Looping();
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 (m7.2): save games. The load constructor (0x00422C30's
+// NoInitClass part) adds nothing to the anim vector (Get_All lists the
+// loaded anims) and starts no sound.
+AnimClass::AnimClass(NoInitClass const &x) :
+    ObjectClass(x),
+    StageValue(0),
+    StageTimerStart(-1),
+    StageTimerLeft(0),
+    StageRate(0),
+    StageStep(1),
+    Type(0),
+    OwnerObject(0),
+    Brightness(1000),
+    ZAdjust(0),
+    YSortAdjust(0),
+    LoopDelay(0),
+    Accum(1.0),
+    AnimFlags(0x600),
+    RemainingIterations(1),
+    IsInert(false),
+    UnableToContinue(false),
+    SkipProcessOnce(false),
+    Invisible(false),
+    TimeToDie(false)
+{
+}
+
+// The image (0x1A8 bytes): ObjectClass's part, StageClass +0x98 (the
+// stage, the timer's start +0x9C and time left +0xA4, the rate +0xA8,
+// the step +0xAC), the type +0xB0, the owner object +0xB4, the drawing
+// values +0xE4..+0xEC, the flags and counters +0x159..+0x17D. Verified on
+// the 35/44/48/71 anims of the four sample saves (types announced
+// AnimTypes, brightness 1000 or a light value, step 1, accumulator 1.0,
+// draw flags 0x600/0x1600, RemainingIterations 0xFF for the looping
+// ones). Not kept: the palette +0xBC/+0xC0 (the port's anims draw
+// through Anim_Convert), the bullet +0x15C (the port's bullets have no
+// anim to wait for), the two sound controllers +0x180/+0x194 (the exe's
+// load constructor resets them: a looping sound does not resume).
+void AnimClass::Persist(PersistImage &image)
+{
+    ObjectClass::Persist(image);
+    image.I32(0x98, StageValue);
+    image.I32(0x9C, StageTimerStart);
+    image.I32(0xA4, StageTimerLeft);
+    image.I32(0xA8, StageRate);
+    image.I32(0xAC, StageStep);
+    image.Ptr(0xB0, Type);
+    image.Ptr(0xB4, OwnerObject);
+    if (!image.Loading)
+        image.Put32(0xC0, 0xFFFFFFFFu);  // 0x00422D50: no palette index
+    image.I32(0xE4, Brightness);
+    image.I32(0xE8, ZAdjust);
+    image.I32(0xEC, YSortAdjust);
+    image.Bool(0x159, TimeToDie);
+    image.I32(0x164, LoopDelay);
+    image.Double(0x168, Accum);
+    image.U32(0x170, AnimFlags);
+    image.U8(0x175, RemainingIterations);
+    image.Bool(0x178, IsInert);
+    image.Bool(0x17B, UnableToContinue);
+    image.Bool(0x17C, SkipProcessOnce);
+    image.Bool(0x17D, Invisible);
+}
+
+PERSIST_FACTORY(AnimClass, RTTI_ANIM);
 
 ObjectTypeClass const *AnimClass::Class_Of(void) const
 {

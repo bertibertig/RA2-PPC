@@ -29,6 +29,14 @@ public:
     TerrainClass(TerrainTypeClass *type, CellStruct const &cell);
     virtual ~TerrainClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h) ----
+    // Load 0x006E4570 (ObjectClass's, the unique ID re-registered, +0xB0
+    // swizzled), Save 0x006E4700 (AbstractClass's); no extras.
+    explicit TerrainClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    virtual void Persist_Loaded(void);
+    // ---- end Phase 7 ----
+
     virtual RTTIType What_Am_I(void) const { return RTTI_TERRAIN; }  // vtable +0x2C
     virtual int Size_Of(void) const { return 200; }
     virtual ObjectTypeClass const *Class_Of(void) const;  // vtable +0x84 (0x006E4900)

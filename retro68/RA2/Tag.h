@@ -133,5 +133,10 @@ void Cell_Replace_Tag(CellStruct const &cell, TagClass *tag);
 int Tagged_Cell_Count(void);
 // The scenario clear: the list of tagged cells emptied.
 void Clear_Cell_Tags(void);
+// Phase 7 (m7.2): the tagged cells as MouseClass's save 0x0059FC80 /
+// load 0x0059F530 write them after the cells (the vector +0x1158: u32
+// count, then each CellStruct as X, Y little-endian shorts). Load
+// replaces the list with the save's, duplicates and order kept.
+bool Tagged_Cells_Persist(PersistStream &stream);
 
 #endif

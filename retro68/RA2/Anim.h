@@ -35,6 +35,14 @@ public:
     // game.exe 0x00420A90
     virtual ~AnimClass(void);
 
+    // ---- Phase 7 (m7.2): save games (Persist.h) ----
+    // Load 0x00422C30 (ObjectClass's; +0xB0, +0xB4 and +0x15C swizzled, the
+    // palette +0xBC found again from its index +0xC0), Save 0x00422D50
+    // (the palette's index, then AbstractClass's); no extras.
+    explicit AnimClass(NoInitClass const &);
+    virtual void Persist(PersistImage &image);
+    // ---- end Phase 7 ----
+
     // The exe's anims come from operator new (no pool); the port keeps a
     // free list of the 0x1A8-byte blocks so a fight allocates nothing per
     // frame once it is warm.

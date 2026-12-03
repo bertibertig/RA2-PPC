@@ -12,6 +12,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(macintosh)
+#include <Files.h>
+#endif
+
 #define CFB_FREE 0xFFFFFFFFUL
 #define CFB_END 0xFFFFFFFEUL
 #define CFB_LAST_SECTOR 0xFFFFFFFAUL
@@ -496,6 +500,30 @@ BOOL RA2StgWriteFile(LPCSTR path, int count, const char *const *names, const uns
         ok = WriteFile(out, file, (total + 1) * CFB_SECTOR, &wrote, NULL) && wrote == (total + 1) * CFB_SECTOR;
     }
     CloseHandle(out);
+#if defined(macintosh)
+    /* The Finder's type and creator: a save game of RA2 PPC (creator
+       'RA2P' as the application, type 'RA2S'); without them the Finder
+       knows no application for it. */
+    if (ok) {
+        char host[256];
+        Str255 name;
+        FSSpec spec;
+        FInfo info;
+        size_t length;
+        if (RA2TranslatePath(path, host, sizeof(host))) {
+            length = strlen(host);
+            if (length > 255)
+                length = 255;
+            name[0] = (unsigned char)length;
+            memcpy(name + 1, host, length);
+            if (FSMakeFSSpec(0, 0, name, &spec) == noErr && FSpGetFInfo(&spec, &info) == noErr) {
+                info.fdType = 'RA2S';
+                info.fdCreator = 'RA2P';
+                FSpSetFInfo(&spec, &info);
+            }
+        }
+    }
+#endif
 
 done:
     free(sorted);

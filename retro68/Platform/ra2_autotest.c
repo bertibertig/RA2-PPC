@@ -21,6 +21,8 @@
  *                        it does not, the test fails at once (e.g. the
  *                        map read after "Spiel starten": a wrong map
  *                        fails instead of hanging in a later wait_log)
+ *   fail_log <text>      every later log line containing <text> is a
+ *                        failure (as on the host, e.g. "FAILED")
  *   move <x> <y>         move the mouse to game picture coordinates
  *   click <x> <y> [right]
  *   down|up <x> <y> [right]  press or release a button there (drags)
@@ -104,6 +106,7 @@ static char gWaitLog[96];
 static char gRecent[AUTOTEST_RECENT_LINES][96];
 static int gRecentCount;
 static char gExpectLog[96]; /* expect_log: the text still awaited */
+static char gFailLog[96];   /* fail_log: a text no later line may have */
 static Uint32 gExpectUntil;
 static Uint32 gShotRequested; /* SDL_GetTicks() of the pending "shot" */
 static unsigned long gWaitFrames;
@@ -389,6 +392,11 @@ static int RunCommand(char *line)
         gExpectUntil = SDL_GetTicks() + (Uint32)ms;
         return 0;
     }
+    if (strcmp(command, "fail_log") == 0) {
+        strncpy(gFailLog, argument, sizeof(gFailLog) - 1);
+        gFailLog[sizeof(gFailLog) - 1] = 0;
+        return 0;
+    }
     if (strcmp(command, "trace") == 0) {
         RA2TraceOpen();
         return 0;
@@ -652,4 +660,8 @@ void RA2AutotestLogLine(const char *line)
     gRecentCount++;
     if (gExpectLog[0] != 0 && strncmp(line, "autotest: ", 10) != 0 && strstr(line, gExpectLog) != NULL)
         gExpectLog[0] = 0;
+    if (gFailLog[0] != 0 && strstr(line, gFailLog) != NULL) {
+        ++gFailures;
+        AutotestLog("FAIL fail_log: a line with '%s'", gFailLog);
+    }
 }
