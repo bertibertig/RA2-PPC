@@ -218,6 +218,8 @@ public:
     // UIName, the AI ratios, IQ, Edge, Color, Allies); not ported: the
     // colour's light tint, the AI timer and the base nodes (0x0042C460).
     void Read_INI(CCINIClass &ini);
+    // game.exe 0x0042C460 (Phase 7 m7.4): the house's base nodes.
+    void Read_Base_Nodes(CCINIClass &ini, char const *section);
     // game.exe 0x004EBA20: the campaign's houses from [Houses] (a house per
     // value, the country from its section's Country=), each read, with
     // the campaign IQ.
@@ -237,6 +239,13 @@ public:
     bool CiviliansEvacuated;    // +0x141 (event 0x12)
     bool IsMapRevealed;         // +0x188 the player's whole map is revealed (action 0x10)
     bool IsThieved;             // +0x18B (event 3)
+    // Phase 7 m7.4 (ALL05): a spy of this house infiltrated (BuildingClass
+    // 0x00452390): a [AI] BuildTech= building of a house of side 1 / side
+    // 0, an infantry factory, a vehicle factory.
+    bool Side1TechInfiltrated;  // +0x204
+    bool Side0TechInfiltrated;  // +0x205
+    bool BarracksInfiltrated;   // +0x206
+    bool WarFactoryInfiltrated; // +0x207
     int IQLevel;                // +0x118 IQ= (at most [IQ] MaxIQLevels, else 1)
     int IQLevel2;               // +0x194 (IQ= again)
     int LastBuiltBuilding;      // +0x1B4 the type's index (-1; events 0x13..0x16)

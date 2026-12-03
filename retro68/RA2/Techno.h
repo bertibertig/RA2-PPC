@@ -159,6 +159,17 @@ public:
     AbstractClass *Destination;     // port: Assign_Destination's default (foot NavCom +0x494)
     bool IsTethered;                // +0x370 (inferred name: in radio contact with a building it belongs to)
     bool IsDiscoveredByPlayer;      // +0x373 (inferred name; Select)
+    // ---- Phase 7 m7.4 (ALL05): the disguise (the spy) ----
+    bool IsDisguised;               // +0x170 (vtable +0xC0 answers it, 0x0041B410)
+    int DisguiseFrame;              // +0x174 the frame of the disguise
+    class ObjectTypeClass *Disguise;  // +0x40C what it looks like (0: none)
+    HouseClass *DisguisedAsHouse;   // +0x410 whose it looks like (0: none)
+    // vtable +0x3FC (TechnoClass 0x006D8680, inferred name Disguise_As):
+    // +0x170 set and +0x174 = Frame unless `target` is 0, then vtable
+    // +0x428 (not ported). InfantryClass 0x005092B0 and UnitClass
+    // 0x00709C70 pick the look first (the unit's is not ported).
+    virtual void Disguise_As(AbstractClass *target);
+    // ---- end ----
     // ==== end m5.1 ====
 
     HouseClass *House;          // +0x1B4 the owner

@@ -1347,7 +1347,7 @@ game.exe,0x0042c0a0,BaseClass::Get_Building,Base.cpp,partial,inferred name; m5.5
 game.exe,0x0042c2ea,,Base.cpp,unknown,near
 game.exe,0x0042c3a0,,Base.cpp,unknown,near
 game.exe,0x0042c3d0,BaseClass::Next_Buildable,Base.cpp,reconstructed,inferred name; m5.5 port RA2/Base.cpp
-game.exe,0x0042c460,,Base.cpp,unknown,near
+game.exe,0x0042c460,BaseClass::Read_INI,Base.cpp,reconstructed,"inferred name; Phase 7 m7.4 (SOV03): the map base nodes NodeCount=/NNN=type,x,y; port RA2/House.cpp HouseClass::Read_Base_Nodes; PercentBuilt not kept"
 game.exe,0x0042c5d0,,Base.cpp,unknown,near
 game.exe,0x0042c6a0,BaseClass::vf0,Base.cpp,named,rtti:ra1
 game.exe,0x0042c8e0,BaseClass::vf1,Base.cpp,named,rtti:ra1
@@ -1827,7 +1827,7 @@ game.exe,0x00452060,BuildingClass::vf4f,Building.cpp,named,rtti:ra1
 game.exe,0x004521b0,BuildingClass::vffe,Building.cpp,named,rtti:ra1
 game.exe,0x004521e0,,Building.cpp,unknown,order
 game.exe,0x00452220,BuildingClass::vfbe,Building.cpp,named,rtti:ra1
-game.exe,0x00452390,,Building.cpp,unknown,order
+game.exe,0x00452390,BuildingClass::Infiltrate,Building.cpp,partial,"inferred name; Phase 7 m7.4 (ALL05): a spy enters; tech/factory flags house +0x204..+0x207; radar, power blackout, superweapon reset, money theft, EVA not ported; port RA2/Building.cpp Building_Infiltrate"
 game.exe,0x004527e0,BuildingClass::Is_Undeployable,Building.cpp,reconstructed,"rtti:ra1 vf1f (vtable +0x7C); inferred name; UndeploysInto && !ConstructionYard; port RA2/Base.cpp Base_Area_Excluded"
 game.exe,0x00452800,,Building.cpp,unknown,order
 game.exe,0x00452860,,Building.cpp,unknown,order
@@ -2036,7 +2036,7 @@ game.exe,0x004616b0,BulletClass::Move_To,Bullet.cpp,partial,m5.3; no Inviso obst
 game.exe,0x00461bf0,BulletClass::vf1d,Bullet.cpp,named,rtti:ra1
 game.exe,0x00461c10,,Bullet.cpp,unknown,calls
 game.exe,0x00461de0,BulletClass::Explode,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
-game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,m5.3; no lighting flash; port RA2/Bullet.cpp
+game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,m5.3; no lighting flash; port RA2/Bullet.cpp; Phase 7 m7.4: MakesDisguise= warhead disguises the owner instead of damage
 game.exe,0x00462c50,,Bullet.cpp,unknown,order
 game.exe,0x004637b0,BulletClass::vf5,Bullet.cpp,named,rtti:ra1
 game.exe,0x004638f0,BulletClass::vf6,Bullet.cpp,named,rtti:ra1
@@ -5788,7 +5788,7 @@ game.exe,0x004ff980,,Infantry.CPP,unknown,calls
 game.exe,0x004ffb70,InfantryClass::Take_Damage,Infantry.cpp,partial,"m5.3; death anims by InfDeath, no DIE1/DIE2 sequences, no prone; port RA2/Infantry.cpp"
 game.exe,0x00500350,InfantryClass::Shape_Number,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00500550,InfantryClass::Draw_It,Infantry.CPP,partial,vtable +0x10C; port RA2/Objdraw.cpp (standing on the ground; parachute/jumpjet not ported)
-game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7-transport: the enter part (CAN_LOAD, into the transport; port RA2/Infantry.cpp Per_Cell_Enter); campaign pass 2: the engineer in the bridge repair hut (0x00500FE6); other buildings not ported; Phase 7 m7.4: the capture part (engineer, Per_Cell_Capture) and the C4 part (Per_Cell_Sabotage)"
+game.exe,0x00500aa0,InfantryClass::Per_Cell_Process,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7-transport: the enter part (CAN_LOAD, into the transport; port RA2/Infantry.cpp Per_Cell_Enter); campaign pass 2: the engineer in the bridge repair hut (0x00500FE6); other buildings not ported; Phase 7 m7.4: the capture part (engineer, Per_Cell_Capture) and the C4 part (Per_Cell_Sabotage); Phase 7 m7.4 (ALL05): the spy (Agent=) infiltrates (0x00452390)"
 game.exe,0x00501cb0,InfantryClass::vfa,Infantry.CPP,named,rtti:ra1
 game.exe,0x00501ce0,InfantryClass::Assign_Destination,Infantry.cpp,partial,"m5.2; port RA2/Infantry.cpp; m5.7: jumpjet same-cell test; m5.7-transport: the enter radio part (HELLO, DOCKING, QueueUpToEnter)"
 game.exe,0x00502470,InfantryClass::vfdc,Infantry.CPP,named,rtti:ra1
@@ -5859,9 +5859,9 @@ game.exe,0x005090d0,,Techno.CPP,unknown,near
 game.exe,0x00509108,__break,Techno.CPP,named,near
 game.exe,0x00509110,,Techno.CPP,unknown,near
 game.exe,0x005091c0,InfantryClass::vf52,Infantry.CPP,named,rtti:ra1
-game.exe,0x00509200,InfantryClass::vf32,Infantry.CPP,named,rtti:ra1
-game.exe,0x00509270,InfantryClass::vf33,Infantry.CPP,named,rtti:ra1
-game.exe,0x005092b0,InfantryClass::vfff,Infantry.CPP,named,rtti:ra1
+game.exe,0x00509200,InfantryClass::Get_Disguise,Infantry.CPP,reconstructed,inferred name; vtable +0xC8; Phase 7 m7.4; port RA2/Infantry.cpp
+game.exe,0x00509270,InfantryClass::Get_Disguise_House,Infantry.CPP,reconstructed,inferred name; vtable +0xCC; Phase 7 m7.4; port RA2/Infantry.cpp
+game.exe,0x005092b0,InfantryClass::Disguise_As,Infantry.CPP,reconstructed,inferred name; Phase 7 m7.4 (spy MakesDisguise); port RA2/Infantry.cpp
 game.exe,0x00509330,InfantryClass::vf100,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509390,InfantryClass::vf31,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509450,InfantryClass::vf112,Infantry.CPP,named,rtti:ra1
@@ -13314,7 +13314,7 @@ game.exe,0x006b0f90,,TAction.CPP,unknown,calls
 game.exe,0x006b1050,,TAction.CPP,unknown,calls
 game.exe,0x006b1270,,TAction.CPP,unknown,calls
 game.exe,0x006b14d0,,TAction.CPP,unknown,calls
-game.exe,0x006b1650,,TAction.CPP,unknown,calls
+game.exe,0x006b1650,TActionClass::Resize_Player_View,TAction.CPP,partial,"inferred name; action 40; Phase 7 m7.4: LocalSize, Recalc_Attributes, zones; radar rebuild, building blips, EVA not ported; port RA2/TAction.cpp"
 game.exe,0x006b1710,TActionClass::Play_Anim_At,TAction.CPP,reconstructed,inferred name; campaign pass 2: action 41; port RA2/TAction.cpp; was: calls
 game.exe,0x006b1810,,TAction.CPP,unknown,calls
 game.exe,0x006b1998,,TAction.CPP,unknown,order
@@ -13732,7 +13732,7 @@ game.exe,0x006c4480,TechnoClass::Limbo,Techno.CPP,named,rtti:ra1
 game.exe,0x006c4610,TechnoClass::Unlimbo,Techno.CPP,partial,"vf35; port RA2/Techno.cpp; locomotor, neighbour counters unported"
 game.exe,0x006c48f0,,Techno.CPP,unknown,order
 game.exe,0x006c4a70,,Techno.CPP,unknown,order
-game.exe,0x006c4bb0,TechnoClass::Is_Close_Enough,Techno.CPP,partial,m5.3; inside In_Range; port RA2/Techno.cpp
+game.exe,0x006c4bb0,TechnoClass::Is_Close_Enough,Techno.CPP,partial,m5.3; inside In_Range; port RA2/Techno.cpp; Phase 7 m7.4: Range=-2 (-0x200) is infinite
 game.exe,0x006c4f50,TechnoClass::vfd3,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5070,TechnoClass::vfd5,Techno.CPP,named,rtti:ra1
 game.exe,0x006c50a0,TechnoClass::In_Range,Techno.CPP,partial,"m5.3; IsCloseEnough; elevation bonus approximated, no line of fire; port RA2/Techno.cpp"
@@ -13768,7 +13768,7 @@ game.exe,0x006ca1d0,,Techno.CPP,unknown,calls
 game.exe,0x006ca340,,Techno.CPP,unknown,calls
 game.exe,0x006ca540,TechnoClass::vfaa,Techno.CPP,named,rtti:ra1
 game.exe,0x006ca6c0,,Techno.CPP,unknown,calls
-game.exe,0x006ca890,TechnoClass::Fire_At,Techno.CPP,partial,"m5.3; vtable +0x374 Fire; no lasers/EBolt/Wave, no occupants/spawners; port RA2/Techno.cpp"
+game.exe,0x006ca890,TechnoClass::Fire_At,Techno.CPP,partial,"m5.3; vtable +0x374 Fire; no lasers/EBolt/Wave, no occupants/spawners; port RA2/Techno.cpp; Phase 7 m7.4: FireOnce= clears the target (the team part 0x006B79E0 not ported)"
 game.exe,0x006cc020,,Techno.CPP,unknown,order
 game.exe,0x006cc2a0,TechnoClass::Player_Assign_Mission,Techno.CPP,partial,"m5.1: MEGAMISSION into the OutList, no voice; port RA2/Techno.cpp"
 game.exe,0x006cc510,TechnoClass::Queue_Event,Techno.CPP,reconstructed,m5.1 (inferred name); port RA2/Techno.cpp
@@ -13909,7 +13909,7 @@ game.exe,0x006d8540,TechnoClass::Get_Weapon,Techno.CPP,reconstructed,m5.3; port 
 game.exe,0x006d85a0,TechnoClass::vfe6,Techno.CPP,named,rtti:ra1
 game.exe,0x006d85e0,,Techno.CPP,unknown,order
 game.exe,0x006d8640,,Techno.CPP,unknown,order
-game.exe,0x006d8680,TechnoClass::vfff,Techno.CPP,named,rtti:ra1
+game.exe,0x006d8680,TechnoClass::Disguise_As,Techno.CPP,reconstructed,inferred name; vtable +0x3FC; +0x170/+0x174; Phase 7 m7.4; port RA2/Techno.cpp
 game.exe,0x006d86b0,TechnoClass::Flash,Techno.CPP,named,rtti:ra1
 game.exe,0x006d86f0,,Techno.CPP,unknown,order
 game.exe,0x006d8820,,Techno.CPP,unknown,calls

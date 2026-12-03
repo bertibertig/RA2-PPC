@@ -1,9 +1,39 @@
 # Phase 7 m7.4: the scripted player of phase7-sov03-win.txt (RA2_PLAY,
-# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP.
-# Objective: the psychic beacon's timer ("Beacon Deployed", event 13),
-# then the "Allied Conversion" chain to "Player Wins". Probe: the player
-# only waits.
-wait_trigger Beacon Deployed | 40000
+# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP. No stand-ins.
+# The chain (the map's triggers): the Allied battle lab GATECH at 101,27
+# carries the tag "Battle Lab" (Lab Damaged -> Sell Lab -> Entered Battle
+# Lab -> Lab Destroyed). An engineer of the player enters it: "Entered
+# Battle Lab" (ENTERED_BY country 13) enables "Sell Lab" (the lab is
+# sold, action 60) and "Beacon Placed" (production begins for Other3,
+# country 20). Other3's base node (NodeCount=1, 000=NAPSYB,101,27;
+# BaseClass 0x0042C460) makes its construction yard build the psychic
+# beacon where the lab stood: "Beacon Built" (BUILDING_EXISTS 183) sets
+# the mission timer (300), "Change Beacon House" gives Other3's objects
+# to the player. Timer out: "Beacon Deployed", then the win chain.
+# The base: deploy the MCV, a barracks, an engineer.
+after 30
+select SMCV
+deploy
+after 300
+produce NAHAND
+wait_ready | 2000
+place 75 130
+after 60
+produce SENGINEER
+wait_count SENGINEER house=0 1 | 2000
+# The lab's south entrance is the gate GAGATE_A at 100,47 (BadGuy1's,
+# closed to the player); the engineer takes the road along x 91 and
+# enters the base from the west.
+select SENGINEER
+move 91 30
+wait_near SENGINEER house=0 91 30 2 | 4000
+select SENGINEER
+capture 101 27
+wait_trigger Entered Battle Lab | 6000
+wait_trigger Beacon Placed | 900
+wait_trigger Beacon Built | 3000
+wait_trigger Change Beacon House | 900
+wait_trigger Beacon Deployed | 9000
 wait_trigger Annouce Win | 3000
 wait_trigger Player Wins | 900
 log victory trigger fired

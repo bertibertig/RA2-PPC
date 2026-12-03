@@ -1066,9 +1066,12 @@ bool InfantryClass::Per_Cell_Sabotage(void)
 // being sold (then the engineer gives up and scatters); a friendly one at
 // full strength: give up and scatter, else the repair (vtable +0x3A4, not
 // ported). Then the engineer's own tag (event 0x30) and UnInit.
+// A spy (Type +0xC12 Agent=): BuildingClass 0x00452390 (Phase 7 m7.4,
+// Building_Infiltrate). Then, for every capture-mission infantry, the
+// infantry's own tag (event 0x30) and UnInit.
 // The campaign session only: the multiplayer engineer damage
-// (0x00A3D298/0x00A3D2CC, EngineerDamage=) and the spy (+0xC12,
-// 0x00452390) are not ported, nor the house flag +0x18B, the engineer's
+// (0x00A3D298/0x00A3D2CC, EngineerDamage=) is not ported, nor the house
+// flag +0x18B, the engineer's
 // tag handed to the building (TagClass::ShouldReplace), the building's
 // +0x290 from the infantry type +0xB90 and its vtable +0x2B4.
 bool InfantryClass::Per_Cell_Capture(void)
@@ -1110,6 +1113,11 @@ bool InfantryClass::Per_Cell_Capture(void)
             }
             RA2Log("unported: the engineer's repair of a friendly building (vtable +0x3A4)");
         }
+    } else if (Type->Agent) {
+        // Phase 7 m7.4 (0x00500F12): the spy (+0xC12 Agent=) infiltrates.
+        Building_Infiltrate(building, House);
+        RA2Log("Spy: %s %ld infiltrates %s %ld of %s at frame %d", Name(), UniqueID, building->Name(),
+               building->UniqueID, building->House != 0 ? building->House->IniName : "-", Frame);
     }
     if (AttachedTag != 0)
         AttachedTag->Spring(TEVENT_DESTROYED_BY_ANYTHING, this, Make_Cell(0, 0), false, 0);
@@ -1184,6 +1192,52 @@ bool InfantryClass::Per_Cell_Enter(void)
     Queue_Mission(MISSION_GUARD, false);
     Scatter(Make_Coord(0, 0, 0), true, true);
     return true;
+}
+// ---- end ----
+
+// ---- Phase 7 m7.4 (ALL05): the spy's disguise ----
+// game.exe 0x005092B0 (vtable +0x3FC): an infantry target only. A target
+// that is disguised itself passes its disguise on (vtable +0xC0, +0xC8(1),
+// +0xCC(1)), else its type (vtable +0x84) and owner (vtable +0x3C);
+// TechnoClass 0x006D8680 marks the disguise first.
+void InfantryClass::Disguise_As(AbstractClass *target)
+{
+    if (target == 0 || target->What_Am_I() != RTTI_INFANTRY)
+        return;
+    TechnoClass::Disguise_As(target);
+    InfantryClass *other = static_cast<InfantryClass *>(target);
+    if (other->IsDisguised) {
+        Disguise = const_cast<ObjectTypeClass *>(other->Get_Disguise(true));
+        DisguisedAsHouse = other->Get_Disguise_House(true);
+    } else {
+        Disguise = const_cast<ObjectTypeClass *>(other->Class_Of());
+        DisguisedAsHouse = other->Owner();
+    }
+    RA2Log("Spy: %s %ld disguised as %s of %s at frame %d", Name(), UniqueID,
+           Disguise != 0 ? Disguise->ID : "-", DisguisedAsHouse != 0 ? DisguisedAsHouse->IniName : "-", Frame);
+}
+
+// game.exe 0x00509200 (vtable +0xC8): for the player's allies (HouseClass
+// 0x004E5540 on PlayerPtr) without `raw` the real type; else the
+// disguise, or Rules AlliedDisguise (+0xB6C) when the player is on side
+// 0, SovietDisguise (+0xB70) otherwise.
+ObjectTypeClass const *InfantryClass::Get_Disguise(bool raw) const
+{
+    if (!raw && PlayerPtr != 0 && House != 0 && PlayerPtr->Is_Ally(House))
+        return Type;
+    if (Disguise != 0)
+        return Disguise;
+    if (PlayerPtr != 0 && PlayerPtr->Side == 0)
+        return Rule.AlliedDisguise;
+    return Rule.SovietDisguise;
+}
+
+// game.exe 0x00509270 (vtable +0xCC)
+HouseClass *InfantryClass::Get_Disguise_House(bool raw) const
+{
+    if (!raw && PlayerPtr != 0 && House != 0 && PlayerPtr->Is_Ally(House))
+        return House;
+    return DisguisedAsHouse != 0 ? DisguisedAsHouse : PlayerPtr;
 }
 // ---- end ----
 

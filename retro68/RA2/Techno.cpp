@@ -630,6 +630,10 @@ TechnoClass::TechnoClass(HouseClass *house) :
     Destination(0),
     IsTethered(false),
     IsDiscoveredByPlayer(false),
+    IsDisguised(false),  // Phase 7 m7.4
+    DisguiseFrame(0),
+    Disguise(0),
+    DisguisedAsHouse(0),
     House(house),
     Group(-1),
     LastSightRange(0),
@@ -1096,6 +1100,16 @@ void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass *targ
     Queue_Out_Event(event);
 }
 
+// Phase 7 m7.4: game.exe 0x006D8680 (vtable +0x3FC; see Techno.h).
+void TechnoClass::Disguise_As(AbstractClass *target)
+{
+    if (target != 0) {
+        IsDisguised = true;
+        DisguiseFrame = Frame;
+    }
+    // vtable +0x428 (not analysed) is not ported.
+}
+
 // game.exe 0x006CC510
 bool TechnoClass::Queue_Event(int type)
 {
@@ -1247,6 +1261,10 @@ bool TechnoClass::In_Range(AbstractClass *target, int which) const
     if (target == 0 || w == 0 || w->WeaponType == 0)
         return false;
     WeaponTypeClass const *wt = w->WeaponType;
+    // Phase 7 m7.4: Range=-2 (-512 leptons) reaches everywhere (the
+    // spy's MakeupKit).
+    if (wt->Range == -512)
+        return true;
     ObjectClass *object = (ObjectClass *)target;
     CoordStruct me = Center_Coord();
     CoordStruct it = object->Center_Coord();
@@ -1517,6 +1535,12 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     if (Combat_Test_Active())
         RA2Log("Combat: frame %d %s fires %s at %s (damage %d, speed %d, next in %d)",
                Combat_Frame(), Name(), wt->ID, is_object ? object->Name() : "a cell", damage, speed, rof);
+    // Phase 7 m7.4 (the end of 0x006CA890): FireOnce= (weapon +0x111)
+    // drops the target after the shot (the spy's MakeupKit). Not ported:
+    // a team member's team first clears its mission target
+    // (TeamClass::AssignMissionTarget 0x006B79E0) and sets team +0x80.
+    if (wt->FireOnce)
+        Assign_Target(0);
     return bullet;
 }
 
@@ -1857,6 +1881,10 @@ TechnoClass::TechnoClass(NoInitClass const &x) :
     Destination = 0;
     IsTethered = false;
     IsDiscoveredByPlayer = false;
+    IsDisguised = false;  // Phase 7 m7.4
+    DisguiseFrame = 0;
+    Disguise = 0;
+    DisguisedAsHouse = 0;
     House = 0;
     Group = -1;
     LastSightRange = 0;
@@ -1915,6 +1943,8 @@ void TechnoClass::Persist(PersistImage &image)
     // +0x160 (heap garbage in the Windows saves).
     image.I32(0x154, IronCurtain.Start);
     image.I32(0x15C, IronCurtain.Left);
+    image.Bool(0x170, IsDisguised);  // Phase 7 m7.4: the disguise
+    image.I32(0x174, DisguiseFrame);
     image.I32(0x1AC, Group);
     image.Ptr(0x1B0, ArchiveTarget);
     image.Ptr(0x1B4, House);
@@ -1949,6 +1979,8 @@ void TechnoClass::Persist(PersistImage &image)
     image.Bool(0x32D, IsWithinUsableArea);
     image.Bool(0x370, IsTethered);
     image.Bool(0x373, IsDiscoveredByPlayer);
+    image.Ptr(0x40C, Disguise);  // Phase 7 m7.4 (InfantryClass::Load fixes both up)
+    image.Ptr(0x410, DisguisedAsHouse);
     // Destination (port-only: the exe's TechnoClass keeps none; feet use
     // NavCom) stays 0.
 }

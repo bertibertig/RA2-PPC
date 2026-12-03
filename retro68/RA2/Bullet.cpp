@@ -321,7 +321,14 @@ void BulletClass::Explode(bool forced)
 void BulletClass::Detonate(CoordStruct const &coord)
 {
     int damage = (DamageMultiplier * Strength) >> 8;
-    Explosion_Damage(coord, damage, Owner, Warhead, true);
+    // Phase 7 m7.4 (0x00462110's warhead chain): MakesDisguise= (+0x161)
+    // makes no damage; the owner disguises as the target (vtable +0x3FC).
+    if (Warhead != 0 && Warhead->MakesDisguise) {
+        if (Owner != 0)
+            Owner->Disguise_As(Target);
+    } else {
+        Explosion_Damage(coord, damage, Owner, Warhead, true);
+    }
     CoordStruct apos = Type->Inviso ? Coord_Scatter(coord, 32, false) : coord;
     int land = LAND_CLEAR;
     CellClass *cell = Map[Coord_Cell(coord)];

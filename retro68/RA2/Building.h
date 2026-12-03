@@ -223,4 +223,9 @@ extern TypeList<BuildingClass *> Buildings;
 // The width and height of a foundation (BSizeType, 0x007D19B8 names).
 void Foundation_Size(int foundation, int &width, int &height);
 
+// Phase 7 m7.4 (ALL05): game.exe 0x00452390 (BuildingClass, inferred name
+// Infiltrate): a spy of `house` got into `building` (InfantryClass
+// Per_Cell_Process 0x00500AA0). Partial, see Building.cpp.
+void Building_Infiltrate(BuildingClass *building, HouseClass *house);
+
 #endif

@@ -41,7 +41,8 @@ WeaponTypeClass::WeaponTypeClass(char const *name) :
     Spawner(false),
     AttachedParticleSystem(0),
     IsHouseColor(false),  // m5.3 finishing
-    LaserDuration(0)
+    LaserDuration(0),
+    FireOnce(false)  // Phase 7 m7.4
 {
     memset(LaserInnerColor, 0, sizeof(LaserInnerColor));  // m5.3 finishing
     memset(LaserOuterColor, 0, sizeof(LaserOuterColor));
@@ -103,7 +104,8 @@ bool WeaponTypeClass::Read_INI(CCINIClass &ini)
         Speed = speed > 0xFE ? 0xFF : speed;
     }
     ROF = ini.Get_Int(ID, "ROF", ROF);
-    Range = ini.Get_Lepton(ID, "Range", Range);
+    Range = ini.Get_Lepton(ID, "Range", Range);  // -2: -512, infinite (0x006C4BB0)
+    FireOnce = ini.Get_Bool(ID, "FireOnce", FireOnce);  // Phase 7 m7.4: +0x111
     MinimumRange = ini.Get_Lepton(ID, "MinimumRange", MinimumRange);
     // 0x0050B0E0: Report= as a list of sound indices.
     if (ini.Get_String(ID, "Report", "", buffer, sizeof(buffer)) != 0) {

@@ -43,6 +43,7 @@
 #include "Type.h"       // campaign pass 2
 #include "Particle.h"   // campaign pass 2
 #include "Vox.h"        // m6.2
+#include "MapZones.h"   // Phase 7 m7.4: action 40
 
 namespace {
 
@@ -302,6 +303,28 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         at.Z = Map.Get_Cell_Floor_Height(at);
         CoordStruct const none = {0, 0, 0};  // 0x00ABFDD0
         new ParticleSystemClass(ParticleSystemTypeClass::Array[Value], at, 0, 0, none);
+        return true;
+    }
+    case 40: {
+        // ---- Phase 7 m7.4 (ALL05 "Resize Player View"): game.exe
+        // 0x006B1650. The map's LocalSize (0x008325D8, Map +0xF8) becomes
+        // the four numbers (+0x34..+0x40: X, Y, width, height); every cell's
+        // RecalcAttributes(-1), MapClass::Update_Pathfinding_1 (0x0054EBD0)
+        // and the subzones (0x00563D40): the port's Map_Init_Zones, whose
+        // passability puts the cells outside LocalSize outside the zones.
+        // Not ported: the radar's rebuild (0x00631D40, 0x00634030), every
+        // building's radar blip (vtable +0x42C, TechnoClass 0x006D8120)
+        // and the EVA line (VoxClass::Play).
+        Map.LocalSize.X = Data[0];
+        Map.LocalSize.Y = Data[1];
+        Map.LocalSize.Width = Data[2];
+        Map.LocalSize.Height = Data[3];
+        Map.Iterator_Reset();
+        for (CellClass *c = Map.Iterator_Next(); c != 0; c = Map.Iterator_Next())
+            c->Recalc_Attributes(-1);
+        Map_Init_Zones();
+        RA2Log("Trigger action 40: LocalSize %d,%d,%d,%d, zones rebuilt", Data[0], Data[1], Data[2], Data[3]);
+        Log_Unported(Kind, "the radar's rebuild and blips, the EVA line (0x006B1650)");
         return true;
     }
     case 42: {

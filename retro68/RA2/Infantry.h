@@ -148,6 +148,19 @@ public:
                             TechnoClass *source, bool forced, bool no_escape);
     WarheadTypeClass *LastWarhead;  // port: the warhead of the killing hit
     // --- end m5.3 ---
+    // ---- Phase 7 m7.4 (ALL05): the spy ----
+    // vtable +0x3FC (game.exe 0x005092B0): only an infantry target; its
+    // disguise when it is disguised itself, else its type and house.
+    virtual void Disguise_As(AbstractClass *target);
+    // vtable +0xC8 / +0xCC (0x00509200 / 0x00509270) with `raw` true:
+    // the disguise, else the default disguise for the player's side
+    // (Rules AlliedDisguise / SovietDisguise); the house, else the player.
+    // (Without `raw` the player's allies see the real type and house.)
+    ObjectTypeClass const *Get_Disguise(bool raw) const;
+    HouseClass *Get_Disguise_House(bool raw) const;
+    // Per_Cell_Process's spy branch (0x00500AA0 -> BuildingClass
+    // 0x00452390): Building.cpp's Building_Infiltrate.
+    // ---- end ----
 
     // ---- m5.7-transport (Infantry.cpp "m5.7-transport"; FootCargo.cpp) ----
     using FootClass::Scatter;

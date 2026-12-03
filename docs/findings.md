@@ -5931,5 +5931,71 @@ in the scratchpad only (numbers, no game data).
   "Massive Last Attempt" (2550 s) need 14000-38000 frames.
 - **ALL05.** The nuclear silos (65,40 and 56,63) are outside the zone
   Tanya starts in until the map grows ("Resize Player View", after the
-  spies infiltrate the battle lab NATECH at 100,94). The spies stop at
-  101,104 with mission Attack (open item).
+  spies infiltrate the battle lab NATECH at 100,94).
+- **Spies (ALL05, agent H).** InfantryType +0xC12 is `Agent=` (the
+  InfantryTypeClass Read_INI order: C4 +0xC10, Civilian +0xC0F, Engineer +0xC11,
+  TiberiumProof +0xC0E, Agent +0xC12, Thief +0xC13, VehicleThief +0xC14,
+  Doggie +0xC15). What_Action 0x00505390 / Assign_Target 0x00502470: a
+  spy on a building with Spyable (+0x1219) gives action 9, mission
+  Capture (8). Per_Cell_Process 0x00500AA0: in the target's cell a
+  non-engineer agent calls BuildingClass 0x00452390 (inferred name
+  Infiltrate) with its house, the building's tag springs ENTERED_BY
+  (event 0x30 path) and the spy is removed. 0x00452390 by building kind:
+  radar (+0x1344) 0x004F5880 (radar reset), Power > 0 (+0xC68) the
+  blackout 0x004F5800 for Rules +0xB74 frames, a superweapon (+0x1374)
+  0x0069EBB0 (charge reset), a building of [AI] BuildTech
+  (Rules +0x83C/+0x848): house +0x205 (owner side 0) or +0x204 and the
+  tech tree recheck (+0x144), Storage (+0x6FC) > 0 money theft, Factory
+  0x28 (vehicles) house +0x207, 0x10 (infantry) +0x206; then EVA and
+  vtable +0x11C(2). Ported: the flags and the recheck; the radar, power,
+  superweapon, money and EVA parts are logged unported.
+- **Why the spies stopped at 101,104.** Can_Enter_Cell 0x00503190 gives
+  MOVE_DESTROYABLE for a cell with an enemy infantry when the walker has
+  CombatDamage >= 1: the spy's MakeupKit (Damage=1) counts, so the spy
+  bump-attacks the RedTeam E2s standing in the only road through the
+  sandbag wall (102,103 / 102,104 / 103,104); the exe does the same.
+  The scripted player clears the gate with Tanya first (real combat).
+- **The spy's disguise.** Warhead +0x161 `MakesDisguise=`: Bullet
+  Detonate 0x00462110 calls owner vtable +0x3FC (Disguise_As) with the
+  target instead of the damage. TechnoClass 0x006D8680 sets +0x170
+  (IsDisguised) and +0x174 (frame), then vtable +0x428; InfantryClass
+  0x005092B0 keeps the look at +0x40C (type) and +0x410 (house);
+  accessors vf +0xC0 (0x0041B410), +0xC8 (0x00509200, Rules
+  AlliedDisguise +0xB6C / SovietDisguise +0xB70 when not disguised),
+  +0xCC (0x00509270). Weapon +0x111 `FireOnce=`: Fire_At 0x006CA890 ends
+  with Assign_Target(0) (a team member: 0x006B79E0, not ported); Weapon
+  +0x11C is `Suicide=`. Range=-2 (-0x200) is infinite (0x006C4BB0).
+  Targeting and guard scans do not look at the disguise yet.
+- **Trigger action 40 (Resize Player View).** 0x006B1650: LocalSize
+  (0x008325D8) = Data[0..3]; radar rebuild 0x00631D40/0x00634030;
+  every cell's RecalcAttributes(-1), Update_Pathfinding_1 0x0054EBD0 and
+  the subzones 0x00563D40; every building vtable +0x42C(1) (radar blip,
+  TechnoClass 0x006D8120); VoxClass::Play. Ported: LocalSize, the cells,
+  the zones (Map_Init_Zones); the radar parts are logged unported.
+- **The silos are walled.** Both NAMISL stand inside a closed ring of
+  NAWALL (overlay 26). Can_Enter_Cell 0x00503190: an intact wall
+  (overlay +0x278, damage level below DamageLevels) is MOVE_NO unless
+  the walker is armed (vf +0x28C) and its weapon's warhead has `Wall=`
+  (warhead +0x144, 0x00733A90). Tanya's DoublePistols (HollowPoint) and
+  Sapper (Super) have no Wall=, so her C4 cannot reach a silo in the exe
+  either. The mission's way: destroy the prison CAMISC01 at 45,86
+  (strength 1; "Prisoners 1", DESTROYED_BY_ANYBODY) and the captives
+  (a Grizzly MTNK and four GIs of the Civilians house, "Prisoners 1b"
+  action 14 -> country 22) join the player; the tank breaks the silos.
+  An engineer of the player entering a silo ("Nuke N Entered",
+  ENTERED_BY 22) counts as well (locals 5/6).
+- **Campaign base nodes (SOV03, agent H).** HouseClass Read_INI
+  0x004EBBB0 ends with BaseClass 0x0042C460 (inferred name Read_INI):
+  `NodeCount=` and entries `NNN=<type>,<x>,<y>` of the house's map
+  section (a type starting with '-' is a number, otherwise a building
+  name, 0x004583D0); the node's +8/+0xC stay uninitialised stack words
+  (port: 0). The campaign AI builds these nodes through AI_Building
+  0x004E9660 (SessionType 0: every frame of HouseClass::AI) once its
+  production has begun. SOV03: Other3 (country 20) owns NACNST, NATECH
+  and a node NAPSYB at 101,27 (the cell of the Allied battle lab GATECH).
+  The player's engineer enters the lab ("Entered Battle Lab", linked
+  behind "Lab Damaged" on the lab's tag), the lab is sold ("Sell Lab",
+  action 60), "Beacon Placed" begins Other3's production (action 3,
+  country 20), Other3 builds NAPSYB (the map sets Cost=50), "Beacon
+  Built" (BUILDING_EXISTS 183) starts the 300 s timer and "Change Beacon
+  House" (action 36) hands Other3's objects to the player.

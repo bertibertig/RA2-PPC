@@ -892,3 +892,66 @@ void BuildingClass::Detach(AbstractClass *target, bool all)
     if (C4AppliedBy == target)
         C4AppliedBy = 0;
 }
+
+// ---------------------------------------------------------------------
+// Phase 7 m7.4 (ALL05): the spy.
+
+// game.exe 0x00452390 (partial). By the building's type, first match:
+//   Radar= (+0x1344): the owner's radar is reset (HouseClass 0x004F5880;
+//     not ported);
+//   Power= > 0 (+0xC68): the owner's power goes out for Rules
+//     SpyPowerBlackout (+0xB74; HouseClass 0x004F5800, not ported);
+//   SuperWeapon= (+0x1374): its charge restarts (0x0069EBB0, not ported);
+//   one of [AI] BuildTech= (Rules +0x83C): the spy's house has stolen the
+//     tech of the owner's side (side 0: +0x205, else +0x204) and its tech
+//     tree is checked again (+0x144);
+//   Storage= > 0 (+0x6FC): money moves from the owner to the spy's house
+//     (the amount from the owner's storage object at +0x24, vtable +0x18;
+//     not ported);
+//   Factory=UnitType (0x28): +0x207 (veteran vehicles), +0x144; for the
+//     player 0x008373C2 = 1 (the sidebar, not ported);
+//   Factory=InfantryType (0x10): +0x206 (veteran infantry), the same.
+// The player hears an EVA line when the building's cell is visible
+// (0x0063B5B0; the voices are not ported), then vtable +0x11C(2) (the
+// building's redraw; the port redraws every frame).
+void Building_Infiltrate(BuildingClass *building, HouseClass *house)
+{
+    if (building == 0 || building->Type == 0 || house == 0)
+        return;
+    BuildingTypeClass const *type = building->Type;
+    HouseClass *owner = building->House;
+    if (type->Radar) {
+        RA2Log("unported: the spy's radar reset of %s (0x004F5880)", owner != 0 ? owner->IniName : "-");
+        return;
+    }
+    if (type->Power > 0) {
+        RA2Log("unported: the spy's power blackout of %s (0x004F5800)", owner != 0 ? owner->IniName : "-");
+        return;
+    }
+    if (type->SuperWeapon != -1) {
+        RA2Log("unported: the spy's superweapon reset (0x0069EBB0)");
+        return;
+    }
+    TypeList<BuildingTypeClass *> const &tech = Rule.AIBuildings[RulesClass::AI_BUILD_TECH];
+    for (int i = 0; i < tech.Count(); i++) {
+        if (tech[i] == type) {
+            if (owner != 0 && owner->Side == 0)
+                house->Side0TechInfiltrated = true;
+            else
+                house->Side1TechInfiltrated = true;
+            house->Production.IsRecheckTechTree = true;
+            return;
+        }
+    }
+    if (type->Storage > 0) {
+        RA2Log("unported: the spy's money theft from %s", owner != 0 ? owner->IniName : "-");
+        return;
+    }
+    if (type->FactoryType == RTTI_UNITTYPE) {
+        house->WarFactoryInfiltrated = true;
+        house->Production.IsRecheckTechTree = true;
+    } else if (type->FactoryType == RTTI_INFANTRYTYPE) {
+        house->BarracksInfiltrated = true;
+        house->Production.IsRecheckTechTree = true;
+    }
+}

@@ -4,6 +4,8 @@
 
 #include "House.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <windows.h>
@@ -206,6 +208,10 @@ void HouseClass::Init_Trigger_Fields(void)
     CiviliansEvacuated = false;
     IsMapRevealed = false;
     IsThieved = false;
+    Side1TechInfiltrated = false;
+    Side0TechInfiltrated = false;
+    BarracksInfiltrated = false;
+    WarFactoryInfiltrated = false;
     IQLevel = 0;
     IQLevel2 = 0;
     LastBuiltBuilding = -1;
@@ -318,6 +324,38 @@ void HouseClass::Read_INI(CCINIClass &ini)
     for (int i = 0; i < Houses.Count(); i++)
         if ((mask & (1u << (Houses[i]->ArrayIndex & 0x1F))) != 0)
             Make_Ally(Houses[i]);
+    Read_Base_Nodes(ini, section);
+}
+
+// game.exe 0x0042C460 (BaseClass, inferred name Read_INI; called at the
+// end of 0x004EBBB0): NodeCount= entries "NNN=<type>,<x>,<y>" (three
+// digits); a type starting with '-' is taken as a number, otherwise a
+// building type name (0x004583D0). The exe's node keeps two
+// uninitialised stack words (+8, +0xC): the port clears them.
+// PercentBuilt= (base +0x1C) is not kept (nothing reads it yet).
+// Phase 7 m7.4 (SOV03): the campaign AI builds these nodes (AI_Building).
+void HouseClass::Read_Base_Nodes(CCINIClass &ini, char const *section)
+{
+    int count = ini.Get_Int(section, "NodeCount", 0);
+    for (int i = 0; i < count; i++) {
+        char key[8];
+        char value[0x80];
+        sprintf(key, "%03d", i);
+        ini.Get_String(section, key, "", value, sizeof(value));
+        TriggerTokens tokens(value);
+        char const *name = tokens.Next();
+        char const *xs = tokens.Next();
+        char const *ys = tokens.Next();
+        BaseNodeStruct node;
+        node.Type = name == 0 ? -1 : name[0] == '-' ? atoi(name) : BuildingTypeClass::Find_Index(name);
+        node.Cell.X = (short)(xs != 0 ? atoi(xs) : 0);
+        node.Cell.Y = (short)(ys != 0 ? atoi(ys) : 0);
+        node.Rebuild = false;
+        node.Attempts = 0;
+        AIData.Nodes.Add(node);
+    }
+    if (count > 0)
+        RA2Log("Base nodes: %s %d nodes from the map", IniName, AIData.Nodes.Count());
 }
 
 // game.exe 0x004EBA20
@@ -350,8 +388,7 @@ void HouseClass::Read_Scenario_Houses(CCINIClass &ini)
             house->Read_INI(ini);
         }
     }
-    RA2Log("Read_Scenario_Houses: %d houses; unported: the colours' light tint, the AI timers and "
-           "the base nodes of 0x004EBBB0",
+    RA2Log("Read_Scenario_Houses: %d houses; unported: the colours' light tint and the AI timers",
            Houses.Count());
 }
 
@@ -1113,6 +1150,10 @@ void HouseClass::Persist(PersistImage &image)
     image.Bool(0x188, IsMapRevealed);
     image.Bool(0x189, Economy.NoOreLeft);
     image.Bool(0x18B, IsThieved);
+    image.Bool(0x204, Side1TechInfiltrated);   // Phase 7 m7.4 (spies)
+    image.Bool(0x205, Side0TechInfiltrated);
+    image.Bool(0x206, BarracksInfiltrated);
+    image.Bool(0x207, WarFactoryInfiltrated);
     image.I32(0x194, IQLevel2);
     image.I32(0x198, AIData.AIMode);
     image.I32(0x1B4, LastBuiltBuilding);

@@ -1001,6 +1001,9 @@ public:
     unsigned char LaserOuterSpread[3];
     int LaserDuration;              // +0x118
     // ---- end ----
+    // Phase 7 m7.4 (ALL05, the spy's MakeupKit): FireOnce= (+0x111): Fire
+    // (0x006CA890) clears the firer's target after the shot.
+    bool FireOnce;
 };
 
 /*
@@ -1052,6 +1055,10 @@ public:
     double ProneDamage;       // ProneDamage= (the damage factor on prone infantry, 1.0)
     // --- end m5.3 ---
     bool NukeMaker;           // m5.9: +0x162 NukeMaker= (the nuke's carrier: the payload falls)
+    // Phase 7 m7.4 (ALL05): +0x161 MakesDisguise= (the spy's Snapshot): the
+    // bullet's detonation (0x00462110) disguises its owner as the target
+    // (vtable +0x3FC) instead of the damage.
+    bool MakesDisguise;
 };
 
 /*

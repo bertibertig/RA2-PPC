@@ -41,7 +41,8 @@ WarheadTypeClass::WarheadTypeClass(char const *name) :
     InfantryOnly(false),
     Particle(0),
     ProneDamage(1.0),  // m5.3
-    NukeMaker(false)   // m5.9
+    NukeMaker(false),  // m5.9
+    MakesDisguise(false)  // Phase 7 m7.4
 {
     for (int i = 0; i < ARMOR_COUNT; i++)
         Verses[i] = 1.0;
@@ -122,5 +123,6 @@ bool WarheadTypeClass::Read_INI(CCINIClass &ini)
     // anti-infantry warhead).
     InfantryOnly = Verses[4] == 0.0 && Verses[6] == 0.0;
     NukeMaker = ini.Get_Bool(ID, "NukeMaker", NukeMaker);  // m5.9
+    MakesDisguise = ini.Get_Bool(ID, "MakesDisguise", MakesDisguise);  // Phase 7 m7.4 (0x007204E0)
     return true;
 }
