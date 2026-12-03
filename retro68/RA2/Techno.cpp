@@ -142,6 +142,9 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     InitialAmmo(-1),
     Ammo(-1),
     Reload(0),
+    OpportunityFire(false),  // Phase 7 m7.4 (0x006D9B40)
+    CanPassiveAquire(true),
+    NoAutoFire(false),
     UnloadingClass(0),
     Owner(0),
     AIBasePlanningSide(-1),
@@ -323,6 +326,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     IdleRate = ini.Get_Int(ID, "IdleRate", IdleRate);
     IsTrain = ini.Get_Bool(ID, "IsTrain", IsTrain);
     GuardRange = ini.Get_Lepton(ID, "GuardRange", GuardRange);
+    // Phase 7 m7.4: the auto-targeting flags (0x006DAF60).
+    OpportunityFire = ini.Get_Bool(ID, "OpportunityFire", OpportunityFire);
+    CanPassiveAquire = ini.Get_Bool(ID, "CanPassiveAquire", CanPassiveAquire);
+    NoAutoFire = ini.Get_Bool(ID, "NoAutoFire", NoAutoFire);
     Explodes = ini.Get_Bool(ID, "Explodes", Explodes);
     Read_Weapon(ini, ID, "DeathWeapon", DeathWeapon);
     FlightLevel = ini.Get_Int(ID, "FlightLevel", FlightLevel);
@@ -672,6 +679,12 @@ TechnoClass::TechnoClass(HouseClass *house) :
     SpawnedInAir = false;
     for (int i = 0; i < 4; i++)  // m5.8
         Storage[i] = 0.0f;
+    // Phase 7 m7.4: the targeting timer (+0x148: 45 frames from now) and
+    // +0x3F4 (0x006C0CD0).
+    TargetingStart = Frame;
+    TargetingLeft = 0x2D;
+    LastTargetFrame = Frame;
+    IsTargetAutoAcquired = false;
     // m5.1: into the unique ID table (the derived constructors do it in
     // the exe, 0x004FF640 and the others).
     Unique_ID_Register(this);
@@ -824,6 +837,21 @@ void TechnoClass::AI(void)
         }
         LastRank = rank;
     }
+    // Phase 7 m7.4 (0x006C7A3A): an auto-acquired target (+0x404) is
+    // dropped in the missions that do not fight (Sleep, Enter, Stop,
+    // Ambush, Unload, Construction, Selling, Repair, Missile, Harmless,
+    // Open, Wait).
+    if (TarCom != 0 && IsTargetAutoAcquired) {
+        switch ((int)Mission) {
+        case MISSION_SLEEP: case MISSION_ENTER: case MISSION_STOP: case MISSION_AMBUSH:
+        case MISSION_UNLOAD: case MISSION_CONSTRUCTION: case MISSION_SELLING: case MISSION_REPAIR:
+        case MISSION_MISSILE: case MISSION_HARMLESS: case MISSION_OPEN: case MISSION_WAIT:
+            Assign_Target(0);
+            break;
+        default:
+            break;
+        }
+    }
     MissionClass::AI();
     // m5.8: the stage clock of non-buildings (0x006C7E40, after the
     // missions; the exe steps it later in the same function).
@@ -853,6 +881,23 @@ void TechnoClass::AI(void)
 // vtable +0x28
 void TechnoClass::Detach(AbstractClass *target, bool all)
 {
+    if (TarCom == target && target != 0) {
+        // Phase 7 m7.4 (0x006D2D10): the target is gone; a targeting timer
+        // with more than 10 frames left restarts with Random_Ranged(4, 8)
+        // (not while a scenario is read), so the next target comes soon.
+        // The exe's exceptions (a target cell the techno cannot reach, a
+        // target of its own house when not `all`) are not ported.
+        int left = TargetingLeft;
+        if (TargetingStart != -1) {
+            int e = Frame - TargetingStart;
+            left = e >= TargetingLeft ? 0 : TargetingLeft - e;
+        }
+        if (left > 10 && ScenarioLoading == 0) {
+            TargetingLeft = Scen.Random.Random_Ranged(4, 8);
+            TargetingStart = Frame;
+        }
+        IsTargetAutoAcquired = false;
+    }
     if (TarCom == target)
         TarCom = 0;
     if (SuspendedTarCom == target)
@@ -1109,6 +1154,7 @@ bool TechnoClass::Queue_Event(int type)
 // game.exe 0x006C9AF0 (partial)
 void TechnoClass::Assign_Target(AbstractClass *target)
 {
+    IsTargetAutoAcquired = false;  // Phase 7 m7.4: +0x404 first
     if (target == TarCom)
         return;
     AbstractClass *result = target;
@@ -1834,6 +1880,244 @@ bool TechnoClass::Set_Owner(HouseClass *house, bool announce)
 // ---- end ----
 
 // ---------------------------------------------------------------------
+// Phase 7 m7.4: auto-targeting (Techno.h "auto-targeting"). The exe's
+// way for every techno to pick a target of its own: TechnoClass::AI's
+// targeting timer (0x006C7AC0), Area Guard's scan (FootClass 0x004C5900)
+// and the shortened timer after a lost target (Detach 0x006D2D10).
+
+#include "Aircraft.h"
+#include "Infantry.h"
+#include "Session.h"
+#include "Unit.h"
+
+namespace {
+
+// game.exe 0x004F52F0 (HouseClass::IsControlledByHuman): the human in a
+// network game; in the campaign also the houses with PlayerControl=.
+bool Controlled_By_Human(HouseClass const *house)
+{
+    if (house == 0)
+        return false;
+    if (SessionType != 0)
+        return house->IsHuman;
+    return house->IsHuman || house->IsPlayerControl;
+}
+
+bool Is_Foot_RTTI(RTTIType rtti)
+{
+    return rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT;
+}
+
+// A target this object may pick: an active enemy techno outside a
+// passive house (the civilians), not in limbo.
+bool Threat_Candidate(TechnoClass const *self, TechnoClass const *t)
+{
+    if (t == self || !t->IsActive || t->IsInLimbo || t->Strength <= 0 || t->House == 0 || self->House == 0)
+        return false;
+    if (t->House->Is_Ally(self->House))
+        return false;
+    if (t->House->Type != 0 && t->House->Type->MultiplayPassive)
+        return false;
+    return true;
+}
+
+struct ThreatSearch {
+    TechnoClass *Self;
+    CoordStruct From;
+    int Range;
+    TechnoClass *Best;
+    int BestScore;
+};
+
+void Threat_Test(TechnoClass *t, ThreatSearch &s)
+{
+    if (!Threat_Candidate(s.Self, t))
+        return;
+    CoordStruct c = t->Center_Coord();
+    double dx = (double)(c.X - s.From.X);
+    double dy = (double)(c.Y - s.From.Y);
+    int d = (int)sqrt(dx * dx + dy * dy);
+    if (s.Range >= 0 && d > s.Range)
+        return;
+    WeaponStruct const *w = t->Get_Weapon(0);
+    int score = w != 0 && w->WeaponType != 0 ? d / 2 : d;
+    if (s.Best != 0 && score >= s.BestScore)
+        return;
+    int which = s.Self->Select_Weapon(t);
+    int e = s.Self->Can_Fire(t, which, false);
+    if (e == FIRE_ILLEGAL || e == FIRE_CANT)
+        return;
+    s.Best = t;
+    s.BestScore = score;
+}
+
+}  // namespace
+
+TechnoClass *TechnoClass::Threat_Scan(int range, bool buildings)
+{
+    return Threat_Scan(Center_Coord(), range, buildings);
+}
+
+TechnoClass *TechnoClass::Threat_Scan(CoordStruct const &from, int range, bool buildings)
+{
+    WeaponStruct const *w = Get_Weapon(0);
+    if (w == 0 || w->WeaponType == 0)
+        return 0;
+    ThreatSearch s;
+    s.Self = this;
+    s.From = from;
+    s.Range = range;
+    s.Best = 0;
+    s.BestScore = 0;
+    for (int i = 0; i < Units.Count(); i++)
+        Threat_Test(Units[i], s);
+    for (int i = 0; i < Infantry.Count(); i++)
+        Threat_Test(Infantry[i], s);
+    for (int i = 0; i < Aircraft.Count(); i++)
+        Threat_Test(Aircraft[i], s);
+    if (buildings || s.Best == 0) {
+        for (int i = 0; i < Buildings.Count(); i++) {
+            BuildingClass *b = Buildings[i];
+            // The guard scan takes armed buildings only.
+            if (!buildings && (b->Get_Weapon(0) == 0 || b->Get_Weapon(0)->WeaponType == 0))
+                continue;
+            Threat_Test(b, s);
+        }
+    }
+    return s.Best;
+}
+
+// game.exe 0x006D9710 (the targeting timer at +0x148 has run out).
+bool TechnoClass::Targeting_Timer_Expired(void) const
+{
+    if (TargetingStart == -1)
+        return TargetingLeft == 0;
+    return Frame - TargetingStart >= TargetingLeft;
+}
+
+// game.exe 0x006D40C0
+bool TechnoClass::Can_Passive_Acquire(void)
+{
+    // (Frame - +0x3F4) against 0x00AC01CC: that global is 0 (.bss, never
+    // written), the test always passes. vtable +0x1C4 (+0x208, a
+    // temporal weapon holding the object): no temporal weapons.
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type == 0 || !type->CanPassiveAquire)
+        return false;
+    // A garrisonable building (+0x121E) without occupants (0x004532F0,
+    // +0x564): the port has no occupants.
+    if (What_Am_I() == RTTI_BUILDING && static_cast<BuildingTypeClass const *>(type)->CanBeOccupied)
+        return false;
+    // +0x230 (a capture manager with controlled objects, Yuri's mind
+    // control): not ported. vtable +0x304 (InfantryClass 0x00509090: the
+    // type's +0xC11, Engineer=) of a human's object: no.
+    if (What_Am_I() == RTTI_INFANTRY && Controlled_By_Human(House)) {
+        InfantryClass const *inf = static_cast<InfantryClass const *>(this);
+        if (inf->Type != 0 && inf->Type->Engineer)
+            return false;
+    }
+    // vtable +0x28C (0x006CD670): armed.
+    WeaponStruct const *w = Get_Weapon(0);
+    return w != 0 && w->WeaponType != 0;
+}
+
+// game.exe 0x006D4180
+bool TechnoClass::Should_Auto_Target(void)
+{
+    if (TarCom == 0 && !Controlled_By_Human(House) && Is_Foot_RTTI(What_Am_I())) {
+        TeamClass const *team = Team_Of(static_cast<FootClass const *>(this));
+        if (team != 0 && team->Type != 0 && !team->Type->Suicide && team->Type->Aggressive
+            && Mission == MISSION_MOVE)
+            return true;
+    }
+    if (!Can_Passive_Acquire())
+        return false;
+    // The BalloonHover= move case (+0xB1A; vtable +0x1A4, +0x494, the
+    // locomotor's 0x00613B60) is not ported.
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type != 0 && !type->OpportunityFire) {
+        if (Mission != MISSION_GUARD)
+            return false;
+        // The weapon test (vtable +0x388/+0x39C, WeaponType +0x126 against
+        // the target's weapon) is not ported.
+    }
+    return true;
+}
+
+// game.exe 0x006D46D0 (vtable +0x344)
+bool TechnoClass::Target_And_Estimate(CoordStruct const &coord, int method)
+{
+    LastTargetFrame = Frame;
+    int delay = Scen.Random.Random_Ranged(0, 2);
+    delay += Mission == MISSION_AREA_GUARD ? Rule.GuardAreaTargetingDelay : Rule.NormalTargetingDelay;
+    TargetingStart = Frame;
+    TargetingLeft = delay;
+    if (TarCom != 0 && IsTargetAutoAcquired) {
+        int which = Select_Weapon(TarCom);
+        int e = Can_Fire(TarCom, which, true);
+        // FIRE_CANT with a spawn manager (0x0068A4B0) keeps the target:
+        // the spawns are on their way.
+        if (e == FIRE_ILLEGAL || e == FIRE_RANGE || (e == FIRE_CANT && SpawnManager == 0))
+            Assign_Target(0);
+    }
+    if (TarCom == 0) {
+        TechnoClass *threat = Greatest_Threat(method & 3, coord);
+        // DistributedFire= (+0x5CF) and the damage estimate on the target
+        // (0x006CA6C0 into +0x70) are not ported.
+        if (threat != 0)
+            Assign_Target(threat);
+    }
+    return TarCom != 0;
+}
+
+// vtable +0x36C, simplified (Techno.h).
+TechnoClass *TechnoClass::Greatest_Threat(int method, CoordStruct const &coord)
+{
+    TechnoTypeClass const *type = Techno_Type_Class();
+    if (type == 0)
+        return 0;
+    // 0x006C6530: NoAutoFire= of a human's object; UnitClass 0x00706A10
+    // tests its +0xBAA the same way (not read).
+    if (type->NoAutoFire && Controlled_By_Human(House))
+        return 0;
+    int range;
+    if (method & 1) {
+        range = Guard_Range(0);
+    } else if (method & 2) {
+        range = Guard_Range(Mission == MISSION_PATROL ? 2 : 1);
+    } else {
+        return Threat_Scan(coord, -1, true);
+    }
+    if (range == 0) {
+        // In cells: the longer weapon range + 1 + AirRangeBonus= (+0x5B4,
+        // 0 in the 1.006 rules; not read).
+        int r1 = Weapon_Range(1);
+        int r0 = Weapon_Range(0);
+        int r = r1 < r0 ? r0 : r1;
+        range = (r / 256 + 1) * 256;
+    }
+    return Threat_Scan(coord, range, false);
+}
+
+// game.exe 0x006C7AC0, the targeting timer's part of TechnoClass::AI.
+void TechnoClass::AI_Targeting(void)
+{
+    if (!IsActive || IsInLimbo || !Targeting_Timer_Expired())
+        return;
+    // vtable +0x450 (TechnoClass 0x006D8F90: false; FootClass 0x004CDBD0:
+    // +0x4B4 == 0x1D, not kept by the port) and its +0x458: not ported.
+    if (Mission != MISSION_MOVE && Mission != MISSION_HARVEST && Mission != MISSION_GUARD)
+        return;
+    if (!Should_Auto_Target())
+        return;
+    LastTargetFrame = Frame;
+    AbstractClass *old = TarCom;
+    if (Target_And_Estimate(Coord, 1) && TarCom != old)
+        IsTargetAutoAcquired = true;
+}
+// ---- end ----
+
+// ---------------------------------------------------------------------
 // Phase 7 (m7.2): save games. TechnoClass::Load (game.exe 0x006D6850) /
 // Save (0x006D6A80, RadioClass's only): no extras of its own. Load
 // requests fix-ups for +0x1B4 (House), +0x25C..+0x278 (the particle
@@ -1892,6 +2176,10 @@ TechnoClass::TechnoClass(NoInitClass const &x) :
     HarvStageStart = -1;
     HarvStageLength = 0;
     HarvStageRate = 0;
+    TargetingStart = -1;  // Phase 7 m7.4
+    TargetingLeft = 0;
+    LastTargetFrame = 0;
+    IsTargetAutoAcquired = false;
 }
 
 void TechnoClass::Persist(PersistImage &image)
@@ -1910,6 +2198,9 @@ void TechnoClass::Persist(PersistImage &image)
     image.Double(0x118, Veterancy);
     image.Double(0x120, ArmorBias);
     image.Double(0x128, FirepowerBias);
+    // Phase 7 m7.4: the targeting timer (+0x148 start, +0x150 duration).
+    image.I32(0x148, TargetingStart);
+    image.I32(0x150, TargetingLeft);
     // The iron curtain timer (+0x154); the port's State (Techno.h says
     // +0x16C) is not saved: +0x16C is the unused word of the timer at
     // +0x160 (heap garbage in the Windows saves).
@@ -1949,6 +2240,8 @@ void TechnoClass::Persist(PersistImage &image)
     image.Bool(0x32D, IsWithinUsableArea);
     image.Bool(0x370, IsTethered);
     image.Bool(0x373, IsDiscoveredByPlayer);
+    image.I32(0x3F4, LastTargetFrame);  // Phase 7 m7.4
+    image.Bool(0x404, IsTargetAutoAcquired);
     // Destination (port-only: the exe's TechnoClass keeps none; feet use
     // NavCom) stays 0.
 }

@@ -1,7 +1,7 @@
 # Phase 7 m7.4: SOV08 won by the scripted player phase7-sov08-win.play
 # (RA2_PLAY, CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION.
-# The player's forces attack CAWASH01 at 98,14 (real combat, no
-# stand-in).
+# The player's forces attack CAWASH01 at 98,14 (real combat); harness
+# stand-in: `destroy` of the White House's 29 defenders (see the play).
 # Then "WHDestroyed", "WhiteHouseTaken2", Do_Win, the score and MapSel's next link.
 timeout 900
 env RA2_SEED 0x01D1B1A1

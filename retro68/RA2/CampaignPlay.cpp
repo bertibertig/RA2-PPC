@@ -23,6 +23,10 @@
 //   destroy SEL              blow up every match (a test shortcut)
 //   attack_all SEL           each selected object attacks the nearest
 //                            object matching SEL (enemies included)
+//   fight SEL [| N]          attack_all, repeated every 30 frames for the
+//                            selected objects without a target, until no
+//                            object matches SEL (or N frames passed: logged,
+//                            the play goes on)
 //   capture X Y / enter X Y  the selection enters the building at X,Y
 //   sabotage X Y             the selection plants C4 on the building at X,Y
 //   guard X Y                area guard at X,Y
@@ -191,10 +195,18 @@ void Dump_One(TechnoClass *t)
 {
     TechnoTypeClass const *type = t->Techno_Type_Class();
     CellStruct cell = t->Get_Cell();
-    RA2LogAlways("Campaign play: frame %d obj %s id %ld house %d (%s) at %d,%d mission %d strength %d%s", Frame,
-                 type != 0 ? type->ID : "?", t->UniqueID, t->House != 0 ? t->House->ArrayIndex : -1,
+    // The target (Phase 7 m7.4): its RTTI and unique ID, 0 none.
+    long tar = 0;
+    int tar_rtti = 0;
+    if (t->TarCom != 0) {
+        tar_rtti = (int)t->TarCom->What_Am_I();
+        if (Is_Object_RTTI(t->TarCom->What_Am_I()))
+            tar = static_cast<ObjectClass *>(t->TarCom)->UniqueID;
+    }
+    RA2LogAlways("Campaign play: frame %d obj %s id %ld house %d (%s) at %d,%d mission %d strength %d target %d/%ld%s",
+                 Frame, type != 0 ? type->ID : "?", t->UniqueID, t->House != 0 ? t->House->ArrayIndex : -1,
                  t->House != 0 ? t->House->IniName : "?", cell.X, cell.Y, (int)t->Get_Mission(), t->Strength,
-                 t->IsInLimbo ? " limbo" : "");
+                 tar_rtti, tar, t->IsInLimbo ? " limbo" : "");
 }
 
 ObjectClass *Object_At(int x, int y)
@@ -254,6 +266,33 @@ void Order(MissionType mission, AbstractClass *target, AbstractClass *destinatio
 
 BuildingClass *Pending(void);
 
+// attack_all / fight: each selected object (fight: only those without a
+// target) attacks the nearest of `targets`.
+int Attack_Nearest(TechnoClass **targets, int count, bool idle_only)
+{
+    int given = 0;
+    for (int i = 0; i < SelectedCount && count > 0; i++) {
+        TechnoClass *t = Selected[i];
+        if (t == 0 || !t->IsActive || t->IsInLimbo || t->Strength <= 0)
+            continue;
+        if (idle_only && t->TarCom != 0)
+            continue;
+        CellStruct at = t->Get_Cell();
+        TechnoClass *best = 0;
+        int best_d = 0x7FFFFFFF;
+        for (int k = 0; k < count; k++) {
+            int d = Distance_Cells(targets[k]->Get_Cell(), at.X, at.Y);
+            if (d < best_d) {
+                best_d = d;
+                best = targets[k];
+            }
+        }
+        t->Player_Assign_Mission(MISSION_ATTACK, best, 0, 0);
+        given++;
+    }
+    return given;
+}
+
 bool Waiting(void)
 {
     if (WaitUntil >= 0) {
@@ -282,7 +321,18 @@ bool Waiting(void)
         static TechnoClass *found[512];
         int n = WaitKind == 4 ? 0 : Find(sel, found, 512);
         bool done = false;
-        if (WaitKind == 1)
+        if (WaitKind == 5) {
+            // fight: the selection's survivors without a target get the
+            // nearest match every 30 frames.
+            done = n == 0;
+            if (!done && Frame % 30 == 0)
+                Attack_Nearest(found, n, true);
+            if (!done && WaitLimit >= 0 && Frame >= WaitLimit) {
+                RA2LogAlways("Campaign play: frame %d fight: %s (%d left, frame limit)", Frame, WaitSel, n);
+                WaitKind = 0;
+                return false;
+            }
+        } else if (WaitKind == 1)
             done = n == 0;
         else if (WaitKind == 3)
             done = n >= WaitR;
@@ -293,7 +343,7 @@ bool Waiting(void)
                 done = Distance_Cells(found[i]->Get_Cell(), WaitX, WaitY) <= WaitR;
         if (!done && (WaitLimit < 0 || Frame < WaitLimit))
             return true;
-        static char const *const names[5] = {"", "gone:", "near:", "count:", "ready:"};
+        static char const *const names[6] = {"", "gone:", "near:", "count:", "ready:", "fight:"};
         RA2LogAlways("Campaign play: frame %d %s %s (%d)%s", Frame, names[WaitKind], WaitSel, n,
                      done ? "" : " (FAIL: frame limit)");
         WaitKind = 0;
@@ -325,8 +375,9 @@ void Run_Line(char *line)
             rest[--len] = 0;
         strncpy(WaitTrigger, rest, sizeof WaitTrigger - 1);
     } else if (strcmp(command, "wait_gone") == 0 || strcmp(command, "wait_near") == 0
-               || strcmp(command, "wait_count") == 0 || strcmp(command, "wait_ready") == 0) {
-        WaitKind = command[5] == 'g' ? 1 : command[5] == 'n' ? 2 : command[5] == 'c' ? 3 : 4;
+               || strcmp(command, "wait_count") == 0 || strcmp(command, "wait_ready") == 0
+               || strcmp(command, "fight") == 0) {
+        WaitKind = command[0] == 'f' ? 5 : command[5] == 'g' ? 1 : command[5] == 'n' ? 2 : command[5] == 'c' ? 3 : 4;
         WaitLimit = -1;
         char *bar = strchr(rest, '|');
         if (bar != 0) {
@@ -385,24 +436,7 @@ void Run_Line(char *line)
         Parse_Selector(rest, sel, -1);
         static TechnoClass *targets[512];
         int count = Find(sel, targets, 512);
-        int given = 0;
-        for (int i = 0; i < SelectedCount && count > 0; i++) {
-            TechnoClass *t = Selected[i];
-            if (t == 0 || !t->IsActive || t->IsInLimbo || t->Strength <= 0)
-                continue;
-            CellStruct at = t->Get_Cell();
-            TechnoClass *best = 0;
-            int best_d = 0x7FFFFFFF;
-            for (int k = 0; k < count; k++) {
-                int d = Distance_Cells(targets[k]->Get_Cell(), at.X, at.Y);
-                if (d < best_d) {
-                    best_d = d;
-                    best = targets[k];
-                }
-            }
-            t->Player_Assign_Mission(MISSION_ATTACK, best, 0, 0);
-            given++;
-        }
+        int given = Attack_Nearest(targets, count, false);
         RA2LogAlways("Campaign play: frame %d attack_all %s: %d orders, %d targets", Frame, rest, given, count);
     } else if (strcmp(command, "destroy") == 0) {
         // "destroy SEL": every match blown up as HouseClass::Blowup_All
@@ -431,8 +465,15 @@ void Run_Line(char *line)
             RA2LogAlways("Campaign play: FAIL produce: no type %s", rest);
             return;
         }
+        int can_build = PlayerPtr->Can_Build(type, false, true);
         RA2LogAlways("Campaign play: frame %d produce %s (can build %d, money %d)", Frame, rest,
-                     PlayerPtr->Can_Build(type, false, true), PlayerPtr->Balance);
+                     can_build, PlayerPtr->Balance);
+        // The sidebar offers only what the house can build; a play that
+        // orders more is wrong (the tech-tree check would abandon it later).
+        if (can_build == 0) {
+            RA2LogAlways("Campaign play: FAIL produce: %s cannot be built", name);
+            return;
+        }
         int count = 1;
         char const *space = strchr(rest, ' ');
         if (space != 0 && atoi(space + 1) > 0)

@@ -13,6 +13,14 @@
 after 30
 select ENGINEER
 capture 57 81
+# Units acquire targets on their own as in game.exe (targeting timer,
+# Techno.cpp m7.4): the Confederation guards at the chapel shoot the
+# engineers, so the rocketeers (the player's after "Rocketeers Become
+# USA") clear the chapel first.
+wait_trigger Rocketeers Become USA | 1200
+after 60
+select JUMPJET
+fight *@71,82,9 house=7 | 2500
 wait_trigger American Captures 1st | 6000
 wait_trigger txt objective 1 complete | 300
 after 60

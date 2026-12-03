@@ -261,6 +261,12 @@ public:
     int ChronoMinimumDelay;     // +0xABC frames (0)
     int ChronoRangeMinimum;     // +0xAC0 leptons (0)
     // ---- end ----
+    // ---- Phase 7 m7.4 auto-targeting ----
+    // [General] (0x00647F40; constructor 0x00640B80): the targeting
+    // timer's period (TechnoClass 0x006D46D0) in Area Guard and otherwise.
+    int GuardAreaTargetingDelay;  // +0xBF8 frames (36)
+    int NormalTargetingDelay;     // +0xBFC frames (27)
+    // ---- end ----
     // ---- m5.7-transport ----
     // [CombatDamage] PlayerScatter= (read by 0x00646C60; default no): the
     // player's infantry scatter of their own accord (InfantryClass::Scatter).
