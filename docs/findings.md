@@ -6128,7 +6128,11 @@ is gone; units pick targets as game.exe does in every session type.
   locomotor's Is_Moving (vtable +0x10), never let a queued Attack
   replace the team's Move. The exe asks Is_Moving_Now (vtable +0x80),
   false while hovering; with that the Kirovs fly to CARUS03 (46,43) and
-  bomb it ("Yuri Defeated" frame 6498, the player as the killer).
+  bomb it, the player as the killer. Since auto-targeting (agent G) the
+  Yuris of BadGuy2's base (around 78,90) mind-control Kirovs flying over
+  it (frames 4100/4363 on the direct line), as Yuri does on Windows; the
+  play routes the Kirovs west round it (60,125) first: "Yuri Defeated"
+  at frame 7370.
 - **Approach_Target** (0x004C4C30, notes): `HunterSeeker=` is TechnoType
   `+0xAF2` (such units head for the target itself), `CanApproachTarget=`
   `+0xAFB`. The ring search is still not ported.

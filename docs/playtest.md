@@ -851,4 +851,6 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       die Linie ist wieder da.
 - [ ] Kirows nach dem Intro (Agent I, 01fbf22): SOV11 – nach dem
       Missionsstart beide Kirows auf Yuris Gebäude (CARUS03) ansetzen →
-      sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg.
+      sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg. Über
+      Yuris Basis (Mitte der Karte) übernehmen Yuris die Kirows; im
+      Bogen westlich herum fliegen.

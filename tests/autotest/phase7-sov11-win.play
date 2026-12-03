@@ -6,9 +6,15 @@
 # wait for frame 700: the map's "Starting Forces" (frame 45) puts the
 # Kirovs into the teams "Player Kirov 1/2", whose move would replace an
 # earlier order, and "Unlock Input 2" (frame 317) frees the player.
+# Yuri's Yuris (BadGuy2, around 78,90) take any Kirov that flies over
+# their base (auto-targeting, mind control): the Kirovs go round it to
+# the west (60,125) first.
 after 700
 select ZEP
+move 60 125
+wait_near ZEP 60 125 3
+select ZEP
 attack 46 43
-wait_trigger Yuri Defeated | 12000
+wait_trigger Yuri Defeated | 16000
 wait_trigger MISSION VICTORY | 900
 log victory trigger fired

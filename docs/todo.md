@@ -1993,7 +1993,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
-| SOV11 | yes | the player's Kirovs bomb CARUS03 (real, frame 6498) | yes | none | — |
+| SOV11 | yes | the player's Kirovs bomb CARUS03 (real, round Yuri's base, frame 7370) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
 - [ ] The failing plays (SOV03, SOV07; ALL05 has
