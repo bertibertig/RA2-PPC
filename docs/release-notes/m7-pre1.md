@@ -52,7 +52,8 @@ are therefore not measured for it.
     triggers;
   - saving needs little memory (the state is packed 64 KB at a time).
 - Campaign:
-  - engineers capture buildings, Tanya's C4 blows up buildings;
+  - engineers capture buildings, Tanya's C4 blows up buildings, spies
+    disguise themselves;
   - mind control: Yuri's victims change sides and are released when
     he dies;
   - units pick their targets on their own as in the original
@@ -70,6 +71,8 @@ are therefore not measured for it.
 - After loading, the power plant and construction yard animations were
   drawn in wrong colours, and on the Mac the command bar and the radar
   buttons stayed empty.
+- A crash when the next mission was loaded while the computer player
+  was still producing (ALL04 → ALL05).
 - A crash when many infantry units were queued in the sidebar (host
   build; the queue count text).
 - Some projectiles and darkened effects disappeared behind buildings.
@@ -78,19 +81,23 @@ are therefore not measured for it.
 
 - QEMU (Mac OS 9.2.2), this release's code: a Windows save
   (SAVE4823.SAV, 22 324 objects) loads and the game plays on for 60 s
-  with correct graphics, command bar and sidebar; saving and loading
+  with correct graphics, command bar and sidebar (in that minute the
+  computer's infantry destroys the construction yard; not yet compared
+  with the original); saving and loading
   through the in-game dialogs. Smoke tests only, not a speed measure.
 - Linux host build: four Windows saves load and play on; port save →
-  load; all skirmish modes; the campaign missions ALL01–ALL04,
-  ALL06–ALL12, SOV01, SOV02, SOV04–SOV06 and SOV08–SOV12 are won by
+  load; all skirmish modes; the campaign missions ALL01–ALL12, SOV01–SOV06
+  and SOV08–SOV12 are won by
   scripted test players (a few with test stand-ins where the scripted
   player cannot yet do what a human would, see docs/todo.md).
 - Not tested in this release: the PowerBook, Mac OS 8.6, other Macs.
 
 ## Known issues
 
-- Not yet won by the test players: ALL05, SOV03 (in progress) and SOV07
-  (flak cannot hit hovering rocketeers yet).
+- Not yet won by the test players: SOV07 (flak cannot hit hovering
+  rocketeers yet). ALL05 is only won with test stand-ins: spy
+  infiltration (power blackout) and Powered= defenses going offline are
+  not ported yet.
 - Superweapon countdowns are not shown on screen; after loading a save,
   the countdowns are kept but not displayed.
 - Unpowered Tesla coils still fire; target choice takes the nearest
