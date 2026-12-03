@@ -161,7 +161,7 @@ ObjectTypeClass::~ObjectTypeClass(void)
 {
     Free_Voxels();
     if (ImageAllocated && Image != 0)
-        delete[] (char *)Image;
+        operator delete((void *)Image);  // Load_Alloc_Data: operator new
     Image = 0;
 }
 
@@ -245,7 +245,7 @@ void ObjectTypeClass::Load_Image(void)
     }
 
     if (ImageAllocated && Image != 0)
-        delete[] (char *)Image;
+        operator delete((void *)Image);  // Load_Alloc_Data: operator new
     Image = 0;
     ImageAllocated = false;
     Image = (SHPStruct const *)MixFileClass::Retrieve(name);

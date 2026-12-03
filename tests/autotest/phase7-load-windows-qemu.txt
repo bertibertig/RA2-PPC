@@ -22,6 +22,8 @@ expect_log 300000 Reading scenario: MP06T2.MAP
 click 560 262
 wait_log Game loop started
 move 600 470
+wait 3000
+shot p7-loadwin-qpre.bmp
 expect_log 300000 Saveload: load of
 wait_log Saveload: load of
 fail_log FAILED
