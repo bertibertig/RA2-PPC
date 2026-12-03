@@ -5999,6 +5999,14 @@ re/formats/save.md "Map objects and effects".
   spies infiltrate the battle lab NATECH at 100,94). The spies stop at
   101,104 with mission Attack (open item).
 
+- Save games (Phase 7): the exe keeps a building's art.ini animations
+  (ActiveAnim, IdleAnim, ...) as free AnimClass objects (OwnerObject 0)
+  that the building points at from its anim slots; SAVE4823 holds 20 of
+  them (NAPOWR_A, NACNST_A, GACNST_A, ...). The port draws these with the
+  building, so Get_All drops them after swizzling (Saveload.cpp
+  Drop_Building_Anims); loaded, they were drawn a second time through
+  ANIM.PAL (garbled power plant and construction yard).
+
 ## Phase 7 m7.4: auto-targeting (agent G, 2026-12-03)
 
 The port's campaign gate (`Guard_Scans_Enabled`, `RA2_CAMPAIGN_GUARD_SCANS`)
