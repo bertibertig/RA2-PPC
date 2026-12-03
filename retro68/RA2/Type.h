@@ -296,6 +296,12 @@ public:
     int InitialAmmo;              // +0x5A8
     int Ammo;                     // +0x5AC
     int Reload;                   // +0x5B8
+    // Phase 7 m7.4 (auto-targeting, TechnoClass::AI 0x006C7AC0; read by
+    // 0x006DAF60): OpportunityFire= (no), CanPassiveAquire= (yes; the
+    // exe's spelling), NoAutoFire= (no).
+    bool OpportunityFire;         // +0x5CE
+    bool CanPassiveAquire;        // +0xB49
+    bool NoAutoFire;              // +0xAEC
     UnitTypeClass *UnloadingClass;// +0x5D8
     unsigned Owner;               // +0x5E8 house type bit field
     int AIBasePlanningSide;       // +0x5EC
