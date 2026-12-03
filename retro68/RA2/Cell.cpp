@@ -21,6 +21,7 @@
 #include "Mouse.h"
 #include "Scenario.h"
 #include "Logic.h"  // skirmish AI pass: Damage_Wall
+#include "MapZones.h"  // Phase 7 m7.4: Damage_Wall
 #include "Tactical.h"
 #include "Tiberium.h"
 #include "Type.h"
@@ -1299,8 +1300,7 @@ int CellClass::Reduce_Tiberium(int amount)
 // cell recalculated and every pointer to it announced as gone. Not ported
 // (the port redraws the view every frame; the rest is named in the
 // findings): the dirty rectangles (0x006A3020), the cell's +0x50, the
-// zone updates (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340),
-// the radar (0x00631570), the neighbours' wall frames (0x00475960) and
+// radar (0x00631570), the neighbours' wall frames (0x00475960) and
 // the neighbours' +0x122 count (the port does not count walls there).
 bool CellClass::Damage_Wall(int damage)
 {
@@ -1336,6 +1336,11 @@ bool CellClass::Damage_Wall(int damage)
     OverlayTypeIndex = -1;
     OverlayData = 0;
     Recalc_Attributes(-1);
+    // Phase 7 m7.4 (ALL05): the exe updates the zones here (ResetZones
+    // 0x0054FB20, RecalculateSubZones 0x00566340); the port rebuilds them
+    // all (Map_Init_Zones), so a breach in a wall opens the way (the
+    // prison fence's Grizzly).
+    Map_Init_Zones();
     Detach_All(this, true);
     return true;
 }

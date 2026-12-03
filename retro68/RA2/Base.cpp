@@ -1324,6 +1324,24 @@ void AI_Building_Factory_Removed(BuildingClass *building)
     AIFactories.Delete(slot);
 }
 
+// Phase 7 m7.4 (port): the scenario clear drops the AI's factories before
+// the objects go (a factory's limbo object is in Units/Infantry/...; once
+// deleted there, the factory removal on the building's delete reached the
+// dangling object: ALL04 -> ALL05, the campaign AI building its base
+// nodes). Abandon deletes the limbo object while it is still valid.
+void AI_Factories_Clear(void)
+{
+    while (AIFactories.Count() > 0) {
+        int slot = AIFactories.Count() - 1;
+        FactoryClass *factory = AIFactories[slot].Factory;
+        AIFactories.Delete(slot);
+        if (factory != 0) {
+            factory->Abandon();
+            delete factory;
+        }
+    }
+}
+
 // --- the AI's MCV ---
 
 // game.exe 0x006FB100 / 0x00704440's house test (see HouseAI.h)

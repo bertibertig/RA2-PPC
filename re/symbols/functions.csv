@@ -2493,7 +2493,7 @@ game.exe,0x00475954,,Cell.cpp,unknown,near
 game.exe,0x00475960,,Cell.cpp,unknown,near
 game.exe,0x00475d60,CellClass::GetCellCoords,Cell.cpp,named,near
 game.exe,0x00475db0,CellClass::ReduceTiberium,Cell.cpp,named,near
-game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,partial,"skirmish AI pass; zone updates, dirty rects, radar, neighbour wall frames (0x00475960), +0x50/+0x122 not ported; port RA2/Cell.cpp Damage_Wall"
+game.exe,0x00475fe0,CellClass::DamageWall,Cell.cpp,partial,"skirmish AI pass; Phase 7 m7.4: the zones are rebuilt whole (Map_Init_Zones) instead of 0x0054FB20/0x00566340; dirty rects, radar, neighbour wall frames (0x00475960), +0x50/+0x122 not ported; port RA2/Cell.cpp Damage_Wall"
 game.exe,0x004763d0,,Cell.cpp,unknown,near
 game.exe,0x00476460,CellClass::Is_Spot_Free,Cell.cpp,reconstructed,m5.7; inferred name; port RA2/Cell.cpp
 game.exe,0x004764b0,CellClass::FindInfantrySubposition,Cell.cpp,partial,YRpp name; port RA2/Infantry.cpp; traversable buildings unported
@@ -4235,7 +4235,7 @@ game.exe,0x004c48e0,FootClass::Mission_Hunt,Foot.cpp,partial,finishing pass (ski
 game.exe,0x004c4b60,FootClass::Stop_Driver,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c4b90,FootClass::vf122,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c00,FootClass::vfd2,Foot.cpp,named,rtti:ra1
-game.exe,0x004c4c30,FootClass::Approach_Target,Foot.cpp,partial,"rtti:ra1; name inferred (YRpp order); Phase 7 m7.4: only the NearByLocation fallback for buildings, in Combat_Mission_Attack (port RA2/FootMission.cpp); the ring search is not ported"
+game.exe,0x004c4c30,FootClass::Approach_Target,Foot.cpp,partial,"rtti:ra1; name inferred (YRpp order); Phase 7 m7.4: for buildings the ring search (Approach_Ring, without the 0x0042AA30 path length test) and the NearByLocation fallback, in Combat_Mission_Attack (port RA2/FootMission.cpp)"
 game.exe,0x004c5900,FootClass::Mission_Area_Guard,Foot.cpp,partial,"m5.1: archive cell, Area_Guard_Scan hook (m5.3), delay + RandomRanged(1,5); port RA2/FootMission.cpp"
 game.exe,0x004c5e40,FootClass::Unlimbo,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c6000,FootClass::vf56,Foot.cpp,named,rtti:ra1

@@ -1,0 +1,58 @@
+# Phase 7 m7.4: the scripted player of phase7-all05-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Map ALL05S.MAP. No stand-ins.
+# 1. The only road through the sandbag wall north of 101,104 is held by
+#    three RedTeam E2s (102,103 / 102,104 / 103,104); a spy bumps into
+#    them (Can_Enter_Cell 0x00503190: the MakeupKit has Damage=1, so an
+#    enemy infantry is MOVE_DESTROYABLE). Tanya clears them (real combat).
+# 2. The three spies (Agent=) enter the battle lab NATECH at 100,94
+#    (mission Capture; Per_Cell_Process 0x00500AA0 -> 0x00452390):
+#    "BattleLab Entered" ... "Resize Player View" (action 40: LocalSize,
+#    zones).
+# 3. The silos stand inside closed NAWALL rings; Tanya's weapons have no
+#    Wall= warhead, so she cannot reach them (in the exe as well). Tanya
+#    destroys the prison CAMISC01 at 45,86 ("Prisoners 1", strength 1);
+#    the captives join the player ("Prisoners 1b": a Grizzly MTNK and
+#    four GIs).
+# 4. The Grizzly breaks out of the prison fence and shells both silos
+#    from outside the walls (ring search 0x004C4C30): "Nuke 1/2
+#    Destroyed" (locals 0, 1), "Victory 1", "Victory 2" (win).
+after 700
+select TANY
+attack_all E2@102,104,2 house=3
+wait_gone E2@102,104,0 house=3 | 1200
+attack_all E2@102,104,2 house=3
+wait_gone E2@103,104,0 house=3 | 1200
+attack_all E2@102,104,2 house=3
+wait_gone E2@102,103,0 house=3 | 1200
+select SPY
+capture 100 94
+wait_trigger BattleLab Entered | 3000
+wait_trigger Resize Player View | 3000
+select TANY
+attack 45 86
+wait_trigger Prisoners 1b | 6000
+dump MTNK
+# The captives stand inside the prison fence CAFNCP (Wall=, Crushable=;
+# MovementZone Normal does not cross it): the Grizzly (AP, Wall=yes)
+# breaks the fence at 44,80 (force-fire on the wall).
+select MTNK
+attack 44 80
+after 300
+select MTNK
+attack 65 40
+wait_trigger Nuke 1 Destroyed | 9000
+dump MTNK
+# On the way the Grizzly answers fire from the second silo's defenders
+# and keeps that target; the player repeats the order.
+select MTNK
+attack 56 63
+after 1500
+select MTNK
+attack 56 63
+after 1500
+select MTNK
+attack 56 63
+wait_trigger Nuke 2 Destroyed | 9000
+dump MTNK
+wait_trigger Victory 2 | 3000
+log victory trigger fired

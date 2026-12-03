@@ -822,3 +822,20 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       kurz darauf explodiert das Gebäude.
 - [ ] Kampagnenende (phase7-campaigns, eb5cfc6): SOV12 gewinnen → Abspann
       (Endfilm und Credits).
+- [ ] Spione (ALL05, 609f079): Tanya räumt die drei Wehrpflichtigen am
+      Sandsackdurchgang weg, dann die Spione auf das Kampflabor schicken
+      → sie gehen hinein und verschwinden, „Kampflabor infiltriert“-Kette
+      läuft, die Karte wird größer („Resize Player View“), die Silos
+      sind danach erreichbar.
+- [ ] Basisbau der KI nach Kartenvorgabe (SOV03, 609f079): Ingenieur in
+      das alliierte Kampflabor schicken (vorher das Tor bei 100,47
+      zerstören) → das Labor wird verkauft, an seiner Stelle entsteht das
+      Psi-Leuchtfeuer, es gehört kurz danach dem Spieler, der Countdown
+      läuft, Mission gewonnen.
+- [ ] Anfahrt auf Gebäude (ALL05, noch nicht committet): Einheiten auf
+      ein ummauertes Gebäude ansetzen → sie fahren auf eine Stelle in
+      Waffenreichweite außerhalb der Mauer und schießen (Grizzly gegen
+      die Atomraketensilos).
+- [ ] Mauer durchbrechen (ALL05, noch nicht committet): mit dem
+      befreiten Grizzly auf den Gefängniszaun feuern → das Zaunstück
+      verschwindet und der Panzer kann durch die Lücke fahren.

@@ -19,7 +19,8 @@
 //                            cells of X,Y
 //   select SEL               the selection: the player's objects matching
 //   move X Y                 the selection moves to cell X,Y
-//   attack X Y               the selection attacks the object at X,Y
+//   attack X Y               the selection attacks the object at X,Y (or the
+//                            wall overlay there)
 //   destroy SEL              blow up every match (a test shortcut)
 //   attack_all SEL           each selected object attacks the nearest
 //                            object matching SEL (enemies included)
@@ -370,6 +371,17 @@ void Run_Line(char *line)
                 || strcmp(command, "enter") == 0 || strcmp(command, "sabotage") == 0)
                && sscanf(rest, "%d %d", &x, &y) == 2) {
         ObjectClass *target = Object_At(x, y);
+        if (target == 0 && command[0] == 'a' && command[1] == 't') {
+            // Phase 7 m7.4: a wall overlay cell is a target as well (the
+            // player's force-fire on a wall; ALL05's prison fence).
+            CellClass *cell = Map[Make_Cell(x, y)];
+            if (cell != 0 && cell->OverlayTypeIndex != -1
+                && cell->OverlayTypeIndex < OverlayTypeClass::Array.Count()
+                && OverlayTypeClass::Array[cell->OverlayTypeIndex]->Wall) {
+                Order(MISSION_ATTACK, cell, 0, "attack (wall)");
+                return;
+            }
+        }
         if (target == 0) {
             RA2LogAlways("Campaign play: frame %d %s: nothing at %d,%d", Frame, command, x, y);
             return;

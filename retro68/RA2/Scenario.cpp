@@ -682,6 +682,7 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     // The objects go before the cells (their Mark up needs the map); the
     // scenario generator is off while they are deleted.
     Scen.Random.Disabled = true;
+    AI_Factories_Clear();  // Phase 7 m7.4: before their limbo objects go
     while (Units.Count() > 0)
         delete Units[Units.Count() - 1];
     while (Infantry.Count() > 0)

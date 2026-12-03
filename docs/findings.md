@@ -6049,6 +6049,40 @@ re/formats/save.md "Map objects and effects".
   action 14 -> country 22) join the player; the tank breaks the silos.
   An engineer of the player entering a silo ("Nuke N Entered",
   ENTERED_BY 22) counts as well (locals 5/6).
+- **The prison fence (ALL05).** The captives stand inside CAFNCP
+  (overlay 241: Wall=yes, Crushable=yes). Cell_Setup_Passability
+  (0x00478F40) gives a crushable overlay passability 1, which
+  MovementZone Normal (the Grizzly's) cannot cross (0x007E00C4), so the
+  freed tank is in its own zone until a fence cell goes. Its 105mm (AP,
+  Wall=yes) breaks the fence on a force-fire (the harness `attack X Y`
+  on a wall cell). The exe updates the zones when a wall goes
+  (ResetZones 0x0054FB20, RecalculateSubZones 0x00566340); the port
+  rebuilds them all in CellClass::Damage_Wall (Map_Init_Zones).
+- **Approach_Target (0x004C4C30).** For an attacker out of range of its
+  TarCom: radius = weapon range (at least 255), while radius > 204.8
+  (0x007A17B8); per radius the 25 angle offsets 0x007D8178 (0, +-1 ..
+  +-6, +-8, +-16, +-24, +-32, +-48, +-64, in 1/256 turns) around the
+  direction from the target to the attacker; the point is the target
+  moved by radius at angle (dir * 256 - 0x3FFF) * -2pi/65536
+  (0x0079B620). A cell counts when IsCloseEnough (0x006C4BB0), in the
+  usable area and IsClearToMove for the walker's zone; else its eight
+  neighbours (0x00851A70) are tried. A path longer than the Chebyshev
+  distance + 8 (Attempt_Path 0x0042AA30) is refused. Fallback:
+  MapClass::NearByLocation (0x005502E0). Without it the Grizzly asked
+  for the cell next to the walled silo, which is not in its zone.
+  The port leaves out cells on or under a bridge (Flags 0x80/0x100):
+  the bridge part is not ported, and in ALL04 the destroyers were sent
+  to 52,84 under the river bridge, which the port's path finder could
+  not reach (the ships' Is_Destination_Reachable is true on the whole
+  map). The ring's range is In_Range's: an arcing projectile (the
+  destroyers' gun) gets no building reach.
+- **AI factories at the scenario clear (port).** With the base nodes
+  the campaign AI produces at mission end; Read_Scenario_Data deleted the
+  factory's limbo object with the units and then reached it through
+  AI_Building_Factory_Removed when the factory building went (crash
+  loading ALL05 after ALL04). AI_Factories_Clear (Base.cpp) now abandons
+  the AI's factories before the objects go; the exe's clear order for
+  FactoryClass is not traced.
 - **Campaign base nodes (SOV03, agent H).** HouseClass Read_INI
   0x004EBBB0 ends with BaseClass 0x0042C460 (inferred name Read_INI):
   `NodeCount=` and entries `NNN=<type>,<x>,<y>` of the house's map
@@ -6064,3 +6098,8 @@ re/formats/save.md "Map objects and effects".
   country 20), Other3 builds NAPSYB (the map sets Cost=50), "Beacon
   Built" (BUILDING_EXISTS 183) starts the 300 s timer and "Change Beacon
   House" (action 36) hands Other3's objects to the player.
+- **SOV03's gate.** The Allied base's south entrance is GAGATE_A at
+  100,47 between two pillboxes; the road west of the base is another
+  zone. Gates are not ported in Can_Enter_Cell (+0x135A), so the gate
+  is a building like any other: the player's engineer stops at 101,48
+  until the gate is destroyed (ten conscripts in the test).

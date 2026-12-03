@@ -1,5 +1,3 @@
-# Status 2026-12-02: FAILS on the host build (open item, docs/todo.md
-# Phase 7 m7.4 table); kept as the play to finish.
 # Phase 7 m7.4: SOV03 played by phase7-sov03-win.play (RA2_PLAY,
 # CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; see the
 # play file for the objective and the stand-ins. Then Do_Win, the score

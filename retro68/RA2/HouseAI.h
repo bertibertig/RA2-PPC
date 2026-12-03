@@ -67,6 +67,8 @@ void Read_AI_Rules(CCINIClass &ini);
 void AI_Building_Factory_AI(BuildingClass *building);
 // The factory of an AI building, 0 none; Detach and the destructor.
 void AI_Building_Factory_Removed(BuildingClass *building);
+// Phase 7 m7.4 (port): drops every AI factory (the scenario clear).
+void AI_Factories_Clear(void);
 
 // AI base pass: the house's base area (CellClass +0xDC, HouseClass
 // +0x5614; Base.cpp). game.exe 0x004527E0 (vtable +0x7C): the building

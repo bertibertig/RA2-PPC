@@ -1963,7 +1963,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL02 | yes | chapel captured by the engineers, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
 | ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
-| ALL05 | yes | spies stop 10 cells short of the battle lab; Tanya's C4 ported, but the silos lie outside her zone until "Resize Player View" | no | — | spies' mission turns Attack at 101,104; map resize and zones |
+| ALL05 | yes | Tanya clears the gate, the spies infiltrate the battle lab, "Resize Player View" grows the map, Tanya frees the prisoners, their Grizzly breaks the prison fence and destroys both walled silos (real) | yes | none | infiltration effects (radar, power, superweapon, money), disguise in targeting |
 | ALL06 | yes | attack on country 15 (real, 2400 frames) | yes | countries 15, 14 (207 objects) | build and fight the base |
 | ALL07 | yes | — | yes | country 14's buildings (44) | as ALL06 |
 | ALL08 | yes | paradrop, "...Landers" teams change house (real) | yes | countries 14, 15 (173) | as ALL06 |
@@ -1972,7 +1972,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL11 | yes | "Heeeere's Cuuuba" timer chain (31000 frames), the win chain after the silos | yes | the three NAMISL | attack the silos for real |
 | ALL12 | yes | "Kremlin Secured 1" chain, final movie, credits | yes | the four APOC, BadGuy3 (8) | SEAL raid, Chronosphere, Tanya into the Kremlin |
 | SOV02 | yes | — | yes | countries 0, 3 (71) | as ALL06 |
-| SOV03 | yes | the beacon's timer never starts (beacon not built) | no | — | build the psychic beacon (MCV, power, beacon) |
+| SOV03 | yes | conscripts destroy the gate, an engineer enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (real) | yes | none | — |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts walk to the tower; "Player Loses" (AllDestroyed 20 + BldgNotExist 11) at frame 2688 | no | — | why the player's house counts as destroyed |
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
@@ -1989,12 +1989,27 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       Defending missions (SOV07) need them; turn them on for good once
       the campaign tests expect defending enemies. With it on, ALL02,
       ALL03, ALL04 and SOV08 still pass; SOV05 and SOV07 still lose.
-- [ ] The failing plays (SOV03, SOV05, SOV07, SOV09, SOV11; ALL05 has
-      none yet) are committed with a FAILS note in their headers.
-- [ ] FootClass::Approach_Target (0x004C4C30) ring search; only the
-      NearByLocation fallback for buildings is ported.
-- [ ] Spy infiltration (InfantryType +0xC12, 0x00452390) and the
-      engineer's repair (vtable +0x3A4), multiplayer engineer damage.
+- [ ] The failing plays (SOV05, SOV07, SOV09, SOV11) are committed
+      with a FAILS note in their headers.
+- [ ] FootClass::Approach_Target (0x004C4C30): the ring search is ported
+      for buildings (FootMission.cpp Approach_Ring) without the path
+      length test (0x0042AA30), the bridge/level parts and with a port
+      margin of half a cell; cells on or under a bridge are skipped
+      (ALL04's destroyers found no path to one, and
+      Is_Destination_Reachable answers yes everywhere for ships: the
+      naval zones need a look); other targets still go to their cell.
+- [ ] Spy infiltration (0x00452390): the flags and the tech recheck are
+      ported; the radar reset (0x004F5880), the power blackout
+      (0x004F5800), the superweapon reset (0x0069EBB0), the money theft
+      and EVA are logged unported. The disguise (+0x170, +0x40C/+0x410)
+      is kept but targeting, guard scans and drawing ignore it.
+- [ ] Trigger action 40 (Resize Player View, 0x006B1650): the radar
+      rebuild (0x00631D40/0x00634030), the building blips (vtable
+      +0x42C) and the EVA line are not ported.
+- [ ] Zones after a destroyed wall: the port rebuilds all zones
+      (Map_Init_Zones) instead of ResetZones 0x0054FB20 /
+      RecalculateSubZones 0x00566340 (measure on the G3).
+- [ ] The engineer's repair (vtable +0x3A4), multiplayer engineer damage.
 - [ ] C4 on a bridge repair hut (0x00556520/0x00557090), the building's
       vtable +0x13C on planting; the infantry's +0x244 timer.
 - [ ] Trigger actions still logged as unported in the missions: 6 (all

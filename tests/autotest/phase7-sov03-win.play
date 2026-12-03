@@ -10,7 +10,10 @@
 # beacon where the lab stood: "Beacon Built" (BUILDING_EXISTS 183) sets
 # the mission timer (300), "Change Beacon House" gives Other3's objects
 # to the player. Timer out: "Beacon Deployed", then the win chain.
-# The base: deploy the MCV, a barracks, an engineer.
+# The base: deploy the MCV, a barracks, ten conscripts and an engineer.
+# The only way into the Allied base for foot soldiers is the gate
+# GAGATE_A at 100,47 (BadGuy1's, closed to the player; the road west of
+# the base is another zone): the conscripts destroy it (real combat).
 after 30
 select SMCV
 deploy
@@ -19,17 +22,18 @@ produce NAHAND
 wait_ready | 2000
 place 75 130
 after 60
+produce E2 10
 produce SENGINEER
+wait_count E2 house=0 10 | 3000
 wait_count SENGINEER house=0 1 | 2000
-# The lab's south entrance is the gate GAGATE_A at 100,47 (BadGuy1's,
-# closed to the player); the engineer takes the road along x 91 and
-# enters the base from the west.
+select E2
+attack 100 47
 select SENGINEER
-move 91 30
-wait_near SENGINEER house=0 91 30 2 | 4000
+move 99 55
+wait_gone GAGATE_A@100,47,0 | 6000
 select SENGINEER
 capture 101 27
-wait_trigger Entered Battle Lab | 6000
+wait_trigger Entered Battle Lab | 3000
 wait_trigger Beacon Placed | 900
 wait_trigger Beacon Built | 3000
 wait_trigger Change Beacon House | 900

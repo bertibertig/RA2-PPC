@@ -239,6 +239,99 @@ void FootClass::Area_Guard_Scan(void)
         Assign_Destination_Cell(t->Get_Cell(), true);
 }
 
+namespace {
+
+// game.exe 0x004C4C30 (FootClass vtable +0x4C0, inferred name
+// Approach_Target; partial, Phase 7 m7.4 ALL05): the ring search for a
+// cell within weapon range of a building. The radius starts at the
+// weapon's range (at least 255 leptons) and shrinks by a cell while it
+// is above 204.8 (0x007A17B8); per radius the 25 angle offsets
+// 0x007D8178 (0, 1, -1, ... 64, -64) around the direction from the
+// target to the attacker (256 steps), the point moved from the target
+// (angle (dir * 256 - 0x3FFF) * -2pi/65536, 0x0079B620). A cell counts
+// when the weapon reaches the target from it (0x006C4BB0), it is in the
+// usable area and IsClearToMove (here: the walker's zone reaches it and
+// Can_Enter_Cell is below MOVE_NO); a cell that fails is retried through
+// its eight neighbours (0x00851A70). Not ported: the path length test
+// (Attempt_Path 0x0042AA30 within the Chebyshev distance + 8), the
+// bridge/level parts, the tube and teleport cases.
+bool Approach_Ring(FootClass *foot, ObjectClass *target, int which, CellStruct &out)
+{
+    WeaponStruct const *w = foot->Get_Weapon(which);
+    if (w == 0 || w->WeaponType == 0)
+        return false;
+    int range = w->WeaponType->Range;
+    if (range <= 0)
+        return false;
+    // As In_Range: an arcing projectile measures the plain distance (no
+    // building reach; ALL04's destroyers stopped out of range).
+    bool arcing = w->WeaponType->Projectile != 0 && w->WeaponType->Projectile->Arcing;
+    if (!arcing && target->What_Am_I() == RTTI_BUILDING) {
+        BuildingClass const *b = static_cast<BuildingClass const *>(target);
+        int fw = 1, fh = 1;
+        if (b->Type != 0)
+            Foundation_Size(b->Type->Foundation, fw, fh);
+        range += 64 * (fw + fh);  // as the port's In_Range (building reach)
+    }
+    int radius = range < 256 ? 255 : range;
+    CoordStruct tc = target->Center_Coord();
+    CoordStruct me = foot->Center_Coord();
+    double const step = -9.587379924285257e-05;  // -2pi / 65536
+    double a0 = atan2((double)-(me.Y - tc.Y), (double)(me.X - tc.X));
+    int raw = (int)(0x3FFF + a0 / step) & 0xFFFF;
+    int dir = (((raw >> 7) + 1) >> 1) & 0xFF;
+    static int const offsets[25] = {0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 16, -16, 24, -24,
+                                    32, -32, 48, -48, 64, -64};
+    static int const nx[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static int const ny[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+    for (; (double)radius > 204.8; radius -= 256) {
+        for (int i = 0; i < 25; i++) {
+            int d = (offsets[i] + dir) & 0xFF;
+            double a = (double)(d * 256 - 0x3FFF) * step;
+            int x = tc.X + (int)(cos(a) * radius);
+            int y = tc.Y - (int)(sin(a) * radius);
+            CellStruct cell;
+            cell.X = (short)(x >> 8);
+            cell.Y = (short)(y >> 8);
+            for (int k = -1; k < 8; k++) {
+                CellStruct c = cell;
+                if (k >= 0) {
+                    c.X = (short)(cell.X + nx[k]);
+                    c.Y = (short)(cell.Y + ny[k]);
+                }
+                // port: the walker's height (as In_Range measures it); the
+                // cell it stands on is out of range (In_Range failed), so
+                // it is skipped.
+                if (c.X == foot->Get_Cell().X && c.Y == foot->Get_Cell().Y)
+                    continue;
+                CoordStruct cc = Make_Coord(c.X * 256 + 0x80, c.Y * 256 + 0x80, me.Z);
+                // port: an infantry stands off the cell centre (a spot up
+                // to half a cell away); the margin keeps it in range there.
+                if (Distance_3D(cc, tc) > range - 0x80)
+                    continue;
+                if (!Map.Is_Within_Usable_Area(c, true))
+                    continue;
+                CellClass *cp = Map[c];
+                if (cp == 0 || !foot->Is_Destination_Reachable(cc))
+                    continue;
+                // port: the bridge/level part is not ported; a cell under or
+                // on a bridge (Flags 0x80 / 0x100) is left out (ALL04: the
+                // port's path finder found no way to a bridge cell for the
+                // destroyers, and the naval zones do not tell it).
+                if ((cp->Flags & 0x180) != 0)
+                    continue;
+                if (foot->Can_Enter_Cell(cp, -1, -1, 0, true) >= MOVE_NO)
+                    continue;
+                out = c;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
 int FootClass::Combat_Mission_Attack(void)
 {
     int delay = Control().Normal_Delay();
@@ -274,9 +367,13 @@ int FootClass::Combat_Mission_Attack(void)
         // +0x4C0, 0x004C4C30) searches rings of cells within weapon range
         // around the target (the 25 angle offsets 0x007D8178, IsClearToMove,
         // the path length 0x0042AA30) and falls back to
-        // MapClass::NearByLocation (0x005502E0) of the target's cell; the
-        // port takes that fallback (the ring search is not ported).
-        if (TarCom->What_Am_I() == RTTI_BUILDING) {
+        // MapClass::NearByLocation (0x005502E0) of the target's cell;
+        // the ring search: Approach_Ring above (partial).
+        CellStruct ring;
+        if (TarCom->What_Am_I() == RTTI_BUILDING
+            && Approach_Ring(this, static_cast<ObjectClass *>(TarCom), which, ring)) {
+            cell = ring;
+        } else if (TarCom->What_Am_I() == RTTI_BUILDING) {
             TechnoTypeClass const *type = Techno_Type_Class();
             CellStruct near = Map_Nearby_Location(cell, type != 0 ? type->SpeedType : 0, -1,
                                                   type != 0 ? type->MovementZone : 0, OnBridge, 1, 1, false, false,
