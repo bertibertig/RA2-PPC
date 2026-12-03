@@ -1,22 +1,33 @@
 # Phase 7 m7.4: the scripted player of phase7-sov05-win.txt (RA2_PLAY,
 # retro68/RA2/CampaignPlay.cpp). Map sov05u.MAP.
-# Objective: a unit at the tower (cell tags 45..47,31: "Player Near
-# Tower", event 1), then country 14's units destroyed ("Win Timer",
-# "Win Delay", "Win"). The player's infantry walks there (real); the
-# harness stand-in `destroy` removes country 14 (docs/todo.md Phase 7
-# m7.4).
+# Objective 1: a Tesla trooper of Other3 (country 20, PlayerControl) at
+# the tower (cell tags 45..47,31: "Player Near Tower", event 1 entered by
+# country 20). The enemies defend themselves (auto-targeting, Techno.cpp
+# m7.4), so the conscripts, the Crazy Ivans and the vehicles the player
+# gains on the way ("Flak Trak ... Discovered", "Transport Discovered")
+# fight their way along the road from the base (80,75) to the tower
+# (real), then the Tesla troopers walk in (real).
+# Objective 2: country 14's units destroyed ("Win Timer", "Win Delay",
+# "Win"): the army attacks the rest of country 14 (real; done by frame
+# 9073). No harness stand-ins.
 after 30
-select E2
+produce E2 20
+select E2,IVAN
+fight *@67,63,6 country=14 | 1800
+select E2,IVAN,HTK,FLAKT,BFRT,FV
+fight *@63,55,6 country=14 | 1800
+select E2,IVAN,HTK,FLAKT,BFRT,FV
+fight *@57,44,8 country=14 | 2400
+select E2,IVAN,HTK,FLAKT,BFRT,FV
+fight *@56,33,6 country=14 | 2400
+select E2,IVAN,HTK,FLAKT,BFRT,FV
+fight *@43,32,5 country=15 | 1500
+fight *@41,31,3 country=14 | 1500
+select SHK
 move 46 31
-wait_trigger Player Near Tower | 9000
-select *
-attack_all * country=14
-after 1200
-destroy * country=14
-after 60
-destroy * country=14
-after 60
-destroy * country=14
+wait_trigger Player Near Tower | 6000
+select E2,IVAN,HTK,FLAKT,BFRT,FV
+fight * country=14 | 4000
 wait_trigger Win Timer | 900
 wait_trigger Win Delay | 900
 wait_trigger Win | 900

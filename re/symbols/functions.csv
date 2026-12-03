@@ -840,7 +840,7 @@ game.exe,0x00415190,AircraftClass::Mission_Paradrop_Approach,Aircraft.cpp,recons
 game.exe,0x00415210,AircraftClass::Mission_Paradrop_Overfly,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x00415300,AircraftClass::Mission_Retreat,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
 game.exe,0x004153c0,AircraftClass::vf3e,Aircraft.cpp,named,rtti:ra1
-game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,"calls; port RA2/Aircraft.cpp (m5.7); campaign pass: the passenger leaves the plane's team only (0x00415723)"
+game.exe,0x00415510,AircraftClass::Drop_Passenger,Aircraft.cpp,reconstructed,calls; port RA2/Aircraft.cpp (m5.7); campaign pass: the passenger leaves the plane's team only (0x00415723)
 game.exe,0x00415790,AircraftClass::vfdd,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415e70,AircraftClass::vf56,Aircraft.cpp,named,rtti:ra1
 game.exe,0x00415ff0,AircraftClass::Mission_Move,Aircraft.cpp,reconstructed,rtti:ra1; port RA2/Aircraft.cpp (m5.7)
@@ -874,8 +874,8 @@ game.exe,0x0041a500,AircraftClass::vf1d,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a530,AircraftClass::vf46,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041a6c0,,Aircraft.cpp,unknown,order
 game.exe,0x0041a840,AircraftClass::Read_INI,Aircraft.cpp,partial,inferred name; port RA2/Aircraft.cpp
-game.exe,0x0041ab80,AircraftClass::Load,Aircraft.cpp,partial,"m7.2; +0x5B4 not ported; port RA2/Aircraft.cpp"
-game.exe,0x0041ad10,AircraftClass::Save,Aircraft.cpp,reconstructed,"m7.2; port RA2/Aircraft.cpp"
+game.exe,0x0041ab80,AircraftClass::Load,Aircraft.cpp,partial,m7.2; +0x5B4 not ported; port RA2/Aircraft.cpp
+game.exe,0x0041ad10,AircraftClass::Save,Aircraft.cpp,reconstructed,m7.2; port RA2/Aircraft.cpp
 game.exe,0x0041ad30,AircraftClass::vf7a,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041ad60,AircraftClass::vfd,Aircraft.cpp,named,rtti:ra1
 game.exe,0x0041adb0,AircraftClass::vfa,Aircraft.cpp,named,rtti:ra1
@@ -1018,7 +1018,7 @@ game.exe,0x0041cef0,AITriggerTypeClass::Neutral_Owns,AITriggerType.cpp,reconstru
 game.exe,0x0041d0f0,AITriggerTypeClass::Compare_Owned,AITriggerType.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x0041d31d,,AITriggerType.cpp,unknown,order
 game.exe,0x0041d330,AITriggerTypeClass::Iron_Curtain_Ready,AITriggerType.cpp,reconstructed,"inferred name; condition 5, AIMinorSuperReadyPercent; port RA2/HouseAI.cpp Super_Nearly_Ready"
-game.exe,0x0041d3e0,AITriggerTypeClass::Chronosphere_Ready,AITriggerType.cpp,reconstructed,"inferred name; condition 6; port RA2/HouseAI.cpp Super_Nearly_Ready"
+game.exe,0x0041d3e0,AITriggerTypeClass::Chronosphere_Ready,AITriggerType.cpp,reconstructed,inferred name; condition 6; port RA2/HouseAI.cpp Super_Nearly_Ready
 game.exe,0x0041d490,AITriggerTypeClass::HouseCredits,AITriggerType.cpp,named,order
 game.exe,0x0041d540,AITriggerTypeClass::Read_All,AITriggerType.cpp,reconstructed,"m5.6, port RA2/AITriggerType.cpp"
 game.exe,0x0041d6f0,AITriggerTypeClass::SaveToINIList,AITriggerType.cpp,named,order
@@ -1027,7 +1027,7 @@ game.exe,0x0041dd60,AITriggerTypeClass::vf1a,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041def0,,AITriggerType.cpp,unknown,order
 game.exe,0x0041dfb0,AITriggerTypeClass::RegisterSuccess,AITriggerType.cpp,named,order
 game.exe,0x0041e070,AITriggerTypeClass::RegisterFailure,AITriggerType.cpp,named,order
-game.exe,0x0041e130,AITriggerTypeClass::Team_Zone_Valid,AITriggerType.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/HouseAI.cpp"
+game.exe,0x0041e130,AITriggerTypeClass::Team_Zone_Valid,AITriggerType.cpp,reconstructed,inferred name; skirmish AI pass; port RA2/HouseAI.cpp
 game.exe,0x0041e270,AITriggerTypeClass::vfb,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041e280,AITriggerTypeClass::vfc,AITriggerType.cpp,named,rtti:guess
 game.exe,0x0041e290,AITriggerTypeClass::vf8,AITriggerType.cpp,named,rtti:guess
@@ -1580,7 +1580,7 @@ game.exe,0x00436680,BombListClass::AddDetector,Techno.CPP,named,calls
 game.exe,0x004366d0,BombListClass::RemoveDetector,Techno.CPP,named,calls
 game.exe,0x00436710,,Techno.CPP,unknown,near
 game.exe,0x00436750,BombListClass::PointerGotInvalid,Techno.CPP,named,near
-game.exe,0x004367c0,BombListClass::Save,Techno.CPP,partial,"inferred name; the port writes it empty"
+game.exe,0x004367c0,BombListClass::Save,Techno.CPP,partial,inferred name; the port writes it empty
 game.exe,0x00436860,,Bomb.cpp,unknown,near
 game.exe,0x004369d0,BombClass::vfc,Bomb.cpp,named,rtti:guess
 game.exe,0x004369e0,BombClass::vfb,Bomb.cpp,named,rtti:guess
@@ -1678,7 +1678,7 @@ game.exe,0x0043bbd0,BuildingClass::vf11d,Building.cpp,named,rtti:ra1
 game.exe,0x0043be20,,Building.cpp,unknown,order
 game.exe,0x0043bfc0,BuildingClass::vf47,Building.cpp,named,rtti:ra1
 game.exe,0x0043c930,BuildingClass::AI,Building.cpp,partial,m5.1: Commence around TechnoClass::AI; port RA2/Building.cpp; m5.4; port RA2/Building.cpp; Phase 7 m7.4: the C4 part (C4_AI)
-game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,"m5.4; AI base pass: base area mark 0x004510D0 unless vtable +0x7C; port RA2/Building.cpp"
+game.exe,0x0043d3a0,BuildingClass::Unlimbo,Building.cpp,partial,m5.4; AI base pass: base area mark 0x004510D0 unless vtable +0x7C; port RA2/Building.cpp
 game.exe,0x0043e270,BuildingClass::Destroyed,Building.cpp,partial,m5.3; explosions, DestroyParticleSystems, survivors (m5.3 finishing), removal; no rubble/smudges/per-cell anims; port RA2/Building.cpp
 game.exe,0x0043eba0,,Building.cpp,unknown,calls
 game.exe,0x0043ee70,BuildingClass::vf56,Building.cpp,named,rtti:ra1
@@ -1691,7 +1691,7 @@ game.exe,0x0044029c,,Building.cpp,unknown,order
 game.exe,0x00440450,BuildingClass::vfdc,Building.cpp,named,rtti:ra1
 game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp"
 game.exe,0x00441eb0,SidebarClass::Add_Buildables,Building.cpp,reconstructed,m5.4; port RA2/Sidebar.cpp
-game.exe,0x00442060,BuildingClass::Limbo,Building.cpp,partial,"rtti:ra1 vf34; AI base pass: the base area unmark 0x004513B0 outside the scenario clearing; port RA2/Building.cpp"
+game.exe,0x00442060,BuildingClass::Limbo,Building.cpp,partial,rtti:ra1 vf34; AI base pass: the base area unmark 0x004513B0 outside the scenario clearing; port RA2/Building.cpp
 game.exe,0x004425a0,BuildingClass::vfa2,Building.cpp,named,rtti:ra1
 game.exe,0x00442650,BuildingClass::vfdb,Building.cpp,named,rtti:ra1
 game.exe,0x004426d0,BuildingClass::Grand_Opening,Building.cpp,partial,m5.8: FreeUnit part; port RA2/BuildingDock.cpp
@@ -1734,7 +1734,7 @@ game.exe,0x00449930,,Building.cpp,unknown,calls
 game.exe,0x004499d0,BuildingClass::vf8f,Building.cpp,named,rtti:ra1
 game.exe,0x00449d40,BuildingClass::Power_Output,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00449dd0,BuildingClass::Power_Drain,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
-game.exe,0x00449e40,BuildingClass::Detach,Building.cpp,partial,"rtti:ra1; name inferred (vtable +0xA8); Phase 7 m7.4: the C4 planter part; port RA2/Building.cpp"
+game.exe,0x00449e40,BuildingClass::Detach,Building.cpp,partial,rtti:ra1; name inferred (vtable +0xA8); Phase 7 m7.4: the C4 planter part; port RA2/Building.cpp
 game.exe,0x00449fb0,BuildingClass::Crew_Type,Building.cpp,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x0044a080,BuildingClass::vf36,Building.cpp,named,rtti:ra1
 game.exe,0x0044a400,BuildingClass::Find_Exit_Cell,Building.cpp,partial,m5.8: naval factory not ported; port RA2/BuildingDock.cpp
@@ -1790,7 +1790,7 @@ game.exe,0x0044ed60,,Building.cpp,unknown,calls
 game.exe,0x0044eed0,BuildingClass::vf3a,Building.cpp,named,rtti:ra1
 game.exe,0x0044ef30,BuildingClass::vf3b,Building.cpp,named,rtti:ra1
 game.exe,0x0044ef90,BuildingClass::Load,Building.cpp,partial,"m7.2; two vectors +0x53C/+0x554 read and dropped, light/anim pointers not kept; port RA2/Building.cpp"
-game.exe,0x0044f2f0,BuildingClass::Save,Building.cpp,partial,"m7.2; vectors written empty; port RA2/Building.cpp"
+game.exe,0x0044f2f0,BuildingClass::Save,Building.cpp,partial,m7.2; vectors written empty; port RA2/Building.cpp
 game.exe,0x0044f3b0,BuildingClass::vf7a,Building.cpp,named,rtti:ra1
 game.exe,0x0044f3c0,BuildingClass::vfd,Building.cpp,named,rtti:ra1
 game.exe,0x0044f600,BuildingClass::vf19,Building.cpp,named,rtti:ra1
@@ -1811,7 +1811,7 @@ game.exe,0x00450f00,BuildingClass::vf104,Building.cpp,named,rtti:ra1
 game.exe,0x00450f50,BuildingClass::vf99,Building.cpp,named,rtti:ra1
 game.exe,0x00450f90,,Building.cpp,unknown,order
 game.exe,0x004510d0,BuildingClass::Mark_Base_Area,Building.cpp,reconstructed,"inferred name; AI base pass: house bit in CellClass +0xDC over the foundation + AIBaseSpacing, edge list HouseClass +0x5614 (bounding box +0x5644 not ported); port RA2/Base.cpp Base_Area_Mark"
-game.exe,0x004513b0,BuildingClass::Unmark_Base_Area,Building.cpp,reconstructed,"inferred name; AI base pass; port RA2/Base.cpp Base_Area_Unmark"
+game.exe,0x004513b0,BuildingClass::Unmark_Base_Area,Building.cpp,reconstructed,inferred name; AI base pass; port RA2/Base.cpp Base_Area_Unmark
 game.exe,0x00451710,,Building.cpp,unknown,order
 game.exe,0x00451760,,Building.cpp,unknown,order
 game.exe,0x004517b0,,Building.cpp,unknown,order
@@ -1828,7 +1828,7 @@ game.exe,0x004521b0,BuildingClass::vffe,Building.cpp,named,rtti:ra1
 game.exe,0x004521e0,,Building.cpp,unknown,order
 game.exe,0x00452220,BuildingClass::vfbe,Building.cpp,named,rtti:ra1
 game.exe,0x00452390,,Building.cpp,unknown,order
-game.exe,0x004527e0,BuildingClass::Is_Undeployable,Building.cpp,reconstructed,"rtti:ra1 vf1f (vtable +0x7C); inferred name; UndeploysInto && !ConstructionYard; port RA2/Base.cpp Base_Area_Excluded"
+game.exe,0x004527e0,BuildingClass::Is_Undeployable,Building.cpp,reconstructed,rtti:ra1 vf1f (vtable +0x7C); inferred name; UndeploysInto && !ConstructionYard; port RA2/Base.cpp Base_Area_Excluded
 game.exe,0x00452800,,Building.cpp,unknown,order
 game.exe,0x00452860,,Building.cpp,unknown,order
 game.exe,0x004528c0,BuildingClass::vfad,Building.cpp,named,rtti:ra1
@@ -2298,7 +2298,7 @@ game.exe,0x0046a970,CCINIClass::Get_LandType,Object.cpp,reconstructed,near; port
 game.exe,0x0046a9d0,,Object.cpp,unknown,near
 game.exe,0x0046aa00,Get_House_Type,Object.cpp,reconstructed,"inferred name; INI entry -> house type index (Find_Index, new type when missing); port RA2/Session.cpp"
 game.exe,0x0046aab0,Put_House_Type,Object.cpp,reconstructed,inferred name; house type index -> INI entry; port RA2/Skirmish.cpp
-game.exe,0x0046ab30,Read_Side_Index,Theme.cpp,reconstructed,"inferred name; INI side name -> SideClass index (new side if unknown); m6.4; port RA2/Theme.cpp Read_Side"
+game.exe,0x0046ab30,Read_Side_Index,Theme.cpp,reconstructed,inferred name; INI side name -> SideClass index (new side if unknown); m6.4; port RA2/Theme.cpp Read_Side
 game.exe,0x0046ac10,CCINIClass::Get_Movie,Object.cpp,reconstructed,"inferred name (m6.1): entry -> movie list index, default when empty/unknown; port RA2/Movie.cpp"
 game.exe,0x0046ac60,CCINIClass::Put_Movie,Object.cpp,unknown,inferred name (m6.1): writes the movie name or <none>; not needed yet
 game.exe,0x0046acb0,,Object.cpp,unknown,near
@@ -2462,7 +2462,7 @@ game.exe,0x00471760,CellClass::FindObjectOfType,Cdfile.cpp,reconstructed,YRpp na
 game.exe,0x004717b0,CellClass::GetBuilding,Cdfile.cpp,named,near
 game.exe,0x004717e0,CellClass::GetTerrain,Cdfile.cpp,named,near
 game.exe,0x00471830,CellClass::GetSomeObject,Cdfile.cpp,named,near
-game.exe,0x004718b0,CellClass::CanThisExistHere,Cdfile.cpp,named,"near; AI base pass: a normal building is refused by any techno in the cell (FindTechnoNearestTo) and infantry occupation bits"
+game.exe,0x004718b0,CellClass::CanThisExistHere,Cdfile.cpp,named,near; AI base pass: a normal building is refused by any techno in the cell (FindTechnoNearestTo) and infantry occupation bits
 game.exe,0x00471d10,CellClass::SetupLAT,Cdfile.cpp,named,near
 game.exe,0x004724a0,,Cdfile.cpp,unknown,near
 game.exe,0x00472540,CellClass::Recalc_Attributes,Cdfile.cpp,partial,"port RA2/Cell.cpp; the tile path; overlays, LAT, tubes, shadows unported"
@@ -2565,7 +2565,7 @@ game.exe,0x0047bb30,CellClass::ActivateVeins,Cell.cpp,named,near yrpp
 game.exe,0x0047bc80,CellClass::FogCell,Cell.cpp,named,near yrpp
 game.exe,0x0047be00,CellClass::CleanFog,Cell.cpp,named,near
 game.exe,0x0047be60,CellClass::ClearFoggedObjects,Cell.cpp,named,near
-game.exe,0x0047bfa0,CellClass::Base_Neighbours,Cell.cpp,reconstructed,"inferred name; AI base pass; port RA2/Base.cpp Cell_Base_Neighbours"
+game.exe,0x0047bfa0,CellClass::Base_Neighbours,Cell.cpp,reconstructed,inferred name; AI base pass; port RA2/Base.cpp Cell_Base_Neighbours
 game.exe,0x0047c040,,Cell.cpp,unknown,near
 game.exe,0x0047c080,CellClass::MarkForRedraw,Cell.cpp,named,near
 game.exe,0x0047c200,,Display.CPP,unknown,near
@@ -2645,7 +2645,7 @@ game.exe,0x0047e190,,Gadget.cpp,unknown,near
 game.exe,0x0047e1a0,,Gadget.cpp,unknown,near
 game.exe,0x0047e1c0,Modify_Damage,Combat.cpp,reconstructed,m5.3; oracle-checked 20000 cases (chop rounding); port RA2/Combat.cpp
 game.exe,0x0047e2b0,,Gadget.cpp,unknown,near
-game.exe,0x0047e2c0,Explosion_Damage,Combat.cpp,partial,"m5.3; ground objects and walls (skirmish AI pass); no aircraft, iron curtain, tiberium, rocker, bridges, barrels, particles; port RA2/Combat.cpp"
+game.exe,0x0047e2c0,Explosion_Damage,Combat.cpp,partial,"m5.3; ground objects and walls (skirmish AI pass); m7.4: the AircraftTracker pass above the cell floor (technos in the air/top layer within CellSpread; the +0x32C flag not ported); no iron curtain, tiberium, rocker, bridges, barrels, particles; port RA2/Combat.cpp"
 game.exe,0x0047f4d0,Combat_Anim,Combat.cpp,reconstructed,m5.3; weather bolt case not ported; port RA2/Combat.cpp
 game.exe,0x0047f600,,Combuf.cpp,unknown,near
 game.exe,0x0047f6e0,,Combuf.cpp,unknown,near
@@ -3510,8 +3510,8 @@ game.exe,0x0049f640,DriveLocomotionClass::DriveLocomotionClass,DriveLocomotion.c
 game.exe,0x0049f6e0,DriveLocomotionClass::~DriveLocomotionClass,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x0049f710,DriveLocomotionClass::vf6,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049f820,DriveLocomotionClass::vf0,DriveLocomotion.cpp,named,rtti:guess
-game.exe,0x0049f880,DriveLocomotionClass::Load,DriveLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist"
-game.exe,0x0049f900,DriveLocomotionClass::Save,DriveLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist"
+game.exe,0x0049f880,DriveLocomotionClass::Load,DriveLocomotion.cpp,reconstructed,m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist
+game.exe,0x0049f900,DriveLocomotionClass::Save,DriveLocomotion.cpp,reconstructed,m7.2 (+ piggyback); port RA2/DriveLocomotion.cpp Persist
 game.exe,0x0049f9e0,DriveLocomotionClass::vf3,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049fa30,DriveLocomotionClass::vf4,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x0049fa70,DriveLocomotionClass::vf5,DriveLocomotion.cpp,named,rtti:guess
@@ -3536,7 +3536,7 @@ game.exe,0x004a0ee0,DriveLocomotionClass::Start_Driver,DriveLocomotion.cpp,recon
 game.exe,0x004a0f34,,DriveLocomotion.cpp,unknown,order
 game.exe,0x004a0fd0,DriveLocomotionClass::Do_Turn,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x004a1000,DriveLocomotionClass::While_Moving,DriveLocomotion.cpp,partial,m5.2; port RA2/DriveLocomotion.cpp
-game.exe,0x004a2670,DriveLocomotionClass::Start_Of_Move,DriveLocomotion.cpp,partial,"m5.2; skirmish AI pass: close-enough stop on MOVE_TEMP (Scatter not ported); port RA2/DriveLocomotion.cpp"
+game.exe,0x004a2670,DriveLocomotionClass::Start_Of_Move,DriveLocomotion.cpp,partial,m5.2; skirmish AI pass: close-enough stop on MOVE_TEMP (Scatter not ported); port RA2/DriveLocomotion.cpp
 game.exe,0x004a4740,DriveLocomotionClass::Smooth_Turn,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x004a47e0,DriveLocomotionClass::vf1d,DriveLocomotion.cpp,named,rtti:guess
 game.exe,0x004a47f0,DriveLocomotionClass::vf3,DriveLocomotion.cpp,named,rtti:guess
@@ -3914,7 +3914,7 @@ game.exe,0x004b5a70,,EMPulse.cpp,unknown,near
 game.exe,0x004b5ab0,,EMPulse.cpp,unknown,near
 game.exe,0x004b5b40,,Techno.CPP,unknown,near
 game.exe,0x004b5c50,,Techno.CPP,unknown,near
-game.exe,0x004b5c70,,Techno.CPP,partial,"0x44 bytes at 0x00855A90 in the save; the port writes zeros"
+game.exe,0x004b5c70,,Techno.CPP,partial,0x44 bytes at 0x00855A90 in the save; the port writes zeros
 game.exe,0x004b5c90,,Techno.CPP,unknown,near
 game.exe,0x004b5cc0,,Techno.CPP,unknown,near
 game.exe,0x004b5ce0,,Techno.CPP,unknown,near
@@ -4126,7 +4126,7 @@ game.exe,0x004bf3c0,FlyLocomotionClass::Do_Turn,FlyLocomotion.cpp,reconstructed,
 game.exe,0x004bf3e0,FlyLocomotionClass::Is_Moving,FlyLocomotion.cpp,reconstructed,port RA2/FlyLocomotion.cpp (m5.7)
 game.exe,0x004bf400,FlyLocomotionClass::vf3,FlyLocomotion.cpp,named,rtti:guess
 game.exe,0x004bf410,FlyLocomotionClass::Destination,FlyLocomotion.cpp,reconstructed,port RA2/FlyLocomotion.cpp (m5.7)
-game.exe,0x004bf440,FlyLocomotionClass::Load,FlyLocomotion.cpp,reconstructed,"m7.2; Save is CLSIDs::Save; port RA2/FlyLocomotion.cpp Persist"
+game.exe,0x004bf440,FlyLocomotionClass::Load,FlyLocomotion.cpp,reconstructed,m7.2; Save is CLSIDs::Save; port RA2/FlyLocomotion.cpp Persist
 game.exe,0x004bf470,FlyLocomotionClass::In_Which_Layer,FlyLocomotion.cpp,reconstructed,rtti:guess; port RA2/FlyLocomotion.cpp (m5.7)
 game.exe,0x004bf4a0,FlyLocomotionClass::vf17,FlyLocomotion.cpp,named,rtti:guess
 game.exe,0x004bf510,FlyLocomotionClass::vf18,FlyLocomotion.cpp,named,rtti:guess
@@ -4230,20 +4230,20 @@ game.exe,0x004c41e0,FootClass::vf7f,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4370,FootClass::vf80,Foot.cpp,named,rtti:ra1
 game.exe,0x004c44c0,FootClass::vf7e,Foot.cpp,named,rtti:ra1
 game.exe,0x004c463a,,Foot.cpp,unknown,order
-game.exe,0x004c4660,FootClass::Mission_Guard,Foot.cpp,partial,"m5.1: Guard_Look hook (m5.3), Normal_Delay + RandomRanged(0,2); port RA2/FootMission.cpp"
+game.exe,0x004c4660,FootClass::Mission_Guard,Foot.cpp,partial,"m5.1: Normal_Delay + RandomRanged(0,2); m7.4: no target scan here (vtable +0x408 is the idle animation); targets come from TechnoClass::AI auto-targeting; port RA2/FootMission.cpp"
 game.exe,0x004c48e0,FootClass::Mission_Hunt,Foot.cpp,partial,finishing pass (skirmish-ai): port RA2/FootMission.cpp Combat_Mission_Hunt (simplified threat scan)
 game.exe,0x004c4b60,FootClass::Stop_Driver,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c4b90,FootClass::vf122,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c00,FootClass::vfd2,Foot.cpp,named,rtti:ra1
 game.exe,0x004c4c30,FootClass::Approach_Target,Foot.cpp,partial,"rtti:ra1; name inferred (YRpp order); Phase 7 m7.4: only the NearByLocation fallback for buildings, in Combat_Mission_Attack (port RA2/FootMission.cpp); the ring search is not ported"
-game.exe,0x004c5900,FootClass::Mission_Area_Guard,Foot.cpp,partial,"m5.1: archive cell, Area_Guard_Scan hook (m5.3), delay + RandomRanged(1,5); port RA2/FootMission.cpp"
+game.exe,0x004c5900,FootClass::Mission_Area_Guard,Foot.cpp,partial,"m5.1: archive cell, delay + RandomRanged(1,5); m7.4: no target -> Can_Passive_Acquire and timer expired -> Target_And_Estimate at the archive coord (THREAT_AREA), approach when out of range; port RA2/FootMission.cpp Area_Guard_Scan"
 game.exe,0x004c5e40,FootClass::Unlimbo,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c6000,FootClass::vf56,Foot.cpp,named,rtti:ra1
 game.exe,0x004c61a0,FootClass::Active_Click_With,Foot.cpp,partial,"m5.1 (object); ACTION_SELF -> MISSION_UNLOAD (0x004C6560, playtest-fixes-1); port RA2/Techno.cpp"
 game.exe,0x004c69f0,FootClass::Active_Click_With,Foot.cpp,partial,m5.1 (cell): Move without the flash anim; port RA2/Techno.cpp
 game.exe,0x004c6f10,FootClass::vf105,Foot.cpp,named,rtti:ra1
 game.exe,0x004c71b0,FootClass::vff1,Foot.cpp,named,rtti:ra1
-game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,"m5.2; port RA2/Foot.cpp; campaign pass: the cell tag's entered-by event at PCP_END"
+game.exe,0x004c7220,FootClass::Per_Cell_Process,Foot.cpp,partial,m5.2; port RA2/Foot.cpp; campaign pass: the cell tag's entered-by event at PCP_END
 game.exe,0x004c7ac0,FootClass::vf77,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b00,FootClass::vf78,Foot.cpp,named,rtti:ra1
 game.exe,0x004c7b30,FootClass::Receive_Message,Foot.cpp,reconstructed,"m5.8: dock cases; m5.7: transport cases (ENTERING/COME_HERE = 0x11/0x12, RUN_AWAY scatter); port RA2/UnitHarvest.cpp"
@@ -4279,8 +4279,8 @@ game.exe,0x004c9a40,,Foot.cpp,unknown,order
 game.exe,0x004c9b10,FootClass::Current_Speed,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004c9bc0,FootClass::vf43,Foot.cpp,named,rtti:ra1
 game.exe,0x004c9bd0,FootClass::vf34,Foot.cpp,named,rtti:ra1
-game.exe,0x004c9d10,FootClass::Load,Foot.cpp,partial,"m7.2; NavQueue/DestinationQueue + locomotor (OleLoadFromStream); team links not ported; port RA2/Foot.cpp"
-game.exe,0x004c9fe0,FootClass::Save,Foot.cpp,reconstructed,"m7.2; port RA2/Foot.cpp FootClass::Persist_Extra"
+game.exe,0x004c9d10,FootClass::Load,Foot.cpp,partial,m7.2; NavQueue/DestinationQueue + locomotor (OleLoadFromStream); team links not ported; port RA2/Foot.cpp
+game.exe,0x004c9fe0,FootClass::Save,Foot.cpp,reconstructed,m7.2; port RA2/Foot.cpp FootClass::Persist_Extra
 game.exe,0x004ca130,FootClass::In_Which_Layer,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004ca160,FootClass::Set_Coord,Foot.cpp,reconstructed,m5.2; port RA2/Foot.cpp
 game.exe,0x004ca1a0,,Foot.cpp,unknown,order
@@ -5357,7 +5357,7 @@ game.exe,0x004e63f0,HouseClass::Suspend_Production,House.CPP,reconstructed,m5.4;
 game.exe,0x004e64f0,HouseClass::Abandon_Production,House.CPP,partial,m5.4; port RA2/House.cpp
 game.exe,0x004e6849,,House.CPP,unknown,order
 game.exe,0x004e68d0,HouseClass::Place_Special,House.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
-game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: Abandon_Production with the event's id -1 (the queue's next starts)"
+game.exe,0x004e6950,HouseClass::Place_Object,House.CPP,reconstructed,m5.4; port RA2/House.cpp; campaign pass: Abandon_Production with the event's id -1 (the queue's next starts)
 game.exe,0x004e6f10,,House.CPP,unknown,order
 game.exe,0x004e7070,,House.CPP,unknown,order
 game.exe,0x004e7150,,House.CPP,unknown,order
@@ -5446,7 +5446,7 @@ game.exe,0x004ef600,HouseClass::First_Owned,House.CPP,reconstructed,inferred nam
 game.exe,0x004ef6f0,HouseClass::First_Ownable,House.CPP,reconstructed,inferred name; port RA2/Crate.cpp (unit crate) and Multiplayer.cpp
 game.exe,0x004ef740,HouseClass::Prerequisites_In,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp
 game.exe,0x004ef890,HouseClass::Plan_Base,House.CPP,reconstructed,inferred name; m5.5 port RA2/Base.cpp; draws equal to ra2ref (V)
-game.exe,0x004f0290,HouseClass::Building_Spot_Score,House.CPP,reconstructed,"inferred name; AI base pass: index + Chebyshev distance to the base centre * 1000; port RA2/Base.cpp Spot_Score_Center"
+game.exe,0x004f0290,HouseClass::Building_Spot_Score,House.CPP,reconstructed,inferred name; AI base pass: index + Chebyshev distance to the base centre * 1000; port RA2/Base.cpp Spot_Score_Center
 game.exe,0x004f02e0,HouseClass::Defense_Spot_Score,House.CPP,partial,"inferred name; AI base pass: index + (coverage * 0x80 + angle) * 1000, coverage summed instead of the +0x15F44 map; port RA2/Base.cpp Spot_Score_Defense"
 game.exe,0x004f03c0,HouseClass::Find_Build_Location,House.CPP,reconstructed,"inferred name; AI base pass: base cell list sorted by the order callback, step away from the base area, three edge cells, two attempts; naval branch NearByLocation; port RA2/Base.cpp Base_Spot_Search / Find_Building_Spot / Find_Defense_Spot"
 game.exe,0x004f0e10,,House.CPP,unknown,order
@@ -5468,7 +5468,7 @@ game.exe,0x004f3170,HouseClass::Update_FactoriesQueues,House.CPP,reconstructed,m
 game.exe,0x004f334c,,House.CPP,unknown,order
 game.exe,0x004f3420,,House.CPP,unknown,calls
 game.exe,0x004f35f0,,House.CPP,unknown,order
-game.exe,0x004f3630,HouseClass::Can_Make_Team,House.CPP,reconstructed,"inferred name; skirmish AI pass (task force buildable by a powered factory; campaign: recruitable object); port RA2/HouseAI.cpp"
+game.exe,0x004f3630,HouseClass::Can_Make_Team,House.CPP,reconstructed,inferred name; skirmish AI pass (task force buildable by a powered factory; campaign: recruitable object); port RA2/HouseAI.cpp
 game.exe,0x004f3720,,House.CPP,unknown,order
 game.exe,0x004f3910,,House.CPP,unknown,calls
 game.exe,0x004f3b70,,House.CPP,unknown,order
@@ -5607,7 +5607,7 @@ game.exe,0x004f8ae0,,House.CPP,unknown,order
 game.exe,0x004f8b80,,House.CPP,unknown,order
 game.exe,0x004f8c20,,House.CPP,unknown,calls
 game.exe,0x004f8c60,,House.CPP,unknown,order
-game.exe,0x004f8cf0,Spot_Compare,House.CPP,reconstructed,"inferred name; qsort comparator of 0x004F03C0 (ascending score); port RA2/Base.cpp"
+game.exe,0x004f8cf0,Spot_Compare,House.CPP,reconstructed,inferred name; qsort comparator of 0x004F03C0 (ascending score); port RA2/Base.cpp
 game.exe,0x004f8d20,,House.CPP,unknown,order
 game.exe,0x004f8d70,,House.CPP,unknown,calls
 game.exe,0x004f8e20,HouseClass::vf0,House.CPP,named,rtti:ra1
@@ -5752,7 +5752,7 @@ game.exe,0x004fea20,HoverLocomotionClass::Push,HoverLocomotion.cpp,reconstructed
 game.exe,0x004febd0,HoverLocomotionClass::Shove,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fec30,HoverLocomotionClass::Start_Spin,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fec80,HoverLocomotionClass::vf3,HoverLocomotion.cpp,named,rtti:guess
-game.exe,0x004fecc0,HoverLocomotionClass::Load,HoverLocomotion.cpp,reconstructed,"m7.2; port RA2/HoverLocomotion.cpp Persist"
+game.exe,0x004fecc0,HoverLocomotionClass::Load,HoverLocomotion.cpp,reconstructed,m7.2; port RA2/HoverLocomotion.cpp Persist
 game.exe,0x004fed10,HoverLocomotionClass::vf1d,HoverLocomotion.cpp,named,rtti:guess
 game.exe,0x004fedd0,HoverLocomotionClass::Mark_All_Occupation_Bits,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
 game.exe,0x004fee20,HoverLocomotionClass::Is_Moving_Here,HoverLocomotion.cpp,reconstructed,m5.7; port RA2/HoverLocomotion.cpp
@@ -5797,7 +5797,7 @@ game.exe,0x00502d20,InfantryClass::AI,Infantry.CPP,partial,m5.1; port RA2/Infant
 game.exe,0x00503190,InfantryClass::Can_Enter_Cell,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp; Phase 7 m7.4: Sabotage (C4) and the engineer guard missions enter the target
 game.exe,0x00503a60,InfantryClass::vfda,Infantry.CPP,named,rtti:ra1
 game.exe,0x00503c00,InfantryClass::vf105,Infantry.CPP,named,rtti:ra1
-game.exe,0x00503e00,InfantryClass::vf102,Infantry.CPP,named,rtti:ra1
+game.exe,0x00503e00,InfantryClass::Idle_Animation,Infantry.CPP,named,"inferred name (vtable +0x408); m7.4: the idle random animation, not a target scan (the port no longer scans for targets here)"
 game.exe,0x00504120,InfantryClass::Scatter,Infantry.CPP,partial,m5.7; port RA2/Infantry.cpp; vtable +0x15C; HasAbility(SCATTER) not ported (false)
 game.exe,0x0050434f,,Infantry.CPP,unknown,order
 game.exe,0x005044d2,,Infantry.CPP,unknown,calls
@@ -5837,7 +5837,7 @@ game.exe,0x00508410,InfantryClass::Mark_Occupation_Bits,Infantry.CPP,reconstruct
 game.exe,0x005084a0,InfantryClass::Clear_Occupation_Bits,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508530,InfantryClass::vfae,Infantry.CPP,named,rtti:ra1
 game.exe,0x00508570,InfantryClass::Load,Infantry.CPP,reconstructed,"m7.2; unique ID table, Dying list; port RA2/Infantry.cpp"
-game.exe,0x00508710,InfantryClass::Save,Infantry.CPP,reconstructed,"m7.2; port RA2/Infantry.cpp"
+game.exe,0x00508710,InfantryClass::Save,Infantry.CPP,reconstructed,m7.2; port RA2/Infantry.cpp
 game.exe,0x00508730,InfantryClass::Walk_Blocked,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508750,InfantryClass::Walk_Stopped,Infantry.cpp,reconstructed,m5.2; port RA2/Infantry.cpp
 game.exe,0x00508770,InfantryClass::Ready_To_Commence,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
@@ -6502,7 +6502,7 @@ game.exe,0x0051f1f0,,Ion.cpp,unknown,near
 game.exe,0x0051f250,,Ion.cpp,unknown,near
 game.exe,0x0051f290,,Ion.cpp,unknown,near
 game.exe,0x0051f2f0,,Ion.cpp,unknown,near
-game.exe,0x0051f3f0,Ion_Storm_Save_Load,Ion.cpp,reconstructed,"inferred name; port RA2/Ion.cpp Ion_Storm_Persist; second timer written zero"
+game.exe,0x0051f3f0,Ion_Storm_Save_Load,Ion.cpp,reconstructed,inferred name; port RA2/Ion.cpp Ion_Storm_Persist; second timer written zero
 game.exe,0x0051f5e0,,Ion.cpp,unknown,near
 game.exe,0x0051f930,IonStorm::Start,Ion.cpp,partial,"m5.9: reveal, house alerts, lighting not ported; inferred name; port RA2/Ion.cpp"
 game.exe,0x0051fbb0,IonStorm::Stop,Ion.cpp,reconstructed,m5.9; inferred name; port RA2/Ion.cpp
@@ -6873,7 +6873,7 @@ game.exe,0x0052f960,JumpjetLocomotionClass::Stop_Moving,JumpjetLocomotion.cpp,re
 game.exe,0x0052fa8a,,JumpjetLocomotion.cpp,unknown,order
 game.exe,0x0052fb70,JumpjetLocomotionClass::Do_Turn,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fba0,JumpjetLocomotionClass::vf3,JumpjetLocomotion.cpp,named,rtti:guess
-game.exe,0x0052fbe0,JumpjetLocomotionClass::Load,JumpjetLocomotion.cpp,reconstructed,"m7.2; port RA2/JumpjetLocomotion.cpp Persist"
+game.exe,0x0052fbe0,JumpjetLocomotionClass::Load,JumpjetLocomotion.cpp,reconstructed,m7.2; port RA2/JumpjetLocomotion.cpp Persist
 game.exe,0x0052fc10,JumpjetLocomotionClass::In_Which_Layer,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp
 game.exe,0x0052fca0,JumpjetLocomotionClass::Process_Grounded,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; aircraft tracker list not ported
 game.exe,0x0052fd50,JumpjetLocomotionClass::Process_Ascending,JumpjetLocomotion.cpp,partial,m5.7; port RA2/JumpjetLocomotion.cpp; inferred name; factory radio 0x117B not ported
@@ -6909,7 +6909,7 @@ game.exe,0x005317c0,KamikazeControl::AI,JumpjetLocomotion.cpp,reconstructed,m5.7
 game.exe,0x00531880,KamikazeControl::Remove,JumpjetLocomotion.cpp,reconstructed,m5.7; port RA2/SpawnManager.cpp; Kamikaze_Detach (unit or target cell)
 game.exe,0x00531980,KamikazeControl::~Kamikaze,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x005319e0,KamikazeControl::Clear,JumpjetLocomotion.cpp,named,near yrpp
-game.exe,0x00531a40,KamikazeControl::Save,JumpjetLocomotion.cpp,partial,"inferred name; the port writes it empty"
+game.exe,0x00531a40,KamikazeControl::Save,JumpjetLocomotion.cpp,partial,inferred name; the port writes it empty
 game.exe,0x00531aa0,KamikazeControl::Load,JumpjetLocomotion.cpp,named,near yrpp
 game.exe,0x00531b80,PAUKamikazeControl::__DynamicVectorClass::vf3,JumpjetLocomotion.cpp,named,near
 game.exe,0x00531bb0,PAUKamikazeControl::__DynamicVectorClass::vf5,JumpjetLocomotion.cpp,named,near
@@ -7297,7 +7297,7 @@ game.exe,0x0053d240,CLSIDs::Is_Ion_Sensitive,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d250,CLSIDs::AddRef,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d270,CLSIDs::Release,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d2b0,CLSIDs::QueryInterface,Locomotion.cpp,named,rtti:guess
-game.exe,0x0053d360,CLSIDs::Save,Locomotion.cpp,reconstructed,"m7.2 locomotor base Save; port RA2/Locomotion.cpp Locomotor_Persist"
+game.exe,0x0053d360,CLSIDs::Save,Locomotion.cpp,reconstructed,m7.2 locomotor base Save; port RA2/Locomotion.cpp Locomotor_Persist
 game.exe,0x0053d3c0,CLSIDs::Load,Locomotion.cpp,reconstructed,"m7.2 locomotor base Load (u32 id + image, fix-ups +0x08/+0x0C); port RA2/Locomotion.cpp Locomotor_Persist"
 game.exe,0x0053d440,CLSIDs::GetSizeMax,Locomotion.cpp,named,rtti:guess
 game.exe,0x0053d470,CLSIDs::Push,Locomotion.cpp,named,rtti:guess
@@ -7486,11 +7486,11 @@ game.exe,0x0054e580,MapClass::Place_Crate,Map.cpp,reconstructed,inferred name; p
 game.exe,0x0054e6e0,MapClass::Remove_Crate,Map.cpp,reconstructed,name from RA1; port RA2/Crate.cpp
 game.exe,0x0054e9c2,,Map.cpp,unknown,order
 game.exe,0x0054ebc0,,Map.cpp,unknown,order
-game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,"m5.2; campaign pass: the area links of intact ZoneConnections; port RA2/MapZones.cpp"
+game.exe,0x0054ebd0,MapClass::Update_Pathfinding_1,MapZones.cpp,reconstructed,m5.2; campaign pass: the area links of intact ZoneConnections; port RA2/MapZones.cpp
 game.exe,0x0054f240,,Map.cpp,unknown,order
 game.exe,0x0054f250,Fill_Area,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054f7c0,Map_Is_Same_Zone,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
-game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,"m5.2; campaign pass: the bridge-deck branch (ZoneConnections From/To); port RA2/MapZones.cpp"
+game.exe,0x0054f8f0,MapClass::GetMovementZoneType,MapZones.cpp,partial,m5.2; campaign pass: the bridge-deck branch (ZoneConnections From/To); port RA2/MapZones.cpp
 game.exe,0x0054fa97,,Map.cpp,unknown,order
 game.exe,0x0054fab0,Map_Cell_Number,MapZones.cpp,reconstructed,m5.2; port RA2/MapZones.cpp
 game.exe,0x0054faf0,,Map.cpp,unknown,order
@@ -7609,10 +7609,10 @@ game.exe,0x00563d80,Build_Subzones,MapZones.cpp,reconstructed,m5.2; port RA2/Map
 game.exe,0x00564290,,Map.cpp,unknown,order
 game.exe,0x00564b20,,Map.cpp,unknown,order
 game.exe,0x00564b60,MapClass::Link_Bridge_Subzones,Map.cpp,partial,"inferred name: subzone links per ZoneConnection, three lanes (0x007E0454); campaign pass, port RA2/MapZones.cpp"
-game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: lane offset and nearer ramp; port RA2/AStar.cpp"
+game.exe,0x00564f70,Zone_Cell,AStar.cpp,reconstructed,m5.2; campaign pass: lane offset and nearer ramp; port RA2/AStar.cpp
 game.exe,0x005651e0,,Map.cpp,unknown,order
 game.exe,0x005653c0,,Map.cpp,unknown,order
-game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,"m5.2; campaign pass: real deck ends; port RA2/AStar.cpp"
+game.exe,0x00565610,Bridge_Exit_Cell,AStar.cpp,reconstructed,m5.2; campaign pass: real deck ends; port RA2/AStar.cpp
 game.exe,0x005658c0,,Map.cpp,unknown,order
 game.exe,0x00565a50,,Map.cpp,unknown,order
 game.exe,0x00565e20,,Map.cpp,unknown,order
@@ -7647,7 +7647,7 @@ game.exe,0x0056a480,,Map.cpp,unknown,order
 game.exe,0x0056a660,,Map.cpp,unknown,order
 game.exe,0x0056a870,,Map.cpp,unknown,order
 game.exe,0x0056a8a0,,Map.cpp,unknown,order
-game.exe,0x0056a900,Combine_Movement_Zones,Map.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/MapZones.cpp"
+game.exe,0x0056a900,Combine_Movement_Zones,Map.cpp,reconstructed,inferred name; skirmish AI pass; port RA2/MapZones.cpp
 game.exe,0x0056a9d0,MapClass::vf4,Map.cpp,named,rtti:ra1
 game.exe,0x0056a9f0,,Map.cpp,unknown,calls
 game.exe,0x0056aa20,,Map.cpp,unknown,calls
@@ -8372,7 +8372,7 @@ game.exe,0x0059f250,MouseClass::Override_Mouse_Shape,Mouse.cpp,reconstructed,pla
 game.exe,0x0059f390,MouseClass::AI,Mouse.cpp,reconstructed,playtest-fixes-1; pointer animation then ScrollClass::AI; port RA2/Mouse.cpp
 game.exe,0x0059f4f0,MouseClass::One_Time,Mouse.cpp,reconstructed,playtest-fixes-1; MOUSE.SHP into 0x00A70F64; port RA2/Mouse.cpp
 game.exe,0x0059f510,MouseClass::vf7,Mouse.cpp,named,rtti:ra1
-game.exe,0x0059f530,MouseClass::vf1e,Mouse.cpp,partial,"rtti:ra1; inferred name (vf1e); port RA2/Saveload.cpp Map_Block"
+game.exe,0x0059f530,MouseClass::vf1e,Mouse.cpp,partial,rtti:ra1; inferred name (vf1e); port RA2/Saveload.cpp Map_Block
 game.exe,0x0059fc80,MouseClass::vf1f,Mouse.cpp,partial,"rtti:ra1; inferred name (vf1f, chain Display/Radar/Map); port RA2/Saveload.cpp Map_Block; radar lists and map arrays not kept"
 game.exe,0x0059fef0,,Mouse.cpp,unknown,order
 game.exe,0x0059ff20,,Mouse.cpp,unknown,order
@@ -9115,7 +9115,7 @@ game.exe,0x005b7720,MPGameModeClass::CreateMPTeams,Multiplayer.cpp,named,near yr
 game.exe,0x005b77e0,,Multiplayer.cpp,unknown,near
 game.exe,0x005b7820,MPGameModeClass::UnfixAlliances,Multiplayer.cpp,named,near
 game.exe,0x005b7830,MultiplayerGameMode::vf7,Multiplayer.cpp,named,near
-game.exe,0x005b7840,MPGameModeClass::Rules_INI,Multiplayer.cpp,reconstructed,"inferred name; the mode's rules override INI (+0x2C file) read once into +0x38; port RA2/Multiplayer.cpp (Phase 7 m7.4)"
+game.exe,0x005b7840,MPGameModeClass::Rules_INI,Multiplayer.cpp,reconstructed,inferred name; the mode's rules override INI (+0x2C file) read once into +0x38; port RA2/Multiplayer.cpp (Phase 7 m7.4)
 game.exe,0x005b7920,MPGameModeClass::Pick_Start_Cell,Multiplayer.cpp,partial,vtable +0xA8; port RA2/Multiplayer.cpp; observer branches unported
 game.exe,0x005b7c00,MPGameModeClass::Assign_Start_Positions,Multiplayer.cpp,reconstructed,vtable +0x6C; port RA2/Multiplayer.cpp
 game.exe,0x005b7ce0,MPGameModeClass::Create_Start_Units,Multiplayer.cpp,partial,inferred name; port RA2/Multiplayer.cpp; AI list resets unported
@@ -9567,7 +9567,7 @@ game.exe,0x005d36e0,ObjectClass::vf4b,Object.cpp,named,rtti:ra1
 game.exe,0x005d36fe,,Object.cpp,unknown,order
 game.exe,0x005d3700,ObjectClass::vf34,Object.cpp,named,rtti:ra1
 game.exe,0x005d3890,ObjectClass::Unlimbo,Object.cpp,partial,vf35; port RA2/Object.cpp
-game.exe,0x005d3bd0,ObjectClass::Detach,Object.cpp,reconstructed,"m5.1; port RA2/Object.cpp; clears Next (+0x30) == target: Combat_Detach keeps the links of an object still down"
+game.exe,0x005d3bd0,ObjectClass::Detach,Object.cpp,reconstructed,m5.1; port RA2/Object.cpp; clears Next (+0x30) == target: Combat_Detach keeps the links of an object still down
 game.exe,0x005d3c10,ObjectClass::vf36,Object.cpp,named,rtti:ra1
 game.exe,0x005d3cb0,ObjectClass::vf5f,Object.cpp,named,rtti:ra1
 game.exe,0x005d3d20,ObjectClass::Take_Damage,Object.cpp,partial,m5.3; vtable +0x158 ReceiveDamage; campaign pass 2: the tag events 6 and 0x26..0x2C; port RA2/Object.cpp
@@ -9582,7 +9582,7 @@ game.exe,0x005d4540,ObjectClass::Health_Ratio,Object.cpp,reconstructed,m5.3; por
 game.exe,0x005d45b0,,Techno.CPP,unknown,near
 game.exe,0x005d4600,,Techno.CPP,unknown,calls
 game.exe,0x005d46b0,ObjectClass::GetHealthStatus,Techno.CPP,named,near yrpp
-game.exe,0x005d4760,ObjectClass::Load,Object.cpp,reconstructed,"m7.2 IPersistStream Load; port RA2/Object.cpp ObjectClass::Persist"
+game.exe,0x005d4760,ObjectClass::Load,Object.cpp,reconstructed,m7.2 IPersistStream Load; port RA2/Object.cpp ObjectClass::Persist
 game.exe,0x005d47d0,ObjectClass::GetCellLevel,DriveLocomotion.cpp,reconstructed,m5.2; port RA2/DriveLocomotion.cpp
 game.exe,0x005d4800,ObjectClass::vf6e,Object.cpp,named,rtti:ra1
 game.exe,0x005d4810,ObjectClass::vf6c,Object.cpp,named,rtti:ra1
@@ -9647,7 +9647,7 @@ game.exe,0x005d5d90,ObjectTypeClass::vf24,Object.cpp,named,rtti:ra1
 game.exe,0x005d5df0,,Object.cpp,unknown,order
 game.exe,0x005d5e00,Init_Pip_Shapes,Object.cpp,reconstructed,playtest-fixes-1; inferred name; PIPBRD.SHP/PIPS.SHP; port RA2/Objdraw.cpp
 game.exe,0x005d5f40,,Object.cpp,unknown,order
-game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,"m5.4; port RA2/House.cpp; campaign pass: the owner bits of the type and the factory type (vtable +0x70)"
+game.exe,0x005d5fc0,HouseClass::Who_Can_Build,Object.cpp,reconstructed,m5.4; port RA2/House.cpp; campaign pass: the owner bits of the type and the factory type (vtable +0x70)
 game.exe,0x005d6150,,Object.cpp,unknown,near
 game.exe,0x005d63f0,,Object.cpp,unknown,near
 game.exe,0x005d66a0,,Object.cpp,unknown,near
@@ -10972,13 +10972,13 @@ game.exe,0x00636810,,Radio.cpp,unknown,near
 game.exe,0x00636830,,Radio.cpp,unknown,near
 game.exe,0x006368c0,,Radio.cpp,unknown,near
 game.exe,0x00636900,RadioClass::vf5f,Radio.cpp,named,rtti:ra1
-game.exe,0x00636a50,RadioClass::Transmit_Message,Radio.cpp,reconstructed,"m5.1; busy HELLO case (OVER_OUT to contact 0) skirmish-ai finishing pass; port RA2/Radio.cpp"
+game.exe,0x00636a50,RadioClass::Transmit_Message,Radio.cpp,reconstructed,m5.1; busy HELLO case (OVER_OUT to contact 0) skirmish-ai finishing pass; port RA2/Radio.cpp
 game.exe,0x00636b60,RadioClass::vf34,Radio.cpp,named,rtti:ra1
 game.exe,0x00636b80,RadioClass::vf96,Radio.cpp,named,rtti:ra1
 game.exe,0x00636ba0,RadioClass::Detach,Radio.cpp,reconstructed,m5.1; port RA2/Radio.cpp
 game.exe,0x00636bf0,RadioClass::vfd,Radio.cpp,named,rtti:ra1
-game.exe,0x00636c60,RadioClass::Load,Radio.cpp,reconstructed,"m7.2; contacts vector after the image; port RA2/Radio.cpp Persist/Persist_Extra"
-game.exe,0x00636d20,RadioClass::Save,Radio.cpp,reconstructed,"m7.2; port RA2/Radio.cpp Persist/Persist_Extra"
+game.exe,0x00636c60,RadioClass::Load,Radio.cpp,reconstructed,m7.2; contacts vector after the image; port RA2/Radio.cpp Persist/Persist_Extra
+game.exe,0x00636d20,RadioClass::Save,Radio.cpp,reconstructed,m7.2; port RA2/Radio.cpp Persist/Persist_Extra
 game.exe,0x00636d90,RadioClass::vf95,Radio.cpp,named,rtti:ra1
 game.exe,0x00636dc0,RadioClass::vf98,Radio.cpp,named,rtti:ra1
 game.exe,0x00636e10,,Radio.cpp,unknown,order
@@ -11158,7 +11158,7 @@ game.exe,0x0063bfa0,,Restate.cpp,unknown,near
 game.exe,0x0063c070,,Restate.cpp,unknown,near
 game.exe,0x0063c080,,Restate.cpp,unknown,near
 game.exe,0x0063c270,,Restate.cpp,unknown,near
-game.exe,0x0063c310,RadarEventClass::Save_All,Restate.cpp,partial,"inferred name; the port writes it empty"
+game.exe,0x0063c310,RadarEventClass::Save_All,Restate.cpp,partial,inferred name; the port writes it empty
 game.exe,0x0063c380,,Restate.cpp,unknown,near
 game.exe,0x0063c640,,RocketLocomotion.cpp,unknown,near
 game.exe,0x0063c6c0,,RocketLocomotion.cpp,unknown,near
@@ -11227,7 +11227,7 @@ game.exe,0x0063e7d0,RocketLocomotionClass::Explode,RocketLocomotion.cpp,partial,
 game.exe,0x0063ea80,RocketLocomotionClass::Move_To,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063eb50,RocketLocomotionClass::Stop_Moving,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063eb60,RocketLocomotionClass::vf3,RocketLocomotion.cpp,named,rtti:guess
-game.exe,0x0063eba0,RocketLocomotionClass::Load,RocketLocomotion.cpp,reconstructed,"m7.2; port RA2/RocketLocomotion.cpp Persist"
+game.exe,0x0063eba0,RocketLocomotionClass::Load,RocketLocomotion.cpp,reconstructed,m7.2; port RA2/RocketLocomotion.cpp Persist
 game.exe,0x0063ebf0,RocketLocomotionClass::In_Which_Layer,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063ec00,RocketLocomotionClass::Draw_Matrix,RocketLocomotion.cpp,reconstructed,m5.7; port RA2/RocketLocomotion.cpp
 game.exe,0x0063ed30,RocketLocomotionClass::vf9,RocketLocomotion.cpp,named,rtti:guess
@@ -11325,7 +11325,7 @@ game.exe,0x0064db60,RulesClass::Read_Difficulty,Scenario.CPP,reconstructed,near;
 game.exe,0x0064dc90,Read_Movies,Scenario.CPP,reconstructed,"m6.1: ART.INI [Movies] values (31 chars) into the list, no duplicates; Ghidra's RulesClass::Read_Movies (ECX = ART.INI 0x008397F0); port RA2/Movie.cpp"
 game.exe,0x0064dd90,RulesClass::Read_AdvancedCommandBar,Scenario.CPP,reconstructed,port RA2/Rules.cpp
 game.exe,0x0064de70,RulesClass::Save,Scenario.CPP,partial,"inferred name; port RA2/Saveload.cpp Rules_Block: zero image, empty lists (rules from RULES.INI)"
-game.exe,0x0064e6b0,RulesClass::Load,Scenario.CPP,partial,"inferred name; the port skips it (rules from RULES.INI)"
+game.exe,0x0064e6b0,RulesClass::Load,Scenario.CPP,partial,inferred name; the port skips it (rules from RULES.INI)
 game.exe,0x00651290,,Scenario.CPP,unknown,near
 game.exe,0x00652270,RulesClass::LoadTypesFromINI,Scenario.CPP,partial,near; m5.1: MissionControl read at the end (Mission_Control_Read_INI); port RA2/Rules.cpp
 game.exe,0x00652570,,Scenario.CPP,unknown,near
@@ -11448,47 +11448,47 @@ game.exe,0x00655457,,Scenario.CPP,unknown,near
 game.exe,0x006554a0,ScenarioClass::SaveGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Save_Game: info streams, SummaryInformation, CONTENTS; m7.2"
 game.exe,0x006558b0,Put_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp (All, the exe's block order); m7.2"
 game.exe,0x00656890,ScenarioClass::LoadGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Load_Game: scenario re-read, Get_All; radar/sidebar/TextLabel refresh not ported; m7.2"
-game.exe,0x00656b80,Get_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp; stops with a log at the first class the port does not persist; m7.2"
+game.exe,0x00656b80,Get_All,Scenario.CPP,reconstructed,port RA2/Saveload.cpp; stops with a log at the first class the port does not persist; m7.2
 game.exe,0x00657a60,Save_Globals,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp Globals_Block; land speeds, crate/mission tables not kept"
-game.exe,0x00657c40,Load_Globals,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp Globals_Block"
+game.exe,0x00657c40,Load_Globals,Scenario.CPP,reconstructed,inferred name; port RA2/Saveload.cpp Globals_Block
 game.exe,0x00657fa0,SavegameInformation::ReadFromFile,Scenario.CPP,reconstructed,near; compound file read by RA2StgReadStream (Platform/win32_storage.c); port RA2/Scenario.cpp
 game.exe,0x00658050,,Scenario.CPP,unknown,near
 game.exe,0x00658060,,Scenario.CPP,unknown,near
 game.exe,0x00658070,,Scenario.CPP,unknown,near
-game.exe,0x006580c0,Save_Vector_TActions,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658140,Save_Vector_TEvents,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006581c0,Save_Vector_Factories,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658240,Save_Vector_VoxelAnimTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006582c0,Save_Vector_VoxelAnims,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658340,Save_Vector_WarheadTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006583c0,Save_Vector_WeaponTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658440,Save_Vector_ParticleTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006584c0,Save_Vector_Particles,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658540,Save_Vector_ParticleSystemTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006585c0,Save_Vector_ParticleSystems,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658640,Save_Vector_BulletTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006586c0,Save_Vector_Bullets,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658740,Save_Vector_WaypointPaths,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006587c0,Save_Vector_SmudgeTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658840,Save_Vector_OverlayTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006588c0,Save_Vector_LightSources,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658940,Save_Vector_BuildingLights,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006589c0,Save_Vector_Sides,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658a40,Save_Vector_Tiberiums,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658ac0,Save_Vector_EMPulses,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658b40,Save_Vector_SuperWeaponTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658bc0,Save_Vector_Supers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658c40,Save_Vector_TerrainTypes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658cc0,Save_Vector_Terrains,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658d40,Save_Vector_FoggedObjects,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658dc0,Save_Vector_AlphaShapes,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658e40,Save_Vector_Waves,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658ec0,Save_Vector_CaptureManagers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658f40,Save_Vector_Parasites,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00658fc0,Save_Vector_Temporals,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x00659040,Save_Vector_SpawnManagers,Scenario.CPP,reconstructed,"inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()"
-game.exe,0x006590c0,Save_Vector_Bombs,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp All() (no port list)"
-game.exe,0x00659140,Save_Vector_RadSites,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp All() (no port list)"
+game.exe,0x006580c0,Save_Vector_TActions,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658140,Save_Vector_TEvents,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006581c0,Save_Vector_Factories,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658240,Save_Vector_VoxelAnimTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006582c0,Save_Vector_VoxelAnims,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658340,Save_Vector_WarheadTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006583c0,Save_Vector_WeaponTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658440,Save_Vector_ParticleTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006584c0,Save_Vector_Particles,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658540,Save_Vector_ParticleSystemTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006585c0,Save_Vector_ParticleSystems,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658640,Save_Vector_BulletTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006586c0,Save_Vector_Bullets,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658740,Save_Vector_WaypointPaths,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006587c0,Save_Vector_SmudgeTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658840,Save_Vector_OverlayTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006588c0,Save_Vector_LightSources,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658940,Save_Vector_BuildingLights,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006589c0,Save_Vector_Sides,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658a40,Save_Vector_Tiberiums,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658ac0,Save_Vector_EMPulses,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658b40,Save_Vector_SuperWeaponTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658bc0,Save_Vector_Supers,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658c40,Save_Vector_TerrainTypes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658cc0,Save_Vector_Terrains,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658d40,Save_Vector_FoggedObjects,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658dc0,Save_Vector_AlphaShapes,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658e40,Save_Vector_Waves,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658ec0,Save_Vector_CaptureManagers,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658f40,Save_Vector_Parasites,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00658fc0,Save_Vector_Temporals,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x00659040,Save_Vector_SpawnManagers,Scenario.CPP,reconstructed,inferred name; the vector's u32 count + objects; port RA2/Saveload.cpp All()
+game.exe,0x006590c0,Save_Vector_Bombs,Scenario.CPP,reconstructed,inferred name; port RA2/Saveload.cpp All() (no port list)
+game.exe,0x00659140,Save_Vector_RadSites,Scenario.CPP,reconstructed,inferred name; port RA2/Saveload.cpp All() (no port list)
 game.exe,0x006591c0,,Scenario.CPP,unknown,near
 game.exe,0x00659240,SavegameInformation::SavegameInformation,Scenario.CPP,reconstructed,near; port RA2/Scenario.cpp
 game.exe,0x006592b0,,Scenario.CPP,unknown,near
@@ -11564,7 +11564,7 @@ game.exe,0x0065d7ea,,Scenario.CPP,unknown,order
 game.exe,0x0065d7f0,Do_Win,Scenario.CPP,partial,"campaign pass 2: the campaign branch (map selection, next mission); m6.1: Win/PostScore/PreMapSelect movies, EndOfGame final movie + credits, 0x005A09E0; port RA2/HouseWin.cpp Campaign_Win; was: order"
 game.exe,0x0065dec0,Do_Lose,Scenario.CPP,partial,"campaign pass 2: the replay box (TXT_TO_REPLAY); m6.1: Lose movie, 0x005A09E0; fade not ported; port RA2/HouseWin.cpp Campaign_Lose; was: path"
 game.exe,0x0065e440,,Scenario.CPP,unknown,order
-game.exe,0x0065e590,,Scenario.CPP,partial,"order; the restart: m6.4 sets Scen +0x834 = 1 (port RA2/HouseWin.cpp Game_End_Run); the rest through the port's Do_Lose path"
+game.exe,0x0065e590,,Scenario.CPP,partial,order; the restart: m6.4 sets Scen +0x834 = 1 (port RA2/HouseWin.cpp Game_End_Run); the rest through the port's Do_Lose path
 game.exe,0x0065e730,,Scenario.CPP,unknown,order
 game.exe,0x0065e760,Read_Scenario_INI,Scenario.CPP,reconstructed,port RA2/Scenario.cpp
 game.exe,0x0065e8c0,Multiplayer_Start,Scenario.CPP,partial,inferred name; port RA2/Scenario.cpp; start crates and computer house money/enemy timer (0x0065EA31) in RA2/Crate.cpp; spare houses unported; view by Center_Map 0x0049C670
@@ -11575,8 +11575,8 @@ game.exe,0x0065fff0,Start_Waypoints,Scenario.CPP,partial,inferred name; port RA2
 game.exe,0x00660239,,Scenario.CPP,unknown,order
 game.exe,0x00660320,,Scenario.CPP,unknown,calls
 game.exe,0x00660b60,Scatter_Unlimbo,Scenario.CPP,reconstructed,inferred name; port RA2/Scenario.cpp
-game.exe,0x00660f60,ScenarioClass::Save,Scenario.CPP,reconstructed,"order; inferred name; port RA2/Saveload.cpp Scenario_Block; 3 type lists written empty"
-game.exe,0x006610c0,ScenarioClass::Load,Scenario.CPP,reconstructed,"path; inferred name; port RA2/Saveload.cpp Scenario_Block"
+game.exe,0x00660f60,ScenarioClass::Save,Scenario.CPP,reconstructed,order; inferred name; port RA2/Saveload.cpp Scenario_Block; 3 type lists written empty
+game.exe,0x006610c0,ScenarioClass::Load,Scenario.CPP,reconstructed,path; inferred name; port RA2/Saveload.cpp Scenario_Block
 game.exe,0x006612c0,,Scenario.CPP,unknown,order
 game.exe,0x00661310,,Scenario.CPP,unknown,order
 game.exe,0x006613b0,,Scenario.CPP,unknown,order
@@ -11836,8 +11836,8 @@ game.exe,0x00672140,,Session.CPP,unknown,order
 game.exe,0x00672160,Session_Loading_Progress,Session.CPP,reconstructed,inferred name (SessionClass); port RA2/Session.cpp
 game.exe,0x00672440,,Session.CPP,unknown,order
 game.exe,0x00672810,Session_Reset_AI_Players,Session.CPP,reconstructed,inferred name; __fastcall 0x00A3D2B0; port RA2/Session.cpp
-game.exe,0x00672830,SessionClass::Save,Session.CPP,partial,"order; inferred name; skirmish only; the port writes 0xEC zero bytes"
-game.exe,0x00672880,SessionClass::Load,Session.CPP,partial,"order; inferred name; the port skips it"
+game.exe,0x00672830,SessionClass::Save,Session.CPP,partial,order; inferred name; skirmish only; the port writes 0xEC zero bytes
+game.exe,0x00672880,SessionClass::Load,Session.CPP,partial,order; inferred name; the port skips it
 game.exe,0x006728d0,,Session.CPP,unknown,order
 game.exe,0x00672940,,Session.CPP,unknown,order
 game.exe,0x00672980,,Session.CPP,unknown,order
@@ -11954,8 +11954,8 @@ game.exe,0x00675600,ShipLocomotionClass::ShipLocomotionClass,ShipLocomotion.cpp,
 game.exe,0x006756a0,ShipLocomotionClass::~ShipLocomotionClass,ShipLocomotion.cpp,reconstructed,m5.7; port RA2/ShipLocomotion.cpp
 game.exe,0x006756d0,ShipLocomotionClass::vf6,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006757e0,ShipLocomotionClass::vf0,ShipLocomotion.cpp,named,rtti:guess
-game.exe,0x00675840,ShipLocomotionClass::Load,ShipLocomotion.cpp,reconstructed,"m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist"
-game.exe,0x006758c0,ShipLocomotionClass::Save,ShipLocomotion.cpp,reconstructed,"m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist"
+game.exe,0x00675840,ShipLocomotionClass::Load,ShipLocomotion.cpp,reconstructed,m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist
+game.exe,0x006758c0,ShipLocomotionClass::Save,ShipLocomotion.cpp,reconstructed,m7.2 Drive's layout; port RA2/DriveLocomotion.cpp Persist
 game.exe,0x006759a0,ShipLocomotionClass::vf3,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x006759f0,ShipLocomotionClass::vf4,ShipLocomotion.cpp,named,rtti:guess
 game.exe,0x00675a30,ShipLocomotionClass::vf5,ShipLocomotion.cpp,named,rtti:guess
@@ -13581,7 +13581,7 @@ game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
 game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
-game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,"inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY"
+game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY
 game.exe,0x006bbbb0,TeamClass::TMission_Guard,Team.cpp,reconstructed,"inferred name; script action 11 (assign mission), never completes; port RA2/Team.cpp Script_Assign_Mission"
 game.exe,0x006bbee1,,Team.cpp,unknown,order
 game.exe,0x006bbf20,,Team.cpp,unknown,calls
@@ -13616,7 +13616,7 @@ game.exe,0x006bdaa0,TeamClass::TMission_Gather_At_Enemy,Team.cpp,partial,inferre
 game.exe,0x006bdd47,,Team.cpp,unknown,order
 game.exe,0x006bdd80,,Team.cpp,unknown,calls
 game.exe,0x006bddb0,TeamClass::TMission_Gather_At_Base,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp; the R(0,255) draw without an enemy"
-game.exe,0x006be010,TeamClass::Fetch_A_Leader,Team.cpp,reconstructed,"inferred name; highest LeadershipRating among initiated or aircraft members; port RA2/HouseAI.cpp Team_Leader"
+game.exe,0x006be010,TeamClass::Fetch_A_Leader,Team.cpp,reconstructed,inferred name; highest LeadershipRating among initiated or aircraft members; port RA2/HouseAI.cpp Team_Leader
 game.exe,0x006be1c0,,Team.cpp,unknown,calls
 game.exe,0x006be440,,Team.cpp,unknown,calls
 game.exe,0x006be6a0,,Team.cpp,unknown,order
@@ -13656,7 +13656,7 @@ game.exe,0x006bfd80,TeamTypeClass::Save,TeamType.cpp,reconstructed,m7.2; port RA
 game.exe,0x006bfda0,TeamTypeClass::Load,TeamType.cpp,reconstructed,"m7.2; port RA2/Teamtype.cpp (type matched by ID; InstanceCount, House)"
 game.exe,0x006bfe30,TeamTypeClass::vf3,Teamtype.cpp,named,rtti:ra1
 game.exe,0x006bfe70,TeamTypeClass::vfd,Teamtype.cpp,named,rtti:ra1
-game.exe,0x006c0010,TeamTypeClass::Can_Recruit,Teamtype.cpp,reconstructed,"inferred name; skirmish AI pass; port RA2/HouseAI.cpp Team_Type_Can_Recruit"
+game.exe,0x006c0010,TeamTypeClass::Can_Recruit,Teamtype.cpp,reconstructed,inferred name; skirmish AI pass; port RA2/HouseAI.cpp Team_Type_Can_Recruit
 game.exe,0x006c0110,TeamTypeClass::FlashAllInstances,Teamtype.cpp,named,order
 game.exe,0x006c0150,TeamTypeClass::FindFirstInstance,Teamtype.cpp,named,order
 game.exe,0x006c0180,TeamTypeClass::Process_Task_Force,Teamtype.cpp,reconstructed,"m5.6, skirmish AI pass (MovementZone via 0x0056A900); port RA2/Teamtype.cpp"
@@ -13743,12 +13743,12 @@ game.exe,0x006c5270,,Techno.CPP,unknown,calls
 game.exe,0x006c5570,,Techno.CPP,unknown,calls
 game.exe,0x006c6130,,Techno.CPP,unknown,calls
 game.exe,0x006c6350,,Techno.CPP,unknown,calls
-game.exe,0x006c6530,TechnoClass::vfdb,Techno.CPP,named,rtti:ra1
+game.exe,0x006c6530,TechnoClass::Greatest_Threat,Techno.CPP,partial,"inferred name (vtable +0x36C); m7.4: NoAutoFire (+0xAEC) of a human house, range from Guard_Range / max weapon range +1 cell (AirRangeBonus 0); Evaluate_Object 0x006C5570 not ported (nearest candidate first); port RA2/Techno.cpp"
 game.exe,0x006c7420,TechnoClass::vfe,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7430,TechnoClass::vff,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7440,TechnoClass::vf4f,Techno.CPP,named,rtti:ra1
 game.exe,0x006c7480,TechnoClass::vf9e,Techno.CPP,named,rtti:ra1
-game.exe,0x006c74c0,TechnoClass::AI,Techno.CPP,partial,"m5.1: 16-frame target check, MissionClass::AI, AI_Targeting hook; m5.3 combat part (Combat_AI); port RA2/Techno.cpp"
+game.exe,0x006c74c0,TechnoClass::AI,Techno.CPP,partial,"m5.1: 16-frame target check, MissionClass::AI; m5.3 combat part (Combat_AI); m7.4: drops an auto-acquired target (+0x404) in non-fighting missions; auto-targeting part 0x006C7AC0 (targeting timer +0x148/+0x150, Missions Move/Harvest/Guard, 0x006D4180, Target_And_Estimate) as TechnoClass::AI_Targeting; vtable +0x450/+0x458 (Foot: mission 0x1D) not ported; port RA2/Techno.cpp"
 game.exe,0x006c8290,TechnoClass::vfef,Techno.CPP,named,rtti:ra1
 game.exe,0x006c8300,,Techno.CPP,unknown,order
 game.exe,0x006c83f0,TechnoClass::vfeb,Techno.CPP,named,rtti:ra1
@@ -13760,7 +13760,7 @@ game.exe,0x006c91c0,TechnoClass::Select,Techno.CPP,partial,m5.1; port RA2/Techno
 game.exe,0x006c9240,TechnoClass::vfd9,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only; port RA2/Techno.cpp"
 game.exe,0x006c9a90,TechnoClass::vfd2,Techno.CPP,named,rtti:ra1
-game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1 (also m5.3 SetTarCom); port RA2/Techno.cpp
+game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1 (also m5.3 SetTarCom); m7.4: clears +0x404 (auto-acquired) first; port RA2/Techno.cpp
 game.exe,0x006c9c00,TechnoClass::Get_ROF,Techno.CPP,partial,"m5.3; no BurstDelay/occupants, house ROF 1.0; port RA2/Techno.cpp"
 game.exe,0x006c9df0,,Techno.CPP,unknown,order
 game.exe,0x006ca020,,Techno.CPP,unknown,order
@@ -13817,11 +13817,11 @@ game.exe,0x006d24e0,TechnoClass::Draw_Voxel_Uncached,Techno.CPP,partial,calls; n
 game.exe,0x006d2810,TechnoClass::Draw_Voxel_Shadow,Techno.CPP,partial,order; name inferred; port RA2/Voxel.cpp Voxel_Render_Shadow + Voxel_Blit; HVA frame 0 always
 game.exe,0x006d29d0,,Techno.CPP,unknown,order
 game.exe,0x006d2ccf,,Techno.CPP,unknown,order
-game.exe,0x006d2d10,TechnoClass::vfa,Techno.CPP,named,rtti:ra1
+game.exe,0x006d2d10,TechnoClass::Detach,Techno.CPP,partial,"m7.4: when TarCom is detached the targeting timer drops to Random_Ranged(4,8) (more than 10 left, not ScenarioLoading); port RA2/Techno.cpp"
 game.exe,0x006d3040,TechnoClass::KillPassengers,Techno.CPP,named,order
 game.exe,0x006d30b0,TechnoClass::Crew_Type,Techno.CPP,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x006d3150,TechnoClass::vf5a,Techno.CPP,named,rtti:ra1
-game.exe,0x006d31e0,TechnoClass::Guard_Range,Techno.CPP,reconstructed,"vtable +0x2F0; skirmish-ai finishing pass (the +0x304 test not ported); port RA2/Techno.cpp"
+game.exe,0x006d31e0,TechnoClass::Guard_Range,Techno.CPP,reconstructed,vtable +0x2F0; skirmish-ai finishing pass (the +0x304 test not ported); port RA2/Techno.cpp
 game.exe,0x006d32e0,TechnoClass::vfab,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3400,,Techno.CPP,unknown,order
 game.exe,0x006d3b60,,Techno.CPP,unknown,calls
@@ -13834,12 +13834,12 @@ game.exe,0x006d3f80,TechnoClass::vfb7,Techno.CPP,named,rtti:ra1
 game.exe,0x006d3fa0,TechnoClass::Response_Select,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x310); port RA2/Techno.cpp (m6.3)
 game.exe,0x006d4000,TechnoClass::Response_Move,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x314); port RA2/Techno.cpp (m6.3)
 game.exe,0x006d4060,TechnoClass::Response_Attack,Techno.CPP,reconstructed,rtti:ra1; inferred name (vtable +0x318); port RA2/Techno.cpp (m6.3)
-game.exe,0x006d40c0,,Techno.CPP,unknown,order
-game.exe,0x006d4180,,Techno.CPP,unknown,order
+game.exe,0x006d40c0,TechnoClass::Can_Passive_Acquire,Techno.CPP,reconstructed,"inferred name; m7.4: CanPassiveAquire (+0xB49), temporal (+0x208), garrisonable building needs occupants, capture manager, human engineer, armed; the .bss time gate DAT_00AC01CC is always 0; port RA2/Techno.cpp"
+game.exe,0x006d4180,TechnoClass::Should_Auto_Target,Techno.CPP,partial,"inferred name; m7.4: Aggressive non-Suicide AI team in Move, Can_Passive_Acquire, OpportunityFire (+0x5CE) / Guard; BalloonHover case and the weapon +0x126 test not ported; port RA2/Techno.cpp"
 game.exe,0x006d4310,,Techno.CPP,unknown,order
 game.exe,0x006d4400,,Techno.CPP,unknown,calls
 game.exe,0x006d46b5,,Techno.CPP,unknown,order
-game.exe,0x006d46d0,TechnoClass::vfd1,Techno.CPP,named,rtti:ra1
+game.exe,0x006d46d0,TechnoClass::Target_And_Estimate,Techno.CPP,partial,"inferred name (vtable +0x344); m7.4: +0x3F4 = Frame, timer GuardAreaTargetingDelay/NormalTargetingDelay + Random_Ranged(0,2), keeps/drops TarCom by Can_Fire, Greatest_Threat; DistributedFire (+0x5CF) and the damage estimate not ported; port RA2/Techno.cpp"
 game.exe,0x006d4880,TechnoClass::vf3e,Techno.CPP,named,rtti:ra1
 game.exe,0x006d4890,TechnoClass::vf101,Techno.CPP,named,rtti:ra1
 game.exe,0x006d48d0,TechnoClass::vf103,Techno.CPP,named,rtti:ra1
@@ -13862,8 +13862,8 @@ game.exe,0x006d6230,TechnoClass::vfed,Techno.CPP,named,rtti:ra1
 game.exe,0x006d65b0,,Techno.CPP,unknown,order
 game.exe,0x006d6750,,Techno.CPP,unknown,order
 game.exe,0x006d6780,TechnoClass::vf9d,Techno.CPP,named,rtti:ra1
-game.exe,0x006d6850,TechnoClass::Load,Techno.CPP,partial,"m7.2; unique ID table in Persist_Loaded; +0x108 vector not ported; port RA2/Techno.cpp"
-game.exe,0x006d6a80,TechnoClass::Save,Techno.CPP,reconstructed,"m7.2; port RA2/Techno.cpp TechnoClass::Persist"
+game.exe,0x006d6850,TechnoClass::Load,Techno.CPP,partial,m7.2; unique ID table in Persist_Loaded; +0x108 vector not ported; port RA2/Techno.cpp
+game.exe,0x006d6a80,TechnoClass::Save,Techno.CPP,reconstructed,m7.2; port RA2/Techno.cpp TechnoClass::Persist
 game.exe,0x006d6aa0,TechnoClass::vfd,Techno.CPP,named,rtti:ra1
 game.exe,0x006d6de0,TechnoClass::vf9a,Techno.CPP,named,rtti:ra1
 game.exe,0x006d6df0,TechnoClass::vf6f,Techno.CPP,named,rtti:ra1
@@ -13885,7 +13885,7 @@ game.exe,0x006d79d0,TechnoClass::vffe,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7a10,TechnoClass::vfbe,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7c00,TechnoClass::vfbf,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7c40,TechnoClass::vfc0,Techno.CPP,named,rtti:ra1
-game.exe,0x006d7c80,Technos_Lose_Target,Techno.CPP,partial,"inferred name; order; port RA2/TeleportLocomotion.cpp (m5.7; walls: skirmish AI pass)"
+game.exe,0x006d7c80,Technos_Lose_Target,Techno.CPP,partial,inferred name; order; port RA2/TeleportLocomotion.cpp (m5.7; walls: skirmish AI pass)
 game.exe,0x006d7d20,,Techno.CPP,unknown,order
 game.exe,0x006d7e00,TechnoClass::vfcf,Techno.CPP,named,rtti:ra1
 game.exe,0x006d7e20,TechnoClass::FireDeathWeapon,Techno.CPP,named,order
@@ -13940,7 +13940,7 @@ game.exe,0x006d95d0,,Techno.CPP,unknown,order
 game.exe,0x006d9610,,Techno.CPP,unknown,order
 game.exe,0x006d967f,,Techno.CPP,unknown,order
 game.exe,0x006d96a0,,Techno.CPP,unknown,order
-game.exe,0x006d9710,,Techno.CPP,unknown,order
+game.exe,0x006d9710,TechnoClass::Targeting_Timer_Expired,Techno.CPP,reconstructed,inferred name; m7.4: timer +0x148/+0x150 run out; port RA2/Techno.cpp
 game.exe,0x006d9750,TechnoClass::vf8,Techno.CPP,named,rtti:ra1
 game.exe,0x006d9770,,Techno.CPP,unknown,calls
 game.exe,0x006d97c0,,Techno.CPP,unknown,order
@@ -14029,8 +14029,8 @@ game.exe,0x006e0de0,TeleportLocomotionClass::Do_Turn,TeleportLocomotion.cpp,reco
 game.exe,0x006e0e10,TeleportLocomotionClass::Process,TeleportLocomotion.cpp,partial,m5.7; port RA2/TeleportLocomotion.cpp (states 2..5 not ported)
 game.exe,0x006e16f0,TeleportLocomotionClass::Timer_Check,TeleportLocomotion.cpp,reconstructed,m5.7; port RA2/TeleportLocomotion.cpp
 game.exe,0x006e1730,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rtti:guess
-game.exe,0x006e1770,TeleportLocomotionClass::Load,TeleportLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist"
-game.exe,0x006e1810,TeleportLocomotionClass::Save,TeleportLocomotion.cpp,reconstructed,"m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist"
+game.exe,0x006e1770,TeleportLocomotionClass::Load,TeleportLocomotion.cpp,reconstructed,m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist
+game.exe,0x006e1810,TeleportLocomotionClass::Save,TeleportLocomotion.cpp,reconstructed,m7.2 (+ piggyback); port RA2/TeleportLocomotion.cpp Persist
 game.exe,0x006e18f0,TeleportLocomotionClass::vf1d,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1900,TeleportLocomotionClass::vf0,TeleportLocomotion.cpp,named,rtti:guess
 game.exe,0x006e1960,TeleportLocomotionClass::vf3,TeleportLocomotion.cpp,named,rtti:guess
@@ -14239,7 +14239,7 @@ game.exe,0x006e76f0,,Textbtn.cpp,unknown,near
 game.exe,0x006e7700,,Textbtn.cpp,unknown,near
 game.exe,0x006e7720,,Textbtn.cpp,unknown,near
 game.exe,0x006e776f,,Textbtn.cpp,unknown,near
-game.exe,0x006e7780,ThemeClass::Fill,Theme.cpp,reconstructed,"port RA2/Theme.cpp; Side= m6.4"
+game.exe,0x006e7780,ThemeClass::Fill,Theme.cpp,reconstructed,port RA2/Theme.cpp; Side= m6.4
 game.exe,0x006e7890,ThemeClass::Init,Theme.cpp,partial,port RA2/Theme.cpp; stream name/settings 0x00407FA0/0x00407A70/0x00407A80 not ported
 game.exe,0x006e7a70,ThemeClass::Clear,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7af0,ThemeClass::Scan,Theme.cpp,reconstructed,port RA2/Theme.cpp
@@ -14251,13 +14251,13 @@ game.exe,0x006e7cd0,ThemeClass::AI,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7d80,ThemeClass::Get_Random_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp; Randomizer 0x00839218 stand-in
 game.exe,0x006e7e20,ThemeClass::Queue,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e7eb0,ThemeClass::Play,Theme.cpp,reconstructed,port RA2/Theme.cpp; PlaySong
-game.exe,0x006e8150,ThemeClass::GetLength,Theme.cpp,reconstructed,"m6.4; port RA2/Theme.cpp"
+game.exe,0x006e8150,ThemeClass::GetLength,Theme.cpp,reconstructed,m6.4; port RA2/Theme.cpp
 game.exe,0x006e8180,,Tiberium.cpp,unknown,near
 game.exe,0x006e81a0,ThemeClass::Stop,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e82d0,ThemeClass::Still_Playing,Theme.cpp,reconstructed,port RA2/Theme.cpp
-game.exe,0x006e8310,ThemeClass::Save,Tiberium.cpp,reconstructed,"inferred name; port RA2/Saveload.cpp Theme_Block"
-game.exe,0x006e8340,ThemeClass::Load,Tiberium.cpp,reconstructed,"inferred name; plays the saved theme; port RA2/Saveload.cpp Theme_Block"
-game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,reconstructed,"port RA2/Theme.cpp; side and mission checks m6.4"
+game.exe,0x006e8310,ThemeClass::Save,Tiberium.cpp,reconstructed,inferred name; port RA2/Saveload.cpp Theme_Block
+game.exe,0x006e8340,ThemeClass::Load,Tiberium.cpp,reconstructed,inferred name; plays the saved theme; port RA2/Saveload.cpp Theme_Block
+game.exe,0x006e8440,ThemeClass::Is_Available,Theme.cpp,reconstructed,port RA2/Theme.cpp; side and mission checks m6.4
 game.exe,0x006e8510,ThemeClass::Find_Index,Theme.cpp,reconstructed,port RA2/Theme.cpp
 game.exe,0x006e8570,ThemeClass::GetID,Tiberium.cpp,named,near
 game.exe,0x006e8590,ThemeClass::Set_Volume,Theme.cpp,reconstructed,port RA2/Theme.cpp
@@ -14863,8 +14863,8 @@ game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1
 game.exe,0x00707980,UnitClass::Mark_Occupation_Bits,Unit.CPP,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x007079e0,UnitClass::Clear_Occupation_Bits,Unit.cpp,reconstructed,m5.2; port RA2/Unit.cpp
 game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1; port RA2/Unit.cpp
-game.exe,0x00707c20,UnitClass::Load,Unit.CPP,reconstructed,"m7.2; unique ID table re-add; port RA2/Unit.cpp UnitClass::Persist"
-game.exe,0x00707db0,UnitClass::Save,Unit.CPP,reconstructed,"m7.2; port RA2/Unit.cpp"
+game.exe,0x00707c20,UnitClass::Load,Unit.CPP,reconstructed,m7.2; unique ID table re-add; port RA2/Unit.cpp UnitClass::Persist
+game.exe,0x00707db0,UnitClass::Save,Unit.CPP,reconstructed,m7.2; port RA2/Unit.cpp
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
 game.exe,0x00707e90,UnitClass::vfa,Unit.CPP,named,rtti:ra1
 game.exe,0x00707ed0,UnitClass::Record_The_Kill,Unit.CPP,partial,"vtable +0xDC; campaign pass: 7, 48, 29 before the techno part (in TechnoClass::Record_The_Kill); ShouldReplace +0x290 not ported; port RA2/Techno.cpp"
@@ -15066,7 +15066,7 @@ game.exe,0x00711c70,VeinholeMonsterClass::DeleteVeinholeGrowthData,VeinholeMonst
 game.exe,0x00711c90,,VeinholeMonster.cpp,unknown,order
 game.exe,0x00711d20,VeinholeMonsterClass::Recalculate,VeinholeMonster.cpp,named,calls
 game.exe,0x00711e60,,VeinholeMonster.cpp,unknown,order
-game.exe,0x00712150,VeinholeMonsterClass::Save_All,VeinholeMonster.cpp,partial,"order; inferred name; the port writes 0 monsters + the zero surface"
+game.exe,0x00712150,VeinholeMonsterClass::Save_All,VeinholeMonster.cpp,partial,order; inferred name; the port writes 0 monsters + the zero surface
 game.exe,0x007122d0,VeinholeMonsterClass::Save,VeinholeMonster.cpp,named,rtti:guess
 game.exe,0x007122f0,VeinholeMonsterClass::vf21,VeinholeMonster.cpp,named,rtti:guess
 game.exe,0x00712300,VeinholeMonsterClass::RemoveFrom,VeinholeMonster.cpp,named,order
@@ -15149,7 +15149,7 @@ game.exe,0x00714940,VocClass::FindIndex,Vocclass.cpp,reconstructed,port RA2/Vocc
 game.exe,0x00714990,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a00,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714a30,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00714a90,Static_Sounds_Save,VeinholeMonster.cpp,partial,"inferred name; the port writes it empty"
+game.exe,0x00714a90,Static_Sounds_Save,VeinholeMonster.cpp,partial,inferred name; the port writes it empty
 game.exe,0x00714b80,,VeinholeMonster.cpp,unknown,near
 game.exe,0x00714d30,PAVVocClass::__DynamicVectorClass::vf3,VeinholeMonster.cpp,named,near
 game.exe,0x00714d60,PAVVocClass::__DynamicVectorClass::vf5,VeinholeMonster.cpp,named,near
@@ -15206,8 +15206,8 @@ game.exe,0x00716640,VoxClass::Index_Of,Vox.cpp (inferred),reconstructed,inferred
 game.exe,0x00716690,VoxClass::Is_Idle,Vox.cpp (inferred),reconstructed,inferred name; port RA2/Vox.cpp (m6.2)
 game.exe,0x007166c0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x0071677b,,VeinholeMonster.cpp,unknown,near
-game.exe,0x00716790,VoxClass::Save,Vox.cpp (inferred),reconstructed,"inferred: the queues into a save stream ('SxoV'..'ExoV'); not ported (no save games yet); inferred name; markers SxoV/ExoV; port RA2/Saveload.cpp Vox_Block"
-game.exe,0x007167d0,VoxClass::Load,Vox.cpp (inferred),reconstructed,"inferred: the queues from a save stream; not ported (no save games yet); inferred name; port RA2/Saveload.cpp Vox_Block"
+game.exe,0x00716790,VoxClass::Save,Vox.cpp (inferred),reconstructed,inferred: the queues into a save stream ('SxoV'..'ExoV'); not ported (no save games yet); inferred name; markers SxoV/ExoV; port RA2/Saveload.cpp Vox_Block
+game.exe,0x007167d0,VoxClass::Load,Vox.cpp (inferred),reconstructed,inferred: the queues from a save stream; not ported (no save games yet); inferred name; port RA2/Saveload.cpp Vox_Block
 game.exe,0x007168c0,VoxClass::Set_Side,Vox.cpp (inferred),reconstructed,"inferred name; 0x00AD0958, Init_Side_Art; port RA2/Vox.cpp (m6.2)"
 game.exe,0x007168d0,,VeinholeMonster.cpp,unknown,near
 game.exe,0x007168e0,,VeinholeMonster.cpp,unknown,near
@@ -15396,8 +15396,8 @@ game.exe,0x0071e1a0,WalkLocomotionClass::Force_Immediate_Destination,WalkLocomot
 game.exe,0x0071e220,WalkLocomotionClass::Movement_AI,WalkLocomotion.cpp,partial,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071f590,WalkLocomotionClass::Set_Head_To,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071f900,WalkLocomotionClass::vf3,WalkLocomotion.cpp,named,rtti:guess
-game.exe,0x0071f940,WalkLocomotionClass::Load,WalkLocomotion.cpp,partial,"m7.2; piggyback slot not ported; port RA2/WalkLocomotion.cpp Persist"
-game.exe,0x0071f9c0,WalkLocomotionClass::Save,WalkLocomotion.cpp,partial,"m7.2; piggyback flag written 0; port RA2/WalkLocomotion.cpp Persist"
+game.exe,0x0071f940,WalkLocomotionClass::Load,WalkLocomotion.cpp,partial,m7.2; piggyback slot not ported; port RA2/WalkLocomotion.cpp Persist
+game.exe,0x0071f9c0,WalkLocomotionClass::Save,WalkLocomotion.cpp,partial,m7.2; piggyback flag written 0; port RA2/WalkLocomotion.cpp Persist
 game.exe,0x0071faa0,WalkLocomotionClass::vf1d,WalkLocomotion.cpp,named,rtti:guess
 game.exe,0x0071fab0,WalkLocomotionClass::vf0,WalkLocomotion.cpp,named,rtti:guess
 game.exe,0x0071fb10,WalkLocomotionClass::vf3,WalkLocomotion.cpp,named,rtti:guess

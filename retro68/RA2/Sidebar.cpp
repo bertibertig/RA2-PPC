@@ -644,6 +644,7 @@ void SidebarClass::Blit_Sidebar(bool forced)
 #include "Type.h"
 #include "Vocclass.h"  // m6.3
 #include "Persist.h"   // Phase 7
+#include "Widestr.h"
 
 namespace {
 
@@ -797,8 +798,10 @@ void Draw_Cameos(SidebarClass::StripClass *strip, bool complete)
                 int count = factory->Count_Total(type);
                 bool other = factory->Object == 0 || factory->Object->Techno_Type_Class() != type;
                 if (count > 1 || (count > 0 && other)) {
+                    // The exe's swprintf(L"%d"); the C library's
+                    // swprintf expects a 32-bit wchar_t (Widestr.h).
                     wchar_t text[16];
-                    swprintf(text, 16, L"%d", count);
+                    Wide_Format(text, 16, L"%d", &count, 1);
                     Cameo_Text(text, x + 0x3C, y + 1, (TextPrintType)0x242);
                     counted = true;
                 }

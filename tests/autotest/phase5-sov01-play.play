@@ -22,6 +22,12 @@ wait_count E2 house=0 45 | 6000
 # The bridges 1 (44,84 - 46,84) and 2 (86,85 - 90,85) fell at the start
 # ("Break Bridge", trigger action 63); an engineer repairs bridge 2 from
 # its hut at 92,87 (InfantryClass 0x00500AA0, MapClass 0x00555A60).
+# Phase 7 m7.4: the enemies around the hut fire on their own
+# (auto-targeting as game.exe), so the conscripts clear it first and
+# then step back off the road for the engineer.
+select E2
+fight E1,GAPILL,MTNK,FV,GTNK@92,87,10 house=1 | 3000
+move 104 108
 produce SENGINEER
 wait_count SENGINEER house=0 1 | 1500
 select SENGINEER

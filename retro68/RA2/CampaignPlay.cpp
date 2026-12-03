@@ -465,8 +465,15 @@ void Run_Line(char *line)
             RA2LogAlways("Campaign play: FAIL produce: no type %s", rest);
             return;
         }
+        int can_build = PlayerPtr->Can_Build(type, false, true);
         RA2LogAlways("Campaign play: frame %d produce %s (can build %d, money %d)", Frame, rest,
-                     PlayerPtr->Can_Build(type, false, true), PlayerPtr->Balance);
+                     can_build, PlayerPtr->Balance);
+        // The sidebar offers only what the house can build; a play that
+        // orders more is wrong (the tech-tree check would abandon it later).
+        if (can_build == 0) {
+            RA2LogAlways("Campaign play: FAIL produce: %s cannot be built", name);
+            return;
+        }
         int count = 1;
         char const *space = strchr(rest, ' ');
         if (space != 0 && atoi(space + 1) > 0)
