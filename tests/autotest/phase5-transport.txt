@@ -15,6 +15,7 @@
 # "Transport: <transport> unloaded <passenger> to (x,y)", "Scatter: ...".
 # m5.9: the unique IDs count the houses' SuperClass objects (AbstractClass,
 # one per SuperWeaponType per house, made by the house constructor): +28.
+# Phase 7 (2026-12-03): +8 more objects made before the spawned units.
 # m5.5: waits without frame numbers (the computer house's AI draws from
 # Scen.Random, so mission delays may shift a frame); a short timeout so a
 # missing line fails fast.
@@ -38,17 +39,17 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-wait_log Transport: E2 1017810 entered HTK 1017809 (1 passengers)
-wait_log Transport: E2 1017811 entered HTK 1017809 (2 passengers)
-wait_log Transport: E2 1017813 entered FV 1017812 (1 passengers)
+wait_log Transport: E2 1017818 entered HTK 1017817 (1 passengers)
+wait_log Transport: E2 1017819 entered HTK 1017817 (2 passengers)
+wait_log Transport: E2 1017821 entered FV 1017820 (1 passengers)
 wait_log Move: HTK arrived at (56,36) coord (14464,9344,0)
-wait_log Transport: HTK 1017809 unloaded E2 1017811 to (56,38)
-wait_log Transport: FV 1017812 unloaded E2 1017813 to (59,43)
+wait_log Transport: HTK 1017817 unloaded E2 1017819 to (56,38)
+wait_log Transport: FV 1017820 unloaded E2 1017821 to (59,43)
 # campaign pass: 54,38 lies on the high bridge 54,34 - 54,41 (Cell_Place_Bridge
 # sets the deck flag 0x100 the unload skips): the third goes to 58,38.
-wait_log Transport: HTK 1017809 unloaded E2 1017810 to (58,38)
-wait_log Scatter: E2 1017810 to (57,37)
-wait_log Scatter: FV 1017812 to (61,44)
+wait_log Transport: HTK 1017817 unloaded E2 1017818 to (58,38)
+wait_log Scatter: E2 1017818 to (57,37)
+wait_log Scatter: FV 1017820 to (61,44)
 wait_log Move: E2 arrived at (57,37) coord
 wait 3000
 quit
