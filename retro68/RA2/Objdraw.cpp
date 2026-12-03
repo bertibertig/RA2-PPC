@@ -6,6 +6,8 @@
 // shapes, AnimClass) is listed where the exe would branch.
 
 #include "Objdraw.h"
+#include "CaptureManager.h"  // Phase 7 (mind control links)
+#include "Target.h"
 #include "Ebolt.h"  // m5.3 finishing
 
 #include "Building.h"
@@ -1102,6 +1104,25 @@ void Draw_Action_Lines(FootClass *foot)
     Draw_Action_Line_Segment(foot->Coord, to->Center_Coord(), Drawer_Color(3));
 }
 
+// ---- Phase 7: mind control ----
+// game.exe 0x00468150 (CaptureManagerClass, inferred name Draw_Links;
+// called by TacticalClass::Render 0x006A45A0 for a selected techno whose
+// manager holds a victim, whatever the action line option): from the
+// controller's fire coordinate (vtable +0xAC, weapon 0) to the victim's
+// coordinate raised by 0x46, drawn by 0x006D0990 (an arc in the
+// controller house's colour, +0x55E9). Port: a straight action line
+// segment in palette index 8.
+void Draw_Capture_Link(TechnoClass *techno)
+{
+    CaptureManagerClass *manager = techno->CaptureManager;
+    if (manager == 0 || manager->Controlled == 0)
+        return;
+    CoordStruct to = manager->Controlled->Coord;
+    to.Z += 0x46;
+    Draw_Action_Line_Segment(techno->Fire_Coord(0), to, Drawer_Color(8));
+}
+// ---- end ----
+
 }  // namespace
 
 // game.exe 0x006A45A0's loop after the layers (0x006A4F1D..): the
@@ -1111,6 +1132,12 @@ void Draw_Action_Lines(FootClass *foot)
 // ported.
 void Draw_All_Action_Lines(void)
 {
+    // Phase 7: the mind control links of the selection (0x00468150).
+    for (int i = 0; i < CurrentObjects.Count(); i++) {
+        ObjectClass *object = CurrentObjects[i];
+        if (object != 0 && !object->IsInLimbo && Is_Techno_RTTI(object->What_Am_I()))
+            Draw_Capture_Link(static_cast<TechnoClass *>(object));
+    }
     if (!Options.UnitActionLines || PlayerPtr == 0)
         return;
     for (int i = 0; i < CurrentObjects.Count(); i++) {

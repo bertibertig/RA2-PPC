@@ -40,6 +40,11 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Super.h"  // m5.9
+#include "CaptureManager.h"  // Phase 7 (mind control)
+#include "Tag.h"
+#include "Target.h"
+#include "TEvent.h"
+#include "Vocclass.h"
 
 TypeList<BulletClass *> BulletClass::Array;
 
@@ -382,13 +387,15 @@ void BulletClass::Explode(bool forced)
 // game.exe 0x00462110
 void BulletClass::Detonate(CoordStruct const &coord)
 {
-    int damage = (DamageMultiplier * Strength) >> 8;
     // Phase 7 m7.4 (0x00462110's warhead chain): MakesDisguise= (+0x161)
     // makes no damage; the owner disguises as the target (vtable +0x3FC).
-    if (Warhead != 0 && Warhead->MakesDisguise) {
+    if (Warhead != 0 && Warhead->MindControl) {
+        Mind_Control_Hit();
+    } else if (Warhead != 0 && Warhead->MakesDisguise) {
         if (Owner != 0)
             Owner->Disguise_As(Target);
     } else {
+        int damage = (DamageMultiplier * Strength) >> 8;
         Explosion_Damage(coord, damage, Owner, Warhead, true);
     }
     CoordStruct apos = Type->Inviso ? Coord_Scatter(coord, 32, false) : coord;
@@ -401,6 +408,40 @@ void BulletClass::Detonate(CoordStruct const &coord)
     if (anim != 0)
         new AnimClass(anim, apos, 0, 1, 0x2600, -15);
 }
+
+// ---- Phase 7: mind control ----
+// game.exe 0x00462110's MindControl= branch (Warhead +0x153; 0x00462227..
+// 0x004622F8): no damage. When the shooter (+0x9C) has a capture manager
+// (+0x230): the target's tag, if it is active (+0x7D) and has one
+// (+0x34), springs "attacked by anybody" (6) and "attacked by house"
+// (0x2C) with the shooter as the attacker; then the manager captures it
+// (0x00467FF0) and, with Rules YuriMindControlSound (+0x20C) set, plays
+// that at the target when the player owns the shooter or owned the target.
+// Without a manager nothing happens. The other special warheads (the
+// branches before the damage: +0x154 .. +0x162, Temporal, Parasite, the
+// Ivan bomb, EMP) are not ported: they take the damage path.
+void BulletClass::Mind_Control_Hit(void)
+{
+    if (Owner == 0 || Owner->CaptureManager == 0)
+        return;
+    AbstractClass *target = Target;
+    ObjectClass *object = target != 0 && Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;
+    bool players = false;
+    if (target != 0 && Is_Techno_RTTI(target->What_Am_I())) {
+        TechnoClass *techno = static_cast<TechnoClass *>(target);
+        players = techno->House != 0 && techno->House == PlayerPtr;  // IsControlledByCurrentPlayer
+    }
+    if (object != 0 && object->IsActive && object->AttachedTag != 0) {
+        object->AttachedTag->Spring(TEVENT_ATTACKED_BY_ANYBODY, object, No_Cell(), false, Owner);
+        if (object->AttachedTag != 0)
+            object->AttachedTag->Spring(TEVENT_ATTACKED_BY_HOUSE, object, No_Cell(), false, Owner);
+    }
+    if (!Owner->CaptureManager->Capture(target))
+        return;
+    if (Rules_Sound(0x20C) != -1 && object != 0 && (Owner->House == PlayerPtr || players))
+        VocClass::Play_At(Rules_Sound(0x20C), object->Coord);
+}
+// ---- end ----
 
 // game.exe 0x004610D0
 void BulletClass::Draw_It(Point2D const &point, Rect const &clip)

@@ -67,6 +67,7 @@
 #include "Session.h"
 #include "Side.h"
 #include "SpawnManager.h"
+#include "CaptureManager.h"  // Phase 7 (mind control)
 #include "Super.h"
 #include "TAction.h"
 #include "TEvent.h"
@@ -919,7 +920,7 @@ static bool All(PersistStream &stream)
     ok = ok && Veinhole_Block(stream);
     ok = ok && Unkept_Vector(stream, "radar events 0x0063C310", 0x40);
     ok = ok && Unkept(stream, "radar events 0x00AB67B8", 4);
-    ok = ok && Objects_Unlisted(stream, "CaptureManagers 0x008505A0");
+    ok = ok && Objects(stream, "CaptureManagers 0x008505A0", CaptureManagerClass::Array);  // Phase 7 (mind control)
     ok = ok && Objects(stream, "Parasites 0x00A76430", ParasiteClass::Array);
     ok = ok && Objects_Unlisted(stream, "Temporals 0x00AC02E0");
     ok = ok && Objects_Unlisted(stream, "SpawnManagers 0x00ABD028");

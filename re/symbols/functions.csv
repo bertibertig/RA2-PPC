@@ -2036,7 +2036,7 @@ game.exe,0x004616b0,BulletClass::Move_To,Bullet.cpp,partial,m5.3; no Inviso obst
 game.exe,0x00461bf0,BulletClass::vf1d,Bullet.cpp,named,rtti:ra1
 game.exe,0x00461c10,,Bullet.cpp,unknown,calls
 game.exe,0x00461de0,BulletClass::Explode,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
-game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,m5.3; no lighting flash; port RA2/Bullet.cpp; Phase 7 m7.4: MakesDisguise= warhead disguises the owner instead of damage
+game.exe,0x00462110,BulletClass::Detonate,Bullet.cpp,partial,"m5.3; no lighting flash; Phase 7: the MindControl= branch (Mind_Control_Hit, no damage); the other special warheads not ported; Phase 7 m7.4: MakesDisguise= warhead disguises the owner instead of damage; port RA2/Bullet.cpp"
 game.exe,0x00462c50,,Bullet.cpp,unknown,order
 game.exe,0x004637b0,BulletClass::Load,Bullet.cpp,partial,m7.2 (agent J); the waiting list 0x00AC0BF8 (+0x13C) not ported; port RA2/Bullet.cpp Persist
 game.exe,0x004638f0,BulletClass::Save,Bullet.cpp,reconstructed,m7.2 (agent J); port RA2/Bullet.cpp Persist
@@ -2174,22 +2174,22 @@ game.exe,0x00467cb0,,Techno.CPP,unknown,near
 game.exe,0x00467ce0,,Techno.CPP,unknown,near
 game.exe,0x00467cf0,,Techno.CPP,unknown,near
 game.exe,0x00467d10,,Techno.CPP,unknown,near
-game.exe,0x00467d30,,Techno.CPP,unknown,near
-game.exe,0x00467d70,,Techno.CPP,unknown,near
-game.exe,0x00467db0,,Techno.CPP,unknown,calls
-game.exe,0x00467e40,,Techno.CPP,unknown,order
-game.exe,0x00467f80,,Techno.CPP,unknown,calls
-game.exe,0x00467ff0,,Techno.CPP,unknown,order
-game.exe,0x00468120,,Techno.CPP,unknown,calls
-game.exe,0x00468150,,Techno.CPP,unknown,near
-game.exe,0x004681e0,,CaptureManager.cpp,unknown,near
+game.exe,0x00467d30,CaptureManagerClass::Array_Init,CaptureManager.cpp,reconstructed,"Phase 7; inferred name: the static vector 0x008505A0 (growth 10); port RA2/CaptureManager.cpp (CaptureManagerClass::Array)"
+game.exe,0x00467d70,CaptureManagerClass::Array_Exit,CaptureManager.cpp,reconstructed,"Phase 7; inferred name: the vector's atexit; port RA2/CaptureManager.cpp"
+game.exe,0x00467db0,CaptureManagerClass::CaptureManagerClass,CaptureManager.cpp,reconstructed,"Phase 7 mind control; (owner), AbstractClass 0x0040FF10, into 0x008505A0; port RA2/CaptureManager.cpp"
+game.exe,0x00467e40,CaptureManagerClass::CaptureManagerClass(NoInit),CaptureManager.cpp,reconstructed,"Phase 7; the class factory's constructor (also adds itself to the vector; the port's loader does); port RA2/CaptureManager.cpp"
+game.exe,0x00467f80,CaptureManagerClass::Can_Capture,CaptureManager.cpp,reconstructed,"Phase 7; inferred name; house, ImmuneToPsionics +0xAFD, +0x234, iron curtain; port RA2/CaptureManager.cpp"
+game.exe,0x00467ff0,CaptureManagerClass::Capture,CaptureManager.cpp,partial,"Phase 7; inferred name; the temporal let-go 0x006E2500 not ported; port RA2/CaptureManager.cpp"
+game.exe,0x00468120,CaptureManagerClass::Detach_Unit,CaptureManager.cpp,reconstructed,"Phase 7; inferred name (Free_Unit); port RA2/CaptureManager.cpp"
+game.exe,0x00468150,CaptureManagerClass::Draw_Links,CaptureManager.cpp,partial,"Phase 7; inferred name; port draws a straight line (Objdraw.cpp Draw_Capture_Link), not the arc 0x006D0990 in the house colour"
+game.exe,0x004681e0,CaptureManagerClass::Free_All,CaptureManager.cpp,reconstructed,"Phase 7; inferred name; port RA2/CaptureManager.cpp"
 game.exe,0x00468220,CaptureManagerClass::vfd,CaptureManager.cpp,named,rtti:guess
-game.exe,0x00468280,CaptureManagerClass::vf5,CaptureManager.cpp,named,rtti:guess
-game.exe,0x00468300,CaptureManagerClass::vf6,CaptureManager.cpp,named,rtti:guess
+game.exe,0x00468280,CaptureManagerClass::Load,CaptureManager.cpp,reconstructed,"Phase 7 save games; swizzles +0x24 +0x28 +0x2C, no extras; port RA2/CaptureManager.cpp Persist"
+game.exe,0x00468300,CaptureManagerClass::Save,CaptureManager.cpp,reconstructed,"Phase 7 save games; AbstractClass::Save only; port RA2/CaptureManager.cpp Persist"
 game.exe,0x00468320,CaptureManagerClass::vf3,CaptureManager.cpp,named,rtti:guess
-game.exe,0x00468360,CaptureManagerClass::vfc,CaptureManager.cpp,named,rtti:guess
-game.exe,0x00468370,CaptureManagerClass::vfb,CaptureManager.cpp,named,rtti:guess
-game.exe,0x00468380,CaptureManagerClass::vf8,CaptureManager.cpp,named,rtti:guess
+game.exe,0x00468360,CaptureManagerClass::Size_Of,CaptureManager.cpp,reconstructed,"Phase 7; 0x30; port RA2/CaptureManager.h"
+game.exe,0x00468370,CaptureManagerClass::What_Am_I,CaptureManager.cpp,reconstructed,"Phase 7; 0x42; port RA2/CaptureManager.h"
+game.exe,0x00468380,CaptureManagerClass::~CaptureManagerClass,CaptureManager.cpp,reconstructed,"Phase 7; out of 0x008505A0; port RA2/CaptureManager.cpp"
 game.exe,0x00468410,PAVCaptureManagerClass::__DynamicVectorClass::vf3,CaptureManager.cpp,named,near
 game.exe,0x00468440,PAVCaptureManagerClass::__DynamicVectorClass::vf5,CaptureManager.cpp,named,near
 game.exe,0x00468460,PAVCaptureManagerClass::__VectorClass::vf6,CaptureManager.cpp,named,near
@@ -4314,7 +4314,7 @@ game.exe,0x004cc740,FootClass::vf1c,Foot.cpp,named,rtti:ra1
 game.exe,0x004cc800,FootClass::vf90,Foot.cpp,named,rtti:ra1
 game.exe,0x004cca40,,Foot.cpp,unknown,calls
 game.exe,0x004ccdf0,FootClass::vfc2,Foot.cpp,named,rtti:ra1
-game.exe,0x004cce40,FootClass::vf3c,Foot.cpp,named,rtti:ra1
+game.exe,0x004cce40,FootClass::UnInit,Foot.cpp,partial,"Phase 7: the capture manager's Free_All in Combat_Remove (Combat.cpp); the team liberation and ObjectClass::UnInit are the port's Combat_Remove"
 game.exe,0x004cce70,FootClass::vf15,Foot.cpp,named,rtti:ra1
 game.exe,0x004cce80,FootClass::Add_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; EnterTransportSound and Gunner (vtable +0x460) not ported
 game.exe,0x004ccfc0,FootClass::Remove_First_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; LeaveTransportSound and Gunner (vtable +0x464) not ported
@@ -5796,7 +5796,7 @@ game.exe,0x005025c0,,Infantry.CPP,unknown,calls
 game.exe,0x00502d20,InfantryClass::AI,Infantry.CPP,partial,m5.1; port RA2/Infantry.cpp
 game.exe,0x00503190,InfantryClass::Can_Enter_Cell,Infantry.cpp,partial,m5.2; port RA2/Infantry.cpp; Phase 7 m7.4: Sabotage (C4) and the engineer guard missions enter the target
 game.exe,0x00503a60,InfantryClass::vfda,Infantry.CPP,named,rtti:ra1
-game.exe,0x00503c00,InfantryClass::vf105,Infantry.CPP,named,rtti:ra1
+game.exe,0x00503c00,InfantryClass::Enter_Idle_Mode,Infantry.CPP,partial,"Phase 7 (vtable +0x414): the TarCom branch (Attack, keeps 0x11/8) in TechnoClass::Enter_Idle_Mode (Techno.cpp); the NavCom branch and the rest not ported"
 game.exe,0x00503e00,InfantryClass::Idle_Animation,Infantry.CPP,named,"inferred name (vtable +0x408); m7.4: the idle random animation, not a target scan (the port no longer scans for targets here)"
 game.exe,0x00504120,InfantryClass::Scatter,Infantry.CPP,partial,m5.7; port RA2/Infantry.cpp; vtable +0x15C; HasAbility(SCATTER) not ported (false)
 game.exe,0x0050434f,,Infantry.CPP,unknown,order
@@ -13711,7 +13711,7 @@ game.exe,0x006c16d0,TechnoClass::vfac,Techno.CPP,named,rtti:ra1
 game.exe,0x006c16f0,TechnoClass::CombatDamage,Techno.CPP,named,order
 game.exe,0x006c1830,TechnoClass::Fire_Coord,Techno.CPP,partial,m5.3; feet: body rotation instead of the locomotor matrix; port RA2/Techno.cpp
 game.exe,0x006c1a70,TechnoClass::vfb5,Techno.CPP,named,rtti:ra1
-game.exe,0x006c1c50,TechnoClass::Init_Spawn_Manager,Techno.CPP,reconstructed,rtti:ra1; port RA2/SpawnManager.cpp (m5.7)
+game.exe,0x006c1c50,TechnoClass::Init_Spawn_Manager,Techno.CPP,partial,"rtti:ra1; the spawn part in RA2/SpawnManager.cpp (m5.7), the capture manager part in Techno.cpp Init_Capture_Manager (Phase 7); parasite, temporal and the rest not ported"
 game.exe,0x006c1f10,,Techno.CPP,unknown,order
 game.exe,0x006c20b0,,Techno.CPP,unknown,order
 game.exe,0x006c22a0,TechnoClass::TimeToBuild,Techno.CPP,reconstructed,m5.4; port RA2/Production.cpp
@@ -13758,7 +13758,7 @@ game.exe,0x006c8ef0,TechnoClass::vfa1,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9020,TechnoClass::vfa0,Techno.CPP,named,rtti:ra1
 game.exe,0x006c91c0,TechnoClass::Select,Techno.CPP,partial,m5.1; port RA2/Techno.cpp
 game.exe,0x006c9240,TechnoClass::vfd9,Techno.CPP,named,rtti:ra1
-game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only; port RA2/Techno.cpp"
+game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only (Phase 7: the MindControl= test 0x006C9873); port RA2/Techno.cpp"
 game.exe,0x006c9a90,TechnoClass::vfd2,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1 (also m5.3 SetTarCom); m7.4: clears +0x404 (auto-acquired) first; port RA2/Techno.cpp
 game.exe,0x006c9c00,TechnoClass::Get_ROF,Techno.CPP,partial,"m5.3; no BurstDelay/occupants, house ROF 1.0; port RA2/Techno.cpp"
@@ -13817,7 +13817,7 @@ game.exe,0x006d24e0,TechnoClass::Draw_Voxel_Uncached,Techno.CPP,partial,calls; n
 game.exe,0x006d2810,TechnoClass::Draw_Voxel_Shadow,Techno.CPP,partial,order; name inferred; port RA2/Voxel.cpp Voxel_Render_Shadow + Voxel_Blit; HVA frame 0 always
 game.exe,0x006d29d0,,Techno.CPP,unknown,order
 game.exe,0x006d2ccf,,Techno.CPP,unknown,order
-game.exe,0x006d2d10,TechnoClass::Detach,Techno.CPP,partial,"m7.4: when TarCom is detached the targeting timer drops to Random_Ranged(4,8) (more than 10 left, not ScenarioLoading); port RA2/Techno.cpp"
+game.exe,0x006d2d10,TechnoClass::Detach,Techno.CPP,partial,"m7.4: when TarCom is detached the targeting timer drops to Random_Ranged(4,8) (more than 10 left, not ScenarioLoading); the capture manager 0x00468120 (Phase 7, agent I); port RA2/Techno.cpp"
 game.exe,0x006d3040,TechnoClass::KillPassengers,Techno.CPP,named,order
 game.exe,0x006d30b0,TechnoClass::Crew_Type,Techno.CPP,reconstructed,m5.8 (name inferred); port RA2/BuildingDock.cpp Survivor_Type
 game.exe,0x006d3150,TechnoClass::vf5a,Techno.CPP,named,rtti:ra1
@@ -14862,7 +14862,7 @@ game.exe,0x00707940,UnitClass::vf82,Unit.CPP,named,rtti:ra1
 game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1
 game.exe,0x00707980,UnitClass::Mark_Occupation_Bits,Unit.CPP,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x007079e0,UnitClass::Clear_Occupation_Bits,Unit.cpp,reconstructed,m5.2; port RA2/Unit.cpp
-game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1; port RA2/Unit.cpp
+game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1 (Phase 7: locomotor Is_Moving_Now); port RA2/Unit.cpp
 game.exe,0x00707c20,UnitClass::Load,Unit.CPP,reconstructed,m7.2; unique ID table re-add; port RA2/Unit.cpp UnitClass::Persist
 game.exe,0x00707db0,UnitClass::Save,Unit.CPP,reconstructed,m7.2; port RA2/Unit.cpp
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1

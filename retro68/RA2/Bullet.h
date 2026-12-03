@@ -62,6 +62,8 @@ public:
     void Explode(bool forced);
     // game.exe 0x00462110 (Detonate): the damage, the anim, the flash.
     void Detonate(CoordStruct const &coord);
+    // Phase 7: Detonate's MindControl= branch (CaptureManager.h).
+    void Mind_Control_Hit(void);
 
     // The exe's offsets (Phase 7: from the constructor 0x0045F3B0, Init
     // 0x0045F4F0, MoveTo 0x004616B0 and Load's swizzles 0x004637B0; the

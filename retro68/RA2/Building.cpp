@@ -74,6 +74,7 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     Buildings.Add(this);
     if (house != 0)
         house->Add_Tracking(this);  // m5.6 (0x004EA970)
+    Init_Capture_Manager();  // Phase 7: TechnoClass::Init 0x006C1C50's capture part
 }
 
 BuildingClass::~BuildingClass(void)

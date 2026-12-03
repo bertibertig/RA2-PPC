@@ -6189,3 +6189,57 @@ is gone; units pick targets as game.exe does in every session type.
   production of an unbuildable type is abandoned by the tech-tree check
   during the placement's Unlimbo, which deleted the object Place_Object
   still logged (host crash with SOV07's radar before a refinery).
+
+## Mind control, SOV09 and SOV11 (Phase 7 m7.4, agent I, 2026-12-03)
+
+- **CaptureManagerClass** (RTTI 0x42, 0x30 bytes, vector 0x008505A0;
+  port `RA2/CaptureManager.cpp`): AbstractClass + `+0x24` the controlled
+  techno, `+0x28` its original house, `+0x2C` the owning techno. RA2
+  controls one victim per manager. TechnoClass `+0x230` is the manager,
+  `+0x234` MindControlledBy. TechnoClass::Init (0x006C1C50) creates the
+  manager when weapon 0's warhead (`+0xAC`) has `MindControl=` (WarheadType
+  `+0x153`). ctor 0x00467DB0, Can_Capture 0x00467F80 (other house, not
+  `ImmuneToPsionics=` TechnoType `+0xAFD`, not already controlled, not
+  iron-curtained), Capture 0x00467FF0 (frees the old victim, takes the
+  new one: Set_Owner to the controller's house, the victim leaves its
+  team, drops destination and target, Guard), Detach_Unit 0x00468120,
+  Draw_Links 0x00468150 (a line to the victim for selected
+  controllers), Free_All 0x004681E0 (back to the original house; called
+  from FootClass's Limbo/removal 0x004CCE40 and the techno's dtor
+  0x006C20B0), Load/Save 0x00468280/0x00468300 (pointers fixed up).
+- **The bullet.** BulletClass::Detonate (0x00462110) with a MindControl
+  warhead does no damage: it springs the victim tag's events 6
+  (attacked by anybody) and 0x2C (attacked by house) with the shooter as
+  source, calls Capture and plays `YuriMindControlSound` (Rules
+  `+0x20C`). GetFireError (0x006C9873) refuses a MindControl weapon on a
+  target the manager cannot capture.
+- **Infantry keep their target.** InfantryClass::Enter_Idle_Mode
+  (0x00503C00) queues Attack while TarCom is set (keeps missions 0x11
+  and 8, not in 0x19/0xB); the port's version sent a Yuri that finished
+  a move to Guard and he never reached SOV09's president.
+- **Save games.** The CaptureManagers vector is saved like the other
+  objects (48-byte image, no extras). Round trip on the host (SOV09,
+  save at frame 700, load at 760): three managers back, "owner YURI,
+  victim CIVA (controlled by it), original house Germans"; tools/
+  save_walk.py consumes every byte. No Windows sample save has a
+  manager, so the layout is checked against the exe's Save only.
+- **SOV09** ("Pres is Captured" = event 44 attacked by house 5, the
+  Africans, whose Yuri drop team takes the president PRES; "Pres is Dead"
+  = event 41 first damaged): the mind control does no damage, so the
+  capture fires and the mission is won (frame 1603 capture, Do_Win 1694).
+- **SOV11 and the Kirovs.** The map's "Starting Forces" trigger (frame
+  45) puts the two Kirovs (ZEP, jumpjet locomotor, BalloonHover) into
+  the teams "Player Kirov 1/2", which move them 9 cells north and stop.
+  A balloon stays in the jumpjet's hovering state with IsMoving set, so
+  the port's UnitClass::Ready_To_Commence (0x00707A40), which asked the
+  locomotor's Is_Moving (vtable +0x10), never let a queued Attack
+  replace the team's Move. The exe asks Is_Moving_Now (vtable +0x80),
+  false while hovering; with that the Kirovs fly to CARUS03 (46,43) and
+  bomb it, the player as the killer. Since auto-targeting (agent G) the
+  Yuris of BadGuy2's base (around 78,90) mind-control Kirovs flying over
+  it (frames 4100/4363 on the direct line), as Yuri does on Windows; the
+  play routes the Kirovs west round it (60,125) first: "Yuri Defeated"
+  at frame 7370.
+- **Approach_Target** (0x004C4C30, notes): `HunterSeeker=` is TechnoType
+  `+0xAF2` (such units head for the target itself), `CanApproachTarget=`
+  `+0xAFB`. The ring search is still not ported.

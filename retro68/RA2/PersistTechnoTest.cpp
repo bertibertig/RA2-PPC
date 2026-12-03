@@ -59,6 +59,8 @@ void Neutralize(TechnoClass *t)
     t->InLayer = LAYER_NONE;
     t->AttachedTag = 0;
     t->SpawnManager = 0;
+    t->CaptureManager = 0;  // Phase 7 (mind control): the original's
+    t->MindControlledBy = 0;
     t->House = 0;
     t->Next = 0;
     if (t->What_Am_I() == RTTI_BUILDING)

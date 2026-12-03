@@ -1483,7 +1483,12 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       sidebar shows the save's cameos (2642729).
 - [x] Port save → load mid-skirmish on the host (phase7-save.txt),
       in-game save through the dialog (phase7-save-dialog.txt).
-- [ ] The same in QEMU (Mac OS 9.2.2).
+- [x] The same in QEMU (Mac OS 9.2.2): port save → load
+      (phase7-save-dialog in QEMU) and SAVE4823.SAV
+      (phase7-load-windows-qemu.txt, 22324 objects): the game plays on;
+      after the load the buildings' anims (8a907bb) and the command bar
+      and radar buttons (8baec40, gadgets wired again after the scenario
+      re-read) are right.
 - [x] Same state check after a Windows load: SAVE4823.SAV loaded in
       ra2ref (in-game "Laden", first frame) and on the host: the same
       units, buildings, infantry, 9200 credits, sidebar cameos and tabs;
@@ -1570,9 +1575,9 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
         parasites (Building +0x478 and Foot +0x580 not kept; a building's
         light is not removed with it in the port).
   - [ ] FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
-        EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
-        CaptureManager have no port class (none appears in the four
-        samples; CaptureManager is agent I's). Cell fields the port
+        EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron
+        have no port class (none appears in the four samples;
+        CaptureManager persists since agent I's mind control). Cell fields the port
         lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
         radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects
         do not appear (cells hold them).
@@ -1991,13 +1996,13 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the player builds flak, Tesla coils and guards (real); the two rocketeers of "!Rocketeer (2) - BattleLab" destroy the lab at frame ~9100 | no | — | flak against jumpjets (below) |
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
-| SOV09 | yes | the Yuris' attack damages the president: "Pres is Dead" (FirstDmgAny, lose) fires before "Pres is Captured" | no | — | Yuri's mind control (no damage, capture) |
+| SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
-| SOV11 | yes | Yuri's CARUS03 not destroyed by the player in 12000 frames (DestroyedBy needs the player as the killer) | no | — | attack on CARUS03 |
+| SOV11 | yes | the player's Kirovs bomb CARUS03 (real, round Yuri's base, frame 7370) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
-- [ ] The failing plays (SOV07, SOV09, SOV11) are committed
-      with a FAILS note in their headers.
+- [ ] The failing play (SOV07) is committed with a FAILS note in its
+      header.
 - [ ] FootClass::Approach_Target (0x004C4C30): the ring search is ported
       for buildings (FootMission.cpp Approach_Ring) without the path
       length test (0x0042AA30), the bridge/level parts and with a port
@@ -2016,6 +2021,16 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 - [ ] Zones after a destroyed wall: the port rebuilds all zones
       (Map_Init_Zones) instead of ResetZones 0x0054FB20 /
       RecalculateSubZones 0x00566340 (measure on the G3).
+- [x] Mind control (agent I): CaptureManagerClass, MindControl warheads,
+      links, saved in the CaptureManagers vector; SOV09 and SOV11 won.
+- [ ] Mind control left out: the capture animation/"MindControlRing"
+      overlay and the victim's mind-controlled anim, the AI's use of
+      captured units, Yuri's Revenge's multi-control (MultipleControl,
+      gamemd.exe). SpawnManagers are still not saved.
+- [ ] SOV11 with the whole army (GIs stop 10 cells short of CARUS03,
+      HTNKs block each other near 113,87; recheck with the Approach_Target
+      ring search);
+      the play uses the two Kirovs.
 - [ ] The engineer's repair (vtable +0x3A4), multiplayer engineer damage.
 - [ ] C4 on a bridge repair hut (0x00556520/0x00557090), the building's
       vtable +0x13C on planting; the infantry's +0x244 timer.

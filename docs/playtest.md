@@ -773,6 +773,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       unter Windows gespeicherte .SAV-Datei (Gefecht und Kampagne,
       etwa ALL01T.sav) in den Spielordner legen, über „Laden“ öffnen;
       Lage wie unter Windows, das Spiel läuft weiter.
+- [ ] Nach dem Laden (Phase 7, 8a907bb, 8baec40): Kraftwerk und
+      Bauhof zeigen ihre Animationen in normalen Farben (nicht bunt
+      verrauscht); die Befehlsleiste unten (Buttons) und die Radar-Knöpfe
+      sind vollständig und lassen sich anklicken — besonders auf dem Mac.
 - [ ] Gefechtsmodi (m7.4, be3aa32): im Gefecht-Setup unter „Karte
       wählen“ stehen genau „Schlacht“ und „Jeder gegen jeden“; mit
       „Jeder gegen jeden“ startet das Gefecht, und alle Computergegner
@@ -863,3 +867,16 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Schaden und stürzen ab (Explosionsschaden in der Luft). Bekannt
       offen: gegen schwebende Raketentruppen (SOV07) platzen die
       Granaten zu tief.
+- [ ] Gedankenkontrolle (Agent I, d5a72ed): Yuri auf eine feindliche
+      Einheit ansetzen → kein Schaden, die Einheit wechselt die Farbe und
+      gehört Yuris Seite; ausgewählter Yuri zeigt eine Linie zum Opfer;
+      stirbt Yuri, kehrt das Opfer zur alten Seite zurück. SOV09: die
+      Yuris übernehmen den Präsidenten → Sieg.
+- [ ] Speichern mit Gedankenkontrolle (Agent I, d5a72ed): in SOV09 nach
+      einer Übernahme speichern und laden → das Opfer bleibt kontrolliert,
+      die Linie ist wieder da.
+- [ ] Kirows nach dem Intro (Agent I, 01fbf22): SOV11 – nach dem
+      Missionsstart beide Kirows auf Yuris Gebäude (CARUS03) ansetzen →
+      sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg. Über
+      Yuris Basis (Mitte der Karte) übernehmen Yuris die Kirows; im
+      Bogen westlich herum fliegen.
