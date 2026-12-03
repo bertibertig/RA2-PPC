@@ -54,6 +54,8 @@ public:
     void Explode(bool forced);
     // game.exe 0x00462110 (Detonate): the damage, the anim, the flash.
     void Detonate(CoordStruct const &coord);
+    // Phase 7: Detonate's MindControl= branch (CaptureManager.h).
+    void Mind_Control_Hit(void);
 
     BulletTypeClass *Type;      // +0x98
     TechnoClass *Owner;         // +0x9C

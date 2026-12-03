@@ -169,6 +169,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     Turret(false),
     TurretSpins(false),
     Cloakable(false),
+    ImmuneToPsionics(false),  // Phase 7
     Sensors(false),
     Crewed(false),
     Naval(false),
@@ -419,6 +420,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     Read_Type_List(ini, ID, "DestroyParticleSystems", DestroyParticleSystems);
     Nominal = ini.Get_Bool(ID, "Nominal", Nominal);
     Cloakable = ini.Get_Bool(ID, "Cloakable", Cloakable);
+    ImmuneToPsionics = ini.Get_Bool(ID, "ImmuneToPsionics", ImmuneToPsionics);  // Phase 7 (+0xAFD)
     Sensors = ini.Get_Bool(ID, "Sensors", Sensors);
     PipWrap = ini.Get_Int(ID, "PipWrap", PipWrap);
     Read_Prerequisites(ini, ID, "Prerequisite", Prerequisite);
@@ -611,6 +613,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Tag.h"
 #include "Target.h"
 #include "SpawnManager.h"  // m5.7-rocket
+#include "CaptureManager.h"  // Phase 7 (mind control)
 #include "HouseAI.h"  // finishing pass (skirmish-ai)
 #include "Team.h"     // finishing pass (skirmish-ai)
 #include "Audio.h"     // m6.3
@@ -648,6 +651,8 @@ TechnoClass::TechnoClass(HouseClass *house) :
     // ---- m5.7-rocket ----
     SpawnManager(0),
     SpawnOwner(0),
+    CaptureManager(0),  // Phase 7 (mind control)
+    MindControlledBy(0),
     // ---- m5.7-teleport ----
     BeingWarpedOut(false),
     WarpingOut(false),
@@ -691,6 +696,15 @@ TechnoClass::~TechnoClass(void)
     if (SpawnManager != 0) {
         SpawnManagerClass *manager = SpawnManager;
         SpawnManager = 0;
+        delete manager;
+    }
+    // ---- end ----
+    // ---- Phase 7: mind control ----
+    // 0x006C20B0: the capture manager goes with its owner (vtable +0x20;
+    // the victim was freed by the owner's UnInit, Combat_Remove).
+    if (CaptureManager != 0) {
+        CaptureManagerClass *manager = CaptureManager;
+        CaptureManager = 0;
         delete manager;
     }
     // ---- end ----
@@ -776,6 +790,23 @@ void TechnoClass::Enter_Idle_Mode(bool initial)
     // The unarmed branches (mission 0x10 for the +0x52C types) are not
     // ported. Missions 0x19, 0xB and 0x10 are never replaced.
     RTTIType rtti = What_Am_I();
+    // ---- Phase 7 (mind control, SOV09): InfantryClass vtable +0x414
+    // (game.exe 0x00503C00): an infantry with a target (+0x228) attacks
+    // it (missions 0x11 Sabotage and 8 keep theirs); the queue is not
+    // changed in missions 0x19 and 0xB. A finished move of a soldier the
+    // player sent to attack (MEGAMISSION queued Attack) would otherwise
+    // queue Guard over it. The NavCom branch (Move) and the rest of the
+    // infantry's own idle are not ported (the unit's below serves). ----
+    if (rtti == RTTI_INFANTRY && TarCom != 0) {
+        MissionType now = Get_Mission();
+        MissionType mission = MISSION_ATTACK;
+        if ((int)now == 0x11 || (int)now == 8)
+            mission = now;
+        if ((int)Mission != 0x19 && (int)Mission != 0xB)
+            Queue_Mission(mission, false);
+        return;
+    }
+    // ---- end ----
     if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY) {
         if (Mission == MISSION_AREA_GUARD || (int)Mission == 0x19 || (int)Mission == 0x10)
             return;
@@ -868,6 +899,15 @@ void TechnoClass::Detach(AbstractClass *target, bool all)
         SpawnManager->Detach(target);
     if (SpawnOwner == target)
         SpawnOwner = 0;
+    // ---- end ----
+    // ---- Phase 7: mind control ----
+    // 0x006D2D10 (with `all`): the capture manager forgets a victim that
+    // is gone (0x00468120). Port: a controller that is gone is forgotten
+    // too (the exe's +0x234 is cleared by the controller's Free_All first).
+    if (all && CaptureManager != 0)
+        CaptureManager->Detach_Unit(target);
+    if (MindControlledBy == target && all)
+        MindControlledBy = 0;
     // ---- end ----
     RadioClass::Detach(target, all);
 }
@@ -1303,6 +1343,15 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
         return FIRE_AMMO;
     ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     WarheadTypeClass const *wh = w->WeaponType->Warhead;
+    // ---- Phase 7: mind control ----
+    // 0x006C9873: a MindControl= warhead (+0x153) fires only at a techno
+    // the capture manager (+0x230) may take (0x00467F80). The exe calls it
+    // without a null test; every such weapon's owner has a manager.
+    if (wh != 0 && wh->MindControl && object != 0 && Is_Techno_RTTI(object->What_Am_I())
+        && (CaptureManager == 0 || !CaptureManager->Can_Capture(static_cast<TechnoClass *>(object)))) {
+        return FIRE_ILLEGAL;
+    }
+    // ---- end ----
     if (tt != 0 && wh != 0 && tt->Armor >= 0 && tt->Armor < WarheadTypeClass::ARMOR_COUNT &&
         wh->Verses[tt->Armor] == 0.0)
         return FIRE_ILLEGAL;
@@ -1789,6 +1838,21 @@ FootClass *TechnoClass::PassengersClass::Remove_First(void)
     return first;
 }
 
+// ---- Phase 7: mind control ----
+// game.exe 0x006C1C50, the capture part of TechnoClass::Init (after the
+// spawn manager): weapon 0 (vtable +0x39C) with a MindControl= warhead
+// (WeaponType +0xAC, Warhead +0x153) gets a capture manager (+0x230).
+void TechnoClass::Init_Capture_Manager(void)
+{
+    if (Techno_Type_Class() == 0)
+        return;
+    WeaponStruct const *w = Get_Weapon(0);
+    if (w == 0 || w->WeaponType == 0 || w->WeaponType->Warhead == 0 || !w->WeaponType->Warhead->MindControl)
+        return;
+    CaptureManager = new CaptureManagerClass(this);
+}
+// ---- end ----
+
 // ---- campaign pass 2: the change of owner ----
 // game.exe 0x006CD940 (TechnoClass vtable +0x378, inferred name
 // Set_Owner), partial. Ported: the target and destination dropped, the
@@ -1880,6 +1944,8 @@ TechnoClass::TechnoClass(NoInitClass const &x) :
     FirepowerBias = 1.0;
     SpawnManager = 0;
     SpawnOwner = 0;
+    CaptureManager = 0;  // Phase 7 (mind control)
+    MindControlledBy = 0;
     BeingWarpedOut = false;
     WarpingOut = false;
     IsImmobilized = false;
@@ -1927,6 +1993,8 @@ void TechnoClass::Persist(PersistImage &image)
     image.Coord(0x21C, ChronoDestCoords);
     image.Ptr(0x228, TarCom);
     image.Ptr(0x22C, SuspendedTarCom);
+    image.Ptr(0x230, CaptureManager);    // Phase 7: mind control
+    image.Ptr(0x234, MindControlledBy);
     image.Ptr(0x238, SpawnManager);
     image.Ptr(0x23C, SpawnOwner);
     image.Float(0x240, AngleRotatedForwards);

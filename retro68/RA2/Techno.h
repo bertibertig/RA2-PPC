@@ -15,6 +15,7 @@ class BulletClass;       // m5.3
 class ParticleSystemClass;  // m5.3 finishing
 struct WeaponStruct;     // m5.3
 class SpawnManagerClass;  // m5.7-rocket
+class CaptureManagerClass;  // Phase 7 (mind control)
 
 class TechnoClass : public RadioClass
 {
@@ -291,6 +292,16 @@ public:
     // manager when the type has Spawns= (the derived constructors call it
     // after the house tracking).
     void Init_Spawn_Manager(void);
+    // ---- Phase 7: mind control (CaptureManager.h) ----
+    // +0x230: the capture manager of a techno whose primary weapon's
+    // warhead has MindControl= (TechnoClass::Init 0x006C1C50).
+    CaptureManagerClass *CaptureManager;
+    // +0x234: the controller of a mind-controlled techno (0 when free).
+    TechnoClass *MindControlledBy;
+    // game.exe 0x006C1C50 (the capture part of TechnoClass::Init): the
+    // manager when Get_Weapon(0)'s warhead has MindControl= (+0x153).
+    void Init_Capture_Manager(void);
+    // ---- end ----
     // ---- m5.7-teleport ----
     // The chrono state (TeleportLocomotion.cpp; facts from YRpp's
     // TechnoClass layout, behaviour from game.exe). vtable +0x1BC / +0x1C0

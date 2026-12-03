@@ -208,6 +208,7 @@ set(RA2_GAME_SOURCES
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp
     RA2/RocketTest.cpp
+    RA2/CaptureManager.cpp  # Phase 7: mind control
     RA2/PersistTechnoTest.cpp  # m7.2 techno save/load test (RA2_PERSIST_TEST)
     # m5.4 production and economy
     RA2/Factory.cpp
@@ -275,6 +276,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     RA2/FlyLocomotion.cpp RA2/Aircraft.cpp
     # m5.7 rockets
     RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp
+    RA2/CaptureManager.cpp  # Phase 7: mind control
     # ---- m5.7-hover/teleport ----
     RA2/HoverLocomotion.cpp RA2/TeleportLocomotion.cpp RA2/SpawnTest.cpp
     # ---- end ----

@@ -325,6 +325,7 @@ public:
     bool Turret;                  // +0xAAB
     bool TurretSpins;             // +0xAED
     bool Cloakable;               // +0xADC
+    bool ImmuneToPsionics;        // +0xAFD (Phase 7: no mind control, CaptureManager.cpp)
     bool Sensors;                 // +0xAA9
     bool Crewed;                  // +0xAD9
     bool Naval;                   // +0xADA

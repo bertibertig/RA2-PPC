@@ -54,6 +54,7 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     // TechnoClass::Init 0x006C1C50 (after the tracking): the spawn manager.
     Init_Spawn_Manager();
     // ---- end ----
+    Init_Capture_Manager();  // Phase 7: 0x006C1C50's capture part (CaptureManager.cpp)
 }
 
 UnitClass::~UnitClass(void)

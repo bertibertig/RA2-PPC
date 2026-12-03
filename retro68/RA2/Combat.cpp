@@ -4,6 +4,7 @@
 // docs/findings.md "Combat: weapons, damage, bullets, anims (m5.3)".
 
 #include "Combat.h"
+#include "CaptureManager.h"  // Phase 7 (mind control)
 #include "Aircraft.h"  // m5.7
 
 #include <windows.h>
@@ -593,6 +594,17 @@ void Combat_Remove(ObjectClass *object)
     for (int i = 0; i < DeleteCount; i++)
         if (DeleteQueue[i] == object)
             return;
+    // ---- Phase 7: mind control ----
+    // FootClass::UnInit (vtable +0xF0, 0x004CCE40): a controller's victim
+    // goes back to its original house (CaptureManagerClass::Free_All
+    // 0x004681E0) before the object leaves.
+    RTTIType kind = object->What_Am_I();
+    if (kind == RTTI_UNIT || kind == RTTI_INFANTRY || kind == RTTI_AIRCRAFT) {
+        TechnoClass *techno = static_cast<TechnoClass *>(object);
+        if (techno->CaptureManager != 0)
+            techno->CaptureManager->Free_All();
+    }
+    // ---- end ----
     Combat_Detach(object);
     // m5.2: a foot leaves its neighbours' +0x122 counts (FootClass::Limbo).
     if (object->What_Am_I() == RTTI_UNIT || object->What_Am_I() == RTTI_INFANTRY
