@@ -832,10 +832,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       zerstören) → das Labor wird verkauft, an seiner Stelle entsteht das
       Psi-Leuchtfeuer, es gehört kurz danach dem Spieler, der Countdown
       läuft, Mission gewonnen.
-- [ ] Anfahrt auf Gebäude (ALL05, noch nicht committet): Einheiten auf
+- [ ] Anfahrt auf Gebäude (ALL05, b611ad5): Einheiten auf
       ein ummauertes Gebäude ansetzen → sie fahren auf eine Stelle in
       Waffenreichweite außerhalb der Mauer und schießen (Grizzly gegen
       die Atomraketensilos).
-- [ ] Mauer durchbrechen (ALL05, noch nicht committet): mit dem
+- [ ] Mauer durchbrechen (ALL05, b611ad5): mit dem
       befreiten Grizzly auf den Gefängniszaun feuern → das Zaunstück
       verschwindet und der Panzer kann durch die Lücke fahren.
+- [ ] Zerstörer auf ein Ufergebäude (ALL04, b611ad5): Zerstörer auf den
+      Psi-Verstärker ansetzen → sie fahren bis in Reichweite (nicht unter
+      die Brücke) und zerstören ihn.
+- [ ] Missionswechsel ALL04 → ALL05 (b611ad5): ALL04 gewinnen, während
+      die KI noch etwas baut → ALL05 lädt ohne Absturz.
