@@ -1,9 +1,7 @@
-# Status 2026-12-02: FAILS on the host build (open item, docs/todo.md
-# Phase 7 m7.4 table); kept as the play to finish.
 # Phase 7 m7.4: SOV11 won by the scripted player phase7-sov11-win.play
 # (RA2_PLAY, CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION.
-# The player's forces attack CARUS03 at 46,43 (real combat; the harness
-# stand-in `destroy` if it still stands, docs/todo.md Phase 7 m7.4).
+# The player's Kirovs bomb CARUS03 at 46,43 (real combat, no harness
+# stand-in).
 # Then "Yuri Defeated", "MISSION VICTORY", Do_Win, the score and MapSel's next link.
 timeout 900
 env RA2_SEED 0x01D1B1A1

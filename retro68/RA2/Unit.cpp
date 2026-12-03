@@ -213,7 +213,10 @@ bool UnitClass::Ready_To_Commence(void) const
     if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
         return false;
     if (MissionQueue != MISSION_ENTER) {
-        if (Is_Locomotor_Moving() && Height() >= 0 && Mission != MISSION_GUARD
+        // Phase 7 m7.4: the locomotor's vtable +0x80 (Is_Moving_Now), not
+        // +0x10: a balloon (Kirov) hovering at its destination stays
+        // "moving" and would never leave a team's Move (SOV11).
+        if (Locomotor != 0 && Locomotor->Is_Moving_Now() && Height() >= 0 && Mission != MISSION_GUARD
             && (Mission != MISSION_ATTACK || TarCom != 0) && !IsMissionChanged)
             return false;
     }

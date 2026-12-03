@@ -1557,9 +1557,9 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
         parasites (Building +0x478 and Foot +0x580 not kept; a building's
         light is not removed with it in the port).
   - [ ] FoggedObject, BuildingLight, VeinholeMonster, Wave, VoxelAnim,
-        EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron,
-        CaptureManager have no port class (none appears in the four
-        samples; CaptureManager is agent I's). Cell fields the port
+        EMPulse, Temporal, RadSite, Tube, Bomb, AlphaShape, Neuron
+        have no port class (none appears in the four samples;
+        CaptureManager persists since agent I's mind control). Cell fields the port
         lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
         radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects
         do not appear (cells hold them).
@@ -1978,9 +1978,9 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the lab is destroyed at frame 5986 while the player holds out | no | — | defence (guard scans, below) |
 | SOV08 | yes | White House destroyed (real) | yes | none | — |
-| SOV09 | yes | the Yuris' attack damages the president: "Pres is Dead" (FirstDmgAny, lose) fires before "Pres is Captured" | no | — | Yuri's mind control (no damage, capture) |
+| SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
-| SOV11 | yes | Yuri's CARUS03 not destroyed by the player in 12000 frames (DestroyedBy needs the player as the killer) | no | — | attack on CARUS03 |
+| SOV11 | yes | the player's Kirovs bomb CARUS03 (real, frame 6498) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
 - [ ] Guard scans in the campaign: FootMission.cpp's gate keeps them off
@@ -1989,10 +1989,19 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       Defending missions (SOV07) need them; turn them on for good once
       the campaign tests expect defending enemies. With it on, ALL02,
       ALL03, ALL04 and SOV08 still pass; SOV05 and SOV07 still lose.
-- [ ] The failing plays (SOV03, SOV05, SOV07, SOV09, SOV11; ALL05 has
+- [ ] The failing plays (SOV03, SOV05, SOV07; ALL05 has
       none yet) are committed with a FAILS note in their headers.
 - [ ] FootClass::Approach_Target (0x004C4C30) ring search; only the
       NearByLocation fallback for buildings is ported.
+- [x] Mind control (agent I): CaptureManagerClass, MindControl warheads,
+      links, saved in the CaptureManagers vector; SOV09 and SOV11 won.
+- [ ] Mind control left out: the capture animation/"MindControlRing"
+      overlay and the victim's mind-controlled anim, the AI's use of
+      captured units, Yuri's Revenge's multi-control (MultipleControl,
+      gamemd.exe). SpawnManagers are still not saved.
+- [ ] SOV11 with the whole army (GIs stop 10 cells short of CARUS03,
+      HTNKs block each other near 113,87; Approach_Target ring search);
+      the play uses the two Kirovs.
 - [ ] Spy infiltration (InfantryType +0xC12, 0x00452390) and the
       engineer's repair (vtable +0x3A4), multiplayer engineer damage.
 - [ ] C4 on a bridge repair hut (0x00556520/0x00557090), the building's

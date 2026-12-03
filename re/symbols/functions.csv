@@ -14862,7 +14862,7 @@ game.exe,0x00707940,UnitClass::vf82,Unit.CPP,named,rtti:ra1
 game.exe,0x00707950,UnitClass::vf9f,Unit.CPP,named,rtti:ra1
 game.exe,0x00707980,UnitClass::Mark_Occupation_Bits,Unit.CPP,reconstructed,inferred name; port RA2/Unit.cpp
 game.exe,0x007079e0,UnitClass::Clear_Occupation_Bits,Unit.cpp,reconstructed,m5.2; port RA2/Unit.cpp
-game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1; port RA2/Unit.cpp
+game.exe,0x00707a40,UnitClass::Ready_To_Commence,Unit.CPP,partial,m5.1 (Phase 7: locomotor Is_Moving_Now); port RA2/Unit.cpp
 game.exe,0x00707c20,UnitClass::Load,Unit.CPP,reconstructed,"m7.2; unique ID table re-add; port RA2/Unit.cpp UnitClass::Persist"
 game.exe,0x00707db0,UnitClass::Save,Unit.CPP,reconstructed,"m7.2; port RA2/Unit.cpp"
 game.exe,0x00707df0,UnitClass::vfd,Unit.CPP,named,rtti:ra1
