@@ -48,6 +48,21 @@ place 67 64
 select E2,FLAKT,DOG,HTNK
 guard 76 66
 after 30
+# Since the Powered= coils go offline without power (0x00450360), the
+# third and a fourth power plant come before the next coils, as a
+# player would (a margin: one unit short switches every coil off).
+produce NAPOWR
+wait_ready | 2000
+place 70 78
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
+produce NAPOWR
+wait_ready | 2000
+place 64 75
+select E2,FLAKT,DOG,HTNK
+guard 76 66
+after 30
 produce NAFLAK
 wait_ready | 3000
 place 72 66
@@ -63,12 +78,6 @@ after 30
 produce TESLA
 wait_ready | 3000
 place 80 67
-select E2,FLAKT,DOG,HTNK
-guard 76 66
-after 30
-produce NAPOWR
-wait_ready | 2000
-place 70 78
 select E2,FLAKT,DOG,HTNK
 guard 76 66
 after 30

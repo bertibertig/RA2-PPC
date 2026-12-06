@@ -2018,6 +2018,11 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       nodes (changed random sequence).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the player builds flak, Tesla coils and guards (real); the flak shoots down the two rocketeers of "!Rocketeer (2) - BattleLab" (frame ~6000), the lab holds | yes | country 14 after "Massive Last Attempt" (65) | attack for real |
+- [ ] SOV07 after the ALL05 merge (0298cb8, 2026-12-07): with Powered=
+      coils offline at low power the play ran short of power (radar lost,
+      TESLA not buildable); a third and fourth NAPOWR earlier in the play
+      still leave it 1 unit short (609/610) and the test times out. Needs
+      a build order with a power margin.
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
