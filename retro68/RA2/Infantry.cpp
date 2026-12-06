@@ -1222,6 +1222,22 @@ void InfantryClass::Disguise_As(AbstractClass *target)
            Disguise != 0 ? Disguise->ID : "-", DisguisedAsHouse != 0 ? DisguisedAsHouse->IniName : "-", Frame);
 }
 
+// game.exe 0x00509390 (vtable +0xC4): disguised, `house` no ally of the
+// spy's, no sensors of `house` over its cell (the cell's per-house
+// counts at +0xAC are not kept by the port: none), and the look is
+// `house`'s own, an ally's of `house` or the default one (+0x410 0).
+bool InfantryClass::Is_Disguised_To(HouseClass const *house) const
+{
+    if (!IsDisguised)
+        return false;
+    if (House != 0 && house != 0 && House->Is_Ally(house))
+        return false;
+    HouseClass const *look = DisguisedAsHouse;
+    if (look != 0 && look != house && (house == 0 || !house->Is_Ally(look)))
+        return false;
+    return true;
+}
+
 // game.exe 0x00509200 (vtable +0xC8): for the player's allies (HouseClass
 // 0x004E5540 on PlayerPtr) without `raw` the real type; else the
 // disguise, or Rules AlliedDisguise (+0xB6C) when the player is on side

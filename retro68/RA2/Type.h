@@ -398,6 +398,7 @@ public:
     bool IsDropship;              // +0xAA1
     bool Nominal;                 // +0xAAA
     bool CanDisguise;             // +0xAF7
+    bool DetectDisguise;          // +0xAF9 DetectDisguise= (0x006DCAE8)
     bool IsSelectableCombatant;   // +0xB58
     int ZFudgeCliff;              // +0xB5C
     int ZFudgeColumn;             // +0xB60

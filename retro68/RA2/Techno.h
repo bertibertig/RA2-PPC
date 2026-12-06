@@ -223,6 +223,10 @@ public:
     // +0x428 (not ported). InfantryClass 0x005092B0 and UnitClass
     // 0x00709C70 pick the look first (the unit's is not ported).
     virtual void Disguise_As(AbstractClass *target);
+    // vtable +0xC4 (TechnoClass 0x0041B420, inferred name
+    // Is_Disguised_To): the object looks like someone else to `house`'s
+    // eyes; the techno answers +0x170, InfantryClass 0x00509390 more.
+    virtual bool Is_Disguised_To(HouseClass const *house) const { (void)house; return IsDisguised; }
     // ---- end ----
     // ==== end m5.1 ====
 

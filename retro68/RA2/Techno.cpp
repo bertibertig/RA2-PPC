@@ -192,6 +192,7 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     IsDropship(false),
     Nominal(false),
     CanDisguise(false),
+    DetectDisguise(false),
     IsSelectableCombatant(false),
     ZFudgeCliff(10),
     ZFudgeColumn(5),
@@ -435,6 +436,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     Sight = ini.Get_Int(ID, "Sight", Sight);
     SensorsSight = ini.Get_Int(ID, "SensorsSight", SensorsSight);
     CanDisguise = ini.Get_Bool(ID, "CanDisguise", CanDisguise);
+    DetectDisguise = ini.Get_Bool(ID, "DetectDisguise", DetectDisguise);
     RequiredHouses = ini.Get_Owners(ID, "RequiredHouses", RequiredHouses);
     ForbiddenHouses = ini.Get_Owners(ID, "ForbiddenHouses", ForbiddenHouses);
     TechLevel = ini.Get_Int(ID, "TechLevel", TechLevel);
@@ -2006,6 +2008,16 @@ bool Threat_Candidate(TechnoClass const *self, TechnoClass const *t)
         return false;
     if (t->House->Type != 0 && t->House->Type->MultiplayPassive)
         return false;
+    // Evaluate_Object 0x006C5CB2: a target disguised to this house's
+    // eyes (vtable +0xC4) is passed over unless the type has
+    // DetectDisguise= (+0xAF9). The exe still lets an AI house's object
+    // take it while the target's timer at +0x184 runs, by chance (Rules
+    // +0xC08 per difficulty); that timer is not kept (always run out).
+    if (t->Is_Disguised_To(self->House)) {
+        TechnoTypeClass const *type = self->Techno_Type_Class();
+        if (type == 0 || !type->DetectDisguise)
+            return false;
+    }
     return true;
 }
 

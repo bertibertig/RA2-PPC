@@ -18,6 +18,7 @@
 //   wait_near SEL X Y R      wait until an object of SEL is within R
 //                            cells of X,Y
 //   select SEL               the selection: the player's objects matching
+//                            ("count=N": the first N of them)
 //   move X Y                 the selection moves to cell X,Y
 //   attack X Y               the selection attacks the object at X,Y (or the
 //                            wall overlay there)
@@ -413,6 +414,10 @@ void Run_Line(char *line)
         Selector sel;
         Parse_Selector(rest, sel, -2);
         SelectedCount = Find(sel, Selected, MAX_SELECTED);
+        // "count=N": the first N matches only (one of ALL05's spies).
+        char const *count = strstr(rest, "count=");
+        if (count != 0 && atoi(count + 6) >= 0 && atoi(count + 6) < SelectedCount)
+            SelectedCount = atoi(count + 6);
         RA2LogAlways("Campaign play: frame %d selected %d (%s)", Frame, SelectedCount, rest);
     } else if (strcmp(command, "move") == 0 && sscanf(rest, "%d %d", &x, &y) == 2) {
         Order(MISSION_MOVE, 0, Map[Make_Cell(x, y)], "move");

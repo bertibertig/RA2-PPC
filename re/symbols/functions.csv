@@ -915,7 +915,7 @@ game.exe,0x0041b3e0,TechnoClass::vfcd,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b3f0,TechnoClass::vfe8,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b400,TechnoClass::vff0,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b410,TechnoClass::vf30,Techno.CPP,named,rtti:ra1
-game.exe,0x0041b420,TechnoClass::vf31,Techno.CPP,named,rtti:ra1
+game.exe,0x0041b420,TechnoClass::Is_Disguised_To,Techno.CPP,reconstructed,"inferred name (vtable +0xC4): +0x170; port RA2/Techno.h"
 game.exe,0x0041b430,TechnoClass::vf100,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b440,TechnoClass::vf102,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b450,FootClass::vf9c,Foot.cpp,named,rtti:ra1
@@ -5863,7 +5863,7 @@ game.exe,0x00509200,InfantryClass::Get_Disguise,Infantry.CPP,reconstructed,infer
 game.exe,0x00509270,InfantryClass::Get_Disguise_House,Infantry.CPP,reconstructed,inferred name; vtable +0xCC; Phase 7 m7.4; port RA2/Infantry.cpp
 game.exe,0x005092b0,InfantryClass::Disguise_As,Infantry.CPP,reconstructed,inferred name; Phase 7 m7.4 (spy MakesDisguise); port RA2/Infantry.cpp
 game.exe,0x00509330,InfantryClass::vf100,Infantry.CPP,named,rtti:ra1
-game.exe,0x00509390,InfantryClass::vf31,Infantry.CPP,named,rtti:ra1
+game.exe,0x00509390,InfantryClass::Is_Disguised_To,Infantry.CPP,partial,"inferred name (vtable +0xC4); ALL05: disguised, the spy's house no ally of the viewer, the look the viewer's own or an ally's (or none); the cell's sensor counts (+0xAC) not kept; port RA2/Infantry.cpp"
 game.exe,0x00509450,InfantryClass::vf112,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509460,InfantryClass::vf113,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509470,InfantryClass::vf136,Infantry.CPP,named,rtti:ra1
@@ -13740,7 +13740,7 @@ game.exe,0x006c51a0,TechnoClass::vfd7,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5200,TechnoClass::vfd6,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5240,TechnoClass::vf54,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5270,,Techno.CPP,unknown,calls
-game.exe,0x006c5570,,Techno.CPP,unknown,calls
+game.exe,0x006c5570,TechnoClass::Evaluate_Object,Techno.CPP,partial,"inferred name; ALL05: only the disguise test (0x006C5CB2: vtable +0xC4 against the viewer's house, DetectDisguise= +0xAF9; the +0x184 timer / Rules +0xC08 chance for AI houses not kept) in Threat_Candidate; the rest not ported; port RA2/Techno.cpp"
 game.exe,0x006c6130,,Techno.CPP,unknown,calls
 game.exe,0x006c6350,,Techno.CPP,unknown,calls
 game.exe,0x006c6530,TechnoClass::Greatest_Threat,Techno.CPP,partial,"inferred name (vtable +0x36C); m7.4: NoAutoFire (+0xAEC) of a human house, range from Guard_Range / max weapon range +1 cell (AirRangeBonus 0); Evaluate_Object 0x006C5570 not ported (nearest candidate first); port RA2/Techno.cpp"
