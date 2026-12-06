@@ -6262,3 +6262,35 @@ is gone; units pick targets as game.exe does in every session type.
 - **Approach_Target** (0x004C4C30, notes): `HunterSeeker=` is TechnoType
   `+0xAF2` (such units head for the target itself), `CanApproachTarget=`
   `+0xAFB`. The ring search is still not ported.
+
+## Flak against jumpjets (Phase 7 m7.4, SOV07, 2026-12-06)
+
+- **FlakProj** (rules: `Inviso=yes`, `AA=yes`, `AG=no`, `Ranged=yes`,
+  `Inaccurate=yes`, `FlakScatter=yes`; no ROT, not Arcing). BulletType
+  offsets from Read_INI 0x00464800: Inviso +0x26E, Ranged +0x270,
+  Inaccurate +0x272, FlakScatter +0x273, AA +0x274, AG +0x275, Arcing
+  +0x26B, Floater +0x265, DetonationAltitude +0x28C.
+- **Target point.** Move_To (0x004616B0) takes TargetCoords from the
+  target's vtable +0x58 (0x004102E0 for every object = Center_Coord,
+  +0x48): a hovering rocketeer's own Coord, at its height.
+- **Scatter (0x004617A0..0x004618E5).** FlakScatter and Inviso:
+  radius = Random_Ranged(0, 2 x BallisticScatter (Rules +0x139C)) x
+  ftol(float 3D distance source→target) / weapon Range (+0x118 →
+  +0xB4); angle = Random_Ranged(0, 0x7FFFFFFE) x 2^-31 x 2π, made a
+  direction (Dir_From_Rad) and back; Y −= Fast_Sin x r, X += Fast_Cos x
+  r, Z stays. Both from Scen's random (0x00A3D290 +0x218).
+- **Inviso.** The shot is set at the (scattered) point (after the line
+  obstacle test 0x00569FB0, not ported); Speed (+0xF8) = 0 and the
+  velocity is scaled by 0.0 / |v| (constant 0x0079B610), i.e. zeroed.
+- **Detonation.** BulletClass::AI's non-ROT path (0x0046002F) first
+  compares |velocity| with 8.0 (0x0079D558): slower shots detonate this
+  frame (after the gravity step: 6 leptons below the point). The port
+  let the zero-velocity shot fall under gravity until it was 2 levels
+  above the floor of the target cell, which is why the flak burst
+  ~330 leptons under the hovering rocketeers (findings "auto-targeting").
+- **Fire_At (0x006CA890) side notes.** A shooter whose locomotor is
+  moving (Is_Moving, +0x564 vtable +0x10) without TechnoType +0xB44
+  makes the bullet inaccurate (+0xA0); Inaccurate + Arcing + FlakScatter
+  without Inviso has its own scatter (0x006CAE16, not ported; no RA2
+  projectile uses it); after Move_To an Inviso shot copies the target's
+  +0x79 (OnBridge).

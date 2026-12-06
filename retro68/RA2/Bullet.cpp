@@ -7,6 +7,9 @@
 // tests of the AI, the detonation (Explosion_Damage, Combat_Anim, the
 // Bright flash as a plain anim), Cluster=, the trailer anim, drawing
 // (Rotates frames, shadow).
+// Phase 7 m7.4 (SOV07): FlakScatter= of Inviso shots and the exe's
+// "slower than 8 leptons per frame: detonate" test, so flak bursts at a
+// hovering jumpjet's height.
 // Partial: ROT> 0 (missiles) fly straight at the target's current
 // position at Speed instead of the exe's turn-rate steering
 // (0x0045F8FF.., CourseLockDuration); the proximity test is the
@@ -258,8 +261,32 @@ bool BulletClass::Move_To(CoordStruct const &coord, double const velocity[3])
     if (Target != 0) {
         TargetCoords = Bullet_Target_Coord(Target);  // m5.9: cells too
     }
+    CoordStruct aim = TargetCoords;
+    // SOV07 (0x004617A0..0x004618E5): FlakScatter= (type +0x273) on an
+    // Inviso= (+0x26E) shot scatters the burst point around the target
+    // in X/Y; the height stays the target's. Radius Random_Ranged(0,
+    // 2 x BallisticScatter) x the 3D distance (float, truncated) / the
+    // weapon's Range (+0x118 -> +0xB4), angle from Random_Ranged(0,
+    // 0x7FFFFFFE) as a direction; Y - Fast_Sin x r, X + Fast_Cos x r.
+    if (Type->FlakScatter && Type->Inviso && Weapon != 0 && Weapon->Range != 0) {
+        float fx = (float)(coord.X - aim.X);
+        float fy = (float)(aim.Y - coord.Y);
+        float fz = (float)(coord.Z - aim.Z);
+        float dist = (float)Fast_Sqrt((double)fz * fz + (double)fy * fy + (double)fx * fx);
+        int r = Scen.Random.Random_Ranged(0, CombatRules.BallisticScatter * 2);
+        r = r * Ftol_Int(dist) / Weapon->Range;
+        int a = Scen.Random.Random_Ranged(0, 0x7FFFFFFE);
+        short dir = (short)Ftol_Int(((double)a * 4.656612877414201e-10 * 6.283185307179586 -
+                                     1.5707963267948966) * -10430.060040584269);
+        double angle = Rad_From_Dir(dir);
+        aim.Y = Ftol_Int((double)aim.Y - (double)Fast_Sin(angle) * (double)r);
+        aim.X = Ftol_Int((double)Fast_Cos(angle) * (double)r + (double)aim.X);
+    }
     if (Type->Inviso) {
-        Set_Coord(TargetCoords);
+        // 0x004618E9: the shot appears at the (scattered) aim point with
+        // no velocity (scaled by 0.0 / |v|); BulletClass::AI detonates a
+        // shot slower than 8 leptons per frame on its next frame.
+        Set_Coord(aim);
         Speed = 0;
         Velocity[0] = Velocity[1] = Velocity[2] = 0.0;
     }
@@ -323,6 +350,13 @@ void BulletClass::AI(void)
         }
         DataDistance = d;
     } else {
+        // 0x0046002F..0x00460117: a shot slower than 8 leptons per frame
+        // (before gravity) detonates this frame (the Inviso shots, whose
+        // velocity Move_To zeroed; flak bursts at the hovering target's
+        // height, SOV07).
+        if (Fast_Sqrt(Velocity[0] * Velocity[0] + Velocity[1] * Velocity[1] +
+                      Velocity[2] * Velocity[2]) < 8.0)
+            detonate = true;
         double g = (double)CombatRules.Gravity;
         if (Type->Floater)
             g *= 0.5;

@@ -2027,12 +2027,12 @@ game.exe,0x0045f590,,Bullet.cpp,unknown,calls
 game.exe,0x0045f690,BulletClass::vf40,Bullet.cpp,named,rtti:ra1
 game.exe,0x0045f6e0,,Bullet.cpp,unknown,order
 game.exe,0x0045f6f0,BulletClass::vf47,Bullet.cpp,named,rtti:ra1
-game.exe,0x0045f710,BulletClass::AI,Bullet.cpp,partial,"m5.3; ballistic/Inviso; ROT homing simplified, no cliff/wall/bridge tests; port RA2/Bullet.cpp"
+game.exe,0x0045f710,BulletClass::AI,Bullet.cpp,partial,"m5.3; ballistic/Inviso; ROT homing simplified, no cliff/wall/bridge tests; m7.4 (SOV07): the |velocity| < 8 detonation of the ballistic path; port RA2/Bullet.cpp"
 game.exe,0x00461040,BulletClass::vf74,Bullet.cpp,named,rtti:ra1
 game.exe,0x004610d0,BulletClass::Draw_It,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
 game.exe,0x00461470,BulletClass::LoseTarget,Bullet.cpp,partial,order yrpp; port RA2/TeleportLocomotion.cpp (m5.7)
 game.exe,0x00461520,BulletClass::vfa,Bullet.cpp,named,rtti:ra1
-game.exe,0x004616b0,BulletClass::Move_To,Bullet.cpp,partial,m5.3; no Inviso obstacle test; port RA2/Bullet.cpp
+game.exe,0x004616b0,BulletClass::Move_To,Bullet.cpp,partial,"m5.3; no Inviso obstacle test (0x00569FB0); m7.4 (SOV07): the FlakScatter scatter of Inviso shots; port RA2/Bullet.cpp"
 game.exe,0x00461bf0,BulletClass::vf1d,Bullet.cpp,named,rtti:ra1
 game.exe,0x00461c10,,Bullet.cpp,unknown,calls
 game.exe,0x00461de0,BulletClass::Explode,Bullet.cpp,partial,m5.3; port RA2/Bullet.cpp
