@@ -1207,6 +1207,11 @@ belong to phase D.
       fall to 2 levels above the floor. FlakScatter of Inviso shots
       ported (Move_To 0x004616B0). docs/findings.md "Flak against
       jumpjets".
+- [ ] Phase 7 plays not passing on the host before this change either
+      (checked with the build of b9f2089, 2026-12-06): phase7-sov05-win
+      (frame 9933 "Player Near Tower" did not fire) and
+      phase5-airattack (its waits name the unique IDs 1017809/1017810;
+      the run gives 1017817/1017818, the attack itself works).
 - [ ] Bullet rest: the Inviso line obstacle test (0x00569FB0), the
       Inaccurate+Arcing+FlakScatter scatter of Fire_At (0x006CAE16),
       the shooter-moving inaccuracy (0x006CAD04), Move_To's target point
@@ -2003,7 +2008,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
-| SOV11 | yes | the player's Kirovs bomb CARUS03 (real, round Yuri's base, frame 7370) | yes | none | — |
+| SOV11 | yes | the conscripts, Rhinos and Apocalypse destroy the two flak cannons at the start corner, the Kirovs fly west round the other flak and Yuri's base and bomb CARUS03 (real, frame 13323) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
 - [x] The failing play (SOV07): passes since the flak fix (2026-12-06).
