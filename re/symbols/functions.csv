@@ -13579,7 +13579,7 @@ game.exe,0x006bb260,,Team.cpp,unknown,calls
 game.exe,0x006bb310,,Team.cpp,unknown,order
 game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
-game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
+game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry; ALL05 agent: the quarry search skips targets disguised to the team's house (vtable +0xC4) unless the leader's type has DetectDisguise=, as Evaluate_Object 0x006C5CB2"
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
 game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY
 game.exe,0x006bbbb0,TeamClass::TMission_Guard,Team.cpp,reconstructed,"inferred name; script action 11 (assign mission), never completes; port RA2/Team.cpp Script_Assign_Mission"

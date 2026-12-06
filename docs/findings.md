@@ -6262,3 +6262,65 @@ is gone; units pick targets as game.exe does in every session type.
 - **Approach_Target** (0x004C4C30, notes): `HunterSeeker=` is TechnoType
   `+0xAF2` (such units head for the target itself), `CanApproachTarget=`
   `+0xAFB`. The ring search is still not ported.
+
+## Power, blackout and disguise: ALL05 without stand-ins (Phase 7 m7.4, ALL05 agent, 2026-12-06)
+
+- **Is the building on?** BuildingClass vtable `+0x30C` (0x00450360,
+  name inferred Is_Powered_On): off when the building is switched off
+  (`+0x530`, unless two or more "overpowerers" `+0x54C` feed it), the
+  techno's `+0x3FC` timer runs, it is dead or typeless, or the type is
+  `Powered=` (`+0x1217`) with a positive `Power=` drain (`+0xC6C`),
+  `TogglePower=` (`+0x11FE`, default yes) and its house's power fraction
+  is below 1.0. `NeedsEngineer=` (`+0x1206`) asks the engineer flag
+  `+0x59C`. The port keeps the drain/fraction test and the switch; the
+  overpowering, the `+0x3FC` timer and the engineer flag are not kept.
+- **Can_Fire** (vtable `+0x368`, 0x004443B0): a CanBeOccupied building
+  without occupants is FIRE_ILLEGAL, `+0x135D` gives FIRE_CANT, an
+  unpowered building FIRE_CANT, `+0x5D8` FIRE_REARM; then TechnoClass's
+  test and a turret facing check. The port does the power test and
+  falls through to TechnoClass (Tesla coils at low power or in a
+  blackout no longer fire).
+- **Power blackout.** HouseClass 0x004F5800 sets the recalc flag
+  `+0x5668` and starts the CDTimer at `+0x1EC`/`+0x1F4` with Rules
+  `SpyPowerBlackout` (`+0xB74`, [General], 1000 frames).
+  Recalc_Power (0x004F2CC0) takes the output as 0 while the timer runs;
+  HouseClass::AI (0x004E411C) stops it at Remaining()==1 and
+  recalculates. Saved at `+0x1EC`/`+0x1F4`. Building_Infiltrate
+  (0x00452390) calls it when a spy enters a building with `Power=` > 0
+  and speaks EVA_PowerSabotaged (owner) or EVA_BuildingInfiltrated +
+  EVA_EnemyBasePoweredDown (spy's player).
+- **Disguise in targeting.** TechnoClass vtable `+0xC4` (0x0041B420,
+  name inferred Is_Disguised_To) answers `+0x170`; InfantryClass
+  (0x00509390) adds: the spy's house is no ally of the viewer, no
+  sensors of the viewer over the cell (`+0xAC`, not kept), and the look
+  (`+0x410`) is the viewer's own, an ally's or none. Evaluate_Object
+  (0x006C5CB2) rejects such a target unless the viewer's type has
+  `DetectDisguise=` (`+0xAF9`); an AI house still takes it by chance
+  while the target's `+0x184` timer runs (Rules `+0xC08`), not kept.
+  The port tests it in the threat scan and in Team_Quarry.
+  `PermaDisguise=` (`+0xAF8`, InfantryClass 0x00509330 / TechnoClass
+  0x006C1A70) disguises as the own house, which fools no enemy: a spy
+  must "attack" an enemy soldier (MakeupKit) to take his look.
+- **ALL05 the intended way** (tests/autotest/phase7-all05-win): the
+  spies take a RedTeam conscript's look and walk past the Tesla coils;
+  one enters the NAPOWR at 104,102 (RedTeam blackout, frame ~1547),
+  Tanya clears the gate guards, two spies enter the battle lab
+  ("BattleLab Entered", "Resize Player View"). The next batch comes only
+  when all spies are used up: one blacks out RedTeam again (~4240) so
+  Tanya walks to the prison (45,86, "Prisoners 1b" ~6389); the other two
+  enter OrangeTeam's NAPOWR at 50,68 one after the other (~8620,
+  ~9570): one blackout of 1000 frames is too short for the Grizzly to
+  shell the silo at 56,63 (~560 frames from 52,64) and get past the
+  coils 44,61 / 44,65 / 37,45 on the only road north (west round 38,49).
+  It waits at 49,22 out of every coil's reach until a spy of the third
+  batch blacks out YellowTeam (NAPOWR 60,32, ~13680) and shells the silo
+  at 65,40 from 63,36 (its south side 65,47 is not reachable; the east
+  strip around 66,73 is a dead end). Victory 2 at frame ~14650.
+- **Open: Tanya's C4 on a 1x1 building.** MISSION_SABOTAGE (0x11):
+  Per_Cell_Process (0x00501773) plants the bomb only in the building's
+  cell, but WalkLocomotion's Set_Head_To (0x0071F590) forces the spot
+  only for missions 7/8/9/0xB/0x19 and Find_Infantry_Spot (0x004764B0)
+  refuses building cells, so she stops next to it.
+- **Spies stuck at 39,55** when sent to OrangeTeam's power plants
+  at 50,58 (earlier attempts); 50,68 and YellowTeam's 60,32 are
+  reachable. Not analysed.

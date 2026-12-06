@@ -1,55 +1,79 @@
 # Phase 7 m7.4: the scripted player of phase7-all05-win.txt (RA2_PLAY,
-# retro68/RA2/CampaignPlay.cpp). Map ALL05S.MAP. Stand-ins: the Tesla
-# coils (destroy TESLA: RedTeam's six, OrangeTeam's three at the second
-# silo; the count is logged) and the battle lab's guards Tanya leaves
-# (destroy E2@101,92,8; counted). Since the defenses pick their own
-# targets (0x006C7AC0) the coils at the gate kill Tanya, the coils at
-# Orange's base the Grizzly, and the guards the spies; in the exe a spy in
-# a power plant blacks the base out (HouseClass 0x004F5800), Powered=
-# defenses go offline, and disguised spies are not attacked. None of
-# that is ported yet (docs/todo.md).
-# 1. The only road through the sandbag wall north of 101,104 is held by
-#    three RedTeam E2s (102,103 / 102,104 / 103,104); a spy bumps into
-#    them (Can_Enter_Cell 0x00503190: the MakeupKit has Damage=1, so an
-#    enemy infantry is MOVE_DESTROYABLE). Tanya clears them (real combat).
-# 2. The three spies (Agent=) enter the battle lab NATECH at 100,94
-#    (mission Capture; Per_Cell_Process 0x00500AA0 -> 0x00452390):
-#    "BattleLab Entered" ... "Resize Player View" (action 40: LocalSize,
-#    zones).
-# 3. The silos stand inside closed NAWALL rings; Tanya's weapons have no
-#    Wall= warhead, so she cannot reach them (in the exe as well). Tanya
-#    destroys the prison CAMISC01 at 45,86 ("Prisoners 1", strength 1);
-#    the captives join the player ("Prisoners 1b": a Grizzly MTNK and
-#    four GIs).
-# 4. The Grizzly breaks out of the prison fence and shells both silos
-#    from outside the walls (ring search 0x004C4C30): "Nuke 1/2
-#    Destroyed" (locals 0, 1), "Victory 1", "Victory 2" (win).
-after 700
-destroy TESLA
+# retro68/RA2/CampaignPlay.cpp). Map ALL05S.MAP, won the intended way
+# with spies and Tanya; no stand-ins (no `destroy`).
+# The tools: a spy that "attacks" an enemy soldier takes his look
+# (MakeupKit; disguised spies are passed over by the defenses and the
+# patrols, Evaluate_Object 0x006C5CB2); a spy that enters a power plant
+# blacks its house out for SpyPowerBlackout (1000) frames (HouseClass
+# 0x004F5800), and Powered= defenses (Tesla coils) cannot fire while
+# the house lacks power (BuildingClass 0x00450360 / 0x004443B0). The
+# house Spies gets three spies at a time; the next three come when all
+# are used up ("Spies Dead N" ... "Change Spies House").
+# 1. Batch 1: a spy blacks out RedTeam (NAPOWR 104,102); Tanya clears
+#    the conscripts on the road north and at the sandbag gate (real
+#    combat); the other two spies enter the battle lab NATECH 100,94:
+#    "BattleLab Entered" ... "Resize Player View" (the map grows).
+# 2. Batch 2: one spy blacks out RedTeam again while Tanya walks south
+#    of the coils (102,112) to the prison CAMISC01 at 45,86, which she
+#    destroys ("Prisoners 1b": a Grizzly MTNK and four GIs join). The
+#    other two wait at 52,74 / 55,75.
+# 3. Both enter OrangeTeam's NAPOWR at 50,68 one after the other (two
+#    blackouts back to back): the Grizzly breaks the prison fence and
+#    shells the walled silo at 56,63 ("Nuke 2 Destroyed"), then drives
+#    north past Orange's coils (44,61 / 44,65 / 37,45) and waits at
+#    49,22, out of every coil's reach.
+# 4. Batch 3: a spy blacks out YellowTeam (NAPOWR 60,32); the Grizzly
+#    shells the silo at 65,40 from 63,36 ("Nuke 1 Destroyed"),
+#    "Victory 1", "Victory 2" (win). Frames are for the seed in the .txt.
+wait_trigger Change Spies House | 2000
+after 10
+# Batch 1 takes the look of RedTeam's conscripts.
+select SPY
+attack_all E2 house=3
+after 60
+select SPY
+move 102 107
+after 5
+select SPY count=1
+capture 104 102
 # The RedTeam E2s on the road north fire on Tanya (auto-targeting,
-# 0x006C7AC0); she clears them group by group, then the gate.
+# 0x006C7AC0); she clears them group by group, then the gate (the
+# first blackout, frame ~1547, keeps the coils there quiet).
 select TANY
 fight E2@106,126,6 house=3 | 1200
+wait_fewer SPY 3 | 2000
 select TANY
-fight E2@102,110,4 house=3 | 1200
+fight E2@102,110,4 house=3 | 600
 select TANY
 attack_all E2@102,104,2 house=3
-wait_gone E2@102,104,0 house=3 | 1200
+wait_gone E2@102,104,0 house=3 | 600
 attack_all E2@102,104,2 house=3
-wait_gone E2@103,104,0 house=3 | 1200
+wait_gone E2@103,104,0 house=3 | 600
 attack_all E2@102,104,2 house=3
-wait_gone E2@102,103,0 house=3 | 1200
-# The battle lab's guards (they would shoot the spies).
+wait_gone E2@102,103,0 house=3 | 600
 select TANY
-fight E2@101,92,8 house=3 | 2000
-dump TANY
-# Stand-in: the guards Tanya has not shot by then (disguised spies are
-# not targeted in the exe; not ported).
-destroy E2@101,92,8 house=3
+move 103 103
+# The disguised spies walk past the lab's guards.
 select SPY
 capture 100 94
 wait_trigger BattleLab Entered | 3000
+# Batch 2.
+wait_trigger Spies Dead 1d | 3000
+select SPY
+attack_all E2 house=3
+after 60
+select SPY count=1
+capture 104 102
 wait_trigger Resize Player View | 3000
+select SPY@111,141,0
+move 52 74
+select SPY@111,141,0 count=1
+move 55 75
+# The second RedTeam blackout (frame ~4240): Tanya to the prison.
+wait_fewer SPY 3 | 2000
+select TANY
+move 102 112
+wait_near TANY 102 112 1 | 600
 select TANY
 attack 45 86
 wait_trigger Prisoners 1b | 6000
@@ -59,14 +83,35 @@ dump MTNK
 # breaks the fence at 44,80 (force-fire on the wall).
 select MTNK
 attack 44 80
-after 300
-select MTNK
-attack 65 40
-wait_trigger Nuke 1 Destroyed | 9000
-dump MTNK
+wait_count SPY@52,74,1 1 | 2500
+wait_count SPY@55,75,1 1 | 500
+# OrangeTeam blackout 1 (frame ~8620) and 2 (~9570).
+select SPY@52,74,1
+capture 50 68
+after 860
+select SPY@55,75,1
+capture 50 68
+after 50
 select MTNK
 attack 56 63
-wait_trigger Nuke 2 Destroyed | 9000
+wait_trigger Nuke 2 Destroyed | 1500
+dump MTNK
+select MTNK
+move 49 22
+wait_fewer SPY 1 | 600
+# Batch 3: YellowTeam blackout (frame ~13680).
+wait_trigger Spies Dead 2d | 2500
+after 10
+select SPY
+attack_all E2 house=3
+after 60
+select SPY count=1
+capture 60 32
+wait_fewer SPY 3 | 6000
+dump MTNK
+select MTNK
+attack 65 40
+wait_trigger Nuke 1 Destroyed | 1500
 dump MTNK
 wait_trigger Victory 2 | 3000
 log victory trigger fired

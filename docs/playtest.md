@@ -892,3 +892,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg. Über
       Yuris Basis (Mitte der Karte) übernehmen Yuris die Kirows; im
       Bogen westlich herum fliegen.
+- [ ] Stromausfall durch Spion (ALL05, fc0a14b): einen Spion in ein
+      sowjetisches Kraftwerk schicken → EVA meldet die Infiltration, die
+      Tesla-Spulen dieses Hauses schießen etwa 1000 Takte lang nicht
+      (ca. 70 s bei normaler Geschwindigkeit), danach wieder.
+- [ ] Verkleidete Spione (ALL05, 0155cfe/d41d1a6): Spion auf einen
+      Wehrpflichtigen ansetzen → er sieht wie ein sowjetischer Soldat aus
+      und Tesla-Spulen, Soldaten und Streifen beschießen ihn nicht; ein
+      unverkleideter Spion wird beschossen.
+- [ ] ALL05 wie gedacht gewinnen (noch nicht committet): Spione
+      verkleiden, Kraftwerk 104,102 → Tanya räumt das Tor, zwei Spione
+      ins Kampflabor; neue Spione: wieder Kraftwerk, Tanya zum Gefängnis;
+      die anderen beiden nacheinander ins orange Kraftwerk 50,68, der
+      Grizzly bricht den Zaun, zerstört das Silo 56,63 und fährt an den
+      Spulen vorbei nach Norden (49,22); ein Spion der dritten Gruppe ins
+      gelbe Kraftwerk 60,32, der Grizzly zerstört das Silo 65,40 → Sieg.
