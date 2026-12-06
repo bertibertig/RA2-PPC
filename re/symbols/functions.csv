@@ -915,7 +915,7 @@ game.exe,0x0041b3e0,TechnoClass::vfcd,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b3f0,TechnoClass::vfe8,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b400,TechnoClass::vff0,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b410,TechnoClass::vf30,Techno.CPP,named,rtti:ra1
-game.exe,0x0041b420,TechnoClass::vf31,Techno.CPP,named,rtti:ra1
+game.exe,0x0041b420,TechnoClass::Is_Disguised_To,Techno.CPP,reconstructed,"inferred name (vtable +0xC4): +0x170; port RA2/Techno.h"
 game.exe,0x0041b430,TechnoClass::vf100,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b440,TechnoClass::vf102,Techno.CPP,named,rtti:ra1
 game.exe,0x0041b450,FootClass::vf9c,Foot.cpp,named,rtti:ra1
@@ -1706,7 +1706,7 @@ game.exe,0x004440e0,BuildingClass::vf29,Building.cpp,named,rtti:ra1
 game.exe,0x004442b0,BuildingClass::vf119,Building.cpp,named,rtti:ra1
 game.exe,0x0044432d,,Building.cpp,unknown,order
 game.exe,0x00444340,BuildingClass::vf13,Building.cpp,named,rtti:ra1
-game.exe,0x004443b0,BuildingClass::vfda,Building.cpp,named,rtti:ra1
+game.exe,0x004443b0,BuildingClass::Can_Fire,Building.cpp,partial,"vtable +0x368; ALL05: unpowered (vtable +0x30C) -> FIRE_CANT, then TechnoClass's test; occupants (+0x121E/+0x564), +0x135D, +0x5D8 and the turret facing test not ported; port RA2/Building.cpp"
 game.exe,0x004444b0,,Building.cpp,unknown,calls
 game.exe,0x00444580,BuildingClass::vf11f,Building.cpp,named,rtti:ra1
 game.exe,0x00444660,BuildingClass::Set_Owner,Building.cpp,partial,"inferred name (vtable +0x378); campaign pass 2: factory flag, recalc; port RA2/Building.cpp; was: rtti:ra1"
@@ -1799,7 +1799,7 @@ game.exe,0x0044f800,,Building.cpp,unknown,order
 game.exe,0x0044f8e0,,Building.cpp,unknown,order
 game.exe,0x0044fa40,,Building.cpp,unknown,order
 game.exe,0x0044fb50,BuildingClass::vfea,Building.cpp,named,rtti:ra1
-game.exe,0x00450360,BuildingClass::vfc3,Building.cpp,named,rtti:ra1
+game.exe,0x00450360,BuildingClass::Is_Powered_On,Building.cpp,partial,"inferred name (vtable +0x30C); ALL05: switched on (+0x530), alive, Powered= drainer with TogglePower= needs Power_Fraction 1.0; overpowerers (+0x54C), +0x3FC timer, NeedsEngineer not kept; port RA2/Building.cpp"
 game.exe,0x00450400,BuildingClass::vf121,Building.cpp,named,rtti:ra1
 game.exe,0x00450550,BuildingClass::vf120,Building.cpp,named,rtti:ra1
 game.exe,0x004506b0,BuildingClass::vf123,Building.cpp,named,rtti:ra1
@@ -1827,7 +1827,7 @@ game.exe,0x00452060,BuildingClass::vf4f,Building.cpp,named,rtti:ra1
 game.exe,0x004521b0,BuildingClass::vffe,Building.cpp,named,rtti:ra1
 game.exe,0x004521e0,,Building.cpp,unknown,order
 game.exe,0x00452220,BuildingClass::vfbe,Building.cpp,named,rtti:ra1
-game.exe,0x00452390,BuildingClass::Infiltrate,Building.cpp,partial,"inferred name; Phase 7 m7.4 (ALL05): a spy enters; tech/factory flags house +0x204..+0x207; radar, power blackout, superweapon reset, money theft, EVA not ported; port RA2/Building.cpp Building_Infiltrate"
+game.exe,0x00452390,BuildingClass::Infiltrate,Building.cpp,partial,"inferred name; Phase 7 m7.4 (ALL05): a spy enters; tech/factory flags house +0x204..+0x207; ALL05: the power blackout (0x004F5800) with its EVA lines; radar reset, superweapon reset, money theft and the other EVA lines not ported; port RA2/Building.cpp Building_Infiltrate"
 game.exe,0x004527e0,BuildingClass::Is_Undeployable,Building.cpp,reconstructed,rtti:ra1 vf1f (vtable +0x7C); inferred name; UndeploysInto && !ConstructionYard; port RA2/Base.cpp Base_Area_Excluded
 game.exe,0x00452800,,Building.cpp,unknown,order
 game.exe,0x00452860,,Building.cpp,unknown,order
@@ -5458,7 +5458,7 @@ game.exe,0x004f1e50,HouseClass::Anti_Air_Defenses,House.CPP,partial,inferred nam
 game.exe,0x004f1ff0,HouseClass::Anti_Armor_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
 game.exe,0x004f2190,HouseClass::Anti_Infantry_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
 game.exe,0x004f2350,,House.CPP,unknown,calls
-game.exe,0x004f2cc0,HouseClass::Recalc_Power,House.CPP,reconstructed,m5.4; port RA2/House.cpp
+game.exe,0x004f2cc0,HouseClass::Recalc_Power,House.CPP,reconstructed,"m5.4; ALL05: the blackout timer (+0x1EC) zeroes the output; port RA2/House.cpp"
 game.exe,0x004f2e50,,House.CPP,unknown,calls
 game.exe,0x004f2fc0,,House.CPP,unknown,calls
 game.exe,0x004f30d0,,House.CPP,unknown,order
@@ -5484,7 +5484,7 @@ game.exe,0x004f5320,,House.CPP,unknown,order
 game.exe,0x004f5400,,House.CPP,unknown,order
 game.exe,0x004f5490,,House.CPP,unknown,calls
 game.exe,0x004f5570,,House.CPP,unknown,near
-game.exe,0x004f5800,,Techno.CPP,unknown,near
+game.exe,0x004f5800,HouseClass::Power_Blackout,Techno.CPP,reconstructed,"inferred name; ALL05: blackout timer +0x1EC (Rules SpyPowerBlackout), recalc flag +0x5668; port RA2/House.cpp"
 game.exe,0x004f5840,,Techno.CPP,unknown,near
 game.exe,0x004f5880,,Techno.CPP,unknown,near
 game.exe,0x004f58a0,HouseClass::Armor_Multiplier,Techno.CPP,reconstructed,m5.3 finishing (name inferred); port RA2/Techno.cpp Armor_Multiplier
@@ -5863,7 +5863,7 @@ game.exe,0x00509200,InfantryClass::Get_Disguise,Infantry.CPP,reconstructed,infer
 game.exe,0x00509270,InfantryClass::Get_Disguise_House,Infantry.CPP,reconstructed,inferred name; vtable +0xCC; Phase 7 m7.4; port RA2/Infantry.cpp
 game.exe,0x005092b0,InfantryClass::Disguise_As,Infantry.CPP,reconstructed,inferred name; Phase 7 m7.4 (spy MakesDisguise); port RA2/Infantry.cpp
 game.exe,0x00509330,InfantryClass::vf100,Infantry.CPP,named,rtti:ra1
-game.exe,0x00509390,InfantryClass::vf31,Infantry.CPP,named,rtti:ra1
+game.exe,0x00509390,InfantryClass::Is_Disguised_To,Infantry.CPP,partial,"inferred name (vtable +0xC4); ALL05: disguised, the spy's house no ally of the viewer, the look the viewer's own or an ally's (or none); the cell's sensor counts (+0xAC) not kept; port RA2/Infantry.cpp"
 game.exe,0x00509450,InfantryClass::vf112,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509460,InfantryClass::vf113,Infantry.CPP,named,rtti:ra1
 game.exe,0x00509470,InfantryClass::vf136,Infantry.CPP,named,rtti:ra1
@@ -13579,7 +13579,7 @@ game.exe,0x006bb260,,Team.cpp,unknown,calls
 game.exe,0x006bb310,,Team.cpp,unknown,order
 game.exe,0x006bb3b0,,Team.cpp,unknown,order
 game.exe,0x006bb420,,Team.cpp,unknown,order
-game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry
+game.exe,0x006bb480,TeamClass::TMission_Attack,Team.cpp,partial,"inferred name; m5.5 port RA2/HouseAI.cpp Team_Attack; Greatest_Threat simplified to the nearest quarry; ALL05 agent: the quarry search skips targets disguised to the team's house (vtable +0xC4) unless the leader's type has DetectDisguise=, as Evaluate_Object 0x006C5CB2"
 game.exe,0x006bb5f0,,Team.cpp,unknown,calls
 game.exe,0x006bb8b0,TeamClass::Coordinate_Deploy,Team.cpp,partial,inferred name; campaign pass: script action 9 for units that deploy into a building; port RA2/Team.cpp SCRIPT_DEPLOY
 game.exe,0x006bbbb0,TeamClass::TMission_Guard,Team.cpp,reconstructed,"inferred name; script action 11 (assign mission), never completes; port RA2/Team.cpp Script_Assign_Mission"
@@ -13740,7 +13740,7 @@ game.exe,0x006c51a0,TechnoClass::vfd7,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5200,TechnoClass::vfd6,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5240,TechnoClass::vf54,Techno.CPP,named,rtti:ra1
 game.exe,0x006c5270,,Techno.CPP,unknown,calls
-game.exe,0x006c5570,,Techno.CPP,unknown,calls
+game.exe,0x006c5570,TechnoClass::Evaluate_Object,Techno.CPP,partial,"inferred name; ALL05: only the disguise test (0x006C5CB2: vtable +0xC4 against the viewer's house, DetectDisguise= +0xAF9; the +0x184 timer / Rules +0xC08 chance for AI houses not kept) in Threat_Candidate; the rest not ported; port RA2/Techno.cpp"
 game.exe,0x006c6130,,Techno.CPP,unknown,calls
 game.exe,0x006c6350,,Techno.CPP,unknown,calls
 game.exe,0x006c6530,TechnoClass::Greatest_Threat,Techno.CPP,partial,"inferred name (vtable +0x36C); m7.4: NoAutoFire (+0xAEC) of a human house, range from Guard_Range / max weapon range +1 cell (AirRangeBonus 0); Evaluate_Object 0x006C5570 not ported (nearest candidate first); port RA2/Techno.cpp"

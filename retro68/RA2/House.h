@@ -14,6 +14,7 @@
 #include "Abstract.h"
 #include "Coord.h"
 #include "Typelist.h"
+#include "Ftimer.h"
 
 class HouseTypeClass;
 class BuildingClass;      // m5.4
@@ -203,6 +204,13 @@ public:
     // game.exe 0x004F2CC0 (inferred name Recalc_Power): the buildings'
     // output and drain, the factories' rates.
     void Recalc_Power(void);
+    // game.exe 0x004F5800 (a spy in a power plant, BuildingClass
+    // 0x00452390): the house's output counts 0 for `frames` (Rules
+    // SpyPowerBlackout) and the power is recounted.
+    void Power_Blackout(int frames);
+    // +0x1EC: the blackout timer (Recalc_Power reads it; HouseClass::AI
+    // recounts the power in its last frame).
+    CDTimerClass BlackoutTimer;
     // game.exe 0x004F3170 (Update_FactoriesQueues): queued types no
     // longer buildable dropped, factories halted without a powered
     // factory building or run again.

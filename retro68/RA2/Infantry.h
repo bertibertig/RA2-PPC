@@ -158,6 +158,8 @@ public:
     // (Without `raw` the player's allies see the real type and house.)
     ObjectTypeClass const *Get_Disguise(bool raw) const;
     HouseClass *Get_Disguise_House(bool raw) const;
+    // vtable +0xC4 (game.exe 0x00509390; Techno.h).
+    virtual bool Is_Disguised_To(HouseClass const *house) const;
     // Per_Cell_Process's spy branch (0x00500AA0 -> BuildingClass
     // 0x00452390): Building.cpp's Building_Infiltrate.
     // ---- end ----

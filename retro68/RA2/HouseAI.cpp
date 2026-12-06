@@ -1334,6 +1334,7 @@ struct QuarrySearch {
     CoordStruct From;
     TechnoClass *Best;
     int BestDistance;
+    bool DetectDisguise;  // the leader's type (ALL05)
 };
 
 void Quarry_Test(TechnoClass *t, QuarrySearch &s)
@@ -1343,6 +1344,11 @@ void Quarry_Test(TechnoClass *t, QuarrySearch &s)
     if (t->House->Is_Ally(s.House) || Is_Passive(t->House) || (s.Only != 0 && t->House != s.Only))
         return;
     if (!Is_Quarry(t, s.Quarry))
+        return;
+    // ALL05: the exe's Greatest_Threat goes through Evaluate_Object
+    // (0x006C5CB2): a target disguised to the house's eyes is passed over
+    // without DetectDisguise= (Techno.cpp Threat_Candidate).
+    if (!s.DetectDisguise && t->Is_Disguised_To(s.House))
         return;
     int d = Flat_Distance(t->Center_Coord(), s.From);
     if (s.Best == 0 || d < s.BestDistance) {
@@ -1364,6 +1370,8 @@ TechnoClass *Team_Quarry(TeamClass *team, FootClass *leader, int quarry)
     s.From = leader->Center_Coord();
     s.Best = 0;
     s.BestDistance = 0;
+    TechnoTypeClass const *type = leader->Techno_Type_Class();
+    s.DetectDisguise = type != 0 && type->DetectDisguise;
     for (int i = 0; i < Buildings.Count(); i++)
         Quarry_Test(Buildings[i], s);
     for (int i = 0; i < Units.Count(); i++)

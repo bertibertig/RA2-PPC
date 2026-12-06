@@ -1,12 +1,11 @@
 # Phase 7 m7.4: ALL05 won by the scripted player phase7-all05-win.play
 # (RA2_PLAY, CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION.
-# Tanya clears the gate, the spies infiltrate the battle lab (the map
-# grows), Tanya frees the prisoners, their Grizzly destroys both silos.
-# Then Victory 2, Do_Win, the score and MapSel's next link. Stand-ins:
-# 25 objects (destroy TESLA: 15 Tesla coils at frame 701; destroy
-# E2@101,92,8: 10 battle lab guards at frame 3473), because the spy's
-# power blackout, Powered= defenses and the disguise in targeting are
-# not ported (see the play file).
+# Disguised spies black out RedTeam, Tanya clears the gate, the spies
+# infiltrate the battle lab (the map grows), Tanya frees the prisoners
+# during a second RedTeam blackout, two OrangeTeam blackouts let their
+# Grizzly destroy the first silo and pass the coils, a YellowTeam
+# blackout the second. Then Victory 2 (frame ~14650), Do_Win, the score
+# and MapSel's next link. No stand-ins (see the play file).
 timeout 1500
 env RA2_SEED 0x01D1B1A1
 env RA2_FAST 1

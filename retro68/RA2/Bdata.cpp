@@ -174,6 +174,7 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     Wall(false),
     Capturable(false),
     Powered(false),
+    TogglePower(true),
     CanBeOccupied(false),
     MaxNumberOccupants(0),
     Upgrades(0),
@@ -309,6 +310,8 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
         FactoryType = RTTI_From_Name(buffer);
     if (ini.Get_String(ID, "FreeUnit", "", buffer, sizeof(buffer)) != 0)
         FreeUnit = UnitTypeClass::Find_Or_Make(buffer);
+    // 0x0045A06F: TogglePower= (Is_Powered_On 0x00450360 reads it).
+    TogglePower = ini.Get_Bool(ID, "TogglePower", TogglePower);
     // m6.3: 0x0045A08x (after HoverPad=, IsTemple=, IsPlug=, TogglePower=).
     BuildupSound = Read_Sound(ini, ID, "BuildupSound", BuildupSound);
     PackupSound = Read_Sound(ini, ID, "PackupSound", PackupSound);

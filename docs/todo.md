@@ -1220,6 +1220,14 @@ belong to phase D.
 - [ ] Building power test before firing (BuildingClass Can_Fire
       0x004443B0, vtable +0x30C 0x00450360): an unpowered Tesla coil
       fires in the port.
+- [ ] Flak against jumpjets (SOV07): FlakProj shells (AA, Inaccurate,
+      FlakScatter) burst ~330 leptons below a hovering rocketeer, so the
+      air pass of Explosion_Damage (m7.4, 0x0047E2C0) never reaches it;
+      trace the bullet's flight and detonation against air targets
+      (BulletClass AI, FlakScatter) and the jumpjet's
+      height.
+- [x] Building power test before firing (BuildingClass Can_Fire
+      0x004443B0, vtable +0x30C 0x00450360; ALL05 agent).
 - [ ] Loaddlg.cpp's delete question calls the C library's swprintf with
       the 16-bit wchar_t (Sidebar.cpp's queue count crashed the same way;
       use Wide_Format).
@@ -1991,7 +1999,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
 | ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
-| ALL05 | yes | Tanya fights her way to the gate, the spies infiltrate the battle lab, "Resize Player View" grows the map, Tanya frees the prisoners, their Grizzly breaks the prison fence and destroys both walled silos | yes | 25 (15 Tesla coils, 10 battle lab guards) | spy power blackout (0x004F5800), Powered= defenses offline, disguise in targeting; then drop the stand-ins |
+| ALL05 | yes | disguised spies black out RedTeam (power plant), Tanya clears the gate, two spies infiltrate the battle lab ("Resize Player View" grows the map), the next batch blacks out RedTeam again for Tanya's way to the prison and OrangeTeam twice (one plant, back to back) while the Grizzly breaks the prison fence, destroys the silo at 56,63 and passes the coils; a spy of the third batch blacks out YellowTeam for the silo at 65,40 (all real, Victory 2 at frame ~14650) | yes | none | radar/superweapon/money infiltration effects; Tanya's C4 on a 1x1 building (she stops next to it) |
 | ALL06 | yes | attack on country 15 (real, 2400 frames) | yes | countries 15, 14 (207 objects) | build and fight the base |
 | ALL07 | yes | — | yes | country 14's buildings (44) | as ALL06 |
 | ALL08 | yes | paradrop, "...Landers" teams change house (real) | yes | countries 14, 15 (173) | as ALL06 |
@@ -2024,18 +2032,26 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       (ALL04's destroyers found no path to one, and
       Is_Destination_Reachable answers yes everywhere for ships: the
       naval zones need a look); other targets still go to their cell.
-- [ ] Spy infiltration (0x00452390): the flags and the tech recheck are
-      ported; the radar reset (0x004F5880), the power blackout
-      (0x004F5800: house +0x5668, timer +0x1EC..+0x1F4, Rules
-      SpyPowerBlackout), the superweapon reset (0x0069EBB0), the money
-      theft and EVA are logged unported. The disguise (+0x170,
-      +0x40C/+0x410) is kept but targeting (Evaluate_Object 0x006C5570),
-      guard scans and drawing ignore it. ALL05 needs all three since the
-      defenses pick their own targets: the map's hint "Power Plant 1"
-      sends a spy into a power plant, the blackout takes the Tesla coils
-      offline, and the disguised spies walk past the guards.
-- [ ] Powered= defenses at low power or in a blackout (the Tesla coils
-      stay online whatever the power; not ported).
+- [ ] Spy infiltration (0x00452390): the flags, the tech recheck and
+      (ALL05 agent) the power blackout (0x004F5800, timer +0x1EC, Rules
+      SpyPowerBlackout, its EVA lines) are ported; the radar reset
+      (0x004F5880), the superweapon reset (0x0069EBB0), the money theft
+      and the other EVA lines are logged unported. The disguise is
+      honoured by the threat scan (Is_Disguised_To vtable +0xC4,
+      DetectDisguise=); not: the AI's chance on a target whose +0x184
+      timer runs (Rules +0xC08), the cell sensors (+0xAC), PermaDisguise
+      (InfantryClass 0x00509330 / TechnoClass 0x006C1A70), the guard
+      scans' and Can_Enter_Cell's disguise tests, the drawing.
+- [x] Powered= defenses at low power or in a blackout (ALL05 agent:
+      BuildingClass Is_Powered_On 0x00450360 / Can_Fire 0x004443B0).
+      Not kept: overpowering (+0x54C), the +0x3FC timer, NeedsEngineer=,
+      the occupants and +0x135D/+0x5D8 fire errors.
+- [ ] Tanya's C4 (MISSION_SABOTAGE) on a 1x1 building: she walks to the
+      neighbouring cell and stays (WalkLocomotion Set_Head_To 0x0071F590
+      forces the spot only for missions 7/8/9/0xB/0x19, and
+      Find_Infantry_Spot refuses building cells), so Per_Cell_Sabotage
+      never runs; find how the exe gets a C4 infantry into the cell
+      (ALL05 does not need it).
 - [ ] Trigger action 40 (Resize Player View, 0x006B1650): the radar
       rebuild (0x00631D40/0x00634030), the building blips (vtable
       +0x42C) and the EVA line are not ported.

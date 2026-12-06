@@ -144,6 +144,14 @@ public:
     // game.exe 0x00449D40 / 0x00449DD0: the power the building gives
     // (scaled by its health) and takes.
     int Power_Output(void) const;
+    // vtable +0x30C (game.exe 0x00450360, inferred name Is_Powered_On):
+    // the building works (fires, ...): switched on (+0x530), alive, and
+    // a Powered= drainer with TogglePower= only while its house has full
+    // power (Power_Fraction, a spy's blackout gives 0).
+    bool Is_Powered_On(void) const;
+    // vtable +0x368 (game.exe 0x004443B0): TechnoClass's fire test after
+    // the building's own (unpowered: FIRE_CANT).
+    virtual int Can_Fire(AbstractClass *target, int which, bool check_range) const;
     int Power_Drain(void) const;
     // vtable +0xF8 (Exit_Object, partial): a new unit out of the factory.
     // Port: put on the nearest free cell around the foundation (the
