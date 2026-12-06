@@ -18,6 +18,7 @@
 #include "Scenario.h"
 #include "Session.h"
 #include "Stringtable.h"
+#include "Widestr.h"
 #include "ra2_autotest.h"
 #include "ra2_platform.h"
 
@@ -571,8 +572,12 @@ bool LoadOptionsClass::Process(void)
                 continue;
             }
             wchar_t question[0x180];
-            swprintf(question, 0x180, L"%ls %ls", StringTable::LoadString("TXT_DELETE_FILE_QUERY", 0, kFile, 0x26D),
-                     file->Description);
+            // The exe's swprintf(L"%s %s"); the C library's swprintf
+            // expects a 32-bit wchar_t (Widestr.h).
+            Wide_Ncpy(question, StringTable::LoadString("TXT_DELETE_FILE_QUERY", 0, kFile, 0x26D), 0x17F);
+            question[0x17F] = 0;
+            Wide_Ncat(question, L" ", 0x17F - Wide_Len(question));
+            Wide_Ncat(question, file->Description, 0x17F - Wide_Len(question));
             WWMessageBox box("");
             int answer = box.Process(question, StringTable::LoadString("TXT_YES", 0, kFile, 0x278),
                                      StringTable::LoadString("TXT_NO", 0, kFile, 0x278), 0, 0);

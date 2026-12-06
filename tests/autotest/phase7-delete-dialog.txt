@@ -1,0 +1,44 @@
+# Phase 7: the in-game delete dialog. Saves as phase7-save-dialog.txt,
+# closes the message box, opens Escape -> "Einsatz löschen", picks the
+# third entry and asks to delete it; the shot shows the question
+# ("Diesen Einsatz löschen? <Beschreibung>", Loaddlg.cpp, 16-bit text).
+timeout 300
+env RA2_SEED 0x01D1B1A1
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 300 300
+wait 6000
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 555 289
+wait 3000
+shot p7-save-s00-dialog.bmp
+click 555 240
+wait 6000
+shot p7-save-s01-saved.bmp
+click 468 373
+wait 3000
+key Escape
+wait 4000
+click 555 314
+wait 3000
+click 60 129
+wait 1000
+click 555 240
+wait 3000
+shot p7-delete-q.bmp
+quit
