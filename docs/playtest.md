@@ -900,7 +900,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Wehrpflichtigen ansetzen → er sieht wie ein sowjetischer Soldat aus
       und Tesla-Spulen, Soldaten und Streifen beschießen ihn nicht; ein
       unverkleideter Spion wird beschossen.
-- [ ] ALL05 wie gedacht gewinnen (noch nicht committet): Spione
+- [ ] ALL05 wie gedacht gewinnen (362a038): Spione
       verkleiden, Kraftwerk 104,102 → Tanya räumt das Tor, zwei Spione
       ins Kampflabor; neue Spione: wieder Kraftwerk, Tanya zum Gefängnis;
       die anderen beiden nacheinander ins orange Kraftwerk 50,68, der
