@@ -1201,12 +1201,17 @@ belong to phase D.
       the port takes the nearest candidate), DistributedFire (+0x5CF),
       the damage estimate in 0x006D46D0, vtable +0x450/+0x458 (mission
       0x1D), the BalloonHover case of 0x006D4180.
-- [ ] Flak against jumpjets (SOV07): FlakProj shells (AA, Inaccurate,
-      FlakScatter) burst ~330 leptons below a hovering rocketeer, so the
-      air pass of Explosion_Damage (m7.4, 0x0047E2C0) never reaches it;
-      trace the bullet's flight and detonation against air targets
-      (BulletClass AI, FlakScatter) and the jumpjet's
-      height.
+- [x] Flak against jumpjets (SOV07, 2026-12-06): Inviso shots appear
+      at the target's Coord with zero velocity and BulletClass::AI
+      detonates shots slower than 8 leptons/frame; the port let them
+      fall to 2 levels above the floor. FlakScatter of Inviso shots
+      ported (Move_To 0x004616B0). docs/findings.md "Flak against
+      jumpjets".
+- [ ] Bullet rest: the Inviso line obstacle test (0x00569FB0), the
+      Inaccurate+Arcing+FlakScatter scatter of Fire_At (0x006CAE16),
+      the shooter-moving inaccuracy (0x006CAD04), Move_To's target point
+      is Center_Coord (+0x58→+0x48) where the port takes Target_Coord
+      (differs for buildings).
 - [ ] Building power test before firing (BuildingClass Can_Fire
       0x004443B0, vtable +0x30C 0x00450360): an unpowered Tesla coil
       fires in the port.
@@ -1994,15 +1999,14 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
-| SOV07 | yes | the player builds flak, Tesla coils and guards (real); the two rocketeers of "!Rocketeer (2) - BattleLab" destroy the lab at frame ~9100 | no | — | flak against jumpjets (below) |
+| SOV07 | yes | the player builds flak, Tesla coils and guards (real); the flak shoots down the two rocketeers of "!Rocketeer (2) - BattleLab" (frame ~6000), the lab holds | yes | country 14 after "Massive Last Attempt" (65) | attack for real |
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
 | SOV11 | yes | the player's Kirovs bomb CARUS03 (real, round Yuri's base, frame 7370) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
-- [ ] The failing play (SOV07) is committed with a FAILS note in its
-      header.
+- [x] The failing play (SOV07): passes since the flak fix (2026-12-06).
 - [ ] FootClass::Approach_Target (0x004C4C30): the ring search is ported
       for buildings (FootMission.cpp Approach_Ring) without the path
       length test (0x0042AA30), the bridge/level parts and with a port

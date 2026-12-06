@@ -892,3 +892,8 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       sie fliegen hin und bombardieren es, „Yuri besiegt“, Sieg. Über
       Yuris Basis (Mitte der Karte) übernehmen Yuris die Kirows; im
       Bogen westlich herum fliegen.
+- [ ] Flak gegen Raketeure (b894bfe): SOV07 – Flakgeschütze und
+      Flaksoldaten um das Labor; die zwei Raketeure (um Bild 6000)
+      werden in ihrer Flughöhe getroffen (Flakwolken auf Höhe der
+      Raketeure, nicht darunter) und abgeschossen, das Labor hält.
+      Auch prüfen: Flak gegen Kirows (SOV11) und Flugzeuge.

@@ -5,10 +5,9 @@
 # ("PlayerWin1", "PlayerWin2"). The player builds a defence with the
 # $25000 (refinery, radar, flak cannons, Tesla coils, power, war
 # factory) and guards the lab with conscripts, flak troopers, dogs and
-# Rhinos (real). Status 2026-12-03: the lab still falls at frame ~9100 to
-# the two rocketeers of "!Rocketeer (2) - BattleLab" (GI/Tank/Rkt, frame
-# 6000): the flak shells burst ~330 leptons below the hovering jumpjets
-# (bullet flight / FlakScatter for air targets, open item docs/todo.md).
+# Rhinos (real). Since 2026-12-06 (flak bursts at the jumpjets' height,
+# Bullet.cpp FlakScatter/Inviso) the flak shoots down the two rocketeers
+# of "!Rocketeer (2) - BattleLab" (frame ~6000) and the lab holds.
 # The harness stand-in `destroy` of country 14 at the end stays.
 after 30
 produce E2 12

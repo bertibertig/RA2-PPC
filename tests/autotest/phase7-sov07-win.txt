@@ -1,6 +1,4 @@
-# Status 2026-12-03: FAILS on the host build (the rocketeers destroy the
-# lab: flak against jumpjets, open item, docs/todo.md
-# Phase 7 m7.4 table); kept as the play to finish.
+# Status 2026-12-06: passes on the host build (Do_Win at frame ~38970).
 # Phase 7 m7.4: SOV07 played by phase7-sov07-win.play (RA2_PLAY,
 # CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; see the
 # play file for the objective and the stand-ins. Then Do_Win, the score
