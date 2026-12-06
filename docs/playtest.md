@@ -897,7 +897,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       werden in ihrer Flughöhe getroffen (Flakwolken auf Höhe der
       Raketeure, nicht darunter) und abgeschossen, das Labor hält.
       Auch prüfen: Flak gegen Kirows (SOV11) und Flugzeuge.
-- [ ] SOV11 mit wirksamer Flak (noch nicht committet): zuerst mit
+- [ ] SOV11 mit wirksamer Flak (9175b8f): zuerst mit
       Rekruten, Rhinos und Apokalypse die zwei Flakgeschütze bei der
       Startecke (70,123/72,121) zerstören, dann die Kirows westlich
       um die übrige Flak und Yuris Basis zu CARUS03 fliegen → Sieg.
