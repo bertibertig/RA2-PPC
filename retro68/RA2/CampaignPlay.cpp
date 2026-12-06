@@ -15,6 +15,7 @@
 //                            to the end of the line or the frame limit N
 //                            given as "| N") has fired
 //   wait_gone SEL            wait until no object matches SEL
+//   wait_fewer SEL N         wait until fewer than N objects match SEL
 //   wait_near SEL X Y R      wait until an object of SEL is within R
 //                            cells of X,Y
 //   select SEL               the selection: the player's objects matching
@@ -338,6 +339,8 @@ bool Waiting(void)
             done = n == 0;
         else if (WaitKind == 3)
             done = n >= WaitR;
+        else if (WaitKind == 6)
+            done = n < WaitR;
         else if (WaitKind == 4)
             done = Pending() != 0;
         else
@@ -345,7 +348,7 @@ bool Waiting(void)
                 done = Distance_Cells(found[i]->Get_Cell(), WaitX, WaitY) <= WaitR;
         if (!done && (WaitLimit < 0 || Frame < WaitLimit))
             return true;
-        static char const *const names[6] = {"", "gone:", "near:", "count:", "ready:", "fight:"};
+        static char const *const names[7] = {"", "gone:", "near:", "count:", "ready:", "fight:", "fewer:"};
         RA2LogAlways("Campaign play: frame %d %s %s (%d)%s", Frame, names[WaitKind], WaitSel, n,
                      done ? "" : " (FAIL: frame limit)");
         WaitKind = 0;
@@ -378,15 +381,16 @@ void Run_Line(char *line)
         strncpy(WaitTrigger, rest, sizeof WaitTrigger - 1);
     } else if (strcmp(command, "wait_gone") == 0 || strcmp(command, "wait_near") == 0
                || strcmp(command, "wait_count") == 0 || strcmp(command, "wait_ready") == 0
-               || strcmp(command, "fight") == 0) {
-        WaitKind = command[0] == 'f' ? 5 : command[5] == 'g' ? 1 : command[5] == 'n' ? 2 : command[5] == 'c' ? 3 : 4;
+               || strcmp(command, "fight") == 0 || strcmp(command, "wait_fewer") == 0) {
+        WaitKind = command[0] == 'f' ? 5 : command[5] == 'g' ? 1 : command[5] == 'n' ? 2 : command[5] == 'c' ? 3
+                 : command[5] == 'f' ? 6 : 4;
         WaitLimit = -1;
         char *bar = strchr(rest, '|');
         if (bar != 0) {
             WaitLimit = Frame + atoi(bar + 1);
             *bar = 0;
         }
-        if (WaitKind == 3) {
+        if (WaitKind == 3 || WaitKind == 6) {
             // "SEL N": the last number.
             char *p = rest + strlen(rest);
             while (p > rest && p[-1] == ' ')
