@@ -33,8 +33,8 @@ click 560 220
 wait 4000
 click 560 262
 wait_log Game loop started
-wait_log Spawn test: ORCA 1017809 attacks HTNK 1017810
-wait_log Air attack: ORCA 1017809 fires at HTNK state 4 from (
+wait_log Spawn test: ORCA 1017817 attacks HTNK 1017818
+wait_log Air attack: ORCA 1017817 fires at HTNK state 4 from (
 wait_log Fly: ORCA left the map
 wait 2000
 quit

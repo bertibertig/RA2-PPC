@@ -2003,6 +2003,11 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV03 | yes | the defenders fight (auto-targeting): the player builds power, barracks, refinery, war factory, ten conscripts and seven Rhinos, Yuri's YURIs join (a Grizzly taken over), gate and lab guards fall, an engineer (of two) enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (frame 19767) | yes | 6 (lab guards / pillboxes left after the second fight) | — |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
+- [ ] SOV05 regression (2026-12-06): phase7-sov05-win fails on main since
+      agent H's merge (f81b1c7; passed at 344232d): "Player Near Tower"
+      does not fire by frame 9933. Suspects: InfantryClass::
+      Ready_To_Commence asking Is_Moving_Now (97f4a46), the campaign base
+      nodes (changed random sequence).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the player builds flak, Tesla coils and guards (real); the flak shoots down the two rocketeers of "!Rocketeer (2) - BattleLab" (frame ~6000), the lab holds | yes | country 14 after "Massive Last Attempt" (65) | attack for real |
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
