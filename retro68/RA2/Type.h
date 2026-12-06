@@ -558,6 +558,7 @@ public:
     bool Wall;                    // +0x1215
     bool Capturable;              // +0x1216
     bool Powered;                 // +0x1217
+    bool TogglePower;             // +0x11FE TogglePower= (default yes)
     bool CanBeOccupied;           // +0x121E
     int MaxNumberOccupants;       // +0x1220
     int Upgrades;                 // +0x119C

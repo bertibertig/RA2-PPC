@@ -235,6 +235,7 @@ public:
     int BlockagePathDelay;      // +0x13D0 [AI] frames
     // --- m5.7 aircraft and paradrops ---
     int FlightLevel;            // +0x6DC [General] (1500)
+    int SpyPowerBlackout;       // +0xB74 [General] frames (0x00649486)
     int ParachuteMaxFallRate;   // +0x6E0 [General] (-3)
     int NoParachuteMaxFallRate; // +0x6E4 [General] (-100)
     int ParadropRadius;         // +0x468 [General] leptons (1024)

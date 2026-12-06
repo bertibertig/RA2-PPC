@@ -171,6 +171,7 @@ RulesClass::RulesClass(void) :
     PathDelay(0.0),
     BlockagePathDelay(0),
     FlightLevel(1500),
+    SpyPowerBlackout(0),
     ParachuteMaxFallRate(-3),
     NoParachuteMaxFallRate(-100),
     ParadropRadius(1024),
@@ -740,6 +741,7 @@ void RulesClass::Movement_Rules(CCINIClass &ini)
     BlockagePathDelay = ini.Get_Int("AI", "BlockagePathDelay", BlockagePathDelay);
     // m5.7 (the exe reads them in [General] 0x00647F40 / [AudioVisual]).
     FlightLevel = ini.Get_Int("General", "FlightLevel", FlightLevel);
+    SpyPowerBlackout = ini.Get_Int("General", "SpyPowerBlackout", SpyPowerBlackout);
     ParachuteMaxFallRate = ini.Get_Int("General", "ParachuteMaxFallRate", ParachuteMaxFallRate);
     NoParachuteMaxFallRate = ini.Get_Int("General", "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
     ParadropRadius = ini.Get_Int("General", "ParadropRadius", ParadropRadius);

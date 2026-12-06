@@ -971,7 +971,9 @@ void HouseClass::Recalc_Power(void)
         output += b->Power_Output();
         drain += b->Power_Drain();
     }
-    // The power outage timer (+0x1EC, the spy) is not ported.
+    // The spy's blackout (+0x1EC): no output while the timer runs.
+    if (BlackoutTimer.Remaining() != 0)
+        output = 0;
     Production.PowerOutput = output;
     Production.PowerDrain = drain;
     // 0x0044FA40 (the buildings' power anims) and the factories' rates
@@ -993,6 +995,13 @@ void HouseClass::Recalc_Power(void)
     }
     Production.IsPowerChanged = true;
     House_Update_Supers_Power(this);  // m5.9: 0x004F2CC0 ends with 0x004F4B20
+}
+
+// game.exe 0x004F5800
+void HouseClass::Power_Blackout(int frames)
+{
+    Production.IsRecalcNeeded = true;
+    BlackoutTimer.Set(frames);
 }
 
 // game.exe 0x004F3170
@@ -1040,6 +1049,12 @@ void HouseClass::Production_AI(void)
             EVA_Speak("EVA_InsufficientFunds");
             Economy.FundsSpeakFrame = Frame + Ftol_Int(EconomyRules.SpeakDelay * 900.0);
         }
+    }
+    // game.exe 0x004E411C (the start of HouseClass::AI): in the blackout's
+    // last frame the timer is set to 0 and the power recounted.
+    if (BlackoutTimer.Remaining() == 1) {
+        BlackoutTimer.Set(0);
+        Production.IsRecalcNeeded = true;
     }
     if (Production.IsRecalcNeeded) {
         Production.IsRecalcNeeded = false;
@@ -1163,6 +1178,8 @@ void HouseClass::Persist(PersistImage &image)
     image.I32(0x1C4, AllowWinBlockers);
     image.I32(0x1E0, Victory.BorrowedStart);  // CDTimerClass: start, -, left
     image.I32(0x1E8, Victory.BorrowedLeft);
+    image.I32(0x1EC, BlackoutTimer.StartFrame);  // CDTimerClass: start, -, left
+    image.I32(0x1F4, BlackoutTimer.TimeLeft);
     image.I32(0x21C, Production.CreditsSpent);
     image.I32(0x228, CurrentUnitCount);
     image.I32(0x22C, CurrentNavalCount);

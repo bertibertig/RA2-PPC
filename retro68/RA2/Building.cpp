@@ -647,6 +647,36 @@ int BuildingClass::Power_Drain(void) const
     return Type->Drain;
 }
 
+// game.exe 0x00450360 (vtable +0x30C). Not kept by the port: the
+// overpowering Tesla troopers (the vector at +0x53C, count +0x54C; two or
+// more keep a switched-off or unpowered building working) and the
+// TechnoClass timer at +0x3FC (positive: off); NeedsEngineer= (+0x1206)
+// with the building's engineer flag (+0x59C) is not read either.
+bool BuildingClass::Is_Powered_On(void) const
+{
+    if (!IsPowered)
+        return false;
+    if (Strength == 0 || Type == 0)
+        return false;
+    if (Type->Powered && Type->Drain > 0 && Type->TogglePower && House != 0 &&
+        House->Power_Fraction() < 1.0)
+        return false;
+    return true;
+}
+
+// game.exe 0x004443B0 (vtable +0x368). Before TechnoClass's test: an
+// occupiable building without occupants (+0x121E, count +0x564) is
+// FIRE_ILLEGAL and type +0x135D is FIRE_CANT (neither kept by the port),
+// an unpowered one FIRE_CANT, +0x5D8 set FIRE_REARM (not kept). After it
+// the exe answers FIRE_FACING for a turret off by more than 8 (or 0 with
+// +0x135F) facing units; the port's Firing_AI tests the turret itself.
+int BuildingClass::Can_Fire(AbstractClass *target, int which, bool check_range) const
+{
+    if (!Is_Powered_On())
+        return FIRE_CANT;
+    return TechnoClass::Can_Fire(target, which, check_range);
+}
+
 // m5.4's exit (port): the nearest free cell around the foundation. m5.8's
 // Exit_Object (BuildingDock.cpp) uses it for the kinds it does not port.
 int BuildingClass::Exit_Object_Ring(TechnoClass *object)
@@ -925,8 +955,24 @@ void Building_Infiltrate(BuildingClass *building, HouseClass *house)
         RA2Log("unported: the spy's radar reset of %s (0x004F5880)", owner != 0 ? owner->IniName : "-");
         return;
     }
+    // 0x00452396: the EVA lines need the owner or the spy's house to be
+    // the player's and the radar event (0x0063B5B0 type 9, not ported;
+    // taken as added) at the building.
+    bool speak = Techno_Is_Players(owner) || Techno_Is_Players(house);
     if (type->Power > 0) {
-        RA2Log("unported: the spy's power blackout of %s (0x004F5800)", owner != 0 ? owner->IniName : "-");
+        // 0x0045245F: the blackout (0x004F5800), then EVA_PowerSabotaged
+        // for the owner or EVA_BuildingInfiltrated and
+        // EVA_EnemyBasePoweredDown for the spy's player.
+        if (owner != 0)
+            owner->Power_Blackout(Rule.SpyPowerBlackout);
+        RA2Log("spy: power blackout of %s for %d frames", owner != 0 ? owner->IniName : "-",
+               Rule.SpyPowerBlackout);
+        if (speak && Techno_Is_Players(owner)) {
+            EVA_Speak("EVA_PowerSabotaged");
+        } else if (speak && Techno_Is_Players(house)) {
+            EVA_Speak("EVA_BuildingInfiltrated");
+            EVA_Speak("EVA_EnemyBasePoweredDown");
+        }
         return;
     }
     if (type->SuperWeapon != -1) {
