@@ -773,7 +773,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       unter Windows gespeicherte .SAV-Datei (Gefecht und Kampagne,
       etwa ALL01T.sav) in den Spielordner legen, über „Laden“ öffnen;
       Lage wie unter Windows, das Spiel läuft weiter.
-- [ ] Spielstand löschen (Phase 7, noch nicht committet): Esc → „Einsatz
+- [ ] Spielstand löschen (Phase 7, cb5e1e6): Esc → „Einsatz
       löschen“, einen Stand wählen, „Löschen“: die Rückfrage zeigt
       „Diesen Einsatz löschen?“ mit der Beschreibung, „Ja“ entfernt ihn
       aus der Liste.
