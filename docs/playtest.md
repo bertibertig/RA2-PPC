@@ -1021,7 +1021,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       `display_mode=native`, bei der Farbfrage „Weiter“; die Farben im
       Spiel sehen aus wie in Tausenden Farben (keine Farbstiche, Gelb und
       Grün der Seitenleiste wie sonst), das Spiel läuft gleich flüssig.
-- [ ] Yuri's Rache startet (Phase 9, m9.1, noch nicht committet): eigener
+- [ ] Yuri's Rache startet (Phase 9, m9.1, 8194d29): eigener
       Build `retro68/build-yuri-debug` (RA2_YURI), eigener Ordner mit den
       YR-Archiven (ra2md.mix, langmd.mix, expandmd01.mix, mapsmd03.mix,
       movmd03.mix, multimd.mix, thememd.mix, *.yro) neben denen von RA2.
