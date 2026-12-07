@@ -1,0 +1,37 @@
+# m9.2: Yuri's Revenge front end at 800x600 (buttons x 715, as ra2ref):
+# Einzelspieler -> Neue Kampagne (side choice with the difficulty
+# slider) -> Zurück -> Gefecht (skirmish set-up) -> Zurück -> Hauptmenü
+# -> Optionen -> Hauptmenü -> Videos & Team -> Hauptmenü -> Spiel beenden
+# -> OK. Each screen shot after its transition.
+timeout 150
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+shot m92-01-sp.bmp
+click 715 220
+wait 5000
+shot m92-02-campaign.bmp
+click 715 556
+wait 4000
+click 715 304
+wait 7000
+shot m92-03-skirmish.bmp
+click 715 556
+wait 4000
+click 715 556
+wait 4000
+click 715 388
+wait 5000
+shot m92-04-options.bmp
+click 715 556
+wait 4000
+click 715 346
+wait 5000
+shot m92-05-videos.bmp
+click 715 556
+wait 4000
+click 715 556
+wait 2500
+click 548 401
+expect_exit

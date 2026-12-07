@@ -5,6 +5,7 @@
 // dialog on.
 
 #include "Netshare.h"
+#include "Shell.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -542,11 +543,18 @@ void Set_Map_Label(HWND dialog)
 int Map_Dialog(HWND parent)
 {
     Draw_Shell_Background(0, true);
+#if RA2_YURI
+    Load_Customize_Battle_Art();  // gamemd.exe 0x005E68AC
+#endif
     MapDialog = Modem_Create_Dialog(0x6B, MainWindow, Map_Dialog_Procedure, false);
     if (MapDialog == NULL)
         return 2;
     UI::RegisterWindow(MapDialog, 0x6B);
     SendMessageA(MapDialog, 0x4A9, 0, 1);
     ShowWindow(MapDialog, SW_SHOWNORMAL);
-    return Modem_Dialog_Loop(MapDialog, Map_Dialog_Poll, true, true);
+    int result = Modem_Dialog_Loop(MapDialog, Map_Dialog_Poll, true, true);
+#if RA2_YURI
+    Free_Customize_Battle_Art();  // gamemd.exe 0x005E6916
+#endif
+    return result;
 }

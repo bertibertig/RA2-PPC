@@ -7075,3 +7075,35 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
   table (`tools/make_voxeldata.py` finds them at other addresses and
   writes byte-identical RA2Voxel.dat), the window cursor; gamemd.exe has
   98 dialog resources (game.exe 97).
+
+## Phase 9 m9.2: Yuri's Revenge's front end (2026-12-07)
+
+- Layout (gamemd.exe 0x0060C0C0, Layout_Child): the RA2 branch that
+  centres a 640x480 design area in the screen is gone; children stay at
+  their template position (YR's templates are 533x369 DLU = 800x600). Only
+  the popups 0xB7, 0x2B4, 0xBBB, 0xF5, 0x2B5, 0xB8, 0xA3, 0xB6, 0x10C,
+  0x73, 0xFF, 0xEA are still centred on 640x480, and only in the game
+  (0x0060B7A0). 0x007F5BE0.. is the design table {640,800,1024; 480,600,768}.
+- Frames: YR's Draw_Frame (0x006208F0, game.exe 0x005FDB20) draws a
+  bevel when the thickness is 2: outer ring light 0xC5BEA7 (0x00AC1B98)
+  at the top and left, dark 0x807A68 (0x00AC1B94) at the bottom and right,
+  inner ring swapped, the odd corners in the mean. gamemd.exe passes 2 at
+  10 of the 11 call sites (the exception 0x00610B36 = game.exe 0x005EE2F6).
+  The trackbar paint is otherwise byte-identical to game.exe's.
+- Screen art: YR gives most shell dialogs their own large picture with
+  its own palette (table of names 0x00844D4C.., set per dialog in
+  0x0060CF00): 0x94 FSBKGDLG.PAL (the emblems FSALG.PAL / FSSLG.PAL via
+  0x006035F0), 0x6B MnScrnLCustomizeBattle, 0x102/0xBC/0xBD/0xC2/0xC9
+  MnScrnLCoopGameSetup, 0x113 CustomMatchLobby, 0x114 MyInformation,
+  0x10E/0x11C MultiplaySelection, 0x10F/0x11D LoginScreen, 0xE6/0xF3/0xF4
+  RegistrationScreen, 0xE7 NewNick2, 0x116 BuddyList, 0x117 quickmatch,
+  0x112 AutoLoginQuery, 700 WOLOptions, 0xD6 WOLSoundOptions, 0x103/
+  0xBC6/0xBC7 SYCRBKMD + YSCORE.PAL, 0x108 MPYSCRNL + MPYSCRN.PAL; the
+  rest SHELL.PAL with MNSCRNS/MNSCRNL. Each large picture is loaded only at
+  800x600; the small one is MNSCRNS. The names are in .data and are
+  upper-cased in place by MixFileClass::Offset (a string literal crashes).
+- Faction choice: no boot camp (its slot loads the Soviet emblem again);
+  fixed rectangles in 0x00608500; hints 0x7A7/0x7A8.
+- Saves: "Einsatz laden" (0x00559C20) needs a save of YR's version
+  0x2B898 (0x0083D560); RA2's 0x288CC saves count as old.
+

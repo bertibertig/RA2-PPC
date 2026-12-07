@@ -37,8 +37,13 @@ struct SavegameInformation
     int GameType;                 // +0x3F0 [0x66] (Session.Type of the saved game)
 };
 
-// The save game version of this executable (0x007F1B18).
+// The save game version of this executable (0x007F1B18; Yuri's Revenge
+// gamemd.exe 0x0083D560: Red Alert 2 saves are "old" there).
+#if RA2_YURI
+int const SAVEGAME_VERSION = 0x2B898;
+#else
 int const SAVEGAME_VERSION = 0x288CC;
+#endif
 
 #include "Cell.h"
 #include "Random.h"

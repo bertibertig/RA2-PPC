@@ -604,9 +604,9 @@ LRESULT CALLBACK OwnerDraw::Trackbar_Proc(HWND window, UINT message, WPARAM wpar
             Shade_Rect(grip, AlternateSurface, 0, DisabledAlpha);
         int frame = Pixel_Of(disabled ? DisabledFrameColor : FrameColor);
         int box = valuebox != 0 ? kValueBoxWidth : 0;
-        Draw_Frame(AlternateSurface, Make_Rect(r.X, r.Y, r.Width - box, r.Height), 1, frame);
+        Draw_Frame(AlternateSurface, Make_Rect(r.X, r.Y, r.Width - box, r.Height), kControlFrame, frame);
         if (valuebox != 0) {
-            Draw_Frame(AlternateSurface, Make_Rect(r.X + r.Width - box + 2, r.Y, box - 2, r.Height), 1, frame);
+            Draw_Frame(AlternateSurface, Make_Rect(r.X + r.Width - box + 2, r.Y, box - 2, r.Height), kControlFrame, frame);
             wchar_t value[16];
             Format_Number(((min + pos) / step) * step, value);
             RECT text = Make_RECT(area.right - 0x31, area.top, area.right, area.bottom);
@@ -878,7 +878,7 @@ LRESULT CALLBACK OwnerDraw::Combo_Box_Proc(HWND window, UINT message, WPARAM wpa
             Shade_Rect(r, AlternateSurface, 0, alpha);
         unsigned frame = grey ? (disabled ? GreyDisabledFrame : GreyFrameColor)
                               : (disabled ? DisabledFrameColor : FrameColor);
-        Draw_Frame(AlternateSurface, r, 1, Pixel_Of(frame));
+        Draw_Frame(AlternateSurface, r, kControlFrame, Pixel_Of(frame));
         bool dropped = Call_Original(window, CB_GETDROPPEDSTATE, 0, 0) == 1;
         Rect arrow = Make_Rect(area.right - 0x13, area.top + 1, kComboArrow, r.Height - 2);
         Draw_Arrow(AlternateSurface, arrow, dropped, dropped, grey);
@@ -1118,7 +1118,7 @@ LRESULT CALLBACK OwnerDraw::Combo_Drop_Proc(HWND window, UINT message, WPARAM wp
         Rect r = Rect_Of(area);
         bool grey = combodata != 0 && Byte_At(combodata, kComboGrey) != 0;
         CopyDimmedBackground(r, window, combodata != 0 ? combodata->ValueC8 : 0);
-        Draw_Frame(AlternateSurface, Make_Rect(r.X, r.Y, r.Width + scrollwidth, r.Height), 1,
+        Draw_Frame(AlternateSurface, Make_Rect(r.X, r.Y, r.Width + scrollwidth, r.Height), kControlFrame,
                    Pixel_Of(grey ? GreyFrameColor : FrameColor));
         BitFont *font = combodata != 0 ? combodata->Font : 0;
         int hover = Int_At(data, kDropHover);
@@ -1414,7 +1414,7 @@ LRESULT CALLBACK OwnerDraw::Scroll_Bar_Proc(HWND window, UINT message, WPARAM wp
         bool grey = Byte_At(data, kComboGrey) != 0;
         CopyDimmedBackground(a, window, data->ValueC8);
         Rect r = Make_Rect(a.X + 1, a.Y + 1, a.Width - 2, a.Height - 2);
-        Draw_Frame(AlternateSurface, r, 1, Pixel_Of(grey ? GreyFrameColor : FrameColor));
+        Draw_Frame(AlternateSurface, r, kControlFrame, Pixel_Of(grey ? GreyFrameColor : FrameColor));
         bool g = grey || disabled;
         BSurface *middle = Art(g ? "gsbgripm.pcx" : "sbgripm.pcx");
         BSurface *top = Art(g ? "gsbgript.pcx" : "sbgript.pcx");
@@ -1757,7 +1757,7 @@ LRESULT CALLBACK OwnerDraw::List_Box_Proc(HWND window, UINT message, WPARAM wpar
         Rect inner = Make_Rect(a.X + 1, a.Y + 1, a.Width - 2, a.Height - 2);
         CopyDimmedBackground(inner, window, data->ValueC8);
         bool disabled = Is_Disabled(window);
-        Draw_Frame(AlternateSurface, inner, 1,
+        Draw_Frame(AlternateSurface, inner, kControlFrame,
                    Pixel_Of(disabled ? DisabledFrameColor : FrameColor));
         int right = area.right - 1;
         if (Int_At(data, kListScroll) != 0)
@@ -2012,7 +2012,7 @@ LRESULT CALLBACK OwnerDraw::New_Edit_Proc(HWND window, UINT message, WPARAM wpar
         Rect a = Rect_Of(area);
         CopyDimmedBackground(a, window, data->ValueC8);
         if (!Parent_Is_Combo(window))
-            Draw_Frame(AlternateSurface, a, 1, -1);
+            Draw_Frame(AlternateSurface, a, kControlFrame, -1);
         BitFont *font = data->Font;
         // The shown text: from the scroll position, the caret in sight.
         wchar_t shown[0x200];

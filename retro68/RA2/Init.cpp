@@ -1336,6 +1336,17 @@ INT_PTR CALLBACK Campaign_Procedure(HWND dialog, UINT message, WPARAM wparam, LP
                 SendMessageA(list, 0x4CD, 0, (LPARAM)CampaignClass::Get(i)->Description);
             SendMessageA(list, LB_SETCURSEL, 0, 0);
         }
+#if RA2_YURI
+        // gamemd.exe 0x0052F07F: the hints under the two emblems.
+        HWND hint = GetDlgItem(dialog, 0x7A7);
+        if (hint != NULL)
+            SendMessageA(hint, 0x4B2, 0,
+                         (LPARAM)StringTable::LoadString("STT:AlliedCampaignIcon", 0, "D:\\ra2mdpost\\Init.CPP", 0x4A6));
+        hint = GetDlgItem(dialog, 0x7A8);
+        if (hint != NULL)
+            SendMessageA(hint, 0x4B2, 0,
+                         (LPARAM)StringTable::LoadString("STT:SovietCampaignIcon", 0, "D:\\ra2mdpost\\Init.CPP", 0x4AB));
+#endif
         HWND slider = GetDlgItem(dialog, 0x50F);
         if (slider != NULL) {
             PostMessageA(slider, 0x4AC, 0, 0);
@@ -1345,8 +1356,26 @@ INT_PTR CALLBACK Campaign_Procedure(HWND dialog, UINT message, WPARAM wparam, LP
         Reset_Emblem(dialog, 0x6EA);
         Reset_Emblem(dialog, 0x6EC);
         Reset_Emblem(dialog, 0x6EB);
+#if RA2_YURI
+        // gamemd.exe 0x0052F1A0: the emblems report each frame (0x4D8);
+        // an emblem stops when its animation comes round to frame 0.
+        HWND emblem = GetDlgItem(dialog, 0x6EA);
+        if (emblem != NULL)
+            PostMessageA(emblem, 0x4D7, 0, (LPARAM)dialog);
+        emblem = GetDlgItem(dialog, 0x6EC);
+        if (emblem != NULL)
+            PostMessageA(emblem, 0x4D7, 0, (LPARAM)dialog);
+#endif
         return 0;
     }
+#if RA2_YURI
+    case 0x4D8:
+        if (wparam == 0) {
+            SendDlgItemMessageA(dialog, FactionHovered, 0x4D4, 0, 0);
+            return 0;
+        }
+        break;
+#endif
     default:
         break;
     }

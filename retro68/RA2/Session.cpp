@@ -220,14 +220,29 @@ MultiMission *const *MultiMissionList(void)
     return Maps;
 }
 
-// game.exe 0x00670C50
+// The scenario lists: game.exe reads MISSIONS.PKT, the other *.PKT and
+// the map packs *.MMX; gamemd.exe (0x00699970) MISSIONSMD.PKT, the other
+// *.PKT and the packs *.YRO (not *.MMX), then the loose maps *.YRM.
+#if RA2_YURI
+#define MISSIONS_PKT_NAME "MISSIONSMD.PKT"
+#define MAP_PACK_PATTERN  "*.YRO"
+#define MAP_PACK_SKIP     "MISSIONS.YRO"
+#define MAP_PACK_NO_PKT   "Can't see .pkt inside .yro!"
+#else
+#define MISSIONS_PKT_NAME "MISSIONS.PKT"
+#define MAP_PACK_PATTERN  "*.MMX"
+#define MAP_PACK_SKIP     "MISSIONS.MMX"
+#define MAP_PACK_NO_PKT   "Can't see .pkt inside .mmx"
+#endif
+
+// game.exe 0x00670C50 / gamemd.exe 0x00699970
 void Session_Read_Scenario_Descriptions(void)
 {
     for (int i = 0; i < MapCount; i++)
         delete Maps[i];
     MapCount = 0;
     {
-        CCFileClass file("MISSIONS.PKT");
+        CCFileClass file(MISSIONS_PKT_NAME);
         if (file.Is_Available()) {
             CCINIClass ini;
             ini.Load(file, false);
@@ -241,7 +256,7 @@ void Session_Read_Scenario_Descriptions(void)
             if ((found.dwFileAttributes & 0x116) != 0)
                 continue;
             char const *name = Found_Name(found);
-            if (_stricmp(name, "MISSIONS.PKT") == 0)
+            if (_stricmp(name, MISSIONS_PKT_NAME) == 0)
                 continue;
             CCFileClass file(name);
             CCINIClass ini;
@@ -252,13 +267,13 @@ void Session_Read_Scenario_Descriptions(void)
     }
     // The map packs: each *.MMX is mounted as a MIX (kept in the list
     // 0x00837480 for the rest of the run) and its <name>.PKT read.
-    handle = FindFirstFileA("*.MMX", &found);
+    handle = FindFirstFileA(MAP_PACK_PATTERN, &found);
     if (handle != INVALID_HANDLE_VALUE) {
         do {
             if ((found.dwFileAttributes & 0x116) != 0)
                 continue;
             char const *name = Found_Name(found);
-            if (_stricmp(name, "MISSIONS.MMX") == 0)
+            if (_stricmp(name, MAP_PACK_SKIP) == 0)
                 continue;
             int length = (int)strlen(name);
             char pkt[MAX_PATH];
@@ -269,7 +284,7 @@ void Session_Read_Scenario_Descriptions(void)
             strcpy(pkt + length - 3, "PKT");
             CCFileClass file(pkt);
             if (!file.Is_Available()) {
-                RA2Log("Can't see .pkt inside .mmx");
+                RA2Log(MAP_PACK_NO_PKT);
                 continue;
             }
             CCINIClass ini;
@@ -278,6 +293,9 @@ void Session_Read_Scenario_Descriptions(void)
         } while (FindNextFileA(handle, &found));
         FindClose(handle);
     }
+#if RA2_YURI
+    RA2Log("unported: the loose maps *.YRM (gamemd.exe 0x0069A002)");
+#endif
     RA2Log("Session: %d multiplayer maps", MapCount);
 }
 

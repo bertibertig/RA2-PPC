@@ -2301,11 +2301,32 @@ m9.1 — build and start
       the intro and logo movies at the start (YR plays EA/Westwood logos
       with no [Intro] entry).
 
-m9.2 — front end (next)
-- [ ] YR's single-player menus: campaign choice (Allied/Soviet YR
-      campaigns, MAPSELMD.INI), skirmish with three sides and YR's modes
-      (MPModesMD.ini), load, options, credits, movies; YR versions of the
-      phase3 scripts at 800x600.
+m9.2 — front end
+- [x] Dialog layout (gamemd.exe 0x0060C0C0): no centring of a design
+      area; only 12 popups are centred, and only in the game (0x0060B7A0).
+- [x] Control frames: YR's Draw_Frame (0x006208F0) draws a bevel at
+      thickness 2 (0xC5BEA7 / 0x807A68); 10 of the 11 call sites use it.
+- [x] Faction choice 0x94: own palettes FSALG/FSSLG/FSBKGDLG.PAL
+      (0x0072D9A0), YR rectangles (0x00608500), hints STT:AlliedCampaignIcon /
+      STT:SovietCampaignIcon, emblems stop at frame 0 (0x4D7/0x4D8);
+      identical to ra2ref except the slider (INI data).
+- [x] Skirmish 0x102 and map choice 0x6B: MnScrnLCoopGameSetup /
+      MnScrnLCustomizeBattle with their palettes (0x0060CF00, 0x0072CF40,
+      0x0072D120).
+- [x] "Einsatz laden" only with YR saves (0x00559C20, save version
+      0x2B898).
+- [x] tests/autotest/phase9-yr-frontend.txt passes on the host and in QEMU
+      (PowerBook off); the German RA2 regression is unchanged.
+- [ ] Trackbar grip 1 px further right than in ra2ref (the code is the same
+      in both exes, so RA2 probably has it too; Ownrctrl.cpp 0x005FB270).
+- [ ] Open, not reachable yet: load dialog with YR saves (m9.4), credits,
+      the WOL/network/score screens' YR art (0x0060CF00 table, notes in
+      docs/findings.md), YR versions of the phase3 scripts.
+
+m9.3 — skirmish (next)
+- [ ] YR's skirmish columns Start and Team (new controls in dialog 0x102):
+      filled for the used rows ("???", "---"/teams), hidden for empty rows;
+      three sides and YR's modes (MPModesMD.ini).
 
 English (m9.5, waits for data)
 - [ ] English `language.mix` (owner).

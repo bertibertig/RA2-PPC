@@ -206,6 +206,14 @@ void Shade_Rect(Rect const &rect, Surface *surface, unsigned pixel, int alpha);
 // rect; stack thickness, pixel): `thickness` outlines around `rect`
 // (outside it); pixel -1 is FrameColor.
 void Draw_Frame(Surface *surface, Rect const &rect, int thickness, int pixel);
+// The frame thickness of the controls: 1 in Red Alert 2; 2 in Yuri's
+// Revenge, which makes Draw_Frame draw its bevel (gamemd.exe pushes 2 at
+// ten of the eleven call sites game.exe pushes 1).
+#if RA2_YURI
+const int kControlFrame = 2;
+#else
+const int kControlFrame = 1;
+#endif
 // game.exe 0x005FE490 (OwnerDraw::CopyDimmedBackground, __fastcall rect,
 // window; stack alpha): the window's background (its parent's, dimmed by
 // `alpha`, kept in the data +0x10) copied to `rect` of the Alternate

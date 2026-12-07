@@ -348,6 +348,24 @@ SHPStruct *FactionBackground;               // 0x00AC1074 FSBKGDSM.SHP / FSBKGDL
 static bool FactionShapeAllocated[4];       // 0x00AC1228..0x00AC122B
 static unsigned char *FactionPalette;       // 0x00AC1178 FSSCRN.PAL
 static ConvertClass *FactionConvert;        // 0x00AC117C
+#if RA2_YURI
+static unsigned char *FactionAlliedPalette;       // gamemd.exe 0x00B0FCB0 FSALG.PAL
+static ConvertClass *FactionAlliedConvert;        // 0x00B0FCB4
+static unsigned char *FactionSovietPalette;       // 0x00B0FCB8 FSSLG.PAL
+static ConvertClass *FactionSovietConvert;        // 0x00B0FCBC
+static unsigned char *FactionBackgroundPalette;   // 0x00B0FCC0 FSBKGDLG.PAL
+static ConvertClass *FactionBackgroundConvert;    // 0x00B0FCC4
+
+static void Free_Palette_Convert(unsigned char **palette, ConvertClass **convert)
+{
+    if (*palette != 0) {
+        operator delete(*palette);
+        *palette = 0;
+    }
+    delete *convert;
+    *convert = 0;
+}
+#endif
 
 // game.exe 0x006F2C40 (inferred name): the 640x480 ("SM") or larger
 // ("LG") art (names through the pointers 0x007F8790..0x007F87AC) and
@@ -355,6 +373,21 @@ static ConvertClass *FactionConvert;        // 0x00AC117C
 void Load_Faction_Art(void)
 {
     bool small = VideoWidth == 640;
+#if RA2_YURI
+    // gamemd.exe 0x0072D9A0: no boot camp; its slot gets the Soviet
+    // emblem a second time. Each large picture has its own palette
+    // (also used at 640x480).
+    FactionAllied = (SHPStruct *)Load_Whole_File_Ex(small ? "FSASM.SHP" : "FSALG.SHP", &FactionShapeAllocated[0]);
+    FactionBootCamp = (SHPStruct *)Load_Whole_File_Ex(small ? "FSSSM.SHP" : "FSSLG.SHP",
+                                                      &FactionShapeAllocated[1]);
+    FactionSoviet = (SHPStruct *)Load_Whole_File_Ex(small ? "FSSSM.SHP" : "FSSLG.SHP", &FactionShapeAllocated[2]);
+    FactionBackground = (SHPStruct *)Load_Whole_File_Ex(small ? "FSBKGDSM.SHP" : "FSBKGDLG.SHP",
+                                                        &FactionShapeAllocated[3]);
+    Create_Convert_From_File("FSSCRN.PAL", &FactionPalette, &FactionConvert);
+    Create_Convert_From_File("FSALG.PAL", &FactionAlliedPalette, &FactionAlliedConvert);
+    Create_Convert_From_File("FSSLG.PAL", &FactionSovietPalette, &FactionSovietConvert);
+    Create_Convert_From_File("FSBKGDLG.PAL", &FactionBackgroundPalette, &FactionBackgroundConvert);
+#else
     FactionAllied = (SHPStruct *)Load_Whole_File_Ex(small ? "FSASM.SHP" : "FSALG.SHP", &FactionShapeAllocated[0]);
     FactionBootCamp = (SHPStruct *)Load_Whole_File_Ex(small ? "FSBCSM.SHP" : "FSBCLG.SHP",
                                                       &FactionShapeAllocated[1]);
@@ -362,6 +395,7 @@ void Load_Faction_Art(void)
     FactionBackground = (SHPStruct *)Load_Whole_File_Ex(small ? "FSBKGDSM.SHP" : "FSBKGDLG.SHP",
                                                         &FactionShapeAllocated[3]);
     Create_Convert_From_File("FSSCRN.PAL", &FactionPalette, &FactionConvert);
+#endif
 }
 
 // game.exe 0x006F2D00 (inferred name)
@@ -381,10 +415,72 @@ void Free_Faction_Art(void)
     }
     delete FactionConvert;
     FactionConvert = 0;
+#if RA2_YURI
+    Free_Palette_Convert(&FactionAlliedPalette, &FactionAlliedConvert);  // gamemd.exe 0x0072DCF0
+    Free_Palette_Convert(&FactionSovietPalette, &FactionSovietConvert);
+    Free_Palette_Convert(&FactionBackgroundPalette, &FactionBackgroundConvert);
+#endif
 }
 
 // game.exe 0x006F2DE0 (inferred name)
 ConvertClass *Faction_Convert(void) { return FactionConvert; }
+
+#if RA2_YURI
+ConvertClass *Faction_Allied_Convert(void) { return FactionAlliedConvert; }          // gamemd.exe 0x0072DAC0
+ConvertClass *Faction_Soviet_Convert(void) { return FactionSovietConvert; }          // gamemd.exe 0x0072DAD0
+ConvertClass *Faction_Background_Convert(void) { return FactionBackgroundConvert; }  // gamemd.exe 0x0072DAE0
+
+// A shell screen of Yuri's Revenge with its own palette: the large
+// picture (loaded at 800x600 only) and the palette's convert, loaded
+// while its dialog is open.
+struct Screen_Art
+{
+    char Shape[32];    // writable: MixFileClass::Offset upper-cases the name
+    char Palette[32];  // (the table 0x00844D64.. points into .data)
+    SHPStruct *Large;
+    bool LargeAllocated;
+    bool Loaded;
+    unsigned char *PaletteData;
+    ConvertClass *Convert;
+};
+
+static Screen_Art CoopSetupArt = {"MnScrnLCoopGameSetup.shp", "MnScrnLCoopGameSetup.PAL", 0, false, false, 0, 0};
+static Screen_Art CustomizeBattleArt = {"MnScrnLCustomizeBattle.shp", "MnScrnLCustomizeBattle.PAL", 0, false, false,
+                                        0, 0};
+
+// gamemd.exe 0x0072CF40 / 0x0072D120 (one pattern): once until freed.
+static void Load_Screen_Art(Screen_Art &art)
+{
+    if (art.Loaded)
+        return;
+    if (VideoWidth == 800)
+        art.Large = (SHPStruct *)Load_Whole_File_Ex(art.Shape, &art.LargeAllocated);
+    Create_Convert_From_File(art.Palette, &art.PaletteData, &art.Convert);
+    art.Loaded = true;
+}
+
+// gamemd.exe 0x0072CF90 / 0x0072D170
+static void Free_Screen_Art(Screen_Art &art)
+{
+    if (art.Loaded) {
+        if (art.LargeAllocated && art.Large != 0)
+            operator delete(art.Large);
+        art.LargeAllocated = false;
+        art.Large = 0;
+        Free_Palette_Convert(&art.PaletteData, &art.Convert);
+    }
+    art.Loaded = false;
+}
+
+void Load_Coop_Setup_Art(void) { Load_Screen_Art(CoopSetupArt); }                   // 0x0072CF40
+void Free_Coop_Setup_Art(void) { Free_Screen_Art(CoopSetupArt); }                   // 0x0072CF90
+ConvertClass *Coop_Setup_Convert(void) { return CoopSetupArt.Convert; }             // 0x0072D030
+SHPStruct *Coop_Setup_Screen(void) { return CoopSetupArt.Large; }                   // 0x00B0FA18
+void Load_Customize_Battle_Art(void) { Load_Screen_Art(CustomizeBattleArt); }       // 0x0072D120
+void Free_Customize_Battle_Art(void) { Free_Screen_Art(CustomizeBattleArt); }       // 0x0072D170
+ConvertClass *Customize_Battle_Convert(void) { return CustomizeBattleArt.Convert; } // 0x0072D210
+SHPStruct *Customize_Battle_Screen(void) { return CustomizeBattleArt.Large; }       // 0x00B0FAB8
+#endif
 
 // The emblem of a faction control of dialog 0x94 (0x6EA allied, 0x6EB boot
 // camp, 0x6EC soviet; part of 0x005E1A80), else NULL.

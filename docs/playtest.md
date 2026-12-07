@@ -1031,3 +1031,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Einsatz laden, Gefecht) und zurück; „Spiel beenden“ fragt „Soll Yuris
       Rache wirklich beendet werden?“ vor Yuri im Gewitter in seinen
       richtigen Farben (keine weißen Flecken).
+- [ ] Yuris Rache Menüs (Phase 9, m9.2, noch nicht committet): Neue
+      Kampagne zeigt den roten Stadt-Hintergrund ohne weiße Flecken, oben
+      das Alliierten-Adler-Emblem, darunter „Klicken Sie auf das
+      Alliierten-Icon …“, in der Mitte den Schwierigkeitsregler, unten das
+      Sowjet-Emblem mit seinem Hinweis; Maus über einem Emblem spielt es
+      einmal ab und hält. Gefecht zeigt den Fallschirm-Hintergrund, die
+      Dialoge (Gefecht, Optionen) sitzen oben links wie im Original, die
+      Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
+      abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
+      Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.

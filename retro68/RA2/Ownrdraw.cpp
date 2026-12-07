@@ -53,6 +53,10 @@ unsigned GreySelectColor = 0;     // 0x00A763B0
 unsigned GreyFrameColor = 0;      // 0x00A73910
 unsigned GreyDisabledText = 0;    // 0x00A7363C
 unsigned GreyDisabledFrame = 0;   // 0x00A76154
+#if RA2_YURI
+unsigned BevelLightColor = 0xC5BEA7;  // gamemd.exe 0x00AC1B98 (set in 0x0060F9A0)
+unsigned BevelDarkColor = 0x807A68;   // gamemd.exe 0x00AC1B94
+#endif
 
 } // namespace OwnerDraw
 
@@ -517,12 +521,24 @@ bool Custom_Control_Rect(HWND dialog, HWND control, RECT *rect)
             return false;
         int x, y, w, h;
         switch (ctrl) {
+#if RA2_YURI
+        // gamemd.exe 0x00608500: two emblems, the slider between them and
+        // the two hints (0x7A7, 0x7A8) under them.
+        case 0x6EA: x = 0x8D; y = 0x3A; w = 0x15C; h = 0x88; break;
+        case 0x6EC: x = 0x8D; y = 0x16C; w = 0x15C; h = 0x88; break;
+        case 0x50F: x = 0xB1; y = 0x109; w = 0x110; h = 0x16; break;
+        case 0x71E: x = 0xB1; y = 0x123; w = 0x8D; h = 0x14; break;
+        case 0x670: x = 0x135; y = 0x123; w = 0x8D; h = 0x14; break;
+        case 0x7A7: x = 10; y = 0xC6; w = 0x262; h = 0x14; break;
+        case 0x7A8: x = 10; y = 0x1F9; w = 0x262; h = 0x14; break;
+#else
         case 0x6EA: x = 0x1E; y = 0x1A; w = 0x23A; h = 0x87; break;
         case 0x6EB: x = 0x52; y = 0xBB; w = 0x1D4; h = 0x6C; break;
         case 0x6EC: x = 0x62; y = 0x12A; w = 0x1BC; h = 0x95; break;
         case 0x50F: x = 0xB1; y = 0x1FD; w = 0x110; h = 0x15; break;
         case 0x71E: x = 0xB1; y = 0x1DC; w = 0x8D; h = 0x14; break;
         case 0x670: x = 0x135; y = 0x1DC; w = 0x8D; h = 0x14; break;
+#endif
         default: return false;
         }
         rect->left = x;
@@ -1064,11 +1080,32 @@ void Set_Dialog_Art(HWND dialog)
         return;
     int id = data->DialogID;
     if (id == 0x94) {
+#if RA2_YURI
+        data->Convert = Faction_Background_Convert();  // gamemd.exe 0x0060CF00
+#else
         data->Convert = Faction_Convert();
+#endif
         data->ScreenSmall = FactionBackground;
         data->ScreenLarge = FactionBackground;
         return;
     }
+#if RA2_YURI
+    // gamemd.exe 0x0060CF00: the map choice and the skirmish set-up have
+    // their own large picture and palette (the small one is MNSCRNS).
+    // Partial: the network, WOL and score screens of Yuri's Revenge.
+    if (id == 0x6B) {
+        data->Convert = Customize_Battle_Convert();
+        data->ScreenSmall = MainScreenSmall;
+        data->ScreenLarge = Customize_Battle_Screen();
+        return;
+    }
+    if (id == 0x102 || id == 0xBC || id == 0xBD || id == 0xC2 || id == 0xC9) {
+        data->Convert = Coop_Setup_Convert();
+        data->ScreenSmall = MainScreenSmall;
+        data->ScreenLarge = Coop_Setup_Screen();
+        return;
+    }
+#endif
     // ---- campaign pass 3: the campaign score's background ----
     if (id == 0x103 || id == 0xBC7 || id == 0xBC6) {
         data->Convert = Campaign_Score_Convert();
@@ -1372,6 +1409,53 @@ void Adjust_Control(HWND window)
     }
 }
 
+#if RA2_YURI
+// gamemd.exe 0x0060C399: the popups Yuri's Revenge still centres (by
+// dialog id); every other child stays where its template puts it.
+static int const CentredPopupDialogs[] = {
+    0xB7, 0x2B4, 0xBBB, 0xF5, 0x2B5, 0xB8, 0xA3, 0xB6, 0x10C, 0x73, 0xFF, 0xEA,
+};
+
+// gamemd.exe 0x0060B7A0 (inferred name Centre_Popup_Child): in the game,
+// move a child of a listed popup by half the difference between the
+// popup and the 640x480 design, clamped at the top left; in the front end
+// leave it.
+static void Centre_Popup_Child(HWND window)
+{
+    if (!In_Game())
+        return;
+    HWND parent = GetParent(window);
+    RECT self, outer;
+    GetWindowRect(window, &self);
+    GetWindowRect(parent, &outer);
+    int width = outer.right - outer.left;
+    int height = outer.bottom - outer.top;
+    int dx = 0;
+    if (width > kDesignWidth) {
+        dx = (width - kDesignWidth) / 2;
+        if (dx < 0)
+            dx = 0;
+    } else if (width < kDesignWidth) {
+        dx = (width - kDesignWidth) / 2;
+    }
+    int dy = 0;
+    if (height > kDesignHeight) {
+        dy = (height - kDesignHeight) / 2;
+        if (dy < 0)
+            dy = 0;
+    } else if (height < kDesignHeight) {
+        dy = (height - kDesignHeight) / 2;
+    }
+    int x = self.left + dx;
+    int y = self.top + dy;
+    if (x < 0)
+        x = 0;
+    if (y < 0)
+        y = 0;
+    MoveWindow(window, x, y, self.right - self.left, self.bottom - self.top, FALSE);
+}
+#endif
+
 // game.exe 0x005E9BB0 (inferred name Layout_Child, an EnumChildWindows
 // callback with the design size): put a direct child of the dialog being
 // set up into its place in the shell frame, else centre the design area.
@@ -1403,6 +1487,20 @@ BOOL CALLBACK Layout_Child(HWND window, LPARAM param)
         Place_Status_Line(window);
     } else if (Dialog_ID_Of(parent) == 0xE2 && GetDlgCtrlID(window) == 0x71D) {
         Place_Version_Line(window);
+#if RA2_YURI
+    } else if (IN_LIST(Dialog_ID_Of(parent), CentredPopupDialogs)) {
+        Centre_Popup_Child(window);
+    } else {
+        // gamemd.exe 0x0060C42E: Yuri's Revenge designs its dialogs for
+        // the screen and leaves the children where the template puts
+        // them; no centring of a design area.
+        RECT outer, self;
+        GetWindowRect(parent, &outer);
+        GetWindowRect(window, &self);
+        MoveWindow(window, self.left - outer.left, self.top - outer.top, self.right - self.left,
+                   self.bottom - self.top, FALSE);
+    }
+#else
     } else {
         RECT outer, self;
         GetWindowRect(parent, &outer);
@@ -1411,6 +1509,7 @@ BOOL CALLBACK Layout_Child(HWND window, LPARAM param)
                    ((ScreenRect.Height - design[1]) / 2 - outer.top) + self.top, self.right - self.left,
                    self.bottom - self.top, FALSE);
     }
+#endif
     Adjust_Control(window);
     return TRUE;
 }
@@ -1503,7 +1602,13 @@ BOOL CALLBACK Set_Static_Effect(HWND window, LPARAM param)
         // (the pointer over it) to run.
         data->Effect = 4;
         data->Shape = Static_Animation_Shape(parent, window, &data->ShapeAllocated);
+#if RA2_YURI
+        // gamemd.exe 0x006035F0: each emblem with its picture's palette.
+        data->Convert = ctrl == 0x6EA ? Faction_Allied_Convert()
+                        : ctrl == 0x6EC ? Faction_Soviet_Convert() : Shell_Convert();
+#else
         data->Convert = Faction_Convert();
+#endif
         data->Frame = 0;
         data->StartTick = GetTickCount();
         data->Delay = 0;
@@ -2937,11 +3042,54 @@ void OwnerDraw::Shade_Rect(Rect const &rect, Surface *surface, unsigned pixel, i
     surface->Unlock();
 }
 
+#if RA2_YURI
+// gamemd.exe 0x006208F0, Yuri's Revenge's Draw_Frame: a frame two pixels
+// thick is a bevel instead of FrameColor (the outer ring light at the top
+// and left, dark at the bottom and right, the inner ring the other way
+// round, the two odd corners of each ring in the mean colour); the
+// controls ask for it (kControlFrame).
+static void Draw_Bevel_Frame(Surface *surface, Rect const &rect)
+{
+    unsigned const colors[2] = {OwnerDraw::BevelLightColor, OwnerDraw::BevelDarkColor};
+    unsigned mid = (((OwnerDraw::BevelDarkColor & 0xFF00) + (OwnerDraw::BevelLightColor & 0xFF00)) / 2 & 0xFF00)
+                   + (((OwnerDraw::BevelDarkColor & 0xFF0000) + (OwnerDraw::BevelLightColor & 0xFF0000)) / 2 & 0xFF0000)
+                   + ((OwnerDraw::BevelDarkColor & 0xFF) + (OwnerDraw::BevelLightColor & 0xFF)) / 2;
+    unsigned midpixel = Pixel_Of(mid);
+    int left = rect.X - 2;
+    int top = rect.Y - 2;
+    int right = rect.X + rect.Width + 1;
+    int bottom = rect.Y + rect.Height + 1;
+    for (int i = 0; i < 2; i++, left++, top++, right--, bottom--) {
+        unsigned a = Pixel_Of(colors[i]);
+        unsigned b = Pixel_Of(colors[1 - i]);
+        Rect line;
+        if (Clip_To(surface, Make_Rect(left, top, right - left, 1), line))
+            surface->Fill_Rect(line, a);
+        if (Clip_To(surface, Make_Rect(left, top + 1, 1, bottom - top), line))
+            surface->Fill_Rect(line, a);
+        if (Clip_To(surface, Make_Rect(left, bottom, right - left + 1, 1), line))
+            surface->Fill_Rect(line, b);
+        if (Clip_To(surface, Make_Rect(right, top, 1, bottom - top), line))
+            surface->Fill_Rect(line, b);
+        if (Clip_To(surface, Make_Rect(right, top, 1, 1), line))
+            surface->Fill_Rect(line, midpixel);
+        if (Clip_To(surface, Make_Rect(left, bottom, 1, 1), line))
+            surface->Fill_Rect(line, midpixel);
+    }
+}
+#endif
+
 // game.exe 0x005FDB20
 void OwnerDraw::Draw_Frame(Surface *surface, Rect const &rect, int thickness, int pixel)
 {
     if (surface == 0)
         return;
+#if RA2_YURI
+    if (thickness == 2) {
+        Draw_Bevel_Frame(surface, rect);
+        return;
+    }
+#endif
     unsigned color = pixel == -1 ? Pixel_Of(FrameColor) : (unsigned)pixel;
     int left = rect.X - thickness;
     int top = rect.Y - thickness;

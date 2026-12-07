@@ -10,6 +10,7 @@
 // The game mode, the map (its preview in static 0x468) and the map
 // choice (dialog 0x6B, netshare.cpp) come from the session.
 
+#include "Shell.h"
 #include "FileNames.h"
 #include "Skirmish.h"
 
@@ -827,6 +828,9 @@ bool Skirmish_Dialog(void)
     // (RulesClass::Read_Sides, 0x0064BC10, is not ported).
     Rules_Read_Countries(*RuleINI);
     Read_House_Types(*RuleINI);
+#if RA2_YURI
+    Load_Coop_Setup_Art();  // gamemd.exe 0x006AE317
+#endif
     HWND dialog = UI::BeginDialog(0x102, Skirmish_Procedure, 0);
     if (dialog != NULL) {
         SkirmishDialog = dialog;
@@ -858,6 +862,9 @@ bool Skirmish_Dialog(void)
     }
     delete MapPreview;
     MapPreview = 0;
+#if RA2_YURI
+    Free_Coop_Setup_Art();  // gamemd.exe 0x006AE3B0
+#endif
     Session_Write_MultiPlayer_Settings();
     if (result == kBack && MainWindow != NULL)
         Draw_Shell_Background(0, true);

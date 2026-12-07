@@ -35,6 +35,19 @@ void Free_Faction_Art(void);                   // 0x006F2D00
 ConvertClass *Faction_Convert(void);           // 0x006F2DE0
 SHPStruct *Faction_Shape(int control);         // part of 0x005E1A80
 extern SHPStruct *FactionBackground;           // 0x00AC1074 FSBKGDSM/LG.SHP
+#if RA2_YURI
+ConvertClass *Faction_Allied_Convert(void);       // gamemd.exe 0x0072DAC0 FSALG.PAL
+ConvertClass *Faction_Soviet_Convert(void);       // gamemd.exe 0x0072DAD0 FSSLG.PAL
+ConvertClass *Faction_Background_Convert(void);   // gamemd.exe 0x0072DAE0 FSBKGDLG.PAL
+void Load_Coop_Setup_Art(void);                   // gamemd.exe 0x0072CF40 (skirmish set-up 0x102)
+void Free_Coop_Setup_Art(void);                   // gamemd.exe 0x0072CF90
+ConvertClass *Coop_Setup_Convert(void);           // gamemd.exe 0x0072D030
+SHPStruct *Coop_Setup_Screen(void);               // gamemd.exe 0x00B0FA18
+void Load_Customize_Battle_Art(void);             // gamemd.exe 0x0072D120 (map choice 0x6B)
+void Free_Customize_Battle_Art(void);             // gamemd.exe 0x0072D170
+ConvertClass *Customize_Battle_Convert(void);     // gamemd.exe 0x0072D210
+SHPStruct *Customize_Battle_Screen(void);         // gamemd.exe 0x00B0FAB8
+#endif
 
 bool Shell_Loaded(void);                       // 0x006F3460
 ConvertClass *Shell_Convert(void);             // 0x006F3480

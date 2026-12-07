@@ -302,7 +302,9 @@ bool LoadOptionsClass::Delete_Mission(char const *file)
     return DeleteFileA(file) == TRUE;
 }
 
-// game.exe 0x0053C5C0
+// game.exe 0x0053C5C0. Yuri's Revenge (gamemd.exe 0x00559C20) counts
+// only a save whose summary reads and is of its own version, so Red
+// Alert 2 saves beside it do not enable "Einsatz laden".
 bool LoadOptionsClass::Has_Saved_Games(void) const
 {
     char pattern[0x40];
@@ -313,6 +315,11 @@ bool LoadOptionsClass::Has_Saved_Games(void) const
     if (search != INVALID_HANDLE_VALUE) {
         do {
             if ((found.dwFileAttributes & 0x116) == 0 && _stricmp(found.cFileName, "SAVEGAME.NET") != 0) {
+#if RA2_YURI
+                FileEntryClass entry;
+                if (!const_cast<LoadOptionsClass *>(this)->Get_File_Entry(&entry, found) || entry.OldVersion)
+                    continue;
+#endif
                 any = true;
                 break;
             }
