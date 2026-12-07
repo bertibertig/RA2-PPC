@@ -2125,8 +2125,8 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       **SOV01's play fails** (phase5-sov01-play, host too at 2e9a786):
       the 51 E2 sent over the repaired bridge at frame 5099 never log
       "army at the Pentagon" (host still waiting at frame 133817; it won
-      at frame 8265 in Phase 5). In QEMU the game also stopped at frame
-      13427 (log and screen frozen ~250 s in; see findings).
+      at frame 8265 in Phase 5). QEMU plays on past frame 84973 (no
+      hang; findings).
 
 ## Final polish (later)
 

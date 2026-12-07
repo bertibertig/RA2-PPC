@@ -6412,10 +6412,12 @@ acceptance or timing.
   the scripted win is broken on main (2e9a786), not on the Mac (it won
   at frame 8265 in Phase 5). Mid-mission save/load of SOV01 passes
   (8.4 MB state, 15179 objects, 0 unknown pointers, "Objective 1" after
-  the load). In the first QEMU run the game stopped at frame 13427
-  (~250 s in): the debug log ends with a trigger line and the screen
-  stays the same for the remaining 15 minutes (a hang or a freeze of the
-  guest; nothing logged).
+  the load). No hang: a run with a shot every 30 s instead of the wait
+  for the army reached frame 84973 (~9.5 min); the base view simply
+  does not change. Note for QEMU runs: RA2PPC-Debug.log is buffered
+  (RA2LogIdle), so a run that does not quit before `EMU_TIMEOUT` (QEMU is
+  stopped hard) loses the log's last minutes; a script should end with
+  `quit` well before the timeout.
 - **Persistence round trips on big-endian PowerPC**
   (`phase7-persist-qemu.txt`, `phase7-persist-all01.txt`):
   RA2_PERSIST_LOGIC identical (ALL01 frame 600: 1597 objects, 104

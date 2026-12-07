@@ -43,6 +43,9 @@ Script and shot names must fit HFS's 31 characters (the phase 7
 QEMU scripts are `phase7-*-qemu.txt`, `phase7-lwq-<save>.txt`); the
 guest clock runs in the host's local time (`-rtc base=localtime`, as
 the file dates hfsutils writes), so save lists sort as on the PowerBook.
+RA2PPC-Debug.log is buffered: end every script with `quit` well before
+`EMU_TIMEOUT`, or the hard stop loses the log's last minutes (a static
+QEMU screen is no proof of a hang; take autotest shots to see frames).
 
 Scripted runs: `EMU_AUTOTEST=tests/autotest/smoke.txt` deploys the same
 autotest script as `tools/machw.py` on the PowerBook and adds
