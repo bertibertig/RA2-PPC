@@ -916,3 +916,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Grizzly bricht den Zaun, zerstört das Silo 56,63 und fährt an den
       Spulen vorbei nach Norden (49,22); ein Spion der dritten Gruppe ins
       gelbe Kraftwerk 60,32, der Grizzly zerstört das Silo 65,40 → Sieg.
+- [ ] Superwaffen-Countdowns (0795dfe): im Gefecht (Superwaffen an) baut
+      der Gegner Atomraketensilo oder Eisernen Vorhang → unten rechts in
+      der Kartenansicht erscheint „Atombombe 10:00“ bzw. „Eiserner Schutz
+      05:00“ in seiner Farbe auf schwarzem Kasten und zählt herunter;
+      bereit (00:00) blinkt die Zeile im Sekundentakt. Eigene Superwaffen
+      ebenso. Spielstand speichern und laden → die Zeilen sind wieder da.
+      Wird das Gebäude zerstört, verschwindet die Zeile.

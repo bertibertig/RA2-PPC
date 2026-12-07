@@ -6355,3 +6355,61 @@ is gone; units pick targets as game.exe does in every session type.
 - **Spies stuck at 39,55** when sent to OrangeTeam's power plants
   at 50,58 (earlier attempts); 50,68 and YellowTeam's 60,32 are
   reachable. Not analysed.
+
+## Super weapon countdowns (Phase 7 exit, super timers agent, 2026-12-07)
+
+Reconstructed from game.exe 1.006 (RA2/Super.cpp, RA2/Tactical.cpp
+Draw_Timers, RA2/Dialog.cpp, RA2/Saveload.cpp). (V) = checked against
+ra2ref (SAVE4823.SAV loaded in the original at 640x480).
+
+- **The list** 0x00A35DB8 is a DynamicVectorClass<SuperClass *> (Vector
+  0x00A35DBC, count 0x00A35DC8). Grant (0x0069CD7C, after the on-hold
+  part, before the ManualControl branch) adds the super when its type has
+  `ShowTimer=` (+0xE8) and the owner's HouseType is not
+  `MultiplayPassive` (+0x1A6); Remove (0x0069CF40), the used one-time
+  super in Place (0x0069D243) and the destructor (0x0069C8B0) take it out
+  (ID + shift down). Nothing else touches it: the list is in grant order,
+  any house's supers (the AI's too), so every player sees every
+  ShowTimer countdown (SAVE4823: the computer's nuke and Iron
+  Curtain).
+- **The drawing** is the end of TacticalClass::Render mode 2/3 (after the
+  objects, 0x006A5061..0x006A5252) on the composite surface, every frame
+  (the composite is rebuilt from the tile surface each frame, so there is
+  nothing to draw "only when changed"; a few short lines, cheap next to
+  the layers). Lines from the bottom up, a line index counting only the
+  lines drawn: (1) the mission timer while it runs (Scen +0x7C8 start !=
+  -1), caption Scen +0x7D4, the player's colour scheme; (2) each super of
+  the list in its owner's scheme, caption the type's UINameText (+0x60),
+  skipped in a campaign (Session.Type 0) while on hold with nothing
+  charged yet (time left == RechargeTime); (3) every house whose blackout
+  timer (+0x1EC) has time left, caption MSG:BlackoutTime, the house's
+  scheme.
+- **Print_Timer** (0x006A5280, fastcall line/scheme + 4 stack args):
+  seconds = frames / 15; `L"%s  %02d:%02d"` (two spaces; minutes % 60,
+  seconds % 60) or `L"%s  %d:%02d:%02d"` from an hour on. At 0 seconds
+  with flash fields (supers only: the 64-bit Audio_Get_Time at +0x40 and
+  the flag +0x3C) the flag toggles once a second and while set the line
+  uses ColorSchemes[0]. Point: x TacticalRect.Width - 3, y
+  TacticalRect.Height - (font LineHeight + 2) × (line + 1) (Width and
+  Height, not X/Y), window = the composite's rect; printed through
+  0x00497B40 with flags 0x4618 (TPF_RIGHT | TPF_BACKGROUND black box |
+  0x4000 | 0x18). 0x00497B40 (the ColorScheme overload of
+  Fancy_Text_Print_Wide) formats the text (the formatted timer line is
+  used as a format again) and prints it in the scheme's base colour: its
+  HSV (+0x308) through 0x004FF050 into the surface's pixel format. (V):
+  the ref's first frame after the load shows "Atombombe 06:17" and
+  "Eiserner Schutz 00:00" right-aligned above the command bar in the AI's
+  orange (255,162,25), the ready line flashing to (255,150,0); the port
+  draws the same boxes pixel for pixel (474 text pixels, 1401 box pixels
+  per line), (255,162,24) and the same flash colour (16-bit rounding).
+- **Save games:** Put_All/Get_All write the list after Supers as u32
+  count + the supers' swizzle IDs (0x0065661E / 0x006577AD: the load
+  empties it first). The scenario image (0x00660F60 / 0x006610C0) holds
+  the mission timer (+0x7C8 start, +0x7CC, +0x7D0 left) and its label
+  (+0x7D8, 32 chars); the load sets the caption +0x7D4 to the label's CSF
+  string again (0x0066124D) or the empty string 0x00839D4C. The port's
+  TriggerScen had +0x7D4 as the label; it is the caption pointer.
+- **Trigger action 103** (0x006AE87F, jump table 0x006AF754 index 102):
+  the mission timer's caption = LoadString(the action's text +0x54),
+  label copied; no text: the empty string. Action 27 (timer set) clears
+  both. Both then redraw the tab (0x006A17B0, not ported).

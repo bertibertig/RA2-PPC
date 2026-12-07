@@ -108,7 +108,7 @@ vector's address.
 | 9 | Tactical | one object |
 | 10 | Inline vectors | objects each: HouseTypes [A35D08], Houses [A32298], Units [866198], UnitTypes [A35D48], InfantryTypes [A40350], Infantry [A35E48], BuildingTypes [A35CD8], Buildings [A40AF8], AircraftTypes [A3D278], Aircraft [A40398], Anims [A40960], TaskForces [A40890], TeamTypes [A40C48], Teams [866178], ScriptTypes [866258], Scripts [839900], TagTypes [ABFEA0], Tags [ABFE48], TriggerTypes [866208], Triggers [A40AA0], AITriggerTypes [A3D260] |
 | 11 | Helpers 0x006580C0.. (stride 0x80) | objects each: TActions [ABFD88], TEvents [AC0808], Factories [A35E90], VoxelAnimTypes [A40AE0], VoxelAnims [8399D0], WarheadTypes [839B00], WeaponTypes [839B90], ParticleTypes [A35E00], Particles [A35E28], ParticleSystemTypes [A35DD0], ParticleSystems [A32280], BulletTypes [A35CF0], Bullets [A40CE8], WaypointPaths [B25590], SmudgeTypes [A40BC8], OverlayTypes [A35DE8], LightSources [A6E818], BuildingLights [866220], Sides [8661B0], Tiberiums [AC0B30], EMPulses [855A28], SuperWeaponTypes [A40338], Supers [A35D28] |
-| 12 | Super timers [0x00A35DB8] | vec 4 (pointers) |
+| 12 | Super timers [0x00A35DB8] | vec 4 (pointers: the supers' swizzle IDs; the countdowns on screen, kept by the port) |
 | 13 | Helpers (continued) | objects each: TerrainTypes [A40320], Terrains [A40940], FoggedObjects [865E90], AlphaShapes [83C648], Waves [A40BE8] |
 | 14 | Veinholes (0x00712150) | u32 count; (MapHeight + 4) × MapWidth × 2 bytes (map image +0xF4/+0xF0); per monster: u32, 0xF0 image, the same surface size, Rules +0xD4 × 8 bytes, u32, vec 4 |
 | 15 | Radar events (0x0063C310) | vec 0x40, u32 |

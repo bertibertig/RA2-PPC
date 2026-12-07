@@ -3382,7 +3382,7 @@ game.exe,0x00497830,Simple_Text_Print_Wide,Dialog.cpp,partial,__fastcall; 0x8000
 game.exe,0x00497990,,Dial8.cpp,unknown,near
 game.exe,0x00497a50,Font_Ptr,Dialog.cpp,reconstructed,inferred name; flags in ECX ignored; returns 0x0084E9E8
 game.exe,0x00497a60,Fancy_Text_Print_Wide,Dialog.cpp,reconstructed,cdecl varargs; port formats with its own 16-bit wide vswprintf (exe 0x00783A58)
-game.exe,0x00497b40,,Techno.CPP,unknown,near
+game.exe,0x00497b40,Fancy_Text_Print_Wide(ColorScheme),Dialog.cpp,reconstructed,inferred name; the ColorScheme overload: the scheme +0x308 HSV through 0x004FF050 as the text colour; port RA2/Dialog.cpp; super timers
 game.exe,0x00497ce0,,Techno.CPP,unknown,near
 game.exe,0x00497e80,,Techno.CPP,unknown,near
 game.exe,0x00498050,,Techno.CPP,unknown,calls
@@ -11446,9 +11446,9 @@ game.exe,0x00654da4,,Scenario.CPP,unknown,near
 game.exe,0x0065521b,,Scenario.CPP,unknown,near
 game.exe,0x00655457,,Scenario.CPP,unknown,near
 game.exe,0x006554a0,ScenarioClass::SaveGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Save_Game: info streams, SummaryInformation, CONTENTS; m7.2"
-game.exe,0x006558b0,Put_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp (All, the exe's block order); m7.2"
+game.exe,0x006558b0,Put_All,Scenario.CPP,reconstructed,"port RA2/Saveload.cpp (All, the exe's block order); m7.2; super timers 0x00A35DB8 kept (swizzle IDs)"
 game.exe,0x00656890,ScenarioClass::LoadGame,Scenario.CPP,partial,"port RA2/Saveload.cpp Load_Game: scenario re-read, Get_All; radar/sidebar/TextLabel refresh not ported; m7.2"
-game.exe,0x00656b80,Get_All,Scenario.CPP,reconstructed,port RA2/Saveload.cpp; stops with a log at the first class the port does not persist; m7.2
+game.exe,0x00656b80,Get_All,Scenario.CPP,reconstructed,port RA2/Saveload.cpp; stops with a log at the first class the port does not persist; m7.2; super timers 0x00A35DB8 kept (swizzle IDs)
 game.exe,0x00657a60,Save_Globals,Scenario.CPP,reconstructed,"inferred name; port RA2/Saveload.cpp Globals_Block; land speeds, crate/mission tables not kept"
 game.exe,0x00657c40,Load_Globals,Scenario.CPP,reconstructed,inferred name; port RA2/Saveload.cpp Globals_Block
 game.exe,0x00657fa0,SavegameInformation::ReadFromFile,Scenario.CPP,reconstructed,near; compound file read by RA2StgReadStream (Platform/win32_storage.c); port RA2/Scenario.cpp
@@ -11575,8 +11575,8 @@ game.exe,0x0065fff0,Start_Waypoints,Scenario.CPP,partial,inferred name; port RA2
 game.exe,0x00660239,,Scenario.CPP,unknown,order
 game.exe,0x00660320,,Scenario.CPP,unknown,calls
 game.exe,0x00660b60,Scatter_Unlimbo,Scenario.CPP,reconstructed,inferred name; port RA2/Scenario.cpp
-game.exe,0x00660f60,ScenarioClass::Save,Scenario.CPP,reconstructed,order; inferred name; port RA2/Saveload.cpp Scenario_Block; 3 type lists written empty
-game.exe,0x006610c0,ScenarioClass::Load,Scenario.CPP,reconstructed,path; inferred name; port RA2/Saveload.cpp Scenario_Block
+game.exe,0x00660f60,ScenarioClass::Save,Scenario.CPP,reconstructed,order; inferred name; port RA2/Saveload.cpp Scenario_Block; 3 type lists written empty; the mission timer +0x7C8 and its label +0x7D8
+game.exe,0x006610c0,ScenarioClass::Load,Scenario.CPP,reconstructed,path; inferred name; port RA2/Saveload.cpp Scenario_Block; the mission timer +0x7C8 and its label +0x7D8 (caption +0x7D4 re-read from the CSF)
 game.exe,0x006612c0,,Scenario.CPP,unknown,order
 game.exe,0x00661310,,Scenario.CPP,unknown,order
 game.exe,0x006613b0,,Scenario.CPP,unknown,order
@@ -12985,14 +12985,14 @@ game.exe,0x0069c580,,Super.CPP,unknown,near
 game.exe,0x0069c5a0,,Super.CPP,unknown,near
 game.exe,0x0069c660,,Super.CPP,unknown,near
 game.exe,0x0069c730,SuperClass::SuperClass,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
-game.exe,0x0069c8b0,,Super.CPP,unknown,calls
+game.exe,0x0069c8b0,SuperClass::~SuperClass,Super.CPP,partial,super timers: out of ShowTimers (0x00A35DB8) and Supers; the anim list 0x00AC0BF8 part not ported; port RA2/Super.cpp
 game.exe,0x0069cb30,,Super.CPP,unknown,order
 game.exe,0x0069cc60,SuperClass::Set_On_Hold,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
-game.exe,0x0069ccf0,SuperClass::Grant,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
-game.exe,0x0069cf40,SuperClass::Remove,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
+game.exe,0x0069ccf0,SuperClass::Grant,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp; super timers: ShowTimer= supers of non-MultiplayPassive houses join 0x00A35DB8
+game.exe,0x0069cf40,SuperClass::Remove,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp; super timers: out of 0x00A35DB8
 game.exe,0x0069cfb0,SuperClass::Set_Ready,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
 game.exe,0x0069cfc0,SuperClass::Reset,Super.CPP,reconstructed,m5.9; inferred name; port RA2/Super.cpp
-game.exe,0x0069d090,SuperClass::Place,Super.CPP,partial,m5.9: charge drain branch not ported; port RA2/Super.cpp
+game.exe,0x0069d090,SuperClass::Place,Super.CPP,partial,m5.9: charge drain branch not ported; port RA2/Super.cpp; super timers: the used one-time super out of 0x00A35DB8
 game.exe,0x0069d390,SuperClass::AI,Super.CPP,partial,m5.9: charge drain (Yuri) not ported; port RA2/Super.cpp
 game.exe,0x0069d560,SuperClass::Anim_Stage,Super.CPP,reconstructed,m5.9; port RA2/Super.cpp
 game.exe,0x0069d680,,Super.CPP,unknown,order
@@ -13171,8 +13171,8 @@ game.exe,0x006a3d00,,Tactical.CPP,unknown,calls
 game.exe,0x006a3ef0,TacticalClass::Draw_Shroud_Alpha,Tactical.CPP,stub,"calls; inferred name; hook, logs unported"
 game.exe,0x006a4100,TacticalClass::Draw_Tile_Layer_Buildings,Tactical.CPP,stub,"calls; inferred name; hook, logs unported"
 game.exe,0x006a4350,,Tactical.CPP,unknown,calls
-game.exe,0x006a45a0,TacticalClass::Render,Tactical.CPP,partial,"path; modes 0/1; dirty cells, fog, shadows, mode 2 hooks unported; port RA2/Tactical.cpp"
-game.exe,0x006a5280,,Tactical.CPP,unknown,calls
+game.exe,0x006a45a0,TacticalClass::Render,Tactical.CPP,partial,"path; modes 0/1; dirty cells, fog, shadows, mode 2 hooks unported; port RA2/Tactical.cpp; super timers: the countdowns after mode 2 (mission timer, ShowTimers, blackouts; TacticalClass::Draw_Timers)"
+game.exe,0x006a5280,Print_Timer,Tactical.CPP,reconstructed,"inferred name; fastcall line+scheme; seconds, caption, flash time, flash; ""%s  %02d:%02d"" right-aligned at TacticalRect W-3, H-(LineHeight+2)*(line+1), flags 0x4618; port RA2/Tactical.cpp; super timers"
 game.exe,0x006a53f0,,Tactical.CPP,unknown,order
 game.exe,0x006a5460,,Tactical.CPP,unknown,calls
 game.exe,0x006a5670,TacticalClass::Draw_Placement_Grid,Tactical.CPP,partial,m5.8 (name inferred): ghost image and second cell list not ported; port RA2/Production.cpp
@@ -13288,7 +13288,7 @@ game.exe,0x006ad370,TActionClass,TAction.CPP,reconstructed,"m5.6, port RA2/TActi
 game.exe,0x006ad600,TActionClass::vfa,TAction.CPP,named,rtti:ra1
 game.exe,0x006ad640,TActionClass::PrepareSaveToINI,TAction.CPP,named,order
 game.exe,0x006ad860,TActionClass::Read_INI,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
-game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...)"
+game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...); action 103 (0x006AE87F) the mission timer caption"
 game.exe,0x006af950,,TAction.CPP,unknown,calls
 game.exe,0x006af980,,TAction.CPP,unknown,calls
 game.exe,0x006afa00,TActionClass::Particle_System_At,TAction.CPP,reconstructed,inferred name; campaign pass 2: action 88; port RA2/TAction.cpp; was: calls

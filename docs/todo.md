@@ -1511,9 +1511,20 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
       ra2ref (in-game "Laden", first frame) and on the host: the same
       units, buildings, infantry, 9200 credits, sidebar cameos and tabs;
       differences only in the terrain tiles' shading (not load related)
-      and the super weapon countdowns (ShowTimer list, not ported).
-- [ ] Super weapon countdowns on screen (Super.cpp ShowTimer list
-      0x00A35DB8, the "Atombombe 06:17" lines; not load related).
+      and the super weapon countdowns (ported since, next item).
+- [x] Super weapon countdowns on screen (Super.cpp ShowTimer list
+      0x00A35DB8, the "Atombombe 06:17" lines; 0795dfe): the list
+      (Grant/Remove/Place/destructor), Print_Timer 0x006A5280 with the
+      mission timer and the blackout lines, the ColorScheme text print
+      0x00497B40, Get_All/Put_All (swizzled pointers) and the mission
+      timer in the scenario image, trigger action 103. Host:
+      tests/autotest/phase7-super-timers.txt (REF_SAVE4823.SAV: the two
+      lines, the ready one flashing) matches ra2ref's first frame after
+      the same load pixel for pixel in layout and colour (findings
+      "Super weapon countdowns"). Not yet on the PowerBook/QEMU.
+  - [ ] The mission timer's tab redraw (0x006A17B0) after trigger
+        actions 23/27/103; a campaign mission with a timer (e.g. one
+        with "Timer Text") compared with ra2ref.
 
 ### m7.2 Object persistence
 
