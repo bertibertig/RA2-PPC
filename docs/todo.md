@@ -2029,11 +2029,27 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       nodes (changed random sequence).
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the player builds flak, Tesla coils and guards (real); the flak shoots down the two rocketeers of "!Rocketeer (2) - BattleLab" (frame ~6000), the lab holds | yes | country 14 after "Massive Last Attempt" (65) | attack for real |
-- [ ] SOV07 after the ALL05 merge (0298cb8, 2026-12-07): with Powered=
-      coils offline at low power the play ran short of power (radar lost,
-      TESLA not buildable); a third and fourth NAPOWR earlier in the play
-      still leave it 1 unit short (609/610) and the test times out. Needs
-      a build order with a power margin.
+- [x] SOV07 after the ALL05 merge (0298cb8, 2026-12-07): with Powered=
+      coils offline at low power the play ran short of power (the GI raid
+      of frame ~8600 destroys the plants at 76,70 and 72,73; 609/610) and
+      the lab fell. The play now builds a margin (seven plants south and
+      west of the base, later flak cannons and flak troopers); passes on
+      the host again (Do_Win frame ~39000). The port's power test matches
+      the exe (docs/findings.md "Power at low output").
+- [ ] BuildingClass::Mission_Attack (0x00446920) is not ported: a
+      defence that lost its first target stays in Mission Attack without
+      one and never auto-targets again (docs/findings.md "Building
+      Mission_Attack"). The mission part is written on branch
+      sov07-building-mission-attack (SOV07, phase5-combat, phase7-save
+      pass); SOV03, ALL05 and SOV11 must be replayed against defences
+      that keep firing before it is merged (SOV03 with ten Rhinos and
+      the pillbox 94,80 fought first: the lab is taken, the beacon then
+      destroyed).
+- [ ] Recalc_Power (0x004F2CC0): the campaign filter of undiscovered
+      buildings (TechnoClass +0x373, set on discovery ~0x006C24B8 and at
+      creation from the cell's shroud 0x006D8156) is not ported, nor is
+      +0x373 ever set; the exe's +0x74 test is IsActive (+0x7D) in the
+      port.
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
 | SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |

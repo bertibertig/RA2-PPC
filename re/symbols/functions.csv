@@ -5458,7 +5458,7 @@ game.exe,0x004f1e50,HouseClass::Anti_Air_Defenses,House.CPP,partial,inferred nam
 game.exe,0x004f1ff0,HouseClass::Anti_Armor_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
 game.exe,0x004f2190,HouseClass::Anti_Infantry_Defenses,House.CPP,partial,inferred name; finishing pass (skirmish-ai): candidate list in RA2/Base.cpp Choose_Defense
 game.exe,0x004f2350,,House.CPP,unknown,calls
-game.exe,0x004f2cc0,HouseClass::Recalc_Power,House.CPP,reconstructed,"m5.4; ALL05: the blackout timer (+0x1EC) zeroes the output; port RA2/House.cpp"
+game.exe,0x004f2cc0,HouseClass::Recalc_Power,House.CPP,partial,"m5.4; ALL05: the blackout timer (+0x1EC) zeroes the output; campaign filter of undiscovered (+0x373) buildings of human houses not kept, port tests IsActive (+0x7D) for the exe's +0x74 (docs/findings.md SOV07 power); port RA2/House.cpp"
 game.exe,0x004f2e50,,House.CPP,unknown,calls
 game.exe,0x004f2fc0,,House.CPP,unknown,calls
 game.exe,0x004f30d0,,House.CPP,unknown,order

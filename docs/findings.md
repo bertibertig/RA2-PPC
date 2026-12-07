@@ -6413,3 +6413,62 @@ ra2ref (SAVE4823.SAV loaded in the original at 640x480).
   the mission timer's caption = LoadString(the action's text +0x54),
   label copied; no text: the empty string. Action 27 (timer set) clears
   both. Both then redraw the tab (0x006A17B0, not ported).
+## Power at low output: port against the exe (SOV07, 2026-12-07)
+
+SOV07 timed out after fc0a14b (Powered= buildings offline at low power)
+with the player's base at 609/610. Checked whether the port is stricter
+than game.exe:
+
+- **Is_Powered_On** (0x00450360): the exe compares the house's power
+  fraction (0x004E8330: 1.0 when the drain is 0 or not above the
+  output, 0.0 at no output, else output/drain on the x87) with the
+  constant 1.0 at 0x0079A708; any fraction below 1.0 switches a
+  `Powered=` (`+0x1217`) drainer (`+0xC6C` > 0) with `TogglePower=`
+  (`+0x11FE`) off unless two overpowerers feed it. One unit short is
+  enough, as in the port. TESLA, NAFLAK and NARADR have `Powered=yes`
+  and the default `TogglePower=`.
+- **Power_Output** (0x00449D40): `Power=` (+ the `+0x538` extra power
+  and the upgrades when `+0x5C6`) times the health ratio (0x005D4540,
+  `fimul`, ftol): a damaged plant gives less, as in the port. 609 was
+  four full plants and a damaged one.
+- **Recalc_Power** (0x004F2CC0): sums Power_Output/Power_Drain over the
+  house's buildings with `+0x74` set and not in limbo (`+0x76`); the
+  port tests `IsActive` (`+0x7D`) instead of `+0x74`. In a campaign
+  (Session.Type 0) a human or player-controlled house skips buildings
+  whose `+0x373` (IsDiscoveredByPlayer) is clear; the exe sets it when
+  the player discovers the object (0x006C2440 region, also setting the
+  house's recalc flag `+0x5668`) and at creation in a campaign from the
+  shroud of the cell (0x006D8156). The port never sets `+0x373`, so it
+  cannot take the filter over yet (it would zero the player's power);
+  it only matters for player buildings placed under the shroud. Open
+  in docs/todo.md.
+
+So the port is not stricter than the exe: the SOV07 base lost power
+because the GI raid of frame ~8600 destroyed the plants at 76,70 (from
+the map) and 72,73. The play now builds a margin (seven plants spread
+south and west, later flak); tests/autotest/phase7-sov07-win.play.
+
+### Building Mission_Attack: defences go dormant (found with SOV07, 2026-12-07)
+
+A debug run of SOV07 (flak shots logged) showed the flak cannons firing
+18 times in 35000 frames while ten rocketeers hovered over the base; the
+dumps show Tesla coils and flak cannons in Mission Attack (1) without a
+target. The port has no BuildingClass::Mission_Attack (vtable +0x1F8,
+0x00446920): MissionClass's returns 450 and never leaves Attack, and
+AI_Targeting (0x006C7AC0) only scans in Move, Harvest and Guard, so a
+defence that lost its first target never takes another one. The exe's
+Mission_Attack (normal case, type +0x1352 SAM= clear): no TarCom →
+Assign_Target(0), clear +0x534, Queue_Mission(Guard) + Commence unless
+the mission is Wait (0x1C), return 1; else Can_Fire(TarCom, weapon,
+true) through a jump table (0x00447214): AMMO/ILLEGAL/CANT/RANGE drop
+the target and go back to Guard (1), ROTATING/MOVING turn the turret
+(1), FACING/REARM turn it (2), CLOAKED calls vtable +0x3F0 first, BUSY
+returns 1, OK fires (upgrade weapons, prism support, charge anims from
+0x00446DE3). With the mission part ported the defences re-acquire as in
+the exe; SOV07 (both build orders), phase5-combat and phase7-save pass,
+but the plays tuned against dormant defences need replaying: SOV03 (the
+pillbox at 94,80 kills the engineers; the lab fight leaves 14 stand-ins
+instead of 2; with ten Rhinos and the pillbox fought first it is 4,
+the engineers take the lab, but the psychic beacon is destroyed right
+after it appears, "Player Loses"), ALL05 (the spies for 52,74 die) and SOV11 (three flak cannons at the
+start corner survive). Kept on its own branch for now (docs/todo.md).

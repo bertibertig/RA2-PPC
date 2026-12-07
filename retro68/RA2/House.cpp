@@ -966,6 +966,10 @@ void HouseClass::Recalc_Power(void)
     int drain = 0;
     for (int i = 0; i < Buildings.Count(); i++) {
         BuildingClass const *b = Buildings[i];
+        // The exe tests +0x74 and +0x76. In a campaign it also skips the
+        // undiscovered (+0x373) buildings of a human or player-controlled
+        // house; not kept: the port never sets +0x373 (docs/findings.md
+        // "Power at low output").
         if (b->House != this || b->IsInLimbo || !b->IsActive)
             continue;
         output += b->Power_Output();
