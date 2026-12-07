@@ -44,6 +44,7 @@
 #include <Menus.h>
 #include <Processes.h>
 #include <Quickdraw.h>
+#include <Windows.h> /* RedrawScreen: the desktop after the mode restore */
 #endif
 #include <stdio.h>
 #include <stdlib.h>
@@ -972,6 +973,27 @@ static int DisplayIsGameSize(void)
            (**device).gdRect.bottom - (**device).gdRect.top == gGameHeight;
 }
 
+/* Phase 8: after the switch back, the Display Manager does not redraw the
+   whole desktop; parts of the last game picture or a white window stayed
+   until something covered them (seen on the iBook G3 after every run). A
+   visible window over the whole gray region, shown and disposed again,
+   makes the Window Manager post update events to every window behind it
+   (all applications) and repaint the desktop; then the menu bar. */
+static void RedrawScreen(void)
+{
+    RgnHandle gray = GetGrayRgn();
+    Rect bounds;
+    WindowPtr cover;
+
+    if (gray == NULL)
+        return;
+    bounds = (**gray).rgnBBox;
+    cover = NewCWindow(NULL, &bounds, "\p", true, plainDBox, (WindowPtr)-1L, false, 0);
+    if (cover != NULL)
+        DisposeWindow(cover);
+    DrawMenuBar();
+}
+
 static void RestoreDisplay(void)
 {
     Handle state = NULL;
@@ -984,6 +1006,7 @@ static void RestoreDisplay(void)
     DMSetDisplayMode(GetMainDevice(), gSavedMode.csData, &depthMode, 0, state);
     DMEndConfigureDisplays(state);
     DeleteSavedMode();
+    RedrawScreen();
 }
 
 /* restore_display=1 (or WxH): a crashed run's mode back to the desktop's. */
@@ -1188,6 +1211,52 @@ static void SetMode(unsigned int width, unsigned int height)
     Layout();
 }
 
+/* Phase 8: a 32-bit window (a screen in millions of colors without a
+   thousands mode, or display_mode=native on a 32-bit desktop). Every bit
+   of the 32-bit pixel is a copy of one bit of the 16-bit pixel (the
+   channels are widened by repeating their top bits), so the pixel is the
+   OR of a table entry for its high byte and one for its low byte: two
+   256-entry tables (2 KB, in the L1 cache) instead of SDL_MapRGB per
+   pixel. Built again when the window's format or the game's 555/565
+   choice changes. */
+static Uint32 gWideHigh[256], gWideLow[256];
+static Uint32 gWideFormat;
+static int gWide555 = -1;
+
+static Uint32 Wide_Pixel(const SDL_PixelFormat *format, unsigned p, int rgb555)
+{
+    unsigned r, g, b;
+
+    if (rgb555) {
+        r = (p >> 10) & 0x1F, g = (p >> 5) & 0x1F, b = p & 0x1F;
+        g = (g << 3) | (g >> 2);
+    } else {
+        r = (p >> 11) & 0x1F, g = (p >> 5) & 0x3F, b = p & 0x1F;
+        g = (g << 2) | (g >> 4);
+    }
+    return SDL_MapRGB(format, (Uint8)((r << 3) | (r >> 2)), (Uint8)g, (Uint8)((b << 3) | (b >> 2)));
+}
+
+static void Build_Wide_Tables(const SDL_PixelFormat *format)
+{
+    int rgb555 = RA2DDrawIsRGB555();
+    unsigned i;
+    Uint32 alpha;
+
+    if (gWideFormat == format->format && gWide555 == rgb555)
+        return;
+    /* The bits that do not depend on the pixel (alpha) only in one table. */
+    alpha = Wide_Pixel(format, 0, rgb555);
+    for (i = 0; i < 256; ++i) {
+        gWideHigh[i] = Wide_Pixel(format, i << 8, rgb555);
+        gWideLow[i] = Wide_Pixel(format, i, rgb555) & ~alpha;
+    }
+    gWideFormat = format->format;
+    gWide555 = rgb555;
+    RA2Log("shell: 16 -> 32 bit tables for %s (%s)", SDL_GetPixelFormatName(format->format),
+           rgb555 ? "RGB555" : "RGB565");
+}
+
 /* Copies game rectangle area scaled into the window surface. The game
    draws RGB555 when the window is RGB555 (RA2DDrawSetRGB555), so that
    case is a plain copy; otherwise its pixels are RGB565. */
@@ -1227,11 +1296,22 @@ static void ScaleArea(const unsigned short *pixels, unsigned int pitch, SDL_Surf
             }
         } else if (bytes == 4) {
             Uint32 *to = (Uint32 *)row;
-            for (x = out->x; x < out->x + out->w; ++x) {
-                unsigned short p = from[columns[x]];
-                unsigned r = (p >> 11) & 0x1F, g = (p >> 5) & 0x3F, b = p & 0x1F;
-                to[x] = SDL_MapRGB(window->format, (Uint8)((r << 3) | (r >> 2)), (Uint8)((g << 2) | (g >> 4)),
-                                   (Uint8)((b << 3) | (b >> 2)));
+            const Uint32 *high, *low;
+
+            Build_Wide_Tables(window->format);
+            high = gWideHigh;
+            low = gWideLow;
+            if (unscaled) {
+                const unsigned short *in = from + (out->x - gOutX);
+                for (x = out->x; x < out->x + out->w; ++x) {
+                    unsigned p = *in++;
+                    to[x] = high[p >> 8] | low[p & 0xFF];
+                }
+            } else {
+                for (x = out->x; x < out->x + out->w; ++x) {
+                    unsigned p = from[columns[x]];
+                    to[x] = high[p >> 8] | low[p & 0xFF];
+                }
             }
         }
     }
