@@ -67,6 +67,7 @@ struct DSChannelClass {
     int Index[2];
     bool DataDoneCalled;              // +0xCC
     int Refills, FramesPlayed;        // +0xD0, +0xD4
+    int Deferred;                     // port (Phase 8): prefill bytes left for the mixer passes
 };
 
 namespace {
@@ -476,6 +477,18 @@ void Mixer_Thread_Pass(void)
         }
         ds->Elapsed = now - ds->LastTime;
         ds->LastTime = now;
+        // Port (Phase 8): the rest of the start's prefill, one frame per
+        // pass, before the frames the play cursor passed (the writes stay
+        // in buffer order).
+        if (ds->Deferred > 0) {
+            int bytes = ds->Deferred < ds->FrameBytes ? ds->Deferred : ds->FrameBytes;
+            ds->Deferred -= bytes;
+            if (!Refill(ds, bytes)) {
+                ds->Deferred = 0;
+                ds->Buffer->Stop();
+                continue;
+            }
+        }
         DWORD play = 0;
         ds->Buffer->GetCurrentPosition(&play, &ds->WriteCursor);
         int frame = (int)(play / ds->FrameBytes);
@@ -688,7 +701,14 @@ bool DS_Channel_Start(AudioChannelClass *channel)
     ds->Refills = ds->FramesPlayed = 0;
     Select_Decoder(ds);
     Take_Data(ds);
-    if (!Refill(ds, ds->BufferBytes)) {
+    // Port (Phase 8): the exe prefills all four frames (~1 s of sound) here.
+    // When many sounds start in one game frame that decoding piled up
+    // (audio 9.9 ms in slow frames on the PowerBook, docs/findings.md "A
+    // busy battle on the PowerBook"); the first two frames are decoded now,
+    // the other two by the next mixer passes (33 ms apart), long before the
+    // play cursor reaches them (0.48 s). The same samples play.
+    ds->Deferred = ds->BufferBytes - 2 * ds->FrameBytes;
+    if (!Refill(ds, ds->BufferBytes - ds->Deferred)) {
         RA2Log("Failed to prefill buffer");
         return false;
     }
