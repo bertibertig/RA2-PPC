@@ -41,7 +41,12 @@ DINGUS_BOOTROM="${DINGUS_BOOTROM:-$DINGUS_BASE_DIR/pm7600.rom}"
 # asks for 1 MB) at 800x600 thousands (set in the guest's Monitors panel and
 # kept in PRAM). DingusPPC interprets instructions, so timing means nothing.
 # The pm8500 is avoided: its extra AV video card opens a second window.
-DINGUS_MACHINE=(-m pm7600 --cpu 604 --rambank1_size 64 --mon_id VGA-SVGA
+# RAM: 64 MB by default (DINGUS_RAM="--rambank1_size 64"); the game's
+# minimum partition is 96 MB since Phase 8 (Platform/ra2_mac.r), so the
+# 8.6 check gives the 7600 256 MB (DINGUS_RAM="--rambank1_size 128
+# --rambank2_size 128"), as a real 7600 can have.
+read -r -a DINGUS_RAM_ARGS <<< "${DINGUS_RAM:---rambank1_size 64}"
+DINGUS_MACHINE=(-m pm7600 --cpu 604 "${DINGUS_RAM_ARGS[@]}" --mon_id VGA-SVGA
     --gfxmem_size 2)
 QEMU_BIN="${QEMU_BIN:-qemu-system-ppc}"
 EMU_SCREENSHOTS="${EMU_SCREENSHOTS:-20}"
@@ -282,8 +287,16 @@ run_dingus() {
     [[ -x "$DINGUS_BIN" ]] || die "DingusPPC not found: $DINGUS_BIN (set DINGUS_ROOT in local.env)"
     [[ -f "$DINGUS_BOOTROM" ]] || die "BootROM not found: $DINGUS_BOOTROM"
     mkdir -p "$DINGUS_STATE"
-    # X11 (XWayland) so the window can be captured on its own.
-    SDL_VIDEODRIVER=x11 "$DINGUS_BIN" -r -b "$DINGUS_BOOTROM" "${DINGUS_MACHINE[@]}" \
+    # Sound never reaches the user's speakers: DingusPPC's sound server
+    # goes into a private null sink (AGENTS.md "Testing"; EMU_PULSE_SINK).
+    local sink="${EMU_PULSE_SINK:-ra2null}"
+    if command -v pactl >/dev/null && ! pactl list short sinks | grep -q "[[:space:]]$sink[[:space:]]"; then
+        pactl load-module module-null-sink sink_name="$sink" \
+            sink_properties=device.description="$sink" >/dev/null || true
+    fi
+    # X11 (XWayland, or a private Xvfb through DISPLAY) so the window can be
+    # captured on its own.
+    PULSE_SINK="$sink" SDL_VIDEODRIVER=x11 "$DINGUS_BIN" -r -b "$DINGUS_BOOTROM" "${DINGUS_MACHINE[@]}" \
         --workingdir "$DINGUS_STATE" --hdd_img "$WORK_IMAGE" \
         --log-to-stderr --log-no-uptime >"$OUT_DIR/emulator.log" 2>&1 &
     pid=$!

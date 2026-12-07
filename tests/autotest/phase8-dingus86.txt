@@ -1,0 +1,11 @@
+# Phase 8: the Mac OS 8.6 check before releases (DingusPPC Power Mac
+# 7600, 604, 256 MB; tools/os9-emu.sh with EMU_ENGINE=dingus and
+# DINGUS_RAM="--rambank1_size 128 --rambank2_size 128"). The app starts on
+# 8.6 (the version-gated calls: Display Manager, Appearance, the colour
+# check, Sound Manager), the title and the main menu come, a shot of
+# the menu, then quit. The interpreter is very slow: no timing.
+timeout 5400
+wait_log Main menu shown
+wait 30000
+shot p8-86-menu.bmp
+quit
