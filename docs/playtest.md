@@ -969,7 +969,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       bis der Timer abläuft → Sieg.
 - [ ] SOV01 Pentagon (ddb8651): die Truppen über die reparierte Brücke
       schicken und alle vier Pentagon-Teile angreifen → Sieg.
-- [ ] Farbmodus-Warnung beim Start (noch nicht committet): Bildschirm im
+- [ ] Farbmodus-Warnung beim Start (22b6590): Bildschirm im
       Kontrollfeld Monitore auf „Millionen“ stellen, `display_mode=native`
       in options.cfg, RA2 starten → Hinweis „Der Bildschirm steht auf
       Millionen Farben“ mit „Umschalten“, „Weiter“, „Beenden“.
