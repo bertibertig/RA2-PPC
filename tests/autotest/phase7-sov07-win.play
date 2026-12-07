@@ -11,9 +11,11 @@
 # Since fc0a14b the Powered= flak cannons, Tesla coils and the radar go
 # offline when the output is below the drain (0x00450360, as in the
 # exe), so the build order keeps a power margin as a player would:
-# seven power plants for a drain of 710 (1050 at full health), spread
-# to the south and west of the base, where the GI raid of frame ~8600
-# (it destroys the plants at 76,70 and 72,73) does not reach them all.
+# seven power plants of its own (with the map's one 1200 at full health
+# against a drain of 810 at the end), spread to the south and west of
+# the base, where the GI raid of frame ~8600 (it destroys the plants at
+# 76,70 and 72,73; power is short from frame ~9080 until the sixth
+# plant stands at ~10690) does not reach them all.
 # Later reinforcements: a third flak cannon and flak troopers (frame
 # 14000), a plant (22000), a fourth flak cannon (30000).
 # The harness stand-in `destroy` of country 14 at the end stays.

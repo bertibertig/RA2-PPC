@@ -916,3 +916,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Grizzly bricht den Zaun, zerstört das Silo 56,63 und fährt an den
       Spulen vorbei nach Norden (49,22); ein Spion der dritten Gruppe ins
       gelbe Kraftwerk 60,32, der Grizzly zerstört das Silo 65,40 → Sieg.
+- [ ] SOV07 mit Stromreserve (6428eb4): sieben eigene Kraftwerke
+      südlich und westlich der Basis bauen, dazu Raffinerie, Radar, vier
+      Flakgeschütze, fünf Tesla-Spulen, Waffenfabrik. Der GI-Überfall um
+      Bild 8600 zerstört die Kraftwerke 76,70 und 72,73 → kurz „Wenig
+      Energie“, Spulen und Flak schweigen, bis das nächste Kraftwerk
+      steht; danach wieder Strom, das Labor hält bis „Massive Last
+      Attempt“ → Sieg. Prüfen: ist die Leistung nur eine Einheit unter
+      dem Verbrauch, schalten alle Spulen, Flak und Radar ab (wie im
+      Original).
