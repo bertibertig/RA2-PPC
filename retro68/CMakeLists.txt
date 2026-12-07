@@ -288,6 +288,21 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
+# The Finder icon: the application icon of the user's own game.exe
+# (tools/make_icon.py; generated into the build folder, never committed).
+set(RA2_ICON_REZ)
+if(RA2_INSTALL_DIR AND EXISTS "${RA2_INSTALL_DIR}/game.exe")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(RA2_ICON_REZ "${CMAKE_CURRENT_BINARY_DIR}/ra2_icon.r")
+    add_custom_command(
+        OUTPUT "${RA2_ICON_REZ}"
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py"
+                "${RA2_INSTALL_DIR}/game.exe" "${RA2_ICON_REZ}" RA2P
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py" "${RA2_INSTALL_DIR}/game.exe")
+else()
+    message(WARNING "RA2_INSTALL_DIR has no game.exe; the application gets the generic icon")
+endif()
+
 add_application(RA2PPC
     ${RA2_PLATFORM_SOURCES}
     Platform/sdl.c
@@ -300,8 +315,16 @@ add_application(RA2PPC
     ${RA2_WWLIB_SOURCES}
     ${RA2_GAME_SOURCES}
     Platform/ra2_mac.r
+    ${RA2_ICON_REZ}
     CREATOR RA2P
 )
+if(RA2_ICON_REZ)
+    # Rez writes the Finder flags as 0; without kHasBundle the Finder
+    # ignores the BNDL and shows the generic application icon.
+    add_custom_command(TARGET RA2PPC_APPL POST_BUILD
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/set_finder_flags.py"
+                "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC.bin" 0x2000)
+endif()
 set_target_properties(RA2PPC PROPERTIES
     COMPILE_OPTIONS "-O2;-ffunction-sections"
     LINK_FLAGS "-Wl,-gc-sections"

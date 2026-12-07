@@ -2231,6 +2231,13 @@ versions from the spike).
       a full redraw after the restore (e.g. invalidate all windows and
       the desktop, or PaintOne/DrawMenuBar after the mode switch). Same
       shell in Siedler 4 PPC.
+- [x] Finder icon: `tools/make_icon.py` turns game.exe's application
+      icon (RT_GROUP_ICON 93, 32x32/16x16, 256 colours) into ICN#/icl8/
+      icl4/ics#/ics8/ics4 with FREF/BNDL/owner 'RA2P' (build folder,
+      never committed); `tools/set_finder_flags.py` sets kHasBundle on
+      RA2PPC.bin (Rez writes flags 0). Deployed to the G4 Sawtooth
+      2026-12-07 with a desktop alias; the alias launches the playtest
+      copy. Only the .bin gets the flag (.dsk/.APPL do not).
 - [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
       1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
       again; then fix the final requirements.
