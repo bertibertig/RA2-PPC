@@ -9,6 +9,7 @@
 // A bolt is three jagged lines (a white core and two blue ones) whose
 // bends move every frame (the non-critical generator: no game state).
 
+#include "Dirtyrec.h"  // port (Phase 8): render_dirty
 #include "Ebolt.h"
 
 #include <stdlib.h>
@@ -52,6 +53,17 @@ unsigned short Pixel(unsigned char const rgb[3])
 void Draw_Line(unsigned short *base, int pitch, Rect const &window, int x0, int y0, int x1, int y1,
                unsigned short color, bool half)
 {
+    // Port (render_dirty, Dirtyrec.h): the line's box, clipped to the window.
+    {
+        int left = x0 < x1 ? x0 : x1, right = x0 < x1 ? x1 : x0;
+        int top = y0 < y1 ? y0 : y1, bottom = y0 < y1 ? y1 : y0;
+        if (left < 0) left = 0;
+        if (top < 0) top = 0;
+        if (right >= window.Width) right = window.Width - 1;
+        if (bottom >= window.Height) bottom = window.Height - 1;
+        if (left <= right && top <= bottom)
+            Dirty_Note(TempSurface, window.X + left, window.Y + top, right - left + 1, bottom - top + 1);
+    }
     int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
     int dy = -abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
     int err = dx + dy;

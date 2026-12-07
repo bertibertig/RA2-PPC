@@ -14,6 +14,7 @@
 // rotating-turret retarget of the flame, the spark's spotlight and the
 // systems' lights, the laser and railgun systems, DamageSmokeOffset=.
 
+#include "Dirtyrec.h"  // port (Phase 8): render_dirty
 #include "Particle.h"
 
 #include <stdlib.h>
@@ -550,6 +551,7 @@ void ParticleClass::Draw_It(Point2D const &point, Rect const &clip)
             return;
         base[y * (TempSurface->Get_Pitch() / 2) + x] = Pixel_Color(rgb);
         TempSurface->Unlock();
+        Dirty_Note(TempSurface, x, y, 1, 1);  // port (render_dirty)
         return;
     }
     if (Type->Get_Image() == 0 && !Type->ImageLoaded) {
