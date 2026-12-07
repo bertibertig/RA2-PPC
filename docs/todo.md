@@ -1664,7 +1664,7 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 - [ ] Save dialog (in-game menu "Speichern"), load from the main menu
       and in-game, delete; the file list after saving.
   - [x] Load from the main menu (Select_Game case 9, docs/findings.md
-        "Loading a save from the main menu"; COMMIT): the loaded game
+        "Loading a save from the main menu"; 4f3bbc7): the loaded game
         starts and plays on (tests/autotest/phase7-menuload.txt; host:
         port save, SAVE4823.SAV, ALL01T.sav; QEMU 9.2.2: SAVE4823.SAV, pass, 3821 frames played on, same screen as the host).
         Open: the planning manager's reset (0x00613E50) and the tail's

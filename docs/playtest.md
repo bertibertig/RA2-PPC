@@ -947,7 +947,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] SOV05 zu Ende (2e65236): nach dem Turm die restlichen Truppen von
       Land 14 aufreiben, auch IFV und zwei Bunker bei 74..76,46 abseits
       der Straße → Sieg (um Takt 10000).
-- [ ] Einsatz aus dem Hauptmenü laden (COMMIT): Einzelspieler →
+- [ ] Einsatz aus dem Hauptmenü laden (4f3bbc7): Einzelspieler →
       „Einsatz laden“ → einen Spielstand wählen → „Laden“ → das Spiel
       startet am gespeicherten Stand und läuft weiter (statt zurück ins
       Einzelspielermenü): Seitenleiste mit den Bauoptionen, Befehlsleiste,
