@@ -981,7 +981,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       („Grafiktreiber bietet keine Tausende Farben“, „Weiter“/„Beenden“),
       `color_check=0` schaltet die Prüfung ab. (G4: Umschalten und
       Zurückstellen geprüft; QEMU: zweite Frage geprüft.)
-- [ ] Programmsymbol (noch nicht committet): RA2PPC zeigt im Finder das
+- [ ] Programmsymbol (b31afa0): RA2PPC zeigt im Finder das
       Stern-Symbol der Windows-Version (aus `game.exe` beim Build,
       `tools/make_icon.py`), im Ordner, auf dem Schreibtisch-Alias und in
       „Informationen“ (groß und klein), statt des leeren Programmsymbols.
