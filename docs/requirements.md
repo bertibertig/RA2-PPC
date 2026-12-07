@@ -130,27 +130,30 @@ thousands of colors). Values: mean fps / mean frame time (p95).
 | Mac | CPU | RAM | Graphics | Screen | Notes |
 |---|---|---|---|---|---|
 | PowerBook G3 "Lombard" | 750 333 MHz | 384 MB, VM on | ATI Rage LT Pro 8 MB | 1024x768 LCD, 16 bit | acceptance machine |
-| iBook G3 (PowerBook4,3) | 750FX 700 MHz | 640 MB, VM on | ATI Mobility Radeon M6 (`ATY,Fall`), ATI Driver Update 2.0.7 | 1024x768 LCD, 8/16/32 bit | on AC power; rerun after the driver fix |
+| iBook G3 (PowerBook4,3) | 750FX 700 MHz | 640 MB, VM on | ATI Mobility Radeon M6 (`ATY,Fall`), ATI Driver Update 2.0.7 | 1024x768 LCD, 8/16/32 bit | on AC power; Mac OS ROM 9.2.1, sound driver fixed; final run after the driver update |
 | Power Mac G4 "Sawtooth" | 7400 400 MHz | 1.5 GB, VM off | ATI Rage 128 | 1280x960 CRT, 32 bit desktop | |
 
 | Scene | PowerBook G3 333 | iBook G3 700* | Power Mac G4 400 |
 |---|---|---|---|
-| Combat 640x480 | 35.0 fps / 29 ms (p95 44) | 18.6 fps / 54 ms (p95 64) | 56.3 fps / 18 ms (p95 21) |
-| Combat 800x600 | 23.8 fps / 42 ms (p95 56) | 15.6 fps / 64 ms (p95 75) | 47.3 fps / 21 ms (p95 28) |
-| Combat 1024x768 | 15.9 fps / 63 ms (p95 78) | 12.8 fps / 78 ms (p95 91) | 30.8 fps / 32 ms (p95 39) |
-| Still view 640x480 | 41.8 fps / 24 ms (p95 30) | 19.1 fps / 52 ms (p95 61) | 58.4 fps / 17 ms (p95 18) |
-| Key scrolling 640x480 | 25.6 fps / 39 ms (p95 50) | 17.3 fps / 58 ms (p95 66) | 47.4 fps / 21 ms (p95 28) |
-| Edge scrolling 640x480 | 28.4 fps / 35 ms (p95 51) | 17.4 fps / 58 ms (p95 69) | 46.2 fps / 22 ms (p95 34) |
-| Still view 1024x768 | 18.7 fps / 53 ms (p95 59) | 14.1 fps / 71 ms (p95 75) | 35.7 fps / 28 ms (p95 30) |
-| Key scrolling 1024x768 | 11.6 fps / 86 ms (p95 109) | 11.1 fps / 90 ms (p95 102) | 21.5 fps / 46 ms (p95 63) |
-| Edge scrolling 1024x768 | 13.0 fps / 77 ms (p95 110) | 11.9 fps / 84 ms (p95 105) | 19.6 fps / 51 ms (p95 80) |
+| Combat 640x480 | 35.0 fps / 29 ms (p95 44) | 52.3 fps / 19 ms (p95 27) | 56.3 fps / 18 ms (p95 21) |
+| Combat 800x600 | 23.8 fps / 42 ms (p95 56) | 37.6 fps / 27 ms (p95 35) | 47.3 fps / 21 ms (p95 28) |
+| Combat 1024x768 | 15.9 fps / 63 ms (p95 78) | 24.5 fps / 41 ms (p95 48) | 30.8 fps / 32 ms (p95 39) |
+| Still view 640x480 | 41.8 fps / 24 ms (p95 30) | 57.4 fps / 17 ms (p95 20) | 58.4 fps / 17 ms (p95 18) |
+| Key scrolling 640x480 | 25.6 fps / 39 ms (p95 50) | 41.6 fps / 24 ms (p95 30) | 47.4 fps / 21 ms (p95 28) |
+| Edge scrolling 640x480 | 28.4 fps / 35 ms (p95 51) | 39.6 fps / 25 ms (p95 34) | 46.2 fps / 22 ms (p95 34) |
+| Still view 1024x768 | 18.7 fps / 53 ms (p95 59) | 27.2 fps / 37 ms (p95 39) | 35.7 fps / 28 ms (p95 30) |
+| Key scrolling 1024x768 | 11.6 fps / 86 ms (p95 109) | 18.5 fps / 54 ms (p95 67) | 21.5 fps / 46 ms (p95 63) |
+| Edge scrolling 1024x768 | 13.0 fps / 77 ms (p95 110) | 19.3 fps / 52 ms (p95 70) | 19.6 fps / 51 ms (p95 80) |
 
-\* iBook rerun the same day after its ATI driver was fixed (below;
-`docs/benchmarks/2026-12-07-ibook-ati.json`, the first run without the
-driver is in `2026-12-07.json`). The numbers are still not its CPU's:
-~37 ms of every frame go to `audio` and ~11 ms to `file` (iBook sound,
-below). Without them the iBook does the game work about 1.6x as fast as
-the PowerBook (`tactical` 14.7 ms vs. 23.6 ms in combat at 640x480).
+\* iBook final run the same day after its driver update (ATI display
+driver, sound driver, Mac OS ROM 9.2.1; below;
+`docs/benchmarks/2026-12-07-ibook-final.json`). Earlier runs: without
+the ATI driver in `2026-12-07.json` (combat 640x480 17.8 fps, 1024x768
+combat crashed), with the ATI driver but the broken sound in
+`2026-12-07-ibook-ati.json` (18.6 fps: ~37 ms `audio` and ~11 ms `file`
+per frame). Now the iBook does the game work about 1.5x as fast as the
+PowerBook (`tactical` 15.5 ms vs. 23.6 ms in combat at 640x480) and
+comes close to the G4 at 640x480.
 
 Where the time goes (combat, busy ms per frame): PowerBook 640x480 31 ms
 (tactical 23.6: tile copy 6.2, blit/compare 10.2, objects 5.2), 1024x768
@@ -186,7 +189,13 @@ Reading:
   1024x768 at 8/16/32 bit and the RAVE engine "ATI 3DRage QD3D Rave
   Engine" (id 6). The Monitors control panel cannot help: it only offers
   the depths the driver lists. Macs whose ATI chip is newer than their
-  ATI extensions show the same symptom.
+  ATI extensions show the same symptom. The newer 2.1.3 (April 2002,
+  `.Display_Cascade`) loses the ATI RAVE engine on this iBook (only
+  "Apple Software"), so stay with 2.0.7. With ROM 8.7 of retail 9.2.2
+  the backlight stayed dark with 2.0.7/2.1.3 (brightness keys showed
+  the bar, the picture stayed dark): **Mac OS ROM 9.2.1** fixes it, and
+  Apple CPU Plugins 3.7 needs it too (on ROM 8.7 3.7 switched the iBook
+  off at the end of the start-up bar).
 - **Memory at 1024x768.** In combat at 1024x768 only 2.4-2.9 MB of the
   partition stay free (640x480: 9.1 MB). On the iBook, with ~2 MB less
   (its 32-bit window surface without the ATI driver), the 1024x768
@@ -194,14 +203,17 @@ Reading:
   without an error): most likely out of memory. With the driver (16-bit
   surface) it passes with 2.8 MB free. 1024x768 needs the 128 MB
   partition until this is checked.
-- **iBook sound:** `dsound: SndNewChannel failed` over and over and
-  ~35-41 ms per frame in `audio`, plus ~11 ms per frame in `file`;
-  unchanged with the ATI driver (2026-12-07 rerun), so not a display
-  problem (VM or the iBook's sound set-up may play a part). The CPU is
-  not throttled: the iBook's pure game work (`tactical` 15 ms vs. 23.6 ms
-  at 640x480) is 1.6x the PowerBook's.
+- **iBook sound (fixed 2026-12-07).** `dsound: SndNewChannel failed`
+  over and over cost ~35-41 ms per frame in `audio` plus ~11 ms in
+  `file`. Cause: SndNewChannel returned -201 (`notEnoughHardwareErr`),
+  no Sound Manager output component (`sdev`): the iBook's sound chip
+  (KeyLargo i2s-a "snapper", TAS3001) needs the SnapperPlugin, which
+  the "Apple Audio Extension" 1.5.1 of retail Mac OS 9.2.2 does not
+  have. Fix: Apple Audio Extension 2.0.2 (Dec 2001) or 2.1.2 (April
+  2002). Afterwards `audio` is ~1 ms per frame and combat 640x480 went
+  from 18.6 to 52 fps.
 
 ## Status
 
 2026-11-27: planned values. 2026-12-07: first measurement on PowerBook
-G3, iBook G3 and Power Mac G4 (above); CPU and display values revised. Same day: iBook rerun after its ATI driver fix (16-bit modes, ATI RAVE).
+G3, iBook G3 and Power Mac G4 (above); CPU and display values revised. Same day: iBook rerun after its ATI driver fix (16-bit modes, ATI RAVE), then final run after the sound driver and Mac OS ROM 9.2.1 fix.

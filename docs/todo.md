@@ -2217,11 +2217,20 @@ versions from the spike).
       CD of Dec 2001) knows its Mobility Radeon M6 (`ATY,Fall`); 16-bit
       modes and the ATI RAVE engine are there; rerun 2026-12-07
       (`docs/benchmarks/2026-12-07-ibook-ati.json`, requirements.md).
-- [ ] iBook sound: `miles: SndNewChannel failed` repeated, ~35-41 ms per
-      frame in `audio`, ~11 ms in `file`; unchanged after the ATI driver
-      fix (2026-12-07 rerun), so it is the sound side: check why
-      SndNewChannel fails there (channels left open, VM, Sound Manager
-      set-up).
+- [x] iBook sound: `SndNewChannel failed` (-201, no `sdev` component):
+      the Apple Audio Extension 1.5.1 of retail Mac OS 9.2.2 lacks the
+      SnapperPlugin for the iBook's sound chip; Apple Audio Extension
+      2.0.2/2.1.2 fixes it. Final run with Mac OS ROM 9.2.1 (backlight)
+      2026-12-07: combat 640x480 52 fps
+      (`docs/benchmarks/2026-12-07-ibook-final.json`, requirements.md).
+- [ ] Screen left-overs after quitting: when the shell switches the
+      screen back to the desktop mode (sdl.c, restoring the display mode
+      after DMSetDisplayMode), the desktop is not fully redrawn: parts of
+      the last game picture (menu) or a white window stay until something
+      covers them (seen on the iBook G3 after every benchmark run). Force
+      a full redraw after the restore (e.g. invalidate all windows and
+      the desktop, or PaintOne/DrawMenuBar after the mode switch). Same
+      shell in Siedler 4 PPC.
 - [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
       1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
       again; then fix the final requirements.
