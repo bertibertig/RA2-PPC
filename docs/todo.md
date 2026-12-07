@@ -2208,13 +2208,20 @@ versions from the spike).
       the changed spans only it is a few ms in normal scenes. Shared
       with Siedler 4 PPC (same sdl.c shell): ~1-2 days for the first port,
       a few hours for the second.
-- [ ] iBook G3 1024x768 combat ends after Escape without a result
-      (twice, log stops without an error); free memory at 1024x768 is
-      only 2.4-2.9 MB on the other Macs: check the partition use at
-      1024x768 (surfaces) and raise the SIZE resource or shrink.
-- [ ] iBook sound: `dsound: SndNewChannel failed` repeated, ~35 ms per
-      frame in `audio`, ~11 ms in `file`; recheck after the iBook has its
-      ATI/Mac OS 9 drivers (owner).
+- [ ] Free memory at 1024x768 is only 2.4-2.9 MB (combat): check the
+      partition use at 1024x768 (surfaces) and raise the SIZE resource or
+      shrink. The iBook G3 1024x768 combat that ended after Escape without
+      a result (32-bit surface, no ATI driver) passes since its driver fix
+      (2026-12-07 rerun, 2.8 MB free).
+- [x] iBook G3 ATI driver: "ATI Driver Update" 2.0.7 (from a Mac OS 9.2.2
+      CD of Dec 2001) knows its Mobility Radeon M6 (`ATY,Fall`); 16-bit
+      modes and the ATI RAVE engine are there; rerun 2026-12-07
+      (`docs/benchmarks/2026-12-07-ibook-ati.json`, requirements.md).
+- [ ] iBook sound: `miles: SndNewChannel failed` repeated, ~35-41 ms per
+      frame in `audio`, ~11 ms in `file`; unchanged after the ATI driver
+      fix (2026-12-07 rerun), so it is the sound side: check why
+      SndNewChannel fails there (channels left open, VM, Sound Manager
+      set-up).
 - [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
       1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
       again; then fix the final requirements.

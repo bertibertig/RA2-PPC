@@ -1,0 +1,269 @@
+{
+ "date": "2026-12-07",
+ "macs": {
+  "ibook": "iBook G3 (PowerBook4,3) 750FX 700 MHz, 640 MB, ATI Mobility Radeon M6 (ATY,Fall) with ATI Driver Update 2.0.7 (16-bit modes, ATI RAVE engine id 6); desktop 1024x768 32 bit"
+ },
+ "build": "main f309fbb (profile build; uncommitted colorcheck start-up question, skipped in scripted runs)",
+ "note": "rerun of the iBook after the ATI driver fix, same scripts as 2026-12-07.json; means per segment; screenshot frames over 150 ms left out except for the native (scaled) runs; see docs/requirements.md",
+ "runs": [
+  {
+   "mac": "ibook",
+   "label": "ibook-ibook-combat-1024",
+   "result": "pass",
+   "end": "exited",
+   "min_free_kb": "2808",
+   "frames_total": "812",
+   "segments": [
+    {
+     "segment": "game",
+     "frames": 290,
+     "dropped": 6,
+     "frame_ms": 78.08,
+     "fps": 12.8,
+     "p95_ms": 90.9,
+     "busy_ms": 78.08,
+     "zones": {
+      "audio": 40.84,
+      "tactical": 34.58,
+      "blit": 18.14,
+      "doblit": 14.95,
+      "tcopy": 10.94,
+      "file": 10.9,
+      "layers": 4.18,
+      "drawit": 4.09
+     }
+    }
+   ]
+  },
+  {
+   "mac": "ibook",
+   "label": "ibook-ibook-combat-640",
+   "result": "pass",
+   "end": "exited",
+   "min_free_kb": "9266",
+   "frames_total": "987",
+   "segments": [
+    {
+     "segment": "game",
+     "frames": 425,
+     "dropped": 5,
+     "frame_ms": 53.68,
+     "fps": 18.6,
+     "p95_ms": 63.7,
+     "busy_ms": 53.68,
+     "zones": {
+      "audio": 36.74,
+      "tactical": 14.73,
+      "file": 11.01,
+      "blit": 7.05,
+      "doblit": 5.1,
+      "tcopy": 3.53,
+      "layers": 3.0,
+      "drawit": 2.88
+     }
+    }
+   ]
+  },
+  {
+   "mac": "ibook",
+   "label": "ibook-ibook-combat-800",
+   "result": "pass",
+   "end": "exited",
+   "min_free_kb": "7791",
+   "frames_total": "884",
+   "segments": [
+    {
+     "segment": "game",
+     "frames": 350,
+     "dropped": 5,
+     "frame_ms": 64.27,
+     "fps": 15.6,
+     "p95_ms": 74.5,
+     "busy_ms": 64.27,
+     "zones": {
+      "audio": 39.12,
+      "tactical": 22.76,
+      "file": 11.68,
+      "blit": 11.52,
+      "doblit": 9.03,
+      "tcopy": 6.66,
+      "drawit": 3.5,
+      "layers": 3.28
+     }
+    }
+   ]
+  },
+  {
+   "mac": "ibook",
+   "label": "ibook-ibook-tactical-1024",
+   "result": "pass",
+   "end": "exited",
+   "min_free_kb": "3926",
+   "frames_total": "872",
+   "segments": [
+    {
+     "segment": "still",
+     "frames": 86,
+     "dropped": 0,
+     "frame_ms": 70.87,
+     "fps": 14.1,
+     "p95_ms": 75.4,
+     "busy_ms": 70.87,
+     "zones": {
+      "audio": 36.49,
+      "tactical": 33.01,
+      "blit": 18.22,
+      "doblit": 14.95,
+      "tcopy": 10.88,
+      "file": 10.73,
+      "drawit": 4.23,
+      "layers": 2.54
+     }
+    },
+    {
+     "segment": "keys",
+     "frames": 67,
+     "dropped": 1,
+     "frame_ms": 90.32,
+     "fps": 11.1,
+     "p95_ms": 102.4,
+     "busy_ms": 90.32,
+     "zones": {
+      "tactical": 43.43,
+      "audio": 39.46,
+      "blit": 17.5,
+      "scroll": 15.34,
+      "doblit": 14.2,
+      "file": 11.9,
+      "present": 5.96,
+      "render": 5.95
+     }
+    },
+    {
+     "segment": "edge",
+     "frames": 80,
+     "dropped": 1,
+     "frame_ms": 84.11,
+     "fps": 11.9,
+     "p95_ms": 105.4,
+     "busy_ms": 84.11,
+     "zones": {
+      "tactical": 39.98,
+      "audio": 35.76,
+      "blit": 17.05,
+      "doblit": 13.9,
+      "scroll": 10.89,
+      "file": 10.32,
+      "present": 7.23,
+      "render": 7.22
+     }
+    },
+    {
+     "segment": "jump",
+     "frames": 36,
+     "dropped": 1,
+     "frame_ms": 77.29,
+     "fps": 12.9,
+     "p95_ms": 95.3,
+     "busy_ms": 77.29,
+     "zones": {
+      "tactical": 38.41,
+      "audio": 36.51,
+      "blit": 18.19,
+      "doblit": 14.87,
+      "file": 10.79,
+      "tcopy": 8.82,
+      "layers": 6.13,
+      "drawit": 4.26
+     }
+    }
+   ]
+  },
+  {
+   "mac": "ibook",
+   "label": "ibook-ibook-tactical-640",
+   "result": "pass",
+   "end": "exited",
+   "min_free_kb": "10058",
+   "frames_total": "1047",
+   "segments": [
+    {
+     "segment": "still",
+     "frames": 116,
+     "dropped": 0,
+     "frame_ms": 52.31,
+     "fps": 19.1,
+     "p95_ms": 60.9,
+     "busy_ms": 52.31,
+     "zones": {
+      "audio": 37.45,
+      "tactical": 13.77,
+      "file": 11.84,
+      "blit": 7.33,
+      "doblit": 5.3,
+      "tcopy": 3.45,
+      "drawit": 2.88,
+      "layers": 1.93
+     }
+    },
+    {
+     "segment": "keys",
+     "frames": 100,
+     "dropped": 1,
+     "frame_ms": 57.97,
+     "fps": 17.3,
+     "p95_ms": 65.9,
+     "busy_ms": 57.97,
+     "zones": {
+      "audio": 35.36,
+      "tactical": 17.84,
+      "file": 12.27,
+      "blit": 6.54,
+      "scroll": 5.78,
+      "doblit": 4.53,
+      "present": 3.4,
+      "render": 3.39
+     }
+    },
+    {
+     "segment": "edge",
+     "frames": 118,
+     "dropped": 0,
+     "frame_ms": 57.54,
+     "fps": 17.4,
+     "p95_ms": 69.3,
+     "busy_ms": 57.54,
+     "zones": {
+      "audio": 34.93,
+      "tactical": 15.73,
+      "file": 10.79,
+      "blit": 6.71,
+      "doblit": 4.74,
+      "present": 4.55,
+      "render": 4.54,
+      "scroll": 3.76
+     }
+    },
+    {
+     "segment": "jump",
+     "frames": 50,
+     "dropped": 1,
+     "frame_ms": 53.97,
+     "fps": 18.5,
+     "p95_ms": 69.2,
+     "busy_ms": 53.97,
+     "zones": {
+      "audio": 37.04,
+      "tactical": 14.93,
+      "file": 11.67,
+      "blit": 7.24,
+      "doblit": 5.22,
+      "drawit": 2.85,
+      "tcopy": 2.81,
+      "layers": 2.12
+     }
+    }
+   ]
+  }
+ ]
+}
