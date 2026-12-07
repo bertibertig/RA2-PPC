@@ -1296,7 +1296,32 @@ WeaponStruct const *TechnoClass::Get_Weapon(int which) const
     return &type->Weapons[which];
 }
 
-// game.exe 0x006C1380 (the ground parts: no naval or anti-air targets)
+// game.exe 0x005D5410 / 0x005D53E0 (ObjectClass vtable +0x54 IsInAir /
+// +0x50 IsOnFloor; FootClass +0x54 is 0x004CCE70, a jump to 0x005D5410):
+// on the map (+0x74) and at least / below two height levels (twice
+// 0x00A72F40, CELL_HEIGHT) above the ground. AbstractClass's and
+// CellClass's IsInAir answer false; CellClass's IsOnFloor (0x0047B9F0) is
+// not needed here. AircraftClass's (0x0041B050 / 0x0041B0B0) test the
+// type against two Rules entries (+0x434, +0x464) first: not ported.
+static bool Target_In_Air(AbstractClass const *target)
+{
+    if (target == 0 || !Is_Object_RTTI(target->What_Am_I()))
+        return false;
+    ObjectClass const *object = (ObjectClass const *)target;
+    return object->IsDown && object->Height() >= 2 * CELL_HEIGHT;
+}
+
+static bool Target_On_Floor(AbstractClass const *target)
+{
+    if (target == 0 || !Is_Object_RTTI(target->What_Am_I()))
+        return false;
+    ObjectClass const *object = (ObjectClass const *)target;
+    return object->IsDown && object->Height() < 2 * CELL_HEIGHT;
+}
+
+// game.exe 0x006C1380 (the ground parts and the anti-air case; the naval
+// case and the first tests (0x006DF680, +0x112, +0x126, the building
+// cases) are not ported)
 int TechnoClass::Select_Weapon(AbstractClass *target) const
 {
     WeaponStruct const *p = Get_Weapon(0);
@@ -1317,6 +1342,11 @@ int TechnoClass::Select_Weapon(AbstractClass *target) const
     double pv = pw != 0 ? pw->Verses[armor] : 0.0;
     double sv = sw != 0 ? sw->Verses[armor] : 0.0;
     if (pv == 0.0 && sv != 0.0)
+        return 1;
+    // 0x006C14E4: a secondary weapon with an AA projectile (+0x274) for a
+    // target in the air (the Flak Track's and the Apocalypse's AA guns).
+    if (sv != 0.0 && s->WeaponType->Projectile != 0 && s->WeaponType->Projectile->AA
+        && Target_In_Air(target))
         return 1;
     if (sv != 0.0 && sv > pv && pv < 0.5)
         return 1;
@@ -1403,6 +1433,35 @@ int TechnoClass::Can_Fire(AbstractClass *target, int which, bool check_range) co
     if (w->WeaponType->Spawner && (SpawnManager == 0 || SpawnManager->Count_Alive() == 0))
         return FIRE_REARM;
     // ---- end ----
+    // 0x006C94F5..0x006C961E: the projectile against the target's place.
+    // A target in the air needs AA= (BulletType +0x274); a cell target on
+    // the ground needs AG= (+0x275); a target on the ground (not on water
+    // or beach, LandType 2 / 6, unless on a bridge) is illegal for a type
+    // with LandTargeting=1 (TechnoType +0x54C: the flak cannon, the SAM
+    // site, ships). The naval weapon pick (vtable +0x2BC, -1 -> illegal)
+    // for a target on water is not ported.
+    {
+        BulletTypeClass const *proj = w->WeaponType->Projectile;
+        bool in_air = Target_In_Air(target);
+        if (in_air && !proj->AA)
+            return FIRE_ILLEGAL;
+        bool land = false;
+        if (object != 0) {
+            int lt = Map[object->Get_Cell()]->LandType;
+            bool water = (lt == LAND_WATER || lt == LAND_BEACH) && !in_air && !object->OnBridge;
+            land = Target_On_Floor(object) && !water;
+        } else {
+            if (!proj->AG)
+                return FIRE_ILLEGAL;
+            if (target->What_Am_I() == RTTI_CELL) {
+                int lt = ((CellClass *)target)->LandType;
+                land = lt != LAND_WATER && lt != LAND_BEACH;
+            }
+        }
+        TechnoTypeClass const *mine = Techno_Type_Class();
+        if (land && mine != 0 && mine->LandTargeting == 1)
+            return FIRE_ILLEGAL;
+    }
     if (ROF_Left() != 0)
         return FIRE_REARM;
     if (Ammo == 0)
