@@ -2,35 +2,64 @@
 # retro68/RA2/CampaignPlay.cpp). Map sov05u.MAP.
 # Objective 1: a Tesla trooper of Other3 (country 20, PlayerControl) at
 # the tower (cell tags 45..47,31: "Player Near Tower", event 1 entered by
-# country 20). The enemies defend themselves (auto-targeting, Techno.cpp
-# m7.4), so the conscripts, the Crazy Ivans and the vehicles the player
-# gains on the way ("Flak Trak ... Discovered", "Transport Discovered")
-# fight their way along the road from the base (80,75) to the tower
-# (real), then the Tesla troopers walk in (real).
-# Objective 2: country 14's units destroyed ("Win Timer", "Win Delay",
-# "Win"): the army attacks the rest of country 14 (real). Since the
-# campaign base nodes and the later combat work the battle runs
-# differently (2026-12-07): the last of country 14 (an IFV and two
-# pillboxes at 74..76,46) falls at frame ~9700, Do_Win at ~10080, so
-# the sweep gets 7000 frames. No harness stand-ins.
+# country 20). Objective 2 ("Win Timer", event 9 DESTROYED_UNITS_ALL of
+# country 14): every unit and soldier of country 14 destroyed; its
+# pillboxes do not count.
+# Since the defences re-acquire (BuildingClass::Mission_Attack
+# 0x00446920, 2026-12-07) the pillboxes keep firing, so the conscripts
+# fight cluster by cluster: first the guards near the base (68,77,
+# 68,87, 61,82), then along the road to the tower (67,63; one Ivan
+# bombs the pillbox 84,57 while the conscripts clear 82,58; 63,55,
+# 57,44, 56,33), Yuri's riflemen at 43,32 and the pillboxes at the
+# tower; the Tesla troopers walk in once the way is clear. Then the
+# remaining country-14 units (44,64, 45,53, 27,33; the second Ivan
+# bombs the pillbox 74,46 before the IFV between the two pillboxes at
+# 75,46 is attacked). "Final Rush" (TACTION_ALL_TO_HUNT for country 14)
+# would send them at the player in game.exe; that action is not ported
+# yet, so the army goes to them. No harness stand-ins.
 after 30
 produce E2 20
-select E2,IVAN
+select E2
+fight *@68,77,4 country=14 | 1500
+select E2
+fight *@68,87,4 country=14 | 1500
+select E2
+fight *@61,82,4 country=14 | 1500
+select E2
 fight *@67,63,6 country=14 | 1800
-select E2,IVAN,HTK,FLAKT,BFRT,FV
+select IVAN count=1
+attack 84 57
+select E2
+fight *@82,58,4 country=14 | 2000
+select E2
 fight *@63,55,6 country=14 | 1800
-select E2,IVAN,HTK,FLAKT,BFRT,FV
+select E2
 fight *@57,44,8 country=14 | 2400
-select E2,IVAN,HTK,FLAKT,BFRT,FV
+select E2
 fight *@56,33,6 country=14 | 2400
-select E2,IVAN,HTK,FLAKT,BFRT,FV
+select E2
 fight *@43,32,5 country=15 | 1500
-fight *@41,31,3 country=14 | 1500
+select IVAN
+attack 41 36
+select E2
+fight GAPILL@41,33,3 country=14 | 2000
 select SHK
 move 46 31
 wait_trigger Player Near Tower | 6000
-select E2,IVAN,HTK,FLAKT,BFRT,FV
-fight * country=14 | 7000
+produce E2 5
+select E2,IVAN,SHK
+fight E1,MTNK,FV@44,64,9 country=14 | 2500
+select E2,IVAN,SHK
+fight E1,MTNK,FV@45,53,7 country=14 | 2000
+select E2,IVAN,SHK
+fight E1,MTNK,FV@27,33,3 country=14 | 2000
+select IVAN
+attack 74 46
+after 150
+select E2,SHK
+fight GAPILL,FV@75,46,2 country=14 | 2500
+select E2,IVAN,SHK
+fight E1,MTNK,FV country=14 | 6000
 wait_trigger Win Timer | 900
 wait_trigger Win Delay | 900
 wait_trigger Win | 900

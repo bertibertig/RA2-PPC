@@ -6655,3 +6655,106 @@ Reconstructed from game.exe 1.006 Select_Game (0x005135F0, RA2/Init.cpp).
   the same events at the same frames as the in-game load of
   phase7-load-windows.txt (the computer's attack on the construction
   yard at frame 25369, its sale).
+
+start corner survive).
+
+Merged on branch worktree-agent-a4a0d9207c657a9ae (2026-12-07,
+90b2049, 0776d42). Checked against the jump table 0x00447214 (targets
+for FireError 0..10): AMMO, ILLEGAL, CANT and RANGE drop the target and
+go to Guard (return 1); REARM and ROTATING return 2; OK, FACING, MOVING
+and BUSY return 1. Not ported:
+the SAM= case (type +0x1352), the +0x534 clear, vtable +0x3C8, +0x5AD,
+the FIRE_FACING turret re-ask and CLOAKED's vtable +0x3F0 call; the fire
+itself stays in BuildingClass::AI (Building.cpp 348).
+
+### AA, AG and LandTargeting in Can_Fire (2026-12-07, fed3205)
+
+With the defences firing again, flak cannons shot ground units and
+every ground gun hit rocketeers (ALL02 lost its rocketeers to the
+chapel's guards). TechnoClass::Can_Fire 0x006C94F5..0x006C961E: a
+target in the air (vtable +0x54 IsInAir, 0x005D5410 / 0x004CCE70: on
+the map and Height >= 2*CELL_HEIGHT) needs the projectile's AA=
+(BulletType +0x274); an object on the floor (+0x50 IsOnFloor) that is
+not on water or beach (LandType 2/6, unless on a bridge) is illegal for
+a firer whose TechnoType LandTargeting (+0x54C) is 1 (NAFLAK, NASAM,
+ships); a non-object target needs AG= (+0x275) unless in the air, and a
+cell on land is again illegal for LandTargeting=1. The naval weapon pick
+for a target on water (vtable +0x2BC, -1 illegal) is not ported.
+Select_Weapon 0x006C14E4: the secondary weapon is taken for a target in
+the air when its projectile has AA= (the flak trooper's flak gun). The
+port's extra rule "secondary if its value is higher and the primary's
+below 0.5" stays.
+
+### TEvent 32/57 count placed buildings (2026-12-07, 3d287c3)
+
+"Building exists" / "does not exist" (TEventClass::Check 0x006E6558 /
+0x006E657B) read the house's building counter (+0x5460, Owned_Count),
+which excludes objects in limbo; the port counted every BuildingClass of
+the type, the factory's limbo object included. SOV03's "Beacon Built"
+fired as soon as Other3 began to build the beacon.
+
+### Campaign AI building placement and "Sell building" (2026-12-07, 395313b)
+
+Exit_Object's AI building case (0x00440520 case 6; 0x004417A5): in the
+campaign 0x004F5320 accepts a base node's cell as it is (no
+Building_Type_Fits); 0x00458B10 (inferred name Can_Place_AI) checks the
+foundation cells: 0 free (placed), 1 only the house's or its allies'
+units and infantry stand there (they scatter, the node's attempts +1 by
+0x0042CB70, return 1: the factory retries after PlacementDelay; only in
+multiplayer is the node dropped after Rules +0xC3C attempts), 2 blocked
+by an overlay, terrain, a building or an enemy (0x00441CCA: a wall or
+gate node is removed from the list, any other node with that cell goes
+back to 0,0, so the next try uses 0x004F03C0; return 0, the factory
+gives up). The port used Building_Type_Fits and otherwise
+Find_Building_Spot, which returns StartCoord 0,0 for a campaign AI
+without a base centre ("NAPSYB cannot be placed at 0,0").
+TActionClass action 60 (0x006AE0F2) was not ported: every building on
+the map (IsActive, IsDown, not in limbo) whose tag holds the trigger is
+sold (vtable +0x188, Sell_Back(1)). In SOV03 "Sell Lab" sells the
+battle lab the engineer took; until then the lab blocked Other3's
+beacon node at 101,27 and "Change Beacon House" (75 frames after "Beacon
+Placed") handed the player an unbuilt beacon, "Beacon Destroyed" fired
+at once.
+
+### Plays against defences that keep firing (2026-12-07)
+
+Replayed as a player would, no new `destroy` stand-ins: ALL03 (wait for
+the map's reinforcements, then the beacon; f1534a6), ALL05 and SOV05
+(the forks' plays, f1534a6), SOV01 (`fight` the four CAWA2 parts of the
+Pentagon instead of one attack_all, ddb8651). Still open:
+
+- **SOV03 without stand-ins** (play draft: build twelve Rhinos, fight
+  the pillboxes, gate and lab guards, capture the lab). The lab is
+  taken, sold ("Sell Lab", action 60), Other3 places the beacon at
+  101,27 (frame ~25764), "Beacon Built" starts the timer and "Change
+  Beacon House" hands it over; the player's 30+ units in area guard
+  around it do not hold off the "Beacon Attack Teams" waves (one every
+  900 frames, rocketeers among them, which the Rhinos cannot hit): the
+  beacon falls at ~29800, before the timer runs out; with flak bought
+  as well the draft runs short of money for its twelve Rhinos. The
+  committed play (its old `destroy` of the lab guards, now 4 objects)
+  adds three flak tracks and six flak troopers and holds the beacon
+  until "Beacon Deployed" (Do_Win 22743).
+- **SOV09**: the prism towers (ATESLA at 57,53 / 57,56 / 57,62 / 57,66,
+  range 8, Powered=) re-acquire, so the Yuris die on their way to 49,60
+  (only the one on the cell's west spot survives) and the president at
+  63,60 lies inside the towers' range; before, the towers went dormant
+  after their first target. Coming from the west (44,61) one Yuri takes
+  the whole SEAL line with explicit orders, but a SEAL thrall sent to
+  plant C4 on 57,56 dies first. Needs another way in (the towers'
+  power plants at 64..70,52..66 are deep in the base).
+- **SOV11**: the army fights its way through the south gate (TESLA
+  106,121, NAFLAK 104,121 / 108,121; frame ~1700) but dies on the way to
+  the flak at 72,122. Cause found with a fire/bullet trace: BulletClass
+  ::AI (port, partial) detonates a ballistic shell as soon as it enters
+  the target's cell less than two levels above the floor while
+  descending; Explode snaps to the target only within 128 leptons. A
+  Rhino firing at a conscript on the same level (BadGuy1's E2 at
+  109,129, cell floor 416) bursts 168..263 leptons short, outside the
+  Cannon's spread: 400+ hits, no damage. The Apocalypse fires its
+  MammothTusk (AAHeatSeeker, AG=no) at ground infantry through the
+  port's extra Select_Weapon rule (secondary when its value is higher
+  and the primary's below 0.5); the missiles burst ~1300 leptons away.
+  Both need the exe's 0x0045F710 detonation test and 0x006C1380's
+  weapon choice; the fork's "undamageable Tesla at 106,100" is probably
+  the same shell problem.

@@ -73,6 +73,9 @@ public:
     // +0x5AD and attacks its target (m5.3). The refinery and helipad
     // radio cases are not ported.
     virtual int Mission_Guard(void);
+    // vtable +0x1F8 (game.exe 0x00446920, Mission_Attack): the mission
+    // part; the firing stays in Firing_AI.
+    virtual int Mission_Attack(void);
     // vtable +0x208 (game.exe 0x00445940): Mission_Guard.
     virtual int Mission_Area_Guard(void) { return Mission_Guard(); }
 

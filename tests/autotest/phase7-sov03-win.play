@@ -1,5 +1,5 @@
 # Phase 7 m7.4: the scripted player of phase7-sov03-win.txt (RA2_PLAY,
-# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP. Stand-ins: 6 objects
+# retro68/RA2/CampaignPlay.cpp). Map sov03u.MAP. Stand-ins: 4 objects
 # (destroy after the second fight, see below).
 # The chain (the map's triggers): the Allied battle lab GATECH at 101,27
 # carries the tag "Battle Lab" (Lab Damaged -> Sell Lab -> Entered Battle
@@ -44,6 +44,8 @@ after 60
 produce E2 10
 produce SENGINEER 2
 produce HTNK 7
+produce HTK 3
+produce FLAKT 6
 wait_count HTNK house=0 7 | 9000
 select E2,HTNK,YURI
 fight GAPILL,GAGATE_A@101,47,4 house=1 | 3000
@@ -55,6 +57,14 @@ dump * house=0
 # line "destroy").
 destroy E1,FV,MTNK,GAPILL@100,34,12 house=1
 # The army makes room at the lab's door.
+# 2026-12-07: the captured lab is sold now (action 60), so the beacon
+# stands at the lab's node 101,27 and the Allies' "Beacon Attack Teams"
+# (rocketeers among them) reach it every 900 frames; the defences fire
+# again (Mission_Attack) and the Rhinos cannot hit fliers (AA=). The
+# player adds flak (three flak tracks, six flak troopers; four Rhinos and
+# two flak tracks more once the beacon is his) and holds the beacon:
+# area guard at 97,32 and fights near it for ~4000 frames until the
+# timer runs out ("Beacon Deployed" ~22300, Do_Win 22743).
 select E2,HTNK,YURI
 move 100 40
 select SENGINEER
@@ -65,6 +75,42 @@ wait_trigger Entered Battle Lab | 6000
 wait_trigger Beacon Placed | 900
 wait_trigger Beacon Built | 3000
 wait_trigger Change Beacon House | 900
+produce HTNK 4
+produce HTK 2
+select E2,HTNK,YURI,HTK,FLAKT
+guard 97 32
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+after 200
+select E2,HTNK,YURI,HTK,FLAKT
+fight *@100,30,16 house=1 | 200
+select E2,HTNK,YURI,HTK,FLAKT
+guard 97 32
 wait_trigger Beacon Deployed | 9000
 wait_trigger Annouce Win | 3000
 wait_trigger Player Wins | 900

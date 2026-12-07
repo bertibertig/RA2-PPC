@@ -1355,7 +1355,7 @@ game.exe,0x0042c9f0,BaseClass::vf2,Base.cpp,named,rtti:ra1
 game.exe,0x0042ca50,,Base.cpp,unknown,near
 game.exe,0x0042cacd,,Base.cpp,unknown,near
 game.exe,0x0042cad0,,Base.cpp,unknown,near
-game.exe,0x0042cb70,BaseClass::FailedToPlaceNode,Base.cpp,named,near
+game.exe,0x0042cb70,BaseClass::FailedToPlaceNode,Base.cpp,reconstructed,"node attempts +1 (inline in Place_AI_Building)"
 game.exe,0x0042cb90,VBaseNodeClass::__DynamicVectorClass::vf3,Base.cpp,named,near
 game.exe,0x0042cbc0,VBaseNodeClass::__DynamicVectorClass::vf5,Base.cpp,named,near
 game.exe,0x0042cbe0,VBaseNodeClass::__VectorClass::vf6,Base.cpp,named,near
@@ -1689,7 +1689,7 @@ game.exe,0x0043ffe0,BuildingClass::vf4d,Building.cpp,named,rtti:ra1
 game.exe,0x00440140,,Building.cpp,unknown,calls
 game.exe,0x0044029c,,Building.cpp,unknown,order
 game.exe,0x00440450,BuildingClass::vfdc,Building.cpp,named,rtti:ra1
-game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp"
+game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp; case 6 (AI building): campaign node path 0x004417B2 with 0x00458B10, blocked node cleared to 0,0 (wall/gate node removed), port Place_AI_Building"
 game.exe,0x00441eb0,SidebarClass::Add_Buildables,Building.cpp,reconstructed,m5.4; port RA2/Sidebar.cpp
 game.exe,0x00442060,BuildingClass::Limbo,Building.cpp,partial,rtti:ra1 vf34; AI base pass: the base area unmark 0x004513B0 outside the scenario clearing; port RA2/Building.cpp
 game.exe,0x004425a0,BuildingClass::vfa2,Building.cpp,named,rtti:ra1
@@ -1719,7 +1719,7 @@ game.exe,0x00445940,BuildingClass::vf82,Building.cpp,named,rtti:ra1
 game.exe,0x00445950,BuildingClass::Mission_Construction,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00445b30,BuildingClass::Mission_Selling,Building.cpp,partial,m5.4; port RA2/Building.cpp
 game.exe,0x00446820,,Building.cpp,unknown,calls
-game.exe,0x00446920,BuildingClass::Mission_Attack,Building.cpp,partial,m5.3; firing part as BuildingClass::Firing_AI; port RA2/Building.cpp
+game.exe,0x00446920,BuildingClass::Mission_Attack,Building.cpp,partial,"m5.3; firing part as BuildingClass::Firing_AI; SOV07 (2026-12-07): the mission part (no target or FIRE_AMMO/ILLEGAL/CANT/RANGE: drop it, back to Guard), SAM= case, prism support and charge anims not ported; port RA2/Building.cpp"
 game.exe,0x00447240,BuildingClass::vf7f,Building.cpp,named,rtti:ra1
 game.exe,0x00447250,BuildingClass::vf83,Building.cpp,named,rtti:ra1
 game.exe,0x00447260,BuildingClass::vf8d,Building.cpp,named,rtti:ra1
@@ -1961,7 +1961,7 @@ game.exe,0x00458940,BuildingTypeClass::GetFoundationHeight,Bdata.cpp,named,order
 game.exe,0x00458980,BuildingTypeClass::vf1d,Bdata.cpp,named,rtti:ra1
 game.exe,0x004589f0,BuildingTypeClass::vf2b,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458a70,BuildingTypeClass::vf21,Bdata.cpp,named,rtti:ra1
-game.exe,0x00458b10,,Bdata.cpp,unknown,order
+game.exe,0x00458b10,BuildingTypeClass::Can_Place_AI,Bdata.cpp,partial,"inferred name; port AI_Place_Check (Base.cpp): 0 free, 1 own/allied foot units scattered, 2 blocked; Rules +0x78C overlay exception and upgrade case not ported"
 game.exe,0x00458ce0,BuildingTypeClass::Get_Image,Bdata.cpp,reconstructed,"rtti:ra1; vf27; inferred name; port RA2/Bdata.cpp (DemandLoad: ImageName read on the first call, else the G name)"
 game.exe,0x00458e00,,Bdata.cpp,unknown,order
 game.exe,0x00458e50,,Bdata.cpp,unknown,order
@@ -4315,7 +4315,7 @@ game.exe,0x004cc800,FootClass::vf90,Foot.cpp,named,rtti:ra1
 game.exe,0x004cca40,,Foot.cpp,unknown,calls
 game.exe,0x004ccdf0,FootClass::vfc2,Foot.cpp,named,rtti:ra1
 game.exe,0x004cce40,FootClass::UnInit,Foot.cpp,partial,"Phase 7: the capture manager's Free_All in Combat_Remove (Combat.cpp); the team liberation and ObjectClass::UnInit are the port's Combat_Remove"
-game.exe,0x004cce70,FootClass::vf15,Foot.cpp,named,rtti:ra1
+game.exe,0x004cce70,FootClass::IsInAir,Foot.cpp,partial,vtable +0x54: jump to ObjectClass::IsInAir 0x005D5410; port Target_In_Air in RA2/Techno.cpp
 game.exe,0x004cce80,FootClass::Add_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; EnterTransportSound and Gunner (vtable +0x460) not ported
 game.exe,0x004ccfc0,FootClass::Remove_First_Passenger,Foot.cpp,partial,m5.7; inferred name; port RA2/FootCargo.cpp; LeaveTransportSound and Gunner (vtable +0x464) not ported
 game.exe,0x004cd060,FootClass::vf118,Foot.cpp,named,rtti:ra1
@@ -9610,8 +9610,8 @@ game.exe,0x005d5240,ObjectClass::vf6a,Object.cpp,named,rtti:ra1
 game.exe,0x005d5290,ObjectClass::vf6b,Object.cpp,named,rtti:ra1
 game.exe,0x005d52f0,ObjectClass::Is_On_Bridge,Object.cpp,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (inside FootClass::Is_On_Bridge)
 game.exe,0x005d53d0,ObjectClass::vf63,Object.cpp,named,rtti:ra1
-game.exe,0x005d53e0,ObjectClass::IsOnFloor,Object.cpp,named,rtti:ra1
-game.exe,0x005d5410,ObjectClass::IsInAir,Object.cpp,named,rtti:ra1
+game.exe,0x005d53e0,ObjectClass::IsOnFloor,Object.cpp,partial,IsOnFloor (vtable +0x50): IsDown (+0x74) and Height() below twice 0x00A72F40 (CELL_HEIGHT); port Target_On_Floor in RA2/Techno.cpp (Can_Fire)
+game.exe,0x005d5410,ObjectClass::IsInAir,Object.cpp,partial,"IsInAir (vtable +0x54): IsDown and Height() >= twice 0x00A72F40; port Target_In_Air in RA2/Techno.cpp (Can_Fire, Select_Weapon); AircraftClass 0x0041B050 override not ported"
 game.exe,0x005d5440,ObjectClass::vf20,Object.cpp,named,rtti:ra1
 game.exe,0x005d5450,ObjectClass::Sort_Y,Object.cpp,reconstructed,inferred name; port RA2/Object.cpp
 game.exe,0x005d5490,ObjectClass::vf1e,Object.cpp,named,rtti:ra1
@@ -13288,7 +13288,7 @@ game.exe,0x006ad370,TActionClass,TAction.CPP,reconstructed,"m5.6, port RA2/TActi
 game.exe,0x006ad600,TActionClass::vfa,TAction.CPP,named,rtti:ra1
 game.exe,0x006ad640,TActionClass::PrepareSaveToINI,TAction.CPP,named,order
 game.exe,0x006ad860,TActionClass::Read_INI,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
-game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...); action 103 (0x006AE87F) the mission timer caption"
+game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...); action 103 (0x006AE87F) the mission timer caption; action 60 (0x006AE0F2) sells the tagged buildings"
 game.exe,0x006af950,,TAction.CPP,unknown,calls
 game.exe,0x006af980,,TAction.CPP,unknown,calls
 game.exe,0x006afa00,TActionClass::Particle_System_At,TAction.CPP,reconstructed,inferred name; campaign pass 2: action 88; port RA2/TAction.cpp; was: calls
@@ -13705,7 +13705,7 @@ game.exe,0x006c0cd0,TechnoClass::TechnoClass,Techno.CPP,partial,port RA2/Techno.
 game.exe,0x006c12c0,TechnoClass::vf20,Techno.CPP,named,rtti:ra1
 game.exe,0x006c12d0,TechnoClass::Can_Move_On_Mission,Techno.CPP,reconstructed,m5.7; inferred name; port RA2/FootCargo.cpp (FootClass); vtable +0x26C
 game.exe,0x006c1320,TechnoClass::vf18,Techno.CPP,named,rtti:ra1
-game.exe,0x006c1380,TechnoClass::Select_Weapon,Techno.CPP,partial,m5.3; ground targets only; port RA2/Techno.cpp
+game.exe,0x006c1380,TechnoClass::Select_Weapon,Techno.CPP,partial,m5.3; ground parts and the AA secondary for a target in the air (0x006C14E4); naval case and the first tests not ported; the port keeps an extra secondary-by-Verses rule; port RA2/Techno.cpp
 game.exe,0x006c15d0,TechnoClass::vfaf,Techno.CPP,named,rtti:ra1
 game.exe,0x006c16d0,TechnoClass::vfac,Techno.CPP,named,rtti:ra1
 game.exe,0x006c16f0,TechnoClass::CombatDamage,Techno.CPP,named,order
@@ -13758,7 +13758,7 @@ game.exe,0x006c8ef0,TechnoClass::vfa1,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9020,TechnoClass::vfa0,Techno.CPP,named,rtti:ra1
 game.exe,0x006c91c0,TechnoClass::Select,Techno.CPP,partial,m5.1; port RA2/Techno.cpp
 game.exe,0x006c9240,TechnoClass::vfd9,Techno.CPP,named,rtti:ra1
-game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only (Phase 7: the MindControl= test 0x006C9873); port RA2/Techno.cpp"
+game.exe,0x006c9260,TechnoClass::Can_Fire,Techno.CPP,partial,"m5.3; GetFireError, main checks only (Phase 7: the MindControl= test 0x006C9873); port RA2/Techno.cpp; 2026-12-07: AA/AG and LandTargeting test 0x006C94F5..0x006C961E (target in air needs AA, cell target AG, ground target illegal with LandTargeting=1; naval weapon pick not ported), before the ROF test as in the exe"
 game.exe,0x006c9a90,TechnoClass::vfd2,Techno.CPP,named,rtti:ra1
 game.exe,0x006c9af0,TechnoClass::Assign_Target,Techno.CPP,partial,m5.1 (also m5.3 SetTarCom); m7.4: clears +0x404 (auto-acquired) first; port RA2/Techno.cpp
 game.exe,0x006c9c00,TechnoClass::Get_ROF,Techno.CPP,partial,"m5.3; no BurstDelay/occupants, house ROF 1.0; port RA2/Techno.cpp"
@@ -14186,7 +14186,7 @@ game.exe,0x006e5d40,,Tdata.cpp,unknown,near
 game.exe,0x006e5d60,,Tdata.cpp,unknown,near
 game.exe,0x006e5da0,,Tdata.cpp,unknown,near
 game.exe,0x006e5de0,,Tdata.cpp,unknown,near
-game.exe,0x006e6050,,Tdata.cpp,unknown,near
+game.exe,0x006e6050,TEventClass::Check,Tdata.cpp,partial,"inferred name; port RA2/TEvent.cpp TEventClass::Check; events 32/57 (BUILDING_EXISTS / DOES_NOT_EXIST) count the house +0x5460 counter (0x00491D10): placed buildings only (SOV03, 2026-12-07)"
 game.exe,0x006e68b0,,Tevent.cpp,unknown,near
 game.exe,0x006e6900,TEventClass::Read_INI,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
 game.exe,0x006e696f,,Tevent.cpp,unknown,near

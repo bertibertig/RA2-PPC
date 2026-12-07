@@ -283,6 +283,23 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         RA2Log("Trigger action 14: %d tagged objects to %s", changed, to != 0 ? to->IniName : "-");
         return changed != 0;
     }
+    case TACTION_SELL_BUILDING: {
+        // game.exe 0x006AE0F2: every building on the map (IsActive,
+        // IsDown, not in limbo) whose tag holds this trigger is sold
+        // (vtable +0x188, Sell_Back(1)). SOV03 "Sell Lab": the captured
+        // battle lab goes and frees Other3's beacon node.
+        bool sold = false;
+        for (int i = 0; i < Buildings.Count(); i++) {
+            BuildingClass *b = Buildings[i];
+            if (!b->IsActive || !b->IsDown || b->IsInLimbo || b->AttachedTag == 0)
+                continue;
+            if (!b->AttachedTag->Contains_Trigger(trigger))
+                continue;
+            b->Sell_Back(1);
+            sold = true;
+        }
+        return sold;
+    }
     case TACTION_PLAY_ANIM_AT: {
         // game.exe 0x006B1710: AnimTypes[Value] at the waypoint (its floor,
         // a bridge's deck), flags 0x600, made inert (+0x178).

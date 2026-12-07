@@ -4,9 +4,9 @@
 # phase5-sov01.txt; then the paratroopers' teams reach the "Unlock Input 1"
 # cell tag, the MCV team deploys the construction yard, input unlocks, the
 # player builds a power plant and barracks, queues 29 conscripts, walks the
-# army over the high bridge to the Pentagon and orders the attack; the
-# harness blows the four Pentagon buildings up (the infantry's approach is
-# another stream's), the triggers "Pentagon 1..4", "Win Condition 1" and
+# army over the high bridge to the Pentagon (after clearing the outpost
+# and the SAM sites behind bridge 2) and the conscripts destroy the four
+# Pentagon buildings (real combat, 2026-12-07), the triggers "Pentagon 1..4", "Win Condition 1" and
 # "VICTORY!" win the mission (action 1), Do_Win runs: MapSel (0x0058F510)
 # takes SOV01's first link in MAPSEL.INI, SOV02 (from MAPS02.MIX) starts.
 # Campaign pass 2: an engineer repairs the second bridge first (the

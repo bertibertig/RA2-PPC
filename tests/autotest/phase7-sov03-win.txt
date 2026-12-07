@@ -1,9 +1,9 @@
 # Phase 7 m7.4: SOV03 played by phase7-sov03-win.play (RA2_PLAY,
 # CampaignPlay.cpp; RA2_FAST), started with RA2_START_MISSION; see the
 # play file for the objective and the stand-ins. Then Do_Win, the score
-# and MapSel's next link. Stand-ins: 6 objects (the lab guards and the
+# and MapSel's next link. Stand-ins: 4 objects (the lab guards and the
 # pillboxes west of the road left after the second fight; host run
-# 2026-12-03, Do_Win at frame 19767).
+# 2026-12-07, beacon held with flak, Do_Win at frame 22743).
 timeout 2700
 env RA2_SEED 0x01D1B1A1
 env RA2_FAST 1
