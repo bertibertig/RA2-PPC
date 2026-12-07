@@ -268,6 +268,55 @@ int BuildingClass::Mission_Guard(void)
     }
     return Scen.Random.Random_Ranged(0, 2) + delay;
 }
+
+#include "Combat.h"
+
+// game.exe 0x00446920 (vtable +0x1F8), the mission part. The SAM= case
+// (type +0x1352, no 1.006 building has it) is not ported. Without a
+// target, or when Can_Fire says FIRE_AMMO, FIRE_ILLEGAL, FIRE_CANT or
+// FIRE_RANGE, the target is dropped and the building goes back to Guard
+// (not while the mission is Wait), where the targeting timer picks the
+// next one (TechnoClass::AI_Targeting). Not kept: +0x534 (cleared with
+// the target), the vtable +0x3C8 / 0x006D1470 call and +0x5AD (set
+// before Can_Fire). FIRE_OK fires (the upgrades' two weapons, the prism
+// support and the charge anims of 0x00446DE3..0x004471F3); the port
+// fires in Firing_AI every frame, so it only returns 1 here. The turret
+// turns to the target in every other case (Firing_AI does that too).
+int BuildingClass::Mission_Attack(void)
+{
+    if (TarCom == 0) {
+        Assign_Target(0);
+        if (Get_Mission() != MISSION_WAIT) {
+            Queue_Mission(MISSION_GUARD, false);
+            Commence();
+        }
+        return 1;
+    }
+    int which = Select_Weapon(TarCom);
+    int e = Can_Fire(TarCom, which, true);
+    // FIRE_FACING with TurretAnimIsVoxel= (+0x135F) and a turret within
+    // the type's +0x638 facing range asks Can_Fire again: not ported.
+    switch (e) {
+    case FIRE_AMMO:
+    case FIRE_ILLEGAL:
+    case FIRE_CANT:
+    case FIRE_RANGE:
+        Assign_Target(0);
+        if (Get_Mission() != MISSION_WAIT) {
+            Queue_Mission(MISSION_GUARD, false);
+            Commence();
+        }
+        return 1;
+    case FIRE_FACING:
+    case FIRE_REARM:
+        return 2;
+    default:
+        // FIRE_OK, FIRE_ROTATING, FIRE_MOVING, FIRE_BUSY; FIRE_CLOAKED
+        // first calls vtable +0x3F0 (not ported).
+        return 1;
+    }
+}
+
 // m5.3 combat (Building.h "m5.3 combat"; docs/findings.md "Combat ...
 // (m5.3)").
 

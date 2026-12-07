@@ -1719,7 +1719,7 @@ game.exe,0x00445940,BuildingClass::vf82,Building.cpp,named,rtti:ra1
 game.exe,0x00445950,BuildingClass::Mission_Construction,Building.cpp,reconstructed,m5.4; port RA2/Building.cpp
 game.exe,0x00445b30,BuildingClass::Mission_Selling,Building.cpp,partial,m5.4; port RA2/Building.cpp
 game.exe,0x00446820,,Building.cpp,unknown,calls
-game.exe,0x00446920,BuildingClass::Mission_Attack,Building.cpp,partial,m5.3; firing part as BuildingClass::Firing_AI; port RA2/Building.cpp
+game.exe,0x00446920,BuildingClass::Mission_Attack,Building.cpp,partial,"m5.3; firing part as BuildingClass::Firing_AI; SOV07 (2026-12-07): the mission part (no target or FIRE_AMMO/ILLEGAL/CANT/RANGE: drop it, back to Guard), SAM= case, prism support and charge anims not ported; port RA2/Building.cpp"
 game.exe,0x00447240,BuildingClass::vf7f,Building.cpp,named,rtti:ra1
 game.exe,0x00447250,BuildingClass::vf83,Building.cpp,named,rtti:ra1
 game.exe,0x00447260,BuildingClass::vf8d,Building.cpp,named,rtti:ra1
