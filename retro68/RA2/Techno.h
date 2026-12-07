@@ -179,7 +179,10 @@ public:
     // +0x404: TarCom was picked by the auto-targeting (Assign_Target
     // 0x006C9AF0 clears it; TechnoClass::AI drops such a target in the
     // missions that must not keep one).
-    bool IsTargetAutoAcquired;
+    // +0x404: one byte, tested for nonzero; the exe never clears it in
+    // the constructor, so Windows saves hold leftover heap bytes (0x40 ...)
+    // there. Kept raw so saves write back the same byte.
+    unsigned char IsTargetAutoAcquired;
     // ---- end ----
     // m5.3: Mission_Attack's and Mission_Hunt's work (the default is
     // MissionClass's 450).

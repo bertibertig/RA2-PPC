@@ -2356,7 +2356,7 @@ void TechnoClass::Persist(PersistImage &image)
     image.Ptr(0x40C, Disguise);  // Phase 7 m7.4 (InfantryClass::Load fixes both up)
     image.Ptr(0x410, DisguisedAsHouse);
     image.I32(0x3F4, LastTargetFrame);  // Phase 7 m7.4
-    image.Bool(0x404, IsTargetAutoAcquired);
+    image.U8(0x404, IsTargetAutoAcquired);  // raw byte, see Techno.h
     // Destination (port-only: the exe's TechnoClass keeps none; feet use
     // NavCom) stays 0.
 }

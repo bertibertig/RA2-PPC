@@ -6587,6 +6587,13 @@ acceptance or timing.
   IsTargetAutoAcquired byte mapped there for the auto-targeting
   (Techno.cpp `image.Bool(0x404, ...)`) does not hold what the Windows
   saves have at +0x404.
+  Fixed 2026-12-07: the exe touches TechnoClass +0x404 only as a byte
+  (sets 1 at 0x006C7B65/0x006D436B, clears in Assign_Target 0x006C9B01,
+  tests nonzero at 0x006C7A5F/0x006D4773) and its constructor leaves it
+  uninitialised, so Windows saves hold leftover heap bytes there (0x10,
+  0x30, 0x40 ... 0xC0, all "true" to the exe); the port's bool wrote 0x01.
+  The field is now a raw byte persisted with U8: all four saves write back
+  0 differing bytes (host).
 
 Tool fixes (QEMU only, tools/ and the Mac autotest runner):
 - The guest RTC ran in UTC (QEMU's default) while hfsutils stamps the

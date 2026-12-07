@@ -1626,6 +1626,9 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
         and the Mac heap has ~20 MB free after the scenario read ("Persist:
         out of memory (8388608 bytes)"; test harness only, Load_Game
         streams 64 KB blocks).
+  - [x] Host RA2_PERSIST_SAV with the four Windows saves after the m7.4
+        auto-targeting byte (+0x404): it now keeps the raw byte (the exe
+        leaves it uninitialised); 0 differing bytes again (2026-12-07).
 - [x] LoadGame calls TiberiumClass::Init_Growth / Init_Spread after
       Get_All (0x00656890) and Map_Init_Zones (passability and zones).
 - [x] Save order (agent A): Put_All 0x006558B0 / Get_All 0x00656B80 in

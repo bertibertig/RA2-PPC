@@ -283,8 +283,9 @@ void Windows_Save(char const *path)
             byte_failures++;
             if (byte_failures <= 20)
                 RA2Log("Persist test: %s: %s at %u: %d written bytes differ from Windows (first at "
-                       "image +0x%X)",
-                       path, entries[k]->Name, hits[i].Offset, differ, first);
+                       "image +0x%X: port 0x%02X, Windows 0x%02X)",
+                       path, entries[k]->Name, hits[i].Offset, differ, first, b.Data[first + 20],
+                       w[first + 20]);
         }
         Swizzle_Reset();
         delete copy;
