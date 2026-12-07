@@ -1,0 +1,34 @@
+# Phase 7 exit check on the Mac (QEMU): the Windows save SAVE0029.SAV (ra2ref)
+# loads mid-skirmish and plays on; as phase7-load-windows-qemu.txt.
+# (Short name: HFS allows 31 characters per file name.)
+# Deploy it with EMU_EXTRA_FILES=$RA2REF_DIR/game/SAVE0029.SAV (tools/os9-emu.sh).
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+env RA2_LOAD_FILE SAVE0029.SAV
+env RA2_LOAD_AT_FRAME 1500
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 300000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+wait 5000
+shot p7-lw-save0029-qpre.bmp
+expect_log 300000 Saveload: load of
+wait_log Saveload: load of
+fail_log FAILED
+wait 6000
+shot p7-lw-save0029-q00.bmp
+wait 60000
+shot p7-lw-save0029-q01.bmp
+quit

@@ -164,7 +164,15 @@ void RA2AutotestInit(const char *script)
     while (gLineCount < AUTOTEST_MAX_LINES && fgets(line, sizeof(line), file) != NULL) {
         char *text = line;
         char *end;
+        size_t length = strlen(line);
 
+        /* A line longer than the buffer (a long comment): drop its rest,
+           which fgets would otherwise return as a command of its own. */
+        if (length > 0 && line[length - 1] != '\n' && !feof(file)) {
+            int c;
+            while ((c = fgetc(file)) != EOF && c != '\n')
+                ;
+        }
         while (*text == ' ' || *text == '\t')
             ++text;
         end = text + strlen(text);

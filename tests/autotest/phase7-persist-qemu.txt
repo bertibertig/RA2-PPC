@@ -1,0 +1,41 @@
+# Phase 7 m7.2 on the Mac (QEMU, Mac OS 9.2.2): the port-only persistence
+# round trips on big-endian PowerPC, in the MP06T2 skirmish of
+# phase7-techno-persist.txt. At "Game loop started" RA2_PERSIST_TEST
+# (types, cells, Tactical, tiberiums; RA2/PersistTest.cpp); at frame
+# 2000 RA2_PERSIST_LOGIC (houses and scenario logic,
+# PersistLogicTest.cpp); at frame 3000 RA2_PERSIST_TECHNO (the techno
+# family) and RA2_PERSIST_SAV: the techno records of the four Windows
+# saves, deployed with EMU_EXTRA_FILES (PersistTechnoTest.cpp).
+# Logs: "PersistTest: round trip", "Persist test: frame",
+# "Persist test: <save>: ...", "Persist test: done".
+timeout 1200
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+env RA2_FAST 1
+env RA2_PERSIST_TEST 1
+env RA2_PERSIST_LOGIC 2000
+env RA2_PERSIST_TECHNO 3000
+env RA2_PERSIST_SAV ALL01T.sav;SOV01T.sav;SAVE0029.SAV;SAVE4823.SAV
+fail_log Persist test: FAILED
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 300000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+expect_log 600000 Persist test: frame
+fail_log ROUND TRIP DIFFERS
+wait_log Persist test: frame
+fail_log Persist test: FAILED
+expect_log 900000 Persist test: done
+wait_log Persist test: done
+quit

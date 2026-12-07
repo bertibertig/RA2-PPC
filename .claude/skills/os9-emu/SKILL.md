@@ -39,6 +39,14 @@ emulators may run at the same time:
    and autotest screenshots (as PNG) to `.emu-out/`. No log means the game
    never started (or the OS never finished booting).
 
+Script and shot names must fit HFS's 31 characters (the phase 7
+QEMU scripts are `phase7-*-qemu.txt`, `phase7-lwq-<save>.txt`); the
+guest clock runs in the host's local time (`-rtc base=localtime`, as
+the file dates hfsutils writes), so save lists sort as on the PowerBook.
+RA2PPC-Debug.log is buffered: end every script with `quit` well before
+`EMU_TIMEOUT`, or the hard stop loses the log's last minutes (a static
+QEMU screen is no proof of a hang; take autotest shots to see frames).
+
 Scripted runs: `EMU_AUTOTEST=tests/autotest/smoke.txt` deploys the same
 autotest script as `tools/machw.py` on the PowerBook and adds
 `autotest=<script>` to the options; `collect` prints the `result=` line.
@@ -59,7 +67,7 @@ says "Session: 177 multiplayer maps".
 
 Variables: `EMU_ENGINE=qemu|dingus` (default qemu), `RA2_BUILD_DIR`, `EMU_OPTIONS=<cfg>`, `EMU_RA2_INI=<file>` (the base of the generated ra2.ini, e.g. 800x600 to compare with ra2ref), `EMU_KEEP_INI=1`
 (e.g. with `skip_intros=1`), `EMU_TIMEOUT`, `EMU_BASE_IMAGE`,
-`EMU_EXTRA_FILES` (more files for the game folder, e.g. a Windows save), `EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
+`EMU_EXTRA_FILES` (more files for the game folder, e.g. a Windows save; every deploy deletes the saves of earlier runs, visible or hidden, but the data items' ALL01T.sav; an extra file named like a data item replaces it until the data are copied again), `EMU_SCREENSHOTS` (N evenly spaced guest-only PNGs in `.emu-out/`: QEMU via
 its monitor, DingusPPC by capturing its own XWayland window; read them to see
 the guest screen), `EMU_INSTALL_CD`, `QEMU_DISPLAY`.
 

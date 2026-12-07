@@ -1,0 +1,49 @@
+# Phase 7 m7.3 on the Mac (QEMU, Mac OS 9.2.2): save and load mid-ALL01
+# through the in-game dialogs. Einzelspieler, Neue Kampagne, the Allied
+# emblem (as phase5-all01.txt); 40 s into the mission Escape,
+# "Speichern" (row 4, y 289), "Speichern" (first button) into a new
+# SAVExxxx.SAV, OK; "Laden" (row 3, y 264) with the new save selected
+# (newest first), "Laden"; the mission plays on 40 s.
+# SOV01: the same with "click 300 300" for the emblem (runner's sed).
+# Logs: "SAVING GAME [...] Complete", "LOADING GAME [...] Complete".
+timeout 900
+env RA2_SEED 0x01D1B1A1
+wait 18000
+click 560 220
+wait 3000
+click 560 220
+wait 4000
+click 240 70
+wait_log Game loop started
+move 600 470
+wait 40000
+shot p7-csl-q00-game.bmp
+key Escape
+wait_log In-game menu 0xB5 shown
+wait 2000
+click 555 289
+wait 3000
+shot p7-csl-q01-savedlg.bmp
+fail_log FAILED
+click 555 240
+expect_log 120000 SAVING GAME
+wait_log SAVING GAME
+wait_log ] Complete (
+wait 6000
+shot p7-csl-q02-saved.bmp
+click 468 373
+wait 3000
+click 555 264
+wait 4000
+shot p7-csl-q03-loaddlg.bmp
+click 555 240
+expect_log 300000 LOADING GAME
+wait_log LOADING GAME
+wait_log ] Complete
+wait 6000
+move 600 470
+wait 2000
+shot p7-csl-q04-loaded.bmp
+wait 40000
+shot p7-csl-q05-played.bmp
+quit

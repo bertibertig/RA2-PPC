@@ -1575,7 +1575,14 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
   - [x] The base edge cells (+0x5610) are in the save (BaseClass::Load
         0x0042C6A0 reads them); the save's list and order are kept,
         Rebuild_Base_Cells is gone.
-  - [ ] Not verified in QEMU (host only).
+  - [x] Verified in QEMU 2026-12-07 (big-endian PowerPC): the
+        RA2_PERSIST_LOGIC round trip is identical in ALL01 at frame 600
+        (phase7-persist-all01.txt: 1597 objects, 104 triggers, 435
+        actions, 0 unknown pointers) and in the MP06T2 skirmish at frame
+        2000 (phase7-persist-qemu.txt, 419 objects); the four Windows
+        saves load through Get_All (findings "Phase 7 exit checks in
+        QEMU"). The techno round trip (RA2_PERSIST_TECHNO, frame 3000,
+        69 objects) passes there too.
 - [x] Map (agent D): CellClass (matched by coordinates; run-time
       fields, fogged-object vector consumed), Tactical (singleton, the
       view position), TiberiumClass (now an AbstractTypeClass: timers,
@@ -1610,7 +1617,15 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
         lacks: bridge owner cell +0x2C, rubble +0x40, wall owner +0x50,
         radiation +0xF0/+0xF8, cloak/sensor bits. Overlay/Smudge objects
         do not appear (cells hold them).
-  - [ ] Not run in QEMU (host only).
+  - [x] Run in QEMU 2026-12-07 (findings "Phase 7 exit checks in
+        QEMU"): the four Windows saves load through Get_All with no
+        skipped record and 0 unknown pointers (terrain, anims, cells,
+        Tactical, tiberium as on the host). Not possible there:
+        RA2_PERSIST_TEST's round trip and the RA2_PERSIST_SAV comparison
+        (phase7-persist-qemu.txt) need an 8 MB second copy of the state
+        and the Mac heap has ~20 MB free after the scenario read ("Persist:
+        out of memory (8388608 bytes)"; test harness only, Load_Game
+        streams 64 KB blocks).
 - [x] LoadGame calls TiberiumClass::Init_Growth / Init_Spread after
       Get_All (0x00656890) and Map_Init_Zones (passability and zones).
 - [x] Save order (agent A): Put_All 0x006558B0 / Get_All 0x00656B80 in
@@ -1663,14 +1678,30 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 
 - [ ] Save dialog (in-game menu "Speichern"), load from the main menu
       and in-game, delete; the file list after saving.
-- [ ] Host: save mid-skirmish and mid-ALL01, load, play on.
-- [ ] Windows saves from ra2ref (ALL01 and a skirmish, mid-game) load
-      on the host and in QEMU and play on.
+      QEMU 2026-12-07 (tests/autotest/phase7-saveload-qemu.txt, findings
+      "Phase 7 exit checks in QEMU"): in-game save with "[LEERER SLOT]",
+      the list after saving (newest first), in-game load, play on: pass.
+      Open: **load from the main menu** loads the save but does not start
+      it ("unported: start the loaded game (Select_Game case 9)",
+      RA2/Init.cpp; back in the single-player menu, host and QEMU);
+      delete only on the host (phase7-delete-dialog.txt).
+- [x] Host: save mid-skirmish and mid-ALL01, load, play on (mid-ALL01:
+      tests/autotest/phase7-campsl-qemu.txt on the host and in QEMU
+      2026-12-07: 10216/10215 objects, the mission's triggers fire on;
+      mid-skirmish: phase7-save.txt, phase7-saveload-qemu.txt).
+- [x] Windows saves from ra2ref (ALL01 and a skirmish, mid-game) load
+      on the host and in QEMU and play on. QEMU 2026-12-07: ALL01T,
+      SOV01T, SAVE0029, SAVE4823 (phase7-lwq-all01t/-sov01t/-save0029.txt,
+      phase7-load-windows-qemu.txt), 10234/15222/22271/22324 objects,
+      ~3500 frames on, sidebar/command bar/map right in the shots.
 
 ### m7.4 Full content
 
 - [ ] Allied campaign ALL01–ALL12 completed once (scripted, host/QEMU).
-- [ ] Soviet campaign SOV01–SOV12 completed once.
+      QEMU 2026-12-07: ALL01 won (phase5-all01-win); ALL02-ALL12 host only.
+- [ ] Soviet campaign SOV01–SOV12 completed once. QEMU 2026-12-07:
+      SOV01 starts, plays, saves and loads; its scripted win fails on
+      host and QEMU (m7.4 "QEMU smoke check of a few missions").
 - [ ] Every skirmish map loads and starts; the game modes of the
       skirmish dialog.
 
@@ -1893,7 +1924,9 @@ Host build; facts in docs/findings.md "Skirmish maps and modes (m7.4)".
 - [ ] Random maps (RandMap, "Karte erstellen"): 1.006 ships no *.MPR
       templates; the generator is not ported.
 - [x] QEMU smoke check of two maps (table below); PowerBook not used (owner's
-      decision 2026-12-02).
+      decision 2026-12-02); one map per theater again
+      on 2026-12-07 (2e9a786, phase7-qemu-map.txt with the map and
+      RA2_MAX_FRAME 3000 rewritten).
 
 Map table (host, 2026-12-02, seed from the clock, easy computer players,
 all players the map has, 6000 frames; "AI bases" = computer players that
@@ -1990,6 +2023,9 @@ frames, easy computer players, all options on):
 |---|---|---|---|---|---|
 | MP29U2.MAP | 2 | Urban | pass | 1/1 | 302 frames in 5788 ms |
 | MP12S4.MAP | 4 | Snow | pass | 3/3 | 302 frames in 5666 ms |
+| MP02T2.MAP | 2 | Temperate | pass (2026-12-07, 3000 frames) | 1/1 | 3000 frames in ~52 s; power, barracks, refinery, 3 pillboxes |
+| MP31S2.MAP | 2 | Snow | pass (2026-12-07, 3000 frames) | 1/1 | power, barracks, refinery |
+| Arena.MAP | 4 | Urban | pass (2026-12-07, 3000 frames) | 3/3 | power, barracks, refineries, a Tesla coil |
 
 ## Phase 7 — campaigns
 
@@ -2121,6 +2157,15 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       they land and hunt straight away (2026-12-07).
 - [ ] QEMU smoke check of a few missions (os9-emu) and the PowerBook
       (when the owner frees it).
+      QEMU 2026-12-07 (2e9a786): ALL01 won by phase5-all01-win (Do_Win
+      at frame 1433, score, ALL02 starts); ALL01 and SOV01 saved and
+      loaded mid-mission through the dialogs (phase7-campsl-qemu.txt,
+      SOV01 with the emblem click 300 300), the triggers fire on.
+      **SOV01's play fails** (phase5-sov01-play, host too at 2e9a786):
+      the 51 E2 sent over the repaired bridge at frame 5099 never log
+      "army at the Pentagon" (host still waiting at frame 133817; it won
+      at frame 8265 in Phase 5). QEMU plays on past frame 84973 (no
+      hang; findings).
 
 ## Final polish (later)
 
