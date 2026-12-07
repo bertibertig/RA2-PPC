@@ -24,9 +24,15 @@ wait_count E2 house=0 45 | 6000
 # its hut at 92,87 (InfantryClass 0x00500AA0, MapClass 0x00555A60).
 # Phase 7 m7.4: the enemies around the hut fire on their own
 # (auto-targeting as game.exe), so the conscripts clear it first and
-# then step back off the road for the engineer.
+# then step back off the road for the engineer. Since the defences
+# re-acquire (BuildingClass::Mission_Attack 0x00446920) the SAM sites
+# 94,92 / 104,92 shoot the engineer on his way (an AA-only weapon
+# against infantry, see docs/todo.md), so they fall first.
 select E2
 fight E1,GAPILL,MTNK,FV,GTNK@92,87,10 house=1 | 3000
+select E2
+fight NASAM@99,92,6 house=1 | 3000
+select E2
 move 104 108
 produce SENGINEER
 wait_count SENGINEER house=0 1 | 1500
@@ -34,18 +40,25 @@ select SENGINEER
 enter 92 87
 wait_gone SENGINEER house=0 | 3000
 log bridge 2 repaired
-# Over the bridges (the high bridge 60,62 - 60,71) to the Pentagon.
+# Over the bridges (the high bridge 60,62 - 60,71) to the Pentagon. The
+# defences on the way keep firing (re-acquiring, Mission_Attack): 25 more
+# conscripts, then the outpost behind bridge 2 (pillboxes 71,84/71,86,
+# SAM sites 62,83/68,83, the barracks 67,88 and its riflemen) and the
+# Pentagon's pillboxes and SAM sites (59/61,46, 59/61,53, 54/66,45)
+# fall before the army walks in.
+produce E2 25
+select E2
+fight GAPILL,NASAM,E1,GAPILE@67,85,6 house=1 | 4000
+select E2
+fight GAPILL,NASAM,E1@60,50,8 house=1 | 5000
 select E2
 move 61 48
-wait_count E2@61,48,8 house=0 35 | 9000
+wait_count E2@61,48,8 house=0 35 | 6000
 log army at the Pentagon
+# The conscripts destroy the four Pentagon buildings (real combat; the
+# harness stand-in of the earlier passes is gone).
 select E2
-attack_all CAWA2A,CAWA2B,CAWA2C,CAWA2D
-after 1500
-# The infantry's approach to a far target (FootClass Attack) is the
-# skirmish-ai stream's; until it is merged the harness blows the four
-# buildings up: the triggers from "Pentagon 1..4" to the win run as is.
-destroy CAWA2A,CAWA2B,CAWA2C,CAWA2D
-wait_trigger Win Condition 1 | 600
+fight CAWA2A,CAWA2B,CAWA2C,CAWA2D | 4000
+wait_trigger Win Condition 1 | 4000
 wait_trigger VICTORY! | 600
 log victory trigger fired
