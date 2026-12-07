@@ -9,8 +9,9 @@
 # the rest of the line (the thralls fall to the towers). When no SEAL
 # is left in the line the Yuris go for the president (frame ~3500).
 # Until 2026-12-07 the Russians' paratroopers walked through the air
-# and held the line, so the Yuris could attack the president at once; they now land first and hunt (their team's "patrol to A",
-# script action 16, is not ported).
+# and held the line, so the Yuris could attack the president at once;
+# they now land first and hunt (their team's "patrol to A", script
+# action 16, is not ported).
 after 900
 select YURI
 move 49 60

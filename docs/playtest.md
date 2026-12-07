@@ -921,11 +921,11 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Fallschirmjäger) schweben senkrecht herunter und laufen erst nach
       der Landung los; ein Befehl während des Falls wird nach der
       Landung ausgeführt.
-- [ ] Yuri behält seinen Sklaven (noch nicht committet): SOV09 – Yuri
+- [ ] Yuri behält seinen Sklaven (e361c2c): SOV09 – Yuri
       neben feindlichen Einheiten stehen lassen → er übernimmt eine und
       behält sie, statt reihum die nächste zu übernehmen (die alte wäre
       sonst frei). Mit Befehl auf ein neues Ziel wechselt er.
-- [ ] SOV09 auf dem neuen Weg (noch nicht committet): die Yuris bei
+- [ ] SOV09 auf dem neuen Weg (e361c2c): die Yuris bei
       49,60 außerhalb der Prismatürme warten lassen, sie übernehmen die
       SEALs; dann den Präsidenten übernehmen → Sieg.
 - [ ] SOV05 zu Ende (2e65236): nach dem Turm die restlichen Truppen von
