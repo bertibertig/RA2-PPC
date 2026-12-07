@@ -33,6 +33,7 @@
 #include "Egos.h"
 #include "Gscreen.h"
 #include "Hdata.h"
+#include "Keyboard.h"
 #include "Loaddlg.h"
 #include "Rules.h"
 #include "Movie.h"
@@ -1387,9 +1388,9 @@ void Shell_Focus_Redraw(bool force)
 // single-player menu, the options (5), the exit question, Videos & Team
 // (4, 0xD..0xF) and the music (the INTRO theme, stopped on quitting).
 // Not ported: the per-game resets before the loop, the recording, the
-// attract mode; WOL (2), network (3), new campaign (8), load (9) and
-// skirmish (0xB) are logged and lead back to the menu they came from, as
-// when their dialogs are cancelled.
+// attract mode; WOL (2) and network (3) are logged and lead back to the
+// menu they came from, as when their dialogs are cancelled. New campaign
+// (8), load (9) and skirmish (0xB) start their game.
 
 // Part of Select_Game (game.exe 0x0051431F..0x005143AA, the quit path):
 // the theme fades; while it and an EVA line still play, at most 3000
@@ -1530,13 +1531,38 @@ int Select_Game(void)
             break;
         }
         case 9: {
-            // 0x00513D06
+            // 0x00513D06: the campaigns (0x005127F0, inside a counter
+            // 0x00A40774 nothing here reads), the load dialog, whose "Laden"
+            // loads the save (LoadOptionsClass::Load_Mission -> Load_Game,
+            // Saveload.cpp: the scenario, the state, the theme of the save).
             Init_Campaigns();
-            LoadOptionsClass options;
-            if (options.LoadDialog())
-                RA2Log("unported: start the loaded game (Select_Game case 9)");
-            choice = 1;
-            break;
+            bool loaded;
+            {
+                LoadOptionsClass options;
+                loaded = options.LoadDialog();
+            }  // 0x0053B130: the dialog object goes
+            if (!loaded) {
+                choice = 1;
+                break;
+            }
+            // A loaded game goes to the start of every game (0x00514520..):
+            // the keyboard emptied (WWKeyboardClass::Clear 0x005329F0),
+            // Init_Random (0x00515710: a new seed outside recordings, so a
+            // game loaded from the menu draws other numbers than the
+            // save's; as in the exe), the planning manager's reset
+            // (0x00613E50, not ported: no planning mode). The start of a
+            // new scenario (0x0065BC70) is skipped for it (the load flag,
+            // the exe's local at 0x00514527). The screen part of the tail
+            // (palette fade-in 0x004955D0, the hidden page black and
+            // shown, the pointer shape 0x13, the tab (TabClass vf36) and
+            // the sidebar redrawn) is Run_Game's set-up in the port
+            // (Conquer.cpp), as for the in-game load (Load_Game).
+            if (WWKeyboard != 0)
+                WWKeyboard->Clear();
+            Init_Random();
+            RA2Log("unported: the planning manager's reset (0x00613E50)");
+            RA2Log("Select_Game: the loaded game %s starts (session type %d)", Scen.FileName, SessionType);
+            return 1;  // into Main_Game's game loop (Conquer.cpp)
         }
         case 10:
             choice = 1;
