@@ -916,3 +916,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Grizzly bricht den Zaun, zerstört das Silo 56,63 und fährt an den
       Spulen vorbei nach Norden (49,22); ein Spion der dritten Gruppe ins
       gelbe Kraftwerk 60,32, der Grizzly zerstört das Silo 65,40 → Sieg.
+- [ ] Fallschirmjäger laufen nicht in der Luft (2e65236): Fallschirm-
+      Einheiten (SOV09 „Initial Drop“, ALL02-Gegenschlag, eigene
+      Fallschirmjäger) schweben senkrecht herunter und laufen erst nach
+      der Landung los; ein Befehl während des Falls wird nach der
+      Landung ausgeführt.
+- [ ] Yuri behält seinen Sklaven (noch nicht committet): SOV09 – Yuri
+      neben feindlichen Einheiten stehen lassen → er übernimmt eine und
+      behält sie, statt reihum die nächste zu übernehmen (die alte wäre
+      sonst frei). Mit Befehl auf ein neues Ziel wechselt er.
+- [ ] SOV09 auf dem neuen Weg (noch nicht committet): die Yuris bei
+      49,60 außerhalb der Prismatürme warten lassen, sie übernehmen die
+      SEALs; dann den Präsidenten übernehmen → Sieg.
+- [ ] SOV05 zu Ende (2e65236): nach dem Turm die restlichen Truppen von
+      Land 14 aufreiben, auch IFV und zwei Bunker bei 74..76,46 abseits
+      der Straße → Sieg (um Takt 10000).

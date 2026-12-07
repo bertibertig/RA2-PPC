@@ -1,10 +1,23 @@
 # Phase 7 m7.4: the scripted player of phase7-sov09-win.txt (RA2_PLAY,
 # retro68/RA2/CampaignPlay.cpp). Map sov09u.MAP.
 # Objective: Yuri takes the president (PRES; "Pres is Captured",
-# AttackedByHouse 5, action 1). The paradropped Yuris attack him (their
-# mind control; real combat, no stand-in).
+# AttackedByHouse 5, action 1). The three paradropped Yuris (real combat,
+# no stand-in) wait at 49,60, just outside the prism towers' range (8
+# cells, 57,56 / 57,62), and mind-control the SEALs, dogs and whoever
+# comes near (auto-targeting; a Yuri holding a thrall looks for no
+# other, TechnoClass::Can_Passive_Acquire 0x006D40C0); the thralls fight
+# the rest of the line (the thralls fall to the towers). When no SEAL
+# is left in the line the Yuris go for the president (frame ~3500).
+# Until 2026-12-07 the Russians' paratroopers walked through the air
+# and held the line, so the Yuris could attack the president at once; they now land first and hunt (their team's "patrol to A",
+# script action 16, is not ported).
 after 900
 select YURI
+move 49 60
+after 300
+wait_fewer GHOST@56,58,4 house=0 1 | 3500
+after 600
+select YURI
 attack_all PRES
-wait_trigger Pres is Captured | 9000
+wait_trigger Pres is Captured | 6000
 log victory trigger fired
