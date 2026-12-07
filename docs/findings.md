@@ -6509,3 +6509,50 @@ instead of 2; with ten Rhinos and the pillbox fought first it is 4,
 the engineers take the lab, but the psychic beacon is destroyed right
 after it appears, "Player Loses"), ALL05 (the spies for 52,74 die) and SOV11 (three flak cannons at the
 start corner survive). Kept on its own branch for now (docs/todo.md).
+
+## Loading a save from the main menu (Phase 7 m7.3, 2026-12-07)
+
+Reconstructed from game.exe 1.006 Select_Game (0x005135F0, RA2/Init.cpp).
+
+- **Case 9** (0x00513D06): Init_Campaigns (0x005127F0) inside a counter
+  0x00A40774 (++/--, read nowhere the port reaches), LoadOptionsClass on
+  the stack, LoadDialog (0x0053B190: the dialog 0xB7; "Laden" loads the
+  save through Load_Mission -> LoadGame 0x00656890), the destructor
+  0x0053B130. Cancelled: back to the single-player menu (choice 1).
+  Loaded: a local flag is set and the code jumps to the start of every
+  game (0x00514520, the end of the choice switch).
+- **The common start** (0x00514520): WWKeyboardClass::Clear, Init_Random
+  (0x00515710), the planning manager's reset (0x00613E50, PlanMgr.cpp:
+  the planning paths and their nodes freed). With the load flag (or the
+  recording playback 0x00A3D8C8) the scenario start (0x0065BC70, with
+  the "About to load a %d player game" line, the timing set-up and the
+  recording write) is skipped; both go to the tail 0x00514527: the
+  IsTGrowth/IsTSpread log lines, the network timing (session types
+  other than 0/5), Game::CallBack, the pointer hidden, the palette fade-in
+  (0x004955D0 with Game::CallBack, unless 0x007CE008), the hidden page
+  black (vtable +0x18 Fill 0) and shown (DoBlit), the pointer shown,
+  MouseClass vf13(0x13, 0) / vf14, TabClass vf36(1) (unless 0x00A40D13),
+  RedrawSidebar(0), CallBack, the pointer hidden; return 1 into
+  Main_Game's game loop.
+- **Init_Random after a load:** outside a recording (0x00A3D8C8,
+  0x00A3F600 bit 2) and in a campaign or skirmish (Session.Type 0/5) it
+  takes a new seed from the system time / GetTickCount (unless a fixed
+  seed 0x00A40D40) and seeds Scen +0x218 and the non-critical generator
+  0x00839218 with it. So a game loaded from the menu draws other
+  random numbers than the save's state would have; a game loaded in-game
+  (LoadOptions in the in-game menu) keeps the save's generator. The port
+  does the same (Init_Random after Load_Game; RA2_SEED fixes it in
+  tests).
+- **Port:** the screen part of the tail is Run_Game's set-up
+  (Conquer.cpp: Init_IO, Activate, Reposition_Buttons, the redraw, the
+  pointer captured), as for a new game; Load_Game restores the theme of
+  the save (Theme_Block). The session type comes from the save
+  (Load_Game), so after a loaded skirmish Select_Game opens the skirmish
+  set-up again, after a campaign the main menu, as in the exe.
+  Host (tests/autotest/phase7-menuload.txt): a port save, SAVE4823.SAV
+  (skirmish, 22324 objects) and ALL01T.sav (campaign) load from
+  "Einsatz laden" and play on a minute with sidebar, command bar, radar
+  buttons, credits and theme as after the in-game load; SAVE4823 plays
+  the same events at the same frames as the in-game load of
+  phase7-load-windows.txt (the computer's attack on the construction
+  yard at frame 25369, its sale).

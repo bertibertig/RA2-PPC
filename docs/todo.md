@@ -222,8 +222,8 @@ and paints itself into the Alternate surface (BitFont text, SHP/PCX art).
       apart from "Einsatz laden", enabled there because of saves).
 - [ ] Open from m3.2: the main-screen animation shapes from 800 wide,
       the pressed frame (SDBTNANM 4, mapping inferred) against ra2ref,
-      Select_Game choice 9 (start a loaded game, Phase 7) and 2/3
-      (WOL/LAN, Phase 10). Closed: choices 8, 0xA, 0xB (m3.5).
+      Select_Game choices 2/3 (WOL/LAN, Phase 10). Closed: choices 8,
+      0xA, 0xB (m3.5), 9 (start a loaded game, Phase 7 m7.3).
       Closed in m3.6: WWMessageBox 0x005B46B0 with the popup art, the
       disabled text colour 0x00AC109C (RGB 0x48,0,0; = ra2ref), choice 4;
       Game::CallBack already runs in Run_Shell_Menu and the close loop.
@@ -1663,6 +1663,13 @@ plays on. Hardware (owner, 2026-12-02): host and QEMU only, no PowerBook.
 
 - [ ] Save dialog (in-game menu "Speichern"), load from the main menu
       and in-game, delete; the file list after saving.
+  - [x] Load from the main menu (Select_Game case 9, docs/findings.md
+        "Loading a save from the main menu"; COMMIT): the loaded game
+        starts and plays on (tests/autotest/phase7-menuload.txt; host:
+        port save, SAVE4823.SAV, ALL01T.sav; QEMU 9.2.2: SAVE4823.SAV, pass, 3821 frames played on, same screen as the host).
+        Open: the planning manager's reset (0x00613E50) and the tail's
+        palette fade-in (0x004955D0) are not ported (no planning mode;
+        the port shows the game screen at once, as for a new game).
 - [ ] Host: save mid-skirmish and mid-ALL01, load, play on.
 - [ ] Windows saves from ra2ref (ALL01 and a skirmish, mid-game) load
       on the host and in QEMU and play on.

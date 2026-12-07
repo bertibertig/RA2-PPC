@@ -947,3 +947,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] SOV05 zu Ende (2e65236): nach dem Turm die restlichen Truppen von
       Land 14 aufreiben, auch IFV und zwei Bunker bei 74..76,46 abseits
       der Straße → Sieg (um Takt 10000).
+- [ ] Einsatz aus dem Hauptmenü laden (COMMIT): Einzelspieler →
+      „Einsatz laden“ → einen Spielstand wählen → „Laden“ → das Spiel
+      startet am gespeicherten Stand und läuft weiter (statt zurück ins
+      Einzelspielermenü): Seitenleiste mit den Bauoptionen, Befehlsleiste,
+      Radar-Knöpfe, Guthaben, Farben der Landschaft und die Musik wie beim
+      Laden im Spiel. Prüfen mit einem eigenen Gefecht-Spielstand, einem
+      Windows-Spielstand und einem Kampagnen-Spielstand (z. B. ALL01);
+      nach dem Ende eines geladenen Gefechts kommt die Gefechtseinstellung,
+      nach einer Kampagne das Hauptmenü.

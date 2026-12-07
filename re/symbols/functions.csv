@@ -6048,7 +6048,7 @@ game.exe,0x00513290,Single_Player_Procedure,Init.CPP,reconstructed,order; inferr
 game.exe,0x005133e0,Movies_Credits_Procedure,Init.CPP,reconstructed,order; inferred name; Videos & Team dialog 0x101; port RA2/Init.cpp
 game.exe,0x005134c0,Movie_List_Procedure,Init.CPP,reconstructed,inferred name; movie list dialog 0x129 (selection 0x007DB558); port RA2/Init.cpp
 game.exe,0x00513541,,Init.CPP,unknown,order
-game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu, single-player, options, exit question, Videos & Team (4, 0xD-0xF), INTRO theme and the quit-path theme stop; campaign (8: faction choice) and load (9: load dialog) up to the game start; choices 2,3,10,0xB log unported; port RA2/Init.cpp"
+game.exe,0x005135f0,Select_Game,Init.CPP,partial,"path; inferred name; main menu, single-player, options, exit question, Videos & Team (4, 0xD-0xF), INTRO theme and the quit-path theme stop; campaign (8), skirmish (0xB) and load (9: load dialog, the loaded game starts: keyboard clear, Init_Random) start their game; choices 2,3 log unported; 0x00613E50 and the tail fade-in not ported; port RA2/Init.cpp"
 game.exe,0x005147a0,Campaign_Procedure,Init.CPP,partial,order; inferred name; faction choice dialog 0x94; AudioController (stop of the earlier voice) not ported; port RA2/Init.cpp
 game.exe,0x00514ee0,,Init.CPP,unknown,order
 game.exe,0x00515110,Parse_Command_Line,Init.CPP,partial,path
@@ -10421,7 +10421,7 @@ game.exe,0x00613cdb,,PlanMgr.cpp,unknown,order
 game.exe,0x00613e00,,PlanMgr.cpp,unknown,order
 game.exe,0x00613e10,,PlanMgr.cpp,unknown,order
 game.exe,0x00613e40,,PlanMgr.cpp,unknown,order
-game.exe,0x00613e50,,PlanMgr.cpp,unknown,order
+game.exe,0x00613e50,,PlanMgr.cpp,unknown,"order; frees the planning paths and nodes, called by Select_Game before every game start; not ported"
 game.exe,0x00614010,,PlanMgr.cpp,unknown,path
 game.exe,0x006142f0,,PlanMgr.cpp,unknown,near
 game.exe,0x00614350,,Techno.CPP,unknown,near

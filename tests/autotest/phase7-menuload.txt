@@ -1,0 +1,34 @@
+# Phase 7: a save loaded from the main menu (Einzelspieler, Einsatz laden,
+# Select_Game case 9) starts and plays on. The load dialog lists the saves
+# newest first and "Laden" loads the first row, so copy the save to load
+# into the bundle first (a copy is the newest file; saves never enter the
+# repository), e.g. a port save of phase7-save.txt, the Windows save
+# REF_SAVE4823.SAV or the campaign save REF_ALL01T.sav:
+#   cp -L .host-out/bundle/REF_SAVE4823.SAV .host-out/bundle/MENULOAD.SAV
+#   RA2_HOST_SCRIPT=../tests/autotest/phase7-menuload.txt tools/host_run.sh
+# Shots: the dialog, the loaded game, then after about a minute of play
+# with a scroll over the map (the sidebar, command bar, radar buttons and
+# the theater's palette as at the save).
+timeout 900
+env RA2_SEED 0x0017F21C
+fail_log FAILED
+fail_log unported: start the loaded game
+wait 18000
+click 560 220
+wait 3000
+click 560 263
+wait 4000
+shot p7-menuload-s00-dialog.bmp
+click 560 220
+expect_log 300000 Select_Game: the loaded game
+wait_log Game loop started
+move 600 470
+wait 5000
+shot p7-menuload-s01-loaded.bmp
+wait 30000
+move 0 200
+wait 2000
+move 320 240
+wait 28000
+shot p7-menuload-s02-played.bmp
+quit
