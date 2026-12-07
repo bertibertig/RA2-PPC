@@ -1000,3 +1000,24 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       ScreenHeight=768`); das Menü steht mittig auf Schwarz, im Gefecht
       füllt die Karte den Bildschirm, die Seitenleiste reicht bis unten,
       die Leiste unten liegt am Rand; Scrollen an allen vier Rändern.
+- [ ] Teilweises Neuzeichnen mit Tesla-Spulen und Prisma-Türmen (Phase 8,
+      44efa66): mit `render_dirty=1` ein Gefecht, in dem Tesla-Spulen,
+      Prisma-Türme oder Tesla-Soldaten feuern; die Blitze und Laserstrahlen
+      verschwinden nach dem Schuss vollständig, keine Linienreste auf dem
+      Gelände. Funken (Einschläge) hinterlassen keine Punkte.
+- [ ] Ton im großen Gefecht (Phase 8, 7215481): viele Explosionen und
+      Schüsse auf einmal; jeder Ton beginnt sofort und spielt ganz, ohne
+      Aussetzer, Knackser oder Wiederholung eines Stücks nach etwa einer
+      halben Sekunde; das Bild ruckelt beim Einsetzen vieler Töne weniger
+      als vorher.
+- [ ] Speicher (Phase 8, ad62aad): im Finder „Informationen“ → Speicher
+      zeigt „Bevorzugte Größe“ 122880 KB und „Minimale Größe“ 98304 KB; bei
+      1024x768 ein langes Gefecht ohne Absturz oder Abbruch.
+- [ ] Bildschirm nach dem Beenden (Phase 8, 6d4a2a0): Spiel beenden (auch
+      nach 1024x768 oder 800x600); der Schreibtisch, die Menüleiste und
+      offene Finder-Fenster sind sofort vollständig neu gezeichnet, keine
+      Reste des Spielbilds und kein weißes Fenster.
+- [ ] Millionen Farben (Phase 8, 6d4a2a0): Monitore auf Millionen,
+      `display_mode=native`, bei der Farbfrage „Weiter“; die Farben im
+      Spiel sehen aus wie in Tausenden Farben (keine Farbstiche, Gelb und
+      Grün der Seitenleiste wie sonst), das Spiel läuft gleich flüssig.

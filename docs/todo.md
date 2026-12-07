@@ -1,6 +1,10 @@
 # Todo
 
-Current phase: **7 — Save games and full content** (docs/plan.md).
+Current phase: **Phase 8 done 2026-12-07** (performance and the minimum
+Mac: busy battle at 800x600 on the PowerBook 17.4 ms per frame, final
+requirements in docs/requirements.md); next is Phase 9 (docs/plan.md).
+Phase 7's open items below (campaign plays without stand-ins, persistence
+gaps) continue alongside.
 Phase 6 (video + audio) done 2026-12-02: exit criterion met on the
 PowerBook (intro and ALL01 briefing in sync, busy battle 35.2 fps with
 sound); the open m6 items below stay as follow-ups. Phase 5 done
@@ -417,7 +421,8 @@ Still open for Phase 8 (not blocking):
   - [ ] 60 fps while scrolling and still: restore only the object
         rectangles instead of the whole view (tcopy 5.5 ms), skip the
         sidebar compare when nothing in it changed (doblit 6.6 ms).
-        Still view done with render_dirty (Phase 8 spike); scrolling open.
+        Still view done with render_dirty (Phase 8); scrolling open
+        (Phase 8 follow-up "Hardware scroll").
   - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
   - [x] Skirmish game speed slider → Options.GameSpeed (0x006829F0; m7.4, be3aa32)
         (Frame_Rate_Ticks reads Options.GameSpeed).
@@ -1848,10 +1853,10 @@ mini map, Phase 4 sidebar list; the tail with Phase 8).
       (phase6-battle.txt: 28.4 ms, 35.2 fps, audio 1.70 ms against the
       no-sound baseline's 27.1 ms; table IMA decoder, sound log gated;
       docs/findings.md "A busy battle on the PowerBook").
-- [ ] Phase 8: the tail of frames where many sounds start at once (a
+- [x] Phase 8: the tail of frames where many sounds start at once (a
       channel's first fill decodes 4 frames at once: spread it over the
       mixer passes or decode ahead); 79 frames over 40 ms vs. 33 before
-      the battle sounds.
+      the battle sounds. Done 7215481: 18 over 40 ms (with render_dirty).
 
 ### Playtest fixes 1 (branch playtest-fixes-1, 2026-12-02)
 
@@ -2194,82 +2199,72 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       at frame 8265 in Phase 5). QEMU plays on past frame 84973 (no
       hang; findings).
 
-## Phase 8 — Performance and minimum Mac (benchmark 2026-12-07)
+## Phase 8 — Performance and minimum Mac (done 2026-12-07)
 
-First benchmark on PowerBook G3 333, iBook G3 700 and Power Mac G4 400
-(docs/requirements.md "Measurements 2026-12-07"; scripts
-`phase5-combat*.txt`, `perf-tactical*.txt`, now with the 1024x768
-versions from the spike).
+Exit criterion met on the PowerBook: a busy battle at 800x600 needs
+17.4 ms busy per frame (49 fps) against the 33 ms budget (with
+render_dirty=1). Final requirements in docs/requirements.md; numbers in
+docs/findings.md "Phase 8: performance and the minimum Mac" and
+`docs/benchmarks/2026-12-07-phase8.json`. Hardware-acceleration spike
+2026-12-01: docs/findings.md "Hardware acceleration on the PowerBook".
 
-- [ ] 32-bit screens (millions of colors only, or a desktop left in
-      millions with `display_mode=native`): convert 16 → 32 bit in the
-      present path with a lookup table and 8-byte stores, only for the
-      changed spans (doblit already knows them), scaling and conversion
-      in one pass. Cannot be free (twice the bytes to VRAM: +~13 ms per
-      full 800x600 picture on the PowerBook, ~+5 ms on the G4), but with
-      the changed spans only it is a few ms in normal scenes. Shared
-      with Siedler 4 PPC (same sdl.c shell): ~1-2 days for the first port,
-      a few hours for the second.
-- [ ] Free memory at 1024x768 is only 2.4-2.9 MB (combat): check the
-      partition use at 1024x768 (surfaces) and raise the SIZE resource or
-      shrink. The iBook G3 1024x768 combat that ended after Escape without
-      a result (32-bit surface, no ATI driver) passes since its driver fix
-      (2026-12-07 rerun, 2.8 MB free).
-- [x] iBook G3 ATI driver: "ATI Driver Update" 2.0.7 (from a Mac OS 9.2.2
-      CD of Dec 2001) knows its Mobility Radeon M6 (`ATY,Fall`); 16-bit
-      modes and the ATI RAVE engine are there; rerun 2026-12-07
-      (`docs/benchmarks/2026-12-07-ibook-ati.json`, requirements.md).
-- [x] iBook sound: `SndNewChannel failed` (-201, no `sdev` component):
-      the Apple Audio Extension 1.5.1 of retail Mac OS 9.2.2 lacks the
-      SnapperPlugin for the iBook's sound chip; Apple Audio Extension
-      2.0.2/2.1.2 fixes it. Final run with Mac OS ROM 9.2.1 (backlight)
-      2026-12-07: combat 640x480 52 fps
-      (`docs/benchmarks/2026-12-07-ibook-final.json`, requirements.md).
-- [ ] Screen left-overs after quitting: when the shell switches the
-      screen back to the desktop mode (sdl.c, restoring the display mode
-      after DMSetDisplayMode), the desktop is not fully redrawn: parts of
-      the last game picture (menu) or a white window stay until something
-      covers them (seen on the iBook G3 after every benchmark run). Force
-      a full redraw after the restore (e.g. invalidate all windows and
-      the desktop, or PaintOne/DrawMenuBar after the mode switch). Same
-      shell in Siedler 4 PPC.
-- [x] Finder icon: `tools/make_icon.py` turns game.exe's application
-      icon (RT_GROUP_ICON 93, 32x32/16x16, 256 colours) into ICN#/icl8/
-      icl4/ics#/ics8/ics4 with FREF/BNDL/owner 'RA2P' (build folder,
-      never committed); `tools/set_finder_flags.py` sets kHasBundle on
-      RA2PPC.bin (Rez writes flags 0). Deployed to the G4 Sawtooth
-      2026-12-07 with a desktop alias; the alias launches the playtest
-      copy. Only the .bin gets the flag (.dsk/.APPL do not).
-- [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
-      1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
-      again; then fix the final requirements.
-## Phase 8 (performance)
-
-Hardware-acceleration spike 2026-12-01 (branch `phase8-hw-spike`;
-docs/findings.md "Hardware acceleration on the PowerBook (Phase 8
-spike)"): RAVE is no faster than the CPU here; the two whole-view memory
-passes (tcopy, doblit) were half the frame.
+- [x] First benchmark on PowerBook G3 333, iBook G3 700 and Power Mac G4
+      400 (2026-12-07, render_dirty=0; requirements.md "Measurements
+      2026-12-07"; scripts `phase5-combat*.txt`, `perf-tactical*.txt`).
 - [x] gfx_bench (Platform/ra2_gfxbench.c): RAM, CopyBits, VRAM, RAVE
-      costs on the PowerBook.
-- [x] render_dirty prototype (WWLib/Dirtyrec.h): combat 640/800/1024
-      40/28/18 → 56/55/49 fps, still view at the 60 fps cap.
-- [ ] Playtest render_dirty=1, then make it the default (owner's
-      decision 2026-12-01: default once the owner's playtest passes;
-      docs/playtest.md "Teilweises Neuzeichnen"). Keep the whole-view
-      path behind render_dirty=0 until the final phase D comparison.
-- [ ] Every drawer ported later (selection boxes, health bars and pips,
-      mode 2's anims/radial indicators/shroud edges, tool tips, messages)
-      must write through a recorded sink; run its autotest once with
+      costs on the PowerBook. RAVE renderer rejected (fill 86-102 MB/s,
+      readback 13 MB/s).
+- [x] render_dirty merged from `phase8-hw-spike` (1da2c7a). The drawers
+      ported since the spike checked with render_dirty=check on the host
+      (combat, scrolling, super weapons, mode battle, super timers, the
+      m6.5 battle) and on the PowerBook (combat): 0 unrecorded writes
+      after recording the Tesla bolts, lasers and sparks (44efa66).
+- [x] Three Macs measured again with render_dirty=1 (combat 640/800/1024:
+      PowerBook 51/49/43 fps, iBook and G4 at the 60 fps cap); final
+      requirements fixed (G3 300 MHz minimum for 640x480 and 800x600,
+      128 MB with virtual memory, partition 120/96 MB).
+- [x] Memory at 1024x768: SIZE 120 MB preferred, 96 MB minimum (ad62aad);
+      ~27 MB free in a 1024x768 battle.
+- [x] Screen left-overs after quitting: RedrawScreen after the mode
+      restore (6d4a2a0); the iBook's desktop is clean after the runs.
+      Siedler 4 PPC has the same shell (sdl.c): port it there too.
+- [x] 32-bit screens: the 16 → 32 bit conversion through two byte tables
+      for the changed rectangles only (6d4a2a0); combat on a 32-bit
+      desktop as fast as in thousands on the iBook and G4. Not done: 8-byte
+      stores and a PowerBook measurement (its LCD runs thousands).
+- [x] Sound starts: two prefill frames at the start, two in the next
+      mixer passes (7215481); battle frames over 40 ms 79 → 18.
+- [x] Finder icon (b31afa0); iBook ATI driver and sound driver (Mac OS
+      side, requirements.md).
+- [x] DingusPPC 8.6 check (Power Mac 7600, 256 MB, Mac OS 8.6):
+      phase8-dingus86.txt passes, start through the colour check, display
+      switch, Sound Manager and Bink to the main menu, quit (findings
+      "Mac OS 8.6 (DingusPPC)"). os9-emu.sh: DINGUS_RAM, sound into a null
+      sink (b766eb7). macdbg cannot reach DingusPPC (no network backend).
+- [ ] Owner's playtest of render_dirty=1, then make it the default
+      (owner's decision 2026-12-01; docs/playtest.md "Teilweises
+      Neuzeichnen"). Keep the whole-view path behind render_dirty=0 until
+      the final phase D comparison. The requirements assume render_dirty.
+- [ ] Every drawer ported later (mode 2's anims/radial indicators/shroud
+      edges, tool tips, messages, anything that writes through `Lock`)
+      must note its rectangles (Dirtyrec.h); run its autotest once with
       render_dirty=check.
-- [ ] Hardware scroll: screen → screen CopyBits for the moved view,
-      present of the dirty rectangles straight from the composite, tile
-      surface as a ring buffer (keys scrolling 800x600 22 → ~40 fps
-      expected).
-- [ ] Sidebar (drawit 3.4-5 ms per frame): redraw and compare only when
-      it changed.
+
+Follow-ups (not blocking; performance beyond the exit criterion):
+- [ ] Hardware scroll: keys scrolling on the PowerBook is 27 / 19.5 /
+      15 fps at 640 / 800 / 1024 (busy 36 / 50 / 65 ms): screen → screen
+      CopyBits for the moved view, present of the dirty rectangles
+      straight from the composite, tile surface as a ring buffer (spike
+      estimate: 800x600 keys 22 → ~40 fps).
+- [ ] Sidebar (drawit 3.4-5.5 ms per frame on the PowerBook): the exe
+      blits it only when it changed (0x00ABCD85, not ported).
+- [ ] File reads in the audio zone: in the PowerBook battle one frame of
+      337 ms (312 ms `file`) and two of 100-120 ms; find which stream or
+      sample reads synchronously (music, EVA) and read ahead.
 - [ ] 1024x768 against ra2ref in game (the front end matched in m2.5;
       the in-game picture was checked by eye on the PowerBook only).
-- [x] RAVE renderer: rejected (fill 86-102 MB/s, readback 13 MB/s).
+- [ ] Load time: Init_Theater 2.4 s, Rule.Initialize 1.8 s, the used
+      tiles 0.7 s on the PowerBook (Phase 4 item above).
 
 ## Final polish (later)
 

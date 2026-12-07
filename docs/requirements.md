@@ -2,9 +2,10 @@
 
 What the Mac needs to run RA2 PPC, derived from the Windows original's
 requirements and the work the port does in place of Windows, DirectX and
-the PC hardware. The values are a **plan until Phase 8** (docs/plan.md):
-then they are confirmed or raised by measurement on the PowerBook G3
-(`ra2-profile`), and this file says which values are measured.
+the PC hardware. Planned in Phase 0, **fixed by measurement in Phase 8**
+(2026-12-07) on a PowerBook G3 333, an iBook G3 700 and a Power Mac G4
+400 (`ra2-profile`; "Measurements after Phase 8" below). Yuri's Revenge
+(Phase 9) is measured again when it runs.
 
 ## Windows original (box/PCGamingWiki)
 
@@ -16,20 +17,20 @@ then they are confirmed or raised by measurement on the PowerBook G3
 | Disk | 350 MB (+350 MB Yuri's Revenge) | |
 | Video | 2 MB VRAM, DirectX 7.0a | |
 
-## Mac OS (PowerPC), preliminary (measured 2026-12-07)
+## Mac OS (PowerPC), final (Phase 8, 2026-12-07)
 
-Planned in Phase 0, revised after the first benchmark on three Macs
-("Measurements 2026-12-07" below). Still preliminary: final values come
-with Phase 8 (busier scenes, Yuri's Revenge, render_dirty).
+With render_dirty=1 (the partial redraw; the default once the owner's
+playtest passes, docs/todo.md Phase 8). Without it the values of the
+first benchmark apply ("Measurements 2026-12-07").
 
 | | Minimum | Recommended | For 1024x768 |
 |---|---|---|---|
 | OS | Mac OS 8.6 | Mac OS 9.2.2 | |
-| CPU | PowerPC G3 333 MHz (640x480) | PowerPC G4 400 MHz (800x600) | G4 400 MHz or faster |
-| RAM (physical) | 128 MB | 256 MB | |
-| App memory partition | 96 MB | 128 MB | 128 MB (see below) |
+| CPU | PowerPC G3 300 MHz (640x480 and 800x600) | PowerPC G3 500 MHz or G4 400 MHz | G3 300 MHz plays (43 fps battle, slow scrolling); G3 600 MHz / G4 400 MHz recommended |
+| RAM (physical) | 128 MB (virtual memory on) | 192 MB or more | |
+| App memory partition | 96 MB (SIZE minimum) | 120 MB (SIZE preferred) | 120 MB |
 | Display | 640x480 at thousands of colors | 800x600 at thousands | 1024x768 at thousands |
-| Graphics driver | must offer the game's mode in **thousands of colors** (16 bit) | | |
+| Graphics driver | the game's mode in **thousands of colors** (16 bit); millions only works (each changed rectangle converted, no measurable cost on the iBook and G4 since Phase 8) | thousands | |
 | VRAM | 2 MB | 4 MB or more | 4 MB or more |
 | Disk | 1.2 GB on Mac OS Extended (HFS+) | 2 GB (with Yuri's Revenge) | |
 | Sound | Sound Manager 3.x, 16-bit stereo | | |
@@ -47,7 +48,19 @@ minimum and only proves that the app starts on 8.6.
 
 ## Why these values
 
-**CPU: G3 300 MHz instead of "Pentium II 266".** Clock for clock a G3 does
+**CPU (measured):** the PowerBook G3 333 MHz plays a busy battle at
+51 fps (640x480), 49 fps (800x600) and 43 fps (1024x768), busy 15-23 ms
+per frame against the 33 ms budget; still views at the 60 fps cap.
+Scrolling is its weak point: 27-35 fps at 640x480, 20-28 fps at
+800x600, 15-21 fps at 1024x768. The iBook G3 700 and the G4 400 run
+every battle at the cap and scroll at 42-48 fps (640x480), 30-36 fps
+(800x600), 19-26 fps (1024x768). So G3 300 MHz is the minimum for
+640x480 and 800x600; for smooth scrolling and 1024x768 a G3 at 500 MHz
+or more or any G4. Below 300 MHz (beige G3 233/266, first iMac 233)
+battles stay playable at 640x480 by extrapolation (busy ~19-21 ms), not
+measured; a 604e is not supported.
+
+**CPU: G3 300 MHz instead of "Pentium II 266" (the plan's reasoning).** Clock for clock a G3 does
 the game's integer work about as fast as a Pentium II or faster (larger
 L1, backside L2 cache on most G3 Macs). But the Mac does work the PC
 handed to hardware or to hand-tuned DirectX/RAD code:
@@ -68,7 +81,14 @@ Therefore one step above the PC minimum: G3 300 MHz. The G3 233/266 Macs
 (beige G3, first iMac) are expected to run skirmishes with few units; a
 604e is not supported. Decided by measurement in Phase 8.
 
-**RAM: 128 MB instead of 64 MB.** The game asks for about 64 MB on Windows
+**RAM (measured):** a battle takes ~87 MB of the partition at 640x480
+and ~94 MB at 1024x768 (FreeMem with the old 96 MB partition: 9.1 and
+2.4-2.9 MB left). The SIZE resource asks for 120 MB and accepts 96 MB;
+with 120 MB, 27-34 MB stay free. A Mac with 128 MB of physical memory
+needs virtual memory on (Mac OS 9 itself takes ~30-40 MB); 192 MB or
+more run it with virtual memory off.
+
+**RAM: 128 MB instead of 64 MB (the plan's reasoning).** The game asks for about 64 MB on Windows
 (it keeps ra2.mix's index, the theater's tiles, the shapes and voxels of
 all loaded units, the map and the save game streams in memory). On Mac OS
 9 the application gets a fixed memory partition: 96 MB for the game,
@@ -176,7 +196,10 @@ Reading:
   that offers only millions (32 bit) gets every picture converted and
   scaled into a 32-bit window (`window surface format RGB888`).
   `display_mode=switch` (default) takes thousands of colors where the
-  display driver offers them.
+  display driver offers them. Since Phase 8 the conversion uses two
+  byte tables and only the changed rectangles: combat 640x480 on a
+  32-bit desktop 57-58 fps on the iBook and G4, the same as in
+  thousands (not measured on the PowerBook, whose LCD runs thousands).
 - **iBook driver (fixed 2026-12-07).** The iBook G3 (PowerBook4,3, ATI
   Mobility Radeon M6, Open Firmware nodes `ATY,Fall_A/B`) offered exactly
   one mode, 1024x768 in 32 bit (`HasDepth 16` = 0): the "ATI Driver
@@ -213,7 +236,30 @@ Reading:
   2002). Afterwards `audio` is ~1 ms per frame and combat 640x480 went
   from 18.6 to 52 fps.
 
+## Measurements after Phase 8 (2026-12-07)
+
+Same scripts, Macs and set-up as below, profile build of main after the
+spike merge with `render_dirty=1` and the 120 MB partition
+(`docs/benchmarks/2026-12-07-phase8.json`, docs/findings.md "Phase 8:
+performance and the minimum Mac"). Values: mean fps / busy ms (p95
+frame ms).
+
+| Scene | PowerBook G3 333 | iBook G3 700 | Power Mac G4 400 |
+|---|---|---|---|
+| Combat 640x480 | 51.5 / 15.3 (29.7) | 56.8 / 9.6 (19.3) | 58.1 / 9.0 (18.3) |
+| Combat 800x600 | 49.1 / 17.4 (32.9) | 57.8 / 10.1 (19.5) | 57.9 / 10.0 (18.4) |
+| Combat 1024x768 | 42.7 / 23.1 (39.3) | 56.9 / 13.2 (21.4) | 57.0 / 13.2 (20.5) |
+| Still view 640 / 800 / 1024 | 56.9 / 56.3 / 53.9 fps | 58.5 / 58.4 / 56.6 fps | 58.5 / 58.8 / 58.3 fps |
+| Key scrolling 640 / 800 / 1024 | 27.3 / 19.5 / 15.3 fps | 42.5 / 30.2 / 19.2 fps | 48.0 / 33.2 / 24.9 fps |
+| Edge scrolling 640 / 800 / 1024 | 34.8 / 27.5 / 21.2 fps | 43.5 / 35.7 / 25.8 fps | 46.3 / 31.5 / 25.9 fps |
+| Combat 640x480 on a 32-bit desktop (`display_mode=native`) | – | 57.0 / 9.4 | 57.9 / 9.2 |
+| Busy battle with music, EVA, effects (640x480) | 49.4 / 17.7 (32.7) | – | – |
+
+The game draws at most 60 pictures a second. Free memory in combat
+(120 MB partition): ~34 MB at 640x480, ~32 MB at 800x600, ~27 MB at
+1024x768.
+
 ## Status
 
 2026-11-27: planned values. 2026-12-07: first measurement on PowerBook
-G3, iBook G3 and Power Mac G4 (above); CPU and display values revised. Same day: iBook rerun after its ATI driver fix (16-bit modes, ATI RAVE), then final run after the sound driver and Mac OS ROM 9.2.1 fix.
+G3, iBook G3 and Power Mac G4 (above); CPU and display values revised. Same day: iBook rerun after its ATI driver fix (16-bit modes, ATI RAVE), then final run after the sound driver and Mac OS ROM 9.2.1 fix. Same day, end of Phase 8: final values with render_dirty and the 120 MB partition ("Measurements after Phase 8").

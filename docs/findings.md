@@ -6887,3 +6887,135 @@ keys frame 45 → ~22-25 ms (40-45 fps).
 5. 1024x768 is offered as in the original (the mode list with widths 640,
    800 and 1024) and runs on the PowerBook; with render_dirty it is
    playable (49 fps combat). The panel's native size: no scaling.
+
+## Phase 8: performance and the minimum Mac (2026-12-07)
+
+Profile build of main after the spike merge (1da2c7a and the commits
+after it), the same scripts and set-up as the first benchmark
+(docs/requirements.md "Measurements 2026-12-07"): three Macs at once
+through macdbg, `[Video]` in the uploaded ra2.ini, `display_mode=switch`,
+`render_dirty=1` in options.cfg. Means over the frames with a logic pass
+(combat) or per segment (scrolling), shots over 150 ms left out. Summary:
+docs/benchmarks/2026-12-07-phase8.json.
+
+### render_dirty after the merge
+
+- Since the spike (2026-12-01) these drawers were ported: selection
+  boxes and action lines (playtest fixes 1), the super weapon countdown
+  text (Print_Timer), the Tesla bolts and Prism lasers (Ebolt.cpp) and
+  the spark particles. Host runs with `RA2_RENDER_DIRTY=check`:
+  phase5-combat (1200 frames), perf-tactical (900), phase5-super (600),
+  phase7-mode-battle (8700, AI attacks, selection), phase7-super-timers
+  (6900) all 0 frames with unrecorded writes and 0 with a stale primary.
+  phase6-battle (Tesla coil and Prism tower placed) had 1498 of 1500: Beam_Draw
+  and the spark particles write through `Lock` without a Dirty_Note
+  (44efa66); after the fix 0 and 0.
+- Results below; the gain is the two whole-view passes (tcopy, doblit)
+  gone, as in the spike.
+
+### Results (render_dirty=1, SIZE 120 MB)
+
+fps / busy ms per frame (p95 frame ms); before = the first benchmark
+the same day (render_dirty=0, docs/requirements.md).
+
+| Scene | PowerBook G3 333 | iBook G3 700 | Power Mac G4 400 |
+|---|---|---|---|
+| Combat 640x480 | 51.5 / 15.3 (29.7); before 35.0 / 31 | 56.8 / 9.6 (19.3); before 52.3 / 18.3 | 58.1 / 9.0 (18.3); before 56.3 / 15 |
+| Combat 800x600 | 49.1 / 17.4 (32.9); before 23.8 / 42 | 57.8 / 10.1 (19.5); before 37.6 | 57.9 / 10.0 (18.4); before 47.3 |
+| Combat 1024x768 | 42.7 / 23.1 (39.3); before 15.9 / 63 | 56.9 / 13.2 (21.4); before 24.5 | 57.0 / 13.2 (20.5); before 30.8 / 35 |
+| Still 640 / 800 / 1024 | 56.9 / 56.3 / 53.9 | 58.5 / 58.4 / 56.6 | 58.5 / 58.8 / 58.3 |
+| Keys scrolling 640 / 800 / 1024 | 27.3 / 19.5 / 15.3 | 42.5 / 30.2 / 19.2 | 48.0 / 33.2 / 24.9 |
+| Edge scrolling 640 / 800 / 1024 | 34.8 / 27.5 / 21.2 | 43.5 / 35.7 / 25.8 | 46.3 / 31.5 / 25.9 |
+| Jump 640 / 800 / 1024 | 40.5 / 38.7 / 26.3 | 43.8 / 37.6 / 29.5 | 41.9 / 48.4 / 37.1 |
+| Combat 640x480, 32-bit desktop (display_mode=native) | – | 57.0 / 9.4 | 57.9 / 9.2 |
+| Busy battle 640x480 with sound (phase6-battle) | 49.4 / 17.7 (32.7); m6.5: 35.2 / 28.4 | – | – |
+
+The game draws at most 60 pictures per second (the 60 fps cap), so
+57-58 fps means the Mac waits for the next tick. The free memory in
+combat: ~33.6 MB at 640x480, ~32 MB at 800x600, ~27 MB at 1024x768.
+
+- **Exit criterion met:** a busy battle at 800x600 on the PowerBook
+  needs 17.4 ms busy per frame (49 fps, p95 32.9 ms) against the 33 ms
+  budget; the m6.5 battle with music, EVA and effects 17.7 ms at
+  640x480. Frames over 40 ms in the battle: 18 of 1220 (m6.5: 79 of
+  ~880); the slowest ones are file reads in the audio zone (one frame
+  337 ms with 312 ms `file`, two of 100-120 ms), not decoding: the
+  decode-heavy frames now spend 3-12 ms in `audio`.
+- **Scrolling is what is left on the G3:** keys scrolling at 800x600 on
+  the PowerBook is 19.5 fps (busy 50 ms: `scroll` 14 ms for the shifted
+  composite and tile surface, doblit 9.5 ms for the whole moved view
+  into the primary, present 8.5 ms by CopyBits). These are whole-view
+  memory passes again (the view moved); the spike's hardware scroll
+  (screen → screen CopyBits, tile surface as a ring buffer, present from
+  the composite's rectangles) removes them. Follow-up in docs/todo.md.
+- The sidebar (`drawit`) is now a large part of a still frame on the
+  PowerBook (3.4-5.5 ms): the exe blits it only when it changed
+  (0x00ABCD85, not ported).
+- 32-bit desktops cost nothing measurable with render_dirty and the
+  tables (only the changed rectangles are converted).
+- iBook after the runs: the desktop is clean again (the left-overs of
+  the first benchmark are gone).
+- render_dirty=check on the PowerBook (combat 640x480): 0 frames with
+  unrecorded writes, 0 with a stale primary; 598 of every 600 frames take
+  the partial copy.
+
+### Sound starts
+
+The tail of slow frames in the busy battle (m6.5) came from
+DS_Channel_Start prefilling all four 0.24 s frames of a channel at once
+(IMA decoding, ~1 s of sound per started sample). The port now decodes
+two frames at the start and one more in each of the next two mixer
+passes, before the passed-frame refill, so the writes stay in buffer
+order and the cursor (0.48 s away) never meets an unfilled frame
+(7215481). Only the driver's timing changes; the same samples play.
+
+### Memory
+
+FreeMem in combat with the 96 MB partition: 9.1 MB left at 640x480,
+2.4-2.9 MB at 1024x768 (the game itself takes ~87 / ~94 MB). The SIZE
+resource is now 120 MB preferred, 96 MB minimum (ad62aad): ~34 MB / ~27
+MB stay free at 640x480 / 1024x768 (table below). A Mac with 128 MB of
+physical memory gives the game ~90 MB with virtual memory off: too
+little; with virtual memory on (Mac OS 9's default "+1 MB") it starts
+with the 96 MB minimum.
+
+### Screen left-overs after quitting
+
+The shell switches the screen back to the desktop's mode after the
+game; the Display Manager did not redraw everything (iBook G3: parts of
+the last picture or a white window stayed). RedrawScreen (sdl.c,
+6d4a2a0) shows and disposes a window over the gray region, which makes
+the Window Manager post updates to every window behind it, and draws
+the menu bar.
+
+### 32-bit screens
+
+A window surface in 32 bit (a driver without thousands, or
+`display_mode=native` on a millions desktop) converted every changed
+pixel with SDL_MapRGB. Each bit of the 32-bit pixel is a copy of one
+bit of the 16-bit pixel, so the pixel is the OR of two 256-entry tables
+(high byte, low byte; 2 KB): exact for RGB565 and RGB555 (all 65536
+values checked), unscaled rows without the column map (6d4a2a0).
+
+### Mac OS 8.6 (DingusPPC)
+
+`tools/os9-emu.sh` with `EMU_ENGINE=dingus`, Power Mac 7600 (604),
+German Mac OS 8.6, `DINGUS_RAM="--rambank1_size 128 --rambank2_size
+128"` (the old 64 MB cannot hold the 96 MB partition), private Xvfb,
+sound into the null sink; debug build of 6d4a2a0's tree,
+tests/autotest/phase8-dingus86.txt. Result **pass** (RA2AUTOTEST.log
+`result=pass`, RA2PPC-Debug.log `WinMain returned 0`): the colour check
+(800x600 thousands desktop, no question), the display switch to 640x480
+thousands through the Display Manager, Sound Manager output (24
+channels, 22050/44100 Hz primary), the intro movie's Bink start, the
+title, the main menu ("Main menu shown" at 44.5 s game time, shot
+p8-86-menu.bmp: the German menu with "Version 1.006"), quit and the
+mode restore; 70-112 MB free in the partition. Under the interpreter
+the game needs ~108 s of guest time to the menu and back.
+Two lessons: the emulator's screenshots (every 300 s) all came after
+the game had already quit, so they showed only the desktop; read the
+logs in the image (`EMU_ENGINE=dingus tools/os9-emu.sh collect`)
+before judging a run by its screenshots. macdbg cannot drive DingusPPC:
+its MACE Ethernet is a register stub without a packet backend, so
+MacDbgAgent in the guest is unreachable; the 8.6 check stays file
+based (autotest script in, logs out).

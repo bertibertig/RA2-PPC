@@ -84,9 +84,18 @@ confirmed in Phase 8); the PowerBook G3 Lombard (333 MHz) is close to it.
 
 - Judge busy time (`frame` minus `idle`).
 - Red Alert 2 runs its logic at the game speed's fixed rate (lockstep) and
-  draws one picture per logic frame; judge `logic` and the whole frame at
-  800x600. Budgets per scene (menu, skirmish start, busy battle) are set in
-  Phase 8 from the first PowerBook measurements.
+  draws one picture per logic frame (at most 60 a second); judge `logic`
+  and the whole frame at 800x600.
+- Budgets (Phase 8, 2026-12-07, PowerBook, render_dirty=1): busy battle
+  (`phase5-combat-800.txt`, `phase6-battle.txt`) under 33 ms busy per
+  frame (measured 17.4 / 17.7 ms), p95 under 40 ms; still view at the
+  60 fps cap; scrolling has no budget yet (19.5 fps keys at 800x600,
+  follow-up "Hardware scroll"). Compare against
+  `docs/benchmarks/2026-12-07-phase8.json`; a new subsystem must not move
+  these by more than ~1 ms.
+- Three Macs at once: the PowerBook (project folder), the iBook G3 and
+  the Power Mac G4 (their `project_playtest` folders), as in
+  docs/requirements.md "Measurements after Phase 8".
 - For a slower approximation, disable the L2 cache in the PowerBook's
   control panel for a run and label it (`profile_label=<scene>-noL2`).
 

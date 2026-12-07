@@ -13,7 +13,7 @@ installed German game running under Proton with the `ra2ref` skill
 
 Hardware: docs/requirements.md. Planned minimum **PowerPC G3 300 MHz,
 128 MB RAM, 640x480 at thousands of colors, Mac OS 8.6**, confirmed by
-measurement in Phase 8. Acceptance machine: PowerBook G3 Lombard (333 MHz,
+measurement in Phase 8 (done 2026-12-07, docs/requirements.md). Acceptance machine: PowerBook G3 Lombard (333 MHz,
 384 MB, Mac OS 9.2.2). Emulators (QEMU 9.2.2, DingusPPC 8.6) only for smoke
 tests and the 8.6 check before releases.
 
@@ -191,7 +191,12 @@ next mission on the PowerBook; open details in docs/todo.md "Phase 5"). **Phase 
 battle sounds, in-game music; the intro and the ALL01 briefing in sync
 on the PowerBook, a busy battle at 35.2 fps with music, EVA and effects;
 the radar's events and transmission movies wait for the mini map, open
-details in docs/todo.md "Phase 6").
+details in docs/todo.md "Phase 6"). **Phase 8 done 2026-12-07**
+(render_dirty: the partial redraw; a busy battle at 800x600 on the
+PowerBook 17.4 ms busy per frame, 49 fps; final requirements in
+docs/requirements.md: G3 300 MHz for 640x480 and 800x600, 128 MB, 96-120
+MB partition; Mac OS 8.6 checked in DingusPPC; follow-ups such as
+hardware-assisted scrolling in docs/todo.md "Phase 8").
 
 Milestones `mN.x` (screenshots in `docs/milestones/`, a release per
 milestone) as in Siedler 4 PPC.

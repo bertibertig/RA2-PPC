@@ -124,6 +124,13 @@ Taken over from Siedler 4 PPC / Mana PPC; the base images are shared. No RA2
 build exists yet. Deploy copies `RA2_DATA_ITEMS` (the MIX archives of the
 install plus `ra2.ini`; ~700 MB for Red Alert 2 without Yuri's Revenge)
 into the working copy, which needs room in the 4 GB image next to the other
-ports' data; check free space first. The 64 MB DingusPPC 7600 is below the
-RA2 minimum (docs/requirements.md) and only proves that the app starts and
-refuses cleanly / reaches the menu on 8.6.
+ports' data; check free space first. The 64 MB default DingusPPC 7600
+cannot hold the game's 96 MB partition (Phase 8): run the 8.6 check with
+`DINGUS_RAM="--rambank1_size 128 --rambank2_size 128"` (256 MB) under a
+private Xvfb (`DISPLAY=:81`); its sound goes into the null sink
+`ra2null` (EMU_PULSE_SINK). Script: tests/autotest/phase8-dingus86.txt
+(passes 2026-12-07, ~108 s of guest time to the menu and back). The
+emulator's screenshots come every EMU_TIMEOUT/EMU_SCREENSHOTS seconds and
+can all fall after the game quit: judge a run by `collect` (the logs in
+the image), not by the shots. macdbg cannot reach DingusPPC (its MACE
+Ethernet has no packet backend), so there is no MacDbgAgent there.
