@@ -2030,8 +2030,10 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       one and never auto-targets again (docs/findings.md "Building
       Mission_Attack"). The mission part is written on branch
       sov07-building-mission-attack (SOV07, phase5-combat, phase7-save
-      pass; SOV03 replayed with ten Rhinos); ALL05 and SOV11 must be
-      replayed against defences that keep firing before it is merged.
+      pass); SOV03, ALL05 and SOV11 must be replayed against defences
+      that keep firing before it is merged (SOV03 with ten Rhinos and
+      the pillbox 94,80 fought first: the lab is taken, the beacon then
+      destroyed).
 - [ ] Recalc_Power (0x004F2CC0): the campaign filter of undiscovered
       buildings (TechnoClass +0x373, set on discovery ~0x006C24B8 and at
       creation from the cell's shroud 0x006D8156) is not ported, nor is

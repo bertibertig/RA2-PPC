@@ -6411,6 +6411,7 @@ returns 1, OK fires (upgrade weapons, prism support, charge anims from
 the exe; SOV07 (both build orders), phase5-combat and phase7-save pass,
 but the plays tuned against dormant defences need replaying: SOV03 (the
 pillbox at 94,80 kills the engineers; the lab fight leaves 14 stand-ins
-instead of 2; with ten Rhinos and the pillbox fought first it is 4),
-ALL05 (the spies for 52,74 die) and SOV11 (three flak cannons at the
+instead of 2; with ten Rhinos and the pillbox fought first it is 4,
+the engineers take the lab, but the psychic beacon is destroyed right
+after it appears, "Player Loses"), ALL05 (the spies for 52,74 die) and SOV11 (three flak cannons at the
 start corner survive). Kept on its own branch for now (docs/todo.md).
