@@ -16,7 +16,9 @@
 # 2. Batch 2: one spy blacks out RedTeam again while Tanya walks south
 #    of the coils (102,112) to the prison CAMISC01 at 45,86, which she
 #    destroys ("Prisoners 1b": a Grizzly MTNK and four GIs join). The
-#    other two wait at 52,74 / 55,75.
+#    other two leave once the first has entered the plant (the batch's
+#    spawn cell varies between builds, 111,141 / 110,139) and wait at
+#    52,74 / 55,75.
 # 3. Both enter OrangeTeam's NAPOWR at 50,68 one after the other (two
 #    blackouts back to back): the Grizzly breaks the prison fence and
 #    shells the walled silo at 56,63 ("Nuke 2 Destroyed"), then drives
@@ -65,12 +67,13 @@ after 60
 select SPY count=1
 capture 104 102
 wait_trigger Resize Player View | 3000
-select SPY@111,141,0
-move 52 74
-select SPY@111,141,0 count=1
-move 55 75
-# The second RedTeam blackout (frame ~4240): Tanya to the prison.
+# The second RedTeam blackout (frame ~4180): the other two spies leave
+# for the Orange base, Tanya goes to the prison.
 wait_fewer SPY 3 | 2000
+select SPY
+move 52 74
+select SPY count=1
+move 55 75
 select TANY
 move 102 112
 wait_near TANY 102 112 1 | 600
@@ -83,9 +86,9 @@ dump MTNK
 # breaks the fence at 44,80 (force-fire on the wall).
 select MTNK
 attack 44 80
-wait_count SPY@52,74,1 1 | 2500
+wait_count SPY@52,74,1 1 | 3500
 wait_count SPY@55,75,1 1 | 500
-# OrangeTeam blackout 1 (frame ~8620) and 2 (~9570).
+# OrangeTeam blackout 1 (frame ~8440) and 2 (~9300).
 select SPY@52,74,1
 capture 50 68
 after 860
@@ -99,7 +102,7 @@ dump MTNK
 select MTNK
 move 49 22
 wait_fewer SPY 1 | 600
-# Batch 3: YellowTeam blackout (frame ~13680).
+# Batch 3: YellowTeam blackout (frame ~11010).
 wait_trigger Spies Dead 2d | 2500
 after 10
 select SPY
