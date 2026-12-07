@@ -212,7 +212,7 @@ milestone) as in Siedler 4 PPC.
 | 6 | **Video + audio complete.** Briefings, cut scenes, EVA speech, music playlist (`theme.ini`), voices. Measure on the PowerBook. | Intro and a briefing play in sync on the PowerBook; music + effects in a busy battle within budget |
 | 7 | **Save games and full content.** Structured-storage save/load compatible with Windows saves, both campaigns, all skirmish maps and modes. | A Windows save loads on the Mac and continues identically; each campaign completed once |
 | 8 | **Performance** for the target (dirty rectangles, blitters, voxel cache, audio mixing). Decide the minimum Mac (docs/requirements.md). DingusPPC 8.6 check. | Busy time per frame within budget on the PowerBook at 800x600 (ra2-profile) |
-| 9 | **English, then Yuri's Revenge.** English data (an English install's `language.mix`); `gamemd.exe` differences as `RA2_YURI` build (new units, Yuri side, `ra2md.mix`/`langmd.mix`/`expandmd01.mix`, campaigns). | English build and the Yuri's Revenge build pass the same autotests |
+| 9 | **Yuri's Revenge, then English** (order changed 2026-12-07, "Phase 9 plan" below). English data (an English install's `language.mix`); `gamemd.exe` differences as `RA2_YURI` build (new units, Yuri side, `ra2md.mix`/`langmd.mix`/`expandmd01.mix`, campaigns). | English build and the Yuri's Revenge build pass the same autotests |
 | D | **Final phase: determinism** (after 9; owner's decision 2026-12-01). Same map, seed and input script → same per-frame sync hash as ra2ref: the pre-game draws, sort ties, A* tie order, every Scen.Random draw in order (docs/todo.md items marked for the final phase). Needed for Windows-save continuation (Phase 7's exit) and multiplayer. | A skirmish against the AI and the first Allied and Soviet missions play identically to ra2ref (same per-frame CRC) |
 | 10 | **Optional: multiplayer.** LAN over UDP (Open Transport), Mac↔Mac, Windows interop if the protocol allows. IPX, modem, serial and Westwood Online out of scope; the map editor (FinalAlert) out of scope. | — |
 
@@ -251,6 +251,54 @@ Measures so that the pace holds in Phases 4 and 5:
 **Re-check** at the end of Phase 4 with the same tool (`tools/recon_rate.py --history`). If the KB-per-hour rate falls below half of today's, re-open this question for the non-hot leaves.
 
 **Re-check, end of Phase 4 (2026-11-29 18:35, f56eff5):** 1,213 functions, 594.5 KB, 16.6 % of the game code. Phase 4 added 296 KB in about 5 hours (13:29 → 18:35). That is roughly 60 KB per hour, eight times the Phase 3 rate. Parallel agents and the shared decompile dump (`re/decomp-out/`) carried most of it. The rate has not fallen, so the decision stands: Variante D, no hybrid.
+
+## Phase 9 plan (2026-12-07)
+
+**Order changed (owner's decision 2026-12-07): Yuri's Revenge first,
+English second.** No English data is at hand (the install is German; the
+Steam folder holds only the Mental Omega mod); the German Yuri's Revenge
+data are complete. English follows as soon as an English `language.mix`
+is available; code that English needs without data (date/time formats,
+the window title) can be prepared alongside. German Red Alert 2 stays the
+reference: no change for Yuri's Revenge may break a German RA2 autotest.
+
+**One source tree, two programs.** `gamemd.exe` is the same Westwood tree
+one branch later (`D:\ra2mdpost\*.cpp`); about 9,400 of game.exe's
+functions match gamemd.exe (`re/symbols/match_gamemd_game.csv`). The
+port builds the same sources twice:
+
+- Build switch `RA2_YURI` (CMake `-DRA2_YURI=ON`, defines `RA2_YURI=1`;
+  host: `RA2_YURI=1 tools/host_run.sh`, output `.host-out-yuri/`). Build
+  dir `retro68/build-yuri-debug`, application `RA2MD PPC` with its own
+  creator and bundle; its port data (`RA2Resources.dat`,
+  `RA2Cursors.dat`, `RA2Voxel.dat`, icon) come from the user's
+  `gamemd.exe` through the same tools.
+- Differences inside a function: `#if RA2_YURI` with the gamemd.exe
+  address next to the game.exe one (`// game.exe 0x... / gamemd.exe
+  0x...`). Functions only in gamemd.exe: `// gamemd.exe 0x...`, built
+  only with `RA2_YURI`. `functions.csv` rows with module `gamemd.exe`
+  for every reconstructed gamemd function.
+- File names (RA2MD.INI, RULESMD.INI, RA2MD.MIX, LANGMD.MIX,
+  EXPANDMD%02d.MIX, MAPSMD*.MIX, MOVMD*.MIX, ...) in one place
+  (`RA2/FileNames.h`), so the game code keeps one call site.
+- Full decompile of gamemd.exe in `re/decomp-out/gamemd.exe/`
+  (git-ignored, like game.exe's) for agents to grep.
+- Yuri's Revenge saves hold gamemd.exe's class images (other sizes); the
+  YR save format is a milestone of its own (m9.4).
+
+**Milestones.**
+
+| | Content | Done when |
+|---|---|---|
+| m9.1 | Build and start: RA2_YURI build (host, Mac), gamemd.exe's mix sequence and INI names, its dialog resources, YR title, intro, main menu | YR main menu on host and QEMU identical to ra2ref (`YURI.exe`) |
+| m9.2 | Front end: YR's menus (campaign choice, skirmish with three sides and the new modes, options, credits, movies) | YR versions of the phase3 scripts pass |
+| m9.3 | Skirmish: rulesmd/artmd, the Yuri side and the new logic (slave miner, grinder, cloning vats, gattling, the new super weapons, ...), YR AI | A YR skirmish against the AI as in Phase 5, all three sides |
+| m9.4 | Campaigns and saves: YR Allied and Soviet campaigns, YR save format | Each YR campaign's first mission to victory, a YR Windows save loads |
+| m9.5 | English: English data, date/time formats, the English build | English build passes the German build's autotests |
+| m9.6 | PowerBook: YR frame rate (Phase 8 budget), the 8.6 check | Busy YR battle within budget |
+
+Exit criterion (unchanged): the English build and the Yuri's Revenge
+build pass the same autotests as the German Red Alert 2 build.
 
 ## Testing
 

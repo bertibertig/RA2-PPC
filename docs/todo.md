@@ -2,7 +2,9 @@
 
 Current phase: **Phase 8 done 2026-12-07** (performance and the minimum
 Mac: busy battle at 800x600 on the PowerBook 17.4 ms per frame, final
-requirements in docs/requirements.md); next is Phase 9 (docs/plan.md).
+requirements in docs/requirements.md). **Phase 9 started 2026-12-07:
+Yuri's Revenge first, English when its data are available** (owner's
+decision; docs/plan.md "Phase 9 plan", section "Phase 9" below).
 Phase 7's open items below (campaign plays without stand-ins, persistence
 gaps) continue alongside.
 Phase 6 (video + audio) done 2026-12-02: exit criterion met on the
@@ -2265,6 +2267,50 @@ Follow-ups (not blocking; performance beyond the exit criterion):
       the in-game picture was checked by eye on the PowerBook only).
 - [ ] Load time: Init_Theater 2.4 s, Rule.Initialize 1.8 s, the used
       tiles 0.7 s on the PowerBook (Phase 4 item above).
+
+## Phase 9 — Yuri's Revenge, then English (started 2026-12-07)
+
+Order changed by the owner (2026-12-07): Yuri's Revenge first, English
+when an English `language.mix` is available (none at hand). Plan and
+milestones: docs/plan.md "Phase 9 plan".
+
+m9.1 — build and start
+- [x] Full decompile of gamemd.exe into `re/decomp-out/gamemd.exe/`
+      (17,388 functions; some start-up functions are missing in Ghidra,
+      docs/findings.md "Phase 9 start").
+- [x] `RA2_YURI` build switch: CMake option (creator RA2Y), host_run.sh
+      (`.host-out-yuri`, ra2md.ini at 800x600), os9-emu.sh (own working
+      copy `ra2-yuri`), bundle with the YR data items and `*.yro`, port data
+      from gamemd.exe (make_voxeldata.py knows both layouts).
+- [x] `RA2/FileNames.h`: the INI names and the string table.
+- [x] gamemd.exe's start-up archives (bootstrap, LANGMD, secondary, NTRLMD,
+      LOADMD, AUDIOMD), rulesmd/artmd/aimd, the default mode (800x600 with
+      more than 2 MB video memory), version 1.001.
+- [x] YR main menu, single-player menu and exit question at 800x600 on the
+      host identical to ra2ref (`tests/autotest/phase9-yr-menu.txt`; the
+      popup's DIALOGN.PAL).
+- [x] ra2ref: Yuri's Revenge runs at 800x600 (not at 640x480 under Wine).
+- [x] QEMU (Mac OS 9.2.2): phase9-yr-menu.txt with the Mac build passes
+      (4 shots as on the host, 800x600).
+- [ ] Open from the start-up: the flag test before the default mode
+      (0x00887625, 0x00887598 < 5); YR's Init_Theater (GENERIC/ISOGEN are
+      mounted at start, the theater's *MD.MIX via "%sMD.MIX" 0x00534A27);
+      SIDEC%02dMD.MIX before SIDEC%02d.MIX (0x005350DB); the window title
+      and class (game.exe "Red Alert 2"); the registry key YR reads
+      (Platform/win32_registry.c seeds only Red Alert 2's);
+      the intro and logo movies at the start (YR plays EA/Westwood logos
+      with no [Intro] entry).
+
+m9.2 — front end (next)
+- [ ] YR's single-player menus: campaign choice (Allied/Soviet YR
+      campaigns, MAPSELMD.INI), skirmish with three sides and YR's modes
+      (MPModesMD.ini), load, options, credits, movies; YR versions of the
+      phase3 scripts at 800x600.
+
+English (m9.5, waits for data)
+- [ ] English `language.mix` (owner).
+- [ ] GetDateFormat/GetTimeFormat for English (Phase 3 note above).
+- [ ] gamemd.exe coverage: second look (Phase 0 note).
 
 ## Final polish (later)
 

@@ -17725,3 +17725,12 @@ game.exe,0x00799984,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00799b91,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00799d9e,,CRT (MSVC 6 libcmt),library,crt
 game.exe,0x00799fab,,CRT (MSVC 6 libcmt),library,crt
+gamemd.exe,0x005301A0,Init_Bootstrap_Mixfiles,Init.CPP,reconstructed,"YR: EXPANDMD99..00, RA2MD/RA2, CACHEMD/CACHE, LOCALMD/LOCAL; game.exe 0x00515C90; no Ghidra function (disassembly); port RA2/Init.cpp (RA2_YURI)"
+gamemd.exe,0x00530000,Init_Expansion_Mixfiles,Init.CPP,reconstructed,"identical to game.exe 0x00515AF0 (match exact); port RA2/Init.cpp"
+gamemd.exe,0x00530460,Init_Secondary_Mixfiles,Init.CPP,reconstructed,"YR: CONQMD/CONQUER, GENERMD/GENERIC/ISOGENMD/ISOGEN here, CAMEOMD/CAMEO, MAPSMD*, MULTIMD, THEMEMD|THEME, movie pattern probes; game.exe 0x00515E70; port RA2/Init.cpp (RA2_YURI)"
+gamemd.exe,0x00534E50,Mount_Neutral_Mix,Shell.cpp (inferred),reconstructed,"inferred name; NTRLMD.MIX then NEUTRAL.MIX; game.exe 0x0051A2B0; port RA2/Shell.cpp (RA2_YURI)"
+gamemd.exe,0x00552CC0,LoadProgressManager::Load_Art,LdPrgMgr.cpp,partial,"YR: LOADMD.MIX (+0x08) before LOAD.MIX; game.exe 0x00535B90; port RA2/LdPrgMgr.cpp (RA2_YURI)"
+gamemd.exe,0x0072AA40,Init_Shell_Art,Shell.cpp (inferred),partial,"inferred name; PUDLGBGY.SHP, DIALOGY.PAL, DIALOGN.PAL besides game.exe 0x006F1B60's art; names from the table 0x00844B9C; no Ghidra function; port RA2/Shell.cpp (RA2_YURI)"
+gamemd.exe,0x0072B010,Dialog_Convert_Yuri,Shell.cpp (inferred),reconstructed,"inferred name; returns the DIALOGY.PAL convert 0x00B0FB70"
+gamemd.exe,0x0072B030,Dialog_Convert_Neutral,Shell.cpp (inferred),reconstructed,"inferred name; returns the DIALOGN.PAL convert 0x00B0FB60 (front-end popups, 0x0062225F)"
+gamemd.exe,0x004A4130,Video_Memory_Total,Ddraw (inferred),partial,"inferred name; DirectDrawCreate + GetCaps total video memory; used by WinMain 0x006BD979 for the default mode (>2 MB: 800x600); port: GetAvailableVidMem in RA2/Startup.cpp"

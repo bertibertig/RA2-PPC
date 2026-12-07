@@ -42,6 +42,10 @@ ConvertClass *Shell2_Convert(void);            // 0x006F34A0
 ConvertClass *Small_Button_Anim_Convert(void); // 0x006F34C0
 ConvertClass *Main_Button_Convert(void);       // 0x006F2250
 ConvertClass *Dialog_Convert(void);            // 0x006F2230
+#if RA2_YURI
+ConvertClass *Dialog_Convert_Yuri(void);       // gamemd.exe 0x0072B010
+ConvertClass *Dialog_Convert_Neutral(void);    // gamemd.exe 0x0072B030
+#endif
 
 extern SHPStruct *SideButtonAnim;   // 0x00AC10B8 SDBTNANM.SHP
 extern SHPStruct *MainButton;       // 0x00AC10C0 MNBTTN.SHP

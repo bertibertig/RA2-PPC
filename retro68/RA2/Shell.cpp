@@ -27,6 +27,19 @@ static bool DialogShapeAllocated[4];  // 0x00AC1224..0x00AC1227
 static unsigned char *DialogPalette;  // 0x00AC1130 DIALOG.PAL
 static ConvertClass *DialogConvert;   // 0x00AC1134
 static unsigned char *MainButtonPalette;  // 0x00AC1138 MAINBTTN.PAL
+#if RA2_YURI
+// Yuri's Revenge's popup art (gamemd.exe 0x0072AA40, the names from the
+// table at 0x00844B9C): Yuri's picture and two more palettes. Out of the
+// game the popup is PUDLGBGN with DIALOGN.PAL (0x0072B030); in the game
+// PUDLGBGA/S with DIALOG.PAL, the Yuri side PUDLGBGY with DIALOGY.PAL
+// (0x006221E0).
+SHPStruct *DialogBackgroundY;               // 0x00B0FC8C PUDLGBGY.SHP
+static bool DialogBackgroundYAllocated;     // 0x00B0FC93
+static unsigned char *DialogPaletteY;       // 0x00B0FB6C DIALOGY.PAL
+static ConvertClass *DialogConvertY;        // 0x00B0FB70
+static unsigned char *DialogPaletteN;       // 0x00B0FB5C DIALOGN.PAL
+static ConvertClass *DialogConvertN;        // 0x00B0FB60
+#endif
 static ConvertClass *MainButtonConvert;   // 0x00AC113C (0x006F2250 returns it)
 
 // The main-menu frame (Load_Shell_Shapes 0x006F3D50).
@@ -186,6 +199,34 @@ static void Calc_Shell_Layout(int width, int height)
 // the main-menu shapes.
 static MixFileClass *NeutralMix = 0;  // 0x008374F0
 
+#if RA2_YURI
+static MixFileClass *NeutralMDMix = 0;  // gamemd.exe 0x00884E58
+
+// gamemd.exe 0x00534E50: NTRLMD.MIX, then NEUTRAL.MIX (each released
+// first, NEUTRAL's before NTRLMD's).
+static bool Mount_Neutral_Mix(void)
+{
+    if (NeutralMix != 0) {
+        RA2Log("Releasing %s", NeutralMix->Filename);
+        delete NeutralMix;
+        NeutralMix = 0;
+    }
+    if (NeutralMDMix != 0) {
+        RA2Log("Releasing %s", NeutralMDMix->Filename);
+        delete NeutralMDMix;
+        NeutralMDMix = 0;
+    }
+    NeutralMDMix = new MixFileClass("NTRLMD.MIX", &FastKey);
+    if (NeutralMDMix == 0)
+        return false;
+    RA2Log("LOADED NTRLMD.MIX");
+    NeutralMix = new MixFileClass("NEUTRAL.MIX", &FastKey);
+    if (NeutralMix == 0)
+        return false;
+    RA2Log("LOADED NEUTRAL.MIX");
+    return true;
+}
+#else
 static bool Mount_Neutral_Mix(void)
 {
     if (NeutralMix != 0) {
@@ -200,6 +241,7 @@ static bool Mount_Neutral_Mix(void)
     RA2Log("LOADED NEUTRAL.MIX");
     return true;
 }
+#endif
 
 static void Load_Main_Menu_Art(void)
 {
@@ -218,8 +260,15 @@ void Init_Shell_Art(void)
     DialogBackgroundN = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGN.SHP", &DialogShapeAllocated[0]);
     DialogBackgroundA = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGA.SHP", &DialogShapeAllocated[1]);
     DialogBackgroundS = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGS.SHP", &DialogShapeAllocated[2]);
+#if RA2_YURI
+    DialogBackgroundY = (SHPStruct *)Load_Whole_File_Ex("PUDLGBGY.SHP", &DialogBackgroundYAllocated);
+#endif
     MainButton = (SHPStruct *)Load_Whole_File_Ex("MNBTTN.SHP", &DialogShapeAllocated[3]);
     Create_Convert_From_File("DIALOG.PAL", &DialogPalette, &DialogConvert);
+#if RA2_YURI
+    Create_Convert_From_File("DIALOGY.PAL", &DialogPaletteY, &DialogConvertY);
+    Create_Convert_From_File("DIALOGN.PAL", &DialogPaletteN, &DialogConvertN);
+#endif
     Create_Convert_From_File("MAINBTTN.PAL", &MainButtonPalette, &MainButtonConvert);
     if (!ShellLoaded) {
         Load_Main_Menu_Art();
@@ -355,6 +404,21 @@ ConvertClass *Dialog_Convert(void)
 {
     return DialogConvert;
 }
+
+#if RA2_YURI
+// gamemd.exe 0x0072B010 (inferred name): the DIALOGY.PAL convert.
+ConvertClass *Dialog_Convert_Yuri(void)
+{
+    return DialogConvertY;
+}
+
+// gamemd.exe 0x0072B030 (inferred name): the DIALOGN.PAL convert, the
+// front end's popups.
+ConvertClass *Dialog_Convert_Neutral(void)
+{
+    return DialogConvertN;
+}
+#endif
 
 // The area the frame pieces are clipped to: `window`, with a width/height
 // beyond 800x600 cut to the centred 800x600 part's far edge.

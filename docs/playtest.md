@@ -1021,3 +1021,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       `display_mode=native`, bei der Farbfrage „Weiter“; die Farben im
       Spiel sehen aus wie in Tausenden Farben (keine Farbstiche, Gelb und
       Grün der Seitenleiste wie sonst), das Spiel läuft gleich flüssig.
+- [ ] Yuri's Rache startet (Phase 9, m9.1, noch nicht committet): eigener
+      Build `retro68/build-yuri-debug` (RA2_YURI), eigener Ordner mit den
+      YR-Archiven (ra2md.mix, langmd.mix, expandmd01.mix, mapsmd03.mix,
+      movmd03.mix, multimd.mix, thememd.mix, *.yro) neben denen von RA2.
+      Startet ohne RA2MD.INI in 800x600; das Hauptmenü zeigt im Fernseher
+      „Alarmstufe Rot 2 – Yuris Rache“, unten „Version 1.001“, „Spiel
+      beenden“ abgesetzt unten rechts. Einzelspieler-Menü (Neue Kampagne,
+      Einsatz laden, Gefecht) und zurück; „Spiel beenden“ fragt „Soll Yuris
+      Rache wirklich beendet werden?“ vor Yuri im Gewitter in seinen
+      richtigen Farben (keine weißen Flecken).

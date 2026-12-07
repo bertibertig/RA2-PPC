@@ -8,6 +8,17 @@ set(RA2_INSTALL_DIR "" CACHE PATH "Alarmstufe Rot 2 installation (ra2.mix, langu
 set(RA2_LANGUAGE "german" CACHE STRING "Game language (german, english)")
 option(RA2_DEBUG_BUILD "Write RA2PPC-Debug.log" ON)
 option(RA2_PROFILE "Build the frame profiler and write RA2PROF.csv" OFF)
+# Phase 9: the Yuri's Revenge program (gamemd.exe) from the same sources
+# (docs/plan.md "Phase 9 plan"). Its port data come from gamemd.exe and
+# it gets its own creator, so both applications live on one Mac.
+option(RA2_YURI "Build Yuri's Revenge (gamemd.exe) instead of Red Alert 2 (game.exe)" OFF)
+if(RA2_YURI)
+    set(RA2_EXE gamemd.exe)
+    set(RA2_CREATOR RA2Y)
+else()
+    set(RA2_EXE game.exe)
+    set(RA2_CREATOR RA2P)
+endif()
 set_property(CACHE RA2_LANGUAGE PROPERTY STRINGS german english)
 
 if(NOT CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
@@ -288,19 +299,19 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     )
 set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 
-# The Finder icon: the application icon of the user's own game.exe
+# The Finder icon: the application icon of the user's own game.exe (gamemd.exe)
 # (tools/make_icon.py; generated into the build folder, never committed).
 set(RA2_ICON_REZ)
-if(RA2_INSTALL_DIR AND EXISTS "${RA2_INSTALL_DIR}/game.exe")
+if(RA2_INSTALL_DIR AND EXISTS "${RA2_INSTALL_DIR}/${RA2_EXE}")
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     set(RA2_ICON_REZ "${CMAKE_CURRENT_BINARY_DIR}/ra2_icon.r")
     add_custom_command(
         OUTPUT "${RA2_ICON_REZ}"
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py"
-                "${RA2_INSTALL_DIR}/game.exe" "${RA2_ICON_REZ}" RA2P
-        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py" "${RA2_INSTALL_DIR}/game.exe")
+                "${RA2_INSTALL_DIR}/${RA2_EXE}" "${RA2_ICON_REZ}" ${RA2_CREATOR}
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py" "${RA2_INSTALL_DIR}/${RA2_EXE}")
 else()
-    message(WARNING "RA2_INSTALL_DIR has no game.exe; the application gets the generic icon")
+    message(WARNING "RA2_INSTALL_DIR has no ${RA2_EXE}; the application gets the generic icon")
 endif()
 
 add_application(RA2PPC
@@ -317,7 +328,7 @@ add_application(RA2PPC
     ${RA2_GAME_SOURCES}
     Platform/ra2_mac.r
     ${RA2_ICON_REZ}
-    CREATOR RA2P
+    CREATOR ${RA2_CREATOR}
 )
 if(RA2_ICON_REZ)
     # Rez writes the Finder flags as 0; without kHasBundle the Finder
@@ -359,6 +370,9 @@ endif()
 if(RA2_DEBUG_BUILD)
     target_compile_definitions(RA2PPC PRIVATE RA2_DEBUG_BUILD=1)
 endif()
+if(RA2_YURI)
+    target_compile_definitions(RA2PPC PRIVATE RA2_YURI=1)
+endif()
 
 # "RA2PPC Bundle": the application with the game data beside it, the
 # top-level items tools/os9-emu.sh copies to the Mac (RA2_DATA_ITEMS
@@ -368,6 +382,14 @@ endif()
 # The stamp .bundle-complete tells os9-emu.sh deploy that the data changed.
 set(RA2_DATA_ITEMS ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav
     CACHE STRING "Top-level items of the install copied into the bundle")
+# Yuri's Revenge reads Red Alert 2's archives too and adds its own
+# (gamemd.exe: RA2MD.MIX, LANGMD.MIX, EXPANDMD01.MIX, MAPSMD03.MIX,
+# MOVMD03.MIX, MULTIMD.MIX, THEMEMD.MIX); its map packs are *.yro.
+set(RA2_YURI_DATA_ITEMS ra2md.mix langmd.mix expandmd01.mix mapsmd03.mix movmd03.mix multimd.mix thememd.mix
+    CACHE STRING "Top-level items of the install the Yuri's Revenge bundle adds")
+if(RA2_YURI)
+    list(APPEND RA2_DATA_ITEMS ${RA2_YURI_DATA_ITEMS})
+endif()
 if(RA2_INSTALL_DIR)
     set(RA2_BUNDLE_DIR "${CMAKE_CURRENT_BINARY_DIR}/RA2PPC Bundle")
     set(RA2_BUNDLE_STAMP "${RA2_BUNDLE_DIR}/.bundle-complete")
@@ -376,6 +398,10 @@ if(RA2_INSTALL_DIR)
     # The multiplayer map packs (*.mmx; the game finds them with
     # FindFirstFile in its folder, Session.cpp).
     file(GLOB RA2_MAP_PACKS RELATIVE "${RA2_INSTALL_DIR}" "${RA2_INSTALL_DIR}/*.mmx" "${RA2_INSTALL_DIR}/*.MMX")
+    if(RA2_YURI)
+        file(GLOB RA2_YURI_MAP_PACKS RELATIVE "${RA2_INSTALL_DIR}" "${RA2_INSTALL_DIR}/*.yro" "${RA2_INSTALL_DIR}/*.YRO")
+        list(APPEND RA2_MAP_PACKS ${RA2_YURI_MAP_PACKS})
+    endif()
     foreach(item IN LISTS RA2_DATA_ITEMS RA2_MAP_PACKS)
         if(NOT EXISTS "${RA2_INSTALL_DIR}/${item}")
             message(WARNING "RA2_INSTALL_DIR has no ${item}; the bundle leaves it out")
@@ -406,7 +432,7 @@ if(RA2_INSTALL_DIR)
     add_custom_command(
         OUTPUT "${RA2_BUNDLE_DIR}/RA2Cursors.dat"
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_cursors.py"
-                "${RA2_INSTALL_DIR}/game.exe" "${RA2_BUNDLE_DIR}/RA2Cursors.dat"
+                "${RA2_INSTALL_DIR}/${RA2_EXE}" "${RA2_BUNDLE_DIR}/RA2Cursors.dat"
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_cursors.py" "${RA2_BUNDLE_STAMP}"
         VERBATIM
     )
@@ -414,7 +440,7 @@ if(RA2_INSTALL_DIR)
     add_custom_command(
         OUTPUT "${RA2_BUNDLE_DIR}/RA2Voxel.dat"
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_voxeldata.py"
-                "${RA2_INSTALL_DIR}/game.exe" "${RA2_BUNDLE_DIR}/RA2Voxel.dat"
+                "${RA2_INSTALL_DIR}/${RA2_EXE}" "${RA2_BUNDLE_DIR}/RA2Voxel.dat"
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_voxeldata.py" "${RA2_BUNDLE_STAMP}"
         VERBATIM
     )
@@ -422,7 +448,7 @@ if(RA2_INSTALL_DIR)
     add_custom_command(
         OUTPUT "${RA2_BUNDLE_DIR}/RA2Resources.dat"
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_resources.py"
-                "${RA2_INSTALL_DIR}/game.exe" "${RA2_BUNDLE_DIR}/RA2Resources.dat"
+                "${RA2_INSTALL_DIR}/${RA2_EXE}" "${RA2_BUNDLE_DIR}/RA2Resources.dat"
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_resources.py" "${RA2_BUNDLE_STAMP}"
         VERBATIM
     )

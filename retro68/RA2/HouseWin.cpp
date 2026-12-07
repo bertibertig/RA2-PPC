@@ -14,6 +14,7 @@
 // view (0x00A3D548 is kept). The campaign's next mission, its score
 // screen and the lose box are ported (2113cf9, 1d3f83d).
 
+#include "FileNames.h"
 #include "Super.h"
 
 #include <stdlib.h>
@@ -579,7 +580,7 @@ bool Map_Select_Next(void)
     }
     char const *side_name = SideClass::Array[side]->ID;
     RA2Log("MapSelect: Side %s", side_name);
-    CCFileClass file("MAPSEL.INI");
+    CCFileClass file(MAPSEL_INI_NAME);
     CCINIClass ini;
     if (!file.Is_Available() || ini.Load(file, false, false) == 0 || ini.Entry_Count(side_name) <= 0) {
         RA2Log("MapSelect: Unable to initialize choices!");

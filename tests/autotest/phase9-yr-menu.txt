@@ -1,0 +1,20 @@
+# m9.1: Yuri's Revenge (RA2_YURI build) main menu at 800x600, the only
+# mode gamemd.exe sets. Main menu about 6 s after the start (no intro
+# with [Intro] Play=no); the single-player menu, "Hauptmenü" back,
+# "Spiel beenden" and the exit question (OK at 548,401; the game quits by
+# itself). Buttons as in ra2ref at 800x600 (x 715).
+timeout 90
+wait_log Main menu shown
+wait 2500
+shot m91-01-main.bmp
+click 715 220
+wait 3600
+shot m91-02-sp.bmp
+click 715 556
+wait 3000
+shot m91-03-main-again.bmp
+click 715 556
+wait 2500
+shot m91-04-exit-question.bmp
+click 548 401
+expect_exit

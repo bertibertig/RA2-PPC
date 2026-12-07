@@ -15,6 +15,10 @@ set -euo pipefail
 # writes a fresh ra2.ini every time (tools/autotest_ini.py: the install's
 # with the autotests' skirmish set-up, from EMU_RA2_INI if set);
 # EMU_KEEP_INI=1 keeps the guest's.
+# RA2_YURI=1: Yuri's Revenge (Phase 9): build dir build-yuri-debug, its own
+# working copy in $EMU_WORK_DIR/ra2-yuri, the YR archives and map packs
+# (*.yro) beside Red Alert 2's, and RA2MD.INI (the ra2.ini set-up at
+# 800x600, EMU_YURI_RES) beside ra2.ini.
 #
 # Engines (EMU_ENGINE):
 #   qemu    QEMU mac99 (New World), Mac OS 9.2.2, mirrors the PowerBook G3
@@ -27,7 +31,12 @@ ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 # Machine-specific paths come from the git-ignored local.env.
 . "$ROOT_DIR/tools/local-env.sh"
 ENGINE="${EMU_ENGINE:-qemu}"
-BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-german-debug}"
+YURI="${RA2_YURI:-0}"
+if [[ "$YURI" == 1 ]]; then
+    BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-yuri-debug}"
+else
+    BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-german-debug}"
+fi
 WORK_DIR="${EMU_WORK_DIR:?set EMU_WORK_DIR in local.env (see local.env.example)}"
 OUT_DIR="${EMU_OUT_DIR:-$ROOT_DIR/.emu-out}"
 TIMEOUT="${EMU_TIMEOUT:-240}"
@@ -54,6 +63,12 @@ EMU_SCREENSHOTS="${EMU_SCREENSHOTS:-20}"
 # the Windows install (docs/findings.md, "Data on the Mac"). ra2.mix alone is
 # 282 MB; smoke tests of the menu can drop movies*.mix with EMU_DATA_ITEMS.
 RA2_DATA_ITEMS="${EMU_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ra2.ini ALL01T.sav}"
+# Yuri's Revenge's own archives (as RA2_YURI_DATA_ITEMS in
+# retro68/CMakeLists.txt), 748 MB with its map packs.
+[[ "$YURI" == 1 && -z "${EMU_DATA_ITEMS:-}" ]] &&
+    RA2_DATA_ITEMS="$RA2_DATA_ITEMS ra2md.mix langmd.mix expandmd01.mix mapsmd03.mix movmd03.mix multimd.mix thememd.mix"
+MAP_PACK_RE='\.mmx$'
+[[ "$YURI" == 1 ]] && MAP_PACK_RE='\.(mmx|yro)$'
 # The port's own files from the build (fonts, exe tables), small and rebuilt
 # often: copied on every deploy.
 RA2_PORT_FILES="${RA2_PORT_FILES:-RA2Fonts.dat RA2Cursors.dat RA2Resources.dat RA2Voxel.dat}"
@@ -77,7 +92,11 @@ case "$ENGINE" in
 esac
 # The OS base images under EMU_WORK_DIR are shared read-only with other
 # ports (e.g. JA2 PPC); this port's working copies live in EMU_RUN_DIR.
-RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2}"
+if [[ "$YURI" == 1 ]]; then
+    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2-yuri}"
+else
+    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2}"
+fi
 mkdir -p "$RUN_DIR"
 WORK_IMAGE="$RUN_DIR/$ENGINE-work.img"
 DATA_STAMP="$RUN_DIR/$ENGINE-data.stamp"
@@ -167,7 +186,7 @@ guest_shots() {
 # The multiplayer map packs (*.mmx) of a folder, copied with the data.
 map_packs() {
     [[ -d "$1" ]] || return 0
-    (cd "$1" && ls -1 | grep -i '\.mmx$') || true
+    (cd "$1" && ls -1 | grep -i -E "$MAP_PACK_RE") || true
 }
 
 # Copies the game data (RA2_DATA_ITEMS) from a folder into the Startup
@@ -262,6 +281,13 @@ deploy() {
         python3 -I "$ROOT_DIR/tools/autotest_ini.py" ${EMU_RA2_INI:+--src "$EMU_RA2_INI"} "$RUN_DIR/tmp/ra2.ini"
         hfs hdel "$folder:ra2.ini" 2>/dev/null || true
         hfs hcopy -r "$RUN_DIR/tmp/ra2.ini" "$folder:ra2.ini"
+        if [[ "$YURI" == 1 ]]; then
+            local res="${EMU_YURI_RES:-800x600}"
+            sed -E -e "s/^ScreenWidth=[0-9]+/ScreenWidth=${res%x*}/" -e "s/^ScreenHeight=[0-9]+/ScreenHeight=${res#*x}/" \
+                "$RUN_DIR/tmp/ra2.ini" > "$RUN_DIR/tmp/ra2md.ini"
+            hfs hdel "$folder:ra2md.ini" 2>/dev/null || true
+            hfs hcopy -r "$RUN_DIR/tmp/ra2md.ini" "$folder:ra2md.ini"
+        fi
     fi
     # EMU_EXTRA_FILES: more files for the game folder, e.g. a Windows
     # save to load (copied raw under their own names; never commit them).

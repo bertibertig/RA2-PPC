@@ -47,6 +47,7 @@
 // selection, any house for waits and attack_all).
 // Log lines: "Campaign play: ...".
 
+#include "FileNames.h"
 #include "CampaignPlay.h"
 
 #include <ctype.h>
@@ -676,7 +677,7 @@ char const *Campaign_Play_Start_Mission(void)
         return 0;
     static char scenario[0x104];
     scenario[0] = 0;
-    CCFileClass file("MAPSEL.INI");
+    CCFileClass file(MAPSEL_INI_NAME);
     CCINIClass ini;
     if (!file.Is_Available() || ini.Load(file, false, false) == 0) {
         RA2LogAlways("RA2_START_MISSION: no MAPSEL.INI");

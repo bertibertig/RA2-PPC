@@ -2,6 +2,7 @@
 //
 // MPGameModeClass of game.exe 1.006 (see Multiplayer.h).
 
+#include "FileNames.h"
 #include "Multiplayer.h"
 
 #include <stdlib.h>
@@ -97,7 +98,7 @@ bool Next_Field(char const *value, int *pos, char *out, int size)
 // section's class and put into the list in ID order.
 void Read_Mode_Section(char const *section)
 {
-    CCFileClass file("MPModes.ini");
+    CCFileClass file(MPMODES_INI_NAME);
     if (!file.Is_Available())
         return;
     CCINIClass ini;

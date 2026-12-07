@@ -12,6 +12,9 @@
 #include <windows.h>
 
 #include "Mixfile.h"
+#if RA2_YURI
+#include "Ccfile.h"
+#endif
 #include "Theme.h"
 #include "Vocclass.h"
 #include "Vox.h"
@@ -392,7 +395,16 @@ bool Audio_Init(bool enable)
                 AudioDevice = device;
                 if (device->Allocate_Channels(16) == 16) {
                     MasterAttribs = &device->Master;
+#if RA2_YURI
+                    // gamemd.exe 0x00406C43: AUDIOMD.MIX (in LANGMD.MIX)
+                    // when it is there, else AUDIO.MIX.
+                    {
+                        CCFileClass md("AUDIOMD.MIX");
+                        AudioMix = new MixFileClass(md.Is_Available() ? "AUDIOMD.MIX" : "AUDIO.MIX", &FastKey);
+                    }
+#else
                     AudioMix = new MixFileClass("AUDIO.MIX", &FastKey);
+#endif
                     AudioIndex = AudioIDXData::Create("audio", 0);
                     enable = AudioIndex != 0;
                 }

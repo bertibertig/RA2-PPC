@@ -14,6 +14,9 @@ set -euo pipefail
 #   tools/host_run.sh [--gdb] [--asan] [--build-only] [--run-only]
 # --run-only runs the last build without compiling (e.g. a test series
 # while the sources change; tools/skirmish_maps.sh).
+# RA2_YURI=1 builds and runs Yuri's Revenge (gamemd.exe, Phase 9) in
+# .host-out-yuri: -DRA2_YURI=1, its port data from gamemd.exe, the YR
+# archives and map packs (*.yro) in the bundle.
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT/tools/local-env.sh"
@@ -30,11 +33,16 @@ for arg in "$@"; do
         *) sed -n '4,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
     esac
 done
+YURI="${RA2_YURI:-0}"
+SUFFIX=
+[ "$YURI" = 1 ] && SUFFIX=-yuri
 if [ "$ASAN" = 1 ]; then
-    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out-asan}"
+    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out-asan$SUFFIX}"
 else
-    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out}"
+    OUT="${RA2_HOST_BUILD:-$ROOT/.host-out$SUFFIX}"
 fi
+EXE=game.exe
+[ "$YURI" = 1 ] && EXE=gamemd.exe
 P="$ROOT/retro68"
 mkdir -p "$OUT/obj"
 
@@ -42,6 +50,7 @@ INC=(-iquote "$P" -iquote "$P/RA2" -iquote "$P/WWLib" -iquote "$P/Platform"
      -idirafter "$P/Platform/win32-include")
 LANGUAGE_UPPER=$(printf '%s' "${RA2_LANGUAGE:-german}" | tr '[:lower:]' '[:upper:]')
 DEFS=(-DRA2_LANGUAGE_"$LANGUAGE_UPPER"=1 -DRA2_DEBUG_BUILD=1)
+[ "$YURI" = 1 ] && DEFS+=(-DRA2_YURI=1)
 CFLAGS=(-m32 -g -O0 -std=gnu99 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Wno-unused-parameter)
 CXXFLAGS=(-m32 -g -O0 -std=gnu++98 -fshort-wchar -finput-charset=ISO-8859-1 -Wall -Wno-unused-parameter)
 SAN=()
@@ -118,8 +127,14 @@ fi
 # every run (a bundle made before an item was added gets it too).
 BUNDLE="$OUT/bundle"
 ITEMS="${RA2_DATA_ITEMS:-ra2.mix language.mix ecache44.mix multi.mix theme.mix maps01.mix maps02.mix movies01.mix movies02.mix ALL01T.sav}"
+PACK_RE='\.mmx$'
+if [ "$YURI" = 1 ]; then
+    # As RA2_YURI_DATA_ITEMS in retro68/CMakeLists.txt.
+    ITEMS="$ITEMS ra2md.mix langmd.mix expandmd01.mix mapsmd03.mix movmd03.mix multimd.mix thememd.mix"
+    PACK_RE='\.(mmx|yro)$'
+fi
 mkdir -p "$BUNDLE"
-PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i '\.mmx$' || true)
+PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i -E "$PACK_RE" || true)
 for item in $ITEMS $PACKS; do
     src="$RA2_INSTALL_DIR/$item"
     [ -e "$src" ] || continue
@@ -132,6 +147,15 @@ done
 if [ "${RA2_HOST_KEEP_INI:-0}" != 1 ] || [ ! -f "$BUNDLE/ra2.ini" ]; then
     python3 -I "$ROOT/tools/autotest_ini.py" "$BUNDLE/ra2.ini"
 fi
+# Yuri's Revenge reads RA2MD.INI (retro68/RA2/FileNames.h); the install
+# has none, so it starts from the same set-up.
+if [ "$YURI" = 1 ] && { [ "${RA2_HOST_KEEP_INI:-0}" != 1 ] || [ ! -f "$BUNDLE/ra2md.ini" ]; }; then
+    # 800x600: gamemd.exe does not set 640x480 (ra2ref: "Grafikmodus
+    # konnte nicht eingestellt werden"); RA2_HOST_YURI_RES overrides.
+    res="${RA2_HOST_YURI_RES:-800x600}"
+    sed -E -e "s/^ScreenWidth=[0-9]+/ScreenWidth=${res%x*}/" -e "s/^ScreenHeight=[0-9]+/ScreenHeight=${res#*x}/" \
+        "$BUNDLE/ra2.ini" > "$BUNDLE/ra2md.ini"
+fi
 
 # GDI text (Platform/gdi_text.c).
 if [ ! -f "$BUNDLE/RA2Fonts.dat" ] || [ "$ROOT/tools/make_fonts.py" -nt "$BUNDLE/RA2Fonts.dat" ]; then
@@ -140,15 +164,15 @@ fi
 
 # The Windows mouse pointer from the user's game.exe (Platform/cursor.c).
 if [ ! -f "$BUNDLE/RA2Resources.dat" ] || [ "$ROOT/tools/make_resources.py" -nt "$BUNDLE/RA2Resources.dat" ]; then
-    python3 -I "$ROOT/tools/make_resources.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Resources.dat" >/dev/null
+    python3 -I "$ROOT/tools/make_resources.py" "$RA2_INSTALL_DIR/$EXE" "$BUNDLE/RA2Resources.dat" >/dev/null
 fi
 if [ ! -f "$BUNDLE/RA2Cursors.dat" ] || [ "$ROOT/tools/make_cursors.py" -nt "$BUNDLE/RA2Cursors.dat" ]; then
-    python3 -I "$ROOT/tools/make_cursors.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Cursors.dat" >/dev/null
+    python3 -I "$ROOT/tools/make_cursors.py" "$RA2_INSTALL_DIR/$EXE" "$BUNDLE/RA2Cursors.dat" >/dev/null
 fi
 
 # The voxel normal tables from the user's game.exe (RA2/Voxdraw.cpp).
 if [ ! -f "$BUNDLE/RA2Voxel.dat" ] || [ "$ROOT/tools/make_voxeldata.py" -nt "$BUNDLE/RA2Voxel.dat" ]; then
-    python3 -I "$ROOT/tools/make_voxeldata.py" "$RA2_INSTALL_DIR/game.exe" "$BUNDLE/RA2Voxel.dat" >/dev/null
+    python3 -I "$ROOT/tools/make_voxeldata.py" "$RA2_INSTALL_DIR/$EXE" "$BUNDLE/RA2Voxel.dat" >/dev/null
 fi
 
 # Autotest shots (relative paths in the scripts) land in .host-out/, never

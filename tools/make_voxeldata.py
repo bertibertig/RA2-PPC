@@ -19,6 +19,11 @@ File format (little-endian):
     count x f32: the arc tangent table of Fast_Atan2 (0x004BA600, table
     0x00813DF4); it is not a plain atan(i * step) (rounded or truncated, it
     differs in most entries), so it comes from the exe as well.
+
+Yuri's Revenge (Phase 9): the same tables in gamemd.exe 1.001 at other
+addresses (pointers 0x008469E0, counts 0x008469F4, atan step 0x008650B8,
+table 0x008610B4; found by their bytes). The layout whose counts match is
+taken.
 """
 
 import struct
@@ -26,8 +31,12 @@ import sys
 
 import pefile
 
-POINTERS, COUNTS = 0x007F9F80, 0x007F9F94
-ATAN_STEP, ATAN_TABLE, ATAN_COUNT = 0x00817DF8, 0x00813DF4, 0x1001
+# (name, pointers, counts, atan step, atan table)
+LAYOUTS = (
+    ("game.exe 1.006", 0x007F9F80, 0x007F9F94, 0x00817DF8, 0x00813DF4),
+    ("gamemd.exe 1.001", 0x008469E0, 0x008469F4, 0x008650B8, 0x008610B4),
+)
+ATAN_COUNT = 0x1001
 EXPECTED = {1: 16, 2: 36, 3: 64, 4: 245}
 
 
@@ -40,13 +49,23 @@ def main():
     def read(va, size):
         return pe.get_data(va - base, size)
 
+    def u32(va):
+        return struct.unpack("<I", read(va, 4))[0]
+
+    for layout in LAYOUTS:
+        try:
+            if all(u32(layout[2] + 4 * mode) == EXPECTED[mode] for mode in EXPECTED):
+                break
+        except pefile.PEFormatError:
+            continue
+    else:
+        sys.exit(f"{sys.argv[1]}: no voxel normal tables found (not game.exe 1.006 or gamemd.exe 1.001?)")
+    _, POINTERS, COUNTS, ATAN_STEP, ATAN_TABLE = layout
+
     out = [b"RA2VOX\0\0", struct.pack("<II", 1, 4)]
     for mode in range(1, 5):
         pointer = struct.unpack("<I", read(POINTERS + 4 * mode, 4))[0]
         count = struct.unpack("<I", read(COUNTS + 4 * mode, 4))[0]
-        if count != EXPECTED[mode]:
-            sys.exit(f"game.exe: normals mode {mode} has {count} entries, expected "
-                     f"{EXPECTED[mode]} (not game.exe 1.006?)")
         out.append(struct.pack("<I", count))
         out.append(read(pointer, 12 * count))
     out.append(b"ATAN")

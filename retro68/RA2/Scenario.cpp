@@ -6,6 +6,7 @@
 // reads the same stream with RA2StgReadStream and decodes the property
 // set (MS-OLEPS) field by field.
 
+#include "FileNames.h"
 #include "Scenario.h"
 #include "Crate.h"  // Phase 5 finishing (skirmish-start)
 #include "MapZones.h"  // m5.2
@@ -522,7 +523,7 @@ namespace {
 // UIName, Briefing (their CSF texts), the loading screen's keys.
 void Read_Mission_INI(void)
 {
-    CCFileClass file("MISSION.INI");
+    CCFileClass file(MISSION_INI_NAME);
     if (!file.Is_Available()) {
         RA2Log("Read_Mission_INI: MISSION.INI not found");
         return;

@@ -40,6 +40,7 @@ that format (comments on their own lines).
 | `retro68/build-german-debug` (default for validation) | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=ON` |
 | `retro68/build-german-release` | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=OFF` |
 | `retro68/build-english-debug` | `-DRA2_LANGUAGE=english -DRA2_DEBUG_BUILD=ON` (Phase 9) |
+| `retro68/build-yuri-debug` | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=ON -DRA2_YURI=ON` (Phase 9: Yuri's Revenge) |
 | `retro68/build-profile` | German + `-DRA2_PROFILE=ON` (see `ra2-profile`) |
 
 ```sh
@@ -53,6 +54,18 @@ cmake --build retro68/build-german-debug
 
 `RA2_LANGUAGE` only sets `RA2_LANGUAGE_GERMAN`/`_ENGLISH` (window title so
 far); the data decide the language.
+
+`RA2_YURI=ON` builds Yuri's Revenge (gamemd.exe) from the same sources
+(`RA2_YURI=1`; docs/plan.md "Phase 9 plan"): creator `RA2Y`, the port data
+(`RA2Resources.dat`, `RA2Cursors.dat`, `RA2Voxel.dat`, icon) from the
+user's `gamemd.exe`, the bundle adds `RA2_YURI_DATA_ITEMS` (ra2md.mix,
+langmd.mix, expandmd01.mix, mapsmd03.mix, movmd03.mix, multimd.mix,
+thememd.mix) and the `*.yro` map packs. File names that differ live in
+`retro68/RA2/FileNames.h`. Host: `RA2_YURI=1 tools/host_run.sh` (output
+`.host-out-yuri/`, writes `ra2md.ini` at 800x600, `RA2_HOST_YURI_RES`);
+emulator: `RA2_YURI=1 tools/os9-emu.sh ...` (own working copy
+`$EMU_WORK_DIR/ra2-yuri`). Every change for Yuri's Revenge must leave the
+German Red Alert 2 build and its autotests unchanged.
 
 Host build (logic debugging, 32-bit like the original; headless, log on
 stderr): `tools/host_run.sh [--gdb] [--build-only]`. Output in `.host-out/` (the game runs there, so autotest `shot` files land in `.host-out/` too)

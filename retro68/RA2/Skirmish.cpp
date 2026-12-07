@@ -10,6 +10,7 @@
 // The game mode, the map (its preview in static 0x468) and the map
 // choice (dialog 0x6B, netshare.cpp) come from the session.
 
+#include "FileNames.h"
 #include "Skirmish.h"
 
 #include <stdio.h>
@@ -808,7 +809,7 @@ void Session_Write_MultiPlayer_Settings(void)
     RA2INI.Put_Int("MultiPlayer", "SideEx", SessionSideEx);
     RA2INI.Put_Int("MultiPlayer", "GameMode", SessionGameMode != 0 ? SessionGameMode->ID : 0);
     Write_Game_Prefs(SkirmishPrefs, RA2INI, "Skirmish");
-    CCFileClass file("RA2.INI");
+    CCFileClass file(RA2_INI_NAME);
     RA2INI.Save(file, false);
 }
 

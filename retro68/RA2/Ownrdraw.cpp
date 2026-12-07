@@ -2728,6 +2728,12 @@ void OwnerDraw::Paint(HWND dialog)
         Rect whole = Make_Rect(0, 0, width, height);
         background->Copy_From(whole, *AlternateSurface, Make_Rect(area.left, area.top, width, height), false, true);
         SHPStruct *shape = DialogBackgroundN;
+        ConvertClass *convert = Dialog_Convert();
+#if RA2_YURI
+        // gamemd.exe 0x0062225F: out of the game PUDLGBGN with DIALOGN.PAL.
+        if (!In_Game())
+            convert = Dialog_Convert_Neutral();
+#endif
         if (In_Game()) {
             static bool logged = false;
             Log_Once(logged, "unported: in-game popup background PUDLGBGA/PUDLGBGS (0x005FEE70)");
@@ -2736,7 +2742,7 @@ void OwnerDraw::Paint(HWND dialog)
             Point2D point;
             point.X = 0;
             point.Y = 0;
-            CC_Draw_Shape(background, Dialog_Convert(), shape, 0, point, whole, SHAPE_0x400, 0, 0, 0, 1000, 0, 0,
+            CC_Draw_Shape(background, convert, shape, 0, point, whole, SHAPE_0x400, 0, 0, 0, 1000, 0, 0,
                           0, 0);
         }
     } else {

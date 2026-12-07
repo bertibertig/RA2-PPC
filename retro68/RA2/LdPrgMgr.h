@@ -47,6 +47,9 @@ public:
     int Bar_Width(void) const;
 
     MixFileClass *LoadMix;     // +0x04 LOAD.MIX
+#if RA2_YURI
+    MixFileClass *LoadMDMix;   // gamemd.exe +0x08 LOADMD.MIX
+#endif
     ConvertClass *Convert;     // 0x00AC115C (a global in the exe)
     unsigned char *Palette;    // the palette Create_Convert_From_File keeps
     SHPStruct *Picture;        // the LS*.SHP

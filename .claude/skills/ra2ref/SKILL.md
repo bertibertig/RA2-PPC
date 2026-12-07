@@ -27,7 +27,11 @@ Serial placeholder, SKU 8448, Version).
 - `game.exe` exits at once unless the launcher's mutex exists
   (docs/findings.md "Start"), so the script starts `Ra2.exe` (the "First
   Decade" launcher), which runs `game.exe`. `RA2REF_EXE=gamemd.exe` starts
-  Yuri's Revenge through `YURI.exe` (untested).
+  Yuri's Revenge through `YURI.exe` (works since 2026-12-07; its INI is
+  `ra2md.ini`). Use 800x600 (the default `RA2REF_RES`): at 640x480 it stops
+  with "Fehler - Grafikmodus konnte nicht eingestellt werden" under Wine.
+  It plays the EA/Westwood logos first; three `key Escape` a few seconds
+  apart skip them, then the main menu shows "Version 1.001".
 - The game runs from `$RA2REF_DIR/game` (real directories, symlinked files;
   `ra2.ini` and saves are real copies). The resolution is written into the
   copy's `ra2.ini` (`RA2REF_GAME_RES`, default = screen size). The front end

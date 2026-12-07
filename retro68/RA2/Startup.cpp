@@ -9,6 +9,7 @@
 // network settings from RA2.INI ([Network] Socket, DestNet); Phase 10
 // decides about the network part.
 
+#include "FileNames.h"
 #include "Externs.h"
 
 #include <stdlib.h>
@@ -30,6 +31,9 @@
 #include "Rawfile.h"
 #include "Wwmous.h"
 #include "ra2_platform.h"
+#if RA2_YURI
+#include "ddraw.h"
+#endif
 
 // The RA2.INI database (WinMain loads it; OptionsClass saves it).
 CCINIClass RA2INI;              // 0x00839740 (inferred name)
@@ -102,7 +106,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
         // 0x0068E984: RA2.INI into the database that stays loaded
         // (OptionsClass reads and writes it); the exe keeps the
         // RawFileClass it news here.
-        RawFileClass file("RA2.INI");
+        RawFileClass file(RA2_INI_NAME);
         RA2INI.Load(file, false, false);
         VideoBackBuffer = RA2INI.Get_Bool("Video", "VideoBackBuffer", true);
         AllowModeToggle = RA2INI.Get_Bool("Video", "AllowModeToggle", false);
@@ -113,19 +117,49 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
 
     Init_Encryption_Keys();
     RA2Log("unported: CD refresh (0x0046E4D0)");
+#if RA2_YURI
+    // gamemd.exe 0x006BD7E8: LANGMD.MIX first (Yuri's Revenge's texts,
+    // voices and AUDIOMD.MIX), then Red Alert 2's LANGUAGE.MIX.
+    LangMDMix = new MixFileClass("LANGMD.MIX", &FastKey);
+#endif
     LanguageMix = new MixFileClass("LANGUAGE.MIX", &FastKey);
     Start_Mouse_Thread();
-    if (!StringTable::LoadFile("ra2.str")) {
+    if (!StringTable::LoadFile(STRING_TABLE_NAME)) {
         MessageBoxA(NULL, "Error loading the string table (RA2.CSF).", "Red Alert 2", MB_ICONERROR);
         return 0;
     }
     // Unported between the string table and the video mode: the mouse
     // and system metrics checks, the global heaps and objects created
     // here, the comctl32 version check and the WOL/IME set-up.
+#if RA2_YURI
+    // gamemd.exe 0x006BD947 (partial): without a mode in RA2MD.INI,
+    // 800x600 when the card has more than 2 MB (0x004A4130: DirectDraw
+    // GetCaps' total video memory; the port's DirectDraw reports 4 MB),
+    // else 640x480. The flag test before it (0x00887625, 0x00887598 < 5)
+    // also chooses 800x600 and is not ported.
+    if (Options.ScreenWidth == -1 || Options.ScreenHeight == -1) {
+        DWORD total = 0;
+        IDirectDraw *dd = 0;
+        if (DirectDrawCreate(0, &dd, 0) == DD_OK && dd != 0) {
+            DDSCAPS caps;
+            caps.dwCaps = DDSCAPS_VIDEOMEMORY;
+            dd->GetAvailableVidMem(&caps, &total, 0);
+            dd->Release();
+        }
+        if (total > 0x200000) {
+            Options.ScreenWidth = 800;
+            Options.ScreenHeight = 600;
+        } else {
+            Options.ScreenWidth = 640;
+            Options.ScreenHeight = 480;
+        }
+    }
+#else
     if (Options.ScreenWidth == -1 || Options.ScreenHeight == -1) {
         Options.ScreenWidth = 640;
         Options.ScreenHeight = 480;
     }
+#endif
     if (AllowModeToggle)
         RA2Log("unported: AllowModeToggle (640x400 start mode)");
     Create_Main_Window(instance, show, Options.ScreenWidth, Options.ScreenHeight);

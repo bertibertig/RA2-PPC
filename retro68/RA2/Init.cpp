@@ -9,6 +9,7 @@
 // a bare "ret" in the retail build) and 0x00496460 (the start-up progress
 // lines " %s"). Both go to RA2Log here.
 
+#include "FileNames.h"
 #include "Externs.h"
 #include "Mouse.h"
 #include "Tactical.h"
@@ -66,6 +67,17 @@
 PKey FastKey;
 MixFileClass *RA2Mix;
 MixFileClass *LanguageMix;
+#if RA2_YURI
+// Yuri's Revenge's archives beside Red Alert 2's (gamemd.exe addresses).
+MixFileClass *LangMDMix;      // 0x00884E04 LANGMD.MIX
+MixFileClass *RA2MDMix;       // 0x00884DF8 RA2MD.MIX
+MixFileClass *CacheMDMix;     // 0x00884E48 CACHEMD.MIX
+MixFileClass *LocalMDMix;     // 0x00884E50 LOCALMD.MIX
+MixFileClass *ConquerMDMix;   // 0x00884E38 CONQMD.MIX
+MixFileClass *CameoMDMix;     // 0x00884E40 CAMEOMD.MIX
+MixFileClass *GenericMDMix;   // 0x00884E18 GENERMD.MIX
+MixFileClass *IsoGenericMDMix;  // 0x00884E28 ISOGENMD.MIX
+#endif
 MixFileClass *ConquerMix;
 MixFileClass *CameoMix;
 MixFileClass *CacheMix;
@@ -137,6 +149,51 @@ bool Parse_Command_Line(int argc, char *argv[])
     return true;
 }
 
+#if RA2_YURI
+// gamemd.exe 0x005301A0 (game.exe 0x00515C90): EXPANDMD99..00.MIX, then
+// each of Yuri's Revenge's archives before Red Alert 2's: RA2MD, RA2,
+// CACHEMD, CACHE, LOCALMD, LOCAL. The exe's log names " CACHE.MIX" for
+// both cache archives. The patch archives go into the expansion vector
+// 0x00884D90 (the port keeps them mounted; MixFileClass lists them).
+bool Init_Bootstrap_Mixfiles(void)
+{
+    char name[64];
+
+    RA2Log("unported: CD refresh (0x004790B0)");
+    for (int number = 99; number >= 0; --number) {
+        sprintf(name, "EXPANDMD%02d.MIX", number);
+        if (Mount(name, true) != 0)
+            RA2Log(" %s", name);
+    }
+
+    RA2MDMix = new MixFileClass("RA2MD.MIX", &FastKey);
+    if (RA2MDMix == 0)
+        return false;
+    RA2Mix = new MixFileClass("RA2.MIX", &FastKey);
+    if (RA2Mix == 0)
+        return false;
+    RA2Log(" CACHE.MIX");
+
+    CacheMDMix = new MixFileClass("CACHEMD.MIX", &FastKey);
+    if (CacheMDMix == 0 || !CacheMDMix->Cache())
+        return false;
+    RA2Log(" CACHE.MIX");
+    CacheMix = new MixFileClass("CACHE.MIX", &FastKey);
+    if (CacheMix == 0 || !CacheMix->Cache())
+        return false;
+    RA2Log(" CACHE.MIX");
+
+    LocalMDMix = new MixFileClass("LOCALMD.MIX", &FastKey);
+    if (LocalMDMix == 0)
+        return false;
+    LocalMix = new MixFileClass("LOCAL.MIX", &FastKey);
+    if (LocalMix == 0)
+        return false;
+    RA2Log(" LOCAL.MIX");
+    RA2Log("unported: CD refresh (0x004790B0)");
+    return true;
+}
+#else
 // game.exe 0x00515C90
 bool Init_Bootstrap_Mixfiles(void)
 {
@@ -168,6 +225,7 @@ bool Init_Bootstrap_Mixfiles(void)
     RA2Log("unported: CD refresh (0x0046E4D0)");
     return true;
 }
+#endif
 
 // game.exe 0x00515AF0. ECACHE*.MIX are cached, ELOCAL*.MIX are not.
 bool Init_Expansion_Mixfiles(void)
@@ -233,6 +291,92 @@ MixFileClass *Mount_All(char const *pattern, MixFileClass **extra, int &extra_co
 }  // namespace
 // ---- end ----
 
+#if RA2_YURI
+// gamemd.exe 0x00530460 (game.exe 0x00515E70). The exe's branch without
+// discs (0x0089E3A0 == 1), as in Red Alert 2. Differences: CONQMD before
+// CONQUER, CAMEOMD before CAMEO; GENERMD/GENERIC (cached) and
+// ISOGENMD/ISOGEN are mounted here, not per theater; the maps are every
+// MAPSMD*.MIX (MAPS*.MIX only when there is none), so Red Alert 2's
+// campaign maps are not mounted; MULTIMD.MIX only; THEMEMD.MIX, else
+// THEME.MIX. The movies: the pattern of the last of MOVIES01, MOVMD01 and
+// MOVMD03 (each also under MIXFILES\) that exists, MOVMD*.MIX with the
+// install's MOVMD03.MIX; MOVIES*.MIX when it finds nothing.
+bool Init_Secondary_Mixfiles(void)
+{
+    ConquerMDMix = Mount("CONQMD.MIX", false);
+    RA2Log(" CONQMD.MIX");
+    if (ConquerMDMix == 0)
+        return false;
+
+    delete GenericMDMix;
+    GenericMDMix = new MixFileClass("GENERMD.MIX", &FastKey);
+    GenericMDMix->Cache();
+    delete GenericMix;
+    GenericMix = new MixFileClass("GENERIC.MIX", &FastKey);
+    GenericMix->Cache();
+    delete IsoGenericMDMix;
+    IsoGenericMDMix = new MixFileClass("ISOGENMD.MIX", &FastKey);
+    delete IsoGenericMix;
+    IsoGenericMix = new MixFileClass("ISOGEN.MIX", &FastKey);
+
+    ConquerMix = Mount("CONQUER.MIX", false);
+    RA2Log(" CONQUER.MIX");
+    if (ConquerMix == 0)
+        return false;
+
+    CameoMDMix = Mount("CAMEOMD.MIX", false);
+    RA2Log(" CAMEOMD.MIX");
+    if (CameoMDMix == 0)
+        return false;
+    CameoMix = Mount("CAMEO.MIX", false);
+    RA2Log(" CAMEO.MIX");
+    if (CameoMix == 0)
+        return false;
+
+    RA2Log("unported: CD index (0x004790A0)");
+    MapsMix = Mount_All("MAPSMD*.MIX", ExtraMaps, ExtraMapsCount);
+    if (MapsMix == 0)
+        MapsMix = Mount_All("MAPS*.MIX", ExtraMaps, ExtraMapsCount);
+    if (MapsMix == 0)
+        return false;
+
+    MultiMix = Mount("MULTIMD.MIX", false);
+    RA2Log(" MULTIMD.MIX");
+    if (MultiMix == 0)
+        return false;
+
+    ThemeMix = Mount("THEMEMD.MIX", false);
+    if (ThemeMix != 0) {
+        RA2Log("Initializing ThemesMD.MIX");
+    } else {
+        ThemeMix = Mount("THEME.MIX", false);
+        if (ThemeMix != 0)
+            RA2Log("Initializing Themes.MIX");
+    }
+    RA2Log(" THEME.MIX");
+    MusicAllowed = true;  // 0x00A8EC74
+    Theme.Scan();         // 0x007207F0
+
+    static char const *const probes[6][2] = {
+        {"MOVIES01.MIX", "MOVIES*.MIX"},
+        {"MIXFILES\\MOVIES01.MIX", "MIXFILES\\MOVIES*.MIX"},
+        {"MOVMD01.MIX", "MOVMD*.MIX"},
+        {"MIXFILES\\MOVMD01.MIX", "MIXFILES\\MOVMD*.MIX"},
+        {"MOVMD03.MIX", "MOVMD*.MIX"},
+        {"MIXFILES\\MOVMD03.MIX", "MIXFILES\\MOVMD*.MIX"},
+    };
+    char const *pattern = "MOVMD*.MIX";
+    for (int probe = 0; probe < 6; ++probe) {
+        RawFileClass file(probes[probe][0]);  // 0x0065CA80
+        if (file.Is_Available())
+            pattern = probes[probe][1];
+    }
+    MoviesMix = Mount_All(pattern, ExtraMovies, ExtraMoviesCount);
+    if (MoviesMix == 0)
+        MoviesMix = Mount_All("MOVIES*.MIX", ExtraMovies, ExtraMoviesCount);
+    return MoviesMix != 0;
+}
+#else
 // game.exe 0x00515E70. The port takes the exe's branch without discs
 // (0x00850828 == 1, campaign pass 2) for the MAPS and MOVIES archives; the
 // build server's u:\mixfiles\ paths are left out.
@@ -268,6 +412,7 @@ bool Init_Secondary_Mixfiles(void)
     MoviesMix = Mount_All("MOVIES*.MIX", ExtraMovies, ExtraMoviesCount);  // campaign pass 2
     return MoviesMix != 0;
 }
+#endif
 
 namespace {
 
@@ -304,21 +449,21 @@ CCINIClass *Load_INI(char const *name)
 bool Init_Rules(void)
 {
     WIN32_FIND_DATAA found;
-    HANDLE search = FindFirstFileA("RULE*.INI", &found);
+    HANDLE search = FindFirstFileA(RULES_PATTERN, &found);
     if (search != INVALID_HANDLE_VALUE) {
         do {
-            if (!Same_Name(found.cFileName, "RULES.INI"))
+            if (!Same_Name(found.cFileName, RULES_INI_NAME))
                 RA2Log("unported: override rules %s", found.cFileName);
         } while (FindNextFileA(search, &found));
         FindClose(search);
     }
 
-    RuleINI = Load_INI("RULES.INI");
+    RuleINI = Load_INI(RULES_INI_NAME);
     if (RuleINI == 0)
         return false;
-    ArtINI = Load_INI("ART.INI");
+    ArtINI = Load_INI(ART_INI_NAME);
     if (ArtINI == 0) {
-        RA2Log("Failed to load ART.INI!");
+        RA2Log("Failed to load " ART_INI_NAME "!");
         return false;
     }
     // 0x00512D2F: the colours, the movie list of ART.INI (m6.1),
@@ -353,7 +498,7 @@ bool Init_Rules(void)
             exit(0);
     }
 
-    AIINI = Load_INI("AI.INI");
+    AIINI = Load_INI(AI_INI_NAME);
     return true;
 }
 
@@ -667,7 +812,7 @@ static void Play_Startup_Movies(void)
         RegCloseKey(key);
     }
     if (StartupFlags & 4) {
-        CCFileClass file("RA2.INI");
+        CCFileClass file(RA2_INI_NAME);
         if (Get_CD_Index() > -1)
             RA2INI.Put_Bool("Intro", "Play", false);
         RA2INI.Save(file, false);
@@ -692,7 +837,7 @@ static void Play_Startup_Movies(void)
 static bool Init_Sound_Lists(void)
 {
     RA2Log("Reading SOUND.INI");
-    CCFileClass sound("SOUND.INI");
+    CCFileClass sound(SOUND_INI_NAME);
     if (!sound.Is_Available()) {
         RA2Log("Failed to find SOUND.INI!");
         return false;
@@ -706,7 +851,7 @@ static bool Init_Sound_Lists(void)
     VocClass::Init(sound_ini);
 
     RA2Log("Reading EVA.INI");
-    CCFileClass eva("EVA.INI");
+    CCFileClass eva(EVA_INI_NAME);
     if (!eva.Is_Available()) {
         RA2Log("Failed to find EVA.INI!");
         return false;
@@ -720,7 +865,7 @@ static bool Init_Sound_Lists(void)
     VoxClass::Init(eva_ini);
 
     RA2Log("Reading THEME.INI");
-    CCFileClass theme("THEME.INI");
+    CCFileClass theme(THEME_INI_NAME);
     if (!theme.Is_Available()) {
         RA2Log("Failed to find THEME.INI!");
         return false;
@@ -819,11 +964,16 @@ int Init_Game(void)
 // game.exe 0x00712ED0 (YRpp VersionClass::Version_Name, this = 0x00A40C88):
 // "major.minor" with three minor digits ("%d.%3.3d"; the exe first drops
 // trailing zero nibbles of the minor). Stand-in until VersionClass is
-// ported: patch 1.006's numbers.
+// ported: patch 1.006's numbers; Yuri's Revenge (gamemd.exe 0x0074FAE0)
+// shows 1.001 (ra2ref, main menu).
 static char const *Version_Name(void)
 {
     static char buffer[32];
+#if RA2_YURI
+    sprintf(buffer, "%d.%3.3d", 1, 1);
+#else
     sprintf(buffer, "%d.%3.3d", 1, 6);
+#endif
     return buffer;
 }
 
@@ -976,7 +1126,7 @@ void Init_Campaigns(void)
 {
     bool found_battle = false;
     WIN32_FIND_DATAA found;
-    HANDLE search = FindFirstFileA("BATTLE*.INI", &found);
+    HANDLE search = FindFirstFileA(BATTLE_PATTERN, &found);
     if (search != INVALID_HANDLE_VALUE) {
         do {
             if ((found.dwFileAttributes & 0x116) != 0)
@@ -985,7 +1135,7 @@ void Init_Campaigns(void)
             CCFileClass file(name);
             CCINIClass ini;
             ini.Load(file, false, false);
-            if (_stricmp(name, "BATTLE.INI") == 0)
+            if (_stricmp(name, BATTLE_INI_NAME) == 0)
                 found_battle = true;
             CampaignClass::Read_Campaigns(ini);
         } while (FindNextFileA(search, &found));
@@ -993,7 +1143,7 @@ void Init_Campaigns(void)
         if (found_battle)
             return;
     }
-    CCFileClass file("BATTLE.INI");
+    CCFileClass file(BATTLE_INI_NAME);
     CCINIClass ini;
     ini.Load(file, false, false);
     CampaignClass::Read_Campaigns(ini);
@@ -1672,7 +1822,7 @@ bool Init_Side_Art(int side)
     }
     Init_UI_Art();
     Set_UI_Text_Color(side);
-    CCFileClass uifile("UI.INI");
+    CCFileClass uifile(UI_INI_NAME);
     CCINIClass ui;
     if (ui.Load(uifile, false) == 0) {
         RA2Log("Failed to load UI.INI!");

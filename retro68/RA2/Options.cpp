@@ -7,6 +7,7 @@
 // functions (wcstok, wcstol, swprintf) are not used: the NetID text is
 // read and written by hand.
 
+#include "FileNames.h"
 #include "Options.h"
 
 #include "Audio.h"
@@ -198,7 +199,7 @@ void OptionsClass::Load_Settings(void)
 // database, which is then written to RA2.INI (CCFileClass, no digest).
 void OptionsClass::Save_Settings(void)
 {
-    CCFileClass file("RA2.INI");
+    CCFileClass file(RA2_INI_NAME);
     RA2Log("Saving game settings");
     CCINIClass &ini = RA2INI;
     ini.Put_Int("Options", "GameSpeed", GameSpeed);

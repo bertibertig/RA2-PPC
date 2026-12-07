@@ -44,6 +44,9 @@
 /.ra2ref-out/
 /.host-out/
 /.host-out-asan/
+/.host-out-yuri/
+/.host-out-asan-yuri/
+/.emu-out-yuri/
 __pycache__/
 RA2TRACE.txt
 # Ad-hoc test run output in the root

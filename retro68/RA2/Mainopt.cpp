@@ -6,6 +6,7 @@
 // of Ownrctrl.cpp; the values live in OptionsClass (Options.h).
 // Names are inferred (re/symbols/functions.csv).
 
+#include "FileNames.h"
 #include "Externs.h"
 
 #include <stdio.h>
@@ -596,7 +597,7 @@ INT_PTR CALLBACK Network_Options_Procedure(HWND dialog, UINT message, WPARAM wpa
                 Network_Warning("TXT_FIREWALL_SETTINGS_WARNING2", 0x42E);
             PortNumberOverride = number;
             RA2Log("unported: 0x005B9E70 on the IPX manager 0x00A71B18 after the network options");
-            RawFileClass file("RA2.INI");
+            RawFileClass file(RA2_INI_NAME);
             RA2INI.Put_Bool("MultiPlayer", "SendDelay", SendDelay);
             RA2INI.Put_Int("MultiPlayer", "PortNumberOverride", PortNumberOverride);
             RA2INI.Save(file, false);

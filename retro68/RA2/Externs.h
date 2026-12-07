@@ -21,6 +21,9 @@ extern PKey FastKey;
 // port keeps them in MixFileClass's own list (MixFileClass::Mix_List) only.
 extern MixFileClass *RA2Mix;       // 0x008374B8 RA2.MIX
 extern MixFileClass *LanguageMix;  // 0x008374BC LANGUAGE.MIX
+#if RA2_YURI
+extern MixFileClass *LangMDMix;    // gamemd.exe 0x00884E04 LANGMD.MIX
+#endif
 extern MixFileClass *ConquerMix;   // 0x008374E0 CONQUER.MIX
 extern MixFileClass *CameoMix;     // 0x008374E4 CAMEO.MIX
 extern MixFileClass *CacheMix;     // 0x008374E8 CACHE.MIX

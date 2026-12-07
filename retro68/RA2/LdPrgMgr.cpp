@@ -197,6 +197,9 @@ void LoadProgressManager::Destroy(void)
 
 LoadProgressManager::LoadProgressManager(void) :
     LoadMix(0),
+#if RA2_YURI
+    LoadMDMix(0),
+#endif
     Convert(0),
     Palette(0),
     Picture(0),
@@ -219,6 +222,10 @@ LoadProgressManager::~LoadProgressManager(void)
     Palette = 0;
     delete LoadMix;
     LoadMix = 0;
+#if RA2_YURI
+    delete LoadMDMix;
+    LoadMDMix = 0;
+#endif
     delete Screen;
     Screen = 0;
 }
@@ -228,6 +235,13 @@ LoadProgressManager::~LoadProgressManager(void)
 // ported.
 void LoadProgressManager::Load_Art(void)
 {
+#if RA2_YURI
+    // gamemd.exe 0x00552CC0: LOADMD.MIX first (log "loadmd.MIX").
+    if (LoadMDMix == 0) {
+        RA2Log("loadmd.MIX");
+        LoadMDMix = new MixFileClass("LOADMD.MIX", &FastKey);
+    }
+#endif
     if (LoadMix == 0) {
         LoadMix = new MixFileClass("LOAD.MIX", &FastKey);
     }

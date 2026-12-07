@@ -7019,3 +7019,59 @@ before judging a run by its screenshots. macdbg cannot drive DingusPPC:
 its MACE Ethernet is a register stub without a packet backend, so
 MacDbgAgent in the guest is unreachable; the 8.6 check stays file
 based (autotest script in, logs out).
+
+## Phase 9 start: Yuri's Revenge's start-up and main menu (m9.1, 2026-12-07)
+
+Owner's decision 2026-12-07: Yuri's Revenge before English (no English
+data at hand: the install is German, the Steam folder "Command & Conquer
+Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
+(docs/plan.md "Phase 9 plan") builds the same sources as gamemd.exe.
+
+- **Decompile.** `re/decomp-out/gamemd.exe/` (git-ignored) has 17,388
+  functions. Several start-up functions are not Ghidra functions
+  (Init_Bootstrap_Mixfiles 0x005301A0, the rules loader 0x0052CD70, the
+  shell art 0x0072AA40, the video memory query 0x004A4130): read them with
+  capstone from the string's push (`xref` of the string address).
+- **Archives.** gamemd.exe mounts each of its archives before Red Alert
+  2's (MixFileClass searches the list in order, so YR's files win):
+  EXPANDMD99..00, RA2MD, RA2, CACHEMD, CACHE (both cached), LOCALMD, LOCAL;
+  LANGMD before LANGUAGE (WinMain 0x006BD7E8); CONQMD, GENERMD/GENERIC
+  (cached), ISOGENMD/ISOGEN (mounted here, not per theater), CONQUER,
+  CAMEOMD, CAMEO; the maps are MAPSMD*.MIX only (MAPS*.MIX when there is
+  none), so Red Alert 2's campaign maps are not mounted; MULTIMD.MIX
+  (no MULTI.MIX); THEMEMD.MIX or else THEME.MIX; the movies are the
+  pattern of the last existing probe of MOVIES01/MOVMD01/MOVMD03 (each
+  also under MIXFILES\): MOVMD*.MIX with this install, so MOVIES01/02.MIX
+  are not mounted; NTRLMD before NEUTRAL (0x00534E50); LOADMD before LOAD
+  (0x00552CC0); AUDIOMD.MIX (inside LANGMD.MIX) if available, else
+  AUDIO.MIX (0x00406C43). Install items: `RA2_YURI_DATA_ITEMS` and the
+  `*.yro` map packs (the exe also searches `*.YRM`).
+- **INI names.** RA2MD.INI, ra2md.str (-> RA2MD.CSF), RULEMD*.INI,
+  RULESMD.INI, ARTMD.INI, AIMD.INI (LANGRULE.INI unchanged), SOUNDMD,
+  EVAMD, THEMEMD, BATTLEMD*, UIMD, MAPSELMD, MISSIONMD, MPModesMD.ini:
+  `retro68/RA2/FileNames.h`. The loaders keep game.exe's structure (the
+  rules loader 0x0052CD70 is game.exe 0x005129C0 with the names changed).
+- **Default mode.** Without a mode in RA2MD.INI, WinMain (0x006BD947)
+  takes 800x600 when a flag test passes (0x00887625, 0x00887598 < 5) or
+  the card has more than 2 MB (0x004A4130: DirectDrawCreate + GetCaps),
+  else 640x480; game.exe always takes 640x480. Under Wine (ra2ref) YR
+  stops at 640x480 with "Fehler - Grafikmodus konnte nicht eingestellt
+  werden"; at 800x600 it runs. The port's YR defaults to 800x600 (its
+  DirectDraw reports 4 MB).
+- **Main menu.** Same art names as game.exe (MNSCRN*, MNBTTN, Ra2ts_l);
+  YR's versions come from its archives (LANGMD.MIX has its own RA2TS_L.BIK
+  with the "Yuris Rache" logo, no RA2TS_S). The version line is 1.001.
+  Host at 800x600 against ra2ref: the buttons and version line identical
+  (0 pixels over a difference of 15), the warning monitor's animation
+  differs by its phase only.
+- **Popups.** gamemd.exe has a fourth popup picture PUDLGBGY.SHP and the
+  palettes DIALOGY.PAL and DIALOGN.PAL (name table 0x00844B9C). Out of the
+  game the popup is PUDLGBGN with DIALOGN.PAL (0x0062225F -> 0x0072B030);
+  in the game PUDLGBGA/S with DIALOG.PAL by the player's side, the Yuri
+  side PUDLGBGY with DIALOGY.PAL. With game.exe's DIALOG.PAL the exit
+  question's picture (Yuri in the storm) showed white blotches; with
+  DIALOGN.PAL it is identical to ra2ref.
+- Same data tables in both exes: the voxel normals and the arc tangent
+  table (`tools/make_voxeldata.py` finds them at other addresses and
+  writes byte-identical RA2Voxel.dat), the window cursor; gamemd.exe has
+  98 dialog resources (game.exe 97).
