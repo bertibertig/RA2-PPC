@@ -2008,7 +2008,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | Mission | Starts | Objectives work | Won by script | Stand-ins | Open |
 |---|---|---|---|---|---|
 | ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, the paratroopers fought (real: they land and guard, the player's units attack them) | yes | rest of countries 7/8 after 900 frames of attack | — |
-| ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
+| ALL03 | yes | the GIs and IFVs wait for the map's reinforcements (east frame ~10500, west ~14250), then everything attacks the beacon (real, frame ~16050) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
 | ALL05 | yes | disguised spies black out RedTeam (power plant), Tanya clears the gate, two spies infiltrate the battle lab ("Resize Player View" grows the map), the next batch blacks out RedTeam again for Tanya's way to the prison and OrangeTeam twice (one plant, back to back) while the Grizzly breaks the prison fence, destroys the silo at 56,63 and passes the coils; a spy of the third batch blacks out YellowTeam for the silo at 65,40 (all real, Victory 2 at frame ~14650) | yes | none | radar/superweapon/money infiltration effects; Tanya's C4 on a 1x1 building (she stops next to it) |
 | ALL06 | yes | attack on country 15 (real, 2400 frames) | yes | countries 15, 14 (207 objects) | build and fight the base |
@@ -2019,7 +2019,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | ALL11 | yes | "Heeeere's Cuuuba" timer chain (31000 frames), the win chain after the silos | yes | the three NAMISL | attack the silos for real |
 | ALL12 | yes | "Kremlin Secured 1" chain, final movie, credits | yes | the four APOC, BadGuy3 (8) | SEAL raid, Chronosphere, Tanya into the Kremlin |
 | SOV02 | yes | — | yes | countries 0, 3 (71) | as ALL06 |
-| SOV03 | yes | the defenders fight (auto-targeting): the player builds power, barracks, refinery, war factory, ten conscripts and seven Rhinos, Yuri's YURIs join (a Grizzly taken over), gate and lab guards fall, an engineer (of two) enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (frame 19767) | yes | 6 (lab guards / pillboxes left after the second fight) | — |
+| SOV03 | yes | the defenders fight (auto-targeting, Mission_Attack): the player builds power, barracks, refinery, war factory, ten conscripts, seven Rhinos, three flak tracks and six flak troopers, Yuri's YURIs join, gate and lab guards fall, an engineer enters the battle lab, "Sell Lab" (action 60) sells it, Other3 builds the psychic beacon at its node 101,27, the player holds it against the attack teams until the timer runs out (Do_Win 22743) | yes | 4 (lab guards left after the second fight) | without stand-ins |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
 - [x] SOV05 regression (2026-12-06, closed 2026-12-07): not one wrong
@@ -2038,24 +2038,42 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       west of the base, later flak cannons and flak troopers); passes on
       the host again (Do_Win frame ~39000). The port's power test matches
       the exe (docs/findings.md "Power at low output").
-- [ ] BuildingClass::Mission_Attack (0x00446920) is not ported: a
-      defence that lost its first target stays in Mission Attack without
-      one and never auto-targets again (docs/findings.md "Building
-      Mission_Attack"). The mission part is written on branch
-      sov07-building-mission-attack (SOV07, phase5-combat, phase7-save
-      pass); SOV03, ALL05 and SOV11 must be replayed against defences
-      that keep firing before it is merged (SOV03 with ten Rhinos and
-      the pillbox 94,80 fought first: the lab is taken, the beacon then
-      destroyed).
+- [x] BuildingClass::Mission_Attack (0x00446920), mission part
+      (2026-12-07, 90b2049, 0776d42): defences re-acquire after losing a
+      target (docs/findings.md "Building Mission_Attack"). On the way:
+      AA/AG/LandTargeting in Can_Fire and Select_Weapon (fed3205), TEvent
+      32/57 count placed buildings (3d287c3), campaign AI node placement
+      0x00458B10 and trigger action 60 "sell building" (395313b). ALL03,
+      ALL05, SOV05 and SOV01 replayed without stand-ins (f1534a6,
+      ddb8651).
+- [ ] SOV03 without its four stand-ins (the lab guards): the beacon is
+      built at the sold lab's node and handed over; a stand-in-free
+      draft fights the lab open but cannot afford Rhinos and flak both
+      (docs/findings.md "Plays against defences that keep firing").
+- [ ] SOV09 and SOV11 fail since the defences keep firing (prism towers
+      kill the Yuris; the army dies on the way to the flak at 72,122):
+      the play needs another route for SOV09; SOV11 waits for the
+      bullet detonation test (BulletClass::AI 0x0045F710: ballistic
+      shells burst at the edge of the target's cell and miss infantry)
+      and Select_Weapon's AA-only secondary against ground targets
+      (docs/findings.md "Plays against defences that keep firing").
+- [ ] Not ported from Mission_Attack: the SAM= case, +0x534, vtable
+      +0x3C8, +0x5AD, the FIRE_FACING re-ask, CLOAKED's vtable +0x3F0;
+      Can_Fire's naval weapon pick (vtable +0x2BC); AircraftClass's own
+      IsInAir; In_Range's line-of-sight test (0x004BBAA0) and elevation
+      bonus (0x006C48F0) are approximated; TACTION_ALL_TO_HUNT (6, SOV05
+      "Final Rush", SOV03 "Beacon Built"); a captured oil derrick gives
+      no money; 0x00458B10's Rules +0x78C overlay exception and the
+      upgrade case.
 - [ ] Recalc_Power (0x004F2CC0): the campaign filter of undiscovered
       buildings (TechnoClass +0x373, set on discovery ~0x006C24B8 and at
       creation from the cell's shroud 0x006D8156) is not ported, nor is
       +0x373 ever set; the exe's +0x74 test is IsActive (+0x7D) in the
       port.
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
-| SOV09 | yes | the Yuris wait outside the prism towers' range, mind-control the SEAL line (a Yuri keeps his thrall), then the president (real, CaptureManager, agent I; Do_Win at ~3560) | yes | none | the Russians' drop groups ("patrol to A", script action 16) |
+| SOV09 | yes | the Yuris take the SEAL line (real, CaptureManager) | no (since 2026-12-07: the prism towers re-acquire and kill the Yuris on the way and at the president) | none | a new route (docs/findings.md "Plays against defences that keep firing") |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
-| SOV11 | yes | the conscripts, Rhinos and Apocalypse destroy the two flak cannons at the start corner, the Kirovs fly west round the other flak and Yuri's base and bomb CARUS03 (real, frame 13323) | yes | none | — |
+| SOV11 | yes | the army clears the south gate (TESLA 106,121, two flak) | no (since 2026-12-07: the army dies on the way to the flak at 72,122; the port's bullet detonation misses infantry) | none | BulletClass::AI 0x0045F710, Select_Weapon |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
 
 - [x] The failing play (SOV07): passes since the flak fix (2026-12-06).

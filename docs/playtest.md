@@ -947,3 +947,16 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] SOV05 zu Ende (2e65236): nach dem Turm die restlichen Truppen von
       Land 14 aufreiben, auch IFV und zwei Bunker bei 74..76,46 abseits
       der Straße → Sieg (um Takt 10000).
+- [ ] Abwehrstellungen feuern weiter (90b2049, 0776d42): SOV07 –
+      Flak und Tesla-Spulen nehmen nach dem ersten Abschuss das nächste
+      Ziel, statt untätig stehen zu bleiben; ALL03 – Geschütztürme rund um
+      die Sowjetbasis beschießen die IFVs, bis die Verstärkung kommt.
+- [ ] Flak trifft nur Luftziele, Bodengeschütze keine Raketenmänner
+      (fed3205): ALL02 – Flakgeschütze schießen nicht auf Bodentruppen,
+      die Wachen der Kapelle nicht auf die Raketenmänner.
+- [ ] SOV03 Psi-Leuchtfeuer (395313b, c0f797c): Pionier ins alliierte Labor →
+      das Labor wird verkauft, das Leuchtfeuer erscheint an seiner
+      Stelle und wechselt zum Spieler; mit Flak (Raketenmänner!) halten,
+      bis der Timer abläuft → Sieg.
+- [ ] SOV01 Pentagon (ddb8651): die Truppen über die reparierte Brücke
+      schicken und alle vier Pentagon-Teile angreifen → Sieg.
