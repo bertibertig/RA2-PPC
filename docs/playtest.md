@@ -1031,7 +1031,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Einsatz laden, Gefecht) und zurück; „Spiel beenden“ fragt „Soll Yuris
       Rache wirklich beendet werden?“ vor Yuri im Gewitter in seinen
       richtigen Farben (keine weißen Flecken).
-- [ ] Yuris Rache Menüs (Phase 9, m9.2, noch nicht committet): Neue
+- [ ] Yuris Rache Menüs (Phase 9, m9.2, 85951d6): Neue
       Kampagne zeigt den roten Stadt-Hintergrund ohne weiße Flecken, oben
       das Alliierten-Adler-Emblem, darunter „Klicken Sie auf das
       Alliierten-Icon …“, in der Mitte den Schwierigkeitsregler, unten das
