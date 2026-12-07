@@ -1355,7 +1355,7 @@ game.exe,0x0042c9f0,BaseClass::vf2,Base.cpp,named,rtti:ra1
 game.exe,0x0042ca50,,Base.cpp,unknown,near
 game.exe,0x0042cacd,,Base.cpp,unknown,near
 game.exe,0x0042cad0,,Base.cpp,unknown,near
-game.exe,0x0042cb70,BaseClass::FailedToPlaceNode,Base.cpp,named,near
+game.exe,0x0042cb70,BaseClass::FailedToPlaceNode,Base.cpp,reconstructed,"node attempts +1 (inline in Place_AI_Building)"
 game.exe,0x0042cb90,VBaseNodeClass::__DynamicVectorClass::vf3,Base.cpp,named,near
 game.exe,0x0042cbc0,VBaseNodeClass::__DynamicVectorClass::vf5,Base.cpp,named,near
 game.exe,0x0042cbe0,VBaseNodeClass::__VectorClass::vf6,Base.cpp,named,near
@@ -1689,7 +1689,7 @@ game.exe,0x0043ffe0,BuildingClass::vf4d,Building.cpp,named,rtti:ra1
 game.exe,0x00440140,,Building.cpp,unknown,calls
 game.exe,0x0044029c,,Building.cpp,unknown,order
 game.exe,0x00440450,BuildingClass::vfdc,Building.cpp,named,rtti:ra1
-game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp"
+game.exe,0x00440520,BuildingClass::Exit_Object,Building.cpp,partial,"m5.8: refinery, barracks, weapons factory; aircraft/naval ring fallback; port RA2/BuildingDock.cpp; case 6 (AI building): campaign node path 0x004417B2 with 0x00458B10, blocked node cleared to 0,0 (wall/gate node removed), port Place_AI_Building"
 game.exe,0x00441eb0,SidebarClass::Add_Buildables,Building.cpp,reconstructed,m5.4; port RA2/Sidebar.cpp
 game.exe,0x00442060,BuildingClass::Limbo,Building.cpp,partial,rtti:ra1 vf34; AI base pass: the base area unmark 0x004513B0 outside the scenario clearing; port RA2/Building.cpp
 game.exe,0x004425a0,BuildingClass::vfa2,Building.cpp,named,rtti:ra1
@@ -1961,7 +1961,7 @@ game.exe,0x00458940,BuildingTypeClass::GetFoundationHeight,Bdata.cpp,named,order
 game.exe,0x00458980,BuildingTypeClass::vf1d,Bdata.cpp,named,rtti:ra1
 game.exe,0x004589f0,BuildingTypeClass::vf2b,Bdata.cpp,named,rtti:ra1
 game.exe,0x00458a70,BuildingTypeClass::vf21,Bdata.cpp,named,rtti:ra1
-game.exe,0x00458b10,,Bdata.cpp,unknown,order
+game.exe,0x00458b10,BuildingTypeClass::Can_Place_AI,Bdata.cpp,partial,"inferred name; port AI_Place_Check (Base.cpp): 0 free, 1 own/allied foot units scattered, 2 blocked; Rules +0x78C overlay exception and upgrade case not ported"
 game.exe,0x00458ce0,BuildingTypeClass::Get_Image,Bdata.cpp,reconstructed,"rtti:ra1; vf27; inferred name; port RA2/Bdata.cpp (DemandLoad: ImageName read on the first call, else the G name)"
 game.exe,0x00458e00,,Bdata.cpp,unknown,order
 game.exe,0x00458e50,,Bdata.cpp,unknown,order
@@ -13288,7 +13288,7 @@ game.exe,0x006ad370,TActionClass,TAction.CPP,reconstructed,"m5.6, port RA2/TActi
 game.exe,0x006ad600,TActionClass::vfa,TAction.CPP,named,rtti:ra1
 game.exe,0x006ad640,TActionClass::PrepareSaveToINI,TAction.CPP,named,order
 game.exe,0x006ad860,TActionClass::Read_INI,TAction.CPP,reconstructed,"m5.6, port RA2/TAction.cpp"
-game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...); action 103 (0x006AE87F) the mission timer caption"
+game.exe,0x006adae0,TActionClass::Execute,TAction.CPP,partial,"m5.6, port RA2/TAction.cpp; about 40 action kinds, the rest logged once (speech, movies, AI, superweapons ...); action 103 (0x006AE87F) the mission timer caption; action 60 (0x006AE0F2) sells the tagged buildings"
 game.exe,0x006af950,,TAction.CPP,unknown,calls
 game.exe,0x006af980,,TAction.CPP,unknown,calls
 game.exe,0x006afa00,TActionClass::Particle_System_At,TAction.CPP,reconstructed,inferred name; campaign pass 2: action 88; port RA2/TAction.cpp; was: calls

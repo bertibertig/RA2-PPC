@@ -1166,6 +1166,55 @@ TechnoTypeClass *Type_Of_Choice(int rtti, int index)
 
 // Exit_Object's AI building case (0x00440520 case 6): the node's cell, or
 // a spot found (0x004F03C0); 0 no place, 2 placed.
+// game.exe 0x00458B10 (BuildingTypeClass, inferred name Can_Place_AI):
+// the foundation cells at `cell`: 0 free, 1 only the house's (or its
+// allies') units and infantry stand there (they are scattered, the
+// placement is retried), 2 blocked (an overlay, terrain, another
+// building, an enemy). The overlay exception for one Rules type (+0x78C)
+// and the building upgrade case (CanUpgradeBuilding) are not ported.
+int AI_Place_Check(HouseClass *house, BuildingTypeClass const *type, CellStruct const &cell)
+{
+    int width;
+    int height;
+    Foundation_Size(type->Foundation, width, height);
+    bool scatter = false;
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            CellClass *ptr = Map[Make_Cell(cell.X + x, cell.Y + y)];
+            if (ptr == 0)
+                continue;
+            if (ptr->OverlayTypeIndex != -1)
+                return 2;
+            ObjectClass *o = ptr->OccupierPtr;
+            if (o == 0)
+                continue;
+            RTTIType rtti = o->What_Am_I();
+            if (rtti == RTTI_TERRAIN || rtti == RTTI_BUILDING) {
+                if (AI_Verbose())
+                    RA2Log("m5.5: node %d,%d: %s in the way", cell.X, cell.Y, o->Name());
+                return 2;
+            }
+            if (rtti != RTTI_UNIT && rtti != RTTI_INFANTRY)
+                continue;
+            TechnoClass *t = (TechnoClass *)o;
+            if (t->House == 0 || !t->House->Is_Ally(house)) {
+                if (AI_Verbose())
+                    RA2Log("m5.5: node %d,%d: %s of %s in the way", cell.X, cell.Y, o->Name(),
+                        t->House != 0 ? t->House->IniName : "-");
+                return 2;
+            }
+            scatter = true;
+            // CellClass::ScatterContent (the cell's units move off).
+            for (ObjectClass *n = o; n != 0; n = n->Next) {
+                RTTIType r = n->What_Am_I();
+                if (r == RTTI_UNIT || r == RTTI_INFANTRY)
+                    static_cast<FootClass *>(n)->Scatter(true);
+            }
+        }
+    }
+    return scatter ? 1 : 0;
+}
+
 int Place_AI_Building(BuildingClass *factory_building, BuildingClass *object)
 {
     HouseClass *house = factory_building->House;
@@ -1174,7 +1223,52 @@ int Place_AI_Building(BuildingClass *factory_building, BuildingClass *object)
     int index = house->Next_Buildable(Techno_Type_Index(type));
     CellStruct cell;
     bool have = false;
-    if (index >= 0) {
+    // game.exe 0x004417B2: in the campaign (Session.Type 0) 0x004F5320
+    // accepts a base node's cell as it is; 0x00458B10 then says whether
+    // the spot is free (0), taken by the house's own units for now
+    // (1: they scatter, the factory retries after PlacementDelay) or
+    // blocked (2: no placement). SOV03: Other3's beacon at the sold
+    // battle lab's node.
+    if (SessionType == 0 && index >= 0) {
+        BaseNode &node = house->AIData.Nodes[index];
+        if (node.Cell.X != 0 || node.Cell.Y != 0) {
+            int check = AI_Place_Check(house, type, node.Cell);
+            if (check == 1) {
+                // 0x0042CB70: the node's attempts count up (a node is
+                // dropped after Rules +0xC3C attempts in multiplayer
+                // only, Session.Type != 0).
+                node.Attempts++;
+                return 1;
+            }
+            if (check == 2) {
+                // 0x00441CCA: a wall or gate node is removed; any other
+                // node at this cell (every node of the house with the
+                // same cell) goes back to 0,0, so the next one is put
+                // wherever 0x004F03C0 finds room. The factory gives up.
+                CellStruct blocked = node.Cell;
+                if (AI_Verbose())
+                    RA2Log("m5.5: %s's %s node %d,%d blocked", house->IniName, object->Name(), blocked.X, blocked.Y);
+                BuildingTypeClass const *ntype = (node.Type >= 0 && node.Type < BuildingTypeClass::Array.Count())
+                    ? BuildingTypeClass::Array[node.Type] : 0;
+                if (ntype != 0 && (ntype->Wall || ntype->Gate)) {
+                    house->AIData.Nodes.Delete(index);
+                } else {
+                    for (int i = 0; i < house->AIData.Nodes.Count(); i++) {
+                        BaseNode &n = house->AIData.Nodes[i];
+                        if (n.Cell.X == blocked.X && n.Cell.Y == blocked.Y) {
+                            n.Cell.X = 0;
+                            n.Cell.Y = 0;
+                        }
+                    }
+                }
+                return 0;
+            }
+            cell = node.Cell;
+            have = true;
+        }
+    }
+    if (have) {
+    } else if (index >= 0) {
         BaseNode &node = house->AIData.Nodes[index];
         if (node.Cell.X != 0 || node.Cell.Y != 0) {
             cell = node.Cell;
