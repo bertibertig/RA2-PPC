@@ -21,8 +21,10 @@ resource 'SIZE' (-1) {
     reserved,
     reserved,
     reserved,
-    /* preferred / minimum partition (docs/requirements.md: 96 MB for the
-       game; Phase 8 decides by measurement) */
-    96 * 1024 * 1024,
-    64 * 1024 * 1024
+    /* preferred / minimum partition (Phase 8, docs/requirements.md): a
+       640x480 battle uses ~87 MB, 1024x768 ~94 MB (2.4-2.9 MB of 96 MB
+       left); 120 MB leaves room for 1024x768 and large maps, 96 MB is
+       the least that plays at 640x480. */
+    120 * 1024 * 1024,
+    96 * 1024 * 1024
 };
