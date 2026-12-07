@@ -307,12 +307,14 @@ int BuildingClass::Mission_Attack(void)
             Commence();
         }
         return 1;
-    case FIRE_FACING:
     case FIRE_REARM:
+    case FIRE_ROTATING:
+        // Jump table 0x00447214 cases 3 and 4 (0x00446D8D, 0x00446DA0).
         return 2;
     default:
-        // FIRE_OK, FIRE_ROTATING, FIRE_MOVING, FIRE_BUSY; FIRE_CLOAKED
-        // first calls vtable +0x3F0 (not ported).
+        // FIRE_OK, FIRE_FACING, FIRE_MOVING, FIRE_BUSY (0x00446D5A,
+        // 0x00446D80); FIRE_CLOAKED first calls vtable +0x3F0 (not
+        // ported).
         return 1;
     }
 }
