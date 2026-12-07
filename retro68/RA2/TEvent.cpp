@@ -111,16 +111,17 @@ bool Is_Object_Kind(int kind)
     }
 }
 
-// game.exe 0x00491D10 (inferred name; the house's unit tracker count of a
-// building type, not ported): the house owns a building of type `index`.
+// game.exe 0x006E6558 / 0x006E657B: the house's building count of type
+// `index` (CounterClass 0x00491D10 on house +0x5460), as
+// HouseClass::Owned_Count: placed buildings only. A factory's object in
+// limbo does not count (SOV03: Other3's beacon in production fired
+// "Beacon Built" and, abandoned after "Change Beacon House", "Beacon
+// Destroyed").
 bool Has_Building_Of(HouseClass const *house, int index)
 {
-    for (int i = 0; i < Buildings.Count(); i++) {
-        BuildingClass const *building = Buildings[i];
-        if (building->House == house && building->Type != 0 && building->Type->ArrayIndex == index)
-            return true;
-    }
-    return false;
+    if (house == 0 || index < 0 || index >= BuildingTypeClass::Array.Count())
+        return false;
+    return house->Owned_Count(BuildingTypeClass::Array[index]) > 0;
 }
 
 }  // namespace
