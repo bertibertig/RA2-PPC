@@ -6355,3 +6355,93 @@ is gone; units pick targets as game.exe does in every session type.
 - **Spies stuck at 39,55** when sent to OrangeTeam's power plants
   at 50,58 (earlier attempts); 50,68 and YellowTeam's 60,32 are
   reachable. Not analysed.
+
+## Phase 7 exit checks in QEMU (Mac OS 9.2.2, 2026-12-07)
+
+German debug build of 2e9a786 (+ the tool fixes below) in the RA2 QEMU
+instance (os9-emu with its own `EMU_RUN_DIR`); the PowerBook
+was off. A QEMU pass is a smoke test (AGENTS.md); nothing here is
+acceptance or timing.
+
+- **Windows saves** (ra2ref, deployed with `EMU_EXTRA_FILES`), each
+  loaded at frame 1500 of the MP06T2 skirmish (`RA2_LOAD_FILE`) and
+  played ~60 s (3500-4500 frames) on: `phase7-lwq-all01t.txt` ALL01T.sav
+  10234 objects, `phase7-lwq-sov01t.txt` SOV01T.sav 15222,
+  `phase7-lwq-save0029.txt` SAVE0029.SAV 22271,
+  `phase7-load-windows-qemu.txt` SAVE4823.SAV 22324; "LOADING GAME
+  [...] Complete" about 1.5 s after "LOADING GAME". The shots show the
+  sidebar with the save's side, credits and cameos (SAVE0029 Kraftwerk;
+  SAVE4823 Kraftwerk, Raffinerie, Kaserne; SOV01T the Tesla-Reaktor once
+  the construction yard stands), the command bar and the map; the
+  missions' triggers, the AI teams and harvesters run on (SAVE4823: the
+  computer's team destroys the player's construction yard). ALL01T: the
+  statue's wrong palette is the known item (todo "Lamp-post light
+  sources"); "34 building anims dropped", "Map +0x50: 2 entries not kept"
+  as on the host.
+- **Save and load through the dialogs** (`phase7-saveload-qemu.txt`):
+  in-game "Speichern" with "[LEERER SLOT]" selected writes SAVEF42D.SAV
+  (5.4 MB of state, "Einsatz gespeichert."), in-game "Laden" lists it
+  first and selected, loads it (7824 objects) and the game plays on.
+  From the main menu ("Einzelspieler", "Einsatz laden", "Laden") the save
+  loads too ("LOADING GAME [SAVEF42D.SAV] Complete") but the port then
+  logs "unported: start the loaded game (Select_Game case 9)" and shows
+  the single-player menu again: **load from the main menu does not start
+  the game** (RA2/Init.cpp, game code, same on the host).
+- **Mid-mission save/load** (`phase7-campsl-qemu.txt`, ALL01 40 s in):
+  save 6.66 MB, load 10215 objects, ALL01's triggers fire on after the
+  load ("Enable Cargo 3/4", "Cargo Plane 1", "Objective 1"). Same on the
+  host (10216 objects). Both log "swizzle: ... 5 unknown" (pointers to
+  records of classes the port does not save), and the smoke columns over
+  the harbour are gone after the load (anims/particle systems not kept,
+  m7.2 items).
+- **Skirmish maps** (`phase7-qemu-map.txt` with the map and 3000 frames):
+  MP02T2 (temperate, 2 players), MP31S2 (snow, 2), Arena (urban, 4) start
+  and run 3000 frames in ~52 s; every computer player deploys its MCV,
+  plans its base and builds (MP02T2 power plant, barracks, refinery,
+  three pillboxes; Arena 3 bases, power, barracks, refineries, a Tesla
+  coil by frame 2169). Arena's coloured specks near the start are on the
+  host too.
+- **ALL01 won** (`phase5-all01-win.txt` + `.play`, RA2_FAST): Tanya
+  across the water at frame 1181, the harness stand-ins (2 DRED, 79
+  objects of house 1), "Mission Victory" at frame 1343, the score
+  screen, ALL02 starts (shot of ALL02's first view).
+- **SOV01** (`phase5-sov01-play.txt`): the start, the MCV, power plant,
+  barracks, 29 conscripts and the engineer's bridge repair (frame 5099)
+  run as on the host, but the 51 E2 sent over the bridge never log
+  "army at the Pentagon"; the host waits the same way (frame 133817), so
+  the scripted win is broken on main (2e9a786), not on the Mac (it won
+  at frame 8265 in Phase 5). Mid-mission save/load of SOV01 passes
+  (8.4 MB state, 15179 objects, 0 unknown pointers, "Objective 1" after
+  the load). In the first QEMU run the game stopped at frame 13427
+  (~250 s in): the debug log ends with a trigger line and the screen
+  stays the same for the remaining 15 minutes (a hang or a freeze of the
+  guest; nothing logged).
+- **Persistence round trips on big-endian PowerPC**
+  (`phase7-persist-qemu.txt`, `phase7-persist-all01.txt`):
+  RA2_PERSIST_LOGIC identical (ALL01 frame 600: 1597 objects, 104
+  triggers, 435 actions; skirmish frame 2000: 419 objects),
+  RA2_PERSIST_TECHNO at frame 3000: 69 objects, 0 failures. RA2_PERSIST_TEST
+  (cells, types) and RA2_PERSIST_SAV (Windows techno records) cannot run
+  on the Mac: each needs a second full copy of the state (8 MB realloc),
+  and the heap has ~20 MB free after the scenario read ("Persist: out of
+  memory (8388608 bytes)"); Load_Game/Save_Game stream 64 KB blocks and
+  are not affected. On the host RA2_PERSIST_SAV fails on main too: in all
+  four Windows saves every unit, infantry and building writes 1 byte
+  differently at image +0x404 (231/212/29/38 objects): the
+  IsTargetAutoAcquired byte mapped there for the auto-targeting
+  (Techno.cpp `image.Bool(0x404, ...)`) does not hold what the Windows
+  saves have at +0x404.
+
+Tool fixes (QEMU only, tools/ and the Mac autotest runner):
+- The guest RTC ran in UTC (QEMU's default) while hfsutils stamps the
+  deployed files in the host's local time and Mac OS keeps local time:
+  "[LEERER SLOT]" (dated now) sorted below saves deployed an hour "later",
+  so "Speichern" picked an existing save and asked to overwrite it.
+  QEMU now runs with `-rtc base=localtime`.
+- `deploy` removed earlier saves with `hls -1`, which leaves out
+  invisible files, so the hidden EMU_EXTRA_FILES saves stayed for every
+  later run; now `hls -1a`, keeping the data items' ALL01T.sav.
+- The Mac autotest runner (Platform/ra2_autotest.c) read a script line
+  longer than 95 characters as two lines, the rest a "bad command"; it
+  now drops the rest of an over-long line. HFS file names have at most
+  31 characters, so the per-save scripts have short names.

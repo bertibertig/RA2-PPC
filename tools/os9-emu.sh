@@ -57,8 +57,13 @@ INSTALL_CD="${EMU_INSTALL_CD:-}"
 # G3 (750, no AltiVec), PMU, 384 MB, 1024x768 at 16-bit (the LCD panel).
 # Not reproducible: 333 MHz clock, ATI Rage LT Pro (QEMU VGA instead),
 # internal ADB keyboard/trackpad (USB devices instead; Lombard has USB too).
+# The RTC runs in the host's local time: Mac OS keeps local time, and
+# hfsutils stamps the deployed files (saves from EMU_EXTRA_FILES) with the
+# host's local time; with QEMU's default UTC clock the guest's "now" was an
+# hour behind them, so the save dialog's "[LEERER SLOT]" (dated now) sorted
+# below saves deployed minutes before.
 QEMU_MACHINE=(-M mac99,via=pmu -cpu 750 -m 384 -g 1024x768x16
-    -device usb-kbd -device usb-mouse)
+    -device usb-kbd -device usb-mouse -rtc base=localtime)
 
 case "$ENGINE" in
     dingus) BASE_IMAGE="${EMU_BASE_IMAGE:-$DINGUS_BASE_DIR/macos86.img}" ;;
@@ -214,8 +219,12 @@ deploy() {
     for file in $(guest_shots "$folder"); do
         hfs hdel "$folder:$file" 2>/dev/null || true
     done
-    # Save games of earlier runs (the Finder would open them at boot).
-    for file in $(hfs hls -1 "$folder" 2>/dev/null | grep -iE '\.sav$' || true); do
+    # Save games of earlier runs (the Finder would open them at boot), and
+    # the hidden EMU_EXTRA_FILES saves of earlier runs (hls needs -a to list
+    # invisible files; without it they stayed and filled the save dialogs);
+    # the data items' saves (ALL01T.sav) stay.
+    for file in $(hfs hls -1a "$folder" 2>/dev/null | grep -iE '\.sav$' || true); do
+        case " ${RA2_DATA_ITEMS,,} " in *" ${file,,} "*) continue ;; esac
         hfs hdel "$folder:$file" 2>/dev/null || true
     done
     hfs hcopy -m "$BUILD_DIR/RA2PPC.bin" "$folder:RA2PPC"
