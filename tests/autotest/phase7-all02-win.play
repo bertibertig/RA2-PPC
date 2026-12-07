@@ -8,7 +8,7 @@
 # Objective 2: the player's units attack the nearest Confederation and
 # Russian objects (real combat); the harness then blows up what is left
 # of both houses (Russians answer with paradrops, which the player's
-# units fight off; stand-in: a scripted army that wins the base battle is
+# units then attack and fight off; stand-in: a scripted army that wins the base battle is
 # an open item, docs/todo.md m7.4).
 after 30
 select ENGINEER
@@ -29,6 +29,12 @@ attack_all * house=7
 after 900
 destroy * house=7
 destroy * house=8
+# The Russians' paratroopers land (they do not walk while falling,
+# InfantryClass::Ready_To_Commence 0x00508770) and guard where they
+# landed: the player's units go and fight them.
+after 600
+select E1,JUMPJET,MTNK,HTK
+fight * house=8 | 3000
 wait_trigger Player Wins | 3000
 wait_trigger Player Wins - End | 600
 log victory trigger fired

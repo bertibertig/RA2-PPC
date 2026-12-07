@@ -484,22 +484,6 @@ void InfantryClass::AI(void)
     }
 }
 
-// game.exe 0x00508770 (partial, see Infantry.h)
-bool InfantryClass::Ready_To_Commence(void) const
-{
-    if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE)
-        return false;
-    // Phase 7 m7.4: the locomotor's vtable +0x80 (Is_Moving_Now), as
-    // UnitClass 0x00707A40: a jumpjet infantry hovering at its team's
-    // destination stays "moving" and never left the team's Move for the
-    // player's order (ALL02's rocketeers).
-    if (Locomotor != 0 && Locomotor->Is_Moving_Now() && Mission != MISSION_GUARD && Mission != MISSION_HUNT) {
-        if (Mission != MISSION_ATTACK || TarCom != 0)
-            return false;
-    }
-    return true;
-}
-
 // game.exe 0x00506470 (0x00507F70 answers -1 for everything the port has)
 int InfantryClass::Mission_Guard(void)
 {
@@ -610,7 +594,7 @@ void InfantryClass::Destroyed(TechnoClass *killer)
 
 namespace {
 
-// 0x007A3474 (DoControls, 0x10 bytes per DoType): may another sequence
+// 0x007A3474 (DoControls, 4 bytes per DoType): may another sequence
 // interrupt it, does it move, does it start at a random stage, the
 // frames per stage.
 struct DoControlStruct {
@@ -641,6 +625,28 @@ int const FacingEighth[32] = {7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3,
                               3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 7, 7};
 
 }  // namespace
+
+// game.exe 0x00508770
+bool InfantryClass::Ready_To_Commence(void) const
+{
+    if (Mission == MISSION_STICKY || Mission == MISSION_RESCUE || IsFiring || IsFallingDown)
+        return false;
+    // The locomotor's vtable +0x80 (Is_Moving_Now), as UnitClass
+    // 0x00707A40: a jumpjet infantry hovering at its team's destination
+    // stays "moving" and never left the team's Move for the player's
+    // order (ALL02's rocketeers). Get_Mission (vtable +0x16C) here.
+    if (Locomotor != 0 && Locomotor->Is_Moving_Now()) {
+        MissionType mission = Get_Mission();
+        if (mission != MISSION_GUARD && mission != MISSION_HUNT
+            && (mission != MISSION_ATTACK || TarCom != 0))
+            return false;
+    }
+    // A sequence that may not be interrupted (getting down or up, dying)
+    // plays out first.
+    if (Sequence != -1 && !DoControls[Sequence].Interrupt)
+        return false;
+    return true;
+}
 
 // game.exe 0x00504740 (Do_Action). Not ported: the amphibious water
 // substitutes (MovementZone 3 on water or beach), the in-air sequence

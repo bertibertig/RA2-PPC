@@ -8,8 +8,11 @@
 # fight their way along the road from the base (80,75) to the tower
 # (real), then the Tesla troopers walk in (real).
 # Objective 2: country 14's units destroyed ("Win Timer", "Win Delay",
-# "Win"): the army attacks the rest of country 14 (real; done by frame
-# 9073). No harness stand-ins.
+# "Win"): the army attacks the rest of country 14 (real). Since the
+# campaign base nodes and the later combat work the battle runs
+# differently (2026-12-07): the last of country 14 (an IFV and two
+# pillboxes at 74..76,46) falls at frame ~9700, Do_Win at ~10080, so
+# the sweep gets 7000 frames. No harness stand-ins.
 after 30
 produce E2 20
 select E2,IVAN
@@ -27,7 +30,7 @@ select SHK
 move 46 31
 wait_trigger Player Near Tower | 6000
 select E2,IVAN,HTK,FLAKT,BFRT,FV
-fight * country=14 | 4000
+fight * country=14 | 7000
 wait_trigger Win Timer | 900
 wait_trigger Win Delay | 900
 wait_trigger Win | 900
