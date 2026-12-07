@@ -78,6 +78,7 @@
 #include "Terrain.h"
 #include "Theme.h"
 #include "Tiberium.h"
+#include "Stringtable.h"
 #include "Trigger.h"
 #include "Type.h"
 #include "Unit.h"
@@ -465,6 +466,18 @@ void Scenario_Persist(PersistImage &image)
     image.I32(0x61C, Scen.ElapsedTimeTotal);
     for (int i = 0; i < WAYPOINT_COUNT; i++)
         image.Cell(0x632 + 4 * i, Scen.Waypoints[i]);
+    // The mission timer (CDTimerClass +0x7C8) and its caption: the label
+    // +0x7D8; the load (0x0066124D) makes +0x7D4 its CSF string again.
+    image.I32(0x7C8, TriggerScen.MissionTimer.Start);
+    image.I32(0x7CC, TriggerScen.MissionTimer.Unused);
+    image.I32(0x7D0, TriggerScen.MissionTimer.Left);
+    image.Bytes(0x7D8, TriggerScen.MissionTimerLabel, 0x20);
+    if (image.Loading) {
+        TriggerScen.MissionTimerLabel[0x1F] = 0;
+        TriggerScen.MissionTimerText = TriggerScen.MissionTimerLabel[0] != 0
+                                           ? StringTable::LoadString(TriggerScen.MissionTimerLabel)
+                                           : L"";
+    }
     image.I32(0x834, Scen.MissionNumber);
     image.I32(0x838, Scen.Theater);
     image.Bytes(0x83C, Scen.FileName, 0x104);
@@ -911,7 +924,11 @@ static bool All(PersistStream &stream)
     ok = ok && Objects_Unlisted(stream, "EMPulses 0x00855A28");
     ok = ok && Objects(stream, "SuperWeaponTypes", SuperWeaponTypeClass::Array);
     ok = ok && Objects(stream, "Supers", Supers);
-    ok = ok && Unkept_Vector(stream, "super timers 0x00A35DB8", 4);
+    // 0x006577AD / 0x0065661E: the countdowns (u32 count + the supers'
+    // swizzle IDs); the load empties the list first.
+    if (ok && stream.Loading)
+        ShowTimers.Clear();
+    ok = ok && Pointers(stream, "super timers 0x00A35DB8", &ShowTimers);
     ok = ok && Objects(stream, "TerrainTypes", TerrainTypeClass::Array);
     ok = ok && Objects(stream, "Terrains", Terrains);
     ok = ok && Objects_Unlisted(stream, "FoggedObjects 0x00865E90");

@@ -1,0 +1,41 @@
+# Phase 7 exit check: the superweapon countdowns (Super.cpp's ShowTimer
+# list 0x00A35DB8, drawn by TacticalClass::Render through Print_Timer
+# 0x006A5280). Loads the Windows save REF_SAVE4823.SAV (ra2ref skirmish:
+# the computer's "Atombombe" charging and "Eiserner Schutz" ready, both
+# ShowTimer=yes) as phase7-load-windows.txt does; the list comes from the
+# save (Get_All), the two lines show at the view's bottom right in the
+# owner's colour, the ready one flashing (shots 1 s apart). ra2ref's
+# first frame after the load: "Atombombe 06:17", "Eiserner Schutz 00:00".
+# Run: RA2_LOAD_FILE=REF_SAVE4823.SAV RA2_LOAD_AT_FRAME=100
+#      RA2_HOST_SCRIPT=tests/autotest/phase7-super-timers.txt
+#      tools/host_run.sh
+timeout 600
+env RA2_SEED 0x0017F21C
+env RA2_AI_COUNTRY Africans
+wait 18000
+click 560 220
+wait 3000
+click 560 305
+wait 4000
+click 560 305
+wait 4000
+click 320 155
+wait 1500
+click 560 220
+wait 4000
+expect_log 180000 Reading scenario: MP06T2.MAP
+click 560 262
+wait_log Game loop started
+move 600 470
+fail_log FAILED
+expect_log 120000 Draw_Timers: 2 countdown line(s) (2 supers listed)
+wait_log Draw_Timers: 2 countdown
+wait 2000
+shot p7-timers-s00.bmp
+wait 1000
+shot p7-timers-s01.bmp
+wait 1000
+shot p7-timers-s02.bmp
+wait 20000
+shot p7-timers-s03.bmp
+quit

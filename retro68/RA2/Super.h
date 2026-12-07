@@ -91,7 +91,10 @@ public:
     int TimerStart;              // +0x2C
     int TimerLeft;               // +0x34
     bool BlinkState;             // +0x3C (cleared by Grant)
-    int ChargeDrainTimer[2];     // +0x40, +0x44 (Yuri's Force Shield)
+    // +0x40, +0x44: a 64-bit Audio_Get_Time (ms; low, high) at which the
+    // countdown's flash (BlinkState) toggles next (Print_Timer
+    // 0x006A5280); YRpp calls it the charge drain timer. Load clears it.
+    int ChargeDrainTimer[2];
     bool CanHold;                // +0x48 (cleared by trigger action 0x22)
     CellStruct ChronoCell;       // +0x4A the Chronosphere's source cell
     AnimClass *Anim;             // +0x50 the Chronosphere's placement anim
@@ -106,6 +109,13 @@ public:
 
 // 0x00A35D28: every super, in creation order.
 extern TypeList<SuperClass *> Supers;
+
+// 0x00A35DB8 (count 0x00A35DC8): the supers whose countdown shows on the
+// tactical view (ShowTimer= types, not of a MultiplayPassive house), in
+// the order they were granted. Grant adds, Remove, the one-time Place and
+// the destructor take out; Put_All/Get_All keep it (swizzled pointers);
+// TacticalClass::Render draws it (Print_Timer 0x006A5280).
+extern TypeList<SuperClass *> ShowTimers;
 
 // 0x00833694: the super the player targets (-1 none; the Chronosphere's
 // warp sets 4, its ChronoWarp).

@@ -373,6 +373,20 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
         }
         return true;
     }
+    case 103:
+        // game.exe 0x006AE87F: the mission timer's caption, the CSF string
+        // of the action's label (none: the empty string); the tab's redraw
+        // (0x006A17B0) is not ported.
+        if (Text[0] != 0) {
+            TriggerScen.MissionTimerText = StringTable::LoadString(Text);
+            strncpy(TriggerScen.MissionTimerLabel, Text, sizeof(TriggerScen.MissionTimerLabel) - 1);
+            TriggerScen.MissionTimerLabel[sizeof(TriggerScen.MissionTimerLabel) - 1] = 0;
+        } else {
+            TriggerScen.MissionTimerText = L"";
+            memset(TriggerScen.MissionTimerLabel, 0, sizeof(TriggerScen.MissionTimerLabel));
+        }
+        RA2Log("Trigger action 103: mission timer caption \"%s\"", TriggerScen.MissionTimerLabel);
+        return true;
     case 100:
     case 117:
         // m6.1, game.exe 0x006AF501 / 0x006AF73B: the radar's movie Value
@@ -610,7 +624,8 @@ bool TActionClass::Execute(HouseClass *house, ObjectClass *object, TriggerClass 
     }
     case TACTION_TIMER_SET:
         TriggerScen.MissionTimer.Set(Value * 15);
-        memset(TriggerScen.MissionTimerText, 0, sizeof(TriggerScen.MissionTimerText));
+        TriggerScen.MissionTimerText = L"";  // 0x006AE838: the caption gone
+        memset(TriggerScen.MissionTimerLabel, 0, sizeof(TriggerScen.MissionTimerLabel));
         return true;
     case TACTION_GLOBAL_SET:
         Set_Global_Variable(Value, true);

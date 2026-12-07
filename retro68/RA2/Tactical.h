@@ -110,6 +110,12 @@ public:
     // indicators, the selection boxes and the shroud edges onto the logic
     // page (the composite surface), clipped to TacticalRect.
     void Draw_Objects_And_Shroud(void);
+    // game.exe 0x006A45A0 mode 2/3, after the objects (0x006A5061..
+    // 0x006A5252): the countdowns at the view's bottom right, one line
+    // each from the bottom up: the mission timer (Scen +0x7C8, while it
+    // runs), the supers of ShowTimers (Super.h) and every house's
+    // blackout (+0x1EC, MSG:BlackoutTime).
+    void Draw_Timers(void);
     // Port (check mode): the view centre set directly to the screen point
     // `center`, unclamped (a comparison with a reference whose view was
     // moved the same way).

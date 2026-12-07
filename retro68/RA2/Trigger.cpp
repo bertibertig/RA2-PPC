@@ -409,7 +409,8 @@ void Clear_Scenario_Triggers(void)
     MapTriggerIndex = 0;
     TriggerScen.MissionTimer.Clear();
     TriggerScen.MissionTimer.Start = -1;
-    memset(TriggerScen.MissionTimerText, 0, sizeof(TriggerScen.MissionTimerText));
+    TriggerScen.MissionTimerText = L"";
+    memset(TriggerScen.MissionTimerLabel, 0, sizeof(TriggerScen.MissionTimerLabel));
     memset(TriggerScen.LocalValues, 0, sizeof(TriggerScen.LocalValues));
     TriggerScen.CrateTouched = false;
     TriggerScen.Flag222D = false;

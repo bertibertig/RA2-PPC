@@ -15,12 +15,13 @@
 //
 // Modified for RA2 PPC: the text print functions of game.exe 1.006
 // (Dialog.h), reconstructed from the exe. Not yet here: Draw_Box
-// (0x004973D0), the RGB overload of Simple_Text_Print_Wide (0x00497990)
-// and the ColorScheme overload of Fancy_Text_Print_Wide (0x00497B40).
+// (0x004973D0) and the RGB overload of Simple_Text_Print_Wide (0x00497990).
 
 #include "Dialog.h"
 
 #include "Bitfont.h"
+#include "ColorScheme.h"
+#include "Convert.h"
 #include "ra2_platform.h"
 
 #include <stdarg.h>
@@ -282,4 +283,27 @@ Point2D Fancy_Text_Print_Wide(wchar_t const *text, Surface *surface, Rect const 
     Wide_Vsprintf(buffer, 512, text, args);
     va_end(args);
     return Simple_Text_Print_Wide(buffer, surface, window, point, fore, back, flags, 1);
+}
+
+unsigned HSV_To_RGB(int h, int s, int v);  // game.exe 0x004FF050 (LdPrgMgr.cpp)
+
+// game.exe 0x00497B40
+Point2D Fancy_Text_Print_Wide(wchar_t const *text, Surface *surface, Rect const &window,
+                              Point2D const &point, ColorScheme const *scheme, unsigned back,
+                              TextPrintType flags, ...)
+{
+    wchar_t buffer[512];
+    wchar_t const *print = 0;
+    if (text != 0) {
+        va_list args;
+        va_start(args, flags);
+        Wide_Vsprintf(buffer, 512, text, args);
+        va_end(args);
+        print = buffer;
+    }
+    // The scheme's base colour (+0x308 through 0x004FF050) in the
+    // surface's pixel format (the shifts 0x00852FB8..0x00852FCC inline).
+    unsigned rgb = HSV_To_RGB(scheme->HSV[0], scheme->HSV[1], scheme->HSV[2]);
+    unsigned fore = (unsigned)RGB_To_Pixel(rgb & 0xFF, (rgb >> 8) & 0xFF, (rgb >> 16) & 0xFF);
+    return Simple_Text_Print_Wide(print, surface, window, point, fore, back, flags, 1);
 }

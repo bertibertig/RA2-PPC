@@ -266,7 +266,9 @@ void Read_Trigger_Rules(CCINIClass &ini);
 struct TriggerScenarioStruct
 {
     TriggerTimer MissionTimer;       // Scen +0x7C8
-    char MissionTimerText[0x20];     // Scen +0x7D4 (the CSF label of the timer)
+    wchar_t const *MissionTimerText; // Scen +0x7D4 the timer's caption (the label's CSF
+                                     // string; the empty string 0x00839D4C without one)
+    char MissionTimerLabel[0x20];    // Scen +0x7D8 the CSF label (trigger action 103)
     bool LocalValues[50];            // Scen +0x1A3A + i * 0x29 (the map's [VariableNames] values, 0x00661770)
     bool CrateTouched;               // Scen +0x223C (event 0x32)
     bool Flag222D;                   // Scen +0x222D (cleared with the others)

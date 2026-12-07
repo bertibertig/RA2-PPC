@@ -81,4 +81,11 @@ Point2D Fancy_Text_Print_Wide(wchar_t const *text, Surface *surface, Rect const 
                               Point2D const &point, unsigned fore, unsigned back,
                               TextPrintType flags, ...);
 
+// game.exe 0x00497B40 (cdecl): the same in the colour scheme's base colour
+// (its HSV, +0x308, as a pixel of the surface's format).
+class ColorScheme;
+Point2D Fancy_Text_Print_Wide(wchar_t const *text, Surface *surface, Rect const &window,
+                              Point2D const &point, ColorScheme const *scheme, unsigned back,
+                              TextPrintType flags, ...);
+
 #endif

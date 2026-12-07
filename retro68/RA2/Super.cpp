@@ -50,6 +50,7 @@
 #include "ra2_platform.h"
 
 TypeList<SuperClass *> Supers;  // 0x00A35D28
+TypeList<SuperClass *> ShowTimers;  // 0x00A35DB8
 int SuperTargeting = -1;        // 0x00833694
 bool SessionShortGame = true;   // 0x00A3D2C2 (rules' ShortGame=yes)
 bool SessionSuperWeapons = true;  // 0x00A3D2C3
@@ -233,8 +234,11 @@ SuperClass::SuperClass(SuperWeaponTypeClass *type, HouseClass *owner) :
     Register_Detach_Hook(Super_Detach);
 }
 
+// game.exe 0x0069C8B0 (the destructor): out of the countdowns
+// (0x00A35DB8) and of Supers.
 SuperClass::~SuperClass(void)
 {
+    ShowTimers.Remove(this);
     Supers.Remove(this);
 }
 
@@ -275,8 +279,10 @@ bool SuperClass::Grant(bool one_time, bool announce, bool onhold)
         }
         IsSuspended = false;
     }
-    // The ShowTimer list (0x00A35DB8, the on-screen countdowns) is not
-    // ported; the cameo's clock shows the charge.
+    // The countdown on the tactical view (0x0069CD7C): ShowTimer= types,
+    // not for a MultiplayPassive house (DynamicVectorClass::Add).
+    if (Type->ShowTimer && !(Owner != 0 && Owner->Type != 0 && Owner->Type->MultiplayPassive))
+        ShowTimers.Add(this);
     if (!Type->ManualControl) {
         Anim = 0;
         if (IsPresent && !IsReady && !IsSuspended) {
@@ -308,6 +314,7 @@ bool SuperClass::Remove(void)
         return false;
     IsReady = false;
     IsPresent = false;
+    ShowTimers.Remove(this);  // 0x0069CF5A
     if (Verbose())
         RA2Log("m5.9: %s lost %s at frame %d", Owner != 0 ? Owner->IniName : "-", Type->ID, Frame);
     return true;
@@ -461,6 +468,7 @@ bool SuperClass::Place(CellStruct const &cell, bool player)
     if (IsPresent) {
         IsReady = false;
         IsPresent = false;
+        ShowTimers.Remove(this);  // 0x0069D243
         return true;
     }
     return false;

@@ -7,14 +7,24 @@
 
 #include "Objdraw.h"
 
+#include <stdio.h>
 #include <string.h>
 
+#include "Bitfont.h"     // Draw_Timers
+#include "ColorScheme.h"
+#include "Dialog.h"
 #include "Dsurface.h"
 #include "Externs.h"
 #include "Layer.h"
 #include "Map.h"
 #include "Mouse.h"
+#include "House.h"
 #include "Production.h"  // m5.8: Draw_Placement_Grid
+#include "Session.h"
+#include "Stringtable.h"
+#include "Super.h"
+#include "Trigger.h"
+#include "Type.h"
 #include "Terrain.h"
 #include "Theater.h"
 #include "Zbuffer.h"
@@ -570,6 +580,110 @@ void TacticalClass::Draw_Objects_And_Shroud(void)
 
 namespace {
 
+// The colour scheme `index` (ColorSchemes 0x00AB6EFC; 0 when the port has
+// not built the schemes).
+ColorScheme const *Scheme_At(int index)
+{
+    if (index < 0 || index >= ColorSchemes.Count())
+        return 0;
+    return ColorSchemes[index];
+}
+
+// game.exe 0x006A5280 (fastcall line, scheme; seconds, caption, flash
+// time, flash; inferred name Print_Timer): "caption  mm:ss" (or
+// "h:mm:ss") right-aligned at the view's bottom right, `line` lines up,
+// in the scheme's colour on a black box. At 0 seconds with a flash state
+// it toggles once a second (Audio_Get_Time) and shows in scheme 0 while
+// set. `blinktime` is the 64-bit time as two ints (low, high).
+void Print_Timer(int line, ColorScheme const *scheme, int seconds, wchar_t const *caption,
+                 int *blinktime, bool *blink)
+{
+    BitFont *font = Font_Ptr((TextPrintType)0x4618);
+    int hours = seconds / 60 / 60;
+    wchar_t text[256];
+    if (caption == 0)
+        caption = L"";
+    {
+        // Formatted as the exe's L"%s  %02d:%02d" / L"%s  %d:%02d:%02d".
+        int minutes = seconds / 60 % 60;
+        int secs = seconds % 60;
+        char digits[32];
+        if (hours == 0)
+            snprintf(digits, sizeof(digits), "  %02d:%02d", minutes, secs);
+        else
+            snprintf(digits, sizeof(digits), "  %d:%02d:%02d", hours, minutes, secs);
+        int n = 0;
+        for (; caption[n] != 0 && n < 200; n++)
+            text[n] = caption[n];
+        for (int i = 0; digits[i] != 0; i++)
+            text[n++] = (wchar_t)(unsigned char)digits[i];
+        text[n] = 0;
+    }
+    if (seconds == 0 && blinktime != 0 && blink != 0) {
+        unsigned long long next = (unsigned long long)(unsigned)blinktime[0]
+                                  | (unsigned long long)(unsigned)blinktime[1] << 32;
+        unsigned long long now = (unsigned long long)Audio_Get_Time();
+        if (next <= now) {
+            next = now + 1000;
+            blinktime[0] = (int)(unsigned)next;
+            blinktime[1] = (int)(unsigned)(next >> 32);
+            *blink = !*blink;
+        }
+        if (*blink)
+            scheme = Scheme_At(0);
+    }
+    if (scheme == 0 || font == 0 || CompositeSurface == 0)
+        return;
+    Point2D point;
+    point.X = TacticalRect.Width - 3;
+    point.Y = TacticalRect.Height - (font->Get_Line_Height() + 2) * (line + 1);
+    // 0x00497B40 takes the text as its format again.
+    Fancy_Text_Print_Wide(text, CompositeSurface, CompositeSurface->Get_Rect(), point, scheme, 0,
+                          (TextPrintType)0x4618);
+}
+
+} // namespace
+
+void TacticalClass::Draw_Timers(void)
+{
+    int line = 0;
+    // The mission timer while it runs, in the player's colour.
+    if (TriggerScen.MissionTimer.Start != -1 && PlayerPtr != 0) {
+        Print_Timer(line, Scheme_At(PlayerPtr->ColorSchemeIndex), TriggerScen.MissionTimer.Remaining() / 15,
+                    TriggerScen.MissionTimerText, 0, 0);
+        line = 1;
+    }
+    // The supers, in their owner's colour; in a campaign one on hold
+    // that has not started charging is left out.
+    for (int i = 0; i < ShowTimers.Count(); i++) {
+        SuperClass *super = ShowTimers[i];
+        if (super->IsSuspended && SessionType == 0 && super->Time_Left() == super->Type->RechargeTime)
+            continue;
+        Print_Timer(line, super->Owner != 0 ? Scheme_At(super->Owner->ColorSchemeIndex) : 0,
+                    super->Time_Left() / 15, super->Type->UINameText, super->ChargeDrainTimer,
+                    &super->BlinkState);
+        line++;
+    }
+    // Every house's blackout (a spied power plant), in the house's colour.
+    for (int i = 0; i < Houses.Count(); i++) {
+        HouseClass *house = Houses[i];
+        int left = house->BlackoutTimer.Remaining();
+        if (left > 0) {
+            Print_Timer(line, Scheme_At(house->ColorSchemeIndex), left / 15,
+                        StringTable::LoadString("MSG:BlackoutTime"), 0, 0);
+            line++;
+        }
+    }
+    // Port: a log line when the number of countdowns changes (autotests).
+    static int LastLines = 0;
+    if (line != LastLines) {
+        RA2LogAlways("Draw_Timers: %d countdown line(s) (%d supers listed) at frame %d", line, ShowTimers.Count(), Frame);
+        LastLines = line;
+    }
+}
+
+namespace {
+
 // Port: set by a scroll that also shifted the composite surface's memory
 // (Shift_Both), so that Render mode 1 copies only the strips drawn into
 // the tile surface instead of the whole view (the rest is equal already).
@@ -916,6 +1030,7 @@ void TacticalClass::Render(Surface *surface, bool complete, int mode)
     }
     if (mode == 2 || mode == 3) {
         Draw_Objects_And_Shroud();
+        Draw_Timers();
         IsToRedraw = false;
         PositionChanged = false;
     }
