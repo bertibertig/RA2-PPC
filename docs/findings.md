@@ -6114,7 +6114,44 @@ re/formats/save.md "Map objects and effects".
   team's Move for the player's order (ALL02's rocketeers stayed at
   115,125 with the attack queued; the play passed only while the
   random sequence let the engineers through). The exe also tests
-  +0x57D, +0x7A and the sequence table 0x007A3474 (not ported).
+  +0x57D (IsFiring), +0x7A (IsFallingDown) and the sequence's
+  interrupt flag (DoControls 0x007A3474, 4 bytes per DoType: Down, Up,
+  the deaths, Deploy, Undeploy, the air deaths may not be interrupted),
+  and the moving case asks Get_Mission (vtable +0x16C); all ported on
+  2026-12-07. Visible effect: a paratrooper no longer commences its
+  queued mission (a team's Move, the player's order) while it falls;
+  before, the port's paradropped infantry walked through the air
+  (SOV09's "Initial Drop" Russians "arrived" at Z 1639 by frame 132,
+  they now land at ~362 and only then move).
+- **SOV05 regression (2026-12-07).** phase7-sov05-win passed at 344232d
+  and failed after agent H's merge (fc98c41 already; agent I's side
+  afc1b15 with UnitClass Is_Moving_Now passed). Not one wrong change:
+  the campaign base nodes (609f079, 0x0042C460) shift the object IDs and
+  the random sequence from frame ~127, and with them disabled the run
+  still diverges from frame ~316 (b611ad5's Approach_Target ring search
+  and In_Range). The battle then runs differently: on main the last
+  of country 14 (an IFV and two pillboxes at 74..76,46, off the road)
+  were still alive when the final 4000-frame sweep ended, part of the
+  conscripts were busy with civilian buildings in their way
+  (Foot_Attack_Obstacle: MOVE_DESTROYABLE for a non-allied building,
+  CAWASH07/CAPARS04 at 79,54 / 76,54); on some builds the Tesla
+  troopers did not reach the tower. The play's final sweep now gets
+  7000 frames (Do_Win at ~10080).
+- **TechnoClass::Can_Passive_Acquire (0x006D40C0)**: a techno whose
+  capture manager (+0x230) holds a victim (+0x24) does not acquire a
+  target of its own (ported 2026-12-07). Before, an idle Yuri next to
+  enemies mind-controlled one after the other, each capture freeing the
+  last thrall (Capture() lets the old victim go); now he keeps it. The
+  player's explicit order still swaps the victim.
+- **ALL02 and SOV09 after the paratrooper fix (2026-12-07).** Both plays
+  had relied on paratroopers walking through the air: ALL02's Russian
+  paradrops now land and stay in Area Guard (the play's units attack
+  them, Do_Win at ~5200); SOV09's Russian drop groups (script "patrol to
+  A": action 16 not ported, the members keep Hunt) land at ~362 and are
+  shot up by the SEAL line and prism towers, so the Yuris can no longer
+  walk to the president at frame 900. The play holds them at 49,60 (out
+  of the towers' 8-cell range), they take the SEALs one by one, and then
+  the president once no SEAL is left (Do_Win at ~3560).
 - **ALL05 and the defenses.** With auto-targeting the six RedTeam
   Tesla coils (97/107,110 at the gate, 94/107,92 at the lab, 97/104,78)
   kill Tanya. In the exe a spy blacks the base out: one in a power

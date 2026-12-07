@@ -2007,7 +2007,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 
 | Mission | Starts | Objectives work | Won by script | Stand-ins | Open |
 |---|---|---|---|---|---|
-| ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, paradrops fought off (real) | yes | rest of countries 7/8 after 900 frames of attack | — |
+| ALL02 | yes | the rocketeers clear the chapel, the engineers capture it, the paratroopers fought (real: they land and guard, the player's units attack them) | yes | rest of countries 7/8 after 900 frames of attack | — |
 | ALL03 | yes | beacon destroyed by the IFVs (real) | yes | none | — |
 | ALL04 | yes | psychic amplifier destroyed by the destroyers (real) | yes | none | — |
 | ALL05 | yes | disguised spies black out RedTeam (power plant), Tanya clears the gate, two spies infiltrate the battle lab ("Resize Player View" grows the map), the next batch blacks out RedTeam again for Tanya's way to the prison and OrangeTeam twice (one plant, back to back) while the Grizzly breaks the prison fence, destroys the silo at 56,63 and passes the coils; a spy of the third batch blacks out YellowTeam for the silo at 65,40 (all real, Victory 2 at frame ~14650) | yes | none | radar/superweapon/money infiltration effects; Tanya's C4 on a 1x1 building (she stops next to it) |
@@ -2022,11 +2022,13 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
 | SOV03 | yes | the defenders fight (auto-targeting): the player builds power, barracks, refinery, war factory, ten conscripts and seven Rhinos, Yuri's YURIs join (a Grizzly taken over), gate and lab guards fall, an engineer (of two) enters the Allied battle lab, Other3 builds the psychic beacon from its base node, timer, "Player Wins" (frame 19767) | yes | 6 (lab guards / pillboxes left after the second fight) | — |
 | SOV04 | yes | mission timer, "Allied Fleet Arrival" (real, 15000 frames) | yes | country 15 (36) | as ALL06 |
 | SOV05 | yes | conscripts, Ivans and the vehicles found on the way fight to the tower, the Tesla troopers enter it, country 14's units destroyed (real) | yes | none | — |
-- [ ] SOV05 regression (2026-12-06): phase7-sov05-win fails on main since
-      agent H's merge (f81b1c7; passed at 344232d): "Player Near Tower"
-      does not fire by frame 9933. Suspects: InfantryClass::
-      Ready_To_Commence asking Is_Moving_Now (97f4a46), the campaign base
-      nodes (changed random sequence).
+- [x] SOV05 regression (2026-12-06, closed 2026-12-07): not one wrong
+      change; the campaign base nodes (609f079) and agent H's combat work
+      (b611ad5) change the battle, the last of country 14 survived the
+      final 4000-frame sweep. The sweep now has 7000 frames (Do_Win at
+      ~10080). InfantryClass::Ready_To_Commence completed on the way
+      (IsFiring, IsFallingDown, the sequence's interrupt flag);
+      docs/findings.md "SOV05 regression".
 | SOV06 | yes | — | yes | country 14 (106) | as ALL06 |
 | SOV07 | yes | the player builds flak, Tesla coils and guards (real); the flak shoots down the two rocketeers of "!Rocketeer (2) - BattleLab" (frame ~6000), the lab holds | yes | country 14 after "Massive Last Attempt" (65) | attack for real |
 - [x] SOV07 after the ALL05 merge (0298cb8, 2026-12-07): with Powered=
@@ -2051,7 +2053,7 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       +0x373 ever set; the exe's +0x74 test is IsActive (+0x7D) in the
       port.
 | SOV08 | yes | White House destroyed by the start force (real) | yes | its 29 defenders (Vlad2, within 10 cells) | build a base and an army; the MCV deploys only away from its start cell |
-| SOV09 | yes | the Yuris mind-control the president (real, CaptureManager, agent I) | yes | none | — |
+| SOV09 | yes | the Yuris wait outside the prism towers' range, mind-control the SEAL line (a Yuri keeps his thrall), then the president (real, CaptureManager, agent I; Do_Win at ~3560) | yes | none | the Russians' drop groups ("patrol to A", script action 16) |
 | SOV10 | yes | — | yes | GAWEAT (1) | attack for real |
 | SOV11 | yes | the conscripts, Rhinos and Apocalypse destroy the two flak cannons at the start corner, the Kirovs fly west round the other flak and Yuri's base and bomb CARUS03 (real, frame 13323) | yes | none | — |
 | SOV12 | yes | final movie, credits | yes | GACSPH (1) | attack for real |
@@ -2107,6 +2109,16 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       to hunt), 11 (text, MessageListClass), 38 (make enemy), 55 (radar
       events), 74, 99, 103, 117 (in-game movie); team script actions 13,
       16 (patrol 0x006BB0F0), 21, 50.
+- [ ] Team script action 16, patrol to waypoint (0x006BB0F0): Coordinate_
+      Move to the waypoint's cell; every ftol(PatrolScan * 900) frames
+      (Rules +0xE28, 14) the member with the highest LeadershipRating
+      (type +0x544; alive, on the map, gathered or an aircraft) asks
+      Greatest_Threat (vtable +0x36C, method 1, its coord), a threat
+      becomes the team's target (Coordinate_Attack 0x006B9BB0), none
+      returns to the waypoint. Needs an object target in TeamClass (the
+      port keeps a cell). SOV09's Russian drop groups ("patrol to A",
+      then Hunt) use it; since paratroopers no longer walk while falling
+      they land and hunt straight away (2026-12-07).
 - [ ] QEMU smoke check of a few missions (os9-emu) and the PowerBook
       (when the owner frees it).
 

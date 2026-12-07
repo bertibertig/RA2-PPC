@@ -2108,9 +2108,12 @@ bool TechnoClass::Can_Passive_Acquire(void)
     // +0x564): the port has no occupants.
     if (What_Am_I() == RTTI_BUILDING && static_cast<BuildingTypeClass const *>(type)->CanBeOccupied)
         return false;
-    // +0x230 (a capture manager with controlled objects, Yuri's mind
-    // control): not ported. vtable +0x304 (InfantryClass 0x00509090: the
-    // type's +0xC11, Engineer=) of a human's object: no.
+    // A controller holding a victim (+0x230, the capture manager's +0x24)
+    // does not look for another one (Yuri keeps his thrall). vtable
+    // +0x304 (InfantryClass 0x00509090: the type's +0xC11, Engineer=) of
+    // a human's object: no.
+    if (CaptureManager != 0 && CaptureManager->Has_Victim())
+        return false;
     if (What_Am_I() == RTTI_INFANTRY && Controlled_By_Human(House)) {
         InfantryClass const *inf = static_cast<InfantryClass const *>(this);
         if (inf->Type != 0 && inf->Type->Engineer)
