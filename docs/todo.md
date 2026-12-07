@@ -2192,6 +2192,33 @@ Phase 5 tests (phase5-all01-win, phase5-sov01-play).
       at frame 8265 in Phase 5). QEMU plays on past frame 84973 (no
       hang; findings).
 
+## Phase 8 — Performance and minimum Mac (benchmark 2026-12-07)
+
+First benchmark on PowerBook G3 333, iBook G3 700 and Power Mac G4 400
+(docs/requirements.md "Measurements 2026-12-07"; scripts
+`phase5-combat*.txt`, `perf-tactical*.txt`, now with the 1024x768
+versions from the spike).
+
+- [ ] 32-bit screens (millions of colors only, or a desktop left in
+      millions with `display_mode=native`): convert 16 → 32 bit in the
+      present path with a lookup table and 8-byte stores, only for the
+      changed spans (doblit already knows them), scaling and conversion
+      in one pass. Cannot be free (twice the bytes to VRAM: +~13 ms per
+      full 800x600 picture on the PowerBook, ~+5 ms on the G4), but with
+      the changed spans only it is a few ms in normal scenes. Shared
+      with Siedler 4 PPC (same sdl.c shell): ~1-2 days for the first port,
+      a few hours for the second.
+- [ ] iBook G3 1024x768 combat ends after Escape without a result
+      (twice, log stops without an error); free memory at 1024x768 is
+      only 2.4-2.9 MB on the other Macs: check the partition use at
+      1024x768 (surfaces) and raise the SIZE resource or shrink.
+- [ ] iBook sound: `dsound: SndNewChannel failed` repeated, ~35 ms per
+      frame in `audio`, ~11 ms in `file`; recheck after the iBook has its
+      ATI/Mac OS 9 drivers (owner).
+- [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
+      1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
+      again; then fix the final requirements.
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
