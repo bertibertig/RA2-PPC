@@ -969,3 +969,15 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       bis der Timer abläuft → Sieg.
 - [ ] SOV01 Pentagon (ddb8651): die Truppen über die reparierte Brücke
       schicken und alle vier Pentagon-Teile angreifen → Sieg.
+- [ ] Farbmodus-Warnung beim Start (noch nicht committet): Bildschirm im
+      Kontrollfeld Monitore auf „Millionen“ stellen, `display_mode=native`
+      in options.cfg, RA2 starten → Hinweis „Der Bildschirm steht auf
+      Millionen Farben“ mit „Umschalten“, „Weiter“, „Beenden“.
+      „Umschalten“: das Spiel läuft in Tausenden Farben, nach dem Beenden
+      steht der Bildschirm wieder auf Millionen; „Weiter“: Spiel startet
+      ohne Umschalten; „Beenden“: Programm endet sofort. Mit
+      `display_mode=switch` (Standard) und einem Treiber mit Tausenden kommt
+      keine Frage. `color_check=no_thousands` zeigt die zweite Frage
+      („Grafiktreiber bietet keine Tausende Farben“, „Weiter“/„Beenden“),
+      `color_check=0` schaltet die Prüfung ab. (G4: Umschalten und
+      Zurückstellen geprüft; QEMU: zweite Frage geprüft.)

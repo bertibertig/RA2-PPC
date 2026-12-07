@@ -235,7 +235,7 @@ set(RA2_INCLUDE_OPTIONS
     "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/WWLib"
     "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/Platform"
     "-idirafter;${CMAKE_CURRENT_SOURCE_DIR}/Platform/win32-include")
-set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/ra2_autotest.c Platform/ra2_prof.c PROPERTIES
+set_source_files_properties(${RA2_PLATFORM_SOURCES} Platform/sdl.c Platform/colorcheck.c Platform/ra2_autotest.c Platform/ra2_prof.c PROPERTIES
     COMPILE_OPTIONS "${RA2_INCLUDE_OPTIONS};-std=gnu99;-Wall;-Wextra;-Wno-unused-parameter")
 # The COM interfaces of DirectDraw and DirectSound are C++.
 set_source_files_properties(Platform/ddraw.cpp Platform/dsound.cpp Platform/binkw32.cpp PROPERTIES
@@ -291,6 +291,7 @@ set_property(SOURCE ${RA2_COMBAT_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-ffp-
 add_application(RA2PPC
     ${RA2_PLATFORM_SOURCES}
     Platform/sdl.c
+    Platform/colorcheck.c
     Platform/ra2_autotest.c
     Platform/ra2_prof.c
     Platform/sdl2_gl_stub.c
@@ -308,7 +309,7 @@ set_target_properties(RA2PPC PROPERTIES
 target_link_sdl2_classic(RA2PPC)
 # HideMenuBar/ShowMenuBar (MenusLib, Mac OS 8.5 and later); the Display
 # Manager for display_mode=switch (DisplayLib).
-target_link_libraries(RA2PPC MenusLib DisplayLib)
+target_link_libraries(RA2PPC MenusLib DisplayLib AppearanceLib)
 string(TOUPPER "${RA2_LANGUAGE}" RA2_LANGUAGE_UPPER)
 target_compile_definitions(RA2PPC PRIVATE RA2_LANGUAGE_${RA2_LANGUAGE_UPPER}=1)
 if(RA2_PROFILE)

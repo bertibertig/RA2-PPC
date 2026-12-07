@@ -53,6 +53,7 @@
 #include "ddraw.h"
 #include "fps.h"
 #include "ra2_autotest.h"
+#include "colorcheck.h"
 #include "ra2_platform.h"
 #include "ra2_prof.h"
 
@@ -68,6 +69,9 @@ static unsigned short *gColumnMap, *gRowMap;
 
 /* options.cfg display_mode=switch (see the top). */
 static int gSwitchDisplay;
+/* options.cfg color_check=0: no start-up question about millions of colors;
+   no_thousands: the question for a driver without thousands (colorcheck.h). */
+static int gColorCheck = 1;
 /* options.cfg restore_display=1 (or WxH): only put back the desktop mode a crashed
    run left switched (RA2Display.saved), then quit (tools/machw.py). */
 static int gRestoreDisplayOnly;
@@ -772,6 +776,8 @@ static void LoadOptions(void)
             gLogPerLine = strcmp(value, "line") == 0; /* perf (Phase 5) */
         else if (strcmp(line, "display_mode") == 0)
             gSwitchDisplay = strcmp(value, "switch") == 0;
+        else if (strcmp(line, "color_check") == 0)
+            gColorCheck = strcmp(value, "0") == 0 ? 0 : strcmp(value, "no_thousands") == 0 ? 2 : 1;
         else if (strcmp(line, "restore_display") == 0) {
             gRestoreDisplayOnly = strcmp(value, "0") != 0;
             if (sscanf(value, "%lux%lu", &gRestoreWidth, &gRestoreHeight) != 2)
@@ -1549,6 +1555,19 @@ int RA2PlatformInitialize(void)
 #ifdef macintosh
     InstallExceptionHandler(CrashHandler);
 #endif
+    /* Millions of colors make every picture slow: ask the player first
+       (switch, go on or quit). Not in scripted runs. */
+    if (gColorCheck && gAutotestScript[0] == 0 &&
+        !ColorCheck((unsigned long)gGameWidth, (unsigned long)gGameHeight, gSwitchDisplay,
+#if defined(RA2_LANGUAGE_GERMAN)
+                    1,
+#else
+                    0,
+#endif
+                    gColorCheck == 2, SwitchDisplay, RA2Log)) {
+        CloseLog();
+        return 0;
+    }
     if (gSwitchDisplay)
         SwitchDisplay((unsigned long)gGameWidth, (unsigned long)gGameHeight);
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
