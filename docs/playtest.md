@@ -987,3 +987,16 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       „Informationen“ (groß und klein), statt des leeren Programmsymbols.
       (G4: Alias auf dem Schreibtisch zeigt das Symbol, startet das Spiel
       bis ins Hauptmenü.)
+- [ ] Teilweises Neuzeichnen (Phase-8-Versuch, Branch phase8-hw-spike, 86038fb):
+      mit `render_dirty=1` in options.cfg ein
+      Gefecht spielen. Einheiten, Explosionen, Rauch, Mauszeiger und
+      Auswahlrahmen hinterlassen keine Spuren oder Reste; nach dem
+      Scrollen und am Rand der aufgedeckten Fläche keine alten Bildteile;
+      das Spiel läuft spürbar flüssiger als ohne den Schalter. Mit
+      `render_dirty=check` meldet RA2PPC-Debug.log „0 with unrecorded
+      writes“ und „0 with a stale primary“.
+- [ ] 1024x768 im Spiel (Phase 8, phase8-hw-spike 86038fb): in den Optionen
+      1024x768 wählen (oder ra2.ini `[Video] ScreenWidth=1024,
+      ScreenHeight=768`); das Menü steht mittig auf Schwarz, im Gefecht
+      füllt die Karte den Bildschirm, die Seitenleiste reicht bis unten,
+      die Leiste unten liegt am Rand; Scrollen an allen vier Rändern.

@@ -13,6 +13,7 @@
 #include "Surface.h"
 #include "Wwendian.h"
 #include "ra2_platform.h"
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 #include <stdlib.h>
 #include <string.h>
@@ -577,6 +578,7 @@ int BitText::Print(BitFont *font, Surface *surface, wchar_t const *text, int x, 
     font->Set_Tab_Origin(x);
     int result = font->Print(text, x, y, maxchars, fade);
     font->UnLock(surface);
+    Dirty_Note(surface, x, y, result - x, font->Get_Line_Height());  // port (render_dirty)
     return result;
 }
 
@@ -608,6 +610,7 @@ int BitText::Print_In_Rect(BitFont *font, Surface *surface, wchar_t const *text,
         return 0;
     font->Lock(surface);
     font->Set_Tab_Origin(x);
+    Dirty_Note(surface, x, y, width, height);  // port (render_dirty)
 
     unsigned short color = font->Color;
     int linewidth = 0;              // width of the line so far

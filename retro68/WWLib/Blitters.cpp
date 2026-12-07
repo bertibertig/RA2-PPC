@@ -15,6 +15,7 @@
 
 #include "Wwendian.h"
 #include "Zbuffer.h"
+#include "Dirtyrec.h"  // port (Phase 8 spike): render_dirty
 
 namespace {
 
@@ -89,6 +90,7 @@ static bool Blit_Clip_Lock(Surface &dest, Rect const &dwindow, Rect &drect, Surf
     }
     if (!Blit_Clip(drect, dwindow, srect, swindow))
         return false;
+    Dirty_Note(&dest, dwindow.X + drect.X, dwindow.Y + drect.Y, drect.Width, drect.Height);  // port
 
     backwards = false;
     if (&source == &dest) {
@@ -231,6 +233,7 @@ bool RLE_Blit(Surface &dest, Rect const &dwindow, Rect const &destrect, Surface 
     if (!Blit_Clip(drect, dwindow, srect, swindow))
         return false;
 
+    Dirty_Note(&dest, dwindow.X + drect.X, dwindow.Y + drect.Y, drect.Width, drect.Height);  // port
     int leadskip = srect.X - swindow.X;  // pixels clipped off each row's left
     int skiprows = srect.Y - swindow.Y;  // rows clipped off the top
 

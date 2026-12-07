@@ -18,6 +18,7 @@ set(RA2_WWLIB_SOURCES
     WWLib/Convert.cpp
     WWLib/Crc.cpp
     WWLib/Cstraw.cpp
+    WWLib/Dirtyrec.cpp
     WWLib/Dsurface.cpp
     WWLib/Ini.cpp
     WWLib/Lcwcomp.cpp

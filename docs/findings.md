@@ -6758,3 +6758,132 @@ Pentagon instead of one attack_all, ddb8651). Still open:
   Both need the exe's 0x0045F710 detonation test and 0x006C1380's
   weapon choice; the fork's "undamageable Tesla at 106,100" is probably
   the same shell problem.
+
+## Hardware acceleration on the PowerBook (Phase 8 spike, 2026-12-01)
+
+Question (owner): can the PowerBook's graphics hardware (ATI Rage LT Pro,
+QuickDraw 3D RAVE, accelerated QuickDraw) speed up the frame? Measured on
+the PowerBook G3 Lombard 333 MHz, Mac OS 9.2.2, profile build, branch
+`phase8-hw-spike`. In-game numbers are means over the stored frames with
+a logic pass (shots over 150 ms left out); combat = `phase5-combat*.txt`,
+scrolling = `perf-tactical*.txt` (segments still/keys/edge/jump),
+800x600 and 1024x768 through `--ini` with `[Video] ScreenWidth/Height`.
+
+### Where the frame goes (before)
+
+| Scene | fps | frame | tactical | tcopy | doblit | drawit | layers (voxel) | present |
+|---|---|---|---|---|---|---|---|---|
+| combat 640x480 | 40.1 | 24.9 | 20.7 | 5.7 | 6.7 | 3.8 | 4.3 (3.2) | 0.8 |
+| combat 800x600 | 28.1 | 35.6 | 31.2 | 9.9 | 11.3 | 4.6 | 5.1 (3.7) | 1.2 |
+| combat 1024x768 | 17.8 | 56.2 | 50.0 | 17.4 | 19.6 | 5.4 | 7.2 (4.6) | 1.8 |
+
+tcopy (the whole tactical view restored from TileSurface each frame) and
+doblit (the composite compared with the primary, changed spans copied)
+are two whole-view passes over memory: 50 % of the 640x480 frame, 60 % at
+800x600, 66 % at 1024x768. Drawing the objects themselves is 4-7 ms.
+
+### What the hardware can do (gfx_bench, Platform/ra2_gfxbench.c)
+
+`options.cfg gfx_bench=1` runs micro-benchmarks at the first display
+switch (800x600x16, frame 960 KB) and logs them:
+
+| Operation | ms per 800x600 frame | MB/s |
+|---|---|---|
+| RAM → RAM copy (RA2CopyPixels, dcbz) | 12.8 | 75 |
+| RAM → RAM memcpy | 15.1 | 63 |
+| RAM compare of two equal frames | 13.2 | 73 |
+| CopyBits RAM → screen | 13.1 | 73 |
+| CPU write RAM → screen (FPU 8-byte stores) | 22.2 | 43 |
+| CPU read screen → RAM (FPU) / memcpy | 72.9 / 102 | 13 / 9 |
+| CopyBits screen → screen (shifted, scroll) | 4.8 | 200 |
+| RAVE texture new+detach 256x256x16 | 1.8 | 74 |
+| RAVE full-screen opaque textured quads (130 of 64x64) | 11.1 | 86 |
+| RAVE 300 blended 64x64 ARGB16 quads | 24.1 | 102 |
+| RAVE 300 QADrawBitmap 64x64 | 33.2 | 74 |
+| RAVE empty frame with swap (back → front) | 7.8 | 123 |
+| RAVE draw buffer CPU read | 72.8 | 13 |
+
+Engines: "ATI 3DRage QD3D Rave Engine" (vendor 1, id 4, optional
+0x3F07F2BE, fast 0x3FDF: textures, blending, CL8 textures fast, draw
+buffer access; 7.0 MB texture memory) and Apple's software engine.
+`NewGWorld(useDistantHdwrMem)` fails (-155): no offscreen GWorld in video
+memory, so VRAM → VRAM blits are only possible inside the screen (or a
+RAVE draw context).
+
+Conclusions:
+- The G3's memory is the bottleneck: a RAM → RAM copy is no faster than
+  CopyBits to the screen (75 vs 73 MB/s). Every whole-frame pass costs
+  ~8 ms at 640x480, ~13 ms at 800x600, ~21 ms at 1024x768.
+- RAVE fills at 86-102 MB/s, barely faster than the CPU copies, plus
+  QASync waits; 300 blended sprites take 24 ms (the software object pass
+  takes 4-7 ms). Reading back the draw buffer is 13 MB/s, so any mix of
+  hardware terrain and software objects (which need the terrain under
+  them for shadows, translucency and the Z buffer) costs more than it
+  saves. Moving everything to RAVE would mean redoing the Z-buffered,
+  palette-remapped, alpha-shaded blitters as textured quads, which is
+  exact neither in pixels nor in cost. **RAVE is not worth it for RA2.**
+- The only hardware operation clearly faster than the CPU is the ATI
+  2D blitter inside video memory: 200 MB/s, 2.7x a RAM copy. It helps
+  where the whole picture moves: scrolling.
+
+### Prototype: render_dirty (no hardware, removes the two passes)
+
+`options.cfg render_dirty=1` (default 0; `check` verifies): the software
+draws record the rectangles they write into the CompositeSurface while
+GScreenClass::Render draws after mode 1 (objects, sidebar strip, pointer;
+WWLib/Dirtyrec.h: Object_Blit, Bit_Blit/RLE_Blit, the XSurface/DSurface
+fills, lines and copies, BitFont text, isometric tiles). The next mode 1
+restores only those rectangles and this frame's new strips from the
+TileSurface (instead of the whole view), and Blit_Display copies only
+those rectangles of the view (plus everything outside the view) through
+the primary's changed-span compare. Scroll frames and complete redraws
+take the old whole-view path. The picture is the same: `check` compares,
+each frame, the composite with the terrain outside the recorded
+rectangles (unrecorded writes) and the primary with the composite after
+the copy (stale pixels): host combat and scroll scripts 1,200 frames
+each, PowerBook combat 300 frames, 0 and 0.
+
+| Scene (PowerBook) | before | render_dirty=1 |
+|---|---|---|
+| combat 640x480 | 40.1 fps (24.9 ms, p95 36.1) | 55.7 fps (17.9 ms, p95 23.6) |
+| combat 800x600 | 28.1 fps (35.6 ms, p95 47.9) | 54.9 fps (18.2 ms, p95 25.6) |
+| combat 1024x768 | 17.8 fps (56.2 ms, p95 68.8) | 49.4 fps (20.2 ms, p95 31.1) |
+| still 640 / 800 / 1024 | 46.9 / 33.0 / 21.1 fps | 58.7 / 58.7 / 58.5 fps (60 fps cap; busy 11.2 / 12.3 / 15.7 ms) |
+| keys scrolling 640 / 800 / 1024 | 28.7 / 18.9 / 12.3 fps | 29.9 / 22.2 / 15.4 fps |
+| edge scrolling 640 / 800 / 1024 | 35.6 / 23.4 / 14.6 fps | 39.5 / 33.8 / 28.5 fps |
+
+Combat 800x600 after: tcopy 9.9 → 1.2 ms, doblit 11.3 → 2.2 ms.
+
+### What remains: scrolling
+
+A keys-scroll frame at 800x600 with render_dirty: scroll (Shift_Both:
+composite and tile shifted in RAM) 12.1 ms, doblit 8.3 (the whole view
+compared: everything moved), present 7.3 (the whole view by CopyBits),
+drawit 4.1, layers 3.5. With the 2D blitter: shift the tactical view on
+the screen by CopyBits screen → screen (~3.5 ms of blitter time at
+800x600, measured 4.8 ms for the full screen) and present only the new
+strips and the object rectangles; that needs the present to come from
+the composite's dirty rectangles directly (no whole-view primary compare,
+or a primary shifted by the same blit) and the TileSurface shifted alone
+(or kept as a ring buffer so nothing is shifted). Estimate at 800x600:
+keys frame 45 → ~22-25 ms (40-45 fps).
+
+### Recommendation for Phase 8
+
+1. Make render_dirty the default after a playtest (docs/playtest.md), and
+   keep `check` in the autotests that draw new things (selection boxes,
+   health bars, the radial indicators and shroud edges of mode 2 are not
+   ported yet: each new drawer must go through a recorded sink).
+   Expected: 640x480 and 800x600 combat at ~55 fps, 1024x768 at ~49 fps
+   (60 fps cap), still view at the cap at every size.
+2. Hardware-assisted scrolling: screen → screen CopyBits for the moved
+   view, present of the dirty rectangles straight from the composite,
+   tile surface as a ring buffer. Expected keys scrolling 30 → 45+ fps at
+   640x480, 22 → 40 fps at 800x600.
+3. Sidebar (drawit 3.4-5 ms every frame): redraw and compare only when it
+   changed.
+4. No RAVE renderer. Mac OS 8.6 and Macs without RAVE lose nothing; the
+   gfx_bench RAVE import stays weak.
+5. 1024x768 is offered as in the original (the mode list with widths 640,
+   800 and 1024) and runs on the PowerBook; with render_dirty it is
+   playable (49 fps combat). The panel's native size: no scaling.

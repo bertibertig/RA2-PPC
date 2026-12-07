@@ -78,6 +78,9 @@ static int gRestoreDisplayOnly;
 /* restore_display=WxH: without the file, switch to that size (the
    PowerBook's 1024x768) when the screen is still at a game size. */
 static unsigned long gRestoreWidth, gRestoreHeight;
+static int gGfxBench;               /* options.cfg gfx_bench=1: Phase 8 graphics benchmarks */
+void RA2GfxBench(int width, int height); /* ra2_gfxbench.c */
+extern int RA2RenderDirtyOption;         /* WWLib/Dirtyrec.cpp: options.cfg render_dirty */
 
 /* Direct presentation (Mac): when the display shows the game's mode
    unscaled in the game's pixel format, the changed rectangles of the front
@@ -774,6 +777,10 @@ static void LoadOptions(void)
             RA2FpsSetShown(strcmp(value, "1") == 0); /* fps.c, Command-F toggles */
         else if (strcmp(line, "log_flush") == 0)
             gLogPerLine = strcmp(value, "line") == 0; /* perf (Phase 5) */
+        else if (strcmp(line, "render_dirty") == 0) /* Phase 8 spike (WWLib/Dirtyrec.h) */
+            RA2RenderDirtyOption = strcmp(value, "check") == 0 ? 2 : strcmp(value, "1") == 0 ? 1 : 0;
+        else if (strcmp(line, "gfx_bench") == 0)
+            gGfxBench = strcmp(value, "1") == 0; /* Phase 8 spike (ra2_gfxbench.c) */
         else if (strcmp(line, "display_mode") == 0)
             gSwitchDisplay = strcmp(value, "switch") == 0;
         else if (strcmp(line, "color_check") == 0)
@@ -1161,6 +1168,10 @@ static void Layout(void)
             gOutX, gOutY, gOutWidth, gOutHeight, window->w, window->h,
             SDL_GetPixelFormatName(window->format->format));
     UpdateDirectScreen();
+    if (gGfxBench && gDirectBase != NULL) {
+        gGfxBench = 0;
+        RA2GfxBench(gGameWidth, gGameHeight);
+    }
 }
 
 static void SetMode(unsigned int width, unsigned int height)

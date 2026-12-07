@@ -417,6 +417,7 @@ Still open for Phase 8 (not blocking):
   - [ ] 60 fps while scrolling and still: restore only the object
         rectangles instead of the whole view (tcopy 5.5 ms), skip the
         sidebar compare when nothing in it changed (doblit 6.6 ms).
+        Still view done with render_dirty (Phase 8 spike); scrolling open.
   - [ ] RedrawSidebar's call 0x0055ACC0 (Gscreen.cpp Redraw_Sidebar).
   - [x] Skirmish game speed slider → Options.GameSpeed (0x006829F0; m7.4, be3aa32)
         (Frame_Rate_Ticks reads Options.GameSpeed).
@@ -1422,7 +1423,8 @@ belong to phase D.
       load buildup shapes; read-ahead covers only factories' Demand_
       Production).
 - [ ] tcopy: restore only the rectangles objects were drawn into; doblit:
-      skip comparing the unchanged sidebar. Tile drawing is memory-bound
+      skip comparing the unchanged sidebar (prototype: Phase 8
+      render_dirty). Tile drawing is memory-bound
       (~31 cycles per pixel).
 - [ ] 800x600 is render-bound (tactical 33 ms, blit 15 ms): below 30 fps
       in every scene. 60 fps (skirmish GameSpeed=1) not reachable.
@@ -2241,6 +2243,33 @@ versions from the spike).
 - [ ] Merge `render_dirty` from `phase8-hw-spike` (spike: combat
       1024x768 on the PowerBook 18 → 49 fps) and measure the three Macs
       again; then fix the final requirements.
+## Phase 8 (performance)
+
+Hardware-acceleration spike 2026-12-01 (branch `phase8-hw-spike`;
+docs/findings.md "Hardware acceleration on the PowerBook (Phase 8
+spike)"): RAVE is no faster than the CPU here; the two whole-view memory
+passes (tcopy, doblit) were half the frame.
+- [x] gfx_bench (Platform/ra2_gfxbench.c): RAM, CopyBits, VRAM, RAVE
+      costs on the PowerBook.
+- [x] render_dirty prototype (WWLib/Dirtyrec.h): combat 640/800/1024
+      40/28/18 → 56/55/49 fps, still view at the 60 fps cap.
+- [ ] Playtest render_dirty=1, then make it the default (owner's
+      decision 2026-12-01: default once the owner's playtest passes;
+      docs/playtest.md "Teilweises Neuzeichnen"). Keep the whole-view
+      path behind render_dirty=0 until the final phase D comparison.
+- [ ] Every drawer ported later (selection boxes, health bars and pips,
+      mode 2's anims/radial indicators/shroud edges, tool tips, messages)
+      must write through a recorded sink; run its autotest once with
+      render_dirty=check.
+- [ ] Hardware scroll: screen → screen CopyBits for the moved view,
+      present of the dirty rectangles straight from the composite, tile
+      surface as a ring buffer (keys scrolling 800x600 22 → ~40 fps
+      expected).
+- [ ] Sidebar (drawit 3.4-5 ms per frame): redraw and compare only when
+      it changed.
+- [ ] 1024x768 against ra2ref in game (the front end matched in m2.5;
+      the in-game picture was checked by eye on the PowerBook only).
+- [x] RAVE renderer: rejected (fill 86-102 MB/s, readback 13 MB/s).
 
 ## Final polish (later)
 
