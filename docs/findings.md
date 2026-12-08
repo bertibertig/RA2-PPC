@@ -7141,7 +7141,7 @@ Omega folder of m9.1). Compared with the German repack:
   results (71 pass, 7 expected exits; the same 5 failures and 3 timeouts
   in both, test preconditions and a loaded machine), except
   phase7-menuload, which needs a save the Steam install lacks. QEMU 9.2.2:
-  phase3-menu, phase3-skirmish pass. PowerBook G3: phase3-menu (39 s) and
+  phase3-menu, phase3-skirmish, phase5-build pass. PowerBook G3: phase3-menu (39 s) and
   phase5-build (74 s) pass, English texts throughout.
 - **German Steam version:** not yet tested (no data); it is the easiest
   legal way to get the data (docs/todo.md).

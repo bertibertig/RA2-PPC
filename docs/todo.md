@@ -2351,7 +2351,7 @@ English (m9.5)
       Steam install; icon step VERBATIM, deepest icon of at most 8 bits).
       Host: the 86 phase 2-7 scripts give the same results as German
       (except phase7-menuload: no save in the Steam install). QEMU 9.2.2:
-      phase3-menu, phase3-skirmish pass. PowerBook (project `ra2-en`,
+      phase3-menu, phase3-skirmish, phase5-build pass. PowerBook (project `ra2-en`,
       archives as Finder aliases of the German folder): phase3-menu,
       phase5-build pass.
 - [x] English Yuri's Revenge (`retro68/build-yuri-english-debug`, host
