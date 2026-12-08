@@ -114,6 +114,9 @@ public:
     BuildingTypeClass *GDIPowerTurbine;
     BuildingTypeClass *NodRegularPower;
     BuildingTypeClass *NodAdvancedPower;
+#if RA2_YURI
+    BuildingTypeClass *ThirdPowerPlant;  // gamemd.exe Rules +0x8A8 (m9.3)
+#endif
     BuildingTypeClass *GDIFirestormGenerator;
     UnitTypeClass *GDIHunterSeeker;
     UnitTypeClass *NodHunterSeeker;

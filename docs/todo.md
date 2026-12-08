@@ -2384,8 +2384,16 @@ slave miner")
 - [ ] HouseClass +0x158/+0x15C counters (0x00502A80 / 0x005025F0): the
       port counts on demand; the AI's extra refineries in the base plan
       (0x005054B0, AIExtraRefineries=).
-- [ ] The Yuri AI's base plan takes NAPOWR / NAPSIS (Soviet types) in
-      phase9-yr-ai.txt: check AIBasePlanningSide against side 2.
+- [x] The Yuri AI's base plan took NAPOWR: gamemd.exe 0x004FE3E0 takes
+      ThirdPowerPlant= for side 2 (NAPSIS is Yuri's in rulesmd.ini).
+- [x] Yuri AI against the original (docs/findings.md "Phase 9 m9.3: Yuri
+      AI against the original"): the original wins at ~20900, the port at
+      21170 (walker scatter, phantom infantry bits, ore under buildings,
+      dock-cell paths).
+- [ ] Compare the Yuri AI's Genetic Mutator / Psychic Dominator use with
+      the original (the original fires the Mutator at ~20500 in
+      phase9-yr-ai.txt); the port's miners undeploy more often than the
+      original's (25 vs 3 by frame 21000).
 - [ ] Slave miner on the PowerBook (frame time with 2-4 managers).
 
 m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
@@ -2478,6 +2486,20 @@ English (m9.5)
       `RA2_YURI=1 RA2_LANGUAGE=english`): phase9-yr-frontend passes on the
       host with English texts.
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
+
+m9.6 — Yuri's Revenge on the PowerBook
+- [x] RA2_FAST yields once per frame on the Mac (694cb58): without it
+      macdbg's agent stopped answering during a fast test game.
+- [ ] **Freeze on the PowerBook in phase9-yr-ai (Yuri player vs Soviet AI,
+      2026-12-08, build before the Yuri AI fixes):** the game ran ~13 min
+      (game frame ~19700), then the Mac stopped answering on the network.
+      The free memory of the game partition was ~10 MB after the YR load
+      and fell to 7.5 MB (RA2 at 800x600: ~32 MB free in combat, Phase 8);
+      YR caches more (CONQMD/CAMEOMD since m9.3, rulesmd/artmd). Fetch the
+      Mac's RA2PPC-Debug.log after the restart; measure the memory and
+      decide the partition size / caching for YR (docs/requirements.md).
+- [ ] YR frame rate on the PowerBook (Phase 8 budget: busy battle at
+      800x600 within 33 ms busy per frame), the 8.6 check (DingusPPC).
 
 ## Final polish (later)
 

@@ -974,6 +974,12 @@ void HouseClass::AI_Building(void)
         BuildingTypeClass *plant;
         if (Side == 0) {
             plant = Rule.GDIPowerPlant;
+#if RA2_YURI
+        } else if (Side == 2) {
+            // Phase 9 m9.3: gamemd.exe 0x004FE3E0 (0x004FE7A0): Yuri's
+            // house (HouseClass +0x1E8 side 2) takes ThirdPowerPlant=.
+            plant = Rule.ThirdPowerPlant;
+#endif
         } else {
             // The exe fills its list from the house's building
             // objects (house +0x68/+0x6C, count +0x78) and hands it to

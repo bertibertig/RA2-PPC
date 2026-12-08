@@ -276,8 +276,14 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
 #if RA2_YURI
         // Phase 9 m9.3: gamemd.exe 0x0051BF90 (0x0051C0A0..): a slave
         // walks into its master's dock cell (SlaveManagerClass 0x006B0880).
+        // Port: only as the last step to its destination. The port's
+        // infantry cannot stand in a building's cell (no spot there,
+        // Find_Infantry_Spot), so a path through the dock cells (the exe's
+        // slaves take them as a short cut) left the walker in front of the
+        // building for good; the walk home ends next to the dock instead
+        // (SlaveManager.cpp Slaves_AI).
         if (SlaveOwner != 0 && obj == SlaveOwner && SlaveOwner->SlaveManager != 0 &&
-            SlaveOwner->SlaveManager->Is_Dock_Cell(this, cell))
+            SlaveOwner->SlaveManager->Is_Dock_Cell(this, cell) && NavCom == (AbstractClass *)cell)
             continue;
 #endif
         // Campaign pass 2: vtable +0x16C (Get_Mission, 0x00594770), so a

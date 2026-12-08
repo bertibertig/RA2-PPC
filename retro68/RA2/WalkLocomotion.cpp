@@ -346,6 +346,8 @@ bool WalkLocomotionClass::Set_Head_To(CoordStruct const &want)
     return false;
 }
 
+void Drive_Scatter_Cell(FootClass *foot, CellClass *cell);  // DriveLocomotion.cpp (0x00476920)
+
 // game.exe 0x0071E220
 void WalkLocomotionClass::Movement_AI(bool retry)
 {
@@ -541,9 +543,13 @@ void WalkLocomotionClass::Movement_AI(bool retry)
             foot->PathDirections[0] = PATH_END;
             return;
         }
-        // CellClass::Scatter_Content 0x00476920 (the friend standing there
-        // makes room; bridge deck when the levels differ by more than 2):
-        // not ported yet, the walker waits.
+        // CellClass::Scatter_Content 0x00476920 (0x0071EBDE: coordinate
+        // 0, forced, "no kidding"; the bridge deck when the levels differ
+        // by more than 2): the friends standing there make room. Without
+        // it a crowd of the AI's idle infantry walled in Yuri's slaves for
+        // good (m9.3). DriveLocomotion.cpp's Drive_Scatter_Cell is the
+        // same call.
+        Drive_Scatter_Cell(foot, cell);
         return;
     }
     case MOVE_MOVING_BLOCK: {

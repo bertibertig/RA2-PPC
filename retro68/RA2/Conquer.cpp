@@ -270,8 +270,13 @@ bool Main_Loop(void)
         char const *value = RA2GetEnv("RA2_FAST");
         fast = value != 0 && *value == '1' ? 1 : 0;
     }
-    if (fast == 1)
+    if (fast == 1) {
         used = wait;
+        // Without the wait the Mac never hands the CPU to other processes
+        // (macdbg's agent stopped answering in phase9-yr-ai on the
+        // PowerBook): the load's yield, at most every 12 ticks.
+        RA2LoadYield();
+    }
     if (used < wait) {
         RA2_PROF_BEGIN(RA2_PROF_IDLE);
         Sleep(wait - used);
