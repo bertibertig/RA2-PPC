@@ -1,9 +1,9 @@
 # m9.3: a Yuri's Revenge skirmish against one computer player, the human
 # player passive (its start units only guard). Map XMP29U2 ("Alamo", 2
 # players), seed 0x0017F21C, RA2_FAST. The countries come from the
-# environment, so one script covers the three sides:   RA2_YURI=1
-# RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans \
-# RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-ai.txt tools/host_run.sh
+# environment, so one script covers the three sides:
+#   RA2_YURI=1 RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans \
+#   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-ai.txt tools/host_run.sh
 # (Americans / Russians / YuriCountry; [Countries] in rulesmd.ini). Passes
 # when the AI beats the passive player ("has been defeated"), fails when
 # game frame 50000 comes first (the Soviet AI wins at ~40700); the log
