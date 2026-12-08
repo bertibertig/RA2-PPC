@@ -42,7 +42,7 @@
 /.emu-out/
 /.hw-out/
 /.ra2ref-out/
-/.host-out/
+/.host-out*/
 /.host-out-asan/
 /.host-out-yuri/
 /.host-out-asan-yuri/

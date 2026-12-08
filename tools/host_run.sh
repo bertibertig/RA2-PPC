@@ -137,6 +137,12 @@ mkdir -p "$BUNDLE"
 PACKS=$(cd "${RA2_INSTALL_DIR:?set RA2_INSTALL_DIR in local.env}" && ls -1 | grep -i -E "$PACK_RE" || true)
 for item in $ITEMS $PACKS; do
     src="$RA2_INSTALL_DIR/$item"
+    # The Steam install spells some items in capitals (MULTI.MIX,
+    # MOVIES01.MIX, RA2.INI): look them up regardless of case, as HFS does.
+    if [ ! -e "$src" ]; then
+        real=$(cd "$RA2_INSTALL_DIR" && ls -1 | grep -i -x -F -- "$item" | head -n 1 || true)
+        [ -n "$real" ] && src="$RA2_INSTALL_DIR/$real"
+    fi
     [ -e "$src" ] || continue
     [ "$(readlink "$BUNDLE/$item" 2>/dev/null)" = "$src" ] || ln -sfn "$src" "$BUNDLE/$item"
 done

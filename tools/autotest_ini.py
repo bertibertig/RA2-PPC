@@ -69,14 +69,43 @@ def set_entries(data, section, values):
     return newline.join(lines)
 
 
+BASELINE = (
+    ("Intro", {"Play": "no"}),
+    ("Options", {"GameSpeed": 1, "Difficulty": 0, "ScrollMethod": 0, "ScrollRate": 3,
+                 "AutoScroll": "yes", "DetailLevel": 2, "SidebarCameoText": "yes",
+                 "UnitActionLines": "yes", "ShowHidden": "no", "ToolTips": "yes"}),
+    ("Video", {"ScreenWidth": 640, "ScreenHeight": 480, "StretchMovies": "no"}),
+    ("Audio", {"SoundVolume": "0.700000", "VoiceVolume": "0.700000",
+               "ScoreVolume": "0.300000", "IsScoreRepeat": "no", "IsScoreShuffle": "no",
+               "SoundLatency": 9, "InGameMusic": "yes"}),
+    ("MultiPlayer", {"PreferredGameTypeID": 1, "PreferredScenarioIndex": 0, "Color": 2,
+                     "ColorEx": -1, "Side": "Americans", "SideEx": -1, "GameMode": 1}),
+    ("Skirmish", {"GameSpeed": 1, "Credits": 10000, "UnitCount": 10, "ShortGame": "yes",
+                  "SuperWeaponsAllowed": "yes", "BuildOffAlly": "yes", "MCVRepacks": "yes",
+                  "CratesAppear": "yes", "Slot01": "6,-2,-2", "Slot02": "1,-2,-2",
+                  "Slot03": "1,-2,-2", "Slot04": "1,-2,-2", "Slot05": "1,-2,-2",
+                  "Slot06": "1,-2,-2", "Slot07": "1,-2,-2"}),
+)
+
+
 def make(out, src=None, scen_index=0, game_mode=1):
     if src is None:
         base = install_dir()
         if not base:
             raise SystemExit("autotest_ini: set RA2_INSTALL_DIR in local.env")
         src = os.path.join(base, "ra2.ini")
+        # The Steam install spells it RA2.INI (case-sensitive file systems).
+        for name in os.listdir(base):
+            if name.lower() == "ra2.ini":
+                src = os.path.join(base, name)
     with open(src, "rb") as file:
         data = file.read()
+    # The entries the scripts depend on, as the German install's ra2.ini
+    # (the reference) has them, so another install starts the same: the
+    # Steam install's RA2.INI is the factory one (the intro still to play,
+    # no skirmish set-up, other speeds and volumes; Phase 9).
+    for section, values in BASELINE:
+        data = set_entries(data, section, values)
     data = set_entries(data, "Skirmish", {"GameMode": game_mode, "ScenIndex": scen_index})
     # Replace, never write through a symlink into the install.
     if os.path.islink(out):

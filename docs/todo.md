@@ -2328,8 +2328,23 @@ m9.3 — skirmish (next)
       filled for the used rows ("???", "---"/teams), hidden for empty rows;
       three sides and YR's modes (MPModesMD.ini).
 
-English (m9.5, waits for data)
-- [ ] English `language.mix` (owner).
+English (m9.5)
+- [x] English data: the owner's Steam install (path in local.env only;
+      docs/findings.md "Phase 9: the Steam install"). Same data as the
+      German install except the language archives (language.mix,
+      langmd.mix) and the movies; game.exe/gamemd.exe the same builds
+      (1.006/1.001, same time stamps) with the CD checks patched out and
+      English resources. The port runs it unmodified.
+- [x] Test set-up for other installs: tools/autotest_ini.py writes the
+      entries the scripts depend on (the Steam RA2.INI is the factory one:
+      intro, no skirmish set-up); tools/host_run.sh finds the items
+      regardless of case (MULTI.MIX, MOVIES01.MIX, RA2.INI on Steam).
+- [ ] **German Steam version: test it too** (owner, 2026-12-08). It is the
+      easiest legal way for most people to get the port's data, so check
+      that it is the same as the reference install (hashes of the MIX
+      files, the exe resources) and that the port runs it unmodified,
+      including Yuri's Revenge; docs/requirements.md then names it as the
+      recommended source.
 - [ ] GetDateFormat/GetTimeFormat for English (Phase 3 note above).
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
 
