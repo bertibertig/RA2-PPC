@@ -46,6 +46,10 @@ WarheadTypeClass::WarheadTypeClass(char const *name) :
 {
     for (int i = 0; i < ARMOR_COUNT; i++)
         Verses[i] = 1.0;
+#if RA2_YURI
+    IsLocomotor = false;  // m9.3
+    Locomotor[0] = 0;
+#endif
     ArrayIndex = Array.Count();
     Array.Add(this);
 }
@@ -124,5 +128,8 @@ bool WarheadTypeClass::Read_INI(CCINIClass &ini)
     InfantryOnly = Verses[4] == 0.0 && Verses[6] == 0.0;
     NukeMaker = ini.Get_Bool(ID, "NukeMaker", NukeMaker);  // m5.9
     MakesDisguise = ini.Get_Bool(ID, "MakesDisguise", MakesDisguise);  // Phase 7 m7.4 (0x007204E0)
+#if RA2_YURI
+    Read_YR_INI(ini);  // m9.3 (TechnoYR.cpp)
+#endif
     return true;
 }

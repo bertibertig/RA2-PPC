@@ -647,7 +647,13 @@ void Combat_Remove(ObjectClass *object)
     // goes back to its original house (CaptureManagerClass::Free_All
     // 0x004681E0) before the object leaves.
     RTTIType kind = object->What_Am_I();
+#if RA2_YURI
+    // m9.3: a building controller frees its victims too (gamemd.exe
+    // BuildingClass::Take_Damage 0x00442230, the sale 0x004549B0).
+    if (kind == RTTI_UNIT || kind == RTTI_INFANTRY || kind == RTTI_AIRCRAFT || kind == RTTI_BUILDING) {
+#else
     if (kind == RTTI_UNIT || kind == RTTI_INFANTRY || kind == RTTI_AIRCRAFT) {
+#endif
         TechnoClass *techno = static_cast<TechnoClass *>(object);
         if (techno->CaptureManager != 0)
             techno->CaptureManager->Free_All();
@@ -862,7 +868,12 @@ void Combat_Test_Setup(void)
             char list[512];
             if (place != 0 && strlen(place) < sizeof(list)) {
                 strcpy(list, place);
-                for (char *item = strtok(list, ";"); item != 0; item = strtok(0, ";")) {
+                // m9.3: no strtok (a type's creation may use it: the
+                // capture rules, the building's art).
+                for (char *item = list, *next = 0; item != 0 && *item != 0; item = next) {
+                    next = strchr(item, ';');
+                    if (next != 0)
+                        *next++ = 0;
                     char name[32];
                     int dx = 0, dy = 0;
                     if (sscanf(item, "%31[^:]:%d,%d", name, &dx, &dy) != 3)
@@ -875,6 +886,15 @@ void Combat_Test_Setup(void)
                         continue;
                     CellStruct c = Make_Cell(base.X + dx, base.Y + dy);
                     bool ok = t->Unlimbo(Cell_Coord(c), 0xC0);
+                    // m9.3: a building tries the cells up to 3 away too.
+                    for (int r = 1; !ok && r <= 3 && t->What_Am_I() == RTTI_BUILDING; r++)
+                        for (int k = 0; !ok && k < 8; k++) {
+                            static int const ox[8] = {1, -1, 0, 0, 1, -1, 1, -1};
+                            static int const oy[8] = {0, 0, 1, -1, 1, 1, -1, -1};
+                            CellStruct n = Make_Cell(c.X + ox[k] * r, c.Y + oy[k] * r);
+                            if (t->Unlimbo(Cell_Coord(n), 0xC0))
+                                ok = true, c = n;
+                        }
                     if (!ok)
                         delete t;
                     RA2Log("Combat test: placed %s at %d,%d: %s", name, c.X, c.Y, ok ? "yes" : "no");

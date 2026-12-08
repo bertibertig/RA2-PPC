@@ -216,6 +216,9 @@ BuildingTypeClass::BuildingTypeClass(char const *name) :
     Armory(false), OrePurifier(false), GDIBarracks(false), NODBarracks(false)
 {
     ExitCoord[0] = ExitCoord[1] = ExitCoord[2] = 0;  // m5.8
+#if RA2_YURI
+    Grinding = false;  // m9.3
+#endif
     BuildupFile[0] = 0;
     PowersUpBuilding[0] = 0;
     ImageName[0] = 0;
@@ -323,6 +326,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
     UnitRepair = ini.Get_Bool(ID, "UnitRepair", UnitRepair);
     DockUnload = ini.Get_Bool(ID, "DockUnload", DockUnload);
     Cloning = ini.Get_Bool(ID, "Cloning", Cloning);
+#if RA2_YURI
+    Grinding = ini.Get_Bool(ID, "Grinding", Grinding);  // m9.3 (gamemd.exe 0x0045FE50, +0x16AD)
+#endif
     WeederBuilding = ini.Get_Bool(ID, "Weeder", WeederBuilding);
     Hospital = ini.Get_Bool(ID, "Hospital", Hospital);
     Armory = ini.Get_Bool(ID, "Armory", Armory);
