@@ -2466,6 +2466,18 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
       main f497e49, passed before the merge of it) and phase7-sov09-win
       (GHOST wait, frame 4701) / phase7-sov11-win (time out), both also on
       main before the YR saves merge.
+- [ ] phase7-sov05-win fails since b09241d (walker scatter, 0x0071EBDE).
+      The scatter matches game.exe (ScatterContent 0x00476920,
+      InfantryClass::Scatter 0x00504120 checked, 2026-12-08); its nine
+      Scen.Random draws alone flip the battle (docs/findings.md "SOV05 and
+      the walker's scatter"). The play needs a robust plan (the tower
+      pillboxes 41,33/41,36 before Yuri's riflemen, the IFV and pillboxes
+      at 75,46), not a code change.
+- [ ] TACTION_ALL_TO_HUNT (6) and AI_All_To_Hunt: port 0x004EC420 as it is
+      (Queue_Mission Hunt, LiberateMember, garrison unload, house +0x190;
+      gamemd.exe 0x00501400's techno +0x2C4 branch) together with the
+      AI's Mission_Hunt; tried for SOV05 "Final Rush" (2026-12-08): the
+      hunters did not come, 16 left.
 m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
 re/formats/save.md "Yuri's Revenge")
 - [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
