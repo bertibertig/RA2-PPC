@@ -132,6 +132,12 @@ public:
     virtual int Mission_Guard(void);
     virtual int Mission_Area_Guard(void);
     // ---- end m5.1 ----
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x00522E70 (YR vtable +0x224, the slave's
+    // Mission_Harvest; SlaveManager.cpp): one bale of the cell's ore per
+    // HarvestRate= frames until full, then Guard.
+    virtual int Mission_Harvest(void);
+#endif
 
     InfantryTypeClass *Type;    // +0x5A8
 

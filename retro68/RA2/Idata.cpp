@@ -56,6 +56,10 @@ InfantryTypeClass::InfantryTypeClass(char const *name) :
     Crawls(true),
     FireUp(0),
     FireProne(0)
+#if RA2_YURI
+    ,
+    HarvestRate(1)  // Phase 9 m9.3 (gamemd.exe 0x00523778)
+#endif
 {
     memset(Sequence, 0, sizeof(Sequence));
     // m5.2-W: 0x00509B20 allocates the 0x260 bytes with the direction -1
@@ -143,6 +147,9 @@ bool InfantryTypeClass::Read_INI(CCINIClass &ini)
     VehicleThief = ini.Get_Bool(ID, "VehicleThief", VehicleThief);
     Doggie = ini.Get_Bool(ID, "Doggie", Doggie);
     Deployer = ini.Get_Bool(ID, "Deployer", Deployer);
+#if RA2_YURI
+    HarvestRate = ini.Get_Int(ID, "HarvestRate", HarvestRate);  // Phase 9 m9.3: gamemd.exe 0x0052451C
+#endif
     // C4, Engineer and Agent infantry infiltrate.
     if (C4 || Engineer || Agent)
         Infiltrate = true;

@@ -35,6 +35,9 @@ struct AIRulesStruct
     int AIBaseSpacing;                  // +0x10C8 [AI]
     bool CompEasyBonus;                 // +0x1427 [AI]
     int HarvestersPerRefinery;          // +0x1414 [General]
+#if RA2_YURI
+    int HarvestersPerRefineryYR[3];     // gamemd.exe Rules +0x1358 (a list by difficulty; Phase 9 m9.3)
+#endif
     double PlacementDelay;              // +0x518 [General] minutes
     int AIRestrictReplaceTime;          // +0xBE4 [General] frames
     int AISafeDistance;                 // +0xB84 [General] cells (the teams' gather points)

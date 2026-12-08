@@ -96,7 +96,10 @@ enum RTTIType {
     RTTI_PARASITE = 67,
     RTTI_BOMB = 68,
     RTTI_RADSITE = 69,
-    RTTI_TEMPORAL = 70
+    RTTI_TEMPORAL = 70,
+#if RA2_YURI
+    RTTI_SLAVEMANAGER = 0x48,  // Phase 9 m9.3 (gamemd.exe 0x006B1380)
+#endif
 };
 
 class AbstractClass

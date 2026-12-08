@@ -327,6 +327,18 @@ public:
     int SpawnReloadRate;          // +0xB14 frames a returned spawn reloads
     bool MissileSpawn;            // +0xB18 the spawn is a missile (kamikaze)
     // ---- end ----
+#if RA2_YURI
+    // ---- Phase 9 m9.3: the slave miner (gamemd.exe 0x00712170;
+    // SlaveManager.cpp) ----
+    InfantryTypeClass *Enslaves;  // +0xD40 the slave type
+    int SlavesNumber;             // +0xD44
+    int SlaveRegenRate;           // +0xD48 frames until a lost slave is rebuilt
+    int SlaveReloadRate;          // +0xD4C frames a slave waits in the master after an unload
+    bool Slaved;                  // +0xD3E
+    bool ResourceGatherer;        // +0x5EC (the house counter +0x158)
+    bool ResourceDestination;     // +0x5ED (the house counter +0x15C)
+    // ---- end ----
+#endif
     bool Explodes;                // +0xAE2
     bool Turret;                  // +0xAAB
     bool TurretSpins;             // +0xAED
@@ -738,6 +750,9 @@ public:
     bool Crawls;
     int FireUp;                   // +0xB9C
     int FireProne;                // +0xBA0
+#if RA2_YURI
+    int HarvestRate;              // +0xEB8 Phase 9 m9.3: a slave's frames per bale (0x0052451C; 1)
+#endif
 };
 
 /*

@@ -70,6 +70,13 @@ HouseClass::HouseClass(HouseTypeClass *type) :
         strncpy(IniName, type->ID, sizeof(IniName) - 1);
         // Only the sides 0 (Allies) and 1 (Soviets); -1 otherwise.
         Side = type->Side == 0 || type->Side == 1 ? type->Side : -1;
+#if RA2_YURI
+        // Phase 9 m9.3: Yuri's Revenge has a third side (ThirdSide=,
+        // YuriCountry): its AI triggers (Side=3, gamemd.exe 0x0041E720
+        // compares the house's side with 2) and base plans need it.
+        if (type->Side == 2)
+            Side = 2;
+#endif
         for (int i = 0; i < 0x14 && type->UINameText != 0 && type->UINameText[i] != 0; i++)
             UIName[i] = type->UINameText[i];
     }

@@ -22,6 +22,9 @@
 #include "Building.h"  // m5.8
 #include "Economy.h"   // m5.8
 #include "Vox.h"      // m6.2
+#if RA2_YURI
+#include "SlaveManager.h"  // Phase 9 m9.3
+#endif
 
 TypeList<UnitClass *> Units;
 
@@ -55,6 +58,9 @@ UnitClass::UnitClass(UnitTypeClass *type, HouseClass *house) :
     Init_Spawn_Manager();
     // ---- end ----
     Init_Capture_Manager();  // Phase 7: 0x006C1C50's capture part (CaptureManager.cpp)
+#if RA2_YURI
+    Init_Slave_Manager();  // Phase 9 m9.3: gamemd.exe 0x006F3F40's slave part (SlaveManager.cpp)
+#endif
 }
 
 UnitClass::~UnitClass(void)
@@ -234,6 +240,33 @@ int UnitClass::Mission_Hunt(void)
 }
 // --- end m5.5 ---
 
+#if RA2_YURI
+// Phase 9 m9.3: the slave miner's kick of gamemd.exe 0x00740810 /
+// 0x00744100 (Mission_Guard / Mission_Area_Guard): in the mission for
+// SlaveMinerKickFrameDelay= frames and Should_Wake: look for ore again.
+bool UnitClass::Slave_Miner_Kick(void)
+{
+    if (SlaveManager == 0)
+        return false;
+    Read_Slave_Rules();
+    if (SlaveRules.SlaveMinerKickFrameDelay + MissionStartFrame >= Frame || !SlaveManager->Should_Wake())
+        return false;
+    SlaveManager->Resume();
+    RA2Log("m9.3: %s %ld wakes up to look for ore (frame %d)", Name(), UniqueID, Frame);
+    return true;
+}
+
+// gamemd.exe 0x00744100 (YR vtable +0x220): the kick, then FootClass's.
+int UnitClass::Mission_Area_Guard(void)
+{
+    if (Slave_Miner_Kick()) {
+        int delay = Control().Normal_Delay();
+        return Scen.Random.Random_Ranged(0, 2) + delay;
+    }
+    return FootClass::Mission_Area_Guard();
+}
+#endif
+
 // game.exe 0x00704440 (partial, see Unit.h)
 int UnitClass::Mission_Guard(void)
 {
@@ -243,6 +276,14 @@ int UnitClass::Mission_Guard(void)
         int delay = Control().Normal_Delay();
         return Scen.Random.Random_Ranged(0, 2) + delay;
     }
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x00740810 (UnitClass Mission_Guard, YR
+    // vtable +0x21C) starts with the slave miner's kick.
+    if (Slave_Miner_Kick()) {
+        int delay = Control().Normal_Delay();
+        return Scen.Random.Random_Ranged(0, 2) + delay;
+    }
+#endif
     if (Guard_Harvester())  // m5.8 (0x00704445)
         return 1;
     return FootClass::Mission_Guard();
@@ -386,6 +427,14 @@ bool UnitClass::Try_To_Deploy(void)
     Retarget(Aircraft, this, building);
     Retarget(Buildings, this, building);
     building->IsReadyToCommence = true;
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x007393C0 hands the slave manager to the
+    // building (0x006B0D10 Deploying, 0x006AF580 Transfer).
+    if (SlaveManager != 0) {
+        SlaveManager->Deploying();
+        SlaveManager->Transfer(building);
+    }
+#endif
     AI_Base_Deployed(House, building);  // m5.5: the AI's base plan (0x004EF5A0)
     // The strength in proportion (0x006FE52A: ftol(ratio * Strength), >= 1).
     int strength = Ftol_Int(Health_Ratio() * (double)btype->Strength);

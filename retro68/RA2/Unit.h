@@ -72,6 +72,12 @@ public:
     // ported: Harvester= is not read), an AI house's MCV queues Unload,
     // then FootClass::Mission_Guard.
     virtual int Mission_Guard(void);
+#if RA2_YURI
+    // Phase 9 m9.3 (Unit.cpp): gamemd.exe 0x00744100, the slave miner's
+    // kick before FootClass's Area Guard; the kick itself.
+    virtual int Mission_Area_Guard(void);
+    bool Slave_Miner_Kick(void);
+#endif
     // ---- end m5.1 ----
     // --- m5.5: vtable +0x210 (game.exe 0x00702F60): an MCV of a
     // computer house finds its deploy spot and deploys; else

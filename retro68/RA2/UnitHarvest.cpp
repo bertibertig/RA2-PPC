@@ -28,6 +28,9 @@
 #include "Session.h"
 #include "Tiberium.h"
 #include "Type.h"
+#if RA2_YURI
+#include "SlaveManager.h"  // Phase 9 m9.3
+#endif
 #include "Unit.h"
 #include "ra2_platform.h"
 
@@ -500,6 +503,15 @@ bool UnitClass::Harvesting(void)
 int UnitClass::Mission_Harvest(void)
 {
     Read_Economy_Rules();
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x0073E5E0 (YR vtable +0x224): a gatherer
+    // and destination with slaves (the slave miner) drives to a deploy spot
+    // near its destination's ore (SlaveManagerClass 0x006B0DB0).
+    if (Type != 0 && Type->ResourceGatherer && Type->ResourceDestination && SlaveManager != 0) {
+        SlaveManager->Harvest_Order();
+        return Mission_Delay(this);
+    }
+#endif
     if (Type == 0 || (!Type->Harvester && !Type->Weeder))
         return 450;
     if (Type->Dock.Count() == 0 && House != 0 && !House->Is_Human()) {
