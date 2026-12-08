@@ -38,7 +38,8 @@
 #include "Unit.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
-#include "Persist.h"  // NoInitClass
+#include "Persist.h"
+#include "PersistList.h"
 
 SlaveRulesStruct SlaveRules = {
     8 * 256, 14 * 256, 48 * 256, 3 * 256, 150, 1, -1, {0, 0, 0}, {4, 3, 2}};
@@ -335,6 +336,82 @@ SlaveManagerClass::SlaveManagerClass(TechnoClass *owner, InfantryTypeClass *type
     RA2Log("m9.3: %s %ld slave manager: %d x %s, regen %d, reload %d", owner->Name(), owner->UniqueID,
            NodeCount, type != 0 ? type->ID : "-", regen, reload);
 }
+
+// ---- m9.4: save games ----
+
+SlaveManagerClass::SlaveManagerClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Owner(0),
+    SlaveType(0),
+    Count(0),
+    RegenRate(0),
+    ReloadRate(0),
+    NodeCount(0),
+    State(SLAVEMAN_READY),
+    StateFrame(0)
+{
+    for (int i = 0; i < MAX_SLAVES; i++) {
+        Nodes[i].Slave = 0;
+        Nodes[i].State = SLAVE_DEAD;
+        Nodes[i].Timer.Set(0);
+    }
+}
+
+PERSIST_FACTORY(SlaveManagerClass, RTTI_SLAVEMANAGER);
+
+// gamemd.exe 0x006B1170 / 0x006B1300 (the image part, AbstractClass's
+// 0x00410380 / 0x00410320 first).
+void SlaveManagerClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Owner);
+    image.Ptr(0x28, SlaveType);
+    image.I32(0x2C, Count);
+    image.I32(0x30, RegenRate);
+    image.I32(0x34, ReloadRate);
+    if (!image.Loading)
+        image.Put32(0x48, (unsigned)NodeCount);  // the node vector's count
+    Persist_Timer(image, 0x50, UpdateTimer);
+    image.I32(0x5C, State);
+    image.I32(0x60, StateFrame);
+}
+
+bool SlaveManagerClass::Persist_Extra(PersistStream &stream)
+{
+    int count = NodeCount;
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        if (count < 0 || count > 0x100) {
+            stream.Failed = true;
+            return false;
+        }
+        if (count > MAX_SLAVES)
+            Persist_Log("SlaveManager: %d nodes, the port keeps %d", count, (int)MAX_SLAVES);
+    }
+    for (int i = 0; i < count; i++) {
+        SlaveNodeStruct scratch;
+        SlaveNodeStruct &node = i < MAX_SLAVES ? Nodes[i] : scratch;
+        stream.Ptr(node.Slave);
+        stream.I32(node.State);
+        stream.I32(node.Timer.StartFrame);
+        stream.I32(node.Timer.Unused);
+        stream.I32(node.Timer.TimeLeft);
+        if (stream.Failed)
+            return false;
+    }
+    if (stream.Loading)
+        NodeCount = count < MAX_SLAVES ? count : MAX_SLAVES;
+    return !stream.Failed;
+}
+
+void SlaveManagerClass::Persist_Loaded(void)
+{
+    Persist_Log("SlaveManager: owner %s %ld, %d slaves", Owner != 0 ? Owner->Name() : "-",
+                Owner != 0 ? Owner->UniqueID : 0L, NodeCount);
+}
+
+// ---- end m9.4 ----
 
 // gamemd.exe 0x006AF4A0
 SlaveManagerClass::~SlaveManagerClass(void)

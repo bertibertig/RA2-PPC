@@ -78,6 +78,10 @@ bool WeaponTypeClass::Persist_Extra(PersistStream &stream)
 {
     Persist_Type_Ptr_List(stream, Anim);
     Persist_Type_Int_List(stream, Report);
+#if RA2_YURI
+    // gamemd.exe 0x00772EB0: a third list (+0xDC; not kept by the port).
+    Persist_Unkept_List(stream, 4);
+#endif
     return !stream.Failed;
 }
 // ---- end Phase 7 ----

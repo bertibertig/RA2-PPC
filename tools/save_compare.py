@@ -3,6 +3,9 @@
 
     python3 -I tools/save_compare.py A.sav B.sav [--class NAME ...] [--all]
 
+Yuri's Revenge saves (save version 0x2B898) are recognized; compare two
+of them with --all (FIELDS holds game.exe's offsets).
+
 A is usually a Windows save (game.exe 1.006) and B the port's save of the
 same state (RA2_LOAD_FILE=A with RA2_RESAVE_FILE=B: the port loads A and
 saves at once, before any frame runs), or two port saves of one state.
@@ -12,8 +15,10 @@ list, Map +0x1158, are compared). For every pair the fields the port keeps (the
 FIELDS table below: offset, size, kind) are compared; a pointer field is
 compared by what it points at (the class and the index among that class's
 objects in its own save; types by their ID), not by its address. --all
-compares every byte of the image instead (port saves against each other).
-Without --class the classes of FIELDS are compared.
+compares every word of the image instead (port saves against each other;
+a word that is an object's address in both saves is compared by what it
+points at). Without --class the classes of FIELDS are compared (with
+--all every class in the saves).
 
 Prints per class the object counts and the differing fields (at most 10
 lines per class); exits 1 when anything differs. Numbers only.
@@ -25,7 +30,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from save_lzo import decompress_contents, read_save  # noqa: E402
-from save_walk import Desync, Walk  # noqa: E402
+from save_walk import Desync, Walk, WalkYR  # noqa: E402
 
 V, P = "v", "p"  # a value; a pointer (swizzle ID)
 
@@ -59,7 +64,10 @@ def load(path):
     streams = read_save(path)
     state = decompress_contents(streams["CONTENTS"])
     gametype, = struct.unpack_from("<I", streams["GameType"]) if "GameType" in streams else (0,)
-    w = Walk(state, gametype)
+    # Yuri's Revenge saves (gamemd.exe, save version 0x2B898) have their
+    # own layout; FIELDS are game.exe offsets, so compare those with --all.
+    yr = "Internal Version" in streams and struct.unpack_from("<I", streams["Internal Version"])[0] == 0x2B898
+    w = (WalkYR if yr else Walk)(state, gametype)
     try:
         w.walk()
     except Desync as e:
@@ -102,13 +110,21 @@ def compare(a, b, names, every):
         print("%-22s %s  %s" % (key, show(xa[key]), "same" if same else "differs: %s" % (show(xb.get(key)),)))
     for name in names:
         la, lb = ca.get(name, []), cb.get(name, [])
-        fields = [(0x10, len(la[0][1]) - 0x10, V)] if every and la else FIELDS.get(name, [])
+        fields = FIELDS.get(name, [])
+        if every and la:
+            # Word by word; a word that is an announced address in both
+            # saves is compared by what it points at.
+            fields = [(off, 4, "w") for off in range(0x10, len(la[0][1]) & ~3, 4)]
         lines = []
         if len(la) != len(lb):
             lines.append("count %d vs %d" % (len(la), len(lb)))
         for i, ((_, ima), (_, imb)) in enumerate(zip(la, lb)):
             for off, size, kind in fields:
-                if kind == P:
+                if kind == "w":
+                    pa, = struct.unpack_from("<I", ima, off)
+                    pb, = struct.unpack_from("<I", imb, off)
+                    va, vb = (ia[pa], ib[pb]) if pa in ia and pb in ib else (pa, pb)
+                elif kind == P:
                     pa, = struct.unpack_from("<I", ima, off)
                     pb, = struct.unpack_from("<I", imb, off)
                     va = ia.get(pa, "0" if pa == 0 else "unannounced")
@@ -128,8 +144,11 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 2
-    names = [argv[i + 1] for i, x in enumerate(argv) if x == "--class"] or list(FIELDS)
-    bad = compare(load(argv[0]), load(argv[1]), names, "--all" in argv)
+    a, b = load(argv[0]), load(argv[1])
+    names = [argv[i + 1] for i, x in enumerate(argv) if x == "--class"]
+    if not names:
+        names = sorted(set(a[0]) | set(b[0])) if "--all" in argv else list(FIELDS)
+    bad = compare(a, b, names, "--all" in argv)
     return 1 if bad else 0
 
 

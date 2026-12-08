@@ -107,6 +107,11 @@ bool InfantryTypeClass::Persist_Extra(PersistStream &stream)
     Persist_Unkept_List(stream, 4);
     Persist_Type_Ptr_List(stream, DeadBodies);
     Persist_Type_Ptr_List(stream, DeathAnims);
+#if RA2_YURI
+    // gamemd.exe 0x00524B60: its sequence block (*(+0xE3C)) is 0x5E8
+    // bytes; rules data, dropped on load, written as zeros (m9.4).
+    return stream.Skip(0x5E8);
+#endif
     if (stream.Loading)
         return stream.Skip(0x260);
     for (int i = 0; i < DO_COUNT; i++) {

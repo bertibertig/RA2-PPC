@@ -26,8 +26,8 @@
 // Civilian side's house (0x006B0AE0); a slave's death or removal empties
 // its node (0x006B0A20).
 //
-// Not ported: the save-game Load/Save (0x006B1170 / 0x006B1300; the YR
-// save format is a later milestone), the build-down anim of the deployed
+// Save games (m9.4): Load 0x006B1170 / Save 0x006B1300 (PersistYR).
+// Not ported: the build-down anim of the deployed
 // miner's undeploy (BuildingClass Mission_Selling with UndeploysInto=:
 // the port swaps building and unit at once, Undeploy), the player's own
 // undeploy order, the master's capture by mind control or a chrono
@@ -100,6 +100,19 @@ public:
 
     virtual RTTIType What_Am_I(void) const { return RTTI_SLAVEMANAGER; }  // 0x006B1380: 0x48
     virtual int Size_Of(void) const { return 0x64; }                      // 0x006B1370
+
+    // ---- m9.4: save games (Persist.h) ----
+    // The factory's constructor (the loader adds the object to Array).
+    explicit SlaveManagerClass(NoInitClass const &x);
+    // gamemd.exe 0x006B1170 / 0x006B1300: the image at gamemd.exe's
+    // offsets (this class has no game.exe layout), then the nodes: u32
+    // count and 0x14 bytes each (+0x00 the slave, swizzled; +0x04 the
+    // state; +0x08 the timer). Load swizzles +0x24 and +0x28.
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    // The slaves' masters (TechnoClass +0x2DC) come with the technos.
+    virtual void Persist_Loaded(void);
+    // ---- end m9.4 ----
 
     // gamemd.exe 0x006AF1A0 (owner, slave type, count, regen, reload):
     // the slaves are made at once, in limbo; into the vector 0x00B0B5F0.

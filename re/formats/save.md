@@ -204,3 +204,51 @@ state the port does not keep are written zeroed or empty with the same
 lengths (so save_walk.py parses port saves) and skipped on load; records
 of classes it does not persist yet are skipped by their CLSID, Size_Of
 and the extras above.
+
+## Yuri's Revenge (gamemd.exe 1.001, m9.4)
+
+Same container, streams and record format; "Internal Version" is
+0x2B898 (the load dialog 0x00559C20 lists only these). The CLSIDs are
+game.exe's; new classes AirstrikeClass (0x60 bytes, no extras), DiskLaserClass
+(0x40, no extras) and SlaveManagerClass (0x64). Image sizes: `python3 -I
+tools/save_classes.py --yr` (41 classes grew); locomotors Jumpjet 0x98,
+Rocket 0x60, the others as above. `tools/save_walk.py` recognizes the
+version (or `--yr`) and walks the YR order.
+
+Put_All 0x0067D300 (differences to the table above):
+
+| # | Block | Content |
+|---|---|---|
+| 1 | Scenario (0x00689310) | 0x3740-byte image, 3 × vec 4 |
+| 3 | Rules (0x00674730) | 0x18C0-byte image, 28 inline and 78 helper lists (vec 4), then 16 × 3 bytes (0x006614F0); image +0xDC sizes the veinhole array |
+| 5 | Map (MouseClass 0x005BE6D0) | as RA2; u32 Scen +0x1258 (theater); the 0x556C-byte image with img[+0x6C] × 4 bytes and 13 × img[+0x4C] × 2 bytes; vec 16 (+0x60/+0x54); the cells; vec 4 (+0x116C); vec 4 (+0xE4) |
+| 7 | Globals (0x0067F7E0) | as RA2, the ion storm (0x00539890) with 4 more ints (50 bytes), the crate tables raw 0x4C + 0x4C + 0x98 + 0x13 + 0x400 + 4 |
+| 10 | Inline vectors | the 21 of RA2, then TActions [B0E65C] and TEvents [B0F1A4] |
+| 11 | Helpers | RA2's list without TActions/TEvents (21 vectors) |
+| 12 | Super timers [0x00A83D54] | vec 4, then vec 4 [0x008B41E4] (new) |
+| 14 | Veinholes (0x0074ED60) | map image +0xF8/+0xF4, monster image 0x108, Rules +0xDC × 8 |
+| 15 | Radar events (0x006607D0) | as RA2 |
+| 16 | Managers | objects each: CaptureManagers [89E0F0], DiskLasers [8A0208], Parasites [AC4910], Temporals [B0EC60], Airstrikes [889FB8], SpawnManagers [B0B880], SlaveManagers [B0B5F0] |
+| 17-21 | Aircraft tracker (0x00413850), kamikaze (0x0054E750), bomb list (0x004391C0), bombs, RadSites | as RA2 |
+| 22 | Session (0x0069B560) | only in a skirmish (GameType 5): u32 0x12C, then 0x12C bytes |
+| 23-25 | Static sounds (0x00751620), Vox (0x007533B0), theme (0x00721010) | as RA2 |
+
+Class extras that differ:
+
+| Class | Extras |
+|---|---|
+| TechnoTypes | 20 × vec 4 (two more after DieSound: +0x4F4, +0x510) |
+| InfantryType | then 3 × vec 4 and 0x5E8 raw bytes |
+| House (0x00504080) | 0x78 raw (BaseClass, +0x5700), vec 16, vec 4, vec 4; 12 counters, each u32 total then vec 4 (CounterClass 0x0049FB70); vec 4 (+0x258), vec 4 (+0x3C), vec 8 (+0x5608), vec 8 (+0x5620); 11 × vec 4 (+0x54..+0x144), vec 8 (+0x170: pointer and two shorts); u32 flag and object (+0x57E0) |
+| WarheadType (0x0075E2C0) | 3 × vec 4 (+0x108, +0x190, +0x1AC) |
+| WeaponType (0x00772EB0) | 3 × vec 4 (+0xF8, +0xC0, +0xDC) |
+| CaptureManager (0x004728E0 / 0x00472720) | u32 count, per node the original house (node +4) and the victim (node +0) |
+| SlaveManager (0x006B1300 / 0x006B1170) | u32 count, per node 0x14 bytes: slave (swizzled), state, timer |
+
+The port keeps game.exe's offsets in its Persist functions; under
+RA2_YURI each image goes through the class's table in
+retro68/RA2/PersistYR.cpp ({game.exe offset, size, gamemd.exe offset});
+fields only gamemd.exe has are written through `PersistImage::Raw()`.
+YR_SKIRMISH.SAV (gamemd.exe under Proton, a 60-second XMP29U2
+skirmish): 7,799,301 bytes of state, 10,294 objects, every byte
+consumed.

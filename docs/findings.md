@@ -7504,3 +7504,65 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   10752, unchanged) and Russians (defeat at 48117, before ~40700: the walker
   scatter changes the run; close to the 50000 limit), phase9-yr-super,
   phase9-yr-mind, phase9-yr-gattling pass.
+
+## Phase 9 m9.4: YR saves (2026-12-08)
+
+- gamemd.exe 1.001 writes the same compound file as game.exe (15 streams,
+  CONTENTS in LZO blocks, "Internal Version" 0x2B898) and the same record
+  format (CLSID, u32 old address, the Size_Of() image, the class's
+  extras). The CLSIDs are the same in both exes; new are AirstrikeClass
+  70de3921-1e26-11d5-8f95-00a024834b9c (0x60 bytes), DiskLaserClass
+  5230c9a8-846a-47ec-bda2-7e95445e1d49 (0x40) and SlaveManagerClass
+  335aafe4-2da6-11d5-be22-00104b62a16c (0x64). 41 classes grew (UnitClass
+  0x7D0 -> 0x8E8, HouseClass 0x15F90 -> 0x160B8, ...; `tools/save_classes.py
+  --yr`), locomotors Jumpjet 0x90 -> 0x98 and Rocket 0x58 -> 0x60.
+- Put_All 0x0067D300 differs from game.exe's in: the scenario image
+  0x3740 (0x00689310), the rules image 0x18C0 with 28 inline and 78
+  helper lists and 16 x 3 bytes after them (0x006614F0), the map image
+  0x556C with its counts at +0x4C/+0x6C and the theater from Scen +0x1258,
+  the ion storm's 4 more ints (0x00539890), 23 inline vectors (TActions
+  0x00B0E65C and TEvents 0x00B0F1A4 among them) and 21 by the helper, a
+  new list after the super timers (0x008B41E4), seven manager vectors
+  (CaptureManagers, DiskLasers, Parasites, Temporals, Airstrikes,
+  SpawnManagers, SlaveManagers) and a 0x12C-byte session block
+  (0x0069B560). re/formats/save.md "Yuri's Revenge" has the order.
+- Class extras that changed: TechnoTypeClass 0x00716DC0 two more lists
+  after DieSound; InfantryTypeClass's sequence block 0x5E8 bytes; HouseClass
+  0x00504080 twelve counters with their u32 total first (CounterClass
+  0x0049FB70), 11 building lists and one of 8-byte items; WarheadTypeClass
+  three lists, WeaponTypeClass a third list; CaptureManagerClass 0x004728E0
+  per node the original house then the victim (the load 0x00472720 makes
+  0x14-byte nodes and starts the link timer at the current frame);
+  SlaveManagerClass 0x006B1300 a vector of 0x14-byte nodes (slave, state,
+  timer; the load swizzles the slave, +0x24, +0x28).
+- Field moves (PersistYR.cpp): found by aligning the matched function pairs
+  of re/symbols/match_gamemd_game.csv and the vtable slots of both exes
+  (same instructions, other displacements off `this`, of the Scen and Map
+  globals and of absolute addresses), checked against the YR class layouts
+  (offsets and names only) and against YR_SKIRMISH.SAV: every pointer field
+  of game.exe's saves (REF_ALL01T, REF_SAVE4823) is a pointer or zero at
+  its YR place, other fields have the same kind of values. ObjectClass
+  grew 0x14 bytes (two audio controllers at +0x3C, flags +0x80..+0x84),
+  MissionClass 4 (an accumulated time), TechnoClass to 0x520 (gattling
+  +0x138..+0x148, drains, airstrike, Berzerk, locomotor links, the
+  managers +0x2D0..+0x2DC, eight particle systems, YR sound controllers;
+  RA2's TarCom +0x228 is +0x2B4), FootClass to 0x6C0 (the magnetron flags,
+  the bio reactor/occupy orders). The scenario adds 601 waypoints, the map
+  header, 50 global variables before the local ones and the dominator
+  lighting; RA2's "allied" flag (+0x2239) is the player's side index
+  (+0x34B8) in YR.
+- gamemd.exe's VeterancyStruct is a float (+0x150, compared as one in
+  0x0074FF90); game.exe's is a double (+0x118, 0x007133A0).
+- Host (RA2_YURI): YR_SKIRMISH.SAV (gamemd.exe under Proton, 60 s of
+  XMP29U2) loads from the main menu ("swizzle: 10282 announced, 2245
+  pointers, 0 unknown", "Get_All: 10208 objects loaded") and during a game
+  and plays on (the AI's harvester, radar and spy plane as after the
+  save). Its resave compared field by field with the original through the
+  tables: equal except the mission timer's unused word, facing timers,
+  path directions and the cell tints (the port's lighting). The port's
+  own round trip (phase9-yr-persist.txt, saved at 8000, loaded at 8100,
+  saved again, played to 12000) parses to the last byte and compares
+  equal except the cell tints of 461 cells and Tactical's redraw flag.
+- After a load the map's 3 triggers and tags of XMP29U2 exist again
+  (re-read with the scenario; the save had none left). Not YR-specific;
+  docs/todo.md.

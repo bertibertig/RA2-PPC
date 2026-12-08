@@ -2319,7 +2319,9 @@ m9.2 — front end
       (PowerBook off); the German RA2 regression is unchanged.
 - [ ] Trackbar grip 1 px further right than in ra2ref (the code is the same
       in both exes, so RA2 probably has it too; Ownrctrl.cpp 0x005FB270).
-- [ ] Open, not reachable yet: load dialog with YR saves (m9.4), credits,
+- [x] Load dialog with YR saves: loads gamemd.exe's skirmish save (m9.4,
+      tests/autotest/phase9-yr-menuload.txt).
+- [ ] Open, not reachable yet: credits,
       the WOL/network/score screens' YR art (0x0060CF00 table, notes in
       docs/findings.md), YR versions of the phase3 scripts.
 
@@ -2409,7 +2411,7 @@ YR combat")
       each link for MindControlAttackLineFrames after the capture),
       screen shake on overload, MindControlDecision= of team types,
       PermaControlledAnimationType (dominator, super weapon agent), the
-      bio reactor fate, YR save layout of the capture manager.
+      bio reactor fate.
 - [ ] Grinder: the exact path into the grinder's cell (Can_Enter_Cell
       0x0073F0A0), the passengers' refunds, the grinder's anim, the human
       player's "enter grinder" action (What_Action 0x0073FD50).
@@ -2420,6 +2422,39 @@ YR combat")
       Siege Chopper deploy, Robot Tank PoweredUnit, Battle Fortress
       OpenTopped firing, Virus poison cloud, Brute, Psychic Sensor/Tower,
       Boomer.
+
+m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
+re/formats/save.md "Yuri's Revenge")
+- [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
+      block size; tools/save_walk.py reads YR saves (save version 0x2B898)
+      to the last byte, tools/save_compare.py compares them (--all: word by
+      word, pointers by what they point at).
+- [x] RA2_YURI build: saves and loads in gamemd.exe's format. The
+      persisted classes keep game.exe's offsets; PersistYR.cpp maps them to
+      gamemd.exe's (20 classes, the scenario and the map image); YR-only
+      fields through `PersistImage::Raw()` (techno gattling/slave/mind
+      control fields, the scenario's side index, the float veterancy).
+- [x] New records: SlaveManagerClass (0x006B1170/0x006B1300, nodes),
+      CaptureManagerClass in gamemd.exe's node format (0x00472720/
+      0x004728E0); AirstrikeClass and DiskLaserClass skipped (not ported).
+- [x] gamemd.exe's YR_SKIRMISH.SAV loads from the main menu and during a
+      game and plays on (phase9-yr-menuload.txt, phase9-yr-load-windows.txt);
+      the port's own YR saves round-trip (phase9-yr-persist.txt; YRTEST and
+      YRTEST2 equal except cell tints and Tactical's redraw flag).
+- [ ] After a load the scenario's map triggers and tags come back (3 in
+      XMP29U2: the save had none left, the port re-reads the map and only
+      Free_Houses' triggers go). Check against game.exe/gamemd.exe's
+      Clear_Scenario order; RA2 likely has the same.
+- [ ] Cell tints after a load (+0x110..+0x114): the port writes 1000/1000
+      where gamemd.exe has the scenario's green/blue (800/680); the
+      port's lighting model, not the format.
+- [ ] YR types not in the port's rules (AnimTypes D, WCLBOLT2, MINDANIMR,
+      weapons CRSuperMindBlast, UC*): the records' pointers go to 0.
+- [ ] Fields of classes not exercised yet (no objects in the test saves):
+      Bullet, Particle, Jumpjet/Rocket locomotors, TAction text, Trigger
+      (from the YR layouts and code, not checked against a save); a YR
+      campaign save (ScenarioClass campaign fields, Scen variables).
+- [ ] Mac build: YR save/load on QEMU and the PowerBook.
 
 English (m9.5)
 - [x] English data: the owner's Steam install (path in local.env only;

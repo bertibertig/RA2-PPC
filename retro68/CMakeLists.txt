@@ -120,6 +120,7 @@ set(RA2_GAME_SOURCES
     RA2/Wwmous.cpp
     RA2/Abstract.cpp
     RA2/Persist.cpp
+    RA2/PersistYR.cpp  # Phase 9 m9.4: gamemd.exe's object layouts
     RA2/Saveload.cpp
     RA2/PersistTest.cpp  # Phase 7 test harness (RA2_PERSIST_TEST, RA2_PERSIST_STATE)
     RA2/AbsType.cpp

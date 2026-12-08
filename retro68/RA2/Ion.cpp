@@ -371,6 +371,14 @@ bool Ion_Storm_Persist(PersistStream &stream)
     stream.I16(StormCell.X);
     stream.I16(StormCell.Y);
     stream.Ptr(StormHouse);
+#if RA2_YURI
+    // gamemd.exe 0x00539890 writes four more ints here (0x00A9F9CC,
+    // 0x00A9FA48, 0x00A9FACC, 0x00A9FAC8; not kept by the port).
+    for (int i = 0; i < 4; i++) {
+        zero = 0;
+        stream.I32(zero);
+    }
+#endif
     if (!Persist_Storm_List(stream, Strikes) || !Persist_Storm_List(stream, Clouds) ||
         !Persist_Storm_List(stream, Bolts))
         return false;
