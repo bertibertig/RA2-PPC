@@ -1088,3 +1088,18 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Klonfabrik (Phase 9, m9.3, d0bf93f; auch RA2): mit
       Klonfabrik kommt jeder Infanterist aus der Kaserne ein zweites Mal
       aus der Klonfabrik (zwei Fabriken: zweimal).
+- [ ] Yuris Rache Alliierte Mission 1 (Phase 9, m9.4, noch nicht
+      committet): Kampagne Alliierte, ALL01 bis zum Sieg spielen. Die
+      Verstärkungen kommen an ihren Wegpunkten (nicht oben links), die
+      Pioniere übernehmen die Kraftwerke, danach meldet sich die Stromversorgung,
+      der Dominator auf Alcatraz wird zerstört, Sieg und Punkteschirm,
+      danach startet ALL02.
+- [ ] Yuris Rache Sowjet Mission 1 (Phase 9, m9.4, noch nicht
+      committet): Seeteil mit U-Booten/Kraken bis zur Landung; Boris
+      kommt, blinkt und meldet sich, danach geht das Briefing weiter
+      (vorher blieb es nach Boris stehen). Prüfen, ob die gelandeten
+      Panzer und Pioniere Befehlen folgen.
+- [ ] Trigger mit „wenig Strom“ (Phase 9, m9.4, auch RA2, noch nicht
+      committet): Missionen, die auf niedrigen Strom reagieren, lösen
+      jetzt wirklich bei Strommangel aus; wiederholende Trigger feuern
+      nicht mehr jedes Bild.

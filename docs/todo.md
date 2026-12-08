@@ -2413,6 +2413,35 @@ YR combat")
       OpenTopped firing, Virus poison cloud, Brute, Psychic Sensor/Tower,
       Boomer.
 
+m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
+- [x] YR trigger events 0x3A..0x3D (power full, entered or overflown by,
+      techno type exists / does not exist), the 4th event token; low power
+      real in both builds.
+- [x] 702 waypoints in YR (reinforcements at DX, ST, ...).
+- [x] Register_Event keeps only object events (both builds; repeating
+      tags no longer fire every frame).
+- [x] Team script actions 42 (change facing) and 50 (flash; the flash is
+      not drawn yet).
+- [x] ALL01umd won on the host (tests/autotest/phase9-yr-all01-win.txt;
+      the dominator on Alcatraz is blown up by the script, no land path).
+- [ ] SOV01umd: after SP2.13_Unlock (frame 6620) the land units unloaded
+      by the transport teams do not follow the player's orders (HTNK stay
+      in MISSION_STOP); then capture CATIME01 (142,96) and full power.
+- [ ] ALL02umd: a scripted play (idle the player is overrun at frame 8163);
+      team script actions 16, 60, 61, 62; trigger actions 74, 81.
+- [ ] SOV02 and later: scripted plays; not tried beyond an idle start.
+- [ ] YR trigger actions 0x76..0x91 (destroy all of a house, create at a
+      waypoint, screen effect, super weapon charge, rebuild base nodes,
+      ...), trigger actions 0, 16, 18, 32, 38, 99, 101, 111, 112.
+- [ ] Team script actions 14 (load onto transport), 16 (patrol), 59 (YR:
+      attack the building at a waypoint, 0x006ECA70); script action 46's
+      building type index in YR (a French dreadnought shot a GAPILL).
+- [ ] Draw the flash of team script action 50 (TechnoClass +0xD8).
+- [ ] YR save layout (702 waypoints, event +0x38, action +0x90).
+- [ ] YR score screen art.
+- [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
+      one after the other (the script sends both at once).
+
 English (m9.5)
 - [x] English data: the owner's Steam install (path in local.env only;
       docs/findings.md "Phase 9 m9.5: the English Steam install"). Same data as the

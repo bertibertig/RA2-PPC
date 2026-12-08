@@ -464,7 +464,9 @@ void Scenario_Persist(PersistImage &image)
     image.I32(0x610, Scen.CDifficulty);
     image.I32(0x614, Scen.ElapsedTimeStart);
     image.I32(0x61C, Scen.ElapsedTimeTotal);
-    for (int i = 0; i < WAYPOINT_COUNT; i++)
+    // game.exe's 101 waypoints; YR's save layout (702, the rest of Scen
+    // shifted) is open (docs/todo.md m9.4).
+    for (int i = 0; i < WAYPOINT_SAVE_COUNT; i++)
         image.Cell(0x632 + 4 * i, Scen.Waypoints[i]);
     // The mission timer (CDTimerClass +0x7C8) and its caption: the label
     // +0x7D8; the load (0x0066124D) makes +0x7D4 its CSF string again.

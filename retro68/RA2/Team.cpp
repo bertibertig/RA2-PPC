@@ -1135,6 +1135,40 @@ void TeamClass::AI(void)
         StepCompleted = true;
         break;
     // ---- end ----
+    // ---- Phase 9 m9.4 (YR campaigns): script action 42 ----
+    case 42:
+        // game.exe 0x006BC070 / gamemd.exe 0x006EDCA0 (Change Facing):
+        // every member whose locomotor stands (vtable +0x10 Is_Moving)
+        // turns (+0x4C Do_Turn) to (Argument & 7) << 13 unless its body
+        // faces Argument << 13 already; the line is done once no member
+        // moves (YR ALL01's French dreadnoughts start with it).
+        {
+            bool done = true;
+            for (int i = 0; i < Members.Count(); i++) {
+                FootClass *member = Members[i];
+                if (member->Locomotor == 0)
+                    continue;
+                if (member->Locomotor->Is_Moving()) {
+                    done = false;
+                    continue;
+                }
+                if (member->PrimaryFacing.Current() != (short)(line.Argument << 13))
+                    member->Locomotor->Do_Turn((short)((line.Argument & 7) << 13));
+            }
+            if (done)
+                StepCompleted = true;
+        }
+        break;
+    case 50:
+        // game.exe 0x006B7AD0 case 0x32 (Flash): on the line's first pass
+        // every member gets its flash count (TechnoClass +0xD8) set to
+        // Argument frames and the line is done. The port does not draw
+        // the flash yet (docs/todo.md m9.4); the step completes as in the
+        // exe (YR SOV01's "Boris Intro" 50,200 then sets local 23).
+        if (first && Members.Count() > 0)
+            StepCompleted = true;
+        break;
+    // ---- end ----
     default:
         // m5.5: the AI teams' actions (HouseAI.cpp)
         if (AI_Team_Script(this, line.Action, line.Argument, first))

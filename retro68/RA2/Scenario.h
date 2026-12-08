@@ -52,7 +52,14 @@ int const SAVEGAME_VERSION = 0x288CC;
 class CCINIClass;
 
 enum {
+#if RA2_YURI
+    // gamemd.exe 0x0068BD80 (Is_Waypoint_Valid), 0x0068BDC0 (Read): 0x2BE
+    // waypoints ("A".."ZZ"; YR's maps use them, ALL01umd up to 700).
+    WAYPOINT_COUNT = 702,      // Scen +0x632 CellStruct[702]
+#else
     WAYPOINT_COUNT = 101,      // Scen +0x632 CellStruct[101]
+#endif
+    WAYPOINT_SAVE_COUNT = 101, // game.exe's save image (Scen +0x632..+0x7C6)
     WAYPOINT_HOME = 0x62,      // [Basic] HomeCell default (98)
     VARIABLE_COUNT = 50        // [VariableNames]
 };
