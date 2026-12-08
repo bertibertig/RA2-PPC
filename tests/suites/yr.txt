@@ -1,0 +1,12 @@
+ai-americans phase9-yr-ai.txt RA2_AI_COUNTRY=Americans RA2_PLAYER_COUNTRY=Russians
+ai-russians phase9-yr-ai.txt RA2_AI_COUNTRY=Russians RA2_PLAYER_COUNTRY=Americans
+ai-yuri phase9-yr-ai.txt RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans
+super-psydom phase9-yr-super.txt RA2_SUPER_TEST=psydom RA2_PLAYER_COUNTRY=YuriCountry RA2_AI_COUNTRY=Americans
+super-mutator phase9-yr-super.txt RA2_SUPER_TEST=mutator RA2_PLAYER_COUNTRY=YuriCountry RA2_AI_COUNTRY=Americans
+super-shield phase9-yr-super.txt RA2_SUPER_TEST=shield RA2_PLAYER_COUNTRY=Americans RA2_AI_COUNTRY=YuriCountry
+super-ai-psydom phase9-yr-super.txt RA2_SUPER_TEST=psydom RA2_SUPER_TEST_AI=1 RA2_PLAYER_COUNTRY=Americans RA2_AI_COUNTRY=YuriCountry
+gattling phase9-yr-gattling.txt RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans
+mind phase9-yr-mind.txt RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans
+frontend phase9-yr-frontend.txt
+menu phase9-yr-menu.txt
+persist phase9-yr-persist.txt RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans

@@ -1,5 +1,44 @@
 # Todo
 
+## Continue here (handoff 2026-12-08 → 2026-12-09)
+
+State at 0bd98bd (main, 52 commits ahead of origin/main): m9.3 and m9.5
+done, m9.4 YR saves and ALL01 done, m9.6 open. Details in the Phase 9
+section below and docs/plan.md "Status 2026-12-08".
+
+1. **Push.** `git push origin main` was refused by the auto-mode
+   permission check ("Sensitive Information Leakage"). The 52 commits were
+   reviewed: no game data, saves, screenshots, IPs or local paths, no
+   local.env. docs/benchmarks/2026-12-08-ibook-classic.json (a635b66)
+   comes from another session. The owner pushes, or allows the push.
+2. **PowerBook after its restart** (it froze in phase9-yr-ai at game frame
+   ~19700): first fetch RA2PPC-Debug.log from the Mac folder of project
+   `ra2-yuri` (RA2MD-PPC). Then look at memory: only 7.5–10 MB free in the
+   partition during a YR game (RA2: ~32 MB). Decide the partition size or
+   the caching (CONQMD/CAMEOMD, rulesmd/artmd) and rerun phase9-yr-ai with
+   the newest build (m9.6 block below).
+3. **m9.6:** YR frame rate on the PowerBook (perf scripts, 33 ms busy per
+   frame at 800x600, `ra2-profile` skill), then the 8.6 check in
+   DingusPPC. If the PowerBook stays off: QEMU (never the G4).
+4. **Rerun the YR tests on the Mac** with the build after all merges
+   (QEMU + PowerBook): phase9-yr-ai (3 sides), -super, -gattling, -mind,
+   -persist, -menuload; English: phase3-menu, phase5-build.
+5. **m9.4 campaigns:** SOV01umd (blockers: the paradropped engineers'
+   plane is hit, event 32 building index, long attack orders), then
+   ALL02umd and later missions (items below).
+6. **German RA2 regressions:** phase7-sov05-win fails since b09241d
+   (faithful walker scatter, the IFV at 75,46 survives; seven play
+   variants tried, see below). Next idea: port TACTION_ALL_TO_HUNT /
+   AI_All_To_Hunt (game.exe 0x004EC420) or a new play plan. sov09/sov11
+   time out (older than Phase 9).
+7. Later in Phase 9: YR units not started (Magnetron, Floating Disc,
+   Boris), the YR UI items below, and the German Steam version as soon as
+   its data are there.
+
+Phase 9 exit criterion: English and YR builds pass the same autotests as
+German RA2. Host suites: `tools/host_suite.sh german|english|yuri JOBS
+[LIST]` (lists in tests/suites/, results in .host-out-suite-<variant>/).
+
 Current phase: **Phase 8 done 2026-12-07** (performance and the minimum
 Mac: busy battle at 800x600 on the PowerBook 17.4 ms per frame, final
 requirements in docs/requirements.md). **Phase 9 started 2026-12-07:
