@@ -475,6 +475,25 @@ static FILE *OpenRead(const char *hostPath)
     if (HOpenDF(0, 0, name, fsRdPerm, &refNum) != noErr &&
         HOpen(0, 0, name, fsRdPerm, &refNum) != noErr)
         return NULL;
+    {
+        /* Port (Phase 9): a Finder alias stands for the file it points
+           to, so the Yuri's Revenge and English folders can share Red
+           Alert 2's archives with the German one. An alias has an empty
+           data fork; only such a file is resolved (no cost for others). */
+        long eof = 0;
+        FSSpec spec;
+        Boolean folder, aliased;
+
+        if (GetEOF(refNum, &eof) == noErr && eof == 0 && FSMakeFSSpec(0, 0, name, &spec) == noErr &&
+            ResolveAliasFile(&spec, true, &folder, &aliased) == noErr && aliased && !folder) {
+            short target;
+
+            if (FSpOpenDF(&spec, fsRdPerm, &target) == noErr) {
+                FSClose(refNum);
+                refNum = target;
+            }
+        }
+    }
     file = fdopen(refNum + 10, "rb");
     if (file == NULL)
         FSClose(refNum);
