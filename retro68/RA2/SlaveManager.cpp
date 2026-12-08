@@ -142,8 +142,17 @@ void Slave_Queue_Harvest(InfantryClass *slave)
 void Limbo_Slave(InfantryClass *slave)
 {
     slave->Transmit_To_All(RADIO_OVER_OUT);
-    if (slave->IsDown && slave->Locomotor != 0)
+    if (slave->IsDown && slave->Locomotor != 0) {
         slave->Locomotor->Mark_All_Occupation_Bits(0);
+        // Port: a slave next to the dock is home while it still walks (see
+        // Slaves_AI), so its walker may hold a head-to spot. The exe's
+        // slave goes in standing in the dock cell, with none. Its spot is
+        // free now; the walker forgets it, else the next Set_Head_To after
+        // the Unlimbo clears the old spot instead of the new one and the
+        // new cell keeps a phantom infantry bit for good (m9.3: the base
+        // filled with them and walled the slaves in).
+        slave->Locomotor->Force_Immediate_Destination(Make_Coord(0, 0, 0));
+    }
     slave->Limbo_Movement();
     slave->Limbo();
 }
@@ -250,9 +259,14 @@ CellStruct Slave_Search_Tiberium(TechnoClass *techno, int radius)
         return static_cast<FootClass *>(techno)->Search_For_Tiberium(radius);
     // The building's search: from its centre's cell, the richest ore of
     // the first ring that has any (no zone or entry test).
+    // Port (m9.3): ore under a building is skipped, the port's slaves
+    // cannot harvest it (UnitHarvest.cpp Can_Harvest_Cell); else the ore
+    // under the master itself keeps a mined-out master from moving on (the
+    // exe's miners moved on at about frame 11000 of phase9-yr-ai, the
+    // port's stayed for good).
     CellStruct own = Coord_Cell(techno->Center_Coord());
     CellClass *here = Map[own];
-    if (here != 0 && here->LandType == LAND_TIBERIUM)
+    if (here != 0 && here->LandType == LAND_TIBERIUM && (here->OccupationFlags & OCCUPY_BUILDING) == 0)
         return own;
     CellStruct best = Make_Cell(0, 0);
     int best_value = -1;
@@ -264,7 +278,7 @@ CellStruct Slave_Search_Tiberium(TechnoClass *techno, int radius)
                 if (!Map.Coordinates_Legal(cells[k]))
                     continue;
                 CellClass *cell = Map[cells[k]];
-                if (cell == 0 || cell->LandType != LAND_TIBERIUM)
+                if (cell == 0 || cell->LandType != LAND_TIBERIUM || (cell->OccupationFlags & OCCUPY_BUILDING) != 0)
                     continue;
                 int value = cell->Tiberium_Value();
                 if (value > best_value) {

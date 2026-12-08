@@ -119,6 +119,9 @@ RulesClass::RulesClass(void) :
     GDIPowerTurbine(0),
     NodRegularPower(0),
     NodAdvancedPower(0),
+#if RA2_YURI
+    ThirdPowerPlant(0),
+#endif
     GDIFirestormGenerator(0),
     GDIHunterSeeker(0),
     NodHunterSeeker(0),
@@ -413,6 +416,10 @@ void RulesClass::General(CCINIClass &ini)
     GDIPowerTurbine = Read_Ref(ini, s, "GDIPowerTurbine", GDIPowerTurbine);
     NodRegularPower = Read_Ref(ini, s, "NodRegularPower", NodRegularPower);
     NodAdvancedPower = Read_Ref(ini, s, "NodAdvancedPower", NodAdvancedPower);
+#if RA2_YURI
+    // gamemd.exe 0x0066D530 (0x0066E2xx): Yuri's power plant for the AI.
+    ThirdPowerPlant = Read_Ref(ini, s, "ThirdPowerPlant", ThirdPowerPlant);
+#endif
     GDIFirestormGenerator = Read_Ref(ini, s, "GDIFirestormGenerator", GDIFirestormGenerator);
     GDIHunterSeeker = Read_Ref(ini, s, "GDIHunterSeeker", GDIHunterSeeker);
     NodHunterSeeker = Read_Ref(ini, s, "NodHunterSeeker", NodHunterSeeker);
