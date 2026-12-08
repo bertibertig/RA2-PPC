@@ -32,10 +32,12 @@ ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT_DIR/tools/local-env.sh"
 ENGINE="${EMU_ENGINE:-qemu}"
 YURI="${RA2_YURI:-0}"
+LANGUAGE="${RA2_LANGUAGE:-german}"
 if [[ "$YURI" == 1 ]]; then
     BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-yuri-debug}"
+    [[ "$LANGUAGE" == english ]] && BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-yuri-english-debug}"
 else
-    BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-german-debug}"
+    BUILD_DIR="${RA2_BUILD_DIR:-$ROOT_DIR/retro68/build-$LANGUAGE-debug}"
 fi
 WORK_DIR="${EMU_WORK_DIR:?set EMU_WORK_DIR in local.env (see local.env.example)}"
 OUT_DIR="${EMU_OUT_DIR:-$ROOT_DIR/.emu-out}"
@@ -92,10 +94,14 @@ case "$ENGINE" in
 esac
 # The OS base images under EMU_WORK_DIR are shared read-only with other
 # ports (e.g. JA2 PPC); this port's working copies live in EMU_RUN_DIR.
+# The English build (RA2_LANGUAGE=english, its data from another install,
+# Phase 9) gets its own working copies: ra2-en, ra2-yuri-en.
+SUFFIX=
+[[ "$LANGUAGE" == english ]] && SUFFIX=-en
 if [[ "$YURI" == 1 ]]; then
-    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2-yuri}"
+    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2-yuri$SUFFIX}"
 else
-    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2}"
+    RUN_DIR="${EMU_RUN_DIR:-$WORK_DIR/ra2$SUFFIX}"
 fi
 mkdir -p "$RUN_DIR"
 WORK_IMAGE="$RUN_DIR/$ENGINE-work.img"
@@ -202,6 +208,12 @@ copy_data() {
             continue
         fi
         hfs hdel -r "$folder:$file" 2>/dev/null || true
+        # Installs that spell an item in capitals (Steam: MULTI.MIX).
+        if [[ ! -e "$source/$file" ]]; then
+            local real
+            real=$(cd "$source" && ls -1 | grep -i -x -F -- "$file" | head -n 1 || true)
+            [[ -n "$real" ]] && { hfs hdel -r "$folder:$real" 2>/dev/null || true; file=$real; }
+        fi
         if [[ -d "$source/$file" ]]; then
             copy_tree "$source/$file" "$folder:$file"
         elif [[ -f "$source/$file" ]]; then

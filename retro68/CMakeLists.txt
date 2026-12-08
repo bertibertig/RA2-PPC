@@ -309,7 +309,9 @@ if(RA2_INSTALL_DIR AND EXISTS "${RA2_INSTALL_DIR}/${RA2_EXE}")
         OUTPUT "${RA2_ICON_REZ}"
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py"
                 "${RA2_INSTALL_DIR}/${RA2_EXE}" "${RA2_ICON_REZ}" ${RA2_CREATOR}
-        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py" "${RA2_INSTALL_DIR}/${RA2_EXE}")
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/make_icon.py" "${RA2_INSTALL_DIR}/${RA2_EXE}"
+        # The Steam install's folder name has "&" in it.
+        VERBATIM)
 else()
     message(WARNING "RA2_INSTALL_DIR has no ${RA2_EXE}; the application gets the generic icon")
 endif()
@@ -402,15 +404,29 @@ if(RA2_INSTALL_DIR)
         file(GLOB RA2_YURI_MAP_PACKS RELATIVE "${RA2_INSTALL_DIR}" "${RA2_INSTALL_DIR}/*.yro" "${RA2_INSTALL_DIR}/*.YRO")
         list(APPEND RA2_MAP_PACKS ${RA2_YURI_MAP_PACKS})
     endif()
+    # The Steam install spells some items in capitals (MULTI.MIX,
+    # MOVIES01.MIX, RA2.INI): an item is found regardless of case, as HFS
+    # does, and keeps the list's name in the bundle.
+    file(GLOB RA2_INSTALL_FILES RELATIVE "${RA2_INSTALL_DIR}" "${RA2_INSTALL_DIR}/*")
     foreach(item IN LISTS RA2_DATA_ITEMS RA2_MAP_PACKS)
+        set(source "${item}")
         if(NOT EXISTS "${RA2_INSTALL_DIR}/${item}")
+            string(TOLOWER "${item}" wanted)
+            foreach(candidate IN LISTS RA2_INSTALL_FILES)
+                string(TOLOWER "${candidate}" lower)
+                if(lower STREQUAL wanted)
+                    set(source "${candidate}")
+                endif()
+            endforeach()
+        endif()
+        if(NOT EXISTS "${RA2_INSTALL_DIR}/${source}")
             message(WARNING "RA2_INSTALL_DIR has no ${item}; the bundle leaves it out")
             continue()
         endif()
         list(APPEND RA2_BUNDLE_COMMANDS
             COMMAND "${CMAKE_COMMAND}" -E remove -f "${RA2_BUNDLE_DIR}/${item}"
-            COMMAND "${CMAKE_COMMAND}" -E create_symlink "${RA2_INSTALL_DIR}/${item}" "${RA2_BUNDLE_DIR}/${item}")
-        list(APPEND RA2_BUNDLE_DEPENDS "${RA2_INSTALL_DIR}/${item}")
+            COMMAND "${CMAKE_COMMAND}" -E create_symlink "${RA2_INSTALL_DIR}/${source}" "${RA2_BUNDLE_DIR}/${item}")
+        list(APPEND RA2_BUNDLE_DEPENDS "${RA2_INSTALL_DIR}/${source}")
     endforeach()
     add_custom_command(
         OUTPUT "${RA2_BUNDLE_STAMP}"
