@@ -1041,7 +1041,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
       abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
       Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.
-- [ ] Yuris Rache Gefecht (Phase 9, m9.3, noch nicht committet):
+- [ ] Yuris Rache Gefecht (Phase 9, m9.3, 38b251c):
       Gefecht zeigt in den Spalten Start „???“ (einzeilig) und Team „---“
       beim Spieler und „D“ beim Computer; leere Zeilen ohne Start/Team.
       „Karte wählen“ bietet Schlacht, Jeder gegen jeden, Team-Bündnis.
@@ -1049,7 +1049,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Radar im Yuri-Stil (Yuri-Logo im Radar), Ansagen mit Yuris
       EVA-Stimme, das Spiel endet nicht sofort („Kurzes Spiel“ an).
       Amerika und Russland unter YR mit ihrer eigenen Seitenleiste.
-- [ ] Gefecht als Sowjet (Phase 9, m9.3, noch nicht committet, auch der
+- [ ] Gefecht als Sowjet (Phase 9, m9.3, 38b251c, auch der
       deutsche RA2-Build): Russland/Kuba/Libyen/Irak gewählt zeigt im
       Spiel die sowjetische Seitenleiste (vorher immer die alliierte).
 - [ ] YR-Bildsymbole (Phase 9, dd6c333): Alliierte Mission 1 zeigt im
