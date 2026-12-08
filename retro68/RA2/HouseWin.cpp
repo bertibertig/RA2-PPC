@@ -282,6 +282,25 @@ void House_Victory_AI(HouseClass *house)
     if (SessionType == 0 || house->IsDefeated || Frame <= 0 || Passive(house))
         return;
     bool defeated;
+#if RA2_YURI
+    // gamemd.exe 0x004F8EBD (HouseClass::AI 0x004F8440). Long game: the
+    // buildings, the owned units, infantry and aircraft (the counters at
+    // +0x5564/+0x5578/+0x558C) and BuildRefinery's third entry (YAREFN,
+    // the deployed slave miner; Rules +0x8E4) together; no harvester
+    // flag. Short game: the three BaseUnits (AMCV, SMCV, PCV).
+    if (!SessionShortGame) {
+        int owned = house->CurrentBuildingCount + house->CurrentUnitCount + house->CurrentInfantryCount +
+                    house->CurrentAircraftCount;
+        TypeList<BuildingTypeClass *> const &refineries = Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY];
+        if (refineries.Count() > 2 && refineries[2] != 0)
+            owned += house->Owned_Count(refineries[2]);
+        defeated = owned == 0;
+    } else {
+        int mcvs = Unit_Count(house, Rule.BaseUnit, 1) + Unit_Count(house, Rule.BaseUnit, 2) +
+                   Unit_Count(house, Rule.BaseUnit, 0);
+        defeated = house->CurrentBuildingCount < 1 && mcvs < 1;
+    }
+#else
     if (!SessionShortGame) {
         defeated = house->CurrentBuildingCount == 0 && house->CurrentAircraftCount == 0 &&
                    house->CurrentInfantryCount == 0;
@@ -299,6 +318,7 @@ void House_Victory_AI(HouseClass *house)
 #endif
         defeated = house->CurrentBuildingCount == 0 && mcvs < 1;
     }
+#endif
     if (!defeated)
         return;
     RA2LogAlways("m5.9: %s is defeated at frame %d (%s game)", house->IniName, Frame,

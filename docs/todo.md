@@ -2347,10 +2347,73 @@ m9.3 — skirmish
       side (0x00608500), OBSERVER.PAL/YRII.PAL (0x0072F350).
 - [ ] YR loading screen: map preview and its INI part (0x00552D60).
 - [ ] YR long-game defeat check (0x004F8440 adds a fourth count).
+- [x] YR super weapons (host, tests/autotest/phase9-yr-super.txt;
+      docs/findings.md "Phase 9 m9.3: YR super weapons"): Psychic
+      Dominator, Genetic Mutator, Force Shield, Psychic Reveal, the AI's
+      use of all supers (0x005098F0) and the force shield alert; CONQMD/
+      CAMEOMD cached as in gamemd.
+- [ ] Spy plane (0x0065EAB0): only logged.
+- [ ] Dominator lighting, radar events, PreferredTargetCell/Type, the hard
+      AI's second look, Msg:DominatorActive, FlashSidebarTabFrames.
+- [ ] YR supers on the PowerBook (memory of the cached CONQMD/CAMEOMD,
+      frame time of the dominator and mutator).
 
-English (m9.5, waits for data)
-- [ ] English `language.mix` (owner).
-- [ ] GetDateFormat/GetTimeFormat for English (Phase 3 note above).
+m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
+YR combat")
+- [x] Gattling (YTNK, YAGGUN): stages, RateUp/RateDown, the stage's
+      weapons and looping sound, the building's rest decay
+      (tests/autotest/phase9-yr-gattling.txt).
+- [x] Mind control: node list (Damage= nodes, Mastermind 3), infinite
+      control and overload damage/sound/sparks, Yuri Prime on buildings,
+      the ring anim, MindClearedSound, AI capture fates
+      (tests/autotest/phase9-yr-mind.txt).
+- [x] Grinder: AI victims sent to the nearest grinder, refund to its house.
+- [x] Cloning vats (both builds).
+- [ ] Mind control: link drawing only while selected (the exe also draws
+      each link for MindControlAttackLineFrames after the capture),
+      screen shake on overload, MindControlDecision= of team types,
+      PermaControlledAnimationType (dominator, super weapon agent), the
+      bio reactor fate, YR save layout of the capture manager.
+- [ ] Grinder: the exact path into the grinder's cell (Can_Enter_Cell
+      0x0073F0A0), the passengers' refunds, the grinder's anim, the human
+      player's "enter grinder" action (What_Action 0x0073FD50).
+- [ ] Gattling: the spin-down sound controller (+0x4C0), the rate-up
+      sound's audio random against the exe.
+- [ ] Not started: Magnetron (IsLocomotor= warhead), Floating Disc drain
+      and DiskLaserClass, Boris air strike (AirstrikeClass), Guardian GI and
+      Siege Chopper deploy, Robot Tank PoweredUnit, Battle Fortress
+      OpenTopped firing, Virus poison cloud, Brute, Psychic Sensor/Tower,
+      Boomer.
+
+English (m9.5)
+- [x] English data: the owner's Steam install (path in local.env only;
+      docs/findings.md "Phase 9 m9.5: the English Steam install"). Same data as the
+      German install except the language archives (language.mix,
+      langmd.mix) and the movies; game.exe/gamemd.exe the same builds
+      (1.006/1.001, same time stamps) with the CD checks patched out and
+      English resources. The port runs it unmodified.
+- [x] Test set-up for other installs: tools/autotest_ini.py writes the
+      entries the scripts depend on (the Steam RA2.INI is the factory one:
+      intro, no skirmish set-up); tools/host_run.sh finds the items
+      regardless of case (MULTI.MIX, MOVIES01.MIX, RA2.INI on Steam).
+- [ ] **German Steam version: test it too** (owner, 2026-12-08). It is the
+      easiest legal way for most people to get the port's data, so check
+      that it is the same as the reference install (hashes of the MIX
+      files, the exe resources) and that the port runs it unmodified,
+      including Yuri's Revenge; docs/requirements.md then names it as the
+      recommended source.
+- [x] GetDateFormat/GetTimeFormat for English: en-US "12/8/2026",
+      "10:56:09 AM" as the reference under Wine (Platform/win32_file.c).
+- [x] English Mac build (`retro68/build-english-debug`, bundle from the
+      Steam install; icon step VERBATIM, deepest icon of at most 8 bits).
+      Host: the 86 phase 2-7 scripts give the same results as German
+      (except phase7-menuload: no save in the Steam install). QEMU 9.2.2:
+      phase3-menu, phase3-skirmish, phase5-build pass. PowerBook (project `ra2-en`,
+      archives as Finder aliases of the German folder): phase3-menu,
+      phase5-build pass.
+- [x] English Yuri's Revenge (`retro68/build-yuri-english-debug`, host
+      `RA2_YURI=1 RA2_LANGUAGE=english`): phase9-yr-frontend passes on the
+      host with English texts.
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
 
 ## Final polish (later)

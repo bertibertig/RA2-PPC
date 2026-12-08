@@ -468,7 +468,13 @@ int HouseClass::Expert_AI(void)
         }
         AIData.EnemyHouse = -1;
     }
-    // 0x004F3910 (the superweapons' AI): not ported.
+    // 0x004F3910 (the superweapons' AI): not ported for Red Alert 2.
+#if RA2_YURI
+    // gamemd.exe 0x005098F0, called here when skirmish or the AI's IQ
+    // allows ([IQ] SuperWeapons).
+    if (SessionType != 0 || AIRule.IQSuperWeapons <= IQLevel2)
+        House_AI_Supers(this);
+#endif
     if (AIData.AIMode == 4) {
         // finishing pass (skirmish-ai): IHouse +0x34 / +0x38.
         AI_Fire_Sale(this);

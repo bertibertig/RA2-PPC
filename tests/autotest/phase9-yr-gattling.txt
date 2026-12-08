@@ -1,0 +1,31 @@
+# Phase 9 m9.3: the gattling weapons (IsGattling=). The phase9-yr-ai.txt
+# skirmish (XMP29U2, seed 0x0017F21C) with the combat harness
+# (RA2_COMBAT_TEST fight, Combat.cpp): the computer player (YuriCountry)
+# gets eight Gattling Tanks (YTNK, 10-12 cells off so that they live long
+# enough to spin up) and a Gattling Cannon (YAGGUN with a power plant)
+# next to the player's (Americans) start units; everybody
+# attacks the nearest enemy. The log has "Gattling: <type> <id> stage N
+# (value V) frame F" as the weapons spin up (Stage1=200, Stage2=400 at
+# RateUp=1: stage 1 after 200 frames of firing, stage 2 after 400) and
+# "back to stage" when they rest, and the "Combat: ... fires AGGattling2"
+# / "AGGattling3" lines of the higher stages.
+#   RA2_YURI=1 RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans \
+#   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-gattling.txt tools/host_run.sh
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_FAST 1
+env RA2_MAX_FRAME 12000
+env RA2_SKIRMISH_MAP XMP29U2.MAP
+env RA2_SKIRMISH_PLAYERS 2
+env RA2_COMBAT_TEST fight
+env RA2_COMBAT_PLACE YTNK:10,-4;YTNK:10,4;YTNK:11,-2;YTNK:11,2;YTNK:12,-3;YTNK:12,3;YTNK:10,0;YTNK:12,0;YAGGUN:7,-1;YAPOWR:9,3
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 304
+wait 7000
+click 715 262
+wait_log Frame limit 12000 reached
+shot p9-gatt-end.bmp
+quit

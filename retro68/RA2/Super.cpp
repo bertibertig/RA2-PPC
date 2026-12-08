@@ -48,6 +48,12 @@
 #include "Type.h"
 #include "Unit.h"
 #include "ra2_platform.h"
+#if RA2_YURI
+#include "CaptureManager.h"  // m9.3: the Psychic Dominator frees mind-controlled victims
+#include "Shape.h"
+#include "Vocclass.h"
+#include "Side.h"
+#endif
 
 TypeList<SuperClass *> Supers;  // 0x00A35D28
 TypeList<SuperClass *> ShowTimers;  // 0x00A35DB8
@@ -191,6 +197,91 @@ void Read_Super_Rules(void)
            r.LightningDeferment, r.LightningDamage, r.LightningStormDuration, r.LightningHitDelay,
            r.LightningScatterDelay, r.LightningCellSpread, r.LightningSeparation,
            r.IronCurtainDuration, r.SavourDelay);
+#if RA2_YURI
+    // m9.3: gamemd.exe's RulesClass readers (0x0066D530 [General],
+    // 0x0066BBB0 [CombatDamage], 0x006691E0 [AudioVisual], 0x00668FB0
+    // [SpecialWeapons]); the defaults are the constructor's zeros.
+    {
+        char const *g = "General";
+        char name[0x80];
+        r.DominatorWarhead = ini.Get_String(g, "DominatorWarhead", "", name, sizeof(name)) > 0
+                                 ? WarheadTypeClass::Find(name) : 0;
+        r.DominatorFirstAnim = ini.Get_String(g, "DominatorFirstAnim", "", name, sizeof(name)) > 0
+                                   ? AnimTypeClass::Find(name) : 0;
+        r.DominatorSecondAnim = ini.Get_String(g, "DominatorSecondAnim", "", name, sizeof(name)) > 0
+                                    ? AnimTypeClass::Find(name) : 0;
+        r.DominatorFireAtPercentage = ini.Get_Int(g, "DominatorFireAtPercentage", 0);
+        r.DominatorCaptureRange = ini.Get_Int(g, "DominatorCaptureRange", 0);
+        r.DominatorDamage = ini.Get_Int(g, "DominatorDamage", 0);
+        r.IonBlast = ini.Get_String(g, "IonBlast", "", name, sizeof(name)) > 0 ? AnimTypeClass::Find(name) : 0;
+        r.ForceShieldInvokeAnim = ini.Get_String(g, "ForceShieldInvokeAnim", "", name, sizeof(name)) > 0
+                                      ? AnimTypeClass::Find(name) : 0;
+        r.InfantryMutate = ini.Get_String(g, "InfantryMutate", "", name, sizeof(name)) > 0
+                               ? AnimTypeClass::Find(name) : 0;
+        r.AnimToInfantryCount = 0;
+        if (ini.Get_String(g, "AnimToInfantry", "", buffer, sizeof(buffer)) > 0) {
+            for (char *p = strtok(buffer, ","); p != 0 && r.AnimToInfantryCount < 4; p = strtok(0, ","))
+                r.AnimToInfantry[r.AnimToInfantryCount++] = InfantryTypeClass::Find(p);
+        }
+        // The anim's MakeInfantry= (art, AnimTypeClass 0x00427D00, -1).
+        r.MutateMakeInfantry = -1;
+        if (r.InfantryMutate != 0 && ArtINI != 0)
+            r.MutateMakeInfantry = ArtINI->Get_Int(r.InfantryMutate->ID, "MakeInfantry", -1);
+        r.MutateExplosion = ini.Get_Bool(g, "MutateExplosion", false);
+        r.ForceShieldRadius = ini.Get_Int(g, "ForceShieldRadius", 0);
+        r.ForceShieldDuration = ini.Get_Int(g, "ForceShieldDuration", 0);
+        r.ForceShieldBlackoutDuration = ini.Get_Int(g, "ForceShieldBlackoutDuration", 0);
+        r.ForceShieldPlayFadeSoundTime = ini.Get_Int(g, "ForceShieldPlayFadeSoundTime", 0);
+        r.AISuperDefenseFrames = ini.Get_Int(g, "AISuperDefenseFrames", 0);
+        // Get_Lepton (0x00474620): cells as leptons.
+        r.AISuperDefenseDistance = Ftol_Int(ini.Get_Double(g, "AISuperDefenseDistance", 0.0) * 256.0);
+        int three[3];
+        for (int d = 0; d < 3; d++)
+            three[d] = 0;
+        if (ini.Get_String(g, "AISuperDefenseProbability", "", buffer, sizeof(buffer)) > 0) {
+            int d = 0;
+            for (char *p = strtok(buffer, ","); p != 0 && d < 3; p = strtok(0, ","))
+                three[d++] = atoi(p);
+        }
+        for (int d = 0; d < 3; d++)
+            r.AISuperDefenseProbability[d] = three[d];
+        static char const *const values[SuperRulesStruct::AIV_COUNT] = {
+            "AIIonCannonConYardValue",  "AIIonCannonWarFactoryValue", "AIIonCannonPowerValue",
+            "AIIonCannonTechCenterValue", "AIIonCannonEngineerValue", "AIIonCannonThiefValue",
+            "AIIonCannonHarvesterValue", "AIIonCannonMCVValue",       "AIIonCannonAPCValue",
+            "AIIonCannonBaseDefenseValue", "AIIonCannonPlugValue",    "AIIonCannonHelipadValue",
+            "AIIonCannonTempleValue"};
+        for (int v = 0; v < SuperRulesStruct::AIV_COUNT; v++) {
+            int d = 0;
+            r.AIValue[v][0] = r.AIValue[v][1] = r.AIValue[v][2] = 0;
+            if (ini.Get_String(g, values[v], "", buffer, sizeof(buffer)) > 0)
+                for (char *p = strtok(buffer, ","); p != 0 && d < 3; p = strtok(0, ","))
+                    r.AIValue[v][d++] = atoi(p);
+        }
+        char const *c = "CombatDamage";
+        r.PermaControlledAnim = ini.Get_String(c, "PermaControlledAnimationType", "", name, sizeof(name)) > 0
+                                    ? AnimTypeClass::Find(name) : 0;
+        r.PsychicRevealRadius = ini.Get_Int(c, "PsychicRevealRadius", 0);
+        char const *s = "SpecialWeapons";
+        r.MutateWarhead = ini.Get_String(s, "MutateWarhead", "", name, sizeof(name)) > 0
+                              ? WarheadTypeClass::Find(name) : 0;
+        r.MutateExplosionWarhead = ini.Get_String(s, "MutateExplosionWarhead", "", name, sizeof(name)) > 0
+                                       ? WarheadTypeClass::Find(name) : 0;
+        char const *a = "AudioVisual";
+        r.DominatorSound = Read_Sound(ini, a, "PsychicDominatorActivateSound", -1);
+        r.MutatorSound = Read_Sound(ini, a, "GeneticMutatorActivateSound", -1);
+        r.RevealSound = Read_Sound(ini, a, "PsychicRevealActivateSound", -1);
+        RA2Log("m9.3: YR super rules: dominator %s/%s/%s at %d%%, capture %d, damage %d; mutator %s "
+               "(explosion %d, %s), make infantry %d of %d; reveal %d; force shield %d cells %d frames",
+               r.DominatorFirstAnim != 0 ? r.DominatorFirstAnim->ID : "-",
+               r.DominatorSecondAnim != 0 ? r.DominatorSecondAnim->ID : "-",
+               r.DominatorWarhead != 0 ? r.DominatorWarhead->ID : "-", r.DominatorFireAtPercentage,
+               r.DominatorCaptureRange, r.DominatorDamage, r.IonBlast != 0 ? r.IonBlast->ID : "-",
+               r.MutateExplosion ? 1 : 0,
+               r.MutateExplosionWarhead != 0 ? r.MutateExplosionWarhead->ID : "-", r.MutateMakeInfantry,
+               r.AnimToInfantryCount, r.PsychicRevealRadius, r.ForceShieldRadius, r.ForceShieldDuration);
+    }
+#endif
 }
 
 // ===================================================================
@@ -230,6 +321,10 @@ SuperClass::SuperClass(SuperWeaponTypeClass *type, HouseClass *owner) :
 {
     ChargeDrainTimer[0] = ChargeDrainTimer[1] = 0;
     ChronoCell = Make_Cell(0, 0);  // 0x00ABD768: the invalid cell (0, 0)
+#if RA2_YURI
+    SpecialSoundTimer = -1;
+    SpecialSoundCoord = Make_Coord(0, 0, 0);
+#endif
     Supers.Add(this);
     Register_Detach_Hook(Super_Detach);
 }
@@ -346,6 +441,16 @@ void SuperClass::Reset(void)
 // game.exe 0x0069D390
 bool SuperClass::AI(bool player)
 {
+#if RA2_YURI
+    // gamemd.exe 0x006CBCA0: the Force Shield's fade sound.
+    if (SpecialSoundTimer > 0)
+        SpecialSoundTimer--;
+    if (SpecialSoundTimer == 0) {
+        SpecialSoundTimer = -1;
+        if (Type->SpecialSound != -1)
+            VocClass::Play_At(Type->SpecialSound, SpecialSoundCoord);
+    }
+#endif
     if (SuperTargeting != 4 && Anim != 0)
         Anim->Invisible = true;
     if (!IsPresent || (IsReady && !Type->UseChargeDrain) || IsSuspended)
@@ -361,11 +466,18 @@ bool SuperClass::AI(bool player)
             return false;  // Yuri's charge drain: not ported
         IsReady = true;
         if (player) {
-            static char const *const names[7] = {
+            // gamemd.exe 0x006CBDE6's jump table adds the Yuri kinds.
+            static char const *const names[] = {
                 "EVA_NuclearMissileReady", "EVA_IronCurtainReady", "EVA_LightningStormReady",
                 "EVA_ChronosphereReady",   0,                      "EVA_ReinforcementsReady",
-                "EVA_ReinforcementsReady"};
-            if (Type->Type >= 0 && Type->Type < 7 && names[Type->Type] != 0)
+                "EVA_ReinforcementsReady"
+#if RA2_YURI
+                , "EVA_PsychicDominatorReady", "EVA_SpyPlaneReady", "EVA_GeneticMutatorReady",
+                "EVA_ForceShieldReady", "EVA_PsychicRevealReady"
+#endif
+            };
+            int kinds = (int)(sizeof(names) / sizeof(names[0]));
+            if (Type->Type >= 0 && Type->Type < kinds && names[Type->Type] != 0)
                 EVA_Speak(names[Type->Type]);
         }
         RA2LogAlways("m5.9: %s %s ready at frame %d", Owner != 0 ? Owner->IniName : "-", Type->ID, Frame);
@@ -448,6 +560,15 @@ bool SuperClass::Place(CellStruct const &cell, bool player)
             RA2Log("m5.9: a lightning storm is active already");
         return false;
     }
+#if RA2_YURI
+    // gamemd.exe 0x006CB920: one Psychic Dominator at a time; the player
+    // reads Msg:DominatorActive (0x0053B410).
+    if (Type->Type == 7 && PsyDom_Active()) {
+        if (player)
+            RA2Log("m9.3: a psychic dominator is active already (Msg:DominatorActive)");
+        return false;
+    }
+#endif
     Launch(cell, player);
     if (!Type->PostClick)
         IsReady = false;
@@ -473,6 +594,680 @@ bool SuperClass::Place(CellStruct const &cell, bool player)
     }
     return false;
 }
+
+#if RA2_YURI
+// ===================================================================
+// m9.3: the Yuri's Revenge supers (gamemd.exe; docs/findings.md "Phase 9
+// m9.3: YR super weapons")
+// ===================================================================
+
+CellStruct const *Ring_Offsets(int radius, int &count);  // Map.cpp (0x00ABD490 / 0x007ED3D0 in gamemd.exe)
+
+namespace {
+
+// Port (test harness and log): the last Launch of a Yuri kind.
+int LastYuriLaunchFrame = -1;
+
+// The cell's centre on its floor (CellClass vtable +0x48; the exe adds
+// the bridge deck for a bridge cell, the port does not).
+CoordStruct Cell_Floor_Coord(CellStruct const &cell)
+{
+    return Cell_Coord(cell, Map.Get_Cell_Floor_Height(Cell_Coord(cell)));
+}
+
+bool Cell_Valid(CellStruct const &cell)
+{
+    return !(cell.X == 0 && cell.Y == 0);  // 0x00A8EF98: the invalid cell
+}
+
+// AbstractClass vtable +0x54 (IsInAir).
+bool In_Air(ObjectClass const *object)
+{
+    LayerType layer = object->In_Which_Layer();
+    return layer == LAYER_AIR || layer == LAYER_TOP;
+}
+
+// gamemd.exe 0x0050B730 (HouseClass::IsControlledByHuman).
+bool Human_House(HouseClass const *house)
+{
+    if (house == 0)
+        return false;
+    if (SessionType != 0)
+        return house->IsHuman;
+    return house->IsHuman || house->IsPlayerControl;
+}
+
+int Difficulty(HouseClass const *house)
+{
+    int d = house->IQ;
+    return d < 0 ? 0 : (d > 2 ? 2 : d);
+}
+
+// gamemd.exe 0x0053C450: the Psychic Dominator may take `techno`: no
+// building, not ImmuneToPsionics= (+0xD35), not iron-curtained, no
+// BalloonHover= (+0xD6A), not in the air.
+bool PsyDom_Can_Capture(TechnoClass const *techno)
+{
+    if (techno == 0 || techno->What_Am_I() == RTTI_BUILDING)
+        return false;
+    TechnoTypeClass const *type = techno->Techno_Type_Class();
+    if (type != 0 && type->ImmuneToPsionics)
+        return false;
+    if (Techno_Is_Iron_Curtained(techno))
+        return false;
+    if (type != 0 && type->BalloonHover)
+        return false;
+    return !In_Air(techno);
+}
+
+// ---- the Psychic Dominator's sequence (gamemd.exe Ion.cpp,
+// 0x0053AE50..0x0053B460) ----
+int PsyDomState = 0;                  // 0x00A9FAC0 (0 idle, 1..5)
+CellStruct PsyDomCell = {0, 0};       // 0x00A9FA48
+HouseClass *PsyDomHouse = 0;          // 0x00A9FAC8
+AnimClass *PsyDomAnim = 0;            // 0x00A9FAC4
+
+// ---- the mutated infantry (InfDeath 9 anims whose end makes the
+// MakeInfantry= infantry) ----
+struct MutationStruct {
+    AnimClass *Anim;
+    HouseClass *House;
+    CoordStruct Coord;
+    int State;  // 0 free, 1 the anim plays, 2 the anim ended (make the infantry)
+    int Tries;
+};
+enum { MUTATIONS = 64 };
+MutationStruct Mutations[MUTATIONS];
+// The house of the super's damage (Explosion_Damage has no house: the
+// exe passes it to MapClass::DamageArea 0x00489280 and ReceiveDamage).
+HouseClass *SuperDamageHouse = 0;
+
+// ---- the AI's force shield defense (HouseClass +0x54F4 / +0x54F8 /
+// +0x54FC of gamemd.exe; kept here, indexed by the house's ArrayIndex) ----
+enum { DEFENSE_HOUSES = 32 };
+CellStruct DefenseCell[DEFENSE_HOUSES];    // +0x54F4 PreferredDefensiveCell
+int DefenseFrame[DEFENSE_HOUSES];          // +0x54FC
+
+bool YuriHookRegistered = false;
+
+void Yuri_Detach(AbstractClass *target, bool all)
+{
+    // Pointers only: Detach_All runs from destructors.
+    (void)all;
+    if (target == 0)
+        return;
+    if ((AbstractClass *)PsyDomAnim == target)
+        PsyDomAnim = 0;
+    for (int i = 0; i < MUTATIONS; i++) {
+        if (Mutations[i].State == 1 && (AbstractClass *)Mutations[i].Anim == target) {
+            Mutations[i].Anim = 0;
+            Mutations[i].State = 2;
+        }
+    }
+}
+
+void Yuri_Register(void)
+{
+    if (!YuriHookRegistered) {
+        Register_Detach_Hook(Yuri_Detach);
+        YuriHookRegistered = true;
+    }
+}
+
+int Anim_Frames(AnimClass const *anim)
+{
+    SHPStruct const *shape = anim != 0 && anim->Type != 0 ? anim->Type->Get_Image() : 0;
+    return shape != 0 ? SHP_Get_Frame_Count(shape) : 0;
+}
+
+// gamemd.exe 0x0053AE50 (PsyDom::Start): the first anim (the head) over
+// the cell; the scenario's dominator lighting (+0x1248..+0x1250,
+// 0x0053C280) is not ported.
+void PsyDom_Start(HouseClass *house, CellStruct const &cell)
+{
+    if (SuperRules.DominatorFirstAnim == 0 || SuperRules.DominatorSecondAnim == 0)
+        return;
+    Yuri_Register();
+    PsyDomCell = cell;
+    PsyDomHouse = house;
+    PsyDomAnim = new AnimClass(SuperRules.DominatorFirstAnim, Cell_Floor_Coord(cell), 0, 1, 0x600, 0);
+    PsyDomState = 1;
+}
+
+// gamemd.exe 0x0053B080 (PsyDom::Fire): the ring anim, the damage, then
+// every capturable techno within DominatorCaptureRange changes hands for
+// good (freed from a controller first), with the PermaControlled ring;
+// a computer house sends them hunting.
+void PsyDom_Fire(void)
+{
+    CoordStruct at = Cell_Floor_Coord(PsyDomCell);
+    // (0x0053CB10's 0x14-byte object at the cell: not ported.)
+    PsyDomAnim = new AnimClass(SuperRules.DominatorSecondAnim, at, 0, 1, 0x600, 0);
+    // The exe passes the lightning storm's house (0x00A9FACC) as the
+    // damage's house; the port's Explosion_Damage takes none.
+    if (SuperRules.DominatorWarhead != 0)
+        Explosion_Damage(at, SuperRules.DominatorDamage, 0, SuperRules.DominatorWarhead, true);
+    int range = SuperRules.DominatorCaptureRange > 9 ? 10 : SuperRules.DominatorCaptureRange;
+    int cells = 0;
+    CellStruct const *ring = Ring_Offsets(range < 0 ? 0 : range, cells);
+    enum { MAX_CAPTURED = 128 };
+    TechnoClass *captured[MAX_CAPTURED];
+    int count = 0;
+    for (int i = 0; i < cells; i++) {
+        CellStruct c = Make_Cell(PsyDomCell.X + ring[i].X, PsyDomCell.Y + ring[i].Y);
+        if (!Map.Coordinates_Legal(c))
+            continue;
+        ObjectClass *next = 0;
+        for (ObjectClass *o = Map[c]->OccupierPtr; o != 0; o = next) {
+            next = o->Next;
+            if (!o->Is_Techno() || !o->IsActive || o->Strength <= 0)
+                continue;
+            TechnoClass *techno = static_cast<TechnoClass *>(o);
+            if (!PsyDom_Can_Capture(techno))
+                continue;
+            // 0x00471FF0: a mind-controlled victim is freed first.
+            if (techno->MindControlledBy != 0) {
+                if (techno->MindControlledBy->CaptureManager != 0)
+                    techno->MindControlledBy->CaptureManager->Detach_Unit(techno);
+                techno->MindControlledBy = 0;
+            }
+            techno->Set_Owner(PsyDomHouse, true);  // vtable +0x3D4
+            // +0x2C4 (controlled for good) is not a port field; the ring
+            // (PermaControlledAnimationType at the type's
+            // MindControlRingOffset, 0 here) follows the techno (+0x2C8).
+            if (SuperRules.PermaControlledAnim != 0) {
+                AnimClass *mark = new AnimClass(SuperRules.PermaControlledAnim, techno->Center_Coord(), 0, 1,
+                                                0x600, 0);
+                mark->Set_Owner_Object(techno);
+            }
+            if (count < MAX_CAPTURED)
+                captured[count++] = techno;
+        }
+    }
+    if (!Human_House(PsyDomHouse)) {
+        for (int i = count - 1; i >= 0; i--)
+            captured[i]->Queue_Mission(MISSION_HUNT, false);  // vtable +0x1E8 (0xF, 0)
+    }
+    RA2LogAlways("m9.3: psychic dominator fires at %d,%d frame %d: %d captured for %s (damage %d, %s)",
+                 PsyDomCell.X, PsyDomCell.Y, Frame, count,
+                 PsyDomHouse != 0 ? PsyDomHouse->IniName : "-", SuperRules.DominatorDamage,
+                 SuperRules.DominatorWarhead != 0 ? SuperRules.DominatorWarhead->ID : "-");
+}
+
+// gamemd.exe 0x0053AF40 (PsyDom::Update, from the storm's AI 0x0053A6C0)
+void PsyDom_Update(void)
+{
+    int frames = Anim_Frames(PsyDomAnim);
+    int stage = PsyDomAnim != 0 ? PsyDomAnim->StageValue : 0;
+    switch (PsyDomState) {
+    case 1:
+        PsyDomState = 2;
+        break;
+    case 2:
+        // DominatorFireAtPercentage * 0.01 of the head's frames (doubles).
+        if (PsyDomAnim == 0 || frames <= 0 ||
+            (double)SuperRules.DominatorFireAtPercentage * 0.01 <= (double)stage / (double)frames) {
+            PsyDomState = 3;
+            RA2Log("m9.3: psychic dominator head at stage %d of %d (%s)", stage, frames,
+                   PsyDomAnim != 0 ? "anim" : "no anim");
+            PsyDom_Fire();
+        }
+        break;
+    case 3:
+        if (PsyDomAnim == 0 || frames - stage < 11)
+            PsyDomState = 4;
+        break;
+    case 4:
+        if (PsyDomAnim == 0 || frames - stage < 2) {
+            PsyDomState = 5;
+            PsyDomCell = Make_Cell(0, 0);
+            PsyDomAnim = 0;
+        }
+        break;
+    case 5:
+        // The exe waits for the lighting to return (Scenario +0x3530 ==
+        // +0x352C); the port has no dominator lighting.
+        PsyDomState = 0;
+        RA2Log("m9.3: psychic dominator over at frame %d", Frame);
+        break;
+    default:
+        break;
+    }
+}
+
+// The end of an InfDeath 9 anim (AnimClass::AI 0x00423AC0's
+// MakeInfantry= part): the infantry for the anim's house (a gone or
+// defeated house: the civilian side's), facing 0x60; the exe keeps the
+// anim's last frame until the infantry fits (the port tries 30 frames);
+// a computer house's infantry hunts.
+void Mutation_AI(MutationStruct &m)
+{
+    int index = SuperRules.MutateMakeInfantry;
+    InfantryTypeClass *type = index >= 0 && index < SuperRules.AnimToInfantryCount
+                                  ? SuperRules.AnimToInfantry[index] : 0;
+    HouseClass *house = m.House;
+    if (house == 0 || house->IsDefeated) {
+        int side = SideClass::Find_Index("Civilian");
+        house = 0;
+        for (int i = 0; i < Houses.Count(); i++)
+            if (Houses[i]->Type != 0 && Houses[i]->Type->Side == side) {
+                house = Houses[i];
+                break;
+            }
+    }
+    if (type == 0 || house == 0) {
+        m.State = 0;
+        return;
+    }
+    InfantryClass *made = new InfantryClass(type, house);
+    if (!made->Unlimbo(m.Coord, 0x60)) {
+        delete made;
+        if (++m.Tries > 30) {
+            RA2Log("m9.3: no room for the mutated %s at %d,%d", type->ID, m.Coord.X, m.Coord.Y);
+            m.State = 0;
+        }
+        return;
+    }
+    if (!Human_House(house))
+        made->Queue_Mission(MISSION_HUNT, false);
+    RA2LogAlways("m9.3: mutation: %s %ld for %s at %d,%d frame %d", type->ID, made->UniqueID, house->IniName,
+                 m.Coord.X / 256, m.Coord.Y / 256, Frame);
+    m.State = 0;
+}
+
+// The house's base centre: gamemd.exe +0x5494 (set) else +0x5490 (the
+// building average 0x004FD150); the port's AIData.BaseCenter, else the
+// start position.
+CellStruct Base_Center(HouseClass const *house)
+{
+    if (house->AIData.HasBaseCenter && Cell_Valid(house->AIData.BaseCenter))
+        return house->AIData.BaseCenter;
+    if (house->StartCoord.X != 0 || house->StartCoord.Y != 0)
+        return Coord_Cell(house->StartCoord);
+    return Make_Cell(0, 0);
+}
+
+HouseClass *Enemy_Of(HouseClass const *house)
+{
+    int e = house->AIData.EnemyHouse;
+    return e >= 0 && e < Houses.Count() ? Houses[e] : 0;
+}
+
+// gamemd.exe 0x0050CBF0 (the nuke's and the storm's target,
+// PreferredTargetType 1): every techno of the enemy on the ground and on
+// the map is valued by its kind ([General] AIIonCannon*Value= of the
+// house's difficulty); one of the best (Random_Ranged) is the target.
+// Not ported: the hard AI's second look (0x00A83E34 list), the cloaked
+// branch (+0x220 == 2: a random value) and IsPlug/IsTemple/HoverPad
+// (no Yuri's Revenge type has them).
+int AI_Target_Value(HouseClass const *house, TechnoClass *techno)
+{
+    SuperRulesStruct const &r = SuperRules;
+    int d = Difficulty(house);
+    int value = 1;
+    switch (techno->What_Am_I()) {
+    case RTTI_UNIT: {
+        UnitTypeClass const *type = static_cast<UnitClass *>(techno)->Type;
+        if (type == 0)
+            break;
+        if (type->Harvester) {
+            value = r.AIValue[SuperRulesStruct::AIV_HARVESTER][d];
+            break;
+        }
+        TypeList<BuildingTypeClass *> const &yards = Rule.AIBuildings[RulesClass::AI_BUILD_CONST];
+        for (int i = 0; i < yards.Count(); i++)
+            if (yards[i] == type->DeploysInto)
+                return r.AIValue[SuperRulesStruct::AIV_MCV][d];
+        value = type->Passengers < 1 ? 2 : r.AIValue[SuperRulesStruct::AIV_APC][d];
+        break;
+    }
+    case RTTI_BUILDING: {
+        BuildingTypeClass const *type = static_cast<BuildingClass *>(techno)->Type;
+        if (type == 0)
+            break;
+        if (type->FactoryType == RTTI_BUILDINGTYPE) {
+            value = r.AIValue[SuperRulesStruct::AIV_CONYARD][d];
+        } else if (type->FactoryType == RTTI_UNITTYPE && !type->Naval) {
+            value = r.AIValue[SuperRulesStruct::AIV_WARFACTORY][d];
+        } else if (type->Drain < type->Power) {
+            value = r.AIValue[SuperRulesStruct::AIV_POWER][d];
+        } else if (type->IsBaseDefense) {
+            value = r.AIValue[SuperRulesStruct::AIV_BASEDEFENSE][d];
+        } else {
+            value = 4;
+            TypeList<BuildingTypeClass *> const &tech = Rule.AIBuildings[RulesClass::AI_BUILD_TECH];
+            for (int i = 0; i < tech.Count(); i++)
+                if (tech[i] == type) {
+                    value = r.AIValue[SuperRulesStruct::AIV_TECHCENTER][d];
+                    break;
+                }
+        }
+        break;
+    }
+    case RTTI_INFANTRY: {
+        InfantryTypeClass const *type = static_cast<InfantryClass *>(techno)->Type;
+        if (type != 0 && type->Engineer)
+            value = r.AIValue[SuperRulesStruct::AIV_ENGINEER][d];
+        else if (type != 0 && type->Thief)
+            value = r.AIValue[SuperRulesStruct::AIV_THIEF][d];
+        else
+            value = 2;
+        break;
+    }
+    default:
+        break;
+    }
+    return value;
+}
+
+CellStruct AI_Pick_Target(HouseClass const *house)
+{
+    HouseClass *enemy = Enemy_Of(house);
+    if (enemy == 0)
+        return Make_Cell(0, 0);
+    enum { MAX_BEST = 256 };
+    TechnoClass *best[MAX_BEST];
+    int count = 0;
+    int value_best = 0;
+    for (int list = 0; list < 4; list++) {
+        int n = list == 0 ? Buildings.Count() : list == 1 ? Units.Count() : list == 2 ? Infantry.Count()
+                                                                                     : Aircraft.Count();
+        for (int i = 0; i < n; i++) {
+            TechnoClass *t = list == 0 ? (TechnoClass *)Buildings[i]
+                             : list == 1 ? (TechnoClass *)Units[i]
+                             : list == 2 ? (TechnoClass *)Infantry[i] : (TechnoClass *)Aircraft[i];
+            if (t->House != enemy)
+                continue;
+            bool eligible = t->In_Which_Layer() == LAYER_GROUND && t->IsActive && !t->IsInLimbo;
+            int value = AI_Target_Value(house, t);
+            CellStruct cell = t->Get_Cell();
+            if (!Map.Is_Within_Usable_Area(cell, true))
+                value = 0;
+            if (!eligible)
+                continue;
+            if (value > value_best) {
+                count = 0;
+                best[count++] = t;
+                value_best = value;
+            } else if (value == value_best && count < MAX_BEST) {
+                best[count++] = t;
+            }
+        }
+    }
+    if (count <= 0)
+        return Make_Cell(0, 0);
+    int pick = Scen.Random.Random_Ranged(0, count - 1);
+    return best[pick]->Get_Cell();
+}
+
+// gamemd.exe 0x00509CD0 (paradrops, the spy plane, the psychic reveal):
+// the enemy's base centre (the house's own without an enemy), the
+// nearest 5x5 free block, its centre.
+CellStruct AI_Base_Target(HouseClass const *house)
+{
+    HouseClass *enemy = Enemy_Of(house);
+    HouseClass const *target = enemy != 0 ? enemy : house;
+    CellStruct base = Base_Center(target);
+    if (!Cell_Valid(base))
+        return base;
+    CellStruct cell = Map_Nearby_Location(base, 0, -1, 0, false, 5, 5, false, false, false, true,
+                                          Make_Cell(0, 0), false);
+    if (!Cell_Valid(cell))
+        return cell;  // the exe fires at (2, 2) then; the port does not
+    return Make_Cell(cell.X + 2, cell.Y + 2);
+}
+
+// An occupier the AI counts: no house, or not its own or an ally's, and
+// not in the air (0x00509F60 / 0x0050A150).
+bool AI_Counts(HouseClass const *house, TechnoClass const *techno)
+{
+    HouseClass const *owner = techno->House;
+    if (owner != 0 && (owner == house || house->Is_Ally(owner)))
+        return false;
+    return !In_Air(techno);
+}
+
+// gamemd.exe 0x00509F60 (the Genetic Mutator's target): the infantry
+// (in reverse order) whose 3x3 block holds the most infantry of others.
+CellStruct AI_Mutator_Target(HouseClass const *house, int *best_count)
+{
+    int cells = 0;
+    CellStruct const *ring = Ring_Offsets(1, cells);
+    CellStruct best = Make_Cell(0, 0);
+    int most = 0;
+    for (int i = Infantry.Count() - 1; i >= 0; i--) {
+        InfantryClass *inf = Infantry[i];
+        if (inf->IsInLimbo)
+            continue;
+        CellStruct at = inf->Get_Cell();
+        int n = 0;
+        for (int k = 0; k < cells; k++) {
+            CellStruct c = Make_Cell(at.X + ring[k].X, at.Y + ring[k].Y);
+            if (!Map.Coordinates_Legal(c))
+                continue;
+            CellClass *cell = Map[c];
+            for (ObjectClass *o = inf->OnBridge ? cell->AltOccupierPtr : cell->OccupierPtr; o != 0; o = o->Next)
+                if (o->What_Am_I() == RTTI_INFANTRY && AI_Counts(house, static_cast<TechnoClass *>(o)))
+                    n++;
+        }
+        if (most < n) {
+            best = at;
+            most = n;
+        }
+    }
+    if (best_count != 0)
+        *best_count = most;
+    if (most == 0 || !Cell_Valid(best) || !Map.Is_Within_Usable_Area(best, true))
+        return Make_Cell(0, 0);
+    return best;
+}
+
+// gamemd.exe 0x0050A150 (the Psychic Dominator's target): the foot (in
+// reverse order) with the most technos of others the dominator could take
+// within three cells.
+CellStruct AI_PsyDom_Target(HouseClass const *house, int *best_count)
+{
+    int cells = 0;
+    CellStruct const *ring = Ring_Offsets(3, cells);
+    CellStruct best = Make_Cell(0, 0);
+    int most = 0;
+    for (int i = Foots.Count() - 1; i >= 0; i--) {
+        FootClass *foot = Foots[i];
+        if (foot->IsInLimbo)
+            continue;
+        CellStruct at = foot->Get_Cell();
+        int n = 0;
+        for (int k = 0; k < cells; k++) {
+            CellStruct c = Make_Cell(at.X + ring[k].X, at.Y + ring[k].Y);
+            if (!Map.Coordinates_Legal(c))
+                continue;
+            // The exe walks the ground occupiers while they are technos.
+            for (ObjectClass *o = Map[c]->OccupierPtr; o != 0 && o->Is_Techno(); o = o->Next) {
+                TechnoClass *t = static_cast<TechnoClass *>(o);
+                if (AI_Counts(house, t) && PsyDom_Can_Capture(t))
+                    n++;
+            }
+        }
+        if (most < n) {
+            best = at;
+            most = n;
+        }
+    }
+    if (best_count != 0)
+        *best_count = most;
+    if (most == 0 || !Cell_Valid(best) || !Map.Is_Within_Usable_Area(best, true))
+        return Make_Cell(0, 0);
+    return best;
+}
+
+// gamemd.exe 0x004FAF00 (another house's super lands at `cell`): a
+// computer house whose base centre is within AISuperDefenseDistance asks
+// for a Force Shield there (AISuperDefenseProbability of its difficulty,
+// one Random_Ranged(0, 99)): its first construction yard's cell, else the
+// base centre, for AISuperDefenseFrames.
+void AI_Super_Alert(HouseClass *house, SuperClass const *super, CellStruct const &cell)
+{
+    if (house == 0 || super == 0 || house->ArrayIndex < 0 || house->ArrayIndex >= DEFENSE_HOUSES)
+        return;
+    if ((house->Type != 0 && house->Type->MultiplayPassive) || house->IsHuman || !super->Type->AIDefendAgainst)
+        return;
+    CellStruct base = Base_Center(house);
+    if (!Cell_Valid(base))
+        return;
+    CoordStruct a = Cell_Floor_Coord(base);
+    CoordStruct b = Cell_Floor_Coord(cell);
+    double dx = (double)(a.X - b.X);
+    double dy = (double)(a.Y - b.Y);
+    double dz = (double)(a.Z - b.Z);
+    int distance = Ftol_Int(Fast_Sqrt(dx * dx + dy * dy + dz * dz));
+    if (distance > SuperRules.AISuperDefenseDistance)
+        return;
+    int chance = SuperRules.AISuperDefenseProbability[Difficulty(house)];
+    if (Scen.Random.Random_Ranged(0, 99) > chance)
+        return;
+    CellStruct at = base;
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass *y = Buildings[i];
+        if (y->House == house && y->IsActive && !y->IsInLimbo && y->Type != 0 &&
+            y->Type->FactoryType == RTTI_BUILDINGTYPE) {
+            at = y->Get_Cell();
+            break;
+        }
+    }
+    DefenseCell[house->ArrayIndex] = at;
+    DefenseFrame[house->ArrayIndex] = Frame;
+    RA2Log("m9.3: %s wants a force shield at %d,%d (%s at %d,%d) frame %d", house->IniName, at.X, at.Y,
+           super->Type->ID, cell.X, cell.Y, Frame);
+}
+
+}  // namespace
+
+bool PsyDom_Active(void)
+{
+    return PsyDomState != 0;
+}
+
+// gamemd.exe 0x00517FA0 (InfantryClass::ReceiveDamage, InfDeath 9)
+bool Infantry_Mutate(InfantryClass *infantry, TechnoClass *killer)
+{
+    Read_Super_Rules();
+    if (infantry == 0 || SuperRules.InfantryMutate == 0)
+        return false;
+    CellStruct c = infantry->Get_Cell();
+    if (!Map.Coordinates_Legal(c))
+        return false;
+    CellClass *cell = Map[c];
+    for (ObjectClass *o = cell->OccupierPtr; o != 0; o = o->Next)
+        if (o->What_Am_I() == RTTI_BUILDING)
+            return false;
+    // [<Land>] Foot= 0 (the 0x0089EA40 speed table) and not on a bridge.
+    // (0x00481180, a free infantry spot in the cell: not ported.)
+    if (Rule.Land_Speed(cell->LandType, 0) == 0.0f && !infantry->OnBridge)
+        return false;
+    int slot = -1;
+    for (int i = 0; i < MUTATIONS && slot < 0; i++)
+        if (Mutations[i].State == 0)
+            slot = i;
+    CoordStruct at = infantry->Center_Coord();
+    AnimClass *anim = new AnimClass(SuperRules.InfantryMutate, at, 0, 1, 0x600, 0);
+    HouseClass *house = killer != 0 ? killer->House : SuperDamageHouse;
+    if (slot >= 0) {
+        Yuri_Register();
+        Mutations[slot].Anim = anim;
+        Mutations[slot].House = house;
+        Mutations[slot].Coord = at;
+        Mutations[slot].State = 1;
+        Mutations[slot].Tries = 0;
+    }
+    if (Verbose())
+        RA2Log("m9.3: %s %ld mutates for %s at frame %d", infantry->Name(), infantry->UniqueID,
+               house != 0 ? house->IniName : "-", Frame);
+    return true;
+}
+
+// Port: an anim that ended (out of the logic, or deleted) no longer
+// counts; not every removal goes through Detach_All's hooks.
+static bool Anim_Gone(AnimClass const *anim)
+{
+    if (anim == 0)
+        return true;
+    for (int i = 0; i < AnimClass::Array.Count(); i++)
+        if (AnimClass::Array[i] == anim)
+            return !anim->IsActive;
+    return true;
+}
+
+void Super_Logic_AI(void)
+{
+    if (PsyDomAnim != 0 && Anim_Gone(PsyDomAnim))
+        PsyDomAnim = 0;
+    for (int i = 0; i < MUTATIONS; i++)
+        if (Mutations[i].State == 1 && Anim_Gone(Mutations[i].Anim)) {
+            Mutations[i].Anim = 0;
+            Mutations[i].State = 2;
+        }
+    if (PsyDomState != 0)
+        PsyDom_Update();
+    for (int i = 0; i < MUTATIONS; i++)
+        if (Mutations[i].State == 2)
+            Mutation_AI(Mutations[i]);
+}
+
+// gamemd.exe 0x005098F0
+void House_AI_Supers(HouseClass *house)
+{
+    if (house == 0 || Human_House(house))
+        return;
+    Read_Super_Rules();
+    for (int index = 0; index < house->SuperList.Count(); index++) {
+        SuperClass *super = house->SuperList[index];
+        if (super == 0 || !super->IsReady)
+            continue;
+        // HouseClass +0x54F0 (PreferredTargetCell, trigger action 0x23's
+        // PreferredTargetType +0x54EC: 1 by default) is not a port field:
+        // the AI always picks.
+        CellStruct cell = Make_Cell(0, 0);
+        int found = 0;
+        switch (super->Type->Type) {
+        case 0:  // MultiMissile
+            if (house->AIData.EnemyHouse != -1)
+                cell = AI_Pick_Target(house);
+            break;
+        case 2:  // LightningStorm (0x00509E00): not while a storm is on
+            if (!Ion_Storm_Pending() && house->AIData.EnemyHouse != -1)
+                cell = AI_Pick_Target(house);
+            break;
+        case 5:
+        case 6:
+        case 8:
+        case 11:  // the paradrops, SpyPlane, PsychicReveal (0x00509CD0)
+            cell = AI_Base_Target(house);
+            break;
+        case 7:  // PsychicDominator (0x0050A150)
+            if (!PsyDom_Active() && house->AIData.EnemyHouse != -1)
+                cell = AI_PsyDom_Target(house, &found);
+            break;
+        case 9:  // GeneticConverter (0x00509F60)
+            cell = AI_Mutator_Target(house, &found);
+            break;
+        case 10: {  // ForceShield: the alert's cell while it lasts
+            int h = house->ArrayIndex;
+            if (h >= 0 && h < DEFENSE_HOUSES && Cell_Valid(DefenseCell[h]) &&
+                DefenseFrame[h] + SuperRules.AISuperDefenseFrames > Frame)
+                cell = DefenseCell[h];
+            break;
+        }
+        default:
+            break;
+        }
+        if (!Cell_Valid(cell))
+            continue;
+        RA2LogAlways("m9.3: AI %s fires %s at %d,%d frame %d%s", house->IniName, super->Type->ID, cell.X,
+                     cell.Y, Frame, found > 0 ? " (targets counted)" : "");
+        House_Place_Special(house, index, cell);
+    }
+}
+#endif
 
 // game.exe 0x0069D850
 bool SuperClass::Launch(CellStruct const &cell, bool player)
@@ -643,6 +1438,134 @@ bool SuperClass::Launch(CellStruct const &cell, bool player)
             SuperTargeting = -1;
         return true;
     }
+#if RA2_YURI
+    // gamemd.exe 0x006CC390's jump table 0x006CDE44: 7 0x6CCDBD,
+    // 8 0x6CD66F, 9 0x6CD7E7, 10 0x6CD072, 11 0x6CD70C. The radar events
+    // (0x0065FA70, type 0xD) are not ported.
+    case 7: {  // PsychicDominator: the sequence (PsyDom_Update fires it)
+        if (!IsReady)
+            return false;
+        PsyDom_Start(Owner, cell);
+        EVA_Speak("EVA_PsychicDominatorActivated");
+        if (SuperRules.DominatorSound != -1)
+            VocClass::Play_At(SuperRules.DominatorSound, Cell_Floor_Coord(cell));
+        LastYuriLaunchFrame = Frame;
+        RA2LogAlways("m9.3: %s psychic dominator at %d,%d frame %d (%s, fires at %d%%)", name, cell.X, cell.Y,
+                     Frame, SuperRules.DominatorFirstAnim != 0 ? SuperRules.DominatorFirstAnim->ID : "no anim",
+                     SuperRules.DominatorFireAtPercentage);
+        if (player)
+            SuperTargeting = -1;
+        return true;
+    }
+    case 8:  // SpyPlane (0x0065EAB0: the plane and its missions)
+        if (!IsReady)
+            return false;
+        RA2Log("unported: %s spy plane to %d,%d (gamemd.exe 0x0065EAB0)", name, cell.X, cell.Y);
+        LastYuriLaunchFrame = Frame;
+        if (player)
+            SuperTargeting = -1;
+        return true;
+    case 9: {  // GeneticConverter
+        if (!IsReady)
+            return false;
+        CoordStruct at = Cell_Floor_Coord(cell);
+        if (SuperRules.IonBlast != 0)
+            new AnimClass(SuperRules.IonBlast, Make_Coord(at.X, at.Y, at.Z + 5), 0, 1, 0x600, 0);
+        EVA_Speak("EVA_GeneticMutatorActivated");
+        if (SuperRules.MutatorSound != -1)
+            VocClass::Play_At(SuperRules.MutatorSound, at);
+        int before = Infantry.Count();
+        SuperDamageHouse = Owner;
+        if (SuperRules.MutateExplosion) {
+            // MutateExplosionWarhead, 10000 damage, no source, the owner's.
+            if (SuperRules.MutateExplosionWarhead != 0)
+                Explosion_Damage(at, 10000, 0, SuperRules.MutateExplosionWarhead, false);
+        } else {
+            // The 3x3 block: every infantry takes its type's Strength.
+            for (int k = 0; k < 9; k++) {
+                CellStruct c = Make_Cell(cell.X + BlockX[k], cell.Y + BlockY[k]);
+                if (!Map.Coordinates_Legal(c))
+                    continue;
+                ObjectClass *next = 0;
+                for (ObjectClass *o = Map[c]->OccupierPtr; o != 0; o = next) {
+                    next = o->Next;
+                    if (o->What_Am_I() != RTTI_INFANTRY || SuperRules.MutateWarhead == 0)
+                        continue;
+                    InfantryClass *inf = static_cast<InfantryClass *>(o);
+                    int damage = inf->Type != 0 ? inf->Type->Strength : inf->Strength;
+                    inf->Take_Damage(damage, 0, SuperRules.MutateWarhead, 0, false, false);
+                }
+            }
+        }
+        SuperDamageHouse = 0;
+        int mutating = 0;
+        for (int i = 0; i < MUTATIONS; i++)
+            if (Mutations[i].State != 0)
+                mutating++;
+        LastYuriLaunchFrame = Frame;
+        RA2LogAlways("m9.3: %s genetic mutator at %d,%d frame %d: %d infantry mutating (%d infantry before)",
+                     name, cell.X, cell.Y, Frame, mutating, before);
+        if (player)
+            SuperTargeting = -1;
+        return true;
+    }
+    case 10: {  // ForceShield
+        if (!IsReady)
+            return false;
+        CoordStruct at = Cell_Floor_Coord(cell);
+        if (SuperRules.ForceShieldInvokeAnim != 0)
+            new AnimClass(SuperRules.ForceShieldInvokeAnim, Make_Coord(at.X, at.Y, at.Z + 5), 0, 1, 0x600, 0);
+        SpecialSoundTimer = SuperRules.ForceShieldDuration - SuperRules.ForceShieldPlayFadeSoundTime;
+        SpecialSoundCoord = at;
+        if (Type->StartSound != -1)
+            VocClass::Play_At(Type->StartSound, at);
+        if (Owner != 0)
+            Owner->Power_Blackout(SuperRules.ForceShieldBlackoutDuration);  // 0x0050BC90
+        // The buildings of the owner and its allies within the radius
+        // (3D distance) are shielded (vtable +0x154, ForceShieldDuration);
+        // the port's shield is the iron curtain's (its colour is not).
+        int shielded = 0;
+        int radius = SuperRules.ForceShieldRadius * 256;
+        for (int i = Buildings.Count() - 1; i >= 0; i--) {
+            BuildingClass *b = Buildings[i];
+            if (Owner == 0 || b->House == 0 || !b->House->Is_Ally(Owner) || !b->IsActive || b->IsInLimbo)
+                continue;
+            CoordStruct bc = b->Center_Coord();
+            double dx = (double)(at.X - bc.X);
+            double dy = (double)(at.Y - bc.Y);
+            double dz = (double)(at.Z - bc.Z);
+            if (Ftol_Int(Fast_Sqrt(dx * dx + dy * dy + dz * dz)) < radius) {
+                Techno_Set_Iron_Curtain(b, SuperRules.ForceShieldDuration);
+                shielded++;
+            }
+        }
+        LastYuriLaunchFrame = Frame;
+        RA2LogAlways("m9.3: %s force shield at %d,%d frame %d: %d buildings for %d frames, blackout %d", name,
+                     cell.X, cell.Y, Frame, shielded, SuperRules.ForceShieldDuration,
+                     SuperRules.ForceShieldBlackoutDuration);
+        if (player)
+            SuperTargeting = -1;
+        return true;
+    }
+    case 11: {  // PsychicReveal
+        if (!IsReady)
+            return false;
+        CoordStruct at = Cell_Floor_Coord(cell);
+        // 0x005678E0 twice (the second with its last flag set): the cells
+        // within PsychicRevealRadius (at most 10) for the owner, the
+        // player's view only when the owner is the player or an ally.
+        int radius = SuperRules.PsychicRevealRadius < 10 ? SuperRules.PsychicRevealRadius : 10;
+        int revealed = Map.Sight_From(at, radius, Owner);
+        if (SuperRules.RevealSound != -1)
+            VocClass::Play_At(SuperRules.RevealSound, at);
+        LastYuriLaunchFrame = Frame;
+        RA2LogAlways("m9.3: %s psychic reveal at %d,%d frame %d: radius %d, %d cells revealed for the player",
+                     name, cell.X, cell.Y, Frame, radius, revealed);
+        if (player)
+            SuperTargeting = -1;
+        return true;
+    }
+#endif
     default:
         return false;
     }
@@ -760,6 +1683,13 @@ void House_Place_Special(HouseClass *house, int index, CellStruct const &cell)
         pre->Set_Ready(false);
         pre->Reset();
     }
+#if RA2_YURI
+    // gamemd.exe 0x004FAE50: every house, last to first, hears of it
+    // (0x004FAF00, the Force Shield alert).
+    for (int i = Houses.Count() - 1; i >= 0; i--)
+        if (Houses[i] != 0)
+            AI_Super_Alert(Houses[i], super, cell);
+#endif
     if (house == PlayerPtr)
         Repaint_Specials();
 }
@@ -982,6 +1912,16 @@ bool Super_Paradrop_Hook(HouseClass *house, CellStruct const &cell,
 //       logic frame and "m5.9 test: done" 600 frames after the shot (the
 //       nuke: 2600, its payload falls 20000 leptons at Speed 10), or when
 //       the game ends.
+//   RA2_SUPER_TEST=psydom|spyplane|mutator|shield|reveal (RA2_YURI, m9.3)
+//       the same for the Yuri's Revenge kinds: the dominator and the
+//       mutator wait (at most 6000 frames after ready) until the AI's
+//       target choice (0x0050A150 / 0x00509F60, for the player) finds
+//       something to take, the shield goes on the player's own first
+//       building, the reveal and the spy plane at the enemy's.
+//   RA2_SUPER_TEST_AI=1 (RA2_YURI, m9.3)
+//       the building goes to the first enemy house instead; its AI fires
+//       the super (0x005098F0, "m9.3: AI ... fires"); "m5.9 test: fired"
+//       follows when the AI used it.
 //   RA2_VICTORY_TEST=win|lose
 //       at frame 30 the enemy houses (win) or the player (lose) are blown
 //       up (Blowup_All); the defeat check, MPlayer_Defeated, the
@@ -1001,6 +1941,8 @@ unsigned long TestBurstMax = 0;
 int TestBurstFrame = 0;
 unsigned long TestBurstSum = 0;
 int TestBurstFrames = 0;
+bool TestAI = false;     // m9.3: the enemy gets the building and fires
+int TestReadyFrame = -1;  // m9.3
 
 void Test_Read(void)
 {
@@ -1009,13 +1951,21 @@ void Test_Read(void)
     TestMode = 0;
     char const *v = RA2GetEnv("RA2_SUPER_TEST");
     if (v != 0) {
-        static char const *const names[7] = {"nuke", "curtain", "storm", "chrono", 0, "para", 0};
-        for (int i = 0; i < 7; i++)
+        static char const *const names[] = {"nuke", "curtain", "storm", "chrono", 0, "para", 0
+#if RA2_YURI
+                                            , "psydom", "spyplane", "mutator", "shield", "reveal"
+#endif
+        };
+        for (int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++)
             if (names[i] != 0 && _stricmp(v, names[i]) == 0)
                 TestMode = i + 1;
     }
     char const *c = RA2GetEnv("RA2_SUPER_CHARGE");
     TestCharge = c != 0 ? atoi(c) : -1;
+#if RA2_YURI
+    char const *a = RA2GetEnv("RA2_SUPER_TEST_AI");
+    TestAI = a != 0 && atoi(a) != 0;
+#endif
     char const *w = RA2GetEnv("RA2_VICTORY_TEST");
     if (w != 0)
         TestVictory = _stricmp(w, "win") == 0 ? 1 : _stricmp(w, "lose") == 0 ? 2 : 0;
@@ -1137,17 +2087,27 @@ void Super_Test_AI(void)
     if (TestMode <= 0 || TestDone || PlayerPtr == 0)
         return;
     int type = TestMode - 1;
+    HouseClass *enemy = Test_Enemy();
+    // m9.3: RA2_SUPER_TEST_AI gives the building to the enemy.
+    HouseClass *owner = TestAI ? enemy : PlayerPtr;
+    if (owner == 0)
+        return;
+    if (TestAI)
+        enemy = PlayerPtr;
     int index = -1;
-    for (int i = 0; i < PlayerPtr->SuperList.Count(); i++)
-        if (PlayerPtr->SuperList[i]->Type->Type == type)
+    for (int i = 0; i < owner->SuperList.Count(); i++)
+        if (owner->SuperList[i]->Type->Type == type)
             index = i;
     if (index < 0)
         return;
-    HouseClass *enemy = Test_Enemy();
     if (!TestSetUp) {
         TestSetUp = true;
-        TechnoClass *anchor = Test_Anchor(PlayerPtr);
-        int side = PlayerPtr->Side;
+        TechnoClass *anchor = Test_Anchor(owner);
+        int side = owner->Side;
+        // m9.3: the port's HouseClass keeps only the sides 0 and 1 (game.exe
+        // 0x004E18C0); Yuri's side is the house type's.
+        if (side < 0 && owner->Type != 0)
+            side = owner->Type->Side;
         BuildingTypeClass *giver = Test_Type_Giving(index, side);
         BuildingTypeClass *power = Test_Power_Type(side);
         if (anchor == 0 || giver == 0) {
@@ -1156,16 +2116,18 @@ void Super_Test_AI(void)
             return;
         }
         CellStruct at = anchor->Get_Cell();
+        RA2LogAlways("m5.9 test: %s side %d, power plant %s, building %s", owner->IniName, side,
+                     power != 0 ? power->ID : "-", giver->ID);
         if (power != 0) {
-            Test_Place(power, PlayerPtr, at);
-            Test_Place(power, PlayerPtr, at);
+            Test_Place(power, owner, at);
+            Test_Place(power, owner, at);
         }
-        Test_Place(giver, PlayerPtr, at);
-        PlayerPtr->Production.IsRecalcNeeded = true;
-        PlayerPtr->Production.IsRecheckTechTree = true;
+        Test_Place(giver, owner, at);
+        owner->Production.IsRecalcNeeded = true;
+        owner->Production.IsRecheckTechTree = true;
         return;
     }
-    SuperClass *super = PlayerPtr->SuperList[index];
+    SuperClass *super = owner->SuperList[index];
     if (!super->IsPresent)
         return;
     if (TestCharge >= 0 && TestFiredFrame < 0 && !super->IsReady && super->TimerStart != -1 &&
@@ -1185,10 +2147,28 @@ void Super_Test_AI(void)
         }
         return;
     }
+#if RA2_YURI
+    // m9.3: the AI fires it; the shot shows as the super no longer ready.
+    if (TestAI) {
+        if (TestReadyLogged && !super->IsReady) {
+            TestFiredFrame = Frame;
+            TestStrength = enemy != 0 ? House_Strength(enemy) : 0;
+            RA2LogAlways("m5.9 test: fired %s by the AI %s frame %d", super->Type->ID, owner->IniName, Frame);
+            return;
+        }
+        if (!TestReadyLogged && super->IsReady) {
+            TestReadyLogged = true;
+            RA2LogAlways("m5.9 test: ready %s at frame %d (for the AI %s)", super->Type->ID, Frame,
+                         owner->IniName);
+        }
+        return;
+    }
+#endif
     if (!super->Is_Ready())
         return;
     if (!TestReadyLogged) {
         TestReadyLogged = true;
+        TestReadyFrame = Frame;
         RA2LogAlways("m5.9 test: ready %s at frame %d", super->Type->ID, Frame);
     }
     TechnoClass *target = enemy != 0 ? Test_Anchor(enemy) : 0;
@@ -1196,6 +2176,22 @@ void Super_Test_AI(void)
         return;
     TestStrength = House_Strength(enemy);
     CellStruct cell = target->Get_Cell();
+#if RA2_YURI
+    if (type == 7 || type == 9) {
+        // m9.3: the AI's choice for the player; wait for victims.
+        int found = 0;
+        CellStruct pick = type == 7 ? AI_PsyDom_Target(PlayerPtr, &found) : AI_Mutator_Target(PlayerPtr, &found);
+        if (found < 2 && Frame < TestReadyFrame + 6000)
+            return;
+        if (found > 0)
+            cell = pick;
+        RA2LogAlways("m5.9 test: %d targets around %d,%d", found, cell.X, cell.Y);
+    } else if (type == 10) {
+        TechnoClass *mine = Test_Anchor(PlayerPtr);
+        if (mine != 0)
+            cell = mine->Get_Cell();
+    }
+#endif
     if (type == 3) {
         // The chronosphere: an enemy unit's cell, then the warp (the
         // ChronoWarp's index) to six cells south of the player's anchor.
@@ -1246,6 +2242,10 @@ SuperClass::SuperClass(NoInitClass const &x) :
 {
     ChargeDrainTimer[0] = ChargeDrainTimer[1] = 0;
     ChronoCell = Make_Cell(0, 0);
+#if RA2_YURI
+    SpecialSoundTimer = -1;
+    SpecialSoundCoord = Make_Coord(0, 0, 0);
+#endif
 }
 
 // game.exe 0x0069E9F0 / 0x0069EAD0: the image only. Load swizzles the

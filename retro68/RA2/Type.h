@@ -455,6 +455,24 @@ public:
     int Storage;                  // +0x6FC Storage= (bales a harvester holds)
     bool Teleporter;              // +0xAE0 Teleporter= (Chrono Miner)
     // --- end m5.8 ---
+#if RA2_YURI
+    // ---- Phase 9 m9.3: the YR combat keys of gamemd.exe's
+    // TechnoTypeClass (constructor 0x00710B00, Read_INI 0x00712170;
+    // offsets are gamemd.exe's). TechnoYR.cpp. ----
+    enum { MAX_GATTLING_STAGES = 6 };
+    bool IsGattling;              // +0xCD5 IsGattling=
+    int WeaponStages;             // +0xCD8 WeaponStages=
+    int WeaponStage[MAX_GATTLING_STAGES];  // +0xCDC Stage1..
+    int EliteStage[MAX_GATTLING_STAGES];   // +0xCF4 EliteStage1..
+    int RateUp;                   // +0xD0C RateUp=
+    int RateDown;                 // +0xD10 RateDown=
+    int MindClearedSound;         // +0x5B0 MindClearedSound= (-1: Rules')
+    bool Drainable;               // +0x5EF Drainable= (the Floating Disc's drain)
+    int MindControlRingOffset;    // +0x60C MindControlRingOffset= (0x8C: the ring's height)
+    // Read_YR_INI: the keys above, called from Read_INI.
+    void Read_YR_INI(CCINIClass &ini);
+    // ---- end m9.3 ----
+#endif
 };
 
 /*
@@ -590,6 +608,11 @@ public:
     bool CanHideThings;           // +0x13E6 (rules)
     bool CanBeHidden;             // +0x13E7 (rules)
     bool LeaveRubble;             // +0x13E9
+#if RA2_YURI
+    // Phase 9 m9.3 (gamemd.exe BuildingTypeClass::Read_INI 0x0045FE50,
+    // TechnoYR.cpp): Grinding= (the grinder).
+    bool Grinding;                // +0x16AD
+#endif
     char ImageName[0x14];         // +0x13EB the shape's file name (0x13 chars)
     int NumberOfDocks;            // +0x1400
     int DockingOffsets[MAX_DOCKS][3];  // DockingOffset%d (art)
@@ -1013,6 +1036,15 @@ public:
     // Phase 7 m7.4 (ALL05, the spy's MakeupKit): FireOnce= (+0x111): Fire
     // (0x006CA890) clears the firer's target after the shot.
     bool FireOnce;
+#if RA2_YURI
+    // Phase 9 m9.3 (gamemd.exe WeaponTypeClass::Read_INI 0x00772080,
+    // TechnoYR.cpp).
+    bool InfiniteMindControl;     // +0x140 (the Mastermind; overload)
+    bool DrainWeapon;             // +0x142 (the Floating Disc's drain)
+    bool DiskLaser;               // +0x14A (the Floating Disc's laser ring)
+    bool IsMagBeam;               // +0x15C (the Magnetron's beam)
+    void Read_YR_INI(CCINIClass &ini);
+#endif
 };
 
 /*
@@ -1068,6 +1100,13 @@ public:
     // bullet's detonation (0x00462110) disguises its owner as the target
     // (vtable +0x3FC) instead of the damage.
     bool MakesDisguise;
+#if RA2_YURI
+    // Phase 9 m9.3 (gamemd.exe WarheadTypeClass::Read_INI 0x0075D3A0):
+    // IsLocomotor= and Locomotor= (the Magnetron's LocomotorBeam).
+    bool IsLocomotor;             // +0x15B
+    char Locomotor[0x40];         // +0x15C the CLSID text (a GUID in the exe)
+    void Read_YR_INI(CCINIClass &ini);
+#endif
 };
 
 /*
@@ -1268,6 +1307,16 @@ public:
     // m5.9: +0xBC Action= (0x0046A3A0, the ActionType names); the port
     // keeps 0 for none and 1 for any action (a targeting cursor).
     int Action;
+#if RA2_YURI
+    // m9.3 (gamemd.exe 0x006CEA20, Yuri's Revenge's Read_INI; offsets of
+    // gamemd.exe): Type= 7 PsychicDominator .. 11 PsychicReveal.
+    int SpecialSound;             // +0xC0 SpecialSound= (-1): the Force Shield's fade
+    int StartSound;               // +0xC4 StartSound= (-1): played when fired
+    bool AIDefendAgainst;         // +0xEC the AI answers it with a Force Shield
+    int FlashSidebarTabFrames;    // +0xE8 (-1: always; not drawn by the port)
+    float Range;                  // +0xF8 the targeting circle (not drawn by the port)
+    int LineMultiplier;           // +0xFC
+#endif
 };
 
 #endif

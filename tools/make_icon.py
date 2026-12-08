@@ -135,7 +135,8 @@ def main():
     for i in range(count):
         w, h, _c, _r, _planes, bpp, _size, ident = struct.unpack_from("<BBBBHHIH", group, 6 + 14 * i)
         w = w or 256
-        if w in (16, 32) and bpp > icons.get(w, (0, 0))[0]:
+        # The deepest of at most 8 bits (the Steam exe adds 32-bit ones).
+        if w in (16, 32) and bpp <= 8 and bpp > icons.get(w, (0, 0))[0]:
             icons[w] = (bpp, ident)
     if set(icons) != {16, 32}:
         raise SystemExit(f"group icon {GROUP_ID} lacks 16x16 or 32x32: {sorted(icons)}")

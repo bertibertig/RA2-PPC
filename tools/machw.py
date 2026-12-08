@@ -60,7 +60,7 @@ def run_call(args):
 
 
 def project_and_target(args):
-    p = config.project(PROJECT)
+    p = config.project(getattr(args, "project", None) or PROJECT)
     return p, config.target(args.machine or p["target"])
 
 
@@ -148,6 +148,17 @@ def run_autotest(args):
         os.makedirs(os.path.dirname(ini), exist_ok=True)
         autotest_ini.make(ini, args.ini)
         puts.insert(0, ini + "=ra2.ini")
+        # Yuri's Revenge reads RA2MD.INI (retro68/RA2/FileNames.h): the
+        # same set-up at 800x600 (gamemd.exe does not set 640x480; as
+        # tools/host_run.sh and tools/os9-emu.sh).
+        if "yuri" in os.path.basename(build_dir):
+            with open(ini, "rb") as handle:
+                data = handle.read()
+            data = autotest_ini.set_entries(data, "Video", {"ScreenWidth": 800, "ScreenHeight": 600})
+            md = ini + ".md"
+            with open(md, "wb") as handle:
+                handle.write(data)
+            puts.insert(1, md + "=ra2md.ini")
     # The scripted player a campaign script names (env RA2_PLAY X.play).
     with open(args.script, encoding="latin-1") as handle:
         for line in handle:
@@ -185,6 +196,9 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--machine", "--target", dest="machine", default=None,
                         help="macdbg target (default: the project's)")
+    parser.add_argument("--project", default=PROJECT,
+                        help="macdbg project (default ra2; Phase 9: ra2-yuri with "
+                             "--build retro68/build-yuri-debug, ra2-en with build-english-debug)")
     commands = parser.add_subparsers(dest="command", required=True)
     call = commands.add_parser("call", help="raw macdbg tool calls")
     call.add_argument("calls", nargs="+", help="TOOL JSON [TOOL JSON ...]")

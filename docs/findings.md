@@ -7165,3 +7165,227 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
 - Short game (gamemd.exe HouseClass::AI 0x004F8440): the defeat check
   counts BaseUnit[0..2] (the PCV too); with two a Yuri player lost at
   frame 1.
+## Phase 9 m9.5: the English Steam install (2026-12-08)
+
+The owner's English data: the Steam install "Command & Conquer Red Alert
+II" in a second Steam library (path in `local.env` only; not the Mental
+Omega folder of m9.1). Compared with the German repack:
+
+- **Same archives.** RA2.MIX, RA2MD.MIX, MULTI*.MIX, THEME*.MIX, MAPS*.MIX,
+  EXPANDMD01.MIX and the .mmx/.yro map packs: 94 files byte-identical.
+  Different only: LANGUAGE.MIX, LANGMD.MIX and the movie archives
+  (English texts, speech and videos). Missing: ECACHE44.MIX and saves.
+  Names are partly upper case (MULTI.MIX, MOVIES01.MIX, MAPS01.MIX,
+  RA2.INI); RA2.INI is the factory one (intro on, no mode).
+- **Same executables.** game.exe and gamemd.exe are the builds the port
+  reconstructs (link time 0x3B1EBBED / 0x3BDF544E, versions 1.006 / 1.001,
+  FileVersion 1.08 / 1.11). Steam's copies are patched: 81 bytes in
+  game.exe, 29 in gamemd.exe: the CD checks, and the call to 0x491A10
+  that game.exe 0x0053F840 / gamemd.exe 0x0055CFD0 makes every 1024 frames
+  is skipped; plus a "TUC" marker. Resources English, extra 32-bit icons.
+  None of this matters for the port (it has no CD check).
+- **Result: the port runs the Steam data unmodified.** Needed on our side
+  only: install items are found regardless of case (CMake bundle step,
+  `tools/host_run.sh`, `tools/os9-emu.sh`, `tools/autotest_ini.py`), the
+  autotest ini sets a full baseline (`BASELINE`: intro off, 640x480,
+  options, skirmish slots) instead of relying on the repack's RA2.INI,
+  the icon tool takes the deepest icon of at most 8 bits, and the
+  make_icon step is VERBATIM (the path contains "&").
+- **Dates.** GetDateFormatA/GetTimeFormatA follow the build language:
+  German "08.12.2026 10:56:09", otherwise en-US "12/8/2026 10:56:09 AM"
+  as the reference under Wine shows.
+- **Tests.** Host, 86 scripts of phases 2-7, German vs English: the same
+  results (71 pass, 7 expected exits; the same 5 failures and 3 timeouts
+  in both, test preconditions and a loaded machine), except
+  phase7-menuload, which needs a save the Steam install lacks. QEMU 9.2.2:
+  phase3-menu, phase3-skirmish, phase5-build pass. PowerBook G3: phase3-menu (39 s) and
+  phase5-build (74 s) pass, English texts throughout.
+- **German Steam version:** not yet tested (no data); it is the easiest
+  legal way to get the data (docs/todo.md).
+
+## Phase 9: shared data on the Mac through Finder aliases (2026-12-08)
+
+The YR and English folders on the PowerBook (macdbg projects `ra2-yuri`,
+`ra2-en`) do not copy the 780 MB of archives again: `tools/upload_bundle.py
+--share MACDIR` makes a Finder alias for every .mix/.mmx/.yro that exists
+with the same name and size in the German folder. The port's file open
+(Platform/win32_file.c) resolves an alias when the opened file's data fork
+is empty (ResolveAliasFile on the FSSpec), so a plain file costs nothing
+extra.
+
+## Phase 9: Yuri's Revenge's defeat check (m9.3, 2026-12-08)
+
+gamemd.exe's HouseClass::AI (0x004F8440, the check at 0x004F8EBD) differs
+from game.exe's: in a short game a house is beaten without buildings and
+without any of BaseUnit[0..2] (AMCV, SMCV and Yuri's PCV); in a long game
+it counts buildings, units, infantry, aircraft and the house's
+BuildRefinery[2] (YAREFN, Rules +0x8E4). With game.exe's check (BaseUnit[0..1]) a Yuri
+player was beaten in frame 1. `retro68/RA2/HouseWin.cpp` under RA2_YURI.
+
+## Phase 9 m9.3: YR super weapons (2026-12-08)
+
+Port: retro68/RA2/Super.cpp (block "m9.3", RA2_YURI), SuperWeaponType.cpp,
+hooks in Infantry.cpp (InfDeath 9), Logic.cpp, HouseAI.cpp, Init.cpp.
+Test: tests/autotest/phase9-yr-super.txt.
+
+- Kinds (gamemd.exe 0x008425C0, 12 names): 0 MultiMissile .. 6
+  AmerParaDrop as in RA2, then 7 PsychicDominator, 8 SpyPlane, 9
+  GeneticConverter, 10 ForceShield, 11 PsychicReveal. Givers in
+  rulesmd.ini: YAPPET (dominator), YAGNTC (mutator), **NAPSIS** (the
+  psychic radar gives PsychicRevealSpecial, not YAPSYT), NARADR (spy
+  plane), GATECH/YATECH (force shield).
+- SuperWeaponTypeClass::Read_INI (0x006CEA20) adds FlashSidebarTabFrames,
+  AIDefendAgainst, SpecialSound, StartSound (an unknown name keeps the old
+  value), Range, LineMultiplier.
+- SuperClass::AI (0x006CBCA0): SpecialSound countdown (+0x7C, set by the
+  force shield to ForceShieldDuration - ForceShieldPlayFadeSoundTime; at 0
+  the type's SpecialSound plays at the stored coordinate); YR's ready EVA
+  lines (EVA_PsychicDominatorReady, EVA_SpyPlaneReady,
+  EVA_GeneticMutatorReady, EVA_ForceShieldReady, EVA_PsychicRevealReady).
+- Place (0x006CB920) refuses a dominator while one runs
+  (Msg:DominatorActive; the message is not shown in the port).
+- Launch (0x006CC390, jump table 0x006CDE44):
+  - 7 dominator: PsyDom start (0x0053AE50), EVA_PsychicDominatorActivated,
+    [AudioVisual] PsychicDominatorActivateSound. The sequence (Ion.cpp
+    statics 0x00A9FAC0 state, 0x00A9FA48 cell, 0x00A9FAC8 house,
+    0x00A9FAC4 anim; update 0x0053AF40): state 1->2; 2 fires when
+    DominatorFireAtPercentage*0.01 <= stage/frames of DominatorFirstAnim
+    (PDFXCLD, 60 frames: fires at stage 12); 3->4 when < 11 frames remain;
+    4->5 when < 2; 5 waits for the scenario lighting to return. Fire
+    (0x0053B080): DominatorSecondAnim, DamageArea(DominatorDamage,
+    DominatorWarhead) with the *lightning storm's* house (0x00A9FACC, an
+    original quirk; the port's Explosion_Damage takes no house), then every
+    techno within Ring_Offsets(min(DominatorCaptureRange, 10)) that passes
+    0x0053C450 (not a building, not ImmuneToPsionics, not iron-curtained,
+    not BalloonHover, not in the air) is freed from its mind controller,
+    changes owner, gets +0x2C4 (controlled for good) and the
+    PermaControlledAnimationType ring; a computer owner sends them hunting.
+  - 8 spy plane: 0x0065EAB0 (plane, flight, missions); not ported, logged.
+  - 9 mutator: [General] IonBlast anim at the cell (+5 z),
+    EVA_GeneticMutatorActivated, GeneticMutatorActivateSound. With
+    MutateExplosion=yes (rulesmd) DamageArea(10000, MutateExplosionWarhead)
+    for the owner; else every infantry in the 3x3 takes its Strength with
+    MutateWarhead. The warhead's InfDeath=9 (InfantryClass::ReceiveDamage
+    0x00517FA0 case 9): no building in the cell and Foot can walk the land
+    (or on a bridge) -> the InfantryMutate anim for the killer's house
+    (else the damage's house); otherwise Die2. The anim's MakeInfantry=0
+    (AnimClass::AI 0x00423AC0) makes AnimToInfantry[0] (BRUTE) for the
+    anim's house at the end (Civilian when gone or defeated), facing 0x60,
+    hunting for a computer house.
+  - 10 force shield: ForceShieldInvokeAnim, SpecialSound timer, StartSound,
+    owner power blackout ForceShieldBlackoutDuration (0x0050BC90); the
+    owner's and allies' buildings within ForceShieldRadius cells (3D) get
+    the iron curtain effect for ForceShieldDuration.
+  - 11 reveal: 0x005678E0 twice with min(PsychicRevealRadius, 10)
+    (rulesmd 15 -> 10), then PsychicRevealSound.
+- AI use (HouseClass 0x005098F0, called from the expert AI when
+  SessionType != 0 or [IQ] SuperWeapons <= IQ; game.exe's equivalent
+  0x004F3910 is still not ported for RA2): for every ready super: nuke
+  and storm 0x0050CBF0 (AIIonCannon*Value scores of the enemy's building
+  kinds), storm not while one is pending (0x00509E00); paradrops, spy
+  plane and reveal the enemy base centre (0x00509CD0); dominator the foot
+  with the most capturable non-allied technos within 3 cells (0x0050A150),
+  not while one runs; mutator the infantry with the most non-allied
+  infantry in its 3x3 (0x00509F60); force shield the cell the alert set.
+- Alert (0x004FAF00, called for every house last to first after
+  Place_Special 0x004FAE50): a computer, non-passive house with a base
+  centre within AISuperDefenseDistance of a super with AIDefendAgainst
+  wants a force shield (AISuperDefenseProbability of its difficulty
+  against Random(0,99)) at its first construction yard (else the base
+  centre) for AISuperDefenseFrames.
+- CONQMD.MIX and CAMEOMD.MIX: gamemd's Init_Bulk_Data (0x00531680)
+  caches CONQMD, CONQUER, CAMEOMD, CAMEO (0x005B43F0 each, fails without
+  them). The port cached only the RA2 two, so every shape YR adds that is
+  fetched by MixFileClass::Retrieve (PDFXCLD.SHP among them) was missing
+  (no image, End 0). Fixed in Init.cpp (RA2_YURI); costs memory on the
+  G3 (measure in the Phase 8 set-up).
+- The port's HouseClass keeps only sides 0 and 1 (game.exe 0x004E18C0),
+  so a YuriCountry house has Side -1; the super test harness falls back to
+  the house type's side. YR's constructor not checked (open, todo.md).
+
+Not ported / deviations (m9.3): dominator lighting and the 0x0053CB10
+object; radar events of the launches; +0x2C4 as a field (the ring anim
+marks it); MindControlRingOffset (0); PreferredTargetCell/Type (trigger
+action 0x23); the hard AI's second look and the cloak branch of
+0x005098F0; the Plug/Temple/HoverPad values in 0x0050CBF0; the free
+infantry spot check 0x00481180 of InfDeath 9; building-upgrade grants;
+the spy plane; FlashSidebarTabFrames; the Msg:DominatorActive text.
+YR's save layout of SuperClass differs (Type at +0x28); saves: m9.4.
+## Phase 9 m9.3: YR combat (2026-12-08)
+
+The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
+`RA2/CaptureManager.cpp` under `RA2_YURI`; offsets are gamemd.exe's).
+
+- Gattling (YTNK, YAGGUN; `IsGattling=`): TechnoType +0xCD5 IsGattling,
+  +0xCD8 WeaponStages, +0xCDC Stage1..6, +0xCF4 EliteStage1..6, +0xD0C
+  RateUp, +0xD10 RateDown (Stage%d/EliteStage%d are read only when
+  IsGattling and WeaponStages > 1). TechnoClass +0x140 stage, +0x144 spin
+  value, +0x120 last fire frame. Stage n fires weapons 2n (ground) and
+  2n+1 (when the secondary's projectile is AA and the target is in the
+  air; Select_Weapon 0x006F3330). Rate up 0x0070DE70: value += RateUp x
+  count while below the last stage's limit; the stage moves up once when
+  the value before the growth reached the stage's limit; the stage's
+  ground weapon's Report= loops on the techno's controller +0x4A4 (the
+  per-shot Report is skipped). Rate down 0x0070E000: the loop ends,
+  value -= RateDown x count (0 when RateDown is 0), one stage down when
+  below the previous limit. Callers: UnitClass::Firing_AI 0x00736DF0 (up
+  on OK/REARM/FACING/ROTATING, else down; down without a target), the
+  building's Mission_Attack (jump table 0x0044B728: up on OK/FACING/
+  REARM, nothing on ROTATING/MOVING, down otherwise, count = frames since
+  the mission ran), Mission_Guard down, BuildingClass::AI 0x0043FEE3
+  decays a building out of Attack once GuardAreaTargetingDelay+5 frames
+  passed since its last shot. With RateUp=1 a tank reaches stage 1 after
+  200 frames of fighting, stage 2 after 400; RateDown=50 drops a stage
+  within a few frames.
+- Mind control (CaptureManagerClass, 0x50 bytes): a node vector (+0x24;
+  node = victim, original house, link timer of MindControlAttackLineFrames=),
+  MaxControlNodes (+0x3C) = the mind control weapon's Damage= (Yuri 1,
+  Mastermind 3, Yuri Prime 1), InfiniteMindControl= (+0x40). CanCapture
+  0x00471C90 also refuses a victim of another controller (0x007105E0),
+  a unit in a tank bunker and a building being built or sold; a one-node
+  controller frees its old victim first. Capture 0x00471D40 puts
+  ControlledAnimationType= (MINDANIM, endless) over the victim: centre +
+  MindControlRingOffset= (0x8C) or, for a building, Height= levels with
+  ZAdjust -0x400. FreeUnit 0x00471FF0 plays MindClearedSound= (type, else
+  rules) and decides the fate again. Building controllers free their
+  victims on death and sale too (0x00442230, 0x004549B0). Only a full,
+  finite controller stops auto-targeting (0x004722A0 in 0x007087C0).
+- Overload 0x00471A50 (each frame, infinite controllers): delay +0x4C
+  (30 at creation, then OverloadFrames= of the bucket); bucket = first
+  OverloadCount= (3,6,10,50) not below the node count, the last past
+  them; OverloadDamage= (0,50,100,500) from C4Warhead=, no attacker;
+  MasterMindOverloadDeathSound= once per overload streak; five
+  DefaultSparkSystem= systems at +-200 x/y (sync random), +100 z; the pip
+  blink +0x44 = 10; a screen shake for a visible controller (+0x330).
+  The delay set to 60 gives a hit every 61 frames.
+- AI capture fate 0x004723B0: for a computer house the capturer's house
+  state picks [General] AICaptureLowMoney= (money < AICaptureLowMoneyMark=
+  2000), AICaptureLowPower= (power fraction < 1), AICaptureWounded=
+  (health < AICaptureWoundedMark= .25) or AICaptureNormal=; Scen.Random
+  1..100 against the running sum gives 1 add to the capturer's team (same
+  house, capturer in a team), 2 grinder (FootClass vtable +0x33C
+  0x004DFA70: nearest own grinder, mission Eaten 9), 3 bio reactor
+  (vtable +0x340), 4 hunt, 5 nothing; a failed fate hunts. The capturer's
+  team type's MindControlDecision= (+0xC0) overrides the roll.
+- Grinder (`Grinding=`, BuildingType +0x16AD): a mission-Eaten unit may
+  enter the destination grinder's cell (UnitClass::Can_Enter_Cell
+  0x0073F0A0); on arrival (0x00739EC0, infantry 0x00519630) the grinder's
+  house gets the unit's refund (HouseClass +0x30C; TechnoClass vtable
+  +0x2BC 0x0070ADA0 -> TechnoTypeClass 0x00711F60: Soylent= x cost factor,
+  else cost x factor x RefundPercent= for a human house), passengers too,
+  EnterGrinderSound= plays and the unit is gone. The port grinds a foot
+  that stands in or next to the grinder's foundation (no path into the
+  building cell).
+- Cloning vats (`Cloning=`, game.exe +0x134B, gamemd +0x16AC): an infantry
+  factory that is no vat makes, while it lets an infantry out, one more of
+  the type for each of the house's vats (house list +0x9C/+0xFC) and the
+  vat lets it out (game.exe 0x00441230, gamemd 0x004449E7). Red Alert 2
+  has the same code; the port does it in both builds.
+- Not done yet (gamemd addresses for later): Magnetron (Warhead
+  IsLocomotor= +0x15B / Locomotor= +0x15C, Weapon IsMagBeam= +0x15C),
+  Floating Disc (Weapon DrainWeapon= +0x142, DiskLaser= +0x14A, Rules
+  DrainMoneyFrameDelay=30, DrainMoneyAmount=30, DrainAnimationType=DISKRAY;
+  DiskLaserClass 0x004A7340), Boris (AirstrikeTeam=2, AirstrikeTeamType=
+  BPLN, AirstrikeRechargeTime=100; AirstrikeClass 0x0041D6E0..0x0041DD50),
+  the bio reactor fate, Guardian GI / Siege Chopper deploy, PoweredUnit,
+  OpenTopped firing, Virus cloud, Psychic Sensor.

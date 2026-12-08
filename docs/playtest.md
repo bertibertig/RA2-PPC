@@ -1054,3 +1054,29 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Spiel die sowjetische Seitenleiste (vorher immer die alliierte).
 - [ ] YR-Bildsymbole (Phase 9, dd6c333): Alliierte Mission 1 zeigt im
       Infanterie-Reiter den Panzerjäger mit Bild statt „MISSING CAMEO“.
+- [ ] Yuris Rache Superwaffen (Phase 9, m9.3, d84db77):
+      Gefecht als Yuri. Psycho-Dominator: Yuri-Kopf über dem Ziel, bei
+      etwa einem Fünftel der Animation Ring am Boden, Einheiten im Umkreis
+      wechseln zu Yuri (mit Ring über dem Kopf), EVA-Ansage; ein zweiter
+      Dominator ist während des ersten nicht platzierbar. Genetischer
+      Mutator: Infanterie im Ziel wird zu Brutes des Schützen. Psycho-
+      Enthüller (Psi-Radar): Gebiet um das Ziel wird aufgedeckt.
+      Kraftfeld (alliiertes Techlabor): Gebäude im Umkreis unverwundbar,
+      eigener Strom kurz aus, Ausklang-Ton vor Ende. Die KI setzt
+      Dominator, Mutator, Atomrakete, Sturm und Fallschirme selbst ein.
+- [ ] Yuris Rache Gatling (Phase 9, m9.3, d0bf93f): Gatling-
+      Panzer (Yuri) und Gatling-Geschütz feuern erst langsam, nach einigen
+      Sekunden Dauerfeuer schneller (Stufe 2, 3), der Feuerton wird zum
+      durchgehenden Rattern; ohne Ziel fallen sie rasch auf die erste
+      Stufe zurück. Gegen Flugzeuge schießen sie mit der Flak-Waffe.
+- [ ] Yuris Rache Gedankenkontrolle (Phase 9, m9.3, d0bf93f):
+      Mastermind übernimmt mehrere Einheiten (drei ohne
+      Schaden), ab der vierten blinkt er, nimmt regelmäßig Schaden, Funken
+      sprühen und die Überlast-Stimme kommt; stirbt er, kehren alle Opfer
+      mit dem „Befreit“-Ton zu ihrem Besitzer zurück. Über jedem Opfer
+      dreht sich der lila Ring. Yuri Prime übernimmt auch Gebäude und
+      lässt das vorige Opfer los. Der Computer schickt übernommene
+      Einheiten teils in den Grinder (Geld für ihn) oder auf Jagd.
+- [ ] Klonfabrik (Phase 9, m9.3, d0bf93f; auch RA2): mit
+      Klonfabrik kommt jeder Infanterist aus der Kaserne ein zweites Mal
+      aus der Klonfabrik (zwei Fabriken: zweimal).
