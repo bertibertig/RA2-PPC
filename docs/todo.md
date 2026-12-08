@@ -2461,10 +2461,11 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
 - [ ] YR score screen art.
 - [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
       one after the other (the script sends both at once).
-- [ ] RA2 host regressions on main f497e49 (not from m9.4, same frame
-      on main and this branch): phase7-sov05-win ("Win Timer" did not
-      fire by frame 27194), phase7-sov09-win (GHOST wait, frame 4701) and
-      phase7-sov11-win time out.
+- [ ] RA2 host failures not from m9.4 (same frame on main and this
+      branch): phase7-sov05-win ("Win Timer" did not fire by frame 27194;
+      main f497e49, passed before the merge of it) and phase7-sov09-win
+      (GHOST wait, frame 4701) / phase7-sov11-win (time out), both also on
+      main before the YR saves merge.
 m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
 re/formats/save.md "Yuri's Revenge")
 - [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
