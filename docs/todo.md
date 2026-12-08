@@ -2465,8 +2465,17 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
       not fire by frame 27194) since merge b09241d (passes on 694cb58): the
       infantry scatter in WalkLocomotion (game.exe 0x0071EBDE ->
       ScatterContent 0x00476920, faithful as a call) makes the conscripts
-      lose under pillbox fire; the port's scatter of fighting infantry is
-      being checked against game.exe. phase7-sov09-win (GHOST wait, frame
+      lose under pillbox fire. The scatter was checked condition by
+      condition against game.exe (docs/findings.md "SOV05 and the
+      walker's scatter"): faithful; its Scen.Random draws alone flip the
+      battle. Play variants tried 2026-12-08 (Tesla troopers with the
+      conscripts at the tower, 15 more conscripts before the tower / the
+      75,46 group / the final sweep, waiting 2500 frames for the Ivan's
+      bomb, attacking the IFV first): the tower falls, but the IFV between
+      the two pillboxes at 75,46 survives every time (money runs out, the
+      bomb does not clear the pillbox). Needs a new plan for 75,46 (e.g.
+      the ported "Final Rush" hunt, todo above) or the reference's
+      behaviour of the IFV. phase7-sov09-win (GHOST wait, frame
       4701) and phase7-sov11-win (time out) fail already on the pushed
       ec53df4 (before Phase 9's m9.3 work): older, open.
 - [ ] RA2 host failures not from m9.4 (same frame on main and this
