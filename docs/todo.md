@@ -2461,11 +2461,14 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
 - [ ] YR score screen art.
 - [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
       one after the other (the script sends both at once).
-- [ ] RA2 host failures not from m9.4 (same frame on main and this
-      branch): phase7-sov05-win ("Win Timer" did not fire by frame 27194;
-      main f497e49, passed before the merge of it) and phase7-sov09-win
-      (GHOST wait, frame 4701) / phase7-sov11-win (time out), both also on
-      main before the YR saves merge.
+- [ ] RA2 host failures not from m9.4: phase7-sov05-win ("Win Timer" did
+      not fire by frame 27194) since merge b09241d (passes on 694cb58): the
+      infantry scatter in WalkLocomotion (game.exe 0x0071EBDE ->
+      ScatterContent 0x00476920, faithful as a call) makes the conscripts
+      lose under pillbox fire; the port's scatter of fighting infantry is
+      being checked against game.exe. phase7-sov09-win (GHOST wait, frame
+      4701) and phase7-sov11-win (time out) fail already on the pushed
+      ec53df4 (before Phase 9's m9.3 work): older, open.
 m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
 re/formats/save.md "Yuri's Revenge")
 - [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
