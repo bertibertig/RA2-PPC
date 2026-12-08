@@ -60,6 +60,27 @@ Yuri's Revenge) into `mac_dir`, resumes interrupted uploads and uses HFS
 short names for names over 31 characters (`tools/hfs_name.py`). The app is
 uploaded by every run.
 
+### Yuri's Revenge and English: projects `ra2-yuri`, `ra2-en` (Phase 9)
+
+Two more projects on the same target, each with its own folder:
+`ra2-yuri` (`/Powerbook G3 OS922/Coding/RA2MD-PPC`, build
+`retro68/build-yuri-debug`) and `ra2-en` (`.../Coding/RA2-PPC-EN`, build
+`retro68/build-english-debug`, data from the English Steam install). Their
+archives are not copied again: `--share` makes a Finder alias for each
+.mix/.mmx/.yro that exists with the same name and size in the German
+folder (the port resolves aliases when it opens a file).
+
+```sh
+python3 tools/upload_bundle.py --project ra2-yuri --bundle 'retro68/build-yuri-debug/RA2PPC Bundle' \
+  --share '/Powerbook G3 OS922/Coding/RA2-PPC'
+python3 tools/machw.py --project ra2-yuri autotest tests/autotest/phase9-yr-frontend.txt \
+  --build retro68/build-yuri-debug --out .hw-out-yuri/frontend
+python3 tools/machw.py --project ra2-en autotest tests/autotest/phase3-menu.txt \
+  --build retro68/build-english-debug --out .hw-out-en/menu
+```
+
+With a YR build `machw.py` also uploads `ra2md.ini` (800x600).
+
 ## PowerBook G3
 
 1. Mac OS 9.2.2 (8.6-9.2.2 supported) with Open Transport TCP/IP and a fixed

@@ -2330,7 +2330,7 @@ m9.3 — skirmish (next)
 
 English (m9.5)
 - [x] English data: the owner's Steam install (path in local.env only;
-      docs/findings.md "Phase 9: the Steam install"). Same data as the
+      docs/findings.md "Phase 9 m9.5: the English Steam install"). Same data as the
       German install except the language archives (language.mix,
       langmd.mix) and the movies; game.exe/gamemd.exe the same builds
       (1.006/1.001, same time stamps) with the CD checks patched out and
@@ -2345,7 +2345,18 @@ English (m9.5)
       files, the exe resources) and that the port runs it unmodified,
       including Yuri's Revenge; docs/requirements.md then names it as the
       recommended source.
-- [ ] GetDateFormat/GetTimeFormat for English (Phase 3 note above).
+- [x] GetDateFormat/GetTimeFormat for English: en-US "12/8/2026",
+      "10:56:09 AM" as the reference under Wine (Platform/win32_file.c).
+- [x] English Mac build (`retro68/build-english-debug`, bundle from the
+      Steam install; icon step VERBATIM, deepest icon of at most 8 bits).
+      Host: the 86 phase 2-7 scripts give the same results as German
+      (except phase7-menuload: no save in the Steam install). QEMU 9.2.2:
+      phase3-menu, phase3-skirmish pass. PowerBook (project `ra2-en`,
+      archives as Finder aliases of the German folder): phase3-menu,
+      phase5-build pass.
+- [x] English Yuri's Revenge (`retro68/build-yuri-english-debug`, host
+      `RA2_YURI=1 RA2_LANGUAGE=english`): phase9-yr-frontend passes on the
+      host with English texts.
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
 
 ## Final polish (later)
