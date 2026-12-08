@@ -1094,7 +1094,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       laufen nicht fest (kein Stau vor der Raffinerie, keine wartenden
       Grüppchen), leer geerntete Sammler ziehen weiter, und die KI greift
       an und gewinnt (Original: Bild ~20900, Host: 21170).
-- [ ] Yuris Rache Spielstände (Phase 9, m9.4, noch nicht committet):
+- [ ] Yuris Rache Spielstände (Phase 9, m9.4, 32a8ec7):
       Einen mit dem Original (Yuris Rache 1.001) gespeicherten Gefecht-
       Spielstand ins Spielverzeichnis legen; „Einsatz laden“ zeigt ihn,
       Laden startet das Gefecht mit Einheiten, Gebäuden, Geld und
