@@ -1115,3 +1115,10 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       speichern, über das Menü wieder laden: gleicher Stand. Bekannt offen:
       Kartenauslöser können nach dem Laden erneut auslösen. Deutscher
       RA2-Build: Windows-Spielstände laden unverändert.
+- [ ] Englische Fassung aus der Steam-Version (Phase 9, m9.5, e788e42):
+      Mac-Build `build-english-debug` mit den Steam-Daten (Ordner
+      RA2-PPC-EN, Archive als Aliase auf den deutschen Ordner). Menüs,
+      Gefecht und Missionen auf Englisch, Datum/Uhrzeit in Spielständen
+      im US-Format („12/8/2026 10:56:09 AM“), Fenstertitel „Red Alert 2“.
+- [ ] Yuris Rache auf Englisch (Phase 9, m9.5, noch nicht committet:
+      nur Build-Ordner `build-yuri-english-debug`): Menüs englisch.
