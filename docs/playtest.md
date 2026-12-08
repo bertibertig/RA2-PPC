@@ -1041,19 +1041,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
       abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
       Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.
-- [ ] Yuris Rache Gatling (Phase 9, m9.3, noch nicht committet): Gatling-
+- [ ] Yuris Rache Gatling (Phase 9, m9.3, d0bf93f): Gatling-
       Panzer (Yuri) und Gatling-Geschütz feuern erst langsam, nach einigen
       Sekunden Dauerfeuer schneller (Stufe 2, 3), der Feuerton wird zum
       durchgehenden Rattern; ohne Ziel fallen sie rasch auf die erste
       Stufe zurück. Gegen Flugzeuge schießen sie mit der Flak-Waffe.
-- [ ] Yuris Rache Gedankenkontrolle (Phase 9, m9.3, noch nicht
-      committet): Mastermind übernimmt mehrere Einheiten (drei ohne
+- [ ] Yuris Rache Gedankenkontrolle (Phase 9, m9.3, d0bf93f):
+      Mastermind übernimmt mehrere Einheiten (drei ohne
       Schaden), ab der vierten blinkt er, nimmt regelmäßig Schaden, Funken
       sprühen und die Überlast-Stimme kommt; stirbt er, kehren alle Opfer
       mit dem „Befreit“-Ton zu ihrem Besitzer zurück. Über jedem Opfer
       dreht sich der lila Ring. Yuri Prime übernimmt auch Gebäude und
       lässt das vorige Opfer los. Der Computer schickt übernommene
       Einheiten teils in den Grinder (Geld für ihn) oder auf Jagd.
-- [ ] Klonfabrik (Phase 9, m9.3, noch nicht committet; auch RA2): mit
+- [ ] Klonfabrik (Phase 9, m9.3, d0bf93f; auch RA2): mit
       Klonfabrik kommt jeder Infanterist aus der Kaserne ein zweites Mal
       aus der Klonfabrik (zwei Fabriken: zweimal).
