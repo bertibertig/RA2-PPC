@@ -8,6 +8,9 @@
 #include "Gdlgsupp.h"
 
 #include "Hdata.h"
+#if RA2_YURI
+#include "Multiplayer.h"
+#endif
 #include "Ownrdraw.h"
 #include "Pcx.h"
 #include "Session.h"
@@ -105,14 +108,21 @@ void Fill_Color_Combo(HWND dialog, int id)
 // PCX that Preload_Dialog_Background loaded.
 BSurface *Flag_Of(int country)
 {
-    static char const *const flags[9] = {"usai.pcx", "japi.pcx", "frai.pcx", "geri.pcx", "gbri.pcx",
-                                         "djbi.pcx", "arbi.pcx", "lati.pcx", "rusi.pcx"};
+#if RA2_YURI
+    // gamemd.exe 0x00844AE8..: the country 9 (YuriCountry) is yrii.pcx.
+    static char const *const flags[] = {"usai.pcx", "japi.pcx", "frai.pcx", "geri.pcx", "gbri.pcx",
+                                        "djbi.pcx", "arbi.pcx", "lati.pcx", "rusi.pcx", "yrii.pcx"};
+#else
+    static char const *const flags[] = {"usai.pcx", "japi.pcx", "frai.pcx", "geri.pcx", "gbri.pcx",
+                                        "djbi.pcx", "arbi.pcx", "lati.pcx", "rusi.pcx"};
+#endif
+    int const count = (int)(sizeof(flags) / sizeof(flags[0]));
     char const *name = 0;
     if (country == -2)
         name = "rani.pcx";
     else if (country == -3)
         name = "obsi.pcx";
-    else if (country >= 0 && country < 9)
+    else if (country >= 0 && country < count)
         name = flags[country];
     return name != 0 ? PCX::Instance.GetSurface(name) : 0;
 }
@@ -301,6 +311,214 @@ int Color_Of(HWND dialog, int id, int item)
         item = Selected_Item(dialog, id);
     return (int)SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)item, 0);
 }
+
+#if RA2_YURI
+// --- Yuri's Revenge: start positions and teams --------------------------
+namespace {
+
+char const kFileMD[] = "D:\\ra2mdpost\\GDlgSupp.cpp";
+
+struct StartEntry
+{
+    wchar_t const *Name;
+    int Owner;  // the player, -1 free, -2 not on this map
+};
+int const kStarts = 9;
+StartEntry Starts[kStarts];   // 0x008B3F30 (label +0, owner +8)
+wchar_t const *TeamNames[4];  // 0x008B3FC0.. (12-byte stride in the exe)
+
+// gamemd.exe 0x004E50C0 (__fastcall dialog, id): one start combo, hidden
+// while it is filled: "???" (GUI:RandomAsSymbols, -2), then the first
+// eight positions that are free or the player's own; the own selected.
+void Fill_Start_Combo(HWND dialog, int id)
+{
+    HWND combo = GetDlgItem(dialog, id);
+    BOOL visible = ShowWindow(combo, SW_HIDE);
+    SendMessageA(combo, CB_RESETCONTENT, 0, 0);
+    SendMessageA(combo, 0x4DD, 0, 1);
+    SendMessageA(combo, 0x4DE, 0, 9);
+    wchar_t const *random = StringTable::LoadString("GUI:RandomAsSymbols", 0, kFileMD, 0x341);
+    LRESULT index = SendMessageA(combo, 0x4C2, 0, (LPARAM)random);
+    SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, -2);
+    int player = Start_Combo_Player(id);
+    LRESULT own = 0;
+    for (int i = 0; i < kStarts - 1; i++) {
+        int owner = Starts[i].Owner;
+        if (owner != player && owner != -1)
+            continue;
+        index = SendMessageA(combo, 0x4C2, 0, (LPARAM)Starts[i].Name);
+        SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, i);
+        if (owner == player)
+            own = index;
+    }
+    SendMessageA(combo, CB_SETCURSEL, (WPARAM)own, 0);
+    SendMessageA(combo, 0x4F1, 0, 0);
+    if (visible)
+        ShowWindow(combo, SW_SHOW);
+}
+
+// gamemd.exe 0x004E5B60 (__fastcall dialog, id): one team combo: "---"
+// (GUI:NoneAsSymbols, -2) when the mode's vtable +0x2C is negative (no
+// MustAlly), then A..D (0..3); the first item selected.
+void Fill_Team_Combo(HWND dialog, int id)
+{
+    HWND combo = GetDlgItem(dialog, id);
+    BOOL visible = ShowWindow(combo, SW_HIDE);
+    SendMessageA(combo, CB_RESETCONTENT, 0, 0);
+    SendMessageA(combo, 0x4DD, 0, 1);
+    SendMessageA(combo, 0x4DE, 0, 9);
+    MPGameModeClass *mode = MP_Game_Mode_Or_First(SessionGameModeID);  // 0x005E2F80
+    if (mode != 0 && mode->Must_Ally_Team() < 0) {
+        wchar_t const *none = StringTable::LoadString("GUI:NoneAsSymbols", 0, kFileMD, 0x45F);
+        LRESULT index = SendMessageA(combo, 0x4C2, 0, (LPARAM)none);
+        SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, -2);
+    }
+    for (int i = 0; i < 4; i++) {
+        LRESULT index = SendMessageA(combo, 0x4C2, 0, (LPARAM)TeamNames[i]);
+        SendMessageA(combo, CB_SETITEMDATA, (WPARAM)index, i);
+    }
+    SendMessageA(combo, CB_SETCURSEL, 0, 0);
+    SendMessageA(combo, 0x4F1, 0, 0);
+    if (visible)
+        ShowWindow(combo, SW_SHOW);
+}
+
+int Combo_Data(HWND dialog, int id, int item)
+{
+    if (item == -1)
+        item = Selected_Item(dialog, id);
+    return (int)SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)item, 0);
+}
+
+void Release_Start(int player)
+{
+    for (int i = 0; i < kStarts; i++)
+        if (Starts[i].Owner == player) {
+            Starts[i].Owner = -1;
+            break;
+        }
+}
+
+} // namespace
+
+int Start_Combo(int player)
+{
+    static int const ids[8] = {0x6A3, 0x6A4, 0x6A5, 0x6A6, 0x6A7, 0x6A8, 0x6AA, 0x6AB};
+    return player >= 0 && player < 8 ? ids[player] : -1;
+}
+
+int Team_Combo(int player)
+{
+    return player >= 0 && player < 8 ? 0x76D + player : -1;
+}
+
+int Start_Combo_Player(int id)
+{
+    for (int player = 0; player < 8; player++)
+        if (Start_Combo(player) == id)
+            return player;
+    return -1;
+}
+
+int Team_Combo_Player(int id)
+{
+    for (int player = 0; player < 8; player++)
+        if (Team_Combo(player) == id)
+            return player;
+    return -1;
+}
+
+void Init_Start_Table(void)
+{
+    static wchar_t const *const labels[kStarts] = {L"1", L"2", L"3", L"4", L"5", L"6", L"7", L"8", L"0"};
+    for (int i = 0; i < kStarts; i++) {
+        Starts[i].Name = labels[i];
+        Starts[i].Owner = -1;
+    }
+}
+
+void Reset_Start_Table(int count)
+{
+    for (int i = 0; i < kStarts; i++)
+        Starts[i].Owner = i < count ? -1 : -2;
+}
+
+void Fill_Start_Combos(HWND dialog)
+{
+    for (int player = 0; player < 8; player++)
+        Fill_Start_Combo(dialog, Start_Combo(player));
+}
+
+void Select_Start(HWND dialog, int id, int value)
+{
+    HWND combo = GetDlgItem(dialog, id);
+    BOOL visible = ShowWindow(combo, SW_HIDE);
+    int player = Start_Combo_Player(id);
+    Release_Start(player);
+    LRESULT count = SendDlgItemMessageA(dialog, id, CB_GETCOUNT, 0, 0);
+    for (int i = 0; i < count; i++) {
+        LRESULT data = SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)i, 0);
+        if (data == value) {
+            SendDlgItemMessageA(dialog, id, CB_SETCURSEL, (WPARAM)i, 0);
+            if (data >= 0 && data < kStarts)
+                Starts[data].Owner = player;
+            break;
+        }
+    }
+    if (visible)
+        ShowWindow(combo, SW_SHOW);
+    Fill_Start_Combos(dialog);
+}
+
+void Start_Changed(HWND dialog, int id)
+{
+    int player = Start_Combo_Player(id);
+    Release_Start(player);
+    int value = Start_Of(dialog, id);
+    if (value >= 0 && value < kStarts)
+        Starts[value].Owner = player;
+    Fill_Start_Combos(dialog);
+}
+
+void Init_Team_Labels(void)
+{
+    static char const *const labels[4] = {"LETTER_A", "LETTER_B", "LETTER_C", "LETTER_D"};
+    for (int i = 0; i < 4; i++)
+        TeamNames[i] = StringTable::LoadString(labels[i], 0, kFileMD, 0x437 + i);
+}
+
+void Fill_Team_Combos(HWND dialog)
+{
+    for (int player = 0; player < 8; player++)
+        Fill_Team_Combo(dialog, Team_Combo(player));
+}
+
+// The exe also notes the player in the team table (0x008B3FC8); nothing
+// reads it in a skirmish.
+void Select_Team(HWND dialog, int id, int value)
+{
+    HWND combo = GetDlgItem(dialog, id);
+    BOOL visible = ShowWindow(combo, SW_HIDE);
+    LRESULT count = SendDlgItemMessageA(dialog, id, CB_GETCOUNT, 0, 0);
+    for (int i = 0; i < count; i++)
+        if (SendDlgItemMessageA(dialog, id, CB_GETITEMDATA, (WPARAM)i, 0) == value) {
+            SendDlgItemMessageA(dialog, id, CB_SETCURSEL, (WPARAM)i, 0);
+            break;
+        }
+    if (visible)
+        ShowWindow(combo, SW_SHOW);
+}
+
+int Start_Of(HWND dialog, int id, int item)
+{
+    return Combo_Data(dialog, id, item);
+}
+
+int Team_Of(HWND dialog, int id, int item)
+{
+    return Combo_Data(dialog, id, item);
+}
+#endif
 
 wchar_t const *Country_Tool_Tip(int country)
 {

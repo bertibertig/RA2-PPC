@@ -35,7 +35,11 @@ extern int SinglePlayerChoice;  // 0x00A72C68 (Init.cpp; the observer palette's 
 
 namespace {
 
+#if RA2_YURI
+char const LdPrgMgrFile[] = "D:\\ra2mdpost\\LdPrgMgr.cpp";
+#else
 char const LdPrgMgrFile[] = "D:\\Ra2\\LdPrgMgr.cpp";
+#endif
 
 // The resolutions the layout knows (0x007ADD68.., 0x007ADD74..).
 int const Width640 = 640;
@@ -53,7 +57,44 @@ struct CountryText {
     char const *Brief;      // lines 0x116..0x126
     int BriefLine;
 };
-CountryText const Countries[9] = {
+#if RA2_YURI
+// gamemd.exe 0x00552D60: the same texts with YR's lines, the country 9
+// (YuriCountry: ls%syuri.shp, Name:YURI), and Libya's brief under the
+// label "LoadBrief:Lybia" (sic, 0x00829928).
+enum { COUNTRY_TEXTS = 10 };
+CountryText const Countries[COUNTRY_TEXTS] = {
+    {"ls%sustates.shp", "Name:Americans", 0xB7, "Name:Para", 0xF7, "LoadBrief:USA", 0x12A},
+    {"ls%skorea.shp", "Name:Alliance", 0xB9, "Name:BEAGLE", 0xF9, "LoadBrief:Korea", 0x12C},
+    {"ls%sfrance.shp", "Name:French", 0xBB, "Name:GTGCAN", 0xFB, "LoadBrief:French", 0x12E},
+    {"ls%sgermany.shp", "Name:Germans", 0xBD, "Name:TNKD", 0xFD, "LoadBrief:Germans", 0x130},
+    {"ls%sukingdom.shp", "Name:British", 0xBF, "Name:SNIPE", 0xFF, "LoadBrief:British", 0x132},
+    {"ls%slibya.shp", "Name:Africans", 0xC1, "Name:DTRUCK", 0x101, "LoadBrief:Lybia", 0x134},
+    {"ls%siraq.shp", "Name:Arabs", 0xC3, "Name:DESO", 0x103, "LoadBrief:Iraq", 0x136},
+    {"ls%scuba.shp", "Name:Confederation", 0xC5, "Name:TERROR", 0x105, "LoadBrief:Cuba", 0x138},
+    {"ls%srussia.shp", "Name:Russians", 0xC7, "Name:TTNK", 0x107, "LoadBrief:Russia", 0x13A},
+    {"ls%syuri.shp", "Name:YuriCountry", 0xC9, "Name:YURI", 0x109, "LoadBrief:YuriCountry", 0x13C},
+};
+// gamemd.exe 0x0072B530: the loading palette by country (names
+// 0x00844C0C..0x00844C30; the observer's MPLSOBS.PAL).
+char const *const CountryPalettes[COUNTRY_TEXTS] = {
+    "MPLSU.PAL", "MPLSK.PAL", "MPLSF.PAL", "MPLSG.PAL", "MPLSUK.PAL",
+    "MPLSL.PAL", "MPLSI.PAL", "MPLSC.PAL", "MPLSR.PAL", "MPYLS.PAL",
+};
+int const ObserverNameLine = 0xB2;
+int const LoadingLine = 0x365;
+
+// gamemd.exe 0x00696F10 (game.exe 0x0066E290) on the first node: its
+// country, -2 while it is random.
+int Player_Country(void)
+{
+    if (SessionPlayerCount <= 0)
+        return SessionSide;
+    PlayerNodeStruct const &node = SessionPlayers[0];
+    return node.CountryEx != -2 ? node.Country : -2;
+}
+#else
+enum { COUNTRY_TEXTS = 9 };
+CountryText const Countries[COUNTRY_TEXTS] = {
     {"ls%sustates.shp", "Name:Americans", 0xA7, "Name:Para", 0xE5, "LoadBrief:USA", 0x116},
     {"ls%skorea.shp", "Name:Alliance", 0xA9, "Name:BEAGLE", 0xE7, "LoadBrief:Korea", 0x118},
     {"ls%sfrance.shp", "Name:French", 0xAB, "Name:GTGCAN", 0xE9, "LoadBrief:French", 0x11A},
@@ -64,6 +105,9 @@ CountryText const Countries[9] = {
     {"ls%scuba.shp", "Name:Confederation", 0xB5, "Name:TERROR", 0xF3, "LoadBrief:Cuba", 0x124},
     {"ls%srussia.shp", "Name:Russians", 0xB7, "Name:TTNK", 0xF5, "LoadBrief:Russia", 0x126},
 };
+int const ObserverNameLine = 0xA2;
+int const LoadingLine = 0x2ED;
+#endif
 
 }  // namespace
 
@@ -253,7 +297,18 @@ void LoadProgressManager::Load_Art(void)
     Convert = 0;
     operator delete(Palette);
     Palette = 0;
+#if RA2_YURI
+    // gamemd.exe 0x0072B530: the player's country's palette (0x00696F10).
+    int country = Player_Country();
+    char const *palette = "MPLS.PAL";
+    if (SinglePlayerChoice != 0)
+        palette = "MPLSOBS.PAL";
+    else if (country >= 0 && country < COUNTRY_TEXTS)
+        palette = CountryPalettes[country];
+    Create_Convert_From_File(palette, &Palette, &Convert);
+#else
     Create_Convert_From_File(SinglePlayerChoice != 0 ? "MPLSOBS.PAL" : "MPLS.PAL", &Palette, &Convert);
+#endif
 }
 
 // game.exe 0x005359E0 (the layout) and 0x00535AB0 (the bars' position).
@@ -295,13 +350,19 @@ void LoadProgressManager::Draw_Screen(void)
         return;
     }
     // 0x0066E290: the player's country; the observer (-3) has its own.
+#if RA2_YURI
+    // gamemd.exe 0x00552D60: the first node's country (0x00696F10).
+    bool observer = SessionSide == -3 || SessionSideEx == -3;
+    Country = observer ? -3 : Player_Country();
+#else
     bool observer = SessionSide == -3 || SessionSideEx == -3;
     Country = observer ? -3 : SessionSide;
+#endif
     char name[64];
     char const *resolution = ScreenRect.Width != Width640 ? "800" : "640";
     if (observer)
         sprintf(name, "ls%sobs.shp", resolution);
-    else if (Country >= 0 && Country < 9)
+    else if (Country >= 0 && Country < COUNTRY_TEXTS)
         sprintf(name, Countries[Country].Shape, resolution);
     else
         name[0] = 0;
@@ -329,15 +390,15 @@ void LoadProgressManager::Draw_Screen(void)
     // The country's name, right-aligned in 200 x 20 at (0x181, 0x1B4).
     wchar_t const *text = 0;
     if (observer)
-        text = StringTable::LoadString("Name:Observer", 0, LdPrgMgrFile, 0xA2);
-    else if (Country >= 0 && Country < 9)
+        text = StringTable::LoadString("Name:Observer", 0, LdPrgMgrFile, ObserverNameLine);
+    else if (Country >= 0 && Country < COUNTRY_TEXTS)
         text = StringTable::LoadString(Countries[Country].Name, 0, LdPrgMgrFile, Countries[Country].NameLine);
     Rect rect = Layout_Rect(0x181, 0x1B4, 0x215, 0x221, 200, 0x14, 200, 0x14);
     if (text != 0) {
         Shade_Text(text, Screen, rect.X, rect.Y, 200, 2, false);
         Draw_Text(text, Screen, rect, color, 2);
     }
-    if (!observer && Country >= 0 && Country < 9) {
+    if (!observer && Country >= 0 && Country < COUNTRY_TEXTS) {
         // The title, upper-cased (a-z and 0xE0..0xFE), at (0x10, 0x48).
         wchar_t title[0x80];
         text = StringTable::LoadString(Countries[Country].Title, 0, LdPrgMgrFile, Countries[Country].TitleLine);
@@ -360,7 +421,7 @@ void LoadProgressManager::Draw_Screen(void)
         Draw_Text(text, Screen, rect, color, 0);
     }
     // "Wird geladen..." (0x00536C00).
-    text = StringTable::LoadString("GUI:LoadingEx", 0, LdPrgMgrFile, 0x2ED);
+    text = StringTable::LoadString("GUI:LoadingEx", 0, LdPrgMgrFile, LoadingLine);
     rect = Layout_Rect(0x10, 0xEB, 0x14, 300, 200, 0x14, 200, 0x14);
     Shade_Text(text, Screen, rect.X, rect.Y, rect.Width, 0, false);
     Draw_Text(text, Screen, rect, color, 0);

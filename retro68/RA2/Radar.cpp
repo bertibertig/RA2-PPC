@@ -244,7 +244,14 @@ void RadarClass::Draw_It(bool complete)
             Point2D point;
             point.X = RadarX;
             point.Y = RadarY;
+#if RA2_YURI
+            // gamemd.exe 0x00653100: the radar's own convert (0x0072F510;
+            // RADARYURI.PAL for the Yuri side).
+            ConvertClass *drawer = UI_Radar_Drawer() != 0 ? UI_Radar_Drawer() : SidebarDrawer;
+            CC_Draw_Shape(SidebarSurface, drawer, RadarShape, AnimFrame, point, window, 0);
+#else
             CC_Draw_Shape(SidebarSurface, SidebarDrawer, RadarShape, AnimFrame, point, window, 0);
+#endif
             DirtyRect = Make_Rect(RadarX, RadarY, SidebarWidth, 0x6E);
         }
     }

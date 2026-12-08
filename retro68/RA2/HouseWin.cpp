@@ -312,6 +312,10 @@ void House_Victory_AI(HouseClass *house)
         }
     } else {
         int mcvs = Unit_Count(house, Rule.BaseUnit, 0) + Unit_Count(house, Rule.BaseUnit, 1);
+#if RA2_YURI
+        // gamemd.exe 0x004F8440 (HouseClass::AI): the third base unit (PCV) too.
+        mcvs += Unit_Count(house, Rule.BaseUnit, 2);
+#endif
         defeated = house->CurrentBuildingCount == 0 && mcvs < 1;
     }
 #endif

@@ -92,6 +92,21 @@ public:
     bool RandomMapsAllowed;     // +0x34
     CCINIClass *RulesINI;       // +0x38 (Rules_INI)
     bool WOLTournament;         // +0x3C (1)
+#if RA2_YURI
+    // gamemd.exe 0x005D5B60: the mode's rules INI is read in the
+    // constructor; [MultiplayerDialogSettings] AlliesAllowed (+0x3C,
+    // default yes) and MustAlly (+0x3F, default no; no when allies are
+    // not allowed). The tournament flags move to +0x3D/+0x3E.
+    bool AlliesAllowed;
+    bool MustAlly;
+    // vtable +0x28 (0x005D5DC0): the human's first team, 0 (A) when the
+    // mode forces allies, else -2; the team combos offer "---" only when
+    // this is negative.
+    int Must_Ally_Team(void) const { return MustAlly ? 0 : -2; }
+    // vtable +0x2C (0x005D5DD0): a computer player's default team, 3 (D)
+    // when allies are allowed, else -2 ("---").
+    int AI_Team(void) const { return AlliesAllowed ? 3 : -2; }
+#endif
 
     // The list (0x00A71A10, data 0x00A71A14, count 0x00A71A20), sorted
     // by ID.

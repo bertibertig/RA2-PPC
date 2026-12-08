@@ -1680,6 +1680,9 @@ BOOL CALLBACK Scale_Control(HWND window, LPARAM relative)
 char const *const DialogArt[] = {
     "dbak6440.pcx", "gdii.pcx", "nodi.pcx", "rani.pcx", "usai.pcx", "japi.pcx", "frai.pcx",
     "geri.pcx", "gbri.pcx", "djbi.pcx", "arbi.pcx", "lati.pcx", "rusi.pcx", "obsi.pcx",
+#if RA2_YURI
+    "yrii.pcx",  // gamemd.exe 0x0061F324: Yuri's flag after the observer's
+#endif
     "arrow_uu.pcx", "arrow_ud.pcx", "arrow_du.pcx", "arrow_dd.pcx", "leftbar.pcx", "rightbar.pcx",
     "trakgrip.pcx", "sbgript.pcx", "sbgripm.pcx", "sbgripb.pcx", "gsbgript.pcx", "gsbgripm.pcx",
     "gsbgripb.pcx", "bar_ll.pcx", "bar_lr.pcx", "bar_ul.pcx", "bar_ur.pcx", "wouban.pcx",

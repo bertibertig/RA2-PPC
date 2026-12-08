@@ -2323,10 +2323,30 @@ m9.2 — front end
       the WOL/network/score screens' YR art (0x0060CF00 table, notes in
       docs/findings.md), YR versions of the phase3 scripts.
 
-m9.3 — skirmish (next)
-- [ ] YR's skirmish columns Start and Team (new controls in dialog 0x102):
-      filled for the used rows ("???", "---"/teams), hidden for empty rows;
-      three sides and YR's modes (MPModesMD.ini).
+m9.3 — skirmish
+- [x] YR's skirmish columns Start and Team (dialog 0x102, GDlgSupp
+      0x004E4E60..0x004E6030, Skirmish 0x006ACD60..0x006AE6E0): "???" /
+      "---" / computer team D as in ra2ref, empty rows hidden; YR's modes
+      Schlacht / Jeder gegen jeden / Team-Bündnis in the map choice 0x6B.
+- [x] Yuri side interface: side index (Scen +0x34B8), Init_Side_Art
+      0x00534FA0 (SIDEC%02dMD.MIX, UIMD.INI), Init_UI_Art 0x0072F350
+      (UIBKGDY/RADARYURI), RADARY/BKGD*Y shapes, text colour, EVA Yuri
+      voices, loading screen country 9 and MP palettes, yrii.pcx flag.
+- [x] Session side after the scenario clear (0x0065EB40; both builds:
+      a session always got the Allied art before).
+- [x] CAMEOMD/CONQMD cached (0x00531680): YR cameos (dd6c333).
+- [x] Combo text in the whole field (0x005F54FF): "???" on one line.
+- [x] Short game counts the third base unit (PCV; 0x004F8440).
+- [x] Yuri houses keep side 2 (HouseClass constructor 0x004F6455).
+- [ ] Start/team choices into the game start (0x006AD3.., start
+      positions and alliances), the TeamGame same-team check (0x457).
+- [ ] Start markers on the map preview (skirmish and map choice).
+- [ ] "Karte erstellen" (random map) in the map choice.
+- [ ] Score screen YR art (yscore.pal, MP score bars by side 0x005CA110),
+      in-game popups PUDLGBGA/S/Y by side (0x00621E90), dialog rects by
+      side (0x00608500), OBSERVER.PAL/YRII.PAL (0x0072F350).
+- [ ] YR loading screen: map preview and its INI part (0x00552D60).
+- [ ] YR long-game defeat check (0x004F8440 adds a fourth count).
 - [x] YR super weapons (host, tests/autotest/phase9-yr-super.txt;
       docs/findings.md "Phase 9 m9.3: YR super weapons"): Psychic
       Dominator, Genetic Mutator, Force Shield, Psychic Reveal, the AI's
@@ -2335,8 +2355,6 @@ m9.3 — skirmish (next)
 - [ ] Spy plane (0x0065EAB0): only logged.
 - [ ] Dominator lighting, radar events, PreferredTargetCell/Type, the hard
       AI's second look, Msg:DominatorActive, FlashSidebarTabFrames.
-- [ ] HouseClass Side for YuriCountry is -1 (constructor keeps 0/1 only);
-      check gamemd's constructor.
 - [ ] YR supers on the PowerBook (memory of the cached CONQMD/CAMEOMD,
       frame time of the dominator and mutator).
 
