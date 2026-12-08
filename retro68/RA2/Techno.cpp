@@ -168,6 +168,15 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     SpawnReloadRate(0),
     MissileSpawn(false),
     // ---- end ----
+#if RA2_YURI
+    Enslaves(0),  // Phase 9 m9.3
+    SlavesNumber(0),
+    SlaveRegenRate(0),
+    SlaveReloadRate(0),
+    Slaved(false),
+    ResourceGatherer(false),
+    ResourceDestination(false),
+#endif
     Explodes(false),
     Turret(false),
     TurretSpins(false),
@@ -505,6 +514,19 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     SpawnReloadRate = ini.Get_Int(ID, "SpawnReloadRate", SpawnReloadRate);
     MissileSpawn = ini.Get_Bool(ID, "MissileSpawn", MissileSpawn);
     // ---- end ----
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x00712170 (0x007143CA ResourceGatherer /
+    // ResourceDestination; 0x00714DC2 on Slaved, Enslaves, SlaveRegenRate,
+    // SlavesNumber, SlaveReloadRate).
+    ResourceGatherer = ini.Get_Bool(ID, "ResourceGatherer", ResourceGatherer);
+    ResourceDestination = ini.Get_Bool(ID, "ResourceDestination", ResourceDestination);
+    Slaved = ini.Get_Bool(ID, "Slaved", Slaved);
+    if (ini.Get_String(ID, "Enslaves", "", buffer, sizeof(buffer)) != 0)
+        Enslaves = InfantryTypeClass::Find_Or_Make(buffer);
+    SlaveRegenRate = ini.Get_Int(ID, "SlaveRegenRate", SlaveRegenRate);
+    SlavesNumber = ini.Get_Int(ID, "SlavesNumber", SlavesNumber);
+    SlaveReloadRate = ini.Get_Int(ID, "SlaveReloadRate", SlaveReloadRate);
+#endif
     ConsideredAircraft = ini.Get_Bool(ID, "ConsideredAircraft", ConsideredAircraft);
     Organic = ini.Get_Bool(ID, "Organic", Organic);
     NoShadow = ini.Get_Bool(ID, "NoShadow", NoShadow);
@@ -635,6 +657,9 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
 #include "Tag.h"
 #include "Target.h"
 #include "SpawnManager.h"  // m5.7-rocket
+#if RA2_YURI
+#include "SlaveManager.h"  // Phase 9 m9.3
+#endif
 #include "CaptureManager.h"  // Phase 7 (mind control)
 #include "HouseAI.h"  // finishing pass (skirmish-ai)
 #include "Team.h"     // finishing pass (skirmish-ai)
@@ -677,6 +702,10 @@ TechnoClass::TechnoClass(HouseClass *house) :
     // ---- m5.7-rocket ----
     SpawnManager(0),
     SpawnOwner(0),
+#if RA2_YURI
+    SlaveManager(0),  // Phase 9 m9.3
+    SlaveOwner(0),
+#endif
     CaptureManager(0),  // Phase 7 (mind control)
     MindControlledBy(0),
     // ---- m5.7-teleport ----
@@ -725,6 +754,26 @@ TechnoClass::~TechnoClass(void)
     // m5.1: out of the ID table; the pointers to it are announced
     // expired (AnnounceExpiredPointer, Logic.cpp).
     Unique_ID_Unregister(this);
+#if RA2_YURI
+    // ---- Phase 9 m9.3: the slave miner (SlaveManager.cpp) ----
+    // gamemd.exe 0x006F4500: a master's slaves go free (the Civilian
+    // side's house) and its manager goes; 0x00517D90 (the infantry's
+    // destructor): a slave's node waits for a new one. Not while a
+    // scenario is cleared (the vectors delete everything).
+    if (SlaveManager != 0) {
+        SlaveManagerClass *manager = SlaveManager;
+        if (ScenarioLoading == 0)
+            manager->Free_Slaves(0, 0);
+        SlaveManager = 0;
+        delete manager;
+    }
+    // (The node is emptied always: the master and its slaves clear each
+    // other in their destructors, so neither keeps a deleted pointer.)
+    if (SlaveOwner != 0 && SlaveOwner->SlaveManager != 0)
+        SlaveOwner->SlaveManager->Lost_Slave(this);
+    SlaveOwner = 0;
+    // ---- end ----
+#endif
     // ---- m5.7-rocket ----
     // The spawn manager goes with its owner (its nodes are removed, the
     // missiles in flight keep flying; SpawnManager.cpp).
@@ -923,6 +972,12 @@ void TechnoClass::AI(void)
     // The spawn manager's AI (0x00689C90, SpawnManager.cpp).
     if (SpawnManager != 0)
         SpawnManager->AI();
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x006FA2B5 (TechnoClass::AI 0x006F9E50):
+    // the slave manager's AI (vtable +0x5C).
+    if (SlaveManager != 0)
+        SlaveManager->AI();
+#endif
     if (!IsActive)
         return;
 #if RA2_YURI
@@ -1914,6 +1969,16 @@ int TechnoClass::Take_Damage(int &damage, int distance, WarheadTypeClass *warhea
     if (result == RESULT_DESTROYED) {
         Record_Experience(this, source);  // m5.3 finishing
         Score_Record_Kill(this, source);  // m5.9
+#if RA2_YURI
+        // Phase 9 m9.3: gamemd.exe 0x00701900's death (the default case,
+        // 0x007021F5): a master's slaves go to the killer's house;
+        // InfantryClass 0x00517FA0: a dead slave empties its node.
+        if (SlaveManager != 0)
+            SlaveManager->Free_Slaves(source, 0);
+        if (SlaveOwner != 0 && SlaveOwner->SlaveManager != 0)
+            SlaveOwner->SlaveManager->Lost_Slave(this);
+        SlaveOwner = 0;
+#endif
         Destroyed(source);
     }
     return result;
@@ -2361,6 +2426,10 @@ void TechnoClass::AI_Targeting(void)
 TechnoClass::TechnoClass(NoInitClass const &x) :
     RadioClass(x)
 {
+#if RA2_YURI
+    SlaveManager = 0;  // Phase 9 m9.3: not in the RA2 save format
+    SlaveOwner = 0;
+#endif
     TarCom = 0;
     SuspendedTarCom = 0;
     ArchiveTarget = 0;

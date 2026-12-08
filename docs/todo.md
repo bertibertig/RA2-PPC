@@ -2358,6 +2358,34 @@ m9.3 — skirmish
 - [ ] YR supers on the PowerBook (memory of the cached CONQMD/CAMEOMD,
       frame time of the dominator and mutator).
 
+m9.3 — slave miner, Yuri's economy (docs/findings.md "Phase 9 m9.3:
+slave miner")
+- [x] SlaveManagerClass (SlaveManager.cpp): slaves out at the dock, ore
+      search, harvesting (InfantryClass Mission_Harvest, HarvestRate=),
+      unload with purifier bonus and AIVirtualPurifiers, reload, regen,
+      freed slaves on the master's death; SMIN deploys into YAREFN and
+      YAREFN undeploys to better ore; the AI builds SMIN (AISlaveMinerNumber=,
+      YR AI_Unit), YR Money_Urgency on resource destinations, AI trigger
+      Side 3 and YR's "either team is defense" rule, Yuri's house side 2.
+      phase9-yr-ai.txt with YuriCountry: 110 unloads (11000 credits) by
+      frame 30000, units and buildings built.
+- [ ] Undeploy anim and sound (the port swaps building and unit at once),
+      the player's own undeploy order (YAREFN UndeploysInto=; buildings do
+      not read UndeploysInto= yet).
+- [ ] Slaves into the dock cell: the port's infantry cannot enter a
+      building's foundation (0x004764B0's traversable buildings), so slaves
+      come out on the nearest free cell and count as home next to the dock.
+- [ ] The Shovel sequence (DoType 0x26) beyond the port's DoType list.
+- [ ] Player orders resetting the miner (0x006B0C80 from 0x004D5350 /
+      0x004C6CB0), mind control / chrono of a master (0x007187A0,
+      0x0054CA90), YR save games of the manager (0x006B1170 / 0x006B1300).
+- [ ] HouseClass +0x158/+0x15C counters (0x00502A80 / 0x005025F0): the
+      port counts on demand; the AI's extra refineries in the base plan
+      (0x005054B0, AIExtraRefineries=).
+- [ ] The Yuri AI's base plan takes NAPOWR / NAPSIS (Soviet types) in
+      phase9-yr-ai.txt: check AIBasePlanningSide against side 2.
+- [ ] Slave miner on the PowerBook (frame time with 2-4 managers).
+
 m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
 YR combat")
 - [x] Gattling (YTNK, YAGGUN): stages, RateUp/RateDown, the stage's

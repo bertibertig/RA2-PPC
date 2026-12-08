@@ -75,6 +75,9 @@ BuildingClass::BuildingClass(BuildingTypeClass *type, HouseClass *house) :
     if (house != 0)
         house->Add_Tracking(this);  // m5.6 (0x004EA970)
     Init_Capture_Manager();  // Phase 7: TechnoClass::Init 0x006C1C50's capture part
+#if RA2_YURI
+    Init_Slave_Manager();  // Phase 9 m9.3: gamemd.exe 0x006F3F40's slave part (SlaveManager.cpp)
+#endif
 }
 
 BuildingClass::~BuildingClass(void)

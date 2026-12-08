@@ -20,6 +20,7 @@ struct WeaponStruct;     // m5.3
 class SpawnManagerClass;  // m5.7-rocket
 class CaptureManagerClass;  // Phase 7 (mind control)
 #if RA2_YURI
+class SlaveManagerClass;  // Phase 9 m9.3 (the slave miner)
 class AnimClass;
 class AbstractClass;
 // m9.3 (TechnoYR.cpp): `anim` is `target` (Detach's test of the ring).
@@ -382,6 +383,18 @@ public:
     // manager when Get_Weapon(0)'s warhead has MindControl= (+0x153).
     void Init_Capture_Manager(void);
     // ---- end ----
+#if RA2_YURI
+    // ---- Phase 9 m9.3: the slave miner (SlaveManager.h) ----
+    // +0x2D8: the slave manager of a type with Enslaves= (SMIN, YAREFN;
+    // gamemd.exe TechnoClass::Init 0x006F3F40 makes it).
+    SlaveManagerClass *SlaveManager;
+    // +0x2DC: a slave's master (0 when free).
+    TechnoClass *SlaveOwner;
+    // gamemd.exe 0x006F3F40 (the slave part of TechnoClass::Init): the
+    // manager when the type has Enslaves= (SlaveManager.cpp).
+    void Init_Slave_Manager(void);
+    // ---- end ----
+#endif
     // ---- m5.7-teleport ----
     // The chrono state (TeleportLocomotion.cpp; facts from YRpp's
     // TechnoClass layout, behaviour from game.exe). vtable +0x1BC / +0x1C0

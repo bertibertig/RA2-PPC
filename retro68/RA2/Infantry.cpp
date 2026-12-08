@@ -21,6 +21,9 @@
 #include "Type.h"
 #include "ra2_platform.h"
 #include "Tag.h"  // m5.6
+#if RA2_YURI
+#include "SlaveManager.h"  // Phase 9 m9.3
+#endif
 #include "Logic.h"  // m5.3 finishing
 #include "Building.h"   // campaign pass 2
 #include "Economy.h"    // campaign pass 2
@@ -270,6 +273,13 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass *cell, int facing, int level, C
     for (ObjectClass *obj = alt ? cell->AltOccupierPtr : cell->OccupierPtr; obj != 0; obj = obj->Next) {
         if (obj == this)
             continue;
+#if RA2_YURI
+        // Phase 9 m9.3: gamemd.exe 0x0051BF90 (0x0051C0A0..): a slave
+        // walks into its master's dock cell (SlaveManagerClass 0x006B0880).
+        if (SlaveOwner != 0 && obj == SlaveOwner && SlaveOwner->SlaveManager != 0 &&
+            SlaveOwner->SlaveManager->Is_Dock_Cell(this, cell))
+            continue;
+#endif
         // Campaign pass 2: vtable +0x16C (Get_Mission, 0x00594770), so a
         // queued Enter counts while the walker has not commenced it.
         MissionType current = Get_Mission();

@@ -220,6 +220,7 @@ set(RA2_GAME_SOURCES
     # m5.7 rockets (V3, Dreadnought)
     RA2/RocketLocomotion.cpp
     RA2/SpawnManager.cpp
+    RA2/SlaveManager.cpp  # Phase 9 m9.3: the slave miner (RA2_YURI only)
     RA2/RocketTest.cpp
     RA2/CaptureManager.cpp  # Phase 7: mind control
     RA2/TechnoYR.cpp  # Phase 9 m9.3: YR combat (RA2_YURI only)
@@ -290,6 +291,7 @@ set(RA2_COMBAT_SOURCES RA2/Combat.cpp RA2/Anim.cpp RA2/Bullet.cpp RA2/Techno.cpp
     RA2/FlyLocomotion.cpp RA2/Aircraft.cpp
     # m5.7 rockets
     RA2/RocketLocomotion.cpp RA2/SpawnManager.cpp RA2/RocketTest.cpp
+    RA2/SlaveManager.cpp  # Phase 9 m9.3
     RA2/CaptureManager.cpp  # Phase 7: mind control
     RA2/TechnoYR.cpp  # Phase 9 m9.3
     # ---- m5.7-hover/teleport ----

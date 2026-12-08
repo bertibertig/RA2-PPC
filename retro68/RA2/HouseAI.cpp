@@ -43,6 +43,9 @@
 #include "MapZones.h"  // finishing pass (skirmish-ai)
 #include "Tag.h"       // finishing pass (skirmish-ai): Is_No_Cell
 #include "Locomotion.h"  // skirmish AI pass: TEAM log
+#if RA2_YURI
+#include "SlaveManager.h"  // Phase 9 m9.3
+#endif
 
 AIRulesStruct AIRule;
 
@@ -76,6 +79,9 @@ AIRulesStruct::AIRulesStruct(void) :
         MinimumAIDefensiveTeams[i] = 0;
         MaximumAIDefensiveTeams[i] = 0;
         TotalAITeamCap[i] = 30;
+#if RA2_YURI
+        HarvestersPerRefineryYR[i] = 2;
+#endif
     }
 }
 
@@ -284,6 +290,70 @@ int Owned_Of_List(HouseClass const *house, TypeList<BuildingTypeClass *> const &
     return total;
 }
 
+#if RA2_YURI
+// ---- Phase 9 m9.3: Yuri's economy ----
+// HouseClass +0x158 / +0x15C (kept by gamemd.exe 0x00502A80 / 0x005025F0
+// as objects join and leave the house): the house's units and buildings
+// whose type has ResourceGatherer= / ResourceDestination= (the
+// harvesters, the slave miner; the refineries). The port counts them.
+void Resource_Counts(HouseClass const *house, int &gatherers, int &destinations)
+{
+    gatherers = 0;
+    destinations = 0;
+    for (int i = 0; i < Units.Count(); i++) {
+        UnitClass const *u = Units[i];
+        if (u->House != house || u->Type == 0 || u->Strength <= 0 || !u->IsActive)
+            continue;
+        gatherers += u->Type->ResourceGatherer ? 1 : 0;
+        destinations += u->Type->ResourceDestination ? 1 : 0;
+    }
+    for (int i = 0; i < Buildings.Count(); i++) {
+        BuildingClass const *b = Buildings[i];
+        if (b->House != house || b->Type == 0 || b->Strength <= 0 || !b->IsActive)
+            continue;
+        gatherers += b->Type->ResourceGatherer ? 1 : 0;
+        destinations += b->Type->ResourceDestination ? 1 : 0;
+    }
+}
+
+// gamemd.exe 0x005051E0 (inferred name First_Ownable): the first type of
+// the list the house's country may own (Owner=, RequiredHouses=,
+// ForbiddenHouses=, AIBasePlanningSide=; the superweapon gate is not
+// ported, as in Base.cpp's First_Owned).
+BuildingTypeClass *First_Ownable(HouseClass const *house, TypeList<BuildingTypeClass *> const &list)
+{
+    if (house->Type == 0)
+        return 0;
+    unsigned bit = Owner_Bit(house);
+    for (int i = 0; i < list.Count(); i++) {
+        BuildingTypeClass *type = list[i];
+        if (type == 0 || (type->Owner & bit) == 0)
+            continue;
+        if (type->RequiredHouses != 0xFFFFFFFFu && (type->RequiredHouses & bit) == 0)
+            continue;
+        if (type->ForbiddenHouses != 0xFFFFFFFFu && (type->ForbiddenHouses & bit) != 0)
+            continue;
+        if (type->AIBasePlanningSide == -1 || type->AIBasePlanningSide == house->Type->Side)
+            return type;
+    }
+    return 0;
+}
+
+// BuildingTypeClass +0x408 UndeploysInto=: the port has no building
+// undeploy; the unit whose DeploysInto= is `building` stands in for it
+// (SMIN for YAREFN).
+UnitTypeClass *Undeploys_Into(BuildingTypeClass const *building)
+{
+    if (building == 0)
+        return 0;
+    for (int i = 0; i < UnitTypeClass::Array.Count(); i++)
+        if (UnitTypeClass::Array[i]->DeploysInto == building)
+            return UnitTypeClass::Array[i];
+    return 0;
+}
+// ---- end ----
+#endif
+
 // game.exe 0x004E8D80 (inferred name Money_Urgency, simplified): 1 when
 // the house can pay neither its first refinery nor, with one, its first
 // harvester (the factory parts read the remaining balance).
@@ -298,11 +368,27 @@ int Money_Urgency(HouseClass *house)
     for (int i = 0; i < refineries.Count(); i++)
         if (refineries[i] != 0 && house->AIData.BuildStructure == Techno_Type_Index(refineries[i]))
             return 0;
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x004FD9A0 asks the house's resource
+    // destinations (+0x15C; the deployed or undeployed slave miner counts)
+    // and prices its first ownable refinery.
+    {
+        int gatherers, destinations;
+        Resource_Counts(house, gatherers, destinations);
+        if (destinations < 1) {
+            BuildingTypeClass *refinery = First_Ownable(house, refineries);
+            if (refinery == 0)
+                return 0;
+            return Type_Cost_Of(refinery, house) > money ? 1 : 0;
+        }
+    }
+#else
     if (Owned_Of_List(house, refineries, 2) < 1) {
         if (refineries.Count() == 0)
             return 0;
         return Type_Cost_Of(refineries[0], house) > money ? 1 : 0;
     }
+#endif
     UnitTypeClass *harvester = House_Harvester(house);
     if (harvester == 0 || house->Owned_Count(harvester) > 0)
         return 0;
@@ -325,6 +411,10 @@ void Read_AI_Rules(CCINIClass &ini)
     r.AIBaseSpacing = ini.Get_Int("AI", "AIBaseSpacing", r.AIBaseSpacing);
     r.CompEasyBonus = ini.Get_Bool("AI", "CompEasyBonus", r.CompEasyBonus);
     r.HarvestersPerRefinery = ini.Get_Int("General", "HarvestersPerRefinery", r.HarvestersPerRefinery);
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe reads the list (Rules +0x1358) by difficulty.
+    Read_Three(ini, "General", "HarvestersPerRefinery", r.HarvestersPerRefineryYR);
+#endif
     r.PlacementDelay = ini.Get_Double("General", "PlacementDelay", r.PlacementDelay);
     r.AIRestrictReplaceTime = ini.Get_Int("General", "AIRestrictReplaceTime", r.AIRestrictReplaceTime);
     r.AISafeDistance = ini.Get_Int("General", "AISafeDistance", r.AISafeDistance);
@@ -515,7 +605,14 @@ int HouseClass::Expert_AI(void)
                 AI_All_To_Hunt(this);
             }
             if (money == level) {
+#if RA2_YURI
+                // Phase 9 m9.3: the destinations (+0x15C), as Money_Urgency.
+                int gatherers, destinations;
+                Resource_Counts(this, gatherers, destinations);
+                bool refinery = destinations > 0;
+#else
                 bool refinery = Owned_Of_List(this, Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY], 2) > 0;
+#endif
                 AI_Raise_Money(this, refinery ? House_Harvester(this) : 0);
             }
         }
@@ -529,6 +626,41 @@ void HouseClass::AI_Unit(void)
     if (AIData.BuildUnit != -1)
         return;
     UnitTypeClass *harvester = House_Harvester(this);
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x004FEA60 (the YR AI_Unit): the harvesters
+    // per refinery come from HarvestersPerRefinery= by difficulty times
+    // the resource destinations (+0x15C), the gatherers (+0x158) are
+    // counted against it (AISlaveMinerNumber= with no ownable refinery);
+    // a house without a harvester of its own builds its refinery's
+    // UndeploysInto= (the slave miner) up to AISlaveMinerNumber=.
+    {
+        Read_Slave_Rules();
+        int gatherers, destinations;
+        Resource_Counts(this, gatherers, destinations);
+        TypeList<BuildingTypeClass *> const &refineries = Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY];
+        BuildingTypeClass *refinery = First_Ownable(this, refineries);
+        if (harvester != 0) {
+            int limit = AIRule.HarvestersPerRefineryYR[Diff(this)] * destinations;
+            if (refinery == 0)
+                limit = SlaveRules.AISlaveMinerNumber[Diff(this)];
+            if (IQLevel2 >= AIRule.IQHarvester && !Economy.NoOreLeft && !Is_Human_Inline(this) &&
+                gatherers < limit && (unsigned)harvester->TechLevel <= (unsigned)TechLevel) {
+                AIData.BuildUnit = Techno_Type_Index(harvester);
+                return;
+            }
+        } else if (gatherers < SlaveRules.AISlaveMinerNumber[Diff(this)]) {
+            UnitTypeClass *miner = Undeploys_Into(refinery);
+            if (miner != 0) {
+                AIData.BuildUnit = Techno_Type_Index(miner);
+                RA2Log("m9.3: %s builds %s (%d gatherers of %d) frame %d", Type != 0 ? Type->ID : "-",
+                       miner->ID, gatherers, SlaveRules.AISlaveMinerNumber[Diff(this)], Frame);
+                return;
+            }
+        }
+        AIData.BuildUnit = Choose_Team_Type<UnitClass>(this);
+        return;
+    }
+#endif
     if (harvester != 0 && IQLevel2 >= AIRule.IQHarvester && !Economy.NoOreLeft && !Is_Human_Inline(this)) {
         TypeList<BuildingTypeClass *> const &refineries = Rule.AIBuildings[RulesClass::AI_BUILD_REFINERY];
         int harvesters = Owned_Count(harvester);
@@ -747,7 +879,14 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
     TeamTypeClass const *team2 = trigger->Team2;
     if (team1 == 0)
         return false;
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x0041E720 counts a trigger as base defense
+    // when either team is (game.exe: the first, and the second if any);
+    // Yuri's guard triggers pair a defense team with a non-defense one.
+    bool defense = team1->IsBaseDefense || (team2 != 0 && team2->IsBaseDefense);
+#else
     bool defense = team1->IsBaseDefense && (team2 == 0 || team2->IsBaseDefense);
+#endif
     if (enemy == 0
         || (AIRule.UseMinDefenseRule && house->BaseDefenseTeams < AIRule.MinimumAIDefensiveTeams[Diff(house)])) {
         if (!defense)
@@ -776,6 +915,13 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
         return false;
     if (trigger->Side == 2 && house->Side != 1)
         return false;
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x0041E720 (0x0041E885): Side 3 is Yuri's
+    // (the house's side 2); without it every house took Yuri's teams and
+    // Yuri none of its own kind.
+    if (trigger->Side == 3 && house->Side != 2)
+        return false;
+#endif
     if (house->TechLevel < trigger->TechLevel)
         return false;
     bool ok;
