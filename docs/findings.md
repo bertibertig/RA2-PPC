@@ -7496,11 +7496,14 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   SP2.1 .. SP2.16, Boris' intro and SP2.13_Unlock (frame 6620). The
   landed units follow moves; an attack order on the pillboxes 60 cells
   away is not carried out, and moving into the city loses Boris and the
-  first tanks (a scripted play is still to be found, docs/todo.md); the
-  time machine CATIME01 (142,96;
-  "Detect_Player Has Time", building type event 32) and full power (0x3A)
-  lead to the win. Unported: trigger actions 38 (make enemy), 99, 101,
-  112.
+  first tanks. With the four GAPILL at the time machine destroyed
+  ("Destroy_Time Defenses", event 48), "Give_Time to Russians" (action 14)
+  gives CATIME01 to the player at frame 6635, "Audio_Time Machine Off"
+  arms SP3.1 (full power, 0x3A), and the player must capture the Alliance
+  power plants (GAPOWRA..F). The 10 engineers of "Reinforce_10
+  Engineers" (Droppod=yes) fly in a PDPLANE to DK (130,101); in the port
+  the plane is hit and no engineer lands. Unported: trigger actions 38
+  (make enemy), 99, 101, 112.
 - ALL02umd and sov02smd start from MAPSELMD.INI (RA2_START_MISSION). Idle,
   the ALL02 player is overrun (PlayerLose, all destroyed, frame 8163); team
   script actions 16, 60, 61, 62 and trigger actions 38, 74, 81, 112 are

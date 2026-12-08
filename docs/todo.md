@@ -2434,11 +2434,17 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
       not drawn yet).
 - [x] ALL01umd won on the host (tests/autotest/phase9-yr-all01-win.txt;
       the dominator on Alcatraz is blown up by the script, no land path).
-- [ ] SOV01umd: a scripted play past SP2.13_Unlock (frame 6620): the
-      landed units follow moves, but attacking into the city loses Boris
-      and the first tanks; the four HTK of the transport teams stay at
-      39,93. Then capture CATIME01 (142,96, "Detect_Player Has Time") and
-      reach full power (event 0x3A) for _End_Win.
+- [ ] SOV01umd (play notes in docs/findings.md "Phase 9 m9.4"): the
+      naval part and the landing work. With the pillboxes around the time
+      machine destroyed (the script uses `destroy`), "Give_Time to
+      Russians" hands CATIME01 over and SP3.1 (full power, event 0x3A)
+      is armed; the player must capture power plants. Open: the 10
+      engineers of "Reinforce_10 Engineers" come by paradrop (PDPLANE to
+      DK, 130,101) and the plane is shot down (smoke at frame 7147, no
+      drop): check against the reference; the 3 landed engineers die on
+      the way to the plants. "Detect_Player Has Time" (event 32, building
+      type 314) does not fire after the hand-over: check the YR building
+      type index (CATIME01 is 390 in RULESMD's list).
 - [ ] ALL02umd: a scripted play (idle the player is overrun at frame 8163);
       team script actions 16, 60, 61, 62; trigger actions 74, 81.
 - [ ] SOV02 and later: scripted plays; not tried beyond an idle start.
@@ -2455,6 +2461,10 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
 - [ ] YR score screen art.
 - [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
       one after the other (the script sends both at once).
+- [ ] RA2 host regressions on main f497e49 (not from m9.4, same frame
+      on main and this branch): phase7-sov05-win ("Win Timer" did not
+      fire by frame 27194), phase7-sov09-win (GHOST wait, frame 4701) and
+      phase7-sov11-win time out.
 m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
 re/formats/save.md "Yuri's Revenge")
 - [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
