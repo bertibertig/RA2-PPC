@@ -1088,7 +1088,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Klonfabrik (Phase 9, m9.3, d0bf93f; auch RA2): mit
       Klonfabrik kommt jeder Infanterist aus der Kaserne ein zweites Mal
       aus der Klonfabrik (zwei Fabriken: zweimal).
-- [ ] Yuris Rache KI (Phase 9, m9.3, noch nicht committet): Gefecht
+- [ ] Yuris Rache KI (Phase 9, m9.3, 42d97e7): Gefecht
       gegen eine leichte Yuri-KI auf „Alamo“ ohne eigenes Eingreifen. Die
       KI baut Yuri-Kraftwerke (nicht die sowjetischen), die Sklaven
       laufen nicht fest (kein Stau vor der Raffinerie, keine wartenden
