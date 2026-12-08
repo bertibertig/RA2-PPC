@@ -1,0 +1,35 @@
+# m9.3: the Yuri's Revenge super weapons. The phase9-yr-ai skirmish
+# (XMP29U2 "Alamo", 2 players, seed 0x0017F21C, RA2_FAST) with the port's
+# super test (Super.cpp "The test harness"): on the first frame the house
+# gets two power plants and the weapon's building, the charge is cut to
+# 60 frames, the super fires through SPECIAL_PLACE (the dominator and the
+# mutator wait until the AI's target choice finds victims). The weapon
+# and the countries come from the environment:
+#   RA2_YURI=1 RA2_SUPER_TEST=psydom RA2_PLAYER_COUNTRY=YuriCountry \
+#   RA2_AI_COUNTRY=Americans \
+#   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-super.txt tools/host_run.sh
+#   psydom, mutator: YuriCountry (YAPPET, YAGNTC)
+#   reveal: YuriCountry (NAPSIS); shield: Americans or YuriCountry
+#   (GATECH / YATECH); spyplane: Russians (NARADR, logged as unported)
+#   RA2_SUPER_TEST_AI=1: the computer player gets the building and its AI
+#   fires the super ("m9.3: AI ... fires").
+# Logs: "m9.3: YR super rules", "m5.9 test: ready", "m5.9 test: fired",
+# the weapon's "m9.3: ..." lines (psychic dominator at / fires,
+# genetic mutator at / mutation, force shield at, psychic reveal at),
+# "m5.9 test: done".
+timeout 1500
+env RA2_SEED 0x0017F21C
+env RA2_FAST 1
+env RA2_MAX_FRAME 12000
+env RA2_SKIRMISH_MAP XMP29U2.MAP
+env RA2_SKIRMISH_PLAYERS 2
+env RA2_SUPER_CHARGE 60
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 304
+wait_log Game loop started
+wait_log m5.9 test: done
+shot p9-super-after.bmp
+quit

@@ -9,6 +9,9 @@
 
 #include "Facing.h"
 #include "Radio.h"
+#if RA2_YURI
+#include "Audio.h"  // m9.3: the gattling sound's controller
+#endif
 
 class EventClass;        // m5.1
 class BulletClass;       // m5.3
@@ -18,6 +21,10 @@ class SpawnManagerClass;  // m5.7-rocket
 class CaptureManagerClass;  // Phase 7 (mind control)
 #if RA2_YURI
 class SlaveManagerClass;  // Phase 9 m9.3 (the slave miner)
+class AnimClass;
+class AbstractClass;
+// m9.3 (TechnoYR.cpp): `anim` is `target` (Detach's test of the ring).
+bool Anim_Is(AnimClass const *anim, AbstractClass const *target);
 #endif
 
 class TechnoClass : public RadioClass
@@ -437,6 +444,39 @@ public:
         int State;              // +0x16C (the curtain's fade state; not drawn yet)
     } IronCurtain;
     // --- end m5.9 ---
+#if RA2_YURI
+    // ---- Phase 9 m9.3: gamemd.exe's additions (TechnoYR.cpp; the
+    // offsets are gamemd.exe's TechnoClass) ----
+    // The constructors' part (both constructors call it).
+    void Init_YR(void);
+    int LastFireFrame;          // +0x120 Fire (0x006FDD50) sets it to Frame
+    // Gattling (IsGattling=): the stage (weapons stage*2 and stage*2+1)
+    // and the spin value that RateUp/RateDown move.
+    int CurrentGattlingStage;   // +0x140
+    int GattlingValue;          // +0x144
+    AudioController GattlingAudio;  // +0x4A4 the stage's looping Report
+    bool GattlingAudioPlayed;   // +0x4B8
+    int GattlingFrame;          // port: the frame of the building's last rate change (+0xC4)
+    // game.exe 0x0070DE70 / 0x0070E000 (inferred names Gattling_Rate_Up /
+    // Gattling_Rate_Down): `count` frames of firing / of rest.
+    void Gattling_Rate_Up(int count);
+    void Gattling_Rate_Down(int count);
+    // The building's rest decay of BuildingClass::AI (0x0043FEE3).
+    void Gattling_Building_Decay(void);
+    // The building missions' count (+0xC4: the frames since the last
+    // change; port: from GattlingFrame).
+    int Gattling_Mission_Count(void);
+    // ---- mind control (CaptureManager.cpp) ----
+    class AnimClass *MindControlRingAnim;  // +0x2C8 the ring over a victim
+    // ---- the grinder (Grinding=) ----
+    // gamemd.exe FootClass vtable +0x33C (0x004DFA70): to the house's
+    // nearest grinder, mission Eaten. False for a building or without one.
+    bool Go_To_Grinder(void);
+    // gamemd.exe TechnoClass vtable +0x2BC (0x0070ADA0, the type's
+    // vtable +0xB8 0x00711F60 with the house): what the grinder pays.
+    int Grinder_Refund(void) const;
+    // ---- end m9.3 ----
+#endif
 };
 
 

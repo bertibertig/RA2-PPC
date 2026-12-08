@@ -260,6 +260,16 @@ TechnoTypeClass::TechnoTypeClass(char const *name) :
     VoiceFalling = VoiceCrashing = VoiceSinking = VoiceEnter = VoiceCapture = -1;
     TurretRotateSound = EnterTransportSound = LeaveTransportSound = -1;
     DeploySound = UndeploySound = ChronoInSound = ChronoOutSound = -1;
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x00710B00 (+0xCD5.. 0, +0x5B0 -1, +0x5EF 0).
+    IsGattling = false;
+    WeaponStages = RateUp = RateDown = 0;
+    memset(WeaponStage, 0, sizeof(WeaponStage));
+    memset(EliteStage, 0, sizeof(EliteStage));
+    MindClearedSound = -1;
+    Drainable = false;
+    MindControlRingOffset = 0x8C;
+#endif
     All().Add(this);  // campaign pass 2: 0x006DA673 (0x00A40AB8)
 }
 
@@ -423,6 +433,9 @@ bool TechnoTypeClass::Read_INI(CCINIClass &ini)
     // m5.8 (0x006DAF60: +0x6FC, +0xAE0)
     Storage = ini.Get_Int(ID, "Storage", Storage);
     Teleporter = ini.Get_Bool(ID, "Teleporter", Teleporter);
+#if RA2_YURI
+    Read_YR_INI(ini);  // m9.3 (TechnoYR.cpp)
+#endif
     if (ini.Get_String(ID, "DeploysInto", "", buffer, sizeof(buffer)) != 0)
         DeploysInto = BuildingTypeClass::Find_Or_Make(buffer);
     if (ini.Get_String(ID, "UndeploysInto", "", buffer, sizeof(buffer)) != 0)
@@ -725,6 +738,9 @@ TechnoClass::TechnoClass(HouseClass *house) :
     TargetingLeft = 0x2D;
     LastTargetFrame = Frame;
     IsTargetAutoAcquired = false;
+#if RA2_YURI
+    Init_YR();  // m9.3 (TechnoYR.cpp)
+#endif
     // m5.1: into the unique ID table (the derived constructors do it in
     // the exe, 0x004FF640 and the others).
     Unique_ID_Register(this);
@@ -901,6 +917,11 @@ void TechnoClass::Enter_Idle_Mode(bool initial)
 // game.exe 0x006C74C0 (partial, see Techno.h)
 void TechnoClass::AI(void)
 {
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x006F9E73, the gattling's sound follows it.
+    if (Techno_Type_Class() != 0 && Techno_Type_Class()->IsGattling)
+        VocClass::Update_At(Coord, &GattlingAudio);
+#endif
     // Every 16 frames (Frame & 0x8000000F == 0), unless capturing or
     // sabotaging: a target that is no longer valid (in limbo, not
     // active, no strength) is dropped (the exe's test 0x006CF130 and the
@@ -959,6 +980,13 @@ void TechnoClass::AI(void)
 #endif
     if (!IsActive)
         return;
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x006FA2C8, the Mastermind's overload.
+    if (CaptureManager != 0)
+        CaptureManager->Handle_Overload();
+    if (!IsActive)
+        return;
+#endif
     // ---- end ----
     // m5.3: the combat part (the range check and the class's firing:
     // Unit 0x006FBC90, Infantry 0x00507530, the building's Mission_Attack
@@ -1014,6 +1042,10 @@ void TechnoClass::Detach(AbstractClass *target, bool all)
         CaptureManager->Detach_Unit(target);
     if (MindControlledBy == target && all)
         MindControlledBy = 0;
+#if RA2_YURI
+    if (Anim_Is(MindControlRingAnim, target))  // m9.3: the ring anim ended
+        MindControlRingAnim = 0;
+#endif
     // ---- end ----
     RadioClass::Detach(target, all);
 }
@@ -1385,6 +1417,17 @@ int TechnoClass::Select_Weapon(AbstractClass *target) const
         return s != 0 && s->WeaponType != 0 ? 1 : 0;
     if (s == 0 || s->WeaponType == 0 || target == 0)
         return 0;
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x006F3410 (TechnoClass vtable +0x2E4): a gattling
+    // takes its stage's pair, the AA one (stage*2+1) when the secondary's
+    // projectile is AA (+0x2A4) and the target is in the air (vtable
+    // +0x54), else the ground one (stage*2).
+    TechnoTypeClass const *own = Techno_Type_Class();
+    if (own != 0 && own->IsGattling) {
+        bool air = s->WeaponType->Projectile != 0 && s->WeaponType->Projectile->AA && Target_In_Air(target);
+        return CurrentGattlingStage * 2 + (air ? 1 : 0);
+    }
+#endif
     ObjectClass *object = Is_Object_RTTI(target->What_Am_I()) ? (ObjectClass *)target : 0;  // m5.7: cells
     ObjectTypeClass const *tt = object != 0 ? object->Class_Of() : 0;
     if (tt == 0)
@@ -1739,7 +1782,15 @@ BulletClass *TechnoClass::Fire_At(AbstractClass *target, int which)
     }
     // m6.3: 0x006CBA1A, the report at the fire coordinate (the exe plays it
     // just before the muzzle anim; RandomValue +0x320 picks, no draw).
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x006FDD50 sets +0x120 (the frame of the last
+    // shot); a gattling's Report= is the looping stage sound
+    // (Gattling_Rate_Up), not one per shot (0x006FE6C0).
+    LastFireFrame = Frame;
+    if (wt->Report.Count() > 0 && !(Techno_Type_Class() != 0 && Techno_Type_Class()->IsGattling))
+#else
     if (wt->Report.Count() > 0)
+#endif
         VocClass::Play_At(wt->Report[(unsigned short)RandomValue % wt->Report.Count()], fire);
     if (Ammo > 0)
         Ammo--;
@@ -2045,7 +2096,13 @@ void TechnoClass::Init_Capture_Manager(void)
     WeaponStruct const *w = Get_Weapon(0);
     if (w == 0 || w->WeaponType == 0 || w->WeaponType->Warhead == 0 || !w->WeaponType->Warhead->MindControl)
         return;
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x006F40A2: the weapon's Damage= is the node count
+    // (the Mastermind's 3), InfiniteMindControl= (+0x140) lets it overload.
+    CaptureManager = new CaptureManagerClass(this, w->WeaponType->Damage, w->WeaponType->InfiniteMindControl);
+#else
     CaptureManager = new CaptureManagerClass(this);
+#endif
 }
 // ---- end ----
 
@@ -2236,8 +2293,15 @@ bool TechnoClass::Can_Passive_Acquire(void)
     // does not look for another one (Yuri keeps his thrall). vtable
     // +0x304 (InfantryClass 0x00509090: the type's +0xC11, Engineer=) of
     // a human's object: no.
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x007087C0: only a controller that cannot take
+    // more (0x004722A0: not infinite and full) stops looking.
+    if (CaptureManager != 0 && CaptureManager->Cannot_Control_Any_More())
+        return false;
+#else
     if (CaptureManager != 0 && CaptureManager->Has_Victim())
         return false;
+#endif
     if (What_Am_I() == RTTI_INFANTRY && Controlled_By_Human(House)) {
         InfantryClass const *inf = static_cast<InfantryClass const *>(this);
         if (inf->Type != 0 && inf->Type->Engineer)
@@ -2417,6 +2481,9 @@ TechnoClass::TechnoClass(NoInitClass const &x) :
     TargetingLeft = 0;
     LastTargetFrame = 0;
     IsTargetAutoAcquired = false;
+#if RA2_YURI
+    Init_YR();  // m9.3 (TechnoYR.cpp)
+#endif
 }
 
 void TechnoClass::Persist(PersistImage &image)

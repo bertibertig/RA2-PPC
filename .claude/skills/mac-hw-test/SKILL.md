@@ -37,6 +37,14 @@ python3 tools/upload_bundle.py        # game data, ~700 MB (~1.1 GB with Yuri's 
 gives names over 31 characters their HFS short name (`tools/hfs_name.py`).
 The app itself comes with every `autotest`/`project_run`.
 
+Phase 9: projects `ra2-yuri` (folder `RA2MD-PPC`, build
+`retro68/build-yuri-debug`) and `ra2-en` (folder `RA2-PPC-EN`, build
+`retro68/build-english-debug`) on the same target. `upload_bundle.py
+--project ra2-yuri --bundle ... --share '/Powerbook G3 OS922/Coding/RA2-PPC'`
+makes Finder aliases to the German folder's archives instead of copying
+them; `machw.py --project ra2-yuri autotest ... --build retro68/build-yuri-debug`
+(details in MAC_HARDWARE.md).
+
 ## 0. Is the Mac up?
 
 ```sh

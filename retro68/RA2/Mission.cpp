@@ -260,7 +260,20 @@ int MissionClass::Mission_Harmless(void) { return 450; }
 int MissionClass::Mission_Ambush(void) { return 450; }
 int MissionClass::Mission_Attack(void) { return 450; }
 int MissionClass::Mission_Capture(void) { return 450; }
+#if RA2_YURI
+// m9.3: a foot sent to the grinder (TechnoYR.cpp).
+#include "Foot.h"
+int Mission_Eaten_AI(FootClass *foot);
+int MissionClass::Mission_Eaten(void)
+{
+    RTTIType rtti = What_Am_I();
+    if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY)
+        return Mission_Eaten_AI(static_cast<FootClass *>(this));
+    return 450;
+}
+#else
 int MissionClass::Mission_Eaten(void) { return 450; }
+#endif
 int MissionClass::Mission_Guard(void) { return 450; }
 int MissionClass::Mission_Area_Guard(void) { return 450; }
 int MissionClass::Mission_Harvest(void) { return 450; }

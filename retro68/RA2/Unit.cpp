@@ -327,6 +327,18 @@ void UnitClass::Firing_AI(void)
             // locomotors own the moving case).
             PrimaryFacing.Set_Desired(Direction_To(TarCom));
         }
+#if RA2_YURI
+        // m9.3: gamemd.exe 0x00736FD9, a gattling spins up while it fires
+        // or is about to (OK, REARM, FACING, ROTATING) and down otherwise.
+        if (Type->IsGattling) {
+            if (e == FIRE_OK || e == FIRE_REARM || e == FIRE_FACING || e == FIRE_ROTATING)
+                Gattling_Rate_Up(1);
+            else
+                Gattling_Rate_Down(1);
+        }
+    } else if (Type->IsGattling) {
+        Gattling_Rate_Down(1);  // 0x00737108: no target
+#endif
     }
     Rotation_AI();  // m5.2-D
 }

@@ -475,6 +475,25 @@ static FILE *OpenRead(const char *hostPath)
     if (HOpenDF(0, 0, name, fsRdPerm, &refNum) != noErr &&
         HOpen(0, 0, name, fsRdPerm, &refNum) != noErr)
         return NULL;
+    {
+        /* Port (Phase 9): a Finder alias stands for the file it points
+           to, so the Yuri's Revenge and English folders can share Red
+           Alert 2's archives with the German one. An alias has an empty
+           data fork; only such a file is resolved (no cost for others). */
+        long eof = 0;
+        FSSpec spec;
+        Boolean folder, aliased;
+
+        if (GetEOF(refNum, &eof) == noErr && eof == 0 && FSMakeFSSpec(0, 0, name, &spec) == noErr &&
+            ResolveAliasFile(&spec, true, &folder, &aliased) == noErr && aliased && !folder) {
+            short target;
+
+            if (FSpOpenDF(&spec, fsRdPerm, &target) == noErr) {
+                FSClose(refNum);
+                refNum = target;
+            }
+        }
+    }
     file = fdopen(refNum + 10, "rb");
     if (file == NULL)
         FSClose(refNum);
@@ -1320,7 +1339,12 @@ int GetDateFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR for
     (void)locale;
     (void)flags;
     (void)format;
+#if defined(RA2_LANGUAGE_GERMAN)
     sprintf(text, "%02u.%02u.%04u", (unsigned)time->wDay, (unsigned)time->wMonth, (unsigned)time->wYear);
+#else
+    /* The English build: Windows' en-US short date (M/d/yyyy). */
+    sprintf(text, "%u/%u/%04u", (unsigned)time->wMonth, (unsigned)time->wDay, (unsigned)time->wYear);
+#endif
     length = (int)strlen(text) + 1;
     if (buffer == NULL || size == 0)
         return length;
@@ -1338,7 +1362,13 @@ int GetTimeFormatA(DWORD locale, DWORD flags, const SYSTEMTIME *time, LPCSTR for
     (void)locale;
     (void)flags;
     (void)format;
+#if defined(RA2_LANGUAGE_GERMAN)
     sprintf(text, "%02u:%02u:%02u", (unsigned)time->wHour, (unsigned)time->wMinute, (unsigned)time->wSecond);
+#else
+    /* The English build: Windows' en-US time (h:mm:ss tt). */
+    sprintf(text, "%u:%02u:%02u %s", (unsigned)(time->wHour % 12 == 0 ? 12 : time->wHour % 12),
+            (unsigned)time->wMinute, (unsigned)time->wSecond, time->wHour < 12 ? "AM" : "PM");
+#endif
     length = (int)strlen(text) + 1;
     if (buffer == NULL || size == 0)
         return length;

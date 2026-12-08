@@ -44,17 +44,24 @@ def main():
     parser.add_argument("--bundle", default=os.path.join(ROOT, "retro68/build-german-debug/RA2PPC Bundle"))
     parser.add_argument("--target", "--machine", dest="target", default=None)
     parser.add_argument("--only", nargs="*", help="top-level entries to upload (default: all)")
+    parser.add_argument("--project", default=PROJECT, help="macdbg project (default ra2; Phase 9: ra2-yuri, ra2-en)")
+    parser.add_argument("--share", metavar="MACDIR",
+                        help="a Mac folder that already holds some of the data (the German one): a top-level "
+                             "file of the same name and size there gets a Finder alias instead of a copy "
+                             "(the platform layer resolves aliases, Platform/win32_file.c)")
     args = parser.parse_args()
-    project = config.project(PROJECT)
+    PROJECT_ID = args.project
+    project = config.project(PROJECT_ID)
     if not project.get("mac_dir"):
-        sys.exit(f"macdbg project {PROJECT} has no mac_dir yet "
-                 f"(python3 -m macdbg project_edit --name {PROJECT} --mac-dir '/Volume/Folder')")
+        sys.exit(f"macdbg project {PROJECT_ID} has no mac_dir yet "
+                 f"(python3 -m macdbg project_edit --name {PROJECT_ID} --mac-dir '/Volume/Folder')")
     target = config.target(args.target or project["target"])
-    sent = skipped = long_names = 0
+    sent = skipped = long_names = aliased = 0
     total = 0
     start = time.time()
     with ops.agent(target) as agent:
         agent.root = ""
+        shared = remote_sizes(agent, args.share) or {} if args.share else {}
         for directory, folders, files in os.walk(args.bundle):
             folders.sort()
             relative = os.path.relpath(directory, args.bundle)
@@ -79,6 +86,18 @@ def main():
                 if sizes.get(target_name) == size:
                     skipped += 1
                     continue
+                # Only the game's archives and map packs are shared; the
+                # port's files, the INIs and saves stay the folder's own.
+                shareable = name.lower().endswith((".mix", ".mmx", ".yro"))
+                if not relative and shareable and shared.get(target_name) == size:
+                    if target_name not in sizes:
+                        ops.make_alias(agent, posixpath.join(args.share, target_name),
+                                       posixpath.join(remote, target_name))
+                        print("alias  %s -> %s" % (target_name, args.share), flush=True)
+                        aliased += 1
+                    else:
+                        skipped += 1
+                    continue
                 with open(path, "rb") as handle:
                     agent.put(handle.read(), posixpath.join(remote, target_name))
                 sent += 1
@@ -86,8 +105,8 @@ def main():
                 elapsed = time.time() - start
                 print("%6d sent  %7.1f MB  %5.2f MB/s  %s/%s" % (sent, total / 1e6, total / 1e6 / max(elapsed, 0.1),
                                                                 relative, name), flush=True)
-    print("done: %d sent (%.1f MB), %d already there, %d under HFS short names" % (sent, total / 1e6, skipped,
-                                                                                long_names))
+    print("done: %d sent (%.1f MB), %d aliases, %d already there, %d under HFS short names" % (
+        sent, total / 1e6, aliased, skipped, long_names))
 
 
 if __name__ == "__main__":

@@ -41,6 +41,7 @@ that format (comments on their own lines).
 | `retro68/build-german-release` | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=OFF` |
 | `retro68/build-english-debug` | `-DRA2_LANGUAGE=english -DRA2_DEBUG_BUILD=ON` (Phase 9) |
 | `retro68/build-yuri-debug` | `-DRA2_LANGUAGE=german -DRA2_DEBUG_BUILD=ON -DRA2_YURI=ON` (Phase 9: Yuri's Revenge) |
+| `retro68/build-yuri-english-debug` | `-DRA2_LANGUAGE=english -DRA2_DEBUG_BUILD=ON -DRA2_YURI=ON`, `RA2_INSTALL_DIR` = the English (Steam) install |
 | `retro68/build-profile` | German + `-DRA2_PROFILE=ON` (see `ra2-profile`) |
 
 ```sh
@@ -53,7 +54,11 @@ cmake --build retro68/build-german-debug
 ```
 
 `RA2_LANGUAGE` only sets `RA2_LANGUAGE_GERMAN`/`_ENGLISH` (window title so
-far); the data decide the language.
+far, and the date/time format); the data decide the language. An English
+build takes `-DRA2_INSTALL_DIR` of the English install (`RA2_EN_INSTALL_DIR`
+in local.env, the Steam folder); items are matched regardless of case. Host:
+`RA2_LANGUAGE=english RA2_INSTALL_DIR=... RA2_HOST_BUILD=.host-out-en
+tools/host_run.sh`.
 
 `RA2_YURI=ON` builds Yuri's Revenge (gamemd.exe) from the same sources
 (`RA2_YURI=1`; docs/plan.md "Phase 9 plan"): creator `RA2Y`, the port data

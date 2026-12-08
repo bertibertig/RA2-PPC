@@ -260,6 +260,32 @@ int BuildingClass::Exit_Object(TechnoClass *object)
             RA2Log("m5.8: %s %ld finds no exit cell for %s", Name(), UniqueID, object->Name());
             return 0;
         }
+        // Phase 9 m9.3: the cloning vats (the loop at game.exe 0x00441230
+        // and gamemd.exe 0x004449E7, both builds): an infantry factory (Factory=InfantryType) that is
+        // not a vat itself makes, for each of the house's Cloning=
+        // buildings (HouseClass +0x9C / gamemd +0xFC, filled at Unlimbo;
+        // the port walks the buildings in order), one more of the type
+        // (vtable +0x8C Create_One_Of for the vat's house) that the vat
+        // lets out (vtable +0xF8 / +0x100 Exit_Object; the exe ignores
+        // the result, the port deletes a clone that found no way out).
+        if (Type->FactoryType == RTTI_INFANTRYTYPE && !Type->Cloning) {
+            TechnoTypeClass const *type = object->Techno_Type_Class();
+            for (int i = 0; i < Buildings.Count() && type != 0; i++) {
+                BuildingClass *vat = Buildings[i];
+                if (vat == 0 || vat == this || vat->House != House || vat->Type == 0 || !vat->Type->Cloning
+                    || vat->IsInLimbo)
+                    continue;
+                TechnoClass *clone = Type_Create_One_Of(type, vat->House);
+                if (clone == 0)
+                    continue;
+                if (vat->Exit_Object(clone) == 0) {
+                    delete clone;
+                    continue;
+                }
+                RA2Log("Cloning: %s %ld clones %s %ld as %ld frame %d", vat->Name(), vat->UniqueID,
+                       object->Name(), object->UniqueID, clone->UniqueID, Frame);
+            }
+        }
         CellStruct base = Get_Cell();
         int width;
         int height;
