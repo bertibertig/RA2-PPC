@@ -7107,3 +7107,60 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
 - Saves: "Einsatz laden" (0x00559C20) needs a save of YR's version
   0x2B898 (0x0083D560); RA2's 0x288CC saves count as old.
 
+
+## Phase 9 m9.5: the English Steam install (2026-12-08)
+
+The owner's English data: the Steam install "Command & Conquer Red Alert
+II" in a second Steam library (path in `local.env` only; not the Mental
+Omega folder of m9.1). Compared with the German repack:
+
+- **Same archives.** RA2.MIX, RA2MD.MIX, MULTI*.MIX, THEME*.MIX, MAPS*.MIX,
+  EXPANDMD01.MIX and the .mmx/.yro map packs: 94 files byte-identical.
+  Different only: LANGUAGE.MIX, LANGMD.MIX and the movie archives
+  (English texts, speech and videos). Missing: ECACHE44.MIX and saves.
+  Names are partly upper case (MULTI.MIX, MOVIES01.MIX, MAPS01.MIX,
+  RA2.INI); RA2.INI is the factory one (intro on, no mode).
+- **Same executables.** game.exe and gamemd.exe are the builds the port
+  reconstructs (link time 0x3B1EBBED / 0x3BDF544E, versions 1.006 / 1.001,
+  FileVersion 1.08 / 1.11). Steam's copies are patched: 81 bytes in
+  game.exe, 29 in gamemd.exe: the CD checks, and the call to 0x491A10
+  that game.exe 0x0053F840 / gamemd.exe 0x0055CFD0 makes every 1024 frames
+  is skipped; plus a "TUC" marker. Resources English, extra 32-bit icons.
+  None of this matters for the port (it has no CD check).
+- **Result: the port runs the Steam data unmodified.** Needed on our side
+  only: install items are found regardless of case (CMake bundle step,
+  `tools/host_run.sh`, `tools/os9-emu.sh`, `tools/autotest_ini.py`), the
+  autotest ini sets a full baseline (`BASELINE`: intro off, 640x480,
+  options, skirmish slots) instead of relying on the repack's RA2.INI,
+  the icon tool takes the deepest icon of at most 8 bits, and the
+  make_icon step is VERBATIM (the path contains "&").
+- **Dates.** GetDateFormatA/GetTimeFormatA follow the build language:
+  German "08.12.2026 10:56:09", otherwise en-US "12/8/2026 10:56:09 AM"
+  as the reference under Wine shows.
+- **Tests.** Host, 86 scripts of phases 2-7, German vs English: the same
+  results (71 pass, 7 expected exits; the same 5 failures and 3 timeouts
+  in both, test preconditions and a loaded machine), except
+  phase7-menuload, which needs a save the Steam install lacks. QEMU 9.2.2:
+  phase3-menu, phase3-skirmish pass. PowerBook G3: phase3-menu (39 s) and
+  phase5-build (74 s) pass, English texts throughout.
+- **German Steam version:** not yet tested (no data); it is the easiest
+  legal way to get the data (docs/todo.md).
+
+## Phase 9: shared data on the Mac through Finder aliases (2026-12-08)
+
+The YR and English folders on the PowerBook (macdbg projects `ra2-yuri`,
+`ra2-en`) do not copy the 780 MB of archives again: `tools/upload_bundle.py
+--share MACDIR` makes a Finder alias for every .mix/.mmx/.yro that exists
+with the same name and size in the German folder. The port's file open
+(Platform/win32_file.c) resolves an alias when the opened file's data fork
+is empty (ResolveAliasFile on the FSSpec), so a plain file costs nothing
+extra.
+
+## Phase 9: Yuri's Revenge's defeat check (m9.3, 2026-12-08)
+
+gamemd.exe's HouseClass::AI (0x004F8440, the check at 0x004F8EBD) differs
+from game.exe's: in a short game a house is beaten without buildings and
+without any of BaseUnit[0..2] (AMCV, SMCV and Yuri's PCV); in a long game
+it counts buildings, units, infantry, aircraft and the house's
+BuildRefinery[2] (YAREFN, Rules +0x8E4). With game.exe's check (BaseUnit[0..1]) a Yuri
+player was beaten in frame 1. `retro68/RA2/HouseWin.cpp` under RA2_YURI.

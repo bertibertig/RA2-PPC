@@ -17746,3 +17746,4 @@ gamemd.exe,0x0072CF40,Load_Coop_Setup_Art,Shell.cpp (inferred),reconstructed,"in
 gamemd.exe,0x0072D120,Load_Customize_Battle_Art,Shell.cpp (inferred),reconstructed,"inferred name; MnScrnLCustomizeBattle.shp (800x600) and .PAL; free 0x0072D170, convert 0x0072D210; called by Map_Dialog 0x005E68A0"
 gamemd.exe,0x0052EBFA,Campaign_Procedure,Init.CPP,partial,"near; hints 0x7A7/0x7A8, 0x4D7/0x4D8 emblem stop; game.exe 0x005147A0; port RA2/Init.cpp (RA2_YURI)"
 gamemd.exe,0x00559C20,LoadOptionsClass::Has_Saved_Games,LoadDlg.CPP,reconstructed,"YR: only saves of version 0x2B898; game.exe 0x0053C5C0"
+gamemd.exe,0x004F8440,HouseClass::AI,House.cpp,partial,"YR defeat check at 0x004F8EBD only: short game BaseUnit[0..2] (PCV), long game counts BuildRefinery[2]; rest as game.exe; port RA2/HouseWin.cpp (RA2_YURI)"
