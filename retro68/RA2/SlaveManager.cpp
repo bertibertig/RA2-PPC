@@ -38,7 +38,8 @@
 #include "Unit.h"
 #include "Vocclass.h"
 #include "ra2_platform.h"
-#include "Persist.h"  // NoInitClass
+#include "Persist.h"
+#include "PersistList.h"
 
 SlaveRulesStruct SlaveRules = {
     8 * 256, 14 * 256, 48 * 256, 3 * 256, 150, 1, -1, {0, 0, 0}, {4, 3, 2}};
@@ -142,8 +143,17 @@ void Slave_Queue_Harvest(InfantryClass *slave)
 void Limbo_Slave(InfantryClass *slave)
 {
     slave->Transmit_To_All(RADIO_OVER_OUT);
-    if (slave->IsDown && slave->Locomotor != 0)
+    if (slave->IsDown && slave->Locomotor != 0) {
         slave->Locomotor->Mark_All_Occupation_Bits(0);
+        // Port: a slave next to the dock is home while it still walks (see
+        // Slaves_AI), so its walker may hold a head-to spot. The exe's
+        // slave goes in standing in the dock cell, with none. Its spot is
+        // free now; the walker forgets it, else the next Set_Head_To after
+        // the Unlimbo clears the old spot instead of the new one and the
+        // new cell keeps a phantom infantry bit for good (m9.3: the base
+        // filled with them and walled the slaves in).
+        slave->Locomotor->Force_Immediate_Destination(Make_Coord(0, 0, 0));
+    }
     slave->Limbo_Movement();
     slave->Limbo();
 }
@@ -250,9 +260,14 @@ CellStruct Slave_Search_Tiberium(TechnoClass *techno, int radius)
         return static_cast<FootClass *>(techno)->Search_For_Tiberium(radius);
     // The building's search: from its centre's cell, the richest ore of
     // the first ring that has any (no zone or entry test).
+    // Port (m9.3): ore under a building is skipped, the port's slaves
+    // cannot harvest it (UnitHarvest.cpp Can_Harvest_Cell); else the ore
+    // under the master itself keeps a mined-out master from moving on (the
+    // exe's miners moved on at about frame 11000 of phase9-yr-ai, the
+    // port's stayed for good).
     CellStruct own = Coord_Cell(techno->Center_Coord());
     CellClass *here = Map[own];
-    if (here != 0 && here->LandType == LAND_TIBERIUM)
+    if (here != 0 && here->LandType == LAND_TIBERIUM && (here->OccupationFlags & OCCUPY_BUILDING) == 0)
         return own;
     CellStruct best = Make_Cell(0, 0);
     int best_value = -1;
@@ -264,7 +279,7 @@ CellStruct Slave_Search_Tiberium(TechnoClass *techno, int radius)
                 if (!Map.Coordinates_Legal(cells[k]))
                     continue;
                 CellClass *cell = Map[cells[k]];
-                if (cell == 0 || cell->LandType != LAND_TIBERIUM)
+                if (cell == 0 || cell->LandType != LAND_TIBERIUM || (cell->OccupationFlags & OCCUPY_BUILDING) != 0)
                     continue;
                 int value = cell->Tiberium_Value();
                 if (value > best_value) {
@@ -321,6 +336,82 @@ SlaveManagerClass::SlaveManagerClass(TechnoClass *owner, InfantryTypeClass *type
     RA2Log("m9.3: %s %ld slave manager: %d x %s, regen %d, reload %d", owner->Name(), owner->UniqueID,
            NodeCount, type != 0 ? type->ID : "-", regen, reload);
 }
+
+// ---- m9.4: save games ----
+
+SlaveManagerClass::SlaveManagerClass(NoInitClass const &x) :
+    AbstractClass(x),
+    Owner(0),
+    SlaveType(0),
+    Count(0),
+    RegenRate(0),
+    ReloadRate(0),
+    NodeCount(0),
+    State(SLAVEMAN_READY),
+    StateFrame(0)
+{
+    for (int i = 0; i < MAX_SLAVES; i++) {
+        Nodes[i].Slave = 0;
+        Nodes[i].State = SLAVE_DEAD;
+        Nodes[i].Timer.Set(0);
+    }
+}
+
+PERSIST_FACTORY(SlaveManagerClass, RTTI_SLAVEMANAGER);
+
+// gamemd.exe 0x006B1170 / 0x006B1300 (the image part, AbstractClass's
+// 0x00410380 / 0x00410320 first).
+void SlaveManagerClass::Persist(PersistImage &image)
+{
+    AbstractClass::Persist(image);
+    image.Ptr(0x24, Owner);
+    image.Ptr(0x28, SlaveType);
+    image.I32(0x2C, Count);
+    image.I32(0x30, RegenRate);
+    image.I32(0x34, ReloadRate);
+    if (!image.Loading)
+        image.Put32(0x48, (unsigned)NodeCount);  // the node vector's count
+    Persist_Timer(image, 0x50, UpdateTimer);
+    image.I32(0x5C, State);
+    image.I32(0x60, StateFrame);
+}
+
+bool SlaveManagerClass::Persist_Extra(PersistStream &stream)
+{
+    int count = NodeCount;
+    if (!stream.I32(count))
+        return false;
+    if (stream.Loading) {
+        if (count < 0 || count > 0x100) {
+            stream.Failed = true;
+            return false;
+        }
+        if (count > MAX_SLAVES)
+            Persist_Log("SlaveManager: %d nodes, the port keeps %d", count, (int)MAX_SLAVES);
+    }
+    for (int i = 0; i < count; i++) {
+        SlaveNodeStruct scratch;
+        SlaveNodeStruct &node = i < MAX_SLAVES ? Nodes[i] : scratch;
+        stream.Ptr(node.Slave);
+        stream.I32(node.State);
+        stream.I32(node.Timer.StartFrame);
+        stream.I32(node.Timer.Unused);
+        stream.I32(node.Timer.TimeLeft);
+        if (stream.Failed)
+            return false;
+    }
+    if (stream.Loading)
+        NodeCount = count < MAX_SLAVES ? count : MAX_SLAVES;
+    return !stream.Failed;
+}
+
+void SlaveManagerClass::Persist_Loaded(void)
+{
+    Persist_Log("SlaveManager: owner %s %ld, %d slaves", Owner != 0 ? Owner->Name() : "-",
+                Owner != 0 ? Owner->UniqueID : 0L, NodeCount);
+}
+
+// ---- end m9.4 ----
 
 // gamemd.exe 0x006AF4A0
 SlaveManagerClass::~SlaveManagerClass(void)

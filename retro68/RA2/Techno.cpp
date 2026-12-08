@@ -312,6 +312,12 @@ bool TechnoTypeClass::Persist_Extra(PersistStream &stream)
     Persist_Type_Int_List(stream, VoiceFeedback);
     Persist_Type_Int_List(stream, MoveSound);
     Persist_Type_Int_List(stream, DieSound);
+#if RA2_YURI
+    // gamemd.exe 0x00716DC0: two more lists here (+0x4F4, +0x510; not
+    // kept by the port), then the rest at gamemd.exe's offsets.
+    Persist_Unkept_List(stream, 4);
+    Persist_Unkept_List(stream, 4);
+#endif
     Persist_Type_Ptr_List(stream, Explosion);
     Persist_Type_Ptr_List(stream, DestroyAnim);
     Persist_Type_Int_List(stream, DebrisMaximums);
@@ -2499,7 +2505,18 @@ void TechnoClass::Persist(PersistImage &image)
     image.I32(0xF8, Passengers.NumPassengers);
     image.Ptr(0xFC, Passengers.First);
     image.I32(0x110, LastRank);
+#if RA2_YURI
+    // gamemd.exe's VeterancyStruct is a float (+0x150; 0x0074FF90 compares
+    // it as one), 4 bytes of padding after it (m9.4).
+    {
+        float veterancy = (float)Veterancy;
+        image.Raw().Float(0x150, veterancy);
+        if (image.Loading)
+            Veterancy = veterancy;
+    }
+#else
     image.Double(0x118, Veterancy);
+#endif
     image.Double(0x120, ArmorBias);
     image.Double(0x128, FirepowerBias);
     // Phase 7 m7.4: the targeting timer (+0x148 start, +0x150 duration).
@@ -2554,6 +2571,17 @@ void TechnoClass::Persist(PersistImage &image)
     image.U8(0x404, IsTargetAutoAcquired);  // raw byte, see Techno.h
     // Destination (port-only: the exe's TechnoClass keeps none; feet use
     // NavCom) stays 0.
+#if RA2_YURI
+    // m9.4: the fields only gamemd.exe's TechnoClass has, at its own
+    // offsets (Load 0x0070BF50 swizzles +0x2C8, +0x2D8, +0x2DC).
+    PersistImage yr = image.Raw();
+    yr.I32(0x120, LastFireFrame);
+    yr.I32(0x140, CurrentGattlingStage);
+    yr.I32(0x144, GattlingValue);
+    yr.Ptr(0x2C8, MindControlRingAnim);
+    yr.Ptr(0x2D8, SlaveManager);
+    yr.Ptr(0x2DC, SlaveOwner);
+#endif
 }
 
 // The derived classes' Load (Unit 0x00707C20, Infantry 0x00508570,

@@ -2319,7 +2319,9 @@ m9.2 — front end
       (PowerBook off); the German RA2 regression is unchanged.
 - [ ] Trackbar grip 1 px further right than in ra2ref (the code is the same
       in both exes, so RA2 probably has it too; Ownrctrl.cpp 0x005FB270).
-- [ ] Open, not reachable yet: load dialog with YR saves (m9.4), credits,
+- [x] Load dialog with YR saves: loads gamemd.exe's skirmish save (m9.4,
+      tests/autotest/phase9-yr-menuload.txt).
+- [ ] Open, not reachable yet: credits,
       the WOL/network/score screens' YR art (0x0060CF00 table, notes in
       docs/findings.md), YR versions of the phase3 scripts.
 
@@ -2382,8 +2384,16 @@ slave miner")
 - [ ] HouseClass +0x158/+0x15C counters (0x00502A80 / 0x005025F0): the
       port counts on demand; the AI's extra refineries in the base plan
       (0x005054B0, AIExtraRefineries=).
-- [ ] The Yuri AI's base plan takes NAPOWR / NAPSIS (Soviet types) in
-      phase9-yr-ai.txt: check AIBasePlanningSide against side 2.
+- [x] The Yuri AI's base plan took NAPOWR: gamemd.exe 0x004FE3E0 takes
+      ThirdPowerPlant= for side 2 (NAPSIS is Yuri's in rulesmd.ini).
+- [x] Yuri AI against the original (docs/findings.md "Phase 9 m9.3: Yuri
+      AI against the original"): the original wins at ~20900, the port at
+      21170 (walker scatter, phantom infantry bits, ore under buildings,
+      dock-cell paths).
+- [ ] Compare the Yuri AI's Genetic Mutator / Psychic Dominator use with
+      the original (the original fires the Mutator at ~20500 in
+      phase9-yr-ai.txt); the port's miners undeploy more often than the
+      original's (25 vs 3 by frame 21000).
 - [ ] Slave miner on the PowerBook (frame time with 2-4 managers).
 
 m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
@@ -2401,7 +2411,7 @@ YR combat")
       each link for MindControlAttackLineFrames after the capture),
       screen shake on overload, MindControlDecision= of team types,
       PermaControlledAnimationType (dominator, super weapon agent), the
-      bio reactor fate, YR save layout of the capture manager.
+      bio reactor fate.
 - [ ] Grinder: the exact path into the grinder's cell (Can_Enter_Cell
       0x0073F0A0), the passengers' refunds, the grinder's anim, the human
       player's "enter grinder" action (What_Action 0x0073FD50).
@@ -2424,9 +2434,11 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
       not drawn yet).
 - [x] ALL01umd won on the host (tests/autotest/phase9-yr-all01-win.txt;
       the dominator on Alcatraz is blown up by the script, no land path).
-- [ ] SOV01umd: after SP2.13_Unlock (frame 6620) the land units unloaded
-      by the transport teams do not follow the player's orders (HTNK stay
-      in MISSION_STOP); then capture CATIME01 (142,96) and full power.
+- [ ] SOV01umd: a scripted play past SP2.13_Unlock (frame 6620): the
+      landed units follow moves, but attacking into the city loses Boris
+      and the first tanks; the four HTK of the transport teams stay at
+      39,93. Then capture CATIME01 (142,96, "Detect_Player Has Time") and
+      reach full power (event 0x3A) for _End_Win.
 - [ ] ALL02umd: a scripted play (idle the player is overrun at frame 8163);
       team script actions 16, 60, 61, 62; trigger actions 74, 81.
 - [ ] SOV02 and later: scripted plays; not tried beyond an idle start.
@@ -2437,10 +2449,44 @@ m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
       attack the building at a waypoint, 0x006ECA70); script action 46's
       building type index in YR (a French dreadnought shot a GAPILL).
 - [ ] Draw the flash of team script action 50 (TechnoClass +0xD8).
-- [ ] YR save layout (702 waypoints, event +0x38, action +0x90).
+- [ ] YR saves (PersistYR.cpp, merged from main): waypoints 101..701
+      are not written (the image keeps game.exe's 101 at 0x632, YR has
+      702 there), nor TEventClass's techno name (+0x38) of events 0x3C/0x3D.
 - [ ] YR score screen art.
 - [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
       one after the other (the script sends both at once).
+m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
+re/formats/save.md "Yuri's Revenge")
+- [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and
+      block size; tools/save_walk.py reads YR saves (save version 0x2B898)
+      to the last byte, tools/save_compare.py compares them (--all: word by
+      word, pointers by what they point at).
+- [x] RA2_YURI build: saves and loads in gamemd.exe's format. The
+      persisted classes keep game.exe's offsets; PersistYR.cpp maps them to
+      gamemd.exe's (20 classes, the scenario and the map image); YR-only
+      fields through `PersistImage::Raw()` (techno gattling/slave/mind
+      control fields, the scenario's side index, the float veterancy).
+- [x] New records: SlaveManagerClass (0x006B1170/0x006B1300, nodes),
+      CaptureManagerClass in gamemd.exe's node format (0x00472720/
+      0x004728E0); AirstrikeClass and DiskLaserClass skipped (not ported).
+- [x] gamemd.exe's YR_SKIRMISH.SAV loads from the main menu and during a
+      game and plays on (phase9-yr-menuload.txt, phase9-yr-load-windows.txt);
+      the port's own YR saves round-trip (phase9-yr-persist.txt; YRTEST and
+      YRTEST2 equal except cell tints and Tactical's redraw flag).
+- [ ] After a load the scenario's map triggers and tags come back (3 in
+      XMP29U2: the save had none left, the port re-reads the map and only
+      Free_Houses' triggers go). Check against game.exe/gamemd.exe's
+      Clear_Scenario order; RA2 likely has the same.
+- [ ] Cell tints after a load (+0x110..+0x114): the port writes 1000/1000
+      where gamemd.exe has the scenario's green/blue (800/680); the
+      port's lighting model, not the format.
+- [ ] YR types not in the port's rules (AnimTypes D, WCLBOLT2, MINDANIMR,
+      weapons CRSuperMindBlast, UC*): the records' pointers go to 0.
+- [ ] Fields of classes not exercised yet (no objects in the test saves):
+      Bullet, Particle, Jumpjet/Rocket locomotors, TAction text, Trigger
+      (from the YR layouts and code, not checked against a save); a YR
+      campaign save (ScenarioClass campaign fields, Scen variables).
+- [ ] Mac build: YR save/load on QEMU and the PowerBook.
 
 English (m9.5)
 - [x] English data: the owner's Steam install (path in local.env only;
@@ -2472,6 +2518,20 @@ English (m9.5)
       `RA2_YURI=1 RA2_LANGUAGE=english`): phase9-yr-frontend passes on the
       host with English texts.
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
+
+m9.6 — Yuri's Revenge on the PowerBook
+- [x] RA2_FAST yields once per frame on the Mac (694cb58): without it
+      macdbg's agent stopped answering during a fast test game.
+- [ ] **Freeze on the PowerBook in phase9-yr-ai (Yuri player vs Soviet AI,
+      2026-12-08, build before the Yuri AI fixes):** the game ran ~13 min
+      (game frame ~19700), then the Mac stopped answering on the network.
+      The free memory of the game partition was ~10 MB after the YR load
+      and fell to 7.5 MB (RA2 at 800x600: ~32 MB free in combat, Phase 8);
+      YR caches more (CONQMD/CAMEOMD since m9.3, rulesmd/artmd). Fetch the
+      Mac's RA2PPC-Debug.log after the restart; measure the memory and
+      decide the partition size / caching for YR (docs/requirements.md).
+- [ ] YR frame rate on the PowerBook (Phase 8 budget: busy battle at
+      800x600 within 33 ms busy per frame), the 8.6 check (DingusPPC).
 
 ## Final polish (later)
 

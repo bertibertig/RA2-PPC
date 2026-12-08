@@ -2,7 +2,9 @@
 """Lists the persistent (IPersistStream) classes of game.exe: CLSID, the
 IPersistStream slots and the object size.
 
-    python3 -I tools/save_classes.py [--csv]
+    python3 -I tools/save_classes.py [--csv] [--yr]
+
+--yr lists gamemd.exe's (Yuri's Revenge 1.001) classes instead.
 
 For every class of re/symbols/classes.csv whose primary base chain has
 IPersistStream (vtable at offset 0): slot 3 GetClassID (the CLSID is read
@@ -24,15 +26,15 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from vtable_targets import install_dir  # noqa: E402
 
 
-def load():
-    pe = pefile.PE(os.path.join(install_dir(), "game.exe"), fast_load=True)
+def load(module="game.exe"):
+    pe = pefile.PE(os.path.join(install_dir(), module), fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     img = pe.get_memory_mapped_image()
     return base, img
 
 
-def classes():
-    base, img = load()
+def classes(module="game.exe"):
+    base, img = load(module)
 
     def u32(a):
         return struct.unpack_from("<I", img, a - base)[0]
@@ -42,7 +44,7 @@ def classes():
 
     out = []
     for row in csv.DictReader(open(os.path.join(ROOT, "re/symbols/classes.csv"))):
-        if row["module"] != "game.exe" or row["offset"] != "0" or "IPersistStream" not in row["base_classes"].split():
+        if row["module"] != module or row["offset"] != "0" or "IPersistStream" not in row["base_classes"].split():
             continue
         vt = int(row["vtable"], 16)
         slots = [u32(vt + 4 * i) for i in range(13)]
@@ -64,7 +66,7 @@ def classes():
 
 
 def main(argv):
-    rows = classes()
+    rows = classes("gamemd.exe" if "--yr" in argv else "game.exe")
     if "--csv" in argv:
         w = csv.writer(sys.stdout)
         w.writerow(["class", "vtable", "clsid", "load", "save", "getsizemax", "size"])

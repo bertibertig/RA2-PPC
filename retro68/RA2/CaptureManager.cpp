@@ -303,9 +303,8 @@ CaptureManagerClass::CaptureManagerClass(NoInitClass const &x) :
 
 PERSIST_FACTORY(CaptureManagerClass, RTTI_CAPTUREMANAGER);
 
-// The fields of the 0x50 bytes; the nodes follow in Persist_Extra (port
-// format: u32 count, then per node the victim, its house and the link
-// timer; YR saves are not compared with the exe's yet).
+// The fields of the 0x50 bytes (gamemd.exe Load 0x00472720 / Save
+// 0x004728E0); the nodes follow in Persist_Extra.
 void CaptureManagerClass::Persist(PersistImage &image)
 {
     AbstractClass::Persist(image);
@@ -326,15 +325,20 @@ bool CaptureManagerClass::Persist_Extra(PersistStream &stream)
         stream.Failed = true;
         return false;
     }
+    // gamemd.exe 0x004728E0: per node its +0x04 (the victim's original
+    // house) and +0x00 (the victim); the load (0x00472720) makes each node
+    // anew with the link timer started at the current frame, nothing
+    // left (m9.4).
     for (int i = 0; i < count; i++) {
         ControlNode *node = stream.Loading ? new ControlNode() : ControlNodes[i];
-        stream.Ptr(node->Unit);
         stream.Ptr(node->OriginalOwner);
-        stream.I32(node->LinkDrawStart);
-        stream.I32(node->LinkDrawTimer);
-        stream.I32(node->LinkDrawLength);
-        if (stream.Loading)
+        stream.Ptr(node->Unit);
+        if (stream.Loading) {
+            node->LinkDrawStart = Frame;
+            node->LinkDrawTimer = 0;
+            node->LinkDrawLength = 0;
             ControlNodes.Add(node);
+        }
     }
     return !stream.Failed;
 }

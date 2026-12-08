@@ -1,0 +1,41 @@
+# m9.4: Yuri's Revenge save round trip in the skirmish of phase9-yr-ai
+# (XMP29U2, seed 0x0017F21C, RA2_FAST; the countries from the
+# environment as there). At frame 8000 the game is saved in gamemd.exe's
+# format (RA2_SAVE_AT_FRAME, YRTEST.SAV), at frame 8100 that save is
+# loaded (RA2_LOAD_AT_FRAME) and at once saved again (RA2_RESAVE_FILE,
+# YRTEST2.SAV); the game then plays on to frame 12000. Afterwards:
+#   python3 -I tools/save_walk.py .host-out-yuri/bundle/YRTEST.SAV
+#   python3 -I tools/save_compare.py .host-out-yuri/bundle/YRTEST.SAV \
+#       .host-out-yuri/bundle/YRTEST2.SAV
+# (both parse to the last byte; the two states are the same object by
+# object). Host only:
+#   RA2_YURI=1 RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans \
+#   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-persist.txt tools/host_run.sh
+timeout 1200
+env RA2_SEED 0x0017F21C
+env RA2_FAST 1
+env RA2_MAX_FRAME 12000
+env RA2_SKIRMISH_MAP XMP29U2.MAP
+env RA2_SKIRMISH_PLAYERS 2
+env RA2_SAVE_AT_FRAME 8000
+env RA2_SAVE_FILE YRTEST.SAV
+env RA2_LOAD_AT_FRAME 8100
+env RA2_LOAD_FILE YRTEST.SAV
+env RA2_RESAVE_FILE YRTEST2.SAV
+fail_log FAILED
+fail_log has no place in gamemd.exe's layout
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 304
+wait 7000
+click 715 262
+expect_log 900000 Saveload: save to YRTEST.SAV at frame 8000 done
+wait_log Saveload: save to YRTEST.SAV at frame 8000 done
+expect_log 900000 Saveload: resave to YRTEST2.SAV
+wait_log Saveload: resave to YRTEST2.SAV
+expect_log 900000 Frame limit 12000 reached
+wait_log Frame limit 12000 reached
+shot p9-yr-persist-end.bmp
+quit

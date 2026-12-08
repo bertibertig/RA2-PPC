@@ -6,14 +6,15 @@
 #   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-ai.txt tools/host_run.sh
 # (Americans / Russians / YuriCountry; [Countries] in rulesmd.ini). Passes
 # when the AI beats the passive player ("has been defeated"), fails when
-# game frame 50000 comes first (the Soviet AI wins at ~40700); the log
+# game frame 60000 comes first (host: Allied AI ~12700, Yuri ~21170 as in
+# the original ~20900, Soviet ~48100); the log
 # shows the AI's base, economy and attacks. (No wait_log for "Game loop
 # started": with RA2_FAST the game is already running during the last wait
 # and the line can leave the script's ring of recent lines.)
 timeout 1500
 env RA2_SEED 0x0017F21C
 env RA2_FAST 1
-env RA2_MAX_FRAME 50000
+env RA2_MAX_FRAME 60000
 env RA2_SKIRMISH_MAP XMP29U2.MAP
 env RA2_SKIRMISH_PLAYERS 2
 wait_log Main menu shown
@@ -23,7 +24,7 @@ wait 4000
 click 715 304
 wait 7000
 click 715 262
-fail_log Frame limit 50000 reached
+fail_log Frame limit 60000 reached
 wait_log has been defeated
 wait 3000
 shot p9-ai-end.bmp

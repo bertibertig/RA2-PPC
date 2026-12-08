@@ -132,6 +132,30 @@ private:
 };
 
 // ---------------------------------------------------------------------
+// Phase 9 m9.4: gamemd.exe's object layouts. The classes map their
+// fields at game.exe's offsets; in the Yuri's Revenge build an image of a
+// class whose layout changed carries the table of where each of those
+// fields lies in gamemd.exe's object (PersistYR.cpp, field by field,
+// found by aligning the two exes' methods and checked against
+// YR_SKIRMISH.SAV). Size bytes at game.exe's Ra are at Yr in gamemd.exe's
+// image; Yr < 0: gamemd.exe has no such field (read as zero, not
+// written). Sorted by Ra, no overlaps.
+struct PersistField {
+    int Ra;
+    int Size;
+    int Yr;
+};
+struct PersistLayout {
+    char const *Name;
+    PersistField const *Fields;
+    int Count;
+};
+// The layout of a class (by the exe's class name; 0: gamemd.exe has the
+// same offsets as game.exe, or the class maps gamemd.exe's offsets
+// itself). Always 0 in the Red Alert 2 build.
+PersistLayout const *Persist_Layout(char const *name);
+
+// ---------------------------------------------------------------------
 // PersistImage: the x86 memory image of one object (Size_Of() bytes).
 // Persist(PersistImage &) calls one accessor per field at the exe's
 // offset; on load it fills the member from the image, on save it writes
@@ -139,11 +163,26 @@ private:
 class PersistImage
 {
 public:
-    PersistImage(unsigned char *data, int size, bool loading) : Data(data), Size(size), Loading(loading) {}
+    PersistImage(unsigned char *data, int size, bool loading) :
+        Data(data), Size(size), Loading(loading), Layout(0), Class(0)
+    {
+    }
 
     unsigned char *Data;
     int Size;
     bool Loading;
+    // m9.4: game.exe's offsets -> gamemd.exe's (0: none; Persist_Layout).
+    PersistLayout const *Layout;
+    char const *Class;  // the exe's class name (logs, RA2_PERSIST_TRACE)
+
+    // The same image without the offset table: the accessors then take
+    // gamemd.exe's own offsets (the fields only Yuri's Revenge has).
+    PersistImage Raw(void) const
+    {
+        PersistImage raw(Data, Size, Loading);
+        raw.Class = Class;
+        return raw;
+    }
 
     // Raw little-endian accessors (no direction).
     unsigned Get32(int offset) const;
@@ -208,7 +247,15 @@ public:
 
 private:
     bool In_Range(int offset, int size) const;
+    // The image offset of `size` bytes at the class's `offset` (through
+    // Layout; -1 when the field has no place in this image).
+    int At(int offset, int size) const;
 };
+
+// Port only (m9.4 test aid): RA2_PERSIST_TRACE=1 records every image
+// field a save or load touches (class, game.exe offset, size);
+// Persist_Trace_Dump writes them to the log ("Persist trace: ...").
+void Persist_Trace_Dump(void);
 
 // ---------------------------------------------------------------------
 // The swizzle manager (SwizzleManagerClass, 0x00ABD868; vtable +0x0C

@@ -76,7 +76,15 @@ PERSIST_TYPE_FACTORY(WarheadTypeClass, RTTI_WARHEADTYPE, WarheadTypeClass::Array
 // Rules data: dropped on load.
 bool WarheadTypeClass::Persist_Extra(PersistStream &stream)
 {
+#if RA2_YURI
+    // gamemd.exe 0x0075E2C0: AnimList (+0x108), then two more lists
+    // (+0x190, +0x1AC; not kept by the port).
+    Persist_Type_Ptr_List(stream, AnimList);
+    Persist_Unkept_List(stream, 4);
+    return Persist_Unkept_List(stream, 4);
+#else
     return Persist_Type_Ptr_List(stream, AnimList);
+#endif
 }
 // ---- end Phase 7 ----
 

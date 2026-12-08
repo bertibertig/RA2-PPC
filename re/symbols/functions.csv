@@ -4300,7 +4300,7 @@ game.exe,0x004cafb0,Threat_Avoidance,AStar.cpp,reconstructed,m5.2; port RA2/ASta
 game.exe,0x004cafe0,FootClass::vf11a,Foot.cpp,named,rtti:ra1
 game.exe,0x004cb060,FootClass::vf63,Foot.cpp,named,rtti:ra1
 game.exe,0x004cb110,,Foot.cpp,unknown,order
-game.exe,0x004cb6d0,FootClass::Can_Harvest_Cell,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
+game.exe,0x004cb6d0,FootClass::Can_Harvest_Cell,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp; m9.3 YR port deviation: infantry skip ore under a building
 game.exe,0x004cb830,FootClass::Goto_Tiberium,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x004cb8f0,FootClass::Search_For_Tiberium,Foot.cpp,reconstructed,m5.8 (name inferred); port RA2/UnitHarvest.cpp
 game.exe,0x004cbb40,,Foot.cpp,unknown,order
@@ -5382,7 +5382,7 @@ game.exe,0x004e8990,HouseClass::Expert_AI,House.CPP,partial,"inferred name; m5.5
 game.exe,0x004e8d7a,,House.CPP,unknown,order
 game.exe,0x004e8d80,HouseClass::Money_Urgency,House.CPP,partial,"inferred name; m5.5 port RA2/HouseAI.cpp, simplified"
 game.exe,0x004e90f0,HouseClass::Raise_Money,House.CPP,partial,"inferred name; finishing pass (skirmish-ai): port RA2/Base.cpp AI_Raise_Money (no production abandon, no upgrades)"
-game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,"inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified; power plant choice as the exe (building objects compared with types); house +0x15F88 term, upgrades and walls not ported"
+game.exe,0x004e9660,HouseClass::AI_Building,House.CPP,partial,"inferred name; m5.5 port RA2/Base.cpp; defense chooser 0x004F1190 simplified; power plant choice as the exe (building objects compared with types); house +0x15F88 term, upgrades and walls not ported; m9.3 YR: gamemd.exe 0x004FE3E0 side 2 takes ThirdPowerPlant= (Rules +0x8A8)"
 game.exe,0x004e9c90,HouseClass::AI_Unit,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1b0,HouseClass::AI_Infantry,House.CPP,partial,inferred name; m5.5 port RA2/HouseAI.cpp
 game.exe,0x004ea1d3,,House.CPP,unknown,order
@@ -15393,7 +15393,7 @@ game.exe,0x0071e020,WalkLocomotionClass::Move_To,WalkLocomotion.cpp,reconstructe
 game.exe,0x0071e110,WalkLocomotionClass::Stop_Moving,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071e170,WalkLocomotionClass::Do_Turn,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071e1a0,WalkLocomotionClass::Force_Immediate_Destination,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
-game.exe,0x0071e220,WalkLocomotionClass::Movement_AI,WalkLocomotion.cpp,partial,m5.2; port RA2/WalkLocomotion.cpp
+game.exe,0x0071e220,WalkLocomotionClass::Movement_AI,WalkLocomotion.cpp,partial,"m5.2; port RA2/WalkLocomotion.cpp; MOVE_TEMP calls ScatterContent 0x00476920 (0x0071EBDE), port Drive_Scatter_Cell (m9.3)"
 game.exe,0x0071f590,WalkLocomotionClass::Set_Head_To,WalkLocomotion.cpp,reconstructed,m5.2; port RA2/WalkLocomotion.cpp
 game.exe,0x0071f900,WalkLocomotionClass::vf3,WalkLocomotion.cpp,named,rtti:guess
 game.exe,0x0071f940,WalkLocomotionClass::Load,WalkLocomotion.cpp,partial,m7.2; piggyback slot not ported; port RA2/WalkLocomotion.cpp Persist
@@ -17831,12 +17831,12 @@ gamemd.exe,0x006AF580,SlaveManagerClass::Transfer,SlaveManager.cpp (inferred),re
 gamemd.exe,0x006AF5F0,SlaveManagerClass::AI,SlaveManager.cpp (inferred),reconstructed,"vtable +0x5C; every 10 frames slaves then master; port RA2/SlaveManager.cpp (debug-log trace of the state changes)"
 gamemd.exe,0x006AF650,SlaveManagerClass::Make_Slave,SlaveManager.cpp (inferred),reconstructed,"inferred name; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006AF6C0,SlaveManagerClass::Slaves_AI,SlaveManager.cpp (inferred),partial,"inferred name; states 1-6; port: a slave next to a building's dock cell counts as docked (the port's infantry cannot enter the foundation); port RA2/SlaveManager.cpp"
-gamemd.exe,0x006AFD60,SlaveManagerClass::Master_AI,SlaveManager.cpp (inferred),partial,"inferred name; the deployed miner's move to better ore (undeploy via Mission_Selling + UndeploysInto) not ported; port RA2/SlaveManager.cpp"
+gamemd.exe,0x006AFD60,SlaveManagerClass::Master_AI,SlaveManager.cpp (inferred),partial,"inferred name; m9.3: the move to better ore ported (port Undeploy at once, no Mission_Selling anim); port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B0300,SlaveManagerClass::Deploy_Spot,SlaveManager.cpp (inferred),partial,"inferred name; MapClass::NearByLocation with the DeploysInto foundation; port: +1,+1 to match the port's Try_To_Deploy top left; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B0490,SlaveManagerClass::Stop_Slaves,SlaveManager.cpp (inferred),reconstructed,"inferred name; vtable +0x3D0 per slave; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B04C0,SlaveManagerClass::Launch_Slaves,SlaveManager.cpp (inferred),partial,"inferred name; port: a slave the dock cell refuses comes out on the nearest free cell; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B0690,SlaveManagerClass::Dock_Cell,SlaveManager.cpp (inferred),reconstructed,"inferred name; unit cell, building cell + (W-1, H/2); also inlined in 0x006AF6C0/0x006B04C0/0x006B0880; port RA2/SlaveManager.cpp"
-gamemd.exe,0x006B0880,SlaveManagerClass::Is_Dock_Cell,SlaveManager.cpp (inferred),reconstructed,"inferred name; the dock or the master's cell north of it; used by InfantryClass Can_Enter_Cell 0x0051BF90; port RA2/SlaveManager.cpp"
+gamemd.exe,0x006B0880,SlaveManagerClass::Is_Dock_Cell,SlaveManager.cpp (inferred),reconstructed,inferred name; the dock or the master's cell north of it; used by InfantryClass Can_Enter_Cell 0x0051BF90; port RA2/SlaveManager.cpp; m9.3 port: Can_Enter_Cell takes the dock cell only as the destination
 gamemd.exe,0x006B0A20,SlaveManagerClass::Lost_Slave,SlaveManager.cpp (inferred),reconstructed,"inferred name; called by InfantryClass dtor 0x00517D90 and Take_Damage 0x00517FA0 (port: TechnoClass dtor and Take_Damage); port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B0AE0,SlaveManagerClass::Free_Slaves,SlaveManager.cpp (inferred),reconstructed,"inferred name; killer's house, else the given house, else the Civilian side's house, else C4Warhead death; SlavesFreeSound; vtable +0x388(1) of the slave not ported; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B0C80,SlaveManagerClass::Reset,SlaveManager.cpp (inferred),reconstructed,"inferred name; callers 0x004D5350/0x004C6CB0 (player orders) not hooked yet; port RA2/SlaveManager.cpp"
@@ -17847,8 +17847,8 @@ gamemd.exe,0x006B0DB0,SlaveManagerClass::Harvest_Order,SlaveManager.cpp (inferre
 gamemd.exe,0x006B1020,SlaveManagerClass::Should_Wake,SlaveManager.cpp (inferred),reconstructed,"inferred name; port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B1370,SlaveManagerClass::Size_Of,SlaveManager.cpp (inferred),reconstructed,"0x64; port RA2/SlaveManager.h"
 gamemd.exe,0x006B1380,SlaveManagerClass::What_Am_I,SlaveManager.cpp (inferred),reconstructed,"RTTI 0x48; port RA2/SlaveManager.h"
-gamemd.exe,0x006B1170,SlaveManagerClass::Load,SlaveManager.cpp (inferred),named,"Phase 9 m9.3: YR save games are a later milestone"
-gamemd.exe,0x006B1300,SlaveManagerClass::Save,SlaveManager.cpp (inferred),named,"Phase 9 m9.3: YR save games are a later milestone"
+gamemd.exe,0x006B1170,SlaveManagerClass::Load,SlaveManager.cpp (inferred),reconstructed,"m9.4: image at gamemd.exe offsets, swizzles +0x24, +0x28 and each node's slave; port SlaveManagerClass::Persist/Persist_Extra in RA2/SlaveManager.cpp"
+gamemd.exe,0x006B1300,SlaveManagerClass::Save,SlaveManager.cpp (inferred),reconstructed,"m9.4: image, u32 count, 0x14-byte nodes (slave, state, timer); port RA2/SlaveManager.cpp"
 gamemd.exe,0x006B1A70,Cell_Length,SlaveManager.cpp (inferred),reconstructed,"inferred name; sqrt of the squares truncated to short; port RA2/SlaveManager.cpp"
 gamemd.exe,0x00522D00,Slave_Queue_Harvest,Infantry.cpp (inferred),reconstructed,"inferred name; port RA2/SlaveManager.cpp"
 gamemd.exe,0x00522D20,Slave_Queue_Guard,Infantry.cpp (inferred),reconstructed,"inferred name; inlined in the port's Slaves_AI"
@@ -17857,7 +17857,7 @@ gamemd.exe,0x00522D50,Slave_Unload,Infantry.cpp (inferred),reconstructed,"inferr
 gamemd.exe,0x00522E70,InfantryClass::Mission_Harvest,Infantry.cpp,partial,"YR vtable +0x224; the Shovel sequence (DoType 0x26) is beyond the port's DoType list; port RA2/SlaveManager.cpp"
 gamemd.exe,0x00522FC0,Slave_Is_Harvesting,Infantry.cpp (inferred),reconstructed,"inferred name; Get_Mission == Harvest; inlined in the port's Slaves_AI"
 gamemd.exe,0x004DD0A0,FootClass::Search_For_Tiberium,Foot.cpp,reconstructed,"YR vtable +0x338; game.exe 0x004CB8F0 (port FootClass::Search_For_Tiberium)"
-gamemd.exe,0x0070F8F0,TechnoClass::Search_For_Tiberium,Techno.cpp,reconstructed,"YR vtable +0x338 for the deployed miner; port Slave_Search_Tiberium in RA2/SlaveManager.cpp"
+gamemd.exe,0x0070F8F0,TechnoClass::Search_For_Tiberium,Techno.cpp,reconstructed,YR vtable +0x338 for the deployed miner; port Slave_Search_Tiberium in RA2/SlaveManager.cpp; m9.3 port: ore under a building skipped (port slaves cannot harvest it)
 gamemd.exe,0x004FEA60,HouseClass::AI_Unit,House.cpp,partial,"YR; HarvestersPerRefinery by difficulty x destinations, SMIN up to AISlaveMinerNumber; port RA2/HouseAI.cpp (RA2_YURI)"
 gamemd.exe,0x004FD9A0,HouseClass::Money_Urgency,House.cpp,partial,"YR; resource destinations (+0x15C) instead of the first two refineries; port RA2/HouseAI.cpp (RA2_YURI)"
 gamemd.exe,0x005051E0,HouseClass::First_Ownable,House.cpp (inferred),partial,"inferred name; the superweapon gate not ported; port RA2/HouseAI.cpp First_Ownable (RA2_YURI)"
@@ -17867,7 +17867,7 @@ gamemd.exe,0x0073E5E0,UnitClass::Mission_Harvest,Unit.cpp,partial,"YR vtable +0x
 gamemd.exe,0x00740810,UnitClass::Mission_Guard,Unit.cpp,partial,"YR vtable +0x21C; the slave miner kick (Slave_Miner_Kick) then game.exe 0x00704440; port RA2/Unit.cpp"
 gamemd.exe,0x00744100,UnitClass::Mission_Area_Guard,Unit.cpp,partial,"YR vtable +0x220; the slave miner kick then FootClass's; port RA2/Unit.cpp"
 gamemd.exe,0x007393C0,UnitClass::Try_To_Deploy,Unit.cpp,partial,"YR; the slave manager handed to the building (Deploying + Transfer); rest game.exe 0x006FDFC0; port RA2/Unit.cpp"
-gamemd.exe,0x0066D530,RulesClass::General (slave miner part),Rules.cpp,partial,"SlaveMiner*Scan (leptons), KickFrameDelay, ApproachTargetResetMultiplier (int), SlavesFreeSound, AIVirtualPurifiers, AISlaveMinerNumber; port Read_Slave_Rules in RA2/SlaveManager.cpp"
+gamemd.exe,0x0066D530,RulesClass::General (slave miner part),Rules.cpp,partial,"SlaveMiner*Scan (leptons), KickFrameDelay, ApproachTargetResetMultiplier (int), SlavesFreeSound, AIVirtualPurifiers, AISlaveMinerNumber; port Read_Slave_Rules in RA2/SlaveManager.cpp; ThirdPowerPlant= (Rules +0x8A8) in RA2/Rules.cpp"
 gamemd.exe,0x0041E720,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"YR: Side 3 = house side 2; base defense when either team is; port Trigger_Valid in RA2/HouseAI.cpp (RA2_YURI)"
 gamemd.exe,0x0071F4E0,TEventClass::Read_INI,Tevent.cpp,reconstructed,"YR; parameter type 2 has a 4th token, the techno type name (+0x38, 0x18 chars); port RA2/TEvent.cpp (RA2_YURI)"
 gamemd.exe,0x0071F680,TEventClass::GetAttachType,Tevent.cpp,reconstructed,"YR; 0x3A house, 0x3B global, 0x3C/0x3D logic; port RA2/TEvent.cpp"
@@ -17878,3 +17878,28 @@ gamemd.exe,0x006EDCA0,TeamClass::TMission_Change_Facing,Team.cpp,reconstructed,"
 gamemd.exe,0x0068BD80,ScenarioClass::Is_Waypoint_Valid,Scenario.cpp,reconstructed,"YR; 0x2BE (702) waypoints instead of 101; port RA2/Scenario.cpp WAYPOINT_COUNT"
 gamemd.exe,0x0068BDC0,ScenarioClass::Read_Waypoints,Scenario.cpp,reconstructed,"YR; 702 waypoints; port RA2/Scenario.cpp"
 gamemd.exe,0x0068BF50,ScenarioClass::Set_Waypoint,Scenario.cpp,reconstructed,"YR; bound 702 waypoints; port RA2/Scenario.cpp"
+gamemd.exe,0x0067D300,Put_All,Saveload.cpp,reconstructed,"m9.4: YR block order (re/formats/save.md Yuri's Revenge); port All() under RA2_YURI in RA2/Saveload.cpp"
+gamemd.exe,0x00689310,ScenarioClass::Save (block),Saveload.cpp,reconstructed,"m9.4: 0x3740-byte image, 3 lists; port Scenario_Block + ScenarioClass table in RA2/PersistYR.cpp"
+gamemd.exe,0x00674730,RulesClass::Save (block),Saveload.cpp,reconstructed,"m9.4: 0x18C0 image, 28 + 78 lists, then 0x006614F0; port Rules_Block (skipped/zeroed)"
+gamemd.exe,0x006614F0,Rules tail save,Saveload.cpp,reconstructed,"m9.4: 16 x 3 bytes after the rules' lists; port Rules_Block (RULES_TAIL)"
+gamemd.exe,0x005BE6D0,MouseClass::Save,Saveload.cpp,reconstructed,"m9.4: layers, radar lists, theater Scen +0x1258, 0x556C image, arrays, cells; port Map_Block + MouseClass table in RA2/PersistYR.cpp"
+gamemd.exe,0x0067F7E0,Globals save,Saveload.cpp,reconstructed,"m9.4: as game.exe 0x00657A60 with the YR ion storm and crate tables; port Globals_Block"
+gamemd.exe,0x00539890,Ion storm save,Ion.cpp,reconstructed,"m9.4: RA2's fields and 4 more ints, then 3 anim lists; port Ion_Storm_Persist (RA2_YURI)"
+gamemd.exe,0x0074ED60,VeinholeMonsterClass save (block),Saveload.cpp,reconstructed,"m9.4: surface from map image +0xF8/+0xF4, monster image 0x108, Rules +0xDC x 8"
+gamemd.exe,0x0069B560,SessionClass save (block),Saveload.cpp,reconstructed,"m9.4: skirmish only, u32 0x12C + 0x12C bytes; port SESSION_SIZE"
+gamemd.exe,0x00751620,Static sounds save,Saveload.cpp,reconstructed,"m9.4: vec 16 (game.exe 0x00714A90)"
+gamemd.exe,0x00504080,HouseClass::Save,House.cpp,reconstructed,"m9.4: image (HouseClass table in RA2/PersistYR.cpp), counters with totals, 11 + 1 building lists; port HouseClass::Persist_Extra (RA2_YURI)"
+gamemd.exe,0x00503040,HouseClass::Load,House.cpp,reconstructed,"m9.4: mirror of 0x00504080"
+gamemd.exe,0x0049FB70,CounterClass::Save,House.cpp,reconstructed,"m9.4: u32 total (+0x10) before the vector; port HouseClass::Persist_Extra"
+gamemd.exe,0x00716DC0,TechnoTypeClass::Save,Techno.cpp,reconstructed,"m9.4: 20 lists (two after DieSound, +0x4F4, +0x510); port TechnoTypeClass::Persist_Extra (RA2_YURI)"
+gamemd.exe,0x00524B60,InfantryTypeClass::Save,Idata.cpp,reconstructed,"m9.4: 3 lists and the 0x5E8-byte sequence block; port InfantryTypeClass::Persist_Extra"
+gamemd.exe,0x0075E2C0,WarheadTypeClass::Save,Warhead.cpp,reconstructed,"m9.4: 3 lists (+0x108, +0x190, +0x1AC); port WarheadTypeClass::Persist_Extra"
+gamemd.exe,0x00772EB0,WeaponTypeClass::Save,Weapon.cpp,reconstructed,"m9.4: 3 lists (+0xF8, +0xC0, +0xDC); port WeaponTypeClass::Persist_Extra"
+gamemd.exe,0x00472720,CaptureManagerClass::Load,CaptureManager.cpp,reconstructed,"m9.4: 0x14-byte nodes, link timer started at Frame; port CaptureManagerClass::Persist_Extra"
+gamemd.exe,0x004728E0,CaptureManagerClass::Save,CaptureManager.cpp,reconstructed,"m9.4: u32 count, per node original house then victim; port CaptureManagerClass::Persist_Extra"
+gamemd.exe,0x0070BF50,TechnoClass::Load,Techno.cpp,reconstructed,"m9.4: swizzles +0x2C8, +0x2D8, +0x2DC among others; port TechnoClass::Persist (RA2_YURI raw fields)"
+gamemd.exe,0x0070C250,TechnoClass::Save,Techno.cpp,reconstructed,"m9.4: TechnoClass table in RA2/PersistYR.cpp"
+gamemd.exe,0x0074FF90,VeterancyStruct::Is_Veteran,Techno.cpp,named,"m9.4: compares a float (+0x150 in TechnoClass); game.exe 0x007133A0 a double"
+gamemd.exe,0x0041D780,AirstrikeClass::Save,Airstrike.cpp (inferred),named,"m9.4: image only (0x60); the port skips the record (SkipClasses)"
+gamemd.exe,0x004A7C10,DiskLaserClass::Save,DiskLaser.cpp (inferred),named,"m9.4: image only (0x40); the port skips the record (SkipClasses)"
+gamemd.exe,0x0054B7E0,JumpjetLocomotionClass::Save,JumpjetLocomotion.cpp,reconstructed,"m9.4: 0x98 bytes; JumpjetLocomotionClass table in RA2/PersistYR.cpp"

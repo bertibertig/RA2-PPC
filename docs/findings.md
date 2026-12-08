@@ -7467,8 +7467,8 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
 - Waypoints: gamemd.exe has 702 (0x2BE; Is_Waypoint_Valid 0x0068BD80, Read
   0x0068BDC0, Set 0x0068BF50) against 101. YR maps use names beyond CW
   (DX, ST, ...): with 101 the reinforcements of ALL01 and SOV01 were placed
-  at 0,0 ("not placed"). The YR save layout of the waypoints is open; the
-  port saves the first 101 (WAYPOINT_SAVE_COUNT).
+  at 0,0 ("not placed"). The port's saves write the first 101
+  (WAYPOINT_SAVE_COUNT); a YR save has room for 702 (PersistYR.cpp).
 - Register_Event (game.exe 0x006ED740, 0x006ED7D5): a met event is kept in
   the trigger's occurred bits only when it is an object event (0x006E6CF0)
   and not one of 1/6/0x2C (0x006E6D50). The port kept every kind, so a
@@ -7493,9 +7493,11 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   action 46 in YR is to be checked); the score screen shows RA2 art.
 - SOV01umd on the host: the naval part works with the scripted player
   (carriers, destroyers and the two GTGCAN destroyed by frame 4176),
-  SP2.1 .. SP2.16, Boris' intro and SP2.13_Unlock (frame 6620). Then the
-  unloaded land units of the four transport teams do not follow the
-  player's orders (see docs/todo.md); the time machine CATIME01 (142,96;
+  SP2.1 .. SP2.16, Boris' intro and SP2.13_Unlock (frame 6620). The
+  landed units follow moves; an attack order on the pillboxes 60 cells
+  away is not carried out, and moving into the city loses Boris and the
+  first tanks (a scripted play is still to be found, docs/todo.md); the
+  time machine CATIME01 (142,96;
   "Detect_Player Has Time", building type event 32) and full power (0x3A)
   lead to the win. Unported: trigger actions 38 (make enemy), 99, 101,
   112.
@@ -7504,3 +7506,124 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   script actions 16, 60, 61, 62 and trigger actions 38, 74, 81, 112 are
   unported. SOV02 runs idle 120 s without loss (unported actions 38, 74,
   112).
+## Phase 9 m9.3: Yuri AI against the original (2026-12-08)
+
+- Reference: gamemd.exe under ra2ref (hidden Xvfb, null sink), skirmish on
+  XMP29U2 with the same seed (tools/ra2ref-peek/yrpeek.c sets the seed word
+  0x00A8ED98 that Init_Random 0x0052FC20 takes, and samples the houses,
+  their objects and money rises from outside every 500 frames), easy Yuri
+  AI against a passive Americans player, GameSpeed 0. Three runs, the same
+  result each time:
+  - The Yuri AI defeats the player at about frame 20900 (short game).
+  - Money 10000 is spent by frame ~7000, the house is broke from ~6000 to
+    ~12500, then rises to ~7000 by 20500.
+  - At most 3 slave miners / 15 slaves: YAREFN at ~1000, a second at
+    ~3000, the third by 6000; all three undeploy to SMIN at ~11000 when
+    their ore field is mined out and redeploy at new ore.
+  - At 20508: YACNST, 4 YAPOWR, YABRCK, 3 NATBNK, YAWEAP, NAPSIS, YATECH,
+    3 YAGGUN, YAPSYT, YAGRND, NACLON, YAGNTC, YAPPET, 3 YAREFN; 32
+    infantry (slaves included), ~5 vehicles. The Genetic Mutator countdown
+    shows at ~18000 and fires at ~20500 (the player's GIs are gone), then a
+    Yuri infantry and vehicle attack kills the MCV and the tanks.
+- Port before (phase9-yr-ai.txt, YuriCountry): no defeat by frame 50000.
+  Causes found:
+  - gamemd.exe 0x004FE3E0 (AI_Building, game.exe 0x004E9660) takes the
+    power plant by side: 0 GDIPowerPlant, 2 ThirdPowerPlant= (Rules
+    +0x8A8, YAPOWR), else NodRegularPower. The port knew only two sides,
+    so Yuri built NAPOWR. Ported (Rules.cpp ThirdPowerPlant, Base.cpp).
+  - Walker MOVE_TEMP (game.exe 0x0071E220 at 0x0071EBDE) calls
+    CellClass::ScatterContent 0x00476920 for the friends standing in the
+    next cell; the port's walker only waited. Yuri's idle infantry walled
+    the slaves in. Ported with DriveLocomotion.cpp's Drive_Scatter_Cell
+    (RA2 and YR).
+  - A slave that counts as home next to the dock (port deviation) went
+    into limbo with its walker's head-to spot still set; the Set_Head_To
+    after the next Unlimbo cleared the old spot instead of the new one,
+    and cells kept a phantom infantry bit for good (~55 such cells by mid
+    game). Limbo_Slave now clears the walker's destination after
+    Mark_All_Occupation_Bits(0).
+  - Ore under a building (the dock cell of a refinery deployed on ore, the
+    refinery's own cells): the exe's slaves enter the dock cell, the port's
+    infantry cannot stand in a building cell. Slaves walked at it for good
+    and the master's search (0x0070F8F0) kept finding it, so the miners
+    never moved on. Port: Can_Harvest_Cell refuses ore under a building
+    for infantry, and the building search skips it (YR only).
+  - Paths through the dock cells: InfantryClass Can_Enter_Cell (gamemd
+    0x0051BF90) lets a slave into its master's dock cells; the port's
+    path finder used them as a short cut and the walker then stood in
+    front of the building (Set_Head_To finds no spot). Port: the dock cell
+    is enterable only as the walk's destination.
+- Port after: the Yuri AI defeats the passive player at frame 21170
+  (original ~20900). Slave unloads per 5000 frames: 21/69/82/51 (80, 265,
+  302, 201 bales), the miners undeploy and move to new ore from frame
+  ~6900 (25 undeploys, 20 deploys by 21170; the original moved all three
+  once at ~11000, the port moves more often). Not compared yet: whether
+  the port's AI builds and fires the Genetic Mutator before the attack
+  (the port's win came from the attack).
+- Regressions (host): phase5-build, phase5-combat, phase5-super,
+  phase3-skirmish pass (RA2); phase9-yr-ai with Americans (defeat at
+  10752, unchanged) and Russians (defeat at 48117, before ~40700: the walker
+  scatter changes the run; close to the 50000 limit), phase9-yr-super,
+  phase9-yr-mind, phase9-yr-gattling pass.
+
+## Phase 9 m9.4: YR saves (2026-12-08)
+
+- gamemd.exe 1.001 writes the same compound file as game.exe (15 streams,
+  CONTENTS in LZO blocks, "Internal Version" 0x2B898) and the same record
+  format (CLSID, u32 old address, the Size_Of() image, the class's
+  extras). The CLSIDs are the same in both exes; new are AirstrikeClass
+  70de3921-1e26-11d5-8f95-00a024834b9c (0x60 bytes), DiskLaserClass
+  5230c9a8-846a-47ec-bda2-7e95445e1d49 (0x40) and SlaveManagerClass
+  335aafe4-2da6-11d5-be22-00104b62a16c (0x64). 41 classes grew (UnitClass
+  0x7D0 -> 0x8E8, HouseClass 0x15F90 -> 0x160B8, ...; `tools/save_classes.py
+  --yr`), locomotors Jumpjet 0x90 -> 0x98 and Rocket 0x58 -> 0x60.
+- Put_All 0x0067D300 differs from game.exe's in: the scenario image
+  0x3740 (0x00689310), the rules image 0x18C0 with 28 inline and 78
+  helper lists and 16 x 3 bytes after them (0x006614F0), the map image
+  0x556C with its counts at +0x4C/+0x6C and the theater from Scen +0x1258,
+  the ion storm's 4 more ints (0x00539890), 23 inline vectors (TActions
+  0x00B0E65C and TEvents 0x00B0F1A4 among them) and 21 by the helper, a
+  new list after the super timers (0x008B41E4), seven manager vectors
+  (CaptureManagers, DiskLasers, Parasites, Temporals, Airstrikes,
+  SpawnManagers, SlaveManagers) and a 0x12C-byte session block
+  (0x0069B560). re/formats/save.md "Yuri's Revenge" has the order.
+- Class extras that changed: TechnoTypeClass 0x00716DC0 two more lists
+  after DieSound; InfantryTypeClass's sequence block 0x5E8 bytes; HouseClass
+  0x00504080 twelve counters with their u32 total first (CounterClass
+  0x0049FB70), 11 building lists and one of 8-byte items; WarheadTypeClass
+  three lists, WeaponTypeClass a third list; CaptureManagerClass 0x004728E0
+  per node the original house then the victim (the load 0x00472720 makes
+  0x14-byte nodes and starts the link timer at the current frame);
+  SlaveManagerClass 0x006B1300 a vector of 0x14-byte nodes (slave, state,
+  timer; the load swizzles the slave, +0x24, +0x28).
+- Field moves (PersistYR.cpp): found by aligning the matched function pairs
+  of re/symbols/match_gamemd_game.csv and the vtable slots of both exes
+  (same instructions, other displacements off `this`, of the Scen and Map
+  globals and of absolute addresses), checked against the YR class layouts
+  (offsets and names only) and against YR_SKIRMISH.SAV: every pointer field
+  of game.exe's saves (REF_ALL01T, REF_SAVE4823) is a pointer or zero at
+  its YR place, other fields have the same kind of values. ObjectClass
+  grew 0x14 bytes (two audio controllers at +0x3C, flags +0x80..+0x84),
+  MissionClass 4 (an accumulated time), TechnoClass to 0x520 (gattling
+  +0x138..+0x148, drains, airstrike, Berzerk, locomotor links, the
+  managers +0x2D0..+0x2DC, eight particle systems, YR sound controllers;
+  RA2's TarCom +0x228 is +0x2B4), FootClass to 0x6C0 (the magnetron flags,
+  the bio reactor/occupy orders). The scenario adds 601 waypoints, the map
+  header, 50 global variables before the local ones and the dominator
+  lighting; RA2's "allied" flag (+0x2239) is the player's side index
+  (+0x34B8) in YR.
+- gamemd.exe's VeterancyStruct is a float (+0x150, compared as one in
+  0x0074FF90); game.exe's is a double (+0x118, 0x007133A0).
+- Host (RA2_YURI): YR_SKIRMISH.SAV (gamemd.exe under Proton, 60 s of
+  XMP29U2) loads from the main menu ("swizzle: 10282 announced, 2245
+  pointers, 0 unknown", "Get_All: 10208 objects loaded") and during a game
+  and plays on (the AI's harvester, radar and spy plane as after the
+  save). Its resave compared field by field with the original through the
+  tables: equal except the mission timer's unused word, facing timers,
+  path directions and the cell tints (the port's lighting). The port's
+  own round trip (phase9-yr-persist.txt, saved at 8000, loaded at 8100,
+  saved again, played to 12000) parses to the last byte and compares
+  equal except the cell tints of 461 cells and Tactical's redraw flag.
+- After a load the map's 3 triggers and tags of XMP29U2 exist again
+  (re-read with the scenario; the save had none left). Not YR-specific;
+  docs/todo.md.
