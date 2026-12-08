@@ -941,10 +941,22 @@ int Init_Game(void)
     // CAMEO.MIX (0x00595810; the game's shapes, SHROUD.SHP among them,
     // come from there through MixFileClass::Retrieve) and fails without
     // them.
+#if RA2_YURI
+    // gamemd.exe 0x00531680: CONQMD, CONQUER, CAMEOMD and CAMEO, each
+    // required. Without CAMEOMD.MIX (in LANGMD.MIX) cached, Retrieve finds
+    // none of YR's cameos (the GGI's GDGIICON.SHP and the rest show the
+    // "missing cameo" XXICON.SHP).
+    if (ConquerMDMix == 0 || !ConquerMDMix->Cache() || ConquerMix == 0 || !ConquerMix->Cache()
+        || CameoMDMix == 0 || !CameoMDMix->Cache() || CameoMix == 0 || !CameoMix->Cache()) {
+        RA2Log("Init_Bulk_Data: CONQMD/CONQUER/CAMEOMD/CAMEO.MIX could not be cached");
+        return -1;
+    }
+#else
     if (ConquerMix == 0 || !ConquerMix->Cache() || CameoMix == 0 || !CameoMix->Cache()) {
         RA2Log("Init_Bulk_Data: CONQUER.MIX or CAMEO.MIX could not be cached");
         return -1;
     }
+#endif
     // 0x00516964: Init_Bulk_Data's session one-time set-up (the maps).
     Session_One_Time_Init();
     RA2Log("unported: Init_Bulk_Data (0x00516900) but the caches, the session's one-time set-up");
