@@ -67,4 +67,46 @@ int Color_Of(HWND dialog, int id, int item = -1);
 wchar_t const *Country_Tool_Tip(int country);
 wchar_t const *Color_Tool_Tip(int color);
 
+#if RA2_YURI
+// Yuri's Revenge's start position and team columns (gamemd.exe). The
+// start table (0x008B3F30, 9 x 12 bytes: label "1".."8", "0"; the player
+// who has the position, -1 free, -2 beyond the map's players) works like
+// the colour table; the teams are A..D (LETTER_A..D, data 0..3) with
+// "---" (GUI:NoneAsSymbols, -2) unless the mode forces allies.
+class MPGameModeClass;
+// gamemd.exe 0x004E4E60 / 0x004E5940 (__fastcall player).
+int Start_Combo(int player);
+int Team_Combo(int player);
+// The player of a start / team combo, -1 for another control (inlined).
+int Start_Combo_Player(int id);
+int Team_Combo_Player(int id);
+// gamemd.exe 0x004E4F50: the labels, every position free.
+void Init_Start_Table(void);
+// gamemd.exe 0x004E4FC0 (__fastcall count): the first `count` positions
+// free, the rest unavailable.
+void Reset_Start_Table(int count);
+// gamemd.exe 0x004E5310 (__fastcall dialog): every start combo filled
+// (the skirmish's branch; 0x004E50C0 each).
+void Fill_Start_Combos(HWND dialog);
+// gamemd.exe 0x004E5480 (__fastcall dialog, id; stack value): position
+// `value` (-2 "???") given to the player of combo `id`, every start combo
+// refilled.
+void Select_Start(HWND dialog, int id, int value);
+// gamemd.exe 0x004E5700 (__fastcall dialog, id): the same for the
+// position just chosen in combo `id`.
+void Start_Changed(HWND dialog, int id);
+// gamemd.exe 0x004E5AC0: the team labels LETTER_A..LETTER_D.
+void Init_Team_Labels(void);
+// gamemd.exe 0x004E5D60 (__fastcall dialog): every team combo filled
+// (0x004E5B60 each) for the session's mode (0x005E2F80).
+void Fill_Team_Combos(HWND dialog);
+// gamemd.exe 0x004E5ED0 (__fastcall dialog, id; stack value): team
+// `value` chosen in combo `id` (no change when no item has it).
+void Select_Team(HWND dialog, int id, int value);
+// gamemd.exe 0x004E5900 / 0x004E6030 (__fastcall dialog, id; stack item):
+// the item data of a start / team combo (-1: the selection).
+int Start_Of(HWND dialog, int id, int item = -1);
+int Team_Of(HWND dialog, int id, int item = -1);
+#endif
+
 #endif

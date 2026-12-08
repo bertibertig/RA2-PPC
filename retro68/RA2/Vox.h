@@ -69,8 +69,14 @@ public:
 
     char Name[0x28];   // +0x00 the section name (EVA_...)
     float Volume;      // +0x28 Volume= (1.0; read, not used by the exe)
+#if RA2_YURI
+    char Yuri[9];      // gamemd.exe +0x2C Yuri= (side 2)
+    char Russian[9];   // gamemd.exe +0x35
+    char Allied[9];    // gamemd.exe +0x3E
+#else
     char Russian[9];   // +0x2C Russian= (Soviet side)
     char Allied[9];    // +0x35 Allied=
+#endif
     int Priority;      // +0x40 NORMAL
     int Type;          // +0x44 STANDARD
     int Status;        // +0x48 STATUS_*

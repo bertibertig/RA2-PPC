@@ -6,6 +6,9 @@
 
 #include "Convert.h"
 #include "Externs.h"
+#if RA2_YURI
+#include "Scenario.h"
+#endif
 #include "Shape.h"
 #include "Shell.h"
 #include "ra2_platform.h"
@@ -31,6 +34,10 @@ unsigned char *SidebarPalette = 0;
 ConvertClass *SidebarPaletteDrawer = 0;
 unsigned char *UIBackgroundPalette = 0;
 ConvertClass *UIBackgroundDrawer = 0;
+#if RA2_YURI
+unsigned char *UIRadarPalette = 0;       // gamemd.exe 0x00B0FBF4
+ConvertClass *UIRadarDrawer = 0;         // gamemd.exe 0x00B0FBF8
+#endif
 
 Rect *UIBackgroundRect = 0;
 Rect *UICreditsRect = 0;
@@ -56,6 +63,9 @@ bool UIArtLoaded = false;
 UIColorStruct AlliedTextColor = {0xA4, 0xD2, 0xFF};
 UIColorStruct SovietTextColor = {0xFF, 0xFF, 0x00};
 UIColorStruct UITextColor = {0, 0, 0};
+#if RA2_YURI
+UIColorStruct YuriTextColor = {0xFF, 0xFF, 0x00};  // gamemd.exe 0x00B0FAA0 (0x0072A980)
+#endif
 
 namespace {
 
@@ -146,10 +156,30 @@ void Free_UI_Rects(void)
     Delete_Rect(UIRightEndCapRect);
 }
 
-// game.exe 0x006F4B00
+// game.exe 0x006F4B00; gamemd.exe 0x0072FA10 loads the radar and the
+// three backgrounds first and, for the Yuri side (Scen +0x34B8 == 2),
+// takes RADARY.SHP, BKGDMDY.SHP, BKGDSMY.SHP and BKGDLGY.SHP for them
+// (names 0x00844D3C..0x00844D48); the rest are the same files.
 void Load_UI_Shapes(void)
 {
     for (int i = 0; i < UI_SHAPE_COUNT; i++) {
+#if RA2_YURI
+        char const *name = UIShapes[i].Name;
+        if (Scen.PlayerSide == 2) {
+            if (UIShapes[i].Shape == &UIRadar)
+                name = "RADARY.SHP";
+            else if (UIShapes[i].Shape == &UIBackgroundSmall)
+                name = "BKGDSMY.SHP";
+            else if (UIShapes[i].Shape == &UIBackgroundMedium)
+                name = "BKGDMDY.SHP";
+            else if (UIShapes[i].Shape == &UIBackgroundLarge)
+                name = "BKGDLGY.SHP";
+        }
+        *UIShapes[i].Shape = (SHPStruct *)Load_Whole_File_Ex(name, &UIShapeAllocated[i]);
+        if (*UIShapes[i].Shape == 0)
+            RA2Log("Load_UI_Shapes: %s not found", name);
+        continue;
+#endif
         *UIShapes[i].Shape = (SHPStruct *)Load_Whole_File_Ex(UIShapes[i].Name, &UIShapeAllocated[i]);
         if (*UIShapes[i].Shape == 0)
             RA2Log("Load_UI_Shapes: %s not found", UIShapes[i].Name);
@@ -236,11 +266,35 @@ void Init_UI_Art(void)
     }
     delete UIBackgroundDrawer;
     UIBackgroundDrawer = 0;
+#if RA2_YURI
+    if (UIRadarPalette != 0) {
+        operator delete(UIRadarPalette);
+        UIRadarPalette = 0;
+    }
+    delete UIRadarDrawer;
+    UIRadarDrawer = 0;
+#endif
     Free_UI_Rects();
     UIArtLoaded = false;
     Load_UI_Shapes();
+#if RA2_YURI
+    // gamemd.exe 0x0072F350: the radar's own palette (RADARYURI.PAL for
+    // the Yuri side, else SIDEBAR.PAL) and the background's (UIBKGDY.PAL /
+    // UIBKGD.PAL), then SIDEBAR.PAL. OBSERVER.PAL and YRII.PAL follow in
+    // the exe (0x00B0FBFC.., 0x00B0FC04..); nothing the port has reads
+    // them yet.
+    if (Scen.PlayerSide == 2) {
+        Create_Convert_From_File("UIBKGDY.PAL", &UIBackgroundPalette, &UIBackgroundDrawer);
+        Create_Convert_From_File("RADARYURI.PAL", &UIRadarPalette, &UIRadarDrawer);
+    } else {
+        Create_Convert_From_File("SIDEBAR.PAL", &UIRadarPalette, &UIRadarDrawer);
+        Create_Convert_From_File("UIBKGD.PAL", &UIBackgroundPalette, &UIBackgroundDrawer);
+    }
+    Create_Convert_From_File("SIDEBAR.PAL", &SidebarPalette, &SidebarPaletteDrawer);
+#else
     Create_Convert_From_File("SIDEBAR.PAL", &SidebarPalette, &SidebarPaletteDrawer);
     Create_Convert_From_File("UIBKGD.PAL", &UIBackgroundPalette, &UIBackgroundDrawer);
+#endif
     Layout_UI_Art(ScreenRect.Width, ScreenRect.Height);
     UIArtLoaded = true;
 }
@@ -248,8 +302,22 @@ void Init_UI_Art(void)
 // game.exe 0x006F45A0 (__fastcall side): 0 Allied, else Soviet.
 void Set_UI_Text_Color(int side)
 {
+#if RA2_YURI
+    // gamemd.exe 0x0072F440: 0, 1, else Yuri's (Init_Side_Art passes the
+    // side after mapping Yuri to 1, so Yuri's colour is not reached).
+    UITextColor = side == 0 ? AlliedTextColor : side == 1 ? SovietTextColor : YuriTextColor;
+#else
     UITextColor = side == 0 ? AlliedTextColor : SovietTextColor;
+#endif
 }
+
+#if RA2_YURI
+// gamemd.exe 0x0072F510: the radar's convert (RADAR.SHP / RADARY.SHP).
+ConvertClass *UI_Radar_Drawer(void)
+{
+    return UIRadarDrawer;
+}
+#endif
 
 // game.exe 0x006F4590
 bool UI_Art_Loaded(void)
@@ -302,7 +370,12 @@ void Draw_UI_Frame(Surface *surface, Rect const &window, bool open)
                   window);
     Draw_UI_Shape(surface, side, UICredits, 0, UICreditsRect->X, UICreditsRect->Y, window);
     Draw_UI_Shape(surface, side, UITop, 0, UITopRect->X, UITopRect->Y, window);
+#if RA2_YURI
+    // gamemd.exe 0x0072F6E4: the radar with its own convert.
+    Draw_UI_Shape(surface, UIRadarDrawer, UIRadar, 0, UIRadarRect->X, UIRadarRect->Y, window);
+#else
     Draw_UI_Shape(surface, side, UIRadar, 0, UIRadarRect->X, UIRadarRect->Y, window);
+#endif
     Draw_UI_Shape(surface, side, UISide1, 0, UISide1Rect->X, UISide1Rect->Y, window);
     int y = UISide2Rect->Y;
     for (int i = 0; i < UISide2Count; i++) {

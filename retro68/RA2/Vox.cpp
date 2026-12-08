@@ -324,7 +324,12 @@ void VoxClass::AI(void)
         return;
     vox->Status = STATUS_IDLE;
     char file[256];
+#if RA2_YURI
+    // gamemd.exe 0x00752760: 0 Allied, 1 Russian, any other side Yuri.
+    strcpy(file, Side == 0 ? vox->Allied : Side == 1 ? vox->Russian : vox->Yuri);
+#else
     strcpy(file, Side != 0 ? vox->Russian : vox->Allied);
+#endif
     strcat(file, ".WAV");
     if (!Audio_Stream_Play_WAV(SpeechStream, file, true)) {
         RA2LogAlways("EVA: %s: %s not played", vox->Name, file);
@@ -428,6 +433,12 @@ bool VoxClass::Read_INI(CCINIClass &ini)
         else if (_stricmp(buffer, "CRITICAL") == 0)
             Priority = PRIORITY_CRITICAL;
     }
+#if RA2_YURI
+    // gamemd.exe 0x00752F40..: Yuri= before Russian= and Allied=.
+    ini.Get_String(Name, "Yuri", "", buffer, sizeof(buffer));
+    strncpy(Yuri, buffer, 9);
+    Yuri[8] = 0;
+#endif
     ini.Get_String(Name, "Russian", "", buffer, sizeof(buffer));
     strncpy(Russian, buffer, 9);
     Russian[8] = 0;
@@ -501,7 +512,8 @@ bool VoxClass::Is_Idle(int index)
 }
 
 // game.exe 0x007168C0 (Init_Side_Art 0x0051A330): 0 Allied, else the
-// Soviet (Russian=) voice.
+// Soviet (Russian=) voice. gamemd.exe 0x007534E0: 0, 1 or 2 (Yuri=);
+// -1 gives 0 (Init_Side_Art passes the side so).
 void VoxClass::Set_Side(int side)
 {
     Side = side;
