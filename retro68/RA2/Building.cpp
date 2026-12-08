@@ -241,6 +241,9 @@ void BuildingClass::AI(void)
     TechnoClass::AI();
     if (!IsActive)
         return;
+#if RA2_YURI
+    Gattling_Building_Decay();  // m9.3: gamemd.exe 0x0043FEE3
+#endif
     if (Ready_To_Commence() && Commence())
         IsReadyToCommence = false;
     Production_AI();  // m5.4: the queued anim control, power, repair
@@ -253,6 +256,11 @@ void BuildingClass::AI(void)
 int BuildingClass::Mission_Guard(void)
 {
     TechnoTypeClass const *type = Techno_Type_Class();
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x004496C7, a gattling spins down in Guard.
+    if (type != 0 && type->IsGattling)
+        Gattling_Rate_Down(Gattling_Mission_Count());
+#endif
     bool armed = type != 0 && type->Weapons[0].WeaponType != 0;
     int delay = Control().Normal_Delay();
     if (!armed) {
@@ -296,6 +304,17 @@ int BuildingClass::Mission_Attack(void)
     int e = Can_Fire(TarCom, which, true);
     // FIRE_FACING with TurretAnimIsVoxel= (+0x135F) and a turret within
     // the type's +0x638 facing range asks Can_Fire again: not ported.
+#if RA2_YURI
+    // m9.3: gamemd.exe's jump table 0x0044B728: a gattling spins up on
+    // OK (0x0044B6E6), FACING and REARM and down on AMMO, ILLEGAL, CANT,
+    // RANGE, CLOAKED and BUSY; ROTATING and MOVING leave it.
+    if (Type != 0 && Type->IsGattling) {
+        if (e == FIRE_OK || e == FIRE_FACING || e == FIRE_REARM)
+            Gattling_Rate_Up(Gattling_Mission_Count());
+        else if (e != FIRE_ROTATING && e != FIRE_MOVING)
+            Gattling_Rate_Down(Gattling_Mission_Count());
+    }
+#endif
     switch (e) {
     case FIRE_AMMO:
     case FIRE_ILLEGAL:

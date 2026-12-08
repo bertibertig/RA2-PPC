@@ -1117,11 +1117,25 @@ void Draw_Action_Lines(FootClass *foot)
 void Draw_Capture_Link(TechnoClass *techno)
 {
     CaptureManagerClass *manager = techno->CaptureManager;
+#if RA2_YURI
+    // m9.3: gamemd.exe 0x00472160, a link to every node's victim.
+    if (manager == 0)
+        return;
+    for (int i = 0; i < manager->ControlNodes.Count(); i++) {
+        TechnoClass *victim = manager->ControlNodes[i]->Unit;
+        if (victim == 0)
+            continue;
+        CoordStruct to = victim->Coord;
+        to.Z += 0x46;
+        Draw_Action_Line_Segment(techno->Fire_Coord(0), to, Drawer_Color(8));
+    }
+#else
     if (manager == 0 || manager->Controlled == 0)
         return;
     CoordStruct to = manager->Controlled->Coord;
     to.Z += 0x46;
     Draw_Action_Line_Segment(techno->Fire_Coord(0), to, Drawer_Color(8));
+#endif
 }
 // ---- end ----
 

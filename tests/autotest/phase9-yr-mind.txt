@@ -1,0 +1,34 @@
+# Phase 9 m9.3: the YR mind control (CaptureManager.cpp, gamemd.exe
+# 0x004717D0..0x004726C0) and the grinder. The phase9-yr-ai.txt skirmish
+# (XMP29U2, seed 0x0017F21C) with the combat harness (RA2_COMBAT_TEST
+# fight): the computer player (YuriCountry) gets two Masterminds (MIND:
+# three victims, InfiniteMindControl=, overload damage from the fourth),
+# Yuri Prime (YURIPR: one victim, buildings too) and a grinder (YAGRND,
+# no power needed) and cloning vats (NACLON: each infantry its barracks
+# makes comes twice) next to the player's (Americans) start units.
+# The log has "Mind control: <controller> takes <victim> ... (n of max)",
+# "Mind control: ... overloaded (n victims): d damage", "AICapture: I
+# think ..., so I rolled a r which gives <fate>", "Grinder: ... goes to"
+# / "ground by ...: c credits", "Cloning: ..." and "released to" when a
+# controller dies. RA2_AICAPTURE_FATE 2 (port test aid) sends every
+# victim the AI keeps to the grinder ("AICapture: test fate"). The combat
+# harness starts the game after the second click here.
+#   RA2_YURI=1 RA2_AI_COUNTRY=YuriCountry RA2_PLAYER_COUNTRY=Americans \
+#   RA2_HOST_SCRIPT=../tests/autotest/phase9-yr-mind.txt tools/host_run.sh
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_FAST 1
+env RA2_MAX_FRAME 5000
+env RA2_SKIRMISH_MAP XMP29U2.MAP
+env RA2_SKIRMISH_PLAYERS 2
+env RA2_COMBAT_TEST fight
+env RA2_AICAPTURE_FATE 2
+env RA2_COMBAT_PLACE MIND:6,-2;MIND:6,2;YURIPR:7,0;YAGRND:-8,0;NACLON:4,-10
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 304
+wait_log Frame limit 5000 reached
+shot p9-mind-end.bmp
+quit

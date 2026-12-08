@@ -47,6 +47,9 @@ WeaponTypeClass::WeaponTypeClass(char const *name) :
     memset(LaserInnerColor, 0, sizeof(LaserInnerColor));  // m5.3 finishing
     memset(LaserOuterColor, 0, sizeof(LaserOuterColor));
     memset(LaserOuterSpread, 0, sizeof(LaserOuterSpread));
+#if RA2_YURI
+    InfiniteMindControl = DrainWeapon = DiskLaser = IsMagBeam = false;  // m9.3
+#endif
     ArrayIndex = Array.Count();
     Array.Add(this);
 }
@@ -140,5 +143,8 @@ bool WeaponTypeClass::Read_INI(CCINIClass &ini)
         Warhead = WarheadTypeClass::Find_Or_Make(buffer);
     if (ini.Get_String(ID, "Projectile", "", buffer, sizeof(buffer)) != 0)
         Projectile = BulletTypeClass::Find_Or_Make(buffer);
+#if RA2_YURI
+    Read_YR_INI(ini);  // m9.3 (TechnoYR.cpp)
+#endif
     return true;
 }

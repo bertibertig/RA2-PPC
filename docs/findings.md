@@ -7107,3 +7107,82 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
 - Saves: "Einsatz laden" (0x00559C20) needs a save of YR's version
   0x2B898 (0x0083D560); RA2's 0x288CC saves count as old.
 
+
+## Phase 9 m9.3: YR combat (2026-12-08)
+
+The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
+`RA2/CaptureManager.cpp` under `RA2_YURI`; offsets are gamemd.exe's).
+
+- Gattling (YTNK, YAGGUN; `IsGattling=`): TechnoType +0xCD5 IsGattling,
+  +0xCD8 WeaponStages, +0xCDC Stage1..6, +0xCF4 EliteStage1..6, +0xD0C
+  RateUp, +0xD10 RateDown (Stage%d/EliteStage%d are read only when
+  IsGattling and WeaponStages > 1). TechnoClass +0x140 stage, +0x144 spin
+  value, +0x120 last fire frame. Stage n fires weapons 2n (ground) and
+  2n+1 (when the secondary's projectile is AA and the target is in the
+  air; Select_Weapon 0x006F3330). Rate up 0x0070DE70: value += RateUp x
+  count while below the last stage's limit; the stage moves up once when
+  the value before the growth reached the stage's limit; the stage's
+  ground weapon's Report= loops on the techno's controller +0x4A4 (the
+  per-shot Report is skipped). Rate down 0x0070E000: the loop ends,
+  value -= RateDown x count (0 when RateDown is 0), one stage down when
+  below the previous limit. Callers: UnitClass::Firing_AI 0x00736DF0 (up
+  on OK/REARM/FACING/ROTATING, else down; down without a target), the
+  building's Mission_Attack (jump table 0x0044B728: up on OK/FACING/
+  REARM, nothing on ROTATING/MOVING, down otherwise, count = frames since
+  the mission ran), Mission_Guard down, BuildingClass::AI 0x0043FEE3
+  decays a building out of Attack once GuardAreaTargetingDelay+5 frames
+  passed since its last shot. With RateUp=1 a tank reaches stage 1 after
+  200 frames of fighting, stage 2 after 400; RateDown=50 drops a stage
+  within a few frames.
+- Mind control (CaptureManagerClass, 0x50 bytes): a node vector (+0x24;
+  node = victim, original house, link timer of MindControlAttackLineFrames=),
+  MaxControlNodes (+0x3C) = the mind control weapon's Damage= (Yuri 1,
+  Mastermind 3, Yuri Prime 1), InfiniteMindControl= (+0x40). CanCapture
+  0x00471C90 also refuses a victim of another controller (0x007105E0),
+  a unit in a tank bunker and a building being built or sold; a one-node
+  controller frees its old victim first. Capture 0x00471D40 puts
+  ControlledAnimationType= (MINDANIM, endless) over the victim: centre +
+  MindControlRingOffset= (0x8C) or, for a building, Height= levels with
+  ZAdjust -0x400. FreeUnit 0x00471FF0 plays MindClearedSound= (type, else
+  rules) and decides the fate again. Building controllers free their
+  victims on death and sale too (0x00442230, 0x004549B0). Only a full,
+  finite controller stops auto-targeting (0x004722A0 in 0x007087C0).
+- Overload 0x00471A50 (each frame, infinite controllers): delay +0x4C
+  (30 at creation, then OverloadFrames= of the bucket); bucket = first
+  OverloadCount= (3,6,10,50) not below the node count, the last past
+  them; OverloadDamage= (0,50,100,500) from C4Warhead=, no attacker;
+  MasterMindOverloadDeathSound= once per overload streak; five
+  DefaultSparkSystem= systems at +-200 x/y (sync random), +100 z; the pip
+  blink +0x44 = 10; a screen shake for a visible controller (+0x330).
+  The delay set to 60 gives a hit every 61 frames.
+- AI capture fate 0x004723B0: for a computer house the capturer's house
+  state picks [General] AICaptureLowMoney= (money < AICaptureLowMoneyMark=
+  2000), AICaptureLowPower= (power fraction < 1), AICaptureWounded=
+  (health < AICaptureWoundedMark= .25) or AICaptureNormal=; Scen.Random
+  1..100 against the running sum gives 1 add to the capturer's team (same
+  house, capturer in a team), 2 grinder (FootClass vtable +0x33C
+  0x004DFA70: nearest own grinder, mission Eaten 9), 3 bio reactor
+  (vtable +0x340), 4 hunt, 5 nothing; a failed fate hunts. The capturer's
+  team type's MindControlDecision= (+0xC0) overrides the roll.
+- Grinder (`Grinding=`, BuildingType +0x16AD): a mission-Eaten unit may
+  enter the destination grinder's cell (UnitClass::Can_Enter_Cell
+  0x0073F0A0); on arrival (0x00739EC0, infantry 0x00519630) the grinder's
+  house gets the unit's refund (HouseClass +0x30C; TechnoClass vtable
+  +0x2BC 0x0070ADA0 -> TechnoTypeClass 0x00711F60: Soylent= x cost factor,
+  else cost x factor x RefundPercent= for a human house), passengers too,
+  EnterGrinderSound= plays and the unit is gone. The port grinds a foot
+  that stands in or next to the grinder's foundation (no path into the
+  building cell).
+- Cloning vats (`Cloning=`, game.exe +0x134B, gamemd +0x16AC): an infantry
+  factory that is no vat makes, while it lets an infantry out, one more of
+  the type for each of the house's vats (house list +0x9C/+0xFC) and the
+  vat lets it out (game.exe 0x00441230, gamemd 0x004449E7). Red Alert 2
+  has the same code; the port does it in both builds.
+- Not done yet (gamemd addresses for later): Magnetron (Warhead
+  IsLocomotor= +0x15B / Locomotor= +0x15C, Weapon IsMagBeam= +0x15C),
+  Floating Disc (Weapon DrainWeapon= +0x142, DiskLaser= +0x14A, Rules
+  DrainMoneyFrameDelay=30, DrainMoneyAmount=30, DrainAnimationType=DISKRAY;
+  DiskLaserClass 0x004A7340), Boris (AirstrikeTeam=2, AirstrikeTeamType=
+  BPLN, AirstrikeRechargeTime=100; AirstrikeClass 0x0041D6E0..0x0041DD50),
+  the bio reactor fate, Guardian GI / Siege Chopper deploy, PoweredUnit,
+  OpenTopped firing, Virus cloud, Psychic Sensor.

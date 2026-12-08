@@ -38,6 +38,97 @@
 class HouseClass;
 class TechnoClass;
 
+#if RA2_YURI
+/*
+ * Phase 9 m9.3: gamemd.exe's CaptureManagerClass (0x50 bytes; functions
+ * 0x004717D0..0x004726C0). A controller holds a list of control nodes
+ * (victim, its original house, the link's draw timer): MaxControlNodes
+ * = the mind control weapon's Damage= (Yuri 1, the Mastermind 3, Yuri
+ * Prime 1), InfiniteMindControl= lets it take more and overload
+ * (HandleOverload: [CombatDamage] OverloadCount/OverloadDamage/
+ * OverloadFrames, C4Warhead damage to the controller).
+ * Each victim carries ControlledAnimationType= over it and, for a
+ * computer house, its fate is rolled (Decide_Unit_Fate: join the
+ * capturer's team, the grinder, the bio reactor or hunt; AICapture*=).
+ */
+struct ControlNode {
+    TechnoClass *Unit;            // +0x00
+    HouseClass *OriginalOwner;    // +0x04
+    int LinkDrawStart;            // +0x08 CDTimerClass start (Frame)
+    int LinkDrawTimer;            // +0x0C
+    int LinkDrawLength;           // +0x10 MindControlAttackLineFrames=
+};
+
+class CaptureManagerClass : public AbstractClass
+{
+public:
+    // gamemd.exe 0x004717D0 (owner, max nodes, infinite): +0x4C 30.
+    CaptureManagerClass(TechnoClass *owner, int max_nodes, bool infinite);
+    explicit CaptureManagerClass(NoInitClass const &x);
+    virtual RTTIType What_Am_I(void) const { return RTTI_CAPTUREMANAGER; }
+    virtual int Size_Of(void) const { return 0x50; }
+    virtual void Persist(PersistImage &image);
+    virtual bool Persist_Extra(PersistStream &stream);
+    virtual void Persist_Loaded(void);
+    virtual ~CaptureManagerClass(void);
+
+    // gamemd.exe 0x00471C90 (CanCapture)
+    bool Can_Capture(TechnoClass const *target) const;
+    // gamemd.exe 0x00471D40 (Capture)
+    bool Capture(AbstractClass *target);
+    // gamemd.exe 0x00472140 (FreeAll)
+    void Free_All(void);
+    // gamemd.exe 0x00471FF0 (FreeUnit): `unit` back to its house.
+    bool Free_Unit(TechnoClass *unit);
+    // gamemd.exe 0x00471F90 (inferred name Detach_Unit): forgotten.
+    bool Detach_Unit(AbstractClass const *object);
+    // gamemd.exe 0x004722C0 (IsControllingSomething)
+    bool Has_Victim(void) const { return ControlNodes.Count() > 0; }
+    // gamemd.exe 0x004722A0 (CannotControlAnyMore)
+    bool Cannot_Control_Any_More(void) const
+    {
+        return !InfiniteMindControl && ControlNodes.Count() >= MaxControlNodes;
+    }
+    // gamemd.exe 0x00471A50 (HandleOverload; TechnoClass::AI 0x006FA2C8)
+    void Handle_Overload(void);
+    // gamemd.exe 0x004723B0 (DecideUnitFate)
+    void Decide_Unit_Fate(TechnoClass *unit);
+    // gamemd.exe 0x004722F0: the original house of `unit` (0: none).
+    HouseClass *Original_Owner(TechnoClass const *unit) const;
+
+    TypeList<ControlNode *> ControlNodes;  // +0x24
+    int MaxControlNodes;          // +0x3C
+    bool InfiniteMindControl;     // +0x40
+    bool OverloadDeathSoundPlayed;// +0x41
+    int OverloadPipState;         // +0x44 (10 after an overload hit, counts down)
+    TechnoClass *Owner;           // +0x48 the controller
+    int OverloadDamageDelay;      // +0x4C
+
+    static TypeList<CaptureManagerClass *> Array;  // 0x0089E0F0
+};
+
+// The YR rules of mind control (Read_Capture_Rules, CaptureManager.cpp).
+struct CaptureRulesStruct {
+    TypeList<int> OverloadCount;    // Rules +0xEEC
+    TypeList<int> OverloadDamage;   // +0xF08
+    TypeList<int> OverloadFrames;   // +0xF24
+    TypeList<int> AICaptureNormal;  // +0xE4C
+    TypeList<int> AICaptureWounded; // +0xE68
+    TypeList<int> AICaptureLowPower;// +0xE84
+    TypeList<int> AICaptureLowMoney;// +0xEA0
+    int AICaptureLowMoneyMark;      // +0xEBC
+    double AICaptureWoundedMark;    // +0xEC0 (a float in the exe)
+    int MindControlAttackLineFrames;// +0x310
+    class AnimTypeClass *ControlledAnimationType;   // +0x320
+    class AnimTypeClass *PermaControlledAnimationType; // +0x324
+    int MasterMindOverloadDeathSound;  // +0x258
+    int MindClearedSound;           // +0x264
+    int EnterGrinderSound;          // +0x268
+    class ParticleSystemTypeClass *DefaultSparkSystem; // +0x1020
+};
+extern CaptureRulesStruct CaptureRules;
+void Read_Capture_Rules(void);
+#else
 class CaptureManagerClass : public AbstractClass
 {
 public:
@@ -87,5 +178,7 @@ public:
     // 0x008505A0: every capture manager.
     static TypeList<CaptureManagerClass *> Array;
 };
+
+#endif  // RA2_YURI
 
 #endif

@@ -2328,6 +2328,33 @@ m9.3 — skirmish (next)
       filled for the used rows ("???", "---"/teams), hidden for empty rows;
       three sides and YR's modes (MPModesMD.ini).
 
+m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
+YR combat")
+- [x] Gattling (YTNK, YAGGUN): stages, RateUp/RateDown, the stage's
+      weapons and looping sound, the building's rest decay
+      (tests/autotest/phase9-yr-gattling.txt).
+- [x] Mind control: node list (Damage= nodes, Mastermind 3), infinite
+      control and overload damage/sound/sparks, Yuri Prime on buildings,
+      the ring anim, MindClearedSound, AI capture fates
+      (tests/autotest/phase9-yr-mind.txt).
+- [x] Grinder: AI victims sent to the nearest grinder, refund to its house.
+- [x] Cloning vats (both builds).
+- [ ] Mind control: link drawing only while selected (the exe also draws
+      each link for MindControlAttackLineFrames after the capture),
+      screen shake on overload, MindControlDecision= of team types,
+      PermaControlledAnimationType (dominator, super weapon agent), the
+      bio reactor fate, YR save layout of the capture manager.
+- [ ] Grinder: the exact path into the grinder's cell (Can_Enter_Cell
+      0x0073F0A0), the passengers' refunds, the grinder's anim, the human
+      player's "enter grinder" action (What_Action 0x0073FD50).
+- [ ] Gattling: the spin-down sound controller (+0x4C0), the rate-up
+      sound's audio random against the exe.
+- [ ] Not started: Magnetron (IsLocomotor= warhead), Floating Disc drain
+      and DiskLaserClass, Boris air strike (AirstrikeClass), Guardian GI and
+      Siege Chopper deploy, Robot Tank PoweredUnit, Battle Fortress
+      OpenTopped firing, Virus poison cloud, Brute, Psychic Sensor/Tower,
+      Boomer.
+
 English (m9.5, waits for data)
 - [ ] English `language.mix` (owner).
 - [ ] GetDateFormat/GetTimeFormat for English (Phase 3 note above).
