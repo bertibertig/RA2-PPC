@@ -941,6 +941,15 @@ int Init_Game(void)
     // CAMEO.MIX (0x00595810; the game's shapes, SHROUD.SHP among them,
     // come from there through MixFileClass::Retrieve) and fails without
     // them.
+#if RA2_YURI
+    // gamemd.exe 0x00531680 caches CONQMD.MIX and CAMEOMD.MIX first (each
+    // MixFileClass::Cache 0x005B43F0 must succeed); YR's own shapes (the
+    // dominator's PDFXCLD.SHP and the rest) come from there (m9.3).
+    if (ConquerMDMix == 0 || !ConquerMDMix->Cache() || CameoMDMix == 0 || !CameoMDMix->Cache()) {
+        RA2Log("Init_Bulk_Data: CONQMD.MIX or CAMEOMD.MIX could not be cached");
+        return -1;
+    }
+#endif
     if (ConquerMix == 0 || !ConquerMix->Cache() || CameoMix == 0 || !CameoMix->Cache()) {
         RA2Log("Init_Bulk_Data: CONQUER.MIX or CAMEO.MIX could not be cached");
         return -1;

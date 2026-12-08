@@ -7107,3 +7107,93 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
 - Saves: "Einsatz laden" (0x00559C20) needs a save of YR's version
   0x2B898 (0x0083D560); RA2's 0x288CC saves count as old.
 
+
+## Phase 9 m9.3: YR super weapons (2026-12-08)
+
+Port: retro68/RA2/Super.cpp (block "m9.3", RA2_YURI), SuperWeaponType.cpp,
+hooks in Infantry.cpp (InfDeath 9), Logic.cpp, HouseAI.cpp, Init.cpp.
+Test: tests/autotest/phase9-yr-super.txt.
+
+- Kinds (gamemd.exe 0x008425C0, 12 names): 0 MultiMissile .. 6
+  AmerParaDrop as in RA2, then 7 PsychicDominator, 8 SpyPlane, 9
+  GeneticConverter, 10 ForceShield, 11 PsychicReveal. Givers in
+  rulesmd.ini: YAPPET (dominator), YAGNTC (mutator), **NAPSIS** (the
+  psychic radar gives PsychicRevealSpecial, not YAPSYT), NARADR (spy
+  plane), GATECH/YATECH (force shield).
+- SuperWeaponTypeClass::Read_INI (0x006CEA20) adds FlashSidebarTabFrames,
+  AIDefendAgainst, SpecialSound, StartSound (an unknown name keeps the old
+  value), Range, LineMultiplier.
+- SuperClass::AI (0x006CBCA0): SpecialSound countdown (+0x7C, set by the
+  force shield to ForceShieldDuration - ForceShieldPlayFadeSoundTime; at 0
+  the type's SpecialSound plays at the stored coordinate); YR's ready EVA
+  lines (EVA_PsychicDominatorReady, EVA_SpyPlaneReady,
+  EVA_GeneticMutatorReady, EVA_ForceShieldReady, EVA_PsychicRevealReady).
+- Place (0x006CB920) refuses a dominator while one runs
+  (Msg:DominatorActive; the message is not shown in the port).
+- Launch (0x006CC390, jump table 0x006CDE44):
+  - 7 dominator: PsyDom start (0x0053AE50), EVA_PsychicDominatorActivated,
+    [AudioVisual] PsychicDominatorActivateSound. The sequence (Ion.cpp
+    statics 0x00A9FAC0 state, 0x00A9FA48 cell, 0x00A9FAC8 house,
+    0x00A9FAC4 anim; update 0x0053AF40): state 1->2; 2 fires when
+    DominatorFireAtPercentage*0.01 <= stage/frames of DominatorFirstAnim
+    (PDFXCLD, 60 frames: fires at stage 12); 3->4 when < 11 frames remain;
+    4->5 when < 2; 5 waits for the scenario lighting to return. Fire
+    (0x0053B080): DominatorSecondAnim, DamageArea(DominatorDamage,
+    DominatorWarhead) with the *lightning storm's* house (0x00A9FACC, an
+    original quirk; the port's Explosion_Damage takes no house), then every
+    techno within Ring_Offsets(min(DominatorCaptureRange, 10)) that passes
+    0x0053C450 (not a building, not ImmuneToPsionics, not iron-curtained,
+    not BalloonHover, not in the air) is freed from its mind controller,
+    changes owner, gets +0x2C4 (controlled for good) and the
+    PermaControlledAnimationType ring; a computer owner sends them hunting.
+  - 8 spy plane: 0x0065EAB0 (plane, flight, missions); not ported, logged.
+  - 9 mutator: [General] IonBlast anim at the cell (+5 z),
+    EVA_GeneticMutatorActivated, GeneticMutatorActivateSound. With
+    MutateExplosion=yes (rulesmd) DamageArea(10000, MutateExplosionWarhead)
+    for the owner; else every infantry in the 3x3 takes its Strength with
+    MutateWarhead. The warhead's InfDeath=9 (InfantryClass::ReceiveDamage
+    0x00517FA0 case 9): no building in the cell and Foot can walk the land
+    (or on a bridge) -> the InfantryMutate anim for the killer's house
+    (else the damage's house); otherwise Die2. The anim's MakeInfantry=0
+    (AnimClass::AI 0x00423AC0) makes AnimToInfantry[0] (BRUTE) for the
+    anim's house at the end (Civilian when gone or defeated), facing 0x60,
+    hunting for a computer house.
+  - 10 force shield: ForceShieldInvokeAnim, SpecialSound timer, StartSound,
+    owner power blackout ForceShieldBlackoutDuration (0x0050BC90); the
+    owner's and allies' buildings within ForceShieldRadius cells (3D) get
+    the iron curtain effect for ForceShieldDuration.
+  - 11 reveal: 0x005678E0 twice with min(PsychicRevealRadius, 10)
+    (rulesmd 15 -> 10), then PsychicRevealSound.
+- AI use (HouseClass 0x005098F0, called from the expert AI when
+  SessionType != 0 or [IQ] SuperWeapons <= IQ; game.exe's equivalent
+  0x004F3910 is still not ported for RA2): for every ready super: nuke
+  and storm 0x0050CBF0 (AIIonCannon*Value scores of the enemy's building
+  kinds), storm not while one is pending (0x00509E00); paradrops, spy
+  plane and reveal the enemy base centre (0x00509CD0); dominator the foot
+  with the most capturable non-allied technos within 3 cells (0x0050A150),
+  not while one runs; mutator the infantry with the most non-allied
+  infantry in its 3x3 (0x00509F60); force shield the cell the alert set.
+- Alert (0x004FAF00, called for every house last to first after
+  Place_Special 0x004FAE50): a computer, non-passive house with a base
+  centre within AISuperDefenseDistance of a super with AIDefendAgainst
+  wants a force shield (AISuperDefenseProbability of its difficulty
+  against Random(0,99)) at its first construction yard (else the base
+  centre) for AISuperDefenseFrames.
+- CONQMD.MIX and CAMEOMD.MIX: gamemd's Init_Bulk_Data (0x00531680)
+  caches CONQMD, CONQUER, CAMEOMD, CAMEO (0x005B43F0 each, fails without
+  them). The port cached only the RA2 two, so every shape YR adds that is
+  fetched by MixFileClass::Retrieve (PDFXCLD.SHP among them) was missing
+  (no image, End 0). Fixed in Init.cpp (RA2_YURI); costs memory on the
+  G3 (measure in the Phase 8 set-up).
+- The port's HouseClass keeps only sides 0 and 1 (game.exe 0x004E18C0),
+  so a YuriCountry house has Side -1; the super test harness falls back to
+  the house type's side. YR's constructor not checked (open, todo.md).
+
+Not ported / deviations (m9.3): dominator lighting and the 0x0053CB10
+object; radar events of the launches; +0x2C4 as a field (the ring anim
+marks it); MindControlRingOffset (0); PreferredTargetCell/Type (trigger
+action 0x23); the hard AI's second look and the cloak branch of
+0x005098F0; the Plug/Temple/HoverPad values in 0x0050CBF0; the free
+infantry spot check 0x00481180 of InfDeath 9; building-upgrade grants;
+the spy plane; FlashSidebarTabFrames; the Msg:DominatorActive text.
+YR's save layout of SuperClass differs (Type at +0x28); saves: m9.4.

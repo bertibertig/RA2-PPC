@@ -2327,6 +2327,18 @@ m9.3 — skirmish (next)
 - [ ] YR's skirmish columns Start and Team (new controls in dialog 0x102):
       filled for the used rows ("???", "---"/teams), hidden for empty rows;
       three sides and YR's modes (MPModesMD.ini).
+- [x] YR super weapons (host, tests/autotest/phase9-yr-super.txt;
+      docs/findings.md "Phase 9 m9.3: YR super weapons"): Psychic
+      Dominator, Genetic Mutator, Force Shield, Psychic Reveal, the AI's
+      use of all supers (0x005098F0) and the force shield alert; CONQMD/
+      CAMEOMD cached as in gamemd.
+- [ ] Spy plane (0x0065EAB0): only logged.
+- [ ] Dominator lighting, radar events, PreferredTargetCell/Type, the hard
+      AI's second look, Msg:DominatorActive, FlashSidebarTabFrames.
+- [ ] HouseClass Side for YuriCountry is -1 (constructor keeps 0/1 only);
+      check gamemd's constructor.
+- [ ] YR supers on the PowerBook (memory of the cached CONQMD/CAMEOMD,
+      frame time of the dominator and mutator).
 
 English (m9.5)
 - [x] English data: the owner's Steam install (path in local.env only;

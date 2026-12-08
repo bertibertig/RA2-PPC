@@ -171,6 +171,9 @@ void LogicClass::AI(void)
     RA2_PROF_END(RA2_PROF_TRIGGERS);
     // 8. the lightning storm (m5.9, Ion.cpp 0x00520200) and the
     // superweapon test harness (RA2_SUPER_TEST).
+#if RA2_YURI
+    Super_Logic_AI();  // m9.3: the dominator's sequence, the mutations
+#endif
     Ion_Storm_AI();
     Super_Test_AI();
     Slow_Mark(SLOW_TRIGGERS);  // perf (combat)
