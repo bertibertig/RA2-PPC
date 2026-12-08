@@ -7630,3 +7630,53 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
 - After a load the map's 3 triggers and tags of XMP29U2 exist again
   (re-read with the scenario; the save had none left). Not YR-specific;
   docs/todo.md.
+
+## SOV05 and the walker's scatter (2026-12-08)
+
+phase7-sov05-win passed at 694cb58 and fails since b09241d, whose only
+RA2 change is the walker's MOVE_TEMP scatter (WalkLocomotion.cpp,
+Drive_Scatter_Cell). The scatter path was checked against game.exe and
+matches; the failure is the play's sensitivity to the random sequence.
+
+- Walker (0x0071E220): MOVE_TEMP with the retry argument (the function's
+  own parameter, [esp+0x4C]) restarts the path; within CloseEnough, at the
+  same height and not in a tunnel it stops; else
+  `ScatterContent(&zero, 1, 1, alt)` on the next cell (pushes at
+  0x0071EBDE: alt, 1, 1, 0x00AF9060), alt when the cell is a bridge cell
+  (0x100) and the levels differ by more than 2.
+- CellClass::ScatterContent (0x00476920): every object of the cell (the
+  bridge deck with alt) gets vtable +0x15C (coord, forced, nokidding). The
+  per-object gate (a techno of the cell that is the player's, PlayerScatter=,
+  HasAbility(SCATTER), the house's IQ against [IQ] Scatter) is skipped when
+  nokidding is set, so the walker scatters every occupant.
+- InfantryClass::Scatter (0x00504120): Ghidra's parameter names are off
+  by one; from the stack offsets bl = forced ([esp+0x50] after two pushes)
+  and the player-team test at 0x00504235 reads nokidding ([esp+0x5C]), as
+  the port has it. A moving infantry turns forced off; then a non-Fraidycat
+  with a target (+0x228) refuses. A standing, firing conscript is
+  scattered (forced overrides TarCom), in game.exe as well. With a zero
+  coordinate: direction from the sub-cell spot (the facing at the centre),
+  Scen.Random(0, 4) at +0x218, MapClass::NearByLocation(own cell, speed,
+  -1, 0, OnBridge, 1, 1, 0, 1, 0, 1, (0,0), 0), Assign_Destination(cell, 1)
+  and the locomotor's Process (+0x40); no mission change. Only the
+  neighbour fallback (no NearByLocation cell) queues MISSION_MOVE. All as
+  the port.
+- In the failing run the walker scattered 9 times (frames 4733..4925,
+  conscripts blocked by three standing conscripts at 56,46 / 55,45 /
+  54,45); the scattered units kept their missions and targets. Experiments
+  (host, seed 0x01D1B1A1): without the scatter the play passes (Do_Win
+  12560); without the scatter but with the scatter's Scen.Random calls
+  only (no movement) it fails as well ("Win Timer" not fired, the IFV and
+  pillboxes at 75,46 and one straggler left). So the 9 random draws alone
+  turn the battle: at 43,32 the conscripts either kill the tower
+  pillboxes in passing (passing run) or die to them.
+- Moving the second Ivan's bomb on the pillbox 41,36 before the 43,32
+  fight does not make the play robust (fails with and without the
+  scatter). TACTION_ALL_TO_HUNT ("Final Rush", 0x006AED1F: House of
+  country Value, IHouse +0x38 = 0x004EC420: every foot of the house that
+  is down and not in limbo leaves its team and queues Hunt; a garrisoned
+  building lets its occupants out; house +0x190 = 1; gamemd.exe 0x00501400
+  has an extra branch for techno +0x2C4 with type +0x232) was tried: the
+  port's AI_All_To_Hunt differs (Assign_Mission, no team release), and with
+  the faithful version the sweep ended with 16 country-14 objects alive.
+  Not kept; docs/todo.md.
