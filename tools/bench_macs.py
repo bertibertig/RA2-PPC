@@ -47,11 +47,11 @@ def run(mac, script, label, opts, out_root):
     out = os.path.join(out_root, f"{mac}-{label}")
     os.makedirs(out, exist_ok=True)
     width, height = opts.pop("res", "640x480").split("x")
-    data = autotest_ini.set_entries(open(install_ini(), "rb").read(), "Video",
+    # make() writes the baseline [Video] (640x480), so the resolution goes in afterwards.
+    ini = autotest_ini.make(os.path.join(out, "ra2.ini.autotest"), install_ini())
+    data = autotest_ini.set_entries(open(ini, "rb").read(), "Video",
                                     {"ScreenWidth": int(width), "ScreenHeight": int(height)})
-    src = os.path.join(out, "ra2.ini.autotest.src")
-    open(src, "wb").write(data)
-    ini = autotest_ini.make(os.path.join(out, "ra2.ini.autotest"), src)
+    open(ini, "wb").write(data)
     ops.OPS["put"].func(target=t["id"], local=ini, remote=p["mac_dir"].rstrip("/") + "/ra2.ini", raw=True)
     overrides = [("profile_label", f"{mac}-{label}"), ("profile_frames", "0")] + list(opts.items())
     started = time.time()
