@@ -165,6 +165,18 @@ MPGameModeClass::MPGameModeClass(wchar_t const *uiname, wchar_t const *tooltip, 
     RulesFile[sizeof(RulesFile) - 1] = 0;
     strncpy(Filter, filter, sizeof(Filter) - 1);
     Filter[sizeof(Filter) - 1] = 0;
+#if RA2_YURI
+    // gamemd.exe 0x005D5BEA..0x005D5D11.
+    AlliesAllowed = true;
+    MustAlly = false;
+    CCINIClass *ini = Rules_INI();
+    if (ini != 0 && ini->Is_Present("MultiplayerDialogSettings")) {
+        AlliesAllowed = ini->Get_Bool("MultiplayerDialogSettings", "AlliesAllowed", AlliesAllowed);
+        MustAlly = ini->Get_Bool("MultiplayerDialogSettings", "MustAlly", MustAlly);
+    }
+    if (!AlliesAllowed)
+        MustAlly = false;
+#endif
 }
 
 // The base destructor (0x005B8E10's scalar part) frees the override INI.

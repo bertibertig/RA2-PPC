@@ -899,7 +899,9 @@ LRESULT CALLBACK OwnerDraw::Combo_Box_Proc(HWND window, UINT message, WPARAM wpa
         if (record != 0 && record->Text != 0) {
             wchar_t text[0x100];
             Fit_Text(data->Font, record->Text, client.right - kComboArrow, text, 0x100);
-            RECT rect = Make_RECT(area.left + 2, area.top, area.right - kComboArrow, area.bottom);
+            // 0x005F54FF: the whole field from x+2 (the arrow not left out;
+            // narrower rects make DrawWideText break "???" into two lines).
+            RECT rect = Make_RECT(area.left + 2, area.top, area.right, area.bottom);
             Draw_Text(text, rect, data->Font, color, 4);
         }
         ValidateRect(window, NULL);

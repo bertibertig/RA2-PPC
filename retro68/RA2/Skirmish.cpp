@@ -31,6 +31,7 @@
 #include "Preview.h"
 #include "Super.h"  // m5.9
 #include "Session.h"
+#include "Side.h"
 #include "Stringtable.h"
 #include "Widestr.h"
 #include "ra2_autotest.h"
@@ -122,6 +123,24 @@ void Select_Data(HWND dialog, int id, int value)
 void Update_Row(HWND dialog, int slot)
 {
     int player = slot + 1;
+#if RA2_YURI
+    // gamemd.exe 0x006ADC20: the row's team first (the mode's computer
+    // team, D when allies are allowed, else "---"), then a row without a
+    // computer player gets "???" as colour, country and start; the four
+    // combos follow the AI combo.
+    if (dialog != NULL && SessionGameMode != 0)
+        Select_Team(dialog, Team_Combo(player), SessionGameMode->AI_Team());
+    bool ai = Is_AI_Player(dialog, AI_Combo(slot));
+    if (!ai) {
+        Select_Color(dialog, Color_Combo(player), -2);
+        Select_Country(dialog, Country_Combo(player), -2);
+        Select_Start(dialog, Start_Combo(player), -2);
+    }
+    EnableWindow(GetDlgItem(dialog, Country_Combo(player)), ai);
+    EnableWindow(GetDlgItem(dialog, Color_Combo(player)), ai);
+    EnableWindow(GetDlgItem(dialog, Start_Combo(player)), ai);
+    EnableWindow(GetDlgItem(dialog, Team_Combo(player)), ai);
+#else
     bool ai = Is_AI_Player(dialog, AI_Combo(slot));
     if (!ai) {
         Select_Color(dialog, Color_Combo(player), -2);
@@ -129,7 +148,37 @@ void Update_Row(HWND dialog, int slot)
     }
     EnableWindow(GetDlgItem(dialog, Color_Combo(player)), ai);
     EnableWindow(GetDlgItem(dialog, Country_Combo(player)), ai);
+#endif
 }
+
+#if RA2_YURI
+// gamemd.exe 0x006ACD60 (inferred name, __fastcall dialog): the team
+// combos usable only when the mode allows allies; a computer row's only
+// with a computer player in it.
+void Enable_Teams(HWND dialog)
+{
+    bool allies = SessionGameMode != 0 && SessionGameMode->AlliesAllowed;
+    HWND own = GetDlgItem(dialog, Team_Combo(0));
+    if (own == NULL)
+        return;
+    EnableWindow(own, allies);
+    for (int slot = 0; slot < kRows; slot++) {
+        HWND team = GetDlgItem(dialog, Team_Combo(slot + 1));
+        if (team != NULL)
+            EnableWindow(team, allies && Selected_Data(dialog, AI_Combo(slot)) != -1);
+    }
+}
+
+// The tail of gamemd.exe 0x006ADDF0: every computer row's team set to
+// the mode's computer team.
+void Select_AI_Teams(HWND dialog)
+{
+    if (dialog == NULL || SessionGameMode == 0)
+        return;
+    for (int player = 1; player < 8; player++)
+        Select_Team(dialog, Team_Combo(player), SessionGameMode->AI_Team());
+}
+#endif
 
 // game.exe 0x00683920 (inferred name Hide_Rows, __fastcall dialog,
 // first): the computer rows from player `first` on emptied and hidden.
@@ -147,6 +196,11 @@ void Hide_Rows(HWND dialog, int first)
         ShowWindow(GetDlgItem(dialog, Flag_Picture(player)), SW_HIDE);
         ShowWindow(GetDlgItem(dialog, Country_Combo(player)), SW_HIDE);
         ShowWindow(GetDlgItem(dialog, Color_Combo(player)), SW_HIDE);
+#if RA2_YURI
+        // gamemd.exe 0x006AE080: the start and team combos too.
+        ShowWindow(GetDlgItem(dialog, Start_Combo(player)), SW_HIDE);
+        ShowWindow(GetDlgItem(dialog, Team_Combo(player)), SW_HIDE);
+#endif
     }
 }
 
@@ -161,6 +215,11 @@ void Show_Rows(HWND dialog, int first, int count)
         ShowWindow(GetDlgItem(dialog, Flag_Picture(player)), SW_SHOW);
         ShowWindow(GetDlgItem(dialog, Color_Combo(player)), SW_SHOW);
         ShowWindow(GetDlgItem(dialog, Country_Combo(player)), SW_SHOW);
+#if RA2_YURI
+        // gamemd.exe 0x006ADF00: the start and team combos too.
+        ShowWindow(GetDlgItem(dialog, Start_Combo(player)), SW_SHOW);
+        ShowWindow(GetDlgItem(dialog, Team_Combo(player)), SW_SHOW);
+#endif
         Update_Row(dialog, slot);
     }
 }
@@ -174,6 +233,9 @@ void Fit_Rows(HWND dialog, int before, int after)
         Show_Rows(dialog, before, extra);
     else if (extra < 0)
         Hide_Rows(dialog, after);
+#if RA2_YURI
+    Select_AI_Teams(dialog);  // gamemd.exe 0x006ADDF0
+#endif
 }
 
 // The preview of the session's map (a random map's RandMap.img is not
@@ -249,8 +311,21 @@ void Skirmish_Init(HWND dialog)
     Fill_Country_Combos(dialog);
     Init_Color_Table();
     Fill_Color_Combos(dialog);
+#if RA2_YURI
+    // gamemd.exe 0x006AE6E0: the start table and the team labels, the
+    // combos filled; the player's start "???" (0x004E53D0) and team -1
+    // (0x004E5E20: no item, the first stays).
+    Init_Start_Table();
+    Fill_Start_Combos(dialog);
+    Init_Team_Labels();
+    Fill_Team_Combos(dialog);
+#endif
     Select_Session_Country(dialog, 0);
     Select_Session_Color(dialog, 0);
+#if RA2_YURI
+    Select_Start(dialog, Start_Combo(0), -2);
+    Select_Team(dialog, Team_Combo(0), -1);
+#endif
     for (int slot = 0; slot < kRows; slot++) {
         int ai = Type_To_AI(SkirmishPrefs.SlotType[slot]);
         Select_Data(dialog, AI_Combo(slot), ai);
@@ -258,6 +333,12 @@ void Skirmish_Init(HWND dialog)
         if (ai == -1) {
             Select_Country(dialog, Country_Combo(player), -2);
             Select_Color(dialog, Color_Combo(player), -2);
+#if RA2_YURI
+            Select_Start(dialog, Start_Combo(player), -2);
+            Select_Team(dialog, Team_Combo(player), -2);
+            EnableWindow(GetDlgItem(dialog, Start_Combo(player)), FALSE);
+            EnableWindow(GetDlgItem(dialog, Team_Combo(player)), FALSE);
+#endif
             EnableWindow(GetDlgItem(dialog, Country_Combo(player)), FALSE);
             EnableWindow(GetDlgItem(dialog, Color_Combo(player)), FALSE);
         } else {
@@ -289,6 +370,15 @@ void Skirmish_Init(HWND dialog)
         SkirmishPrefs.ScenIndex = index;
     }
     int players = Scenario_Max_Players(SessionScenarioIndex);
+#if RA2_YURI
+    // gamemd.exe 0x006AEBDD..: the mode is the session's before the rows
+    // are fitted; the start table gets the map's positions, the start and
+    // team combos are refilled.
+    SessionGameMode = mode;
+    Reset_Start_Table(players);
+    Fill_Start_Combos(dialog);
+    Fill_Team_Combos(dialog);
+#endif
     if (SessionScenarioIndex == -1) {
         Hide_Rows(dialog, 1);
         Show_Rows(dialog, 1, players - 1);
@@ -296,6 +386,9 @@ void Skirmish_Init(HWND dialog)
     Fit_Rows(dialog, 8, players);
     SessionGameMode = mode;
     mode->Setup();
+#if RA2_YURI
+    Enable_Teams(dialog);  // gamemd.exe 0x006ACD60
+#endif
     Set_Mode_Label(dialog, mode);
     Set_Map_Label(dialog);
     // 0x005A7480: the list of network players (0x00A3FA7C) emptied; the
@@ -355,6 +448,14 @@ void Skirmish_Choose_Map(HWND dialog)
     }
     int before = oldmap == -1 ? 8 : Scenario_Max_Players(oldmap);
     int after = Scenario_Max_Players(SessionScenarioIndex);
+#if RA2_YURI
+    // gamemd.exe 0x006AD0..: the new mode, the start table for the new
+    // map, the start and team combos refilled before the rows are fitted.
+    SessionGameMode = MP_Game_Mode_Or_First(SessionGameModeID);
+    Reset_Start_Table(after);
+    Fill_Start_Combos(dialog);
+    Fill_Team_Combos(dialog);
+#endif
     if (oldmap == SessionScenarioIndex) {
         Hide_Rows(dialog, 1);
         Show_Rows(dialog, 1, after - 1);
@@ -368,6 +469,9 @@ void Skirmish_Choose_Map(HWND dialog)
     }
     Set_Mode_Label(dialog, MPGameModeClass::Get(SessionGameModeID));
     Set_Map_Label(dialog);
+#if RA2_YURI
+    Enable_Teams(dialog);  // gamemd.exe 0x006ACD60
+#endif
     Show_Preview(dialog);
     InvalidateRect(dialog, NULL, FALSE);
 }
@@ -449,6 +553,16 @@ void Skirmish_Leave(HWND dialog, int id, int *result)
     // the random countries and colours (0x00672BB0).
     Session_Make_Skirmish_Player();
     Session_Resolve_Random_Players();
+#if RA2_YURI
+    // gamemd.exe 0x006AD3..: the start positions and teams go into the
+    // session (computer slots 0x00A8B2DC/0x00A8B2FC, the player's node
+    // +0x5B/+0x63); the game start does not read them in the port yet.
+    if (id == kStart) {
+        RA2LogAlways("Skirmish starts/teams: player %d/%d", Start_Of(dialog, Start_Combo(0)),
+                     Team_Of(dialog, Team_Combo(0)));
+        RA2Log("unported: the YR start positions and teams at the game start (gamemd.exe 0x006AD3..)");
+    }
+#endif
     HWND speed = GetDlgItem(dialog, 0x529);
     if (speed != NULL)
         Current.GameSpeed = 6 - (int)SendMessageA(speed, TBM_GETPOS, 0, 0);
@@ -656,8 +770,21 @@ void Skirmish_Command(HWND dialog, int id, int code)
     for (int slot = 0; slot < kRows; slot++)
         if (id == AI_Combo(slot)) {
             Update_Row(dialog, slot);
+#if RA2_YURI
+            Enable_Teams(dialog);  // gamemd.exe 0x006ACF2A
+#endif
             return;
         }
+#if RA2_YURI
+    // gamemd.exe 0x006ADB92: a start position chosen (CBN_SELCHANGE).
+    if (Start_Combo_Player(id) != -1) {
+        if (code == CBN_SELCHANGE)
+            Start_Changed(dialog, id);
+        return;
+    }
+    if (Team_Combo_Player(id) != -1)
+        return;
+#endif
     if (id == kStart || id == kBack) {
         if (code == BN_CLICKED && result != 0)
             Skirmish_Leave(dialog, id, result);
@@ -824,10 +951,12 @@ bool Skirmish_AI_Beyond(int players)
 bool Skirmish_Dialog(void)
 {
     int result = -1;
-    // 0x0064BAC0 and the houses' vtable +0x64: the countries of the rules
-    // (RulesClass::Read_Sides, 0x0064BC10, is not ported).
+    // 0x0064BAC0 and the houses' vtable +0x64: the countries of the rules,
+    // then RulesClass::Read_Sides 0x0064BC10 (the countries' side indices,
+    // which Read_Scenario needs for the player's side).
     Rules_Read_Countries(*RuleINI);
     Read_House_Types(*RuleINI);
+    Rules_Read_Sides(*RuleINI);
 #if RA2_YURI
     Load_Coop_Setup_Art();  // gamemd.exe 0x006AE317
 #endif

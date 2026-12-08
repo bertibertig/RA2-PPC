@@ -1820,6 +1820,83 @@ MixFileClass *SideNCMix = 0;    // 0x00837504 SIDENC%02d.MIX (inferred name)
 // text colour, UI.INI's command bar and the sidebar's shapes (TabClass
 // vtable +0xD4, Init_For_House). Side -1 asks the CD for its number
 // (not ported: the port's data has no CDs).
+#if RA2_YURI
+MixFileClass *SideMDMix = 0;    // gamemd.exe 0x00884E70 SIDEC%02dMD.MIX (inferred name)
+
+// gamemd.exe 0x00534FA0: game.exe's function with the Yuri side. EVA gets
+// the side as it is (0x007534E0: 2 is Yuri's voice); the archives map the
+// Yuri side 2 to 1 (SIDEC02MD/SIDEC02/SIDENC02, the Soviet ones: Yuri's
+// own art is in them under other names, picked by Init_UI_Art through
+// Scen +0x34B8). SIDEC%02dMD.MIX (cached, optional) comes before
+// SIDEC%02d.MIX; the command bar is UIMD.INI's. The exe releases a fourth
+// archive (0x00884E68) that nothing the port reaches sets.
+bool Init_Side_Art(int side)
+{
+    VoxClass::Set_Side(side == -1 ? 0 : side);  // 0x007534E0
+    if (side == 2)
+        side = 1;
+    if (side == -1) {
+        RA2Log("unported: Init_Side_Art(-1), the side from the CD number");
+        side = 0;
+    }
+    RA2Log("Preparing Mixfiles for Side %02d", side);
+    if (SideMDMix != 0) {
+        RA2Log("Releasing %s", SideMDMix->Filename);
+        delete SideMDMix;
+        SideMDMix = 0;
+    }
+    if (SideMix != 0) {
+        RA2Log("Releasing %s", SideMix->Filename);
+        delete SideMix;
+        SideMix = 0;
+    }
+    if (SideNCMix != 0) {
+        RA2Log("Releasing %s", SideNCMix->Filename);
+        delete SideNCMix;
+        SideNCMix = 0;
+    }
+    char name[0x20];
+    wsprintfA(name, "SIDEC%02dMD.MIX", side + 1);
+    RA2Log("Initilizing %s", name);
+    {
+        CCFileClass file(name);
+        if (file.Is_Available())
+            SideMDMix = new MixFileClass(name, &FastKey);
+    }
+    if (SideMDMix != 0)
+        SideMDMix->Cache();
+    wsprintfA(name, "SIDEC%02d.MIX", side + 1);
+    RA2Log("Initilizing %s", name);
+    {
+        CCFileClass file(name);
+        if (file.Is_Available())
+            SideMix = new MixFileClass(name, &FastKey);
+    }
+    if (SideMix == 0) {
+        RA2Log("FAILED!");
+        return false;
+    }
+    SideMix->Cache();
+    wsprintfA(name, "SIDENC%02d.MIX", side + 1);
+    RA2Log("Initilizing %s", name);
+    {
+        CCFileClass file(name);
+        if (file.Is_Available())
+            SideNCMix = new MixFileClass(name, &FastKey);
+    }
+    Init_UI_Art();            // 0x0072F350
+    Set_UI_Text_Color(side);  // 0x0072F440 with the mapped side (Yuri: 1)
+    CCFileClass uifile(UI_INI_NAME);
+    CCINIClass ui;
+    if (ui.Load(uifile, false) == 0) {
+        RA2Log("Failed to load UIMD.INI!");
+        return false;
+    }
+    Rule.Read_AdvancedCommandBar(ui, SessionType != 0 && SessionType != 5);
+    Map.Init_For_House();
+    return true;
+}
+#else
 bool Init_Side_Art(int side)
 {
     if (side == -1) {
@@ -1870,6 +1947,7 @@ bool Init_Side_Art(int side)
     Map.Init_For_House();
     return true;
 }
+#endif
 
 // game.exe 0x00519E70 (__fastcall theater): the theater's archives and
 // palettes. GENERIC.MIX is mounted for every theater but SNOW when the one

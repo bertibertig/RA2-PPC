@@ -146,6 +146,12 @@ public:
     bool TiberiumDeathToVisceroid;  // +0x2237
     bool IgnoreGlobalAITriggers;    // +0x2238
     bool IsAllied;                  // +0x2239 (the player's side is 0)
+#if RA2_YURI
+    // gamemd.exe +0x34B8: the player's side index (0 Allied, 1 Soviet,
+    // 2 Yuri; HouseType +0xBC), set before Init_Side_Art (0x00684620,
+    // 0x00686B20). The port keeps IsAllied = (PlayerSide == 0) beside it.
+    int PlayerSide;
+#endif
     bool MultiplayerOnly;           // +0x223A
     bool IsRandom;                  // +0x223B
     int ScenarioIndex;              // +0x224C (Start_Scenario's argument)

@@ -87,5 +87,8 @@ unsigned char const *UI_Sidebar_Palette(void); // game.exe 0x006F45E0
 class Surface;
 void Draw_UI_Frame(Surface *surface, Rect const &window, bool open); // game.exe 0x006F4620
 ConvertClass *UI_Sidebar_Drawer(void);     // game.exe 0x006F45F0
+#if RA2_YURI
+ConvertClass *UI_Radar_Drawer(void);       // gamemd.exe 0x0072F510
+#endif
 
 #endif

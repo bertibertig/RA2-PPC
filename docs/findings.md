@@ -7108,6 +7108,63 @@ Red Alert II" holds only the Mental Omega mod). The RA2_YURI build
   0x2B898 (0x0083D560); RA2's 0x288CC saves count as old.
 
 
+## Phase 9 m9.3: Yuri interface (2026-12-08)
+
+- Side index: gamemd.exe keeps the player's side as an index at Scen
+  +0x34B8 (0 Allied, 1 Soviet, 2 Yuri; the constructor 0x00683610 sets 0,
+  the scenario clear leaves it). Read_Scenario 0x00684620 sets it from
+  the first player node's country's HouseType +0xBC (observer -3 counts
+  as country 0); most interface checks stay "== 0" against "!= 0", so
+  the port's Scen.IsAllied is "side == 0". Like game.exe's 0x0065EB40,
+  Read_Scenario_Data sets the side again for a session after the scenario
+  clear: the port missed that (both builds), so a session always loaded
+  the Allied side's art. The skirmish dialog (game.exe 0x00683BF0) reads
+  the countries and then RulesClass::Read_Sides 0x0064BC10; without the
+  second the re-created countries had side -1 until the scenario's rules
+  were read, so the side at Read_Scenario (loading screen text colour)
+  was always 0.
+- Init_Side_Art 0x00534FA0: EVA (VoxClass::Set_Side 0x007534E0) gets the
+  side as is; the archives map 2 to 1 (Yuri uses SIDEC02MD.MIX,
+  SIDEC02.MIX, SIDENC02.MIX); SIDEC%02dMD.MIX (0x00884E70) is optional
+  and cached before SIDEC; UIMD.INI. There is no SIDEC01MD.MIX.
+- Init_UI_Art 0x0072F350: side 2 loads UIBKGDY.PAL and RADARYURI.PAL
+  (the radar's own convert 0x00B0FBF8, getter 0x0072F510), the others
+  UIBKGD.PAL and SIDEBAR.PAL for the radar; then SIDEBAR.PAL,
+  OBSERVER.PAL and YRII.PAL (the last two not ported). Load_UI_Shapes
+  0x0072FA10: RADARY, BKGDSMY, BKGDMDY, BKGDLGY for side 2. Text colour
+  0x0072F440: Yuri FF,FF,00.
+- EVA: [Voices] entries have Yuri= (+0x2C) before Russian= and Allied=;
+  VoxClass::Speak 0x00752760 picks 0 Allied, 1 Russian, else Yuri
+  (cyur*.wav).
+- Loading screen 0x00552D60: country 9 YuriCountry uses ls%syuri.shp,
+  Name:YuriCountry, LoadBrief:YuriCountry; the palette comes from the
+  country (0x0072B530: MPLSU/K/F/G/UK/L/I/C/R, MPYLS for Yuri, MPLSOBS
+  for the observer). The YR loading screen also draws a map preview and
+  reads an INI (not ported). Yuri's flag yrii.pcx is preloaded after
+  obsi.pcx (0x0061F324).
+- Cameos: Init_Bulk_Data 0x00531680 caches CONQMD, CONQUER, CAMEOMD (in
+  LANGMD.MIX) and CAMEO. The port cached only CONQUER and CAMEO, so YR's
+  new cameos (Guardian GI GDGIICON in ALL01's infantry tab, and every
+  other YR-only cameo) showed "MISSING CAMEO" (dd6c333).
+- Skirmish 0x102 (gamemd.exe): new columns Start (0x6A3..0x6A8, 0x6AA,
+  0x6AB; GDlgSupp 0x004E4E60..0x004E5900) and Team (0x76D..0x774;
+  0x004E5940..0x004E6030). Start lists "???" (GUI:RandomAsSymbols, data
+  -2) and the map's free or owned positions 1..8; Team lists "---"
+  (GUI:NoneAsSymbols) when the mode's vtable +0x28 < 0, then A..D. The
+  mode's constructor 0x005D5B60 reads [MultiplayerDialogSettings]
+  AlliesAllowed (+0x3C) and MustAlly (+0x3F) of its rules INI: +0x28 is
+  MustAlly ? 0 : -2, +0x2C (a computer row's team) AlliesAllowed ? 3
+  (D) : -2. Empty rows hide both columns. YR's skirmish modes: Schlacht
+  (MPBattleMD), Jeder gegen jeden (MPFreeForAllMD), Team-Bündnis
+  (MPTeamMD, MustAlly).
+- Combo text (0x005F54FF, game.exe and gamemd.exe): drawn into the whole
+  field from x+2, the arrow not left out; the port's narrower rect broke
+  "???" into two lines.
+- HouseClass constructor (gamemd.exe 0x004F6455..): the house's side
+  (+0x1E8) keeps 0, 1 and 2 (game.exe only 0 and 1); a Yuri house had -1.
+- Short game (gamemd.exe HouseClass::AI 0x004F8440): the defeat check
+  counts BaseUnit[0..2] (the PCV too); with two a Yuri player lost at
+  frame 1.
 ## Phase 9 m9.5: the English Steam install (2026-12-08)
 
 The owner's English data: the Steam install "Command & Conquer Red Alert

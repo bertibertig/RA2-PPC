@@ -336,6 +336,9 @@ void ScenarioClass::Init(void)
     TiberiumDeathToVisceroid = true;
     IgnoreGlobalAITriggers = false;
     IsAllied = true;
+#if RA2_YURI
+    PlayerSide = 0;  // gamemd.exe 0x00683610
+#endif
     MultiplayerOnly = false;
     IsRandom = false;
     StartingDropships = 0;
@@ -578,6 +581,18 @@ void Read_Mission_INI(void)
            Scen.BriefingLabel, length, Scen.LoadMessage, Scen.LoadBriefing, Scen.LoadScreen640, Scen.LoadScreen800);
 }
 
+// 0x0065EB40.. / 0x0065C7D0.. (gamemd.exe 0x00684620): a session's side is
+// the first player node's country's (the observer -3 counts as country
+// 0; without nodes the session's side choice).
+int Session_Player_Side(void)
+{
+    int country = SessionPlayerCount > 0 ? SessionPlayers[0].Country : SessionSide;
+    if (country == -3 || country < 0 || country >= HouseTypeClass::Count())
+        country = 0;
+    HouseTypeClass const *type = HouseTypeClass::Get(country);
+    return type != 0 && type->Side > 0 ? type->Side : 0;
+}
+
 // 0x0065F3A0..: the [Basic] Player house (Americans by default) is of
 // side 0.
 bool Player_House_Is_Allied(CCINIClass &ini)
@@ -590,6 +605,21 @@ bool Player_House_Is_Allied(CCINIClass &ini)
     HouseClass const *house = Houses[index];
     return house->Type != 0 && house->Type->Side == 0;
 }
+
+#if RA2_YURI
+// gamemd.exe 0x00686B20's side: the [Basic] Player house's type's side
+// index (0 when the house is unknown).
+int Player_House_Side(CCINIClass &ini)
+{
+    char name[0x20];
+    ini.Get_String("Basic", "Player", "Americans", name, sizeof(name));
+    int index = HouseClass::Find_Index_By_Name(name);
+    if (index == -1 || index >= Houses.Count())
+        return 0;
+    HouseClass const *house = Houses[index];
+    return house->Type != 0 && house->Type->Side > 0 ? house->Type->Side : 0;
+}
+#endif
 
 // game.exe 0x0065CDD0 (partial: the buildings' vtable +0x46C, the radar,
 // the anims): a campaign's view on its home waypoint, the tags on the
@@ -793,19 +823,44 @@ static bool Read_Scenario_Data(CCINIClass &ini)
     if (SessionType == 0) {
         HouseClass::Read_Scenario_Houses(ini);
         Scen.IsAllied = Player_House_Is_Allied(ini);
+#if RA2_YURI
+        Scen.PlayerSide = Player_House_Side(ini);  // gamemd.exe 0x00686B20
+#endif
+    } else {
+        // 0x0065EB40 (the clear above reset the side): a session's side
+        // again from the first player node before the side's art.
+        int side = Session_Player_Side();
+        Scen.IsAllied = side == 0;
+#if RA2_YURI
+        Scen.PlayerSide = side;
+#endif
     }
+#if RA2_YURI
+    // gamemd.exe 0x00534FA0: the side index (Scen +0x34B8; 2 Yuri).
+    Init_Side_Art(Scen.PlayerSide);
+#else
     // 0x0051A330: the side's archives, interface art, UI.INI and the
     // sidebar's shapes (0 Allied, 1 Soviet).
     Init_Side_Art(Scen.IsAllied ? 0 : 1);
+#endif
     Session_Loading_Progress(0x32);
     Scen.Read_INI(ini);
     Session_Loading_Progress(0x3A);
     // m5.6: the side again after Scen.Read_INI (the art when it changed).
     if (SessionType == 0) {
+#if RA2_YURI
+        int side = Player_House_Side(ini);
+        if (side != Scen.PlayerSide) {
+            Scen.PlayerSide = side;
+            Init_Side_Art(side);
+        }
+        Scen.IsAllied = side == 0;
+#else
         bool allied = Player_House_Is_Allied(ini);
         if (allied != Scen.IsAllied)
             Init_Side_Art(allied ? 0 : 1);
         Scen.IsAllied = allied;
+#endif
     }
     RA2Log("unported: 0x0068B410 (before the teams)");
     // m5.6: team types, scripts, task forces, triggers, tags, AI triggers.
@@ -927,7 +982,16 @@ bool Read_Scenario(char const *name)
     ProgressScreen.Manager = LoadProgress;
     // The player's side (HouseType +0xBC; countries 0..4 Allied, 5..8
     // Soviet in RULES.INI [Countries]).
+#if RA2_YURI
+    // gamemd.exe 0x00684620: the first player node's country (the
+    // observer -3 counts as 0) gives the side index (Scen +0x34B8: 0
+    // Allied, 1 Soviet, 2 Yuri). The campaign keeps 0 here; its side
+    // follows from the scenario's player house (Read_Scenario_Data).
+    int side = SessionType != 0 ? Session_Player_Side() : 0;
+    Scen.PlayerSide = side;
+#else
     int side = (SessionType != 0 && SessionSide >= 5) ? 1 : 0;
+#endif
     Scen.IsAllied = side == 0;
     LoadProgress->Side = side;
     LoadProgress->Load_Art();

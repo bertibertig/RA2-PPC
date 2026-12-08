@@ -1049,6 +1049,19 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       fährt zum Erz und baut sich dort auf. Ein zerstörter Sklavenminer
       lässt seine Sklaven frei (sie gehören dann dem Zerstörer). Ein eigener
       Sklavenminer (als Yuri) arbeitet genauso.
+- [ ] Yuris Rache Gefecht (Phase 9, m9.3, 38b251c):
+      Gefecht zeigt in den Spalten Start „???“ (einzeilig) und Team „---“
+      beim Spieler und „D“ beim Computer; leere Zeilen ohne Start/Team.
+      „Karte wählen“ bietet Schlacht, Jeder gegen jeden, Team-Bündnis.
+      Seite „Yuri“ wählen (Yuri-Flagge) und starten: Seitenleiste und
+      Radar im Yuri-Stil (Yuri-Logo im Radar), Ansagen mit Yuris
+      EVA-Stimme, das Spiel endet nicht sofort („Kurzes Spiel“ an).
+      Amerika und Russland unter YR mit ihrer eigenen Seitenleiste.
+- [ ] Gefecht als Sowjet (Phase 9, m9.3, 38b251c, auch der
+      deutsche RA2-Build): Russland/Kuba/Libyen/Irak gewählt zeigt im
+      Spiel die sowjetische Seitenleiste (vorher immer die alliierte).
+- [ ] YR-Bildsymbole (Phase 9, dd6c333): Alliierte Mission 1 zeigt im
+      Infanterie-Reiter den Panzerjäger mit Bild statt „MISSING CAMEO“.
 - [ ] Yuris Rache Superwaffen (Phase 9, m9.3, d84db77):
       Gefecht als Yuri. Psycho-Dominator: Yuri-Kopf über dem Ziel, bei
       etwa einem Fünftel der Animation Ring am Boden, Einheiten im Umkreis
