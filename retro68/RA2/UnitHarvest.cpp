@@ -357,6 +357,16 @@ bool FootClass::Can_Harvest_Cell(CellStruct const &cell)
         return false;
     if (p->LandType != LAND_TIBERIUM)
         return false;
+#if RA2_YURI
+    // Phase 9 m9.3, port: a slave (the only harvesting infantry) may enter
+    // its master's dock cell (Infantry.cpp Can_Enter_Cell, 0x006B0880),
+    // and a slave miner deployed on ore leaves ore under it, but the port's
+    // infantry cannot stand in a building's cell (Find_Infantry_Spot, the
+    // traversable buildings of 0x00481180 are not ported): ore under a
+    // building is not searched, else the slaves walk at it for good.
+    if (What_Am_I() == RTTI_INFANTRY && (p->OccupationFlags & OCCUPY_BUILDING) != 0)
+        return false;
+#endif
     return Can_Enter_Cell(p, -1, -1, 0, true) == MOVE_OK;
 }
 

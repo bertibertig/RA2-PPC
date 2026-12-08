@@ -739,7 +739,8 @@ bool DriveLocomotionClass::Process(void)
 // exe's per-object gate (PlayerScatter=, the SCATTER ability, [IQ]
 // Scatter) always passes. Without it the AI's infantry stood in the
 // refinery's dock lane and the harvesters waited for good.
-static void Drive_Scatter_Cell(FootClass *foot, CellClass *cell)
+// (Also the walker's MOVE_TEMP, WalkLocomotion.cpp.)
+void Drive_Scatter_Cell(FootClass *foot, CellClass *cell)
 {
     if (cell == 0)
         return;

@@ -7444,3 +7444,63 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   Yuri builds infantry and buildings; no attack on the player before frame
   30000. Americans (defeats the player at 10752) and Russians run as
   before.
+
+## Phase 9 m9.3: Yuri AI against the original (2026-12-08)
+
+- Reference: gamemd.exe under ra2ref (hidden Xvfb, null sink), skirmish on
+  XMP29U2 with the same seed (tools/ra2ref-peek/yrpeek.c sets the seed word
+  0x00A8ED98 that Init_Random 0x0052FC20 takes, and samples the houses,
+  their objects and money rises from outside every 500 frames), easy Yuri
+  AI against a passive Americans player, GameSpeed 0. Three runs, the same
+  result each time:
+  - The Yuri AI defeats the player at about frame 20900 (short game).
+  - Money 10000 is spent by frame ~7000, the house is broke from ~6000 to
+    ~12500, then rises to ~7000 by 20500.
+  - At most 3 slave miners / 15 slaves: YAREFN at ~1000, a second at
+    ~3000, the third by 6000; all three undeploy to SMIN at ~11000 when
+    their ore field is mined out and redeploy at new ore.
+  - At 20508: YACNST, 4 YAPOWR, YABRCK, 3 NATBNK, YAWEAP, NAPSIS, YATECH,
+    3 YAGGUN, YAPSYT, YAGRND, NACLON, YAGNTC, YAPPET, 3 YAREFN; 32
+    infantry (slaves included), ~5 vehicles. The Genetic Mutator countdown
+    shows at ~18000 and fires at ~20500 (the player's GIs are gone), then a
+    Yuri infantry and vehicle attack kills the MCV and the tanks.
+- Port before (phase9-yr-ai.txt, YuriCountry): no defeat by frame 50000.
+  Causes found:
+  - gamemd.exe 0x004FE3E0 (AI_Building, game.exe 0x004E9660) takes the
+    power plant by side: 0 GDIPowerPlant, 2 ThirdPowerPlant= (Rules
+    +0x8A8, YAPOWR), else NodRegularPower. The port knew only two sides,
+    so Yuri built NAPOWR. Ported (Rules.cpp ThirdPowerPlant, Base.cpp).
+  - Walker MOVE_TEMP (game.exe 0x0071E220 at 0x0071EBDE) calls
+    CellClass::ScatterContent 0x00476920 for the friends standing in the
+    next cell; the port's walker only waited. Yuri's idle infantry walled
+    the slaves in. Ported with DriveLocomotion.cpp's Drive_Scatter_Cell
+    (RA2 and YR).
+  - A slave that counts as home next to the dock (port deviation) went
+    into limbo with its walker's head-to spot still set; the Set_Head_To
+    after the next Unlimbo cleared the old spot instead of the new one,
+    and cells kept a phantom infantry bit for good (~55 such cells by mid
+    game). Limbo_Slave now clears the walker's destination after
+    Mark_All_Occupation_Bits(0).
+  - Ore under a building (the dock cell of a refinery deployed on ore, the
+    refinery's own cells): the exe's slaves enter the dock cell, the port's
+    infantry cannot stand in a building cell. Slaves walked at it for good
+    and the master's search (0x0070F8F0) kept finding it, so the miners
+    never moved on. Port: Can_Harvest_Cell refuses ore under a building
+    for infantry, and the building search skips it (YR only).
+  - Paths through the dock cells: InfantryClass Can_Enter_Cell (gamemd
+    0x0051BF90) lets a slave into its master's dock cells; the port's
+    path finder used them as a short cut and the walker then stood in
+    front of the building (Set_Head_To finds no spot). Port: the dock cell
+    is enterable only as the walk's destination.
+- Port after: the Yuri AI defeats the passive player at frame 21170
+  (original ~20900). Slave unloads per 5000 frames: 21/69/82/51 (80, 265,
+  302, 201 bales), the miners undeploy and move to new ore from frame
+  ~6900 (25 undeploys, 20 deploys by 21170; the original moved all three
+  once at ~11000, the port moves more often). Not compared yet: whether
+  the port's AI builds and fires the Genetic Mutator before the attack
+  (the port's win came from the attack).
+- Regressions (host): phase5-build, phase5-combat, phase5-super,
+  phase3-skirmish pass (RA2); phase9-yr-ai with Americans (defeat at
+  10752, unchanged) and Russians (defeat at 48117, before ~40700: the walker
+  scatter changes the run; close to the 50000 limit), phase9-yr-super,
+  phase9-yr-mind, phase9-yr-gattling pass.

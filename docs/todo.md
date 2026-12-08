@@ -2382,8 +2382,16 @@ slave miner")
 - [ ] HouseClass +0x158/+0x15C counters (0x00502A80 / 0x005025F0): the
       port counts on demand; the AI's extra refineries in the base plan
       (0x005054B0, AIExtraRefineries=).
-- [ ] The Yuri AI's base plan takes NAPOWR / NAPSIS (Soviet types) in
-      phase9-yr-ai.txt: check AIBasePlanningSide against side 2.
+- [x] The Yuri AI's base plan took NAPOWR: gamemd.exe 0x004FE3E0 takes
+      ThirdPowerPlant= for side 2 (NAPSIS is Yuri's in rulesmd.ini).
+- [x] Yuri AI against the original (docs/findings.md "Phase 9 m9.3: Yuri
+      AI against the original"): the original wins at ~20900, the port at
+      21170 (walker scatter, phantom infantry bits, ore under buildings,
+      dock-cell paths).
+- [ ] Compare the Yuri AI's Genetic Mutator / Psychic Dominator use with
+      the original (the original fires the Mutator at ~20500 in
+      phase9-yr-ai.txt); the port's miners undeploy more often than the
+      original's (25 vs 3 by frame 21000).
 - [ ] Slave miner on the PowerBook (frame time with 2-4 managers).
 
 m9.3 — YR combat (units and buildings; docs/findings.md "Phase 9 m9.3:
