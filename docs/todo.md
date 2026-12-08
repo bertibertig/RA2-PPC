@@ -2452,6 +2452,20 @@ English (m9.5)
       host with English texts.
 - [ ] gamemd.exe coverage: second look (Phase 0 note).
 
+m9.6 — Yuri's Revenge on the PowerBook
+- [x] RA2_FAST yields once per frame on the Mac (694cb58): without it
+      macdbg's agent stopped answering during a fast test game.
+- [ ] **Freeze on the PowerBook in phase9-yr-ai (Yuri player vs Soviet AI,
+      2026-12-08, build before the Yuri AI fixes):** the game ran ~13 min
+      (game frame ~19700), then the Mac stopped answering on the network.
+      The free memory of the game partition was ~10 MB after the YR load
+      and fell to 7.5 MB (RA2 at 800x600: ~32 MB free in combat, Phase 8);
+      YR caches more (CONQMD/CAMEOMD since m9.3, rulesmd/artmd). Fetch the
+      Mac's RA2PPC-Debug.log after the restart; measure the memory and
+      decide the partition size / caching for YR (docs/requirements.md).
+- [ ] YR frame rate on the PowerBook (Phase 8 budget: busy battle at
+      800x600 within 33 ms busy per frame), the 8.6 check (DingusPPC).
+
 ## Final polish (later)
 
 Small deviations found while comparing with Windows go here.
