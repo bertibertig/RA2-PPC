@@ -385,7 +385,14 @@ void SlaveManagerClass::AI(void)
     TechnoClass *owner = Owner;
     Slaves_AI();
     Master_AI();
-    // Port: the state changes in the debug log.
+    // Port: the state changes in the debug log (RA2_SLAVE_TRACE=1).
+    static int trace = -1;
+    if (trace < 0) {
+        char const *v = RA2GetEnv("RA2_SLAVE_TRACE");
+        trace = v != 0 && v[0] == '1';
+    }
+    if (!trace)
+        return;
     if (State != state)
         RA2Log("m9.3: %s %ld master %d -> %d (frame %d)", owner->Name(), owner->UniqueID, state, State, Frame);
     for (int i = 0; i < NodeCount; i++) {

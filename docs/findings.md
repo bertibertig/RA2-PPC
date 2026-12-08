@@ -7332,3 +7332,58 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   BPLN, AirstrikeRechargeTime=100; AirstrikeClass 0x0041D6E0..0x0041DD50),
   the bio reactor fate, Guardian GI / Siege Chopper deploy, PoweredUnit,
   OpenTopped firing, Virus cloud, Psychic Sensor.
+
+## Phase 9 m9.3: slave miner (2026-12-08)
+
+- SlaveManagerClass (vtable 0x007F31C8, 0x64 bytes, RTTI 0x48, vector
+  0x00B0B5F0): +0x24 owner, +0x28 slave type, +0x2C count, +0x30 regen,
+  +0x34 reload, +0x38 vector of SlaveControl* (0x14 bytes: slave, state,
+  timer; count +0x48), +0x50 update timer (10 frames), +0x5C master state,
+  +0x60 the frame READY was set (0x7FFFFFFF otherwise). TechnoClass +0x2D8
+  manager, +0x2DC the slave's master.
+- Slave states: 0 ready (in the master), 1 scan (SlaveMinerSlaveScan=; none:
+  home), 2 walk to the ore (on ore: Harvest), 3 harvest (full: archive the
+  cell, home; off ore: Guard, scan), 4 home (at the dock with no NavCom:
+  unload, Limbo, 5; re-route when the NavCom is more than
+  ApproachTargetResetMultiplier= cells from the dock, read as an integer:
+  "1.5" is 1), 5 reload (SlaveReloadRate=, full strength), 6 dead
+  (SlaveRegenRate=, then a new slave).
+- Master states: 0 ready (a building not selling/constructing: 5), 1 scan
+  (SlaveMinerLongScan=, deploy spot by NearByLocation with the DeploysInto
+  foundation), 2 drive (then deploy), 3 deploy retry (30 frames), 4
+  deploying (building BState != 0: 5), 5 deployed (slaves out; no ore within
+  SlaveMinerShortScan= and a deploy spot SlaveMinerScanCorrection= cells
+  better: undeploy), 6 undeploying (the unit: stop the slaves, 1).
+- The dock: a unit's cell; a building's cell + (width - 1, height / 2), also
+  the master's cell north of it (0x006B0880; InfantryClass Can_Enter_Cell
+  lets the slave in).
+- Unload (0x00522D50): per tiberium, bonus = purifiers x PurifierBonus x
+  amount, purifiers = the house's + AIVirtualPurifiers=[difficulty] for a
+  computer house in multiplayer. Slave Mission_Harvest (0x00522E70): one
+  bale per HarvestRate= frames (SLAV 150), the Shovel sequence 0x26.
+- Master's death (TechnoClass Take_Damage 0x00701900): slaves to the
+  killer's house, else the given house, else the house of the Civilian side,
+  else C4Warhead death; slaves inside are removed; SlavesFreeSound=.
+- YR AI_Unit 0x004FEA60: limit = HarvestersPerRefinery=[difficulty] x
+  resource destinations (HouseClass +0x15C; AISlaveMinerNumber= when no
+  refinery is ownable) against the gatherers (+0x158); a country without a
+  harvester builds its first ownable refinery's UndeploysInto= while the
+  gatherers are fewer than AISlaveMinerNumber=. YR Money_Urgency
+  0x004FD9A0 asks the destinations, not the first two refineries.
+- AI triggers (0x0041E720): Side 3 = the house's side 2 (Yuri); a trigger
+  is base defense when either team is (game.exe 0x0041C990: both). Yuri's
+  "Guard - Basic" triggers pair a defense team with a non-defense one, and
+  with UseMinDefenseRule the AI takes only defense triggers first: without
+  the YR rule Yuri never made a team.
+- Port deviations: the port's infantry cannot stand in a building's cell,
+  so a slave that cannot come out at the dock uses the nearest free cell and
+  a slave next to the dock counts as home; the undeploy swaps building and
+  unit at once (no build-down anim) at the cell the deploying unit stood
+  on; the drive's target is also the archive, so the AI's Area Guard does
+  not pull the miner back to the factory.
+- Host, phase9-yr-ai.txt, YuriCountry vs. a passive Americans player: the
+  first YAREFN undeploys at frame 1791 and deploys on ore at 2221, the AI's
+  SMIN deploys at 4960, 110 slave unloads (11000 credits) by frame 30000;
+  Yuri builds infantry and buildings; no attack on the player before frame
+  30000. Americans (defeats the player at 10752) and Russians run as
+  before.

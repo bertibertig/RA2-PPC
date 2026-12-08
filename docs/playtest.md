@@ -1041,6 +1041,14 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
       abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
       Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.
+- [ ] Yuris Rache Sklavenminer (Phase 9, m9.3, noch nicht committet):
+      Gefecht als Alliierte gegen einen Computer-Yuri. Die Yuri-Raffinerie
+      (bzw. der Sklavenminer) lässt fünf Sklaven heraus, die zum Erz laufen,
+      schaufeln, zurücklaufen und verschwinden; Yuris Geld steigt um je
+      100. Ohne Erz in der Nähe wird die Raffinerie wieder zum Minenfahrzeug,
+      fährt zum Erz und baut sich dort auf. Ein zerstörter Sklavenminer
+      lässt seine Sklaven frei (sie gehören dann dem Zerstörer). Ein eigener
+      Sklavenminer (als Yuri) arbeitet genauso.
 - [ ] Yuris Rache Superwaffen (Phase 9, m9.3, d84db77):
       Gefecht als Yuri. Psycho-Dominator: Yuri-Kopf über dem Ziel, bei
       etwa einem Fünftel der Animation Ring am Boden, Einheiten im Umkreis

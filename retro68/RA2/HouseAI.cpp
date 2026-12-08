@@ -879,7 +879,14 @@ bool Trigger_Valid(AITriggerTypeClass const *trigger, HouseClass *house, HouseCl
     TeamTypeClass const *team2 = trigger->Team2;
     if (team1 == 0)
         return false;
+#if RA2_YURI
+    // Phase 9 m9.3: gamemd.exe 0x0041E720 counts a trigger as base defense
+    // when either team is (game.exe: the first, and the second if any);
+    // Yuri's guard triggers pair a defense team with a non-defense one.
+    bool defense = team1->IsBaseDefense || (team2 != 0 && team2->IsBaseDefense);
+#else
     bool defense = team1->IsBaseDefense && (team2 == 0 || team2->IsBaseDefense);
+#endif
     if (enemy == 0
         || (AIRule.UseMinDefenseRule && house->BaseDefenseTeams < AIRule.MinimumAIDefensiveTeams[Diff(house)])) {
         if (!defense)
