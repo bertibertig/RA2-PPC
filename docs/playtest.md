@@ -1041,7 +1041,7 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
       abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
       Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.
-- [ ] Yuris Rache Sklavenminer (Phase 9, m9.3, noch nicht committet):
+- [ ] Yuris Rache Sklavenminer (Phase 9, m9.3, c688308):
       Gefecht als Alliierte gegen einen Computer-Yuri. Die Yuri-Raffinerie
       (bzw. der Sklavenminer) lässt fünf Sklaven heraus, die zum Erz laufen,
       schaufeln, zurücklaufen und verschwinden; Yuris Geld steigt um je
