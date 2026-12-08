@@ -1331,8 +1331,15 @@ bool HouseClass::Persist_Extra(PersistStream &stream)
     Persist_Skip_Vector(stream, 4);  // Cells_38
     // The 12 CounterClasses (Save 0x00491DB0 / Load 0x00491E10: count +
     // count ints): owned, active and factory-produced types per kind.
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < 12; i++) {
+#if RA2_YURI
+        // gamemd.exe's CounterClass::Save 0x0049FB70 writes its total
+        // (+0x10) first.
+        int total = 0;
+        stream.I32(total);
+#endif
         Persist_Skip_Vector(stream, 4);
+    }
     if (stream.Failed)
         return false;
     // +0x19C the supers (the SuperClass objects follow in their own list).
@@ -1371,9 +1378,18 @@ bool HouseClass::Persist_Extra(PersistStream &stream)
     Persist_Skip_Vector(stream, 8);
     // +0x50 conyards, +0x68 buildings, +0x80 repair bays, +0x98 grinders,
     // +0xB0 absorbers (the port walks Buildings instead).
+#if RA2_YURI
+    // gamemd.exe 0x00504080: eleven building vectors (+0x54 .. +0x144),
+    // then +0x170, whose items are written as the pointer and two shorts
+    // of the item (8 bytes each).
+    for (int i = 0; i < 11; i++)
+        Persist_Skip_Vector(stream, 4);
+    Persist_Skip_Vector(stream, 8);
+#else
     for (int i = 0; i < 5; i++)
         Persist_Skip_Vector(stream, 4);
-    // +0x56CC: an optional COM object (OleSaveToStream); 0 in every save
+#endif
+    // +0x56CC (gamemd.exe +0x57E0): an optional COM object (OleSaveToStream); 0 in every save
     // seen. Not ported: a save with one fails to load.
     unsigned flag = 0;
     if (!stream.U32(flag))

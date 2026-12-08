@@ -1,0 +1,30 @@
+# m9.4: a Yuri's Revenge save written by gamemd.exe 1.001 (the ra2ref
+# reference) loads in the RA2_YURI build during a game and the game plays
+# on. Starts the skirmish of phase9-yr-persist.txt, loads the save named
+# by RA2_LOAD_FILE at frame 100 (copied into the bundle first; saves never
+# enter the repository), saves it again at once (RA2_RESAVE_FILE, for
+# tools/save_compare.py) and plays on for about a minute.
+#   cp $RA2REF_DIR/yr-saves/YR_SKIRMISH.SAV .host-out-yuri/bundle/MENULOAD.SAV
+#   RA2_YURI=1 RA2_LOAD_FILE=MENULOAD.SAV RA2_RESAVE_FILE=YRRESAVE.SAV \
+#   RA2_HOST_SCRIPT=$PWD/tests/autotest/phase9-yr-load-windows.txt \
+#       tools/host_run.sh
+timeout 900
+env RA2_SEED 0x0017F21C
+env RA2_SKIRMISH_MAP XMP29U2.MAP
+env RA2_SKIRMISH_PLAYERS 2
+env RA2_LOAD_AT_FRAME 100
+fail_log FAILED
+fail_log has no place in gamemd.exe's layout
+expect_log 300000 Saveload: load of
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 304
+wait_log Saveload: load of
+move 700 580
+wait 4000
+shot p9-yr-loadwin-s00-loaded.bmp
+wait 60000
+shot p9-yr-loadwin-s01-played.bmp
+quit

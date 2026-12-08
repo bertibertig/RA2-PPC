@@ -1088,3 +1088,12 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
 - [ ] Klonfabrik (Phase 9, m9.3, d0bf93f; auch RA2): mit
       Klonfabrik kommt jeder Infanterist aus der Kaserne ein zweites Mal
       aus der Klonfabrik (zwei Fabriken: zweimal).
+- [ ] Yuris Rache Spielstände (Phase 9, m9.4, noch nicht committet):
+      Einen mit dem Original (Yuris Rache 1.001) gespeicherten Gefecht-
+      Spielstand ins Spielverzeichnis legen; „Einsatz laden“ zeigt ihn,
+      Laden startet das Gefecht mit Einheiten, Gebäuden, Geld und
+      Seitenleiste wie beim Speichern, das Spiel läuft weiter (KI baut und
+      greift an, Sklavenminer arbeiten, Gedankenkontrolle bleibt). Im Spiel
+      speichern, über das Menü wieder laden: gleicher Stand. Bekannt offen:
+      Kartenauslöser können nach dem Laden erneut auslösen. Deutscher
+      RA2-Build: Windows-Spielstände laden unverändert.

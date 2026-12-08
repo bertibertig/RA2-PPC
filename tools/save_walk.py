@@ -2,7 +2,7 @@
 """Structured parser of a Red Alert 2 save game (game.exe 1.006).
 
     python3 -I tools/save_walk.py FILE.sav [--blocks] [--objects] [--class NAME]
-                                           [--state FILE.bin] [--gametype N]
+                                           [--state FILE.bin] [--gametype N] [--yr]
 
 Follows Put_All 0x006558B0 block by block (re/formats/save.md): every
 non-object block, every vector count and every object with its class's
@@ -19,7 +19,11 @@ already decompressed state (tools/save_lzo.py) instead of a .sav;
 --gametype gives the GameType stream's value then (5 = skirmish: the
 session block is present). Numbers only; nothing is written.
 
-As a module: walk(state, gametype) -> Walk (blocks, objects, end).
+--yr parses a Yuri's Revenge save (gamemd.exe 1.001, Put_All 0x0067D300;
+re/formats/save.md "Yuri's Revenge"); it is chosen by itself when the
+"Internal Version" stream says 0x2B898.
+
+As a module: walk(state, gametype, yr) -> Walk (blocks, objects, end).
 """
 
 import os
@@ -375,8 +379,207 @@ VECTORS_4 = [
 ]
 
 
-def walk(state, gametype=0):
-    return Walk(state, gametype).walk()
+# --- Yuri's Revenge (gamemd.exe 1.001) ------------------------------------
+# Locomotor sizes in gamemd.exe (vtable slot 9): Jumpjet and Rocket grew.
+LOCO_SIZE_YR = dict(LOCO_SIZE, JumpjetLocomotionClass=0x98, RocketLocomotionClass=0x60)
+
+
+class WalkYR(Walk):
+    """Put_All 0x0067D300 of gamemd.exe. Same record format; other sizes,
+    more vectors and a few more classes (Airstrike, DiskLaser,
+    SlaveManager)."""
+
+    def __init__(self, state, gametype=0):
+        Walk.__init__(self, state, gametype)
+        self.known = {}
+        for row in classes("gamemd.exe"):
+            if row["clsid"] is not None and row["size"] is not None or (
+                    row["clsid"] is not None and row["class"] in LOCO_SIZE_YR):
+                self.known.setdefault(row["clsid"].bytes_le, row)
+
+    def obj(self):
+        r = self.r
+        at = r.p
+        clsid = r.bytes(16)
+        if clsid == b"\0" * 16:
+            return None
+        row = self.known.get(clsid)
+        if row is None:
+            raise Desync("unknown CLSID %s at %d" % (uuid.UUID(bytes_le=clsid), at))
+        name = row["class"]
+        old = r.u32()
+        size = row["size"] if row["size"] else LOCO_SIZE_YR.get(name)
+        if size is None:
+            raise Desync("%s at %d: no size" % (name, at))
+        img = r.bytes(size)
+        x0 = r.p
+        self.extras(name, img)
+        self.objects.append((at, name, old, size, r.p - x0))
+        return name
+
+    def extras(self, name, img):
+        r = self.r
+        if name in ("UnitTypeClass", "AircraftTypeClass", "InfantryTypeClass", "BuildingTypeClass"):
+            for _ in range(20):      # TechnoTypeClass 0x00716DC0: 9 inline, 11 helpers
+                r.vec(4)
+            if name == "InfantryTypeClass":   # 0x00524B60
+                r.vec(4)
+                r.vec(4)
+                r.vec(4)
+                r.bytes(0x5E8)       # *(+0xE3C): DoControls (more sequences)
+            elif name == "BuildingTypeClass":  # 0x00465300
+                r.vec(12)
+            return
+        if name == "HouseClass":     # 0x00504080
+            r.bytes(0x78)            # BaseClass 0x0042F070 at +0x5700
+            r.vec(16)
+            r.vec(4)
+            r.vec(4)
+            for _ in range(12):      # CounterClass 0x0049FB70 +0x5500..+0x55DC:
+                r.u32()              #   its +0x10 (the total), then the counts
+                r.vec(4)
+            r.vec(4)                 # +0x258
+            r.vec(4)                 # +0x3C
+            r.vec(8)                 # +0x5608
+            r.vec(8)                 # +0x5620
+            for _ in range(11):      # +0x54 .. +0x144 (0x18 apart)
+                r.vec(4)
+            r.vec(8)                 # +0x170: per item a pointer and two shorts
+            flag = r.u32()           # +0x57E0 != 0
+            if flag:
+                self.obj()
+            return
+        if name in ("WarheadTypeClass", "WeaponTypeClass"):  # 0x0075E2C0 / 0x00772EB0
+            for _ in range(3):
+                r.vec(4)
+            return
+        if name == "CaptureManagerClass":  # 0x004728E0: {controlled, node} pairs
+            r.vec(8)
+            return
+        if name == "SlaveManagerClass":    # 0x006B1300: 0x14-byte slave nodes
+            r.vec(0x14)
+            return
+        if name in ("AirstrikeClass", "DiskLaserClass"):
+            return
+        Walk.extras(self, name, img)
+
+    def scenario(self):
+        # 0x00689310: the 0x3740-byte image, then three vectors.
+        self.r.bytes(0x3740)
+        for _ in range(3):
+            self.r.vec(4)
+
+    def rule(self):
+        # 0x00674730: the 0x18C0-byte image, 28 inline and 78 helper type
+        # lists, then 16 x 3 bytes (0x006614F0).
+        self.rule_image = self.r.bytes(0x18C0)
+        for _ in range(28 + 78):
+            self.r.vec(4)
+        self.r.bytes(16 * 3)
+
+    def map(self):
+        r = self.r
+        # MouseClass 0x005BE6D0 (Radar 0x00656AC0, Display 0x004AE720).
+        for _ in range(5):
+            r.vec(4)
+        r.vec(8)
+        r.vec(4)
+        r.bytes(16)
+        r.u32()
+        img = self.map_image = r.bytes(0x556C)
+        r.bytes(u32at(img, 0x6C) * 4)
+        for _ in range(13):
+            r.bytes(u32at(img, 0x4C) * 2)
+        r.vec(16)                    # +0x60/+0x54
+        n = r.count()
+        for _ in range(n):
+            self.obj()
+        r.vec(4)                     # +0x116C/+0x1160
+        r.vec(4)                     # +0xE4/+0xD8
+        return n
+
+    def globals(self):
+        r = self.r
+        # 0x0067F7E0
+        r.bytes(12)
+        r.vec(4)
+        r.bytes(0x1B0)
+        r.bytes(1 + 4 + 4 + 4 + 1 + 4 + 4 + 4 + 4 + 4 + 4 * 4)   # 0x00539890: four more ints
+        r.vec(4)
+        r.vec(4)
+        r.vec(4)
+        r.vec(4)
+        r.vec(4)
+        r.bytes(0x4C + 0x4C + 0x98 + 0x13 + 0x400 + 4)
+
+    def veinholes(self):
+        r = self.r
+        # 0x0074ED60
+        n = r.count()
+        cells = (u32at(self.map_image, 0xF8) + 4) * u32at(self.map_image, 0xF4) * 2
+        r.bytes(cells)
+        per = u32at(self.rule_image, 0xDC) * 8
+        for _ in range(n):
+            r.u32()
+            r.bytes(0x108)
+            r.bytes(cells)
+            r.bytes(per)
+            r.u32()
+            r.vec(4)
+        return n
+
+    def walk(self):
+        b = self.block
+        b("Scenario 0x00689310", self.scenario)
+        self.raw("0x004C6340", 0x44)
+        b("Rule 0x00674730", self.rule)
+        self.vector("AnimTypes 0x008B4154")
+        b("Map 0x005BE6D0", self.map)
+        self.vector("Tubes 0x008B413C")
+        b("globals 0x0067F7E0", self.globals)
+        b("Logic 0x00551B20", lambda: self.r.vec(4))
+        b("Tactical", lambda: (self.obj(), 1)[1])
+        for addr in YR_VECTORS_1 + YR_VECTORS_2:
+            self.vector("0x%08X" % addr)
+        b("SuperTimers 0x00A83D54", lambda: self.r.vec(4))
+        b("0x008B41E4", lambda: self.r.vec(4))
+        for addr in YR_VECTORS_3:
+            self.vector("0x%08X" % addr)
+        b("Veinholes 0x0074ED60", self.veinholes)
+        b("0x006607D0", lambda: (self.r.vec(0x40), self.r.u32())[0])
+        for addr in YR_VECTORS_4:
+            self.vector("0x%08X" % addr)
+        b("0x00413850", lambda: sum(self.r.vec(4) for _ in range(400)))
+        b("Kamikaze 0x0054E750", lambda: self.r.vec(8))
+        b("Bombs 0x004391C0", lambda: self.r.vec(4) + self.r.vec(4))
+        for addr in YR_VECTORS_5:
+            self.vector("0x%08X" % addr)
+        if self.gametype == 5:
+            b("Session 0x0069B560", lambda: self.r.bytes(self.r.u32()) and None)
+        b("0x00751620", lambda: self.r.vec(16))
+        b("VoxClass 0x007533B0", lambda: self.r.bytes(8) and None)
+        b("0x00721010", lambda: self.r.bytes(8) and None)
+        return self
+
+
+# gamemd.exe Put_All's inline vector loops, in order (data addresses).
+YR_VECTORS_1 = [0x00A83C9C, 0x00A8022C, 0x008B410C, 0x00A83CE4, 0x00A8E34C, 0x00A83DEC,
+                0x00A83C6C, 0x00A8EB44, 0x00A8B21C, 0x00A8E394, 0x00A8E9AC, 0x00A8E8D4,
+                0x00A8ECA4, 0x008B40EC, 0x008B41CC, 0x008872B4, 0x00B0E784, 0x00B0E724,
+                0x008B417C, 0x00A8EAEC, 0x00A8B204, 0x00B0E65C, 0x00B0F1A4]
+# The helpers 0x0067FDF0..0x006807F0 (vector passed in edx).
+YR_VECTORS_2 = [0x00A83E30, 0x00A8EB28, 0x00887388, 0x008874C0, 0x00887568, 0x00A83D98,
+                0x00A83DC8, 0x00A83D68, 0x00A80208, 0x00A83C80, 0x00A8ED40, 0x00B72608,
+                0x00A8EC18, 0x00A83D80, 0x00ABCA10, 0x008B4190, 0x008B4120, 0x00B0F4E8,
+                0x008A3870, 0x00A8E330, 0x00A83CB8]
+YR_VECTORS_3 = [0x00A8E318, 0x00A8E988, 0x008B3D10, 0x0088A0F0, 0x00A8EC38]
+YR_VECTORS_4 = [0x0089E0F0, 0x008A0208, 0x00AC4910, 0x00B0EC60, 0x00889FB8, 0x00B0B880,
+                0x00B0B5F0]
+YR_VECTORS_5 = [0x0089C668, 0x00B04BD0]
+
+
+def walk(state, gametype=0, yr=False):
+    return (WalkYR if yr else Walk)(state, gametype).walk()
 
 
 def main(argv):
@@ -384,6 +587,7 @@ def main(argv):
         print(__doc__)
         return 2
     gametype = 0
+    yr = "--yr" in argv
     if "--state" in argv:
         state = open(argv[argv.index("--state") + 1], "rb").read()
         if "--gametype" in argv:
@@ -393,8 +597,10 @@ def main(argv):
         state = decompress_contents(streams["CONTENTS"])
         if "GameType" in streams:
             gametype, = struct.unpack_from("<I", streams["GameType"])
+        if "Internal Version" in streams and struct.unpack_from("<I", streams["Internal Version"])[0] == 0x2B898:
+            yr = True
     only = argv[argv.index("--class") + 1] if "--class" in argv else None
-    w = Walk(state, gametype)
+    w = (WalkYR if yr else Walk)(state, gametype)
     error = None
     try:
         w.walk()

@@ -241,8 +241,13 @@ LocoSaveInfo const LocoSave[LOCO_KIND_COUNT] = {
     {"TeleportLocomotionClass", 0x4C, true},    // 0x006E1BE0
     {"MechLocomotionClass", 0x34, false},       // 0x00593300
     {"ShipLocomotionClass", 0x70, true},        // 0x0067AB80
+#if RA2_YURI
+    {"JumpjetLocomotionClass", 0x98, false},    // gamemd.exe 0x0054DF90 (m9.4)
+    {"RocketLocomotionClass", 0x60, false},     // gamemd.exe 0x006635B0
+#else
     {"JumpjetLocomotionClass", 0x90, false},    // 0x00531320
     {"RocketLocomotionClass", 0x58, false},     // 0x0063ED30
+#endif
 };
 
 LocomotorKind Loco_Kind_Of(PersistCLSID const &clsid)
@@ -297,6 +302,8 @@ bool Locomotor_Persist(PersistStream &stream, LocomotionClass *&loco)
             return false;
         }
         PersistImage image(data, size, false);
+        image.Class = LocoSave[kind].Name;
+        image.Layout = Persist_Layout(LocoSave[kind].Name);
         loco->Persist(image);
         stream.Write(data, (unsigned)size);
         free(data);
@@ -344,6 +351,8 @@ bool Locomotor_Persist(PersistStream &stream, LocomotionClass *&loco)
     }
     Swizzle_Here_I_Am(id, loco);
     PersistImage image(data, size, true);
+    image.Class = LocoSave[kind].Name;
+    image.Layout = Persist_Layout(LocoSave[kind].Name);
     loco->Persist(image);
     free(data);
     if (LocoSave[kind].Piggyback) {

@@ -66,6 +66,7 @@
 #include "Script.h"
 #include "Session.h"
 #include "Side.h"
+#include "SlaveManager.h"
 #include "SpawnManager.h"
 #include "CaptureManager.h"  // Phase 7 (mind control)
 #include "Super.h"
@@ -86,6 +87,54 @@
 
 // Defined in other files (no header of theirs declares them).
 bool Ion_Storm_Persist(PersistStream &stream);    // 0x0051F3F0 (Ion.cpp)
+
+// The sizes of the non-object blocks: game.exe 1.006's, or in the Yuri's
+// Revenge build gamemd.exe 1.001's (Phase 9 m9.4; Put_All 0x0067D300,
+// re/formats/save.md "Yuri's Revenge").
+#if RA2_YURI
+enum {
+    SCENARIO_IMAGE = 0x3740,  // 0x00689310
+    RULES_IMAGE = 0x18C0,     // 0x00674730
+    RULES_LISTS = 28 + 78,    // inline and through the helpers 0x0067A3C0..
+    RULES_TAIL = 16 * 3,      // 0x006614F0 sixteen times
+    RULES_VEINHOLE = 0xDC,    // the image's veinhole count (0x0074ED60)
+    MAP_IMAGE = 0x556C,       // MouseClass 0x005BE6D0
+    MAP_ARRAYS = 13,          // the short arrays from +0x18
+    MAP_ARRAY_COUNT = 0x4C,   // their length
+    MAP_POINTERS = 0x6C,      // the cell pointer array's length
+    CRATE_TABLES = 0x4C + 0x4C + 0x98 + 0x13 + 0x400 + 4,  // 0x0067F7E0
+    VEINHOLE_IMAGE = 0x108,   // VeinholeMonsterClass
+    SESSION_SIZE = 0x12C      // 0x0069B560
+};
+#else
+enum {
+    SCENARIO_IMAGE = 0x2460,
+    RULES_IMAGE = 0x14C0,
+    RULES_LISTS = 83,
+    RULES_TAIL = 0,
+    RULES_VEINHOLE = 0xD4,
+    MAP_IMAGE = 0x4F3C,
+    MAP_ARRAYS = 12,
+    MAP_ARRAY_COUNT = 0x48,
+    MAP_POINTERS = 0x68,
+    CRATE_TABLES = 0x4C + 0x4C + 0x98 + 0x13 + 0x3C0 + 4,
+    VEINHOLE_IMAGE = 0xF0,
+    SESSION_SIZE = 0xEC
+};
+#endif
+
+// The scenario image's offset of game.exe's field `ra` (Load_Game peeks
+// at the scenario's file name and index before Get_All).
+int Scenario_Image_Offset(int ra)
+{
+    PersistLayout const *layout = Persist_Layout("ScenarioClass");
+    if (layout == 0)
+        return ra;
+    for (int i = 0; i < layout->Count; i++)
+        if (layout->Fields[i].Ra <= ra && ra < layout->Fields[i].Ra + layout->Fields[i].Size)
+            return layout->Fields[i].Yr + (ra - layout->Fields[i].Ra);
+    return ra;
+}
 
 // CONTENTS: blocks of u32 compressed size, u32 uncompressed size, LZO1X
 // data; 65,536 bytes of state per block (re/formats/save.md).
@@ -412,6 +461,10 @@ SkipClass const SkipClasses[] = {
     {"BuildingLightClass", 0, {0, 0}}, {"TemporalClass", 0, {0, 0}},
     {"TubeClass", 0, {0, 0}},          {"AlphaShapeClass", 0, {0, 0}},
     {"RadSiteClass", 0, {0, 0}},       {"BombClass", 0, {0, 0}},
+#if RA2_YURI
+    // gamemd.exe 0x0041D780 / 0x004A7C10: nothing after the image.
+    {"AirstrikeClass", 0, {0, 0}},     {"DiskLaserClass", 0, {0, 0}},
+#endif
 };
 
 bool Skip_Unported_Record(PersistStream &stream, unsigned start)
@@ -518,6 +571,17 @@ void Scenario_Persist(PersistImage &image)
     image.Bool(0x2239, Scen.IsAllied);
     image.Bool(0x223A, Scen.MultiplayerOnly);
     image.Bool(0x223B, Scen.IsRandom);
+#if RA2_YURI
+    // gamemd.exe keeps the player's side index (+0x34B8: 0 Allied, 1
+    // Soviet, 2 Yuri) where game.exe had its "allied" flag (m9.4).
+    {
+        PersistImage yr = image.Raw();
+        int side = Scen.IsAllied ? 0 : 1;
+        yr.I32(0x34B8, side);
+        if (image.Loading)
+            Scen.IsAllied = side == 0;
+    }
+#endif
     image.I32(0x224C, Scen.ScenarioIndex);
     image.I32(0x2250, Scen.StartingDropships);
     int *lighting[] = {&Scen.AmbientOriginal, &Scen.AmbientCurrent, &Scen.AmbientTarget, &Scen.Red,
@@ -553,22 +617,25 @@ void Scenario_Persist(PersistImage &image)
 bool Scenario_Block(PersistStream &stream)
 {
     Block = "Scenario";
+    PersistLayout const *layout = Persist_Layout("ScenarioClass");
     unsigned now = (unsigned)(GetTickCount() >> 4);  // SystemTimer (timeGetTime >> 4)
     if (Scen.ElapsedTimeStart != -1) {
         Scen.ElapsedTimeTotal += (int)(now - (unsigned)Scen.ElapsedTimeStart);
         Scen.ElapsedTimeStart = -1;
     }
-    unsigned char *data = (unsigned char *)calloc(1, 0x2460);
+    unsigned char *data = (unsigned char *)calloc(1, SCENARIO_IMAGE);
     if (data == 0)
         return false;
-    PersistImage image(data, 0x2460, stream.Loading);
+    PersistImage image(data, SCENARIO_IMAGE, stream.Loading);
+    image.Class = "ScenarioClass";
+    image.Layout = layout;
     if (stream.Loading) {
-        stream.Read(data, 0x2460);
+        stream.Read(data, SCENARIO_IMAGE);
         if (!stream.Failed)
             Scenario_Persist(image);
     } else {
         Scenario_Persist(image);
-        stream.Write(data, 0x2460);
+        stream.Write(data, SCENARIO_IMAGE);
     }
     free(data);
     for (int i = 0; i < 3; i++)
@@ -586,19 +653,22 @@ bool Rules_Block(PersistStream &stream)
 {
     Block = "Rules";
     if (stream.Loading) {
-        if (stream.Position + 0x14C0 > stream.Size)
+        if (stream.Position + RULES_IMAGE > stream.Size)
             return Fail(stream, "image");
         unsigned char p[4] = {0, 0, 0, 0};
-        stream.Peek(stream.Position + 0xD4, p, 4);
+        stream.Peek(stream.Position + RULES_VEINHOLE, p, 4);
         RuleVeinholeBytes = (int)(p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned)p[3] << 24));
         Persist_Log("Get_All: the rules image skipped (the port keeps RULES.INI's)");
     }
-    stream.Skip(0x14C0);
+    stream.Skip(RULES_IMAGE);
     int entries = 0;
-    for (int i = 0; i < 83; i++)
+    for (int i = 0; i < RULES_LISTS; i++)
         Unkept_Vector(stream, "Rules type lists", 4, &entries);
     if (stream.Loading && entries > 0)
-        Persist_Log("Get_All: the rules' 83 type lists (%d entries) skipped", entries);
+        Persist_Log("Get_All: the rules' %d type lists (%d entries) skipped", (int)RULES_LISTS, entries);
+    // gamemd.exe: sixteen 3-byte values after the lists (0x006614F0).
+    if (RULES_TAIL > 0)
+        Unkept(stream, "Rules 0x006614F0", RULES_TAIL);
     return !stream.Failed;
 }
 
@@ -628,12 +698,14 @@ bool Map_Block(PersistStream &stream)
     // The image: the port's map header fields (Map.h) at their offsets;
     // the counts of the arrays after it (+0x48, +0x68) and of the list
     // +0x5C are kept zero by the port.
-    unsigned char *data = (unsigned char *)calloc(1, 0x4F3C);
+    unsigned char *data = (unsigned char *)calloc(1, MAP_IMAGE);
     if (data == 0)
         return false;
-    PersistImage image(data, 0x4F3C, stream.Loading);
+    PersistImage image(data, MAP_IMAGE, stream.Loading);
+    image.Class = "MouseClass";
+    image.Layout = Persist_Layout("MouseClass");
     if (stream.Loading) {
-        stream.Read(data, 0x4F3C);
+        stream.Read(data, MAP_IMAGE);
         Map.Persist_Strips(image);  // the sidebar's cameos
         if (image.Get32(0xF0) != (unsigned)Map.MapSize.Width || image.Get32(0xF4) != (unsigned)Map.MapSize.Height)
             Persist_Log("Get_All: the save's map size %ux%u, the scenario's %dx%d", image.Get32(0xF0),
@@ -653,17 +725,17 @@ bool Map_Block(PersistStream &stream)
         image.I32(0x12C, Map.ArrayHeight);
         image.I32(0x13C, Map.CellArraySize);
         Map.Persist_Strips(image);
-        stream.Write(data, 0x4F3C);
+        stream.Write(data, MAP_IMAGE);
     }
     MapWidth = (int)image.Get32(0xF0);
     MapHeight = (int)image.Get32(0xF4);
-    unsigned pointers = image.Get32(0x68);
-    unsigned shorts = image.Get32(0x48);
+    unsigned pointers = image.Raw().Get32(MAP_POINTERS);
+    unsigned shorts = image.Raw().Get32(MAP_ARRAY_COUNT);
     free(data);
     if (stream.Failed)
         return Fail(stream, "image");
     Unkept(stream, "Map cell pointer array", pointers * 4);
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < MAP_ARRAYS; i++)
         Unkept(stream, "Map +0x18 arrays", shorts * 2);
     Unkept_Vector(stream, "Map +0x50", 16);
     // The cells (the map iterator 0x0055A550/0x0055A490; each one whose
@@ -728,7 +800,7 @@ bool Globals_Block(PersistStream &stream)
         return false;
     // The crate tables 0x007D38DC/0x007D3928/0x00851080/0x00851118 and
     // MissionControl 0x00A403B0 (rules data), 0x00AB9174.
-    Unkept(stream, "crate and mission tables", 0x4C + 0x4C + 0x98 + 0x13 + 0x3C0 + 4);
+    Unkept(stream, "crate and mission tables", CRATE_TABLES);
     return !stream.Failed;
 }
 
@@ -775,7 +847,7 @@ bool Veinhole_Block(PersistStream &stream)
     unsigned surface = (unsigned)((MapHeight + 4) * MapWidth * 2);
     stream.Skip(surface);
     for (int i = 0; i < count && stream.Loading; i++) {
-        stream.Skip(4 + 0xF0 + surface + (unsigned)RuleVeinholeBytes * 8 + 4);
+        stream.Skip(4 + VEINHOLE_IMAGE + surface + (unsigned)RuleVeinholeBytes * 8 + 4);
         Unkept_Vector(stream, "veinhole", 4);
     }
     if (stream.Loading && count > 0)
@@ -901,6 +973,52 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "TriggerTypes", TriggerTypes);
     ok = ok && Objects(stream, "Triggers", Triggers);
     ok = ok && Objects(stream, "AITriggerTypes", AITriggerTypes);
+#if RA2_YURI
+    // gamemd.exe 0x0067D300: the trigger actions and events in the inline
+    // part, two more pointer lists and three more object vectors.
+    ok = ok && Objects(stream, "TActions 0x00B0E65C", TActions);  // matched by index (TAction.cpp)
+    ok = ok && Objects(stream, "TEvents 0x00B0F1A4", TEvents);
+    ok = ok && Objects(stream, "Factories", Factories);
+    ok = ok && Objects(stream, "VoxelAnimTypes", VoxelAnimTypeClass::Array);
+    ok = ok && Objects_Unlisted(stream, "VoxelAnims 0x00887388");
+    ok = ok && Objects(stream, "WarheadTypes", WarheadTypeClass::Array);
+    ok = ok && Objects(stream, "WeaponTypes", WeaponTypeClass::Array);
+    ok = ok && Objects(stream, "ParticleTypes", ParticleTypeClass::Array);
+    ok = ok && Objects(stream, "Particles", ParticleClass::Array);
+    ok = ok && Objects(stream, "ParticleSystemTypes", ParticleSystemTypeClass::Array);
+    ok = ok && Objects(stream, "ParticleSystems", ParticleSystemClass::Array);
+    ok = ok && Objects(stream, "BulletTypes", BulletTypeClass::Array);
+    ok = ok && Objects(stream, "Bullets", BulletClass::Array);
+    ok = ok && Objects(stream, "WaypointPaths 0x00B72608", WaypointPaths);
+    ok = ok && Objects(stream, "SmudgeTypes", SmudgeTypeClass::Array);
+    ok = ok && Objects(stream, "OverlayTypes", OverlayTypeClass::Array);
+    ok = ok && Objects(stream, "LightSources 0x00ABCA10", LightSourceClass::Array);
+    ok = ok && Objects_Unlisted(stream, "BuildingLights 0x008B4190");
+    ok = ok && Objects(stream, "Sides", SideClass::Array);
+    ok = ok && Objects(stream, "Tiberiums", TiberiumClass::Array);
+    ok = ok && Objects_Unlisted(stream, "EMPulses 0x008A3870");
+    ok = ok && Objects(stream, "SuperWeaponTypes", SuperWeaponTypeClass::Array);
+    ok = ok && Objects(stream, "Supers", Supers);
+    if (ok && stream.Loading)
+        ShowTimers.Clear();
+    ok = ok && Pointers(stream, "super timers 0x00A83D54", &ShowTimers);
+    ok = ok && Unkept_Vector(stream, "0x008B41E4", 4);
+    ok = ok && Objects(stream, "TerrainTypes", TerrainTypeClass::Array);
+    ok = ok && Objects(stream, "Terrains", Terrains);
+    ok = ok && Objects_Unlisted(stream, "FoggedObjects 0x008B3D10");
+    ok = ok && Objects_Unlisted(stream, "AlphaShapes 0x0088A0F0");
+    ok = ok && Objects_Unlisted(stream, "Waves 0x00A8EC38");
+    ok = ok && Veinhole_Block(stream);
+    ok = ok && Unkept_Vector(stream, "radar events 0x006607D0", 0x40);
+    ok = ok && Unkept(stream, "radar events count", 4);
+    ok = ok && Objects(stream, "CaptureManagers 0x0089E0F0", CaptureManagerClass::Array);
+    ok = ok && Objects_Unlisted(stream, "DiskLasers 0x008A0208");
+    ok = ok && Objects(stream, "Parasites 0x00AC4910", ParasiteClass::Array);
+    ok = ok && Objects_Unlisted(stream, "Temporals 0x00B0EC60");
+    ok = ok && Objects_Unlisted(stream, "Airstrikes 0x00889FB8");
+    ok = ok && Objects_Unlisted(stream, "SpawnManagers 0x00B0B880");
+    ok = ok && Objects(stream, "SlaveManagers 0x00B0B5F0", SlaveManagerClass::Array);
+#else
     ok = ok && Objects(stream, "TActions 0x00ABFD88", TActions);  // matched by index (TAction.cpp)
     ok = ok && Objects(stream, "TEvents 0x00AC0808", TEvents);
     ok = ok && Objects(stream, "Factories", Factories);
@@ -941,6 +1059,7 @@ static bool All(PersistStream &stream)
     ok = ok && Objects(stream, "Parasites 0x00A76430", ParasiteClass::Array);
     ok = ok && Objects_Unlisted(stream, "Temporals 0x00AC02E0");
     ok = ok && Objects_Unlisted(stream, "SpawnManagers 0x00ABD028");
+#endif
     for (int i = 0; ok && i < 400; i++)  // AircraftTrackerClass 0x00839EA0 (0x00413590)
         ok = Unkept_Vector(stream, "aircraft tracker 0x00839EA0", 4);
     ok = ok && Unkept_Vector(stream, "kamikaze 0x00A6E428", 8);
@@ -950,11 +1069,12 @@ static bool All(PersistStream &stream)
     ok = ok && Objects_Unlisted(stream, "RadSites 0x00AB6620");
     if (ok && SessionType == 5) {
         // 0x00672830 / 0x00672880: the skirmish's session options (u32 0xEC
-        // and 0xEC bytes; the port's session comes from its own settings).
+        // and 0xEC bytes; the port's session comes from its own settings;
+        // gamemd.exe 0x0069B560: 0x12C).
         Block = "session 0x00672830";
-        unsigned size = 0xEC;
+        unsigned size = SESSION_SIZE;
         stream.U32(size);
-        if (stream.Loading && size != 0xEC)
+        if (stream.Loading && size != SESSION_SIZE)
             ok = Fail(stream, "the session size");
         else
             ok = Unkept(stream, "session 0x00672830", size);
@@ -1182,6 +1302,7 @@ bool Save_Game(char const *file, wchar_t const *description)
     state.Begin_Packed();
     Swizzle_Reset();
     bool ok = Put_All(state);
+    Persist_Trace_Dump();  // RA2_PERSIST_TRACE (m9.4 test aid)
     if (!ok || state.Failed) {
         RA2LogAlways("SAVING GAME [%s] failed in Put_All", file);
         return false;
@@ -1260,7 +1381,8 @@ bool Load_Game(char const *file)
     // The scenario the save was made in: Scen +0x83C of the image.
     char name[0x105];
     memset(name, 0, sizeof(name));
-    if (!ok || state.Size < 0x2460 || !state.Peek(0x83C, name, 0x104) || !state.Peek(0x224C, b, 4)) {
+    if (!ok || state.Size < SCENARIO_IMAGE || !state.Peek(Scenario_Image_Offset(0x83C), name, 0x104) ||
+        !state.Peek(Scenario_Image_Offset(0x224C), b, 4)) {
         RA2LogAlways("Load_Game: %s: CONTENTS does not unpack", file);
         free(contents);
         return false;

@@ -1,0 +1,36 @@
+# m9.4: a Yuri's Revenge save loaded from the main menu (Einzelspieler,
+# Einsatz laden) starts and plays on, in the RA2_YURI build at 800x600.
+# The load dialog lists the saves newest first and "Laden" loads the first
+# row, so copy the save to load into the bundle first (a copy is the
+# newest file; saves never enter the repository): gamemd.exe's skirmish
+# save from the reference, or a port save of phase9-yr-persist.txt:
+#   cp $RA2REF_DIR/yr-saves/YR_SKIRMISH.SAV .host-out-yuri/bundle/MENULOAD.SAV
+#   RA2_YURI=1 RA2_HOST_SCRIPT=$PWD/tests/autotest/phase9-yr-menuload.txt \
+#       tools/host_run.sh
+# Shots: the dialog, the loaded game, then after about a minute of play
+# with a scroll over the map.
+timeout 900
+env RA2_SEED 0x0017F21C
+fail_log FAILED
+fail_log has no place in gamemd.exe's layout
+fail_log unported: start the loaded game
+wait_log Main menu shown
+wait 2500
+click 715 220
+wait 4000
+click 715 262
+wait 4000
+shot p9-yr-menuload-s00-dialog.bmp
+click 715 220
+expect_log 300000 Select_Game: the loaded game
+wait_log Game loop started
+move 700 580
+wait 5000
+shot p9-yr-menuload-s01-loaded.bmp
+wait 30000
+move 0 250
+wait 2000
+move 400 300
+wait 28000
+shot p9-yr-menuload-s02-played.bmp
+quit
