@@ -1041,3 +1041,13 @@ Werkzeuge) hat keinen Build. Der erste Punkt kommt mit Phase 1
       Rahmen von Reglern, Listen und Auswahlfeldern sind hellgrau
       abgesetzt (nicht rot). „Einsatz laden“ ist grau, solange nur RA2-
       Spielstände da sind. RA2 (deutscher Build) unverändert rot gerahmt.
+- [ ] Yuris Rache Superwaffen (Phase 9, m9.3, d84db77):
+      Gefecht als Yuri. Psycho-Dominator: Yuri-Kopf über dem Ziel, bei
+      etwa einem Fünftel der Animation Ring am Boden, Einheiten im Umkreis
+      wechseln zu Yuri (mit Ring über dem Kopf), EVA-Ansage; ein zweiter
+      Dominator ist während des ersten nicht platzierbar. Genetischer
+      Mutator: Infanterie im Ziel wird zu Brutes des Schützen. Psycho-
+      Enthüller (Psi-Radar): Gebiet um das Ziel wird aufgedeckt.
+      Kraftfeld (alliiertes Techlabor): Gebäude im Umkreis unverwundbar,
+      eigener Strom kurz aus, Ausklang-Ton vor Ende. Die KI setzt
+      Dominator, Mutator, Atomrakete, Sturm und Fallschirme selbst ein.

@@ -24,6 +24,11 @@ class AnimClass;
 class BulletClass;
 class TechnoClass;
 class InfantryTypeClass;
+#if RA2_YURI
+class AnimTypeClass;
+class InfantryClass;
+class WarheadTypeClass;
+#endif
 
 // SuperClass (Super.CPP; 0x68 bytes, an AbstractClass: it takes a
 // UniqueID). One per SuperWeaponType per house, made by the house's
@@ -105,6 +110,14 @@ public:
     bool IsSuspended;            // +0x58 on hold
     int CameoStage;              // +0x5C the last clock stage (-1)
     int ChargeDrainState;        // +0x60 (-1)
+#if RA2_YURI
+    // m9.3 (gamemd.exe layout +0x50, +0x54): the Force Shield's fade
+    // sound countdown (ForceShieldDuration - ForceShieldPlayFadeSoundTime
+    // frames, -1 off; AI 0x006CBCA0 plays the type's SpecialSound at 0)
+    // and the coordinate it plays at.
+    int SpecialSoundTimer;
+    CoordStruct SpecialSoundCoord;
+#endif
 };
 
 // 0x00A35D28: every super, in creation order.
@@ -141,6 +154,43 @@ struct SuperRulesStruct {
     int IronCurtainDuration;     // +0xCA4 (750)
     double SavourDelay;          // +0x1130 [General] minutes (.1)
     int ParaDropNum[3];          // Amer, Ally, Sov ParaDropNum (8, 6, 9)
+#if RA2_YURI
+    // ---- m9.3: Yuri's Revenge (RulesClass offsets of gamemd.exe) ----
+    WarheadTypeClass *DominatorWarhead;   // +0x2F8 [General]
+    AnimTypeClass *DominatorFirstAnim;    // +0x2FC
+    AnimTypeClass *DominatorSecondAnim;   // +0x300
+    int DominatorFireAtPercentage;        // +0x304
+    int DominatorCaptureRange;            // +0x308
+    int DominatorDamage;                  // +0x30C
+    AnimTypeClass *PermaControlledAnim;   // +0x324 [CombatDamage] PermaControlledAnimationType
+    AnimTypeClass *IonBlast;              // +0x298 [General] (the Genetic Mutator's anim)
+    AnimTypeClass *ForceShieldInvokeAnim; // +0x34C
+    AnimTypeClass *InfantryMutate;        // +0xB4 (InfDeath 9's anim)
+    InfantryTypeClass *AnimToInfantry[4]; // +0xCE4 [General] AnimToInfantry (MakeInfantry= index)
+    int AnimToInfantryCount;
+    int MutateMakeInfantry;               // the InfantryMutate anim's MakeInfantry= (art, -1)
+    WarheadTypeClass *MutateWarhead;      // +0xF98 [SpecialWeapons]
+    WarheadTypeClass *MutateExplosionWarhead;  // +0xF9C
+    bool MutateExplosion;                 // +0x17C8 [General]
+    int PsychicRevealRadius;              // +0xFEC [CombatDamage]
+    int DominatorSound;                   // +0x24C [AudioVisual] PsychicDominatorActivateSound
+    int MutatorSound;                     // +0x250 GeneticMutatorActivateSound
+    int RevealSound;                      // +0x254 PsychicRevealActivateSound
+    int ForceShieldRadius;                // +0x17B8 [General] cells
+    int ForceShieldDuration;              // +0x17BC
+    int ForceShieldBlackoutDuration;      // +0x17C0
+    int ForceShieldPlayFadeSoundTime;     // +0x17C4
+    int AISuperDefenseProbability[3];     // +0xEC8 (per difficulty)
+    int AISuperDefenseFrames;             // +0xEE0
+    int AISuperDefenseDistance;           // +0xEE4 cells
+    // +0x1194.. AIIonCannon<kind>Value= (3 per difficulty), the AI's
+    // target values (0x0050CBF0): AIV_CONYARD .. AIV_TEMPLE.
+    enum {
+        AIV_CONYARD, AIV_WARFACTORY, AIV_POWER, AIV_TECHCENTER, AIV_ENGINEER, AIV_THIEF,
+        AIV_HARVESTER, AIV_MCV, AIV_APC, AIV_BASEDEFENSE, AIV_PLUG, AIV_HELIPAD, AIV_TEMPLE, AIV_COUNT
+    };
+    int AIValue[AIV_COUNT][3];
+#endif
 };
 extern SuperRulesStruct SuperRules;
 void Read_Super_Rules(void);
@@ -222,6 +272,27 @@ bool Game_End_Pending(void);
 bool Game_End_Run(unsigned long seconds);
 // The score's kill and loss counts (TechnoClass::Take_Damage).
 void Score_Record_Kill(TechnoClass *victim, TechnoClass *killer);
+
+#if RA2_YURI
+// ---- m9.3: Yuri's Revenge supers (Super.cpp; docs/findings.md "Phase 9
+// m9.3: YR super weapons") ----
+// gamemd.exe 0x0053AF40 (PsyDom::Update, called by the storm's AI
+// 0x0053A6C0) and the port's Genetic Mutator follow-up (the BRUTE made
+// when an InfDeath 9 anim ends, AnimClass 0x00423AC0's MakeInfantry=
+// part). LogicClass::AI calls it before Ion_Storm_AI.
+void Super_Logic_AI(void);
+// gamemd.exe 0x0053B400: the Psychic Dominator's sequence runs.
+bool PsyDom_Active(void);
+// gamemd.exe 0x00517FA0's InfDeath 9 case: the infantry becomes the
+// InfantryMutate anim (its MakeInfantry= infantry follows for the killer's
+// house, else the house of the super's damage); false when it cannot
+// (a building in the cell, land a foot cannot walk): it dies with Die2.
+bool Infantry_Mutate(InfantryClass *infantry, TechnoClass *killer);
+// gamemd.exe 0x005098F0 (HouseClass::AI_Super_Weapons, called by
+// Expert_AI 0x004FD500; game.exe 0x004F3910 the same without the Yuri
+// kinds): a computer house fires its ready supers.
+void House_AI_Supers(HouseClass *house);
+#endif
 
 // ---- the test harness (RA2_SUPER_TEST) ----
 void Super_Test_AI(void);

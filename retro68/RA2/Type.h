@@ -1268,6 +1268,16 @@ public:
     // m5.9: +0xBC Action= (0x0046A3A0, the ActionType names); the port
     // keeps 0 for none and 1 for any action (a targeting cursor).
     int Action;
+#if RA2_YURI
+    // m9.3 (gamemd.exe 0x006CEA20, Yuri's Revenge's Read_INI; offsets of
+    // gamemd.exe): Type= 7 PsychicDominator .. 11 PsychicReveal.
+    int SpecialSound;             // +0xC0 SpecialSound= (-1): the Force Shield's fade
+    int StartSound;               // +0xC4 StartSound= (-1): played when fired
+    bool AIDefendAgainst;         // +0xEC the AI answers it with a Force Shield
+    int FlashSidebarTabFrames;    // +0xE8 (-1: always; not drawn by the port)
+    float Range;                  // +0xF8 the targeting circle (not drawn by the port)
+    int LineMultiplier;           // +0xFC
+#endif
 };
 
 #endif

@@ -17,8 +17,14 @@ TypeList<SuperWeaponTypeClass *> SuperWeaponTypeClass::Array;  // 0x00A4033C
 namespace {
 
 // 0x007F6648: the Type=/PreDependent= names (the value is the index).
+// Yuri's Revenge (gamemd.exe 0x008425C0, 12 names) adds five kinds.
 char const *const SuperNames[] = {"MultiMissile", "IronCurtain", "LightningStorm", "ChronoSphere",
-                                  "ChronoWarp", "ParaDrop", "AmerParaDrop"};
+                                  "ChronoWarp", "ParaDrop", "AmerParaDrop"
+#if RA2_YURI
+                                  , "PsychicDominator", "SpyPlane", "GeneticConverter", "ForceShield",
+                                  "PsychicReveal"
+#endif
+};
 
 int Super_Index(char const *name, int defvalue)
 {
@@ -49,6 +55,10 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const *name) :
     ShowTimer(false),
     ManualControl(false),
     Action(0)  // m5.9
+#if RA2_YURI
+    , SpecialSound(-1), StartSound(-1), AIDefendAgainst(false), FlashSidebarTabFrames(-1),
+    Range(0.0f), LineMultiplier(0)
+#endif
 {
     Copy_Type_Name(SidebarImageFile, ID, sizeof(SidebarImageFile));
     ArrayIndex = Array.Count();
@@ -75,7 +85,8 @@ PERSIST_TYPE_FACTORY(SuperWeaponTypeClass, RTTI_SUPERWEAPONTYPE, SuperWeaponType
 // (Load 0x0069F230 / Save 0x0069F300: nothing after the image.)
 // ---- end Phase 7 ----
 
-// game.exe 0x0069F450
+// game.exe 0x0069F450; gamemd.exe 0x006CEA20 (RA2_YURI: the entries
+// Yuri's Revenge added)
 bool SuperWeaponTypeClass::Read_INI(CCINIClass &ini)
 {
     if (!AbstractTypeClass::Read_INI(ini))
@@ -86,9 +97,20 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass &ini)
         WeaponType = WeaponTypeClass::Find_Or_Make(buffer);
     IsPowered = ini.Get_Bool(ID, "IsPowered", IsPowered);
     DisableableFromShell = ini.Get_Bool(ID, "DisableableFromShell", DisableableFromShell);
+#if RA2_YURI
+    FlashSidebarTabFrames = ini.Get_Int(ID, "FlashSidebarTabFrames", FlashSidebarTabFrames);
+    AIDefendAgainst = ini.Get_Bool(ID, "AIDefendAgainst", AIDefendAgainst);
+#endif
     PreClick = ini.Get_Bool(ID, "PreClick", PreClick);
     PostClick = ini.Get_Bool(ID, "PostClick", PostClick);
     ShowTimer = ini.Get_Bool(ID, "ShowTimer", ShowTimer);
+#if RA2_YURI
+    // An unknown sound name keeps the old value (0x006CEB96).
+    SpecialSound = Read_Sound(ini, ID, "SpecialSound", SpecialSound);
+    StartSound = Read_Sound(ini, ID, "StartSound", StartSound);
+    Range = (float)ini.Get_Double(ID, "Range", (double)Range);
+    LineMultiplier = ini.Get_Int(ID, "LineMultiplier", LineMultiplier);
+#endif
     ini.Get_String(ID, "Type", "", buffer, 0x28);
     Type = Super_Index(buffer, Type);
     ini.Get_String(ID, "PreDependent", "", buffer, 0x28);

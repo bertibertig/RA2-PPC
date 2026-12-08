@@ -500,6 +500,7 @@ int InfantryClass::Mission_Area_Guard(void)
 
 #include "Anim.h"
 #include "Combat.h"
+#include "Super.h"  // m9.3: Infantry_Mutate
 
 // game.exe 0x00507530 (partial: no fire sequence)
 void InfantryClass::Firing_AI(void)
@@ -559,6 +560,12 @@ void InfantryClass::Destroyed(TechnoClass *killer)
         default: break;  // 1, 2: DIE1/DIE2 sequences (below)
         }
     }
+#if RA2_YURI
+    // m9.3, gamemd.exe 0x00517FA0 InfDeath 9 (the Genetic Mutator): the
+    // mutation anim (a Brute at its end, Super.cpp), else Die2.
+    if (anim == 0 && death == 9)
+        death = Infantry_Mutate(this, killer) ? -1 : 2;
+#endif
     if (anim != 0)
         new AnimClass(anim, c, 0, 1, 0x600, 0);
     // ---- m5.3 finishing (combat): InfDeath 1/2 (most bullets) play
