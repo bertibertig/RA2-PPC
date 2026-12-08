@@ -258,7 +258,7 @@ Measures so that the pace holds in Phases 4 and 5:
 English second.** No English data is at hand (the install is German; the
 Steam folder holds only the Mental Omega mod); the German Yuri's Revenge
 data are complete. English follows as soon as an English `language.mix`
-is available; code that English needs without data (date/time formats,
+is available (found 2026-12-08: the owner's Steam install); code that English needs without data (date/time formats,
 the window title) can be prepared alongside. German Red Alert 2 stays the
 reference: no change for Yuri's Revenge may break a German RA2 autotest.
 
@@ -299,6 +299,22 @@ port builds the same sources twice:
 
 Exit criterion (unchanged): the English build and the Yuri's Revenge
 build pass the same autotests as the German Red Alert 2 build.
+
+**Status 2026-12-08.** English data: the owner's Steam install (identical
+archives except the language/movie archives; same exe builds, CD checks
+patched out), runs unmodified (docs/findings.md "Phase 9 m9.5").
+
+| | State |
+|---|---|
+| m9.1, m9.2 | done (host, QEMU; YR front end on the PowerBook) |
+| m9.3 | done on the host and in QEMU: the AI of each side beats a passive player (phase9-yr-ai: Allied 12687, Yuri 21170 as the original ~20900, Soviet 48117); super weapons, gattling, mind control, grinder, slave miner, Yuri UI and skirmish columns. Open: Magnetron, Floating Disc, Boris air strike and further YR units (docs/todo.md) |
+| m9.4 | YR saves done (a gamemd.exe save loads and plays on; the port's saves round-trip); YR ALL01 won on the host. Open: SOV01 and the later missions |
+| m9.5 | done: English host suite as German, QEMU and PowerBook pass; English YR front end on the host |
+| m9.6 | open: the PowerBook stopped answering in a YR test game (~10 MB free in the partition, docs/todo.md); YR frame rate and 8.6 check not measured yet |
+
+German RA2 regression after the merges: 20 of 23 campaign wins pass;
+sov05 fails since the faithful infantry scatter (chaotic play, docs/todo.md),
+sov09/sov11 already failed before Phase 9.
 
 ## Testing
 

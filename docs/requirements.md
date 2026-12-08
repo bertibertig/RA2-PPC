@@ -121,6 +121,12 @@ Mac"). Red Alert 2 alone is about 1.1 GB (ra2.mix 282 MB, language.mix
 Yuri's Revenge adds about 780 MB (ra2md.mix, langmd.mix, thememd.mix,
 movmd03.mix, ...). A "small install" without the movie archives
 (~430 MB) plays without cut scenes and briefing videos.
+**Where to get the data.** The Steam version ("Command & Conquer Red
+Alert II", with Yuri's Revenge) runs unmodified: its archives are the
+retail ones (English tested 2026-12-08; item names partly upper case,
+which the port accepts). The German Steam version is expected to be the
+easiest legal source of the German data, but is not tested yet
+(docs/todo.md).
 **Mac OS Extended (HFS+) is required** for the data volume: on Mac OS
 Standard (HFS) the allocation blocks of a large volume waste a lot of
 space and the 31-character name limit is checked anyway by
