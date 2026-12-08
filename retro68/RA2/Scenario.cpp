@@ -382,7 +382,7 @@ void ScenarioClass::Init(void)
     }
 }
 
-// game.exe 0x00663240
+// game.exe 0x00663240 / gamemd.exe 0x0068BD80
 bool ScenarioClass::Is_Waypoint_Valid(int waypoint) const
 {
     if (waypoint < 0 || waypoint >= WAYPOINT_COUNT)
@@ -390,7 +390,7 @@ bool ScenarioClass::Is_Waypoint_Valid(int waypoint) const
     return Waypoints[waypoint].X != 0 || Waypoints[waypoint].Y != 0;
 }
 
-// game.exe 0x00663400
+// game.exe 0x00663400 / gamemd.exe 0x0068BF50
 void ScenarioClass::Set_Waypoint(int waypoint, CellStruct const &cell)
 {
     if (waypoint < 0 || waypoint >= WAYPOINT_COUNT)
@@ -399,7 +399,7 @@ void ScenarioClass::Set_Waypoint(int waypoint, CellStruct const &cell)
     Map[cell]->Flags |= 4;
 }
 
-// game.exe 0x00663280
+// game.exe 0x00663280 / gamemd.exe 0x0068BDC0 (0x2BE waypoints)
 void ScenarioClass::Read_Waypoints(CCINIClass &ini)
 {
     for (int i = 0; i < WAYPOINT_COUNT; i++) {

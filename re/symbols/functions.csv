@@ -13586,7 +13586,7 @@ game.exe,0x006bbbb0,TeamClass::TMission_Guard,Team.cpp,reconstructed,"inferred n
 game.exe,0x006bbee1,,Team.cpp,unknown,order
 game.exe,0x006bbf20,,Team.cpp,unknown,calls
 game.exe,0x006bc040,,Team.cpp,unknown,order
-game.exe,0x006bc070,,Team.cpp,unknown,calls
+game.exe,0x006bc070,TeamClass::TMission_Change_Facing,Team.cpp,reconstructed,"inferred name; script action 42; port RA2/Team.cpp Coordinate_Script case 42 (m9.4)"
 game.exe,0x006bc130,,Team.cpp,unknown,order
 game.exe,0x006bc160,,Team.cpp,unknown,order
 game.exe,0x006bc210,,Team.cpp,unknown,order
@@ -14197,8 +14197,8 @@ game.exe,0x006e6bc0,TEventClass::vfd,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6c20,TEventClass::vf3,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6c60,TEventClass::Load,TEvent.cpp,reconstructed,m7.2; port RA2/TEvent.cpp (matched by ArrayIndex and kind)
 game.exe,0x006e6cd0,TEventClass::Save,TEvent.cpp,reconstructed,m7.2; port RA2/TEvent.cpp
-game.exe,0x006e6cf0,TEventClass::Is_Persistent_Kind,Tevent.cpp,reconstructed,"m5.6, port RA2/TEvent.cpp"
-game.exe,0x006e6d50,,Tevent.cpp,unknown,order
+game.exe,0x006e6cf0,TEventClass::Is_Object_Event_Kind,Tevent.cpp,reconstructed,"inferred name; the event kinds that are about one object; Register_Event keeps only those (m9.4 fix); port RA2/TEvent.cpp"
+game.exe,0x006e6d50,TEventClass::Is_Persistent_Kind,Tevent.cpp,reconstructed,"inferred name; not 1, 6, 0x2C; port RA2/TEvent.cpp"
 game.exe,0x006e6d70,TEventClass::vfc,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6d80,TEventClass::vfb,Tevent.cpp,named,rtti:ra1
 game.exe,0x006e6d90,TEventClass::vf10,Tevent.cpp,named,rtti:ra1
@@ -17869,6 +17869,15 @@ gamemd.exe,0x00744100,UnitClass::Mission_Area_Guard,Unit.cpp,partial,"YR vtable 
 gamemd.exe,0x007393C0,UnitClass::Try_To_Deploy,Unit.cpp,partial,"YR; the slave manager handed to the building (Deploying + Transfer); rest game.exe 0x006FDFC0; port RA2/Unit.cpp"
 gamemd.exe,0x0066D530,RulesClass::General (slave miner part),Rules.cpp,partial,"SlaveMiner*Scan (leptons), KickFrameDelay, ApproachTargetResetMultiplier (int), SlavesFreeSound, AIVirtualPurifiers, AISlaveMinerNumber; port Read_Slave_Rules in RA2/SlaveManager.cpp; ThirdPowerPlant= (Rules +0x8A8) in RA2/Rules.cpp"
 gamemd.exe,0x0041E720,AITriggerTypeClass::Is_Valid,AITriggerType.cpp,partial,"YR: Side 3 = house side 2; base defense when either team is; port Trigger_Valid in RA2/HouseAI.cpp (RA2_YURI)"
+gamemd.exe,0x0071F4E0,TEventClass::Read_INI,Tevent.cpp,reconstructed,"YR; parameter type 2 has a 4th token, the techno type name (+0x38, 0x18 chars); port RA2/TEvent.cpp (RA2_YURI)"
+gamemd.exe,0x0071F680,TEventClass::GetAttachType,Tevent.cpp,reconstructed,"YR; 0x3A house, 0x3B global, 0x3C/0x3D logic; port RA2/TEvent.cpp"
+gamemd.exe,0x0071F950,TEventClass::Is_Object_Event_Kind,Tevent.cpp,reconstructed,"YR; game.exe 0x006E6CF0 plus 0x3B; port RA2/TEvent.cpp"
+gamemd.exe,0x0071F9C0,TEventClass::Is_Persistent_Kind,Tevent.cpp,reconstructed,"YR; game.exe 0x006E6D50 plus 0x3B; port RA2/TEvent.cpp"
+gamemd.exe,0x0071E940,TEventClass::Check,Tevent.cpp,partial,"YR; events 0x3A power full, 0x3B entered or overflown by, 0x3C/0x3D techno type exists / does not exist (count over all houses); low power 0x1E = Power_Fraction() < 1.0 (both exes); port RA2/TEvent.cpp (m9.4)"
+gamemd.exe,0x006EDCA0,TeamClass::TMission_Change_Facing,Team.cpp,reconstructed,"YR copy of game.exe 0x006BC070; script action 42; port RA2/Team.cpp"
+gamemd.exe,0x0068BD80,ScenarioClass::Is_Waypoint_Valid,Scenario.cpp,reconstructed,"YR; 0x2BE (702) waypoints instead of 101; port RA2/Scenario.cpp WAYPOINT_COUNT"
+gamemd.exe,0x0068BDC0,ScenarioClass::Read_Waypoints,Scenario.cpp,reconstructed,"YR; 702 waypoints; port RA2/Scenario.cpp"
+gamemd.exe,0x0068BF50,ScenarioClass::Set_Waypoint,Scenario.cpp,reconstructed,"YR; bound 702 waypoints; port RA2/Scenario.cpp"
 gamemd.exe,0x0067D300,Put_All,Saveload.cpp,reconstructed,"m9.4: YR block order (re/formats/save.md Yuri's Revenge); port All() under RA2_YURI in RA2/Saveload.cpp"
 gamemd.exe,0x00689310,ScenarioClass::Save (block),Saveload.cpp,reconstructed,"m9.4: 0x3740-byte image, 3 lists; port Scenario_Block + ScenarioClass table in RA2/PersistYR.cpp"
 gamemd.exe,0x00674730,RulesClass::Save (block),Saveload.cpp,reconstructed,"m9.4: 0x18C0 image, 28 + 78 lists, then 0x006614F0; port Rules_Block (skipped/zeroed)"

@@ -1,0 +1,31 @@
+# Phase 9 m9.4: the scripted player of phase9-yr-all01-win.txt (RA2_PLAY,
+# retro68/RA2/CampaignPlay.cpp). Cells are raw map coordinates of
+# ALL01umd. Objective 1: power the time machine. The player's base drains
+# 736; each captured CAPOWR (Power=200) also hands over a GAPOWR
+# ("GivePowerN", action 14), so two plants give 800 and
+# "Power_Online" (local 49 and YR event 0x3A power full) starts the time
+# machine sequence. The army clears the road first; the two engineers
+# (the start one and one from the barracks) leave together (one after
+# the other, the second stops at 130,125 north of the plants).
+wait_trigger Return_Control | 3000
+produce ENGINEER
+select MTNK,MGTK,FV,GGI,E1
+fight *@126,125,15 house=9 | 3000
+select ENGINEER@100,107,0
+capture 130 129
+select ENGINEER@98,107,0
+capture 130 131
+wait_trigger Power_Online | 3000
+wait_trigger Timer_Done | 3000
+# After the time shift Confederation builds the partial dominator YAPPPT
+# at its base node 46,69 on Alcatraz ("Build_Dom", action 3); 50 s later
+# "New_Dom_Up" enables "Check_New_Dom" (YR event 0x3D: no YAPPPT). The
+# player's way to the island (navy or air) is not scripted: harness
+# stand-in.
+wait_trigger Build_Dom | 3000
+wait_trigger New_Dom_Up | 1500
+after 30
+destroy YAPPPT
+wait_trigger Check_New_Dom | 300
+wait_trigger WeWin | 600
+log victory trigger fired

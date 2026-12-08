@@ -80,7 +80,16 @@ enum TEventType {
     TEVENT_DESTROYED_UNITS_NAVAL = 55,
     TEVENT_DESTROYED_UNITS_LAND = 56,
     TEVENT_BUILDING_DOES_NOT_EXIST = 57,
+#if RA2_YURI
+    // gamemd.exe's switch in Check (0x0071E940) covers 0..0x3D.
+    TEVENT_POWER_FULL = 58,                // 0x3A the house's power ratio at least 1.0
+    TEVENT_ENTERED_OR_OVERFLOWN_BY = 59,   // 0x3B as ENTERED_BY
+    TEVENT_TECHTYPE_EXISTS = 60,           // 0x3C at least Value objects of the named type
+    TEVENT_TECHTYPE_DOES_NOT_EXIST = 61,   // 0x3D no object of the named type
+    TEVENT_COUNT = 62
+#else
     TEVENT_COUNT = 58
+#endif
 };
 
 // TEventClass::Attaches (0x006E6A30): where a trigger with the event is
@@ -129,12 +138,21 @@ public:
     // occurrence is kept while the trigger is persistent (every kind but
     // 1, 6 and 0x2C, which only count when sprung).
     static bool Is_Persistent_Kind(int kind);
+    // game.exe 0x006E6CF0 / gamemd.exe 0x0071F950 (inferred name
+    // Is_Object_Event): the kinds an object or house springs; only their
+    // occurrence is kept (Register_Event 0x006ED740 tests both).
+    static bool Is_Object_Event_Kind(int kind);
 
     int ArrayIndex;              // +0x24
     TEventClass *Next;           // +0x28 the trigger type's next event
     TEventType Kind;             // +0x2C
     TeamTypeClass *TeamType;     // +0x30 (parameter type 1)
     int Value;                   // +0x34
+#if RA2_YURI
+    // gamemd.exe +0x38: parameter type 2's fourth token, a techno type's
+    // ID (events 0x3C/0x3D; size 0x58 in gamemd.exe).
+    char TechnoName[0x19];
+#endif
 };
 
 // 0x00AC080C (count 0x00AC0818): every event, in creation order.

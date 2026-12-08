@@ -7445,6 +7445,70 @@ The unit and building logic gamemd.exe adds (port: `RA2/TechnoYR.cpp`,
   30000. Americans (defeats the player at 10752) and Russians run as
   before.
 
+## Phase 9 m9.4: YR campaigns (2026-12-08)
+
+- gamemd.exe's trigger events add 0x3A power full (house), 0x3B entered or
+  overflown by (global, object event, not kept), 0x3C techno type exists and
+  0x3D techno type does not exist (logic). Their parameter type 2 has a
+  fourth token, the techno type name (TEventClass +0x38, 0x18 characters;
+  the event grows to 0x58 bytes). 0x3C/0x3D look the name up in the techno
+  types (last to first) and count the objects of that type of every house;
+  0x3C with Value <= 0 is true for any object, otherwise for at least Value;
+  0x3D is true for none (0x0071E980..0x0071EA4F). Low power 0x1E is
+  `Power_Fraction() < 1.0` in both exes (constant 0x0079A708), power full
+  0x3A is `>= 1.0`; the port had low power as a stub.
+- TActionClass in gamemd.exe: the text field is longer, Value moves to
+  +0x90; the actions 0x76..0x91 are new (0x77..0x7A destroy all / the
+  buildings / the land / the naval units of a house, Value 0x2325 meaning
+  the trigger's house; 0x7D create at a waypoint; 0x7F screen effect; 0x81
+  a super weapon's charge in percent; 0x82 rebuild the base nodes now; 0x83
+  set +0xF0 of the technos of type Text; 0x89/0x8B house fields). Not
+  ported yet; ALL01 and SOV01 run without them.
+- Waypoints: gamemd.exe has 702 (0x2BE; Is_Waypoint_Valid 0x0068BD80, Read
+  0x0068BDC0, Set 0x0068BF50) against 101. YR maps use names beyond CW
+  (DX, ST, ...): with 101 the reinforcements of ALL01 and SOV01 were placed
+  at 0,0 ("not placed"). The port's saves write the first 101
+  (WAYPOINT_SAVE_COUNT); a YR save has room for 702 (PersistYR.cpp).
+- Register_Event (game.exe 0x006ED740, 0x006ED7D5): a met event is kept in
+  the trigger's occurred bits only when it is an object event (0x006E6CF0)
+  and not one of 1/6/0x2C (0x006E6D50). The port kept every kind, so a
+  repeating tag whose "local cleared" event had been met once fired every
+  frame (YR ALL01's power plant checks: 13796 fires). Both builds; the RA2
+  phase 5/7 win scripts give the same results.
+- Team script action 42 (Change Facing, game.exe 0x006BC070 / gamemd.exe
+  0x006EDCA0): standing members turn to Argument << 13; the line ends when
+  no member moves. Action 50 (Flash, 0x006B7AD0 case 0x32): the members'
+  flash count +0xD8 = Argument on the first pass, the line done (the flash
+  is not drawn by the port yet). SOV01's Boris team ("Boris Intro" 3,61 /
+  50,200 / 39,23) waited on 50 forever and the briefing chain stopped.
+- ALL01umd on the host (tests/autotest/phase9-yr-all01-win.txt): the
+  engineers capture the two power plants, power 800/736, Power_Online at
+  frame 3693, the dominator YAPPPT is built on Alcatraz (46,69), which no
+  land unit reaches; the script blows it up (`destroy`, a test shortcut),
+  Check_New_Dom then WeWin, Do_Win at frame 5245, the score, MapSel's next
+  link ALL02umd.MAP. Not yet as in the exe: the team script actions 14,
+  16, 59 (YR: attack the building at a waypoint, 0x006ECA70), the trigger
+  actions 0, 16, 18, 32, 99, 111, 112 and the YR actions; a French
+  dreadnought team attacked a GAPILL (the building type index of script
+  action 46 in YR is to be checked); the score screen shows RA2 art.
+- SOV01umd on the host: the naval part works with the scripted player
+  (carriers, destroyers and the two GTGCAN destroyed by frame 4176),
+  SP2.1 .. SP2.16, Boris' intro and SP2.13_Unlock (frame 6620). The
+  landed units follow moves; an attack order on the pillboxes 60 cells
+  away is not carried out, and moving into the city loses Boris and the
+  first tanks. With the four GAPILL at the time machine destroyed
+  ("Destroy_Time Defenses", event 48), "Give_Time to Russians" (action 14)
+  gives CATIME01 to the player at frame 6635, "Audio_Time Machine Off"
+  arms SP3.1 (full power, 0x3A), and the player must capture the Alliance
+  power plants (GAPOWRA..F). The 10 engineers of "Reinforce_10
+  Engineers" (Droppod=yes) fly in a PDPLANE to DK (130,101); in the port
+  the plane is hit and no engineer lands. Unported: trigger actions 38
+  (make enemy), 99, 101, 112.
+- ALL02umd and sov02smd start from MAPSELMD.INI (RA2_START_MISSION). Idle,
+  the ALL02 player is overrun (PlayerLose, all destroyed, frame 8163); team
+  script actions 16, 60, 61, 62 and trigger actions 38, 74, 81, 112 are
+  unported. SOV02 runs idle 120 s without loss (unported actions 38, 74,
+  112).
 ## Phase 9 m9.3: Yuri AI against the original (2026-12-08)
 
 - Reference: gamemd.exe under ra2ref (hidden Xvfb, null sink), skirmish on

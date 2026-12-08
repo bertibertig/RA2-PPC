@@ -2423,6 +2423,49 @@ YR combat")
       OpenTopped firing, Virus poison cloud, Brute, Psychic Sensor/Tower,
       Boomer.
 
+m9.4 — YR campaigns (docs/findings.md "Phase 9 m9.4: YR campaigns")
+- [x] YR trigger events 0x3A..0x3D (power full, entered or overflown by,
+      techno type exists / does not exist), the 4th event token; low power
+      real in both builds.
+- [x] 702 waypoints in YR (reinforcements at DX, ST, ...).
+- [x] Register_Event keeps only object events (both builds; repeating
+      tags no longer fire every frame).
+- [x] Team script actions 42 (change facing) and 50 (flash; the flash is
+      not drawn yet).
+- [x] ALL01umd won on the host (tests/autotest/phase9-yr-all01-win.txt;
+      the dominator on Alcatraz is blown up by the script, no land path).
+- [ ] SOV01umd (play notes in docs/findings.md "Phase 9 m9.4"): the
+      naval part and the landing work. With the pillboxes around the time
+      machine destroyed (the script uses `destroy`), "Give_Time to
+      Russians" hands CATIME01 over and SP3.1 (full power, event 0x3A)
+      is armed; the player must capture power plants. Open: the 10
+      engineers of "Reinforce_10 Engineers" come by paradrop (PDPLANE to
+      DK, 130,101) and the plane is shot down (smoke at frame 7147, no
+      drop): check against the reference; the 3 landed engineers die on
+      the way to the plants. "Detect_Player Has Time" (event 32, building
+      type 314) does not fire after the hand-over: check the YR building
+      type index (CATIME01 is 390 in RULESMD's list).
+- [ ] ALL02umd: a scripted play (idle the player is overrun at frame 8163);
+      team script actions 16, 60, 61, 62; trigger actions 74, 81.
+- [ ] SOV02 and later: scripted plays; not tried beyond an idle start.
+- [ ] YR trigger actions 0x76..0x91 (destroy all of a house, create at a
+      waypoint, screen effect, super weapon charge, rebuild base nodes,
+      ...), trigger actions 0, 16, 18, 32, 38, 99, 101, 111, 112.
+- [ ] Team script actions 14 (load onto transport), 16 (patrol), 59 (YR:
+      attack the building at a waypoint, 0x006ECA70); script action 46's
+      building type index in YR (a French dreadnought shot a GAPILL).
+- [ ] Draw the flash of team script action 50 (TechnoClass +0xD8).
+- [ ] YR saves (PersistYR.cpp, merged from main): waypoints 101..701
+      are not written (the image keeps game.exe's 101 at 0x632, YR has
+      702 there), nor TEventClass's techno name (+0x38) of events 0x3C/0x3D.
+- [ ] YR score screen art.
+- [ ] ALL01: engineers get blocked by the PP1 team in area guard when sent
+      one after the other (the script sends both at once).
+- [ ] RA2 host failures not from m9.4 (same frame on main and this
+      branch): phase7-sov05-win ("Win Timer" did not fire by frame 27194;
+      main f497e49, passed before the merge of it) and phase7-sov09-win
+      (GHOST wait, frame 4701) / phase7-sov11-win (time out), both also on
+      main before the YR saves merge.
 m9.4 — YR saves (docs/findings.md "Phase 9 m9.4: YR saves",
 re/formats/save.md "Yuri's Revenge")
 - [x] gamemd.exe's Put_All order (0x0067D300) and every class extra and

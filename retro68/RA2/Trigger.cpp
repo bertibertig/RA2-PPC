@@ -185,7 +185,12 @@ bool TriggerClass::Register_Event(int event, ObjectClass *object, bool forced, b
                 else
                     result = false;
             }
-            if (met && persistent && TEventClass::Is_Persistent_Kind(ev->Kind))
+            // Only object events are kept (0x006ED7D5: 0x006E6CF0 and
+            // 0x006E6D50); a variable or a building count is asked again
+            // every time (YR ALL01's power plant checks, repeating tags
+            // with a "local cleared" event, fired every frame before).
+            if (met && persistent && TEventClass::Is_Object_Event_Kind(ev->Kind)
+                && TEventClass::Is_Persistent_Kind(ev->Kind))
                 Occurred |= mask;
         }
         if (!result)
